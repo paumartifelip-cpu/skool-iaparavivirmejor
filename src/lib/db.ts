@@ -402,10 +402,14 @@ function seed(db: DatabaseSync) {
   const adminEmail = (process.env.ADMIN_EMAIL || "admin@local").toLowerCase();
   const hasAdmin = db.prepare("SELECT 1 FROM users WHERE role = 'admin'").get();
   if (!hasAdmin) {
-    const password = process.env.ADMIN_PASSWORD || "cambiame";
+    const password = process.env.ADMIN_PASSWORD || "";
+    // En producción no se crea nunca un admin con una contraseña de ejemplo o corta.
+    if (process.env.NODE_ENV === "production" && (password.length < 12 || /^(cambiame|admin|password)/i.test(password))) {
+      throw new Error("Falta ADMIN_PASSWORD (mínimo 12 caracteres) en el archivo .env para crear el administrador.");
+    }
     db.prepare(
       "INSERT INTO users (id, email, name, password_hash, role, avatar) VALUES (?, ?, ?, ?, 'admin', ?)"
-    ).run(newId(), adminEmail, process.env.ADMIN_NAME || "Pau", hashPassword(password), "/seed/avatar.png");
+    ).run(newId(), adminEmail, process.env.ADMIN_NAME || "Pau", hashPassword(password || "cambiame"), "/seed/avatar.png");
   }
 
   const courseCount = (db.prepare("SELECT COUNT(*) AS n FROM courses").get() as { n: number }).n;

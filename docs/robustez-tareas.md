@@ -1,0 +1,66 @@
+# Robustez y seguridad — lista de tareas
+
+Objetivo: que nadie pueda entrar donde no debe, ver contenido de pago, inventarse premios o monedas,
+ni tirar la web; y que los alumnos nunca vean errores raros.
+
+Leyenda: [x] hecho y comprobado · [ ] pendiente
+
+## A. Secretos y configuración
+1. [x] En producción, no arrancar si falta ADMIN_PASSWORD o es la de ejemplo («cambiame»).
+2. [x] `.env.example` con los nombres de las variables (sin valores).
+3. [x] `.gitignore`: bases de datos, copias de seguridad y subidas nunca van a GitHub.
+4. [x] Script `check-secrets` que revisa que no se suben contraseñas ni claves (dentro de `npm run check`).
+
+## B. Cuentas y sesiones
+5. [ ] Contraseñas: longitud mínima y máxima en todos los sitios donde se ponen.
+6. [ ] Sesiones: máximo de sesiones abiertas por persona y limpieza de caducadas.
+7. [ ] Al borrar o bloquear a alguien, cerrar todas sus sesiones al momento.
+8. [ ] Comprobar que todas las acciones del servidor exigen sesión (script automático).
+9. [ ] Comprobar que todas las acciones de administración exigen ser admin (script automático).
+10. [ ] Subidas de archivos: comprobar el origen de la petición (que venga de nuestra web).
+
+## C. Acceso al contenido (que nadie vea lo que no le toca)
+11. [ ] Lecciones privadas, sin publicar o de nivel: bloqueadas también por URL directa.
+12. [ ] Vídeos y archivos subidos: solo con sesión y con acceso a su curso.
+13. [ ] Páginas de administración: solo admin, también por URL directa.
+14. [ ] Editar o borrar publicaciones y comentarios: solo su autor o un admin.
+15. [ ] Perfiles: el email de los miembros nunca se envía a otros miembros.
+
+## D. Juego y monedas (que nadie se invente premios)
+16. [ ] Cada premio solo se puede cobrar una vez (también con dos clics a la vez).
+17. [ ] Compras, mejoras y edificios: nunca saldo negativo, todo dentro de una transacción.
+18. [ ] Validar todo lo que llega del navegador en el juego (escalón, edificio, marco, pandilla…).
+19. [ ] Límite de velocidad en las acciones del juego.
+20. [ ] Piques: no a uno mismo, no a quien no existe, no fuera de reglas.
+21. [ ] Pandillas: nombre y emoji validados, no unirse a una llena, no dos a la vez.
+22. [ ] Comprobador de cuentas: el saldo cuadra con el historial (script).
+23. [ ] Las liquidaciones semanales/de temporada no pagan dos veces aunque entren muchos a la vez.
+24. [ ] La hora la decide siempre el servidor (nada del navegador).
+
+## E. Textos, HTML y base de datos
+25. [ ] HTML de lecciones y publicaciones: limpiar enlaces `javascript:` e iframes de sitios no permitidos.
+26. [ ] Revisar todos los `dangerouslySetInnerHTML`.
+27. [ ] Todas las consultas a la base de datos con parámetros (nada pegado a mano).
+28. [ ] Límite de longitud en todos los textos que escriben los alumnos.
+29. [ ] Archivos servidos: tipo correcto, `nosniff` y descarga forzada para los que no son imagen/vídeo.
+30. [ ] Nombres de archivo: sin rutas raras (`../`).
+
+## F. Que no se caiga
+31. [ ] Base de datos: espera si está ocupada (busy_timeout), claves foráneas activas.
+32. [ ] Índices en las consultas más usadas.
+33. [ ] Listados largos con límite (comunidad, miembros, notificaciones, clasificación).
+34. [ ] Tamaño máximo de lo que se envía en una acción.
+35. [ ] Los errores nunca enseñan detalles técnicos al alumno.
+36. [ ] Página de error amable en todas las secciones.
+37. [ ] Comprobación de salud que avisa si la base de datos no puede escribir.
+38. [ ] Copias de seguridad: probar que se hacen y que se pueden restaurar.
+39. [ ] La versión de producción compila (`next build`) sin errores.
+40. [ ] Dependencias sin vulnerabilidades graves (`npm audit`).
+
+## G. Pruebas automáticas
+41. [ ] Prueba: sin sesión, ninguna página privada se ve.
+42. [ ] Prueba: un miembro no puede abrir ninguna página ni acción de admin.
+43. [ ] Prueba: dos cobros a la vez del mismo premio solo pagan uno.
+44. [ ] Prueba de carga: muchas peticiones seguidas y la web sigue respondiendo.
+45. [ ] Registro (auditoría) de las acciones de administración.
+46. [ ] Guía de despliegue: variables, copias, restaurar y qué hacer si algo falla.

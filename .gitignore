@@ -42,3 +42,12 @@ next-env.d.ts
 
 # datos locales (base de datos y archivos subidos)
 /storage/
+!.env.example
+
+# bases de datos y copias: nunca a GitHub
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+/backups/
