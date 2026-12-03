@@ -125,7 +125,7 @@ function moveRow(table: "courses" | "modules" | "lessons", id: string, dir: -1 |
   });
 }
 
-function nextPosition(table: string, groupCol?: string, groupVal?: string) {
+function nextPosition(table: "courses" | "modules" | "lessons" | "cards", groupCol?: "course_id" | "module_id", groupVal?: string) {
   const r = db
     .prepare(`SELECT COALESCE(MAX(position), -1) + 1 AS p FROM ${table} ${groupCol ? `WHERE ${groupCol} = ?` : ""}`)
     .get(...(groupVal ? [groupVal] : [])) as { p: number };

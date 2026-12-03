@@ -15,6 +15,11 @@ import { hashPassword, passwordProblem, verifyPassword } from "./password";
 
 const str = (v: FormDataEntryValue | null, max = 5000) => String(v ?? "").trim().slice(0, max);
 
+/** Foto de perfil: solo imágenes subidas a la escuela (una imagen de fuera podría espiar quién la ve). */
+function ownImage(v: string): string | null {
+  return /^\/(media\/public|seed)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i.test(v) ? v : null;
+}
+
 function cleanHtml(html: string) {
   return sanitizeHtml(html, {
     allowedTags: [
@@ -96,7 +101,7 @@ async function savePostImpl(form: FormData) {
   const user = await requireUser();
   const id = str(form.get("id"));
   const title = str(form.get("title"), 200);
-  const body = cleanHtml(String(form.get("body") ?? "")).slice(0, 100_000);
+  const body = cleanHtml(String(form.get("body") ?? "").slice(0, 100_000));
   if (!title) throw new UserError("Ponle un título a tu publicación.");
   const categoryId = str(form.get("category_id")) || null;
   if (categoryId) {
@@ -272,7 +277,7 @@ async function updateProfileImpl(form: FormData) {
   db.prepare("UPDATE users SET name = ?, bio = ?, avatar = ?, location = ?, lat = ?, lng = ? WHERE id = ?").run(
     name,
     str(form.get("bio"), 500),
-    cleanUrl(str(form.get("avatar"))),
+    ownImage(str(form.get("avatar"), 300)),
     str(form.get("location"), 120) || null,
     hasPos ? Math.round(lat * 100) / 100 : null,
     hasPos ? Math.round(lng * 100) / 100 : null,

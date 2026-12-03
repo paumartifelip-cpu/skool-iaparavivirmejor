@@ -38,10 +38,10 @@ Leyenda: [x] hecho y comprobado · [ ] pendiente
 24. [x] La hora la decide siempre el servidor (nada del navegador).
 
 ## E. Textos, HTML y base de datos
-25. [ ] HTML de lecciones y publicaciones: limpiar enlaces `javascript:` e iframes de sitios no permitidos.
-26. [ ] Revisar todos los `dangerouslySetInnerHTML`.
-27. [ ] Todas las consultas a la base de datos con parámetros (nada pegado a mano).
-28. [ ] Límite de longitud en todos los textos que escriben los alumnos.
+25. [x] HTML de lecciones y publicaciones: limpiar enlaces `javascript:` e iframes de sitios no permitidos.
+26. [x] Revisar todos los `dangerouslySetInnerHTML`.
+27. [x] Todas las consultas a la base de datos con parámetros (nada pegado a mano).
+28. [x] Límite de longitud en todos los textos que escriben los alumnos.
 29. [x] Archivos servidos: tipo correcto, `nosniff` y descarga forzada para los que no son imagen/vídeo.
 30. [x] Nombres de archivo: sin rutas raras (`../`).
 
