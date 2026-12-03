@@ -54,12 +54,12 @@ Leyenda: [x] hecho y comprobado · [ ] pendiente
 36. [x] Página de error amable en todas las secciones.
 37. [x] Comprobación de salud que avisa si la base de datos no puede escribir.
 38. [x] Copias de seguridad: probar que se hacen y que se pueden restaurar.
-39. [ ] La versión de producción compila (`next build`) sin errores.
-40. [ ] Dependencias sin vulnerabilidades graves (`npm audit`).
+39. [x] La versión de producción compila (`next build`) sin errores.
+40. [x] Dependencias sin vulnerabilidades graves (`npm audit`).
 
 ## G. Pruebas automáticas
-41. [ ] Prueba: sin sesión, ninguna página privada se ve.
-42. [ ] Prueba: un miembro no puede abrir ninguna página ni acción de admin.
+41. [x] Prueba: sin sesión, ninguna página privada se ve.
+42. [x] Prueba: un miembro no puede abrir ninguna página ni acción de admin.
 43. [ ] Prueba: dos cobros a la vez del mismo premio solo pagan uno.
 44. [ ] Prueba de carga: muchas peticiones seguidas y la web sigue respondiendo.
 45. [ ] Registro (auditoría) de las acciones de administración.

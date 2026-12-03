@@ -14,7 +14,8 @@
     "secrets": "node scripts/check-secrets.mjs",
     "check:actions": "node scripts/check-actions.mjs",
     "check:data": "node scripts/check-data.mjs",
-    "restore": "node scripts/restore.mjs"
+    "restore": "node scripts/restore.mjs",
+    "test:security": "node scripts/test-security.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

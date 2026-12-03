@@ -30,7 +30,11 @@ await check("La página de entrar carga", async () => {
   expect(r.status === 200, `status ${r.status}`);
 });
 
-for (const path of ["/community", "/classroom", "/members", "/settings", "/perfil", "/logros"]) {
+for (const path of [
+  "/community", "/classroom", "/members", "/settings", "/perfil", "/logros", "/about", "/calendar", "/album", "/tienda",
+  "/juego", "/juego/tirada", "/juego/temporada", "/juego/ciudad", "/juego/pandillas", "/juego/piques", "/juego/familias",
+  "/leaderboards", "/map", "/search", "/ver/x", "/classroom/x", "/community/x", "/members/x", "/album/gestionar", "/juego/demo",
+]) {
   await check(`Sin sesión, ${path} manda a /login`, async () => {
     const r = await get(path);
     expect([303, 307, 308].includes(r.status) && (r.headers.get("location") ?? "").includes("/login"), `status ${r.status}`);
@@ -57,6 +61,11 @@ await check("No se puede salir de la carpeta de archivos (../)", async () => {
 await check("Subir archivos pide sesión", async () => {
   const r = await get("/api/upload?kind=public", { method: "POST", body: "x" });
   expect(r.status === 401, `status ${r.status}`);
+});
+
+await check("Subir archivos desde otra web se rechaza", async () => {
+  const r = await get("/api/upload?kind=public", { method: "POST", body: "x", headers: { origin: "https://otra-web.example" } });
+  expect(r.status === 403, `status ${r.status}`);
 });
 
 await check("Un certificado que no existe da 404", async () => {
