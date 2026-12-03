@@ -20,11 +20,11 @@ Leyenda: [x] hecho y comprobado · [ ] pendiente
 10. [x] Subidas de archivos: comprobar el origen de la petición (que venga de nuestra web).
 
 ## C. Acceso al contenido (que nadie vea lo que no le toca)
-11. [ ] Lecciones privadas, sin publicar o de nivel: bloqueadas también por URL directa.
-12. [ ] Vídeos y archivos subidos: solo con sesión y con acceso a su curso.
-13. [ ] Páginas de administración: solo admin, también por URL directa.
+11. [x] Lecciones privadas, sin publicar o de nivel: bloqueadas también por URL directa.
+12. [x] Vídeos y archivos subidos: solo con sesión y con acceso a su curso.
+13. [x] Páginas de administración: solo admin, también por URL directa.
 14. [x] Editar o borrar publicaciones y comentarios: solo su autor o un admin.
-15. [ ] Perfiles: el email de los miembros nunca se envía a otros miembros.
+15. [x] Perfiles: el email de los miembros nunca se envía a otros miembros.
 
 ## D. Juego y monedas (que nadie se invente premios)
 16. [ ] Cada premio solo se puede cobrar una vez (también con dos clics a la vez).
@@ -42,8 +42,8 @@ Leyenda: [x] hecho y comprobado · [ ] pendiente
 26. [ ] Revisar todos los `dangerouslySetInnerHTML`.
 27. [ ] Todas las consultas a la base de datos con parámetros (nada pegado a mano).
 28. [ ] Límite de longitud en todos los textos que escriben los alumnos.
-29. [ ] Archivos servidos: tipo correcto, `nosniff` y descarga forzada para los que no son imagen/vídeo.
-30. [ ] Nombres de archivo: sin rutas raras (`../`).
+29. [x] Archivos servidos: tipo correcto, `nosniff` y descarga forzada para los que no son imagen/vídeo.
+30. [x] Nombres de archivo: sin rutas raras (`../`).
 
 ## F. Que no se caiga
 31. [ ] Base de datos: espera si está ocupada (busy_timeout), claves foráneas activas.

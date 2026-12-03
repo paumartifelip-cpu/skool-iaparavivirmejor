@@ -2,15 +2,16 @@ import MemberList from "@/components/members/MemberList";
 import { requireUser } from "@/lib/auth";
 import { levelFor } from "@/lib/levels";
 import { formatDate } from "@/lib/site";
-import { isOnline, listMembers, timeAgo } from "@/lib/social";
+import { isOnline, listMembers, memberEmails, timeAgo } from "@/lib/social";
 
 export default async function MembersPage() {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
+  const emails = isAdmin ? memberEmails() : null;
   const members = listMembers().map((m) => ({
     id: m.id,
     name: m.name,
-    email: isAdmin ? m.email : null,
+    email: emails?.get(m.id) ?? null,
     role: m.role,
     avatar: m.avatar,
     bio: m.bio,

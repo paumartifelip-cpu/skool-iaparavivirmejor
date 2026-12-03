@@ -152,7 +152,6 @@ export function lastCommenters(postIds: string[]): Record<string, { name: string
 export type Member = {
   id: string;
   name: string;
-  email: string;
   role: string;
   avatar: string | null;
   bio: string | null;
@@ -165,8 +164,15 @@ export type Member = {
   points: number;
 };
 
-const MEMBER_SELECT = `u.id, u.name, u.email, u.role, u.avatar, u.bio, u.location, u.lat, u.lng, u.created_at, u.last_seen_at, u.frame,
+// Sin email a propósito: los datos de miembros se enseñan a otros miembros. El email solo con memberEmails() (admin).
+const MEMBER_SELECT = `u.id, u.name, u.role, u.avatar, u.bio, u.location, u.lat, u.lng, u.created_at, u.last_seen_at, u.frame,
   (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id) AS points`;
+
+/** Emails de todos los miembros, solo para la pantalla de administración. */
+export function memberEmails(): Map<string, string> {
+  const rows = db.prepare("SELECT id, email FROM users").all() as { id: string; email: string }[];
+  return new Map(rows.map((r) => [r.id, r.email]));
+}
 
 export function listMembers(): Member[] {
   return db.prepare(`SELECT ${MEMBER_SELECT} FROM users u ORDER BY u.role = 'admin' DESC, u.created_at`).all() as Member[];
