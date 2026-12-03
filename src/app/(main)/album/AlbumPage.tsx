@@ -1,0 +1,33 @@
+import { notFound } from "next/navigation";
+import AlbumView from "@/components/AlbumView";
+import { requireUser } from "@/lib/auth";
+import { getAlbum } from "@/lib/cards";
+import { db } from "@/lib/db";
+import { allTestStatus } from "@/lib/holo";
+import { balanceOf } from "@/lib/coins";
+import { formatDate, siteUrl } from "@/lib/site";
+
+export default async function AlbumPage({ userId }: { userId?: string }) {
+  const me = await requireUser();
+  const ownerId = userId ?? me.id;
+  const owner = db.prepare("SELECT id, name FROM users WHERE id = ?").get(ownerId) as { id: string; name: string } | undefined;
+  if (!owner) notFound();
+  const tests = allTestStatus(owner.id);
+  const cards = getAlbum(owner.id).map(({ unlocked_at, holo_at, ...c }) => ({
+    ...c,
+    holo: !!holo_at,
+    tests: c.course_id ? tests[c.course_id]?.tests ?? 0 : 0,
+    tests_passed: c.course_id ? tests[c.course_id]?.passed ?? 0 : 0,
+    unlocked_date: unlocked_at ? formatDate(unlocked_at) : null,
+  }));
+  return (
+    <AlbumView
+      cards={cards}
+      ownerName={owner.name}
+      isMe={owner.id === me.id}
+      isAdmin={me.role === "admin"}
+      balance={owner.id === me.id ? balanceOf(me.id) : 0}
+      baseUrl={await siteUrl()}
+    />
+  );
+}

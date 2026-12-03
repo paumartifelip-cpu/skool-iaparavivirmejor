@@ -1,0 +1,77 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Cromo from "@/components/Cromo";
+import { RARITY } from "@/lib/rarity";
+import PublicShell from "@/components/PublicShell";
+import ShareButtons from "@/components/ShareButtons";
+import { getCurrentUser } from "@/lib/auth";
+import { getUnlocked } from "@/lib/cards";
+import { getCommunity } from "@/lib/queries";
+import { formatDate, siteUrl } from "@/lib/site";
+
+export async function generateMetadata({ params }: PageProps<"/cromo/[id]">): Promise<Metadata> {
+  const c = getUnlocked((await params).id);
+  if (!c) return {};
+  const title = `${c.user_name} ha conseguido el cromo «${c.name}»`;
+  const description = `${RARITY[c.rarity]?.label ?? ""} · ${c.course_title ?? "Cromo especial"} · ${getCommunity().name}`;
+  return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
+}
+
+export default async function CromoPage({ params }: PageProps<"/cromo/[id]">) {
+  const c = getUnlocked((await params).id);
+  if (!c) notFound();
+  const me = await getCurrentUser();
+  const isOwner = me?.id === c.user_id;
+  const community = getCommunity();
+  const r = RARITY[c.rarity] ?? RARITY.comun;
+  const url = `${await siteUrl()}/cromo/${c.unlocked_id}`;
+
+  return (
+    <PublicShell>
+      <div className="grid items-center gap-10 md:grid-cols-[minmax(0,340px)_1fr]">
+        <div className="mx-auto w-full max-w-[340px]">
+          <Cromo size="lg" card={{ ...c, holo: !!c.holo_at, subtitle: c.course_title ?? "Cromo especial" }} />
+        </div>
+        <div>
+          <span className="inline-block rounded-full px-3 py-1 text-sm font-bold" style={{ color: r.text, background: r.glow }}>
+            {"✦".repeat(r.gems)} Cromo {r.label.toLowerCase()}
+          </span>
+          <h1 className="mt-4 text-[34px] font-bold leading-tight">
+            {isOwner ? "¡Has conseguido" : `¡${c.user_name} ha conseguido`} el cromo «{c.name}»!
+          </h1>
+          <p className="mt-3 text-[17px] text-ink-2">
+            {c.course_title ? (
+              <>
+                Por terminar el curso <b>{c.course_title}</b> en {community.name}
+              </>
+            ) : (
+              <>Un cromo especial de {community.name}</>
+            )}
+            , el {formatDate(c.unlocked_at)}.
+          </p>
+
+          {isOwner ? (
+            <div className="mt-6 max-w-sm">
+              <p className="mb-2 font-bold">Compártelo</p>
+              <ShareButtons url={url} text={`¡He conseguido el cromo «${c.name}» en ${community.name}! 🎴`} />
+              {c.course_id && (
+                <Link href={`/certificado/${c.unlocked_id}`} className="mt-3 block text-center font-medium underline">
+                  🎓 Ver mi certificado
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="mt-8 rounded-2xl border border-line bg-white p-6">
+              <p className="text-[17px] font-bold">¿Tú también quieres aprender a usar la IA para vivir mejor?</p>
+              <p className="mt-1 text-ink-2">{community.description}</p>
+              <Link href="/login" className="mt-4 inline-block rounded-full bg-ink text-white px-5 py-3 font-semibold">
+                Únete a la comunidad
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    </PublicShell>
+  );
+}

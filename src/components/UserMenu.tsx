@@ -1,0 +1,75 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { logoutAction } from "@/lib/actions";
+import type { User } from "@/lib/auth";
+import { setSound, soundOn, sounds } from "@/lib/fx";
+import { FRAMES, type FrameId } from "@/lib/game-rules";
+
+export default function UserMenu({ user, frame }: { user: User; frame?: string | null }) {
+  const ring = FRAMES[(frame ?? "") as FrameId]?.ring;
+  const [open, setOpen] = useState(false);
+  const [sound, setSoundState] = useState(() => (typeof window === "undefined" ? true : soundOn()));
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="block h-9 w-9 overflow-hidden rounded-full bg-line [&>img]:rounded-full"
+        style={ring ? { padding: 2.5, background: ring } : undefined}
+      >
+        {user.avatar ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.avatar} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <span className="grid h-full w-full place-items-center font-medium">{user.name[0]}</span>
+        )}
+      </button>
+      {open && (
+        <div className="absolute right-0 top-11 z-30 w-56 rounded-2xl border border-line bg-white/95 py-2 shadow-[0_16px_48px_rgba(0,0,0,.14)] backdrop-blur-xl">
+          <div className="px-4 pb-2 text-sm">
+            <div className="font-medium">{user.name}</div>
+            <div className="truncate text-mute">{user.email}</div>
+          </div>
+          <Link href="/perfil" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+            Mi perfil
+          </Link>
+          <Link href="/logros" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+            Mis logros y racha
+          </Link>
+          <Link href="/album" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+            Mi álbum de cromos
+          </Link>
+          {user.role === "admin" && (
+            <Link href="/settings" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+              Ajustes de la comunidad
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSound(!sound);
+              setSoundState(!sound);
+              if (!sound) sounds.pop();
+            }}
+            className="flex w-full items-center justify-between px-4 py-2 text-left text-[15px] hover:bg-page"
+          >
+            Sonidos
+            <span className={`relative h-[22px] w-[38px] rounded-full transition ${sound ? "bg-[#34c759]" : "bg-[#d1d1d6]"}`}>
+              <span className={`absolute top-[2px] h-[18px] w-[18px] rounded-full bg-white shadow transition-all ${sound ? "left-[18px]" : "left-[2px]"}`} />
+            </span>
+          </button>
+          <form action={logoutAction}>
+            <button className="w-full px-4 py-2 text-left text-[15px] hover:bg-page">Cerrar sesión</button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

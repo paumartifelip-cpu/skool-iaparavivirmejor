@@ -1,0 +1,64 @@
+import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth";
+import { recentAudit } from "@/lib/audit";
+import { getCommunity } from "@/lib/queries";
+import SettingsForm from "./SettingsForm";
+
+const LABEL: Record<string, string> = {
+  login: "🔑 Inicio de sesión",
+  "login-bloqueado": "⛔ Acceso bloqueado (5 contraseñas mal)",
+  "cambio-contraseña": "🔒 Cambió su contraseña",
+  "borrar-curso": "🗑️ Borró el curso",
+  "borrar-modulo": "🗑️ Borró el módulo",
+  "borrar-leccion": "🗑️ Borró la lección",
+  "borrar-publicacion-ajena": "🗑️ Borró una publicación de otro",
+  "añadir-miembro": "➕ Añadió al miembro",
+  "eliminar-miembro": "❌ Eliminó al miembro",
+  "hacer-admin": "🛡️ Hizo admin a",
+  "quitar-admin": "↩️ Quitó de admin a",
+  "regalar-cromo": "🎴 Regaló un cromo",
+};
+
+export default async function SettingsPage() {
+  const user = await requireUser();
+  if (user.role !== "admin") redirect("/classroom");
+  const log = recentAudit(60);
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <div className="rounded-2xl border border-line bg-white p-8">
+        <h1 className="mb-6 text-2xl font-bold">Ajustes de la comunidad</h1>
+        <SettingsForm community={getCommunity()} />
+      </div>
+
+      <section className="rounded-2xl border border-line bg-white p-8">
+        <h2 className="text-xl font-bold">Registro de seguridad</h2>
+        <p className="mt-1 text-[14px] text-mute">
+          Inicios de sesión, cambios de contraseña y acciones importantes de los administradores (últimos 180 días). Si ves
+          algo que no reconoces, cambia tu contraseña: se cerrará la sesión en todos los demás dispositivos.
+        </p>
+        {log.length === 0 ? (
+          <p className="mt-5 text-[14px] text-mute">Todavía no hay nada registrado.</p>
+        ) : (
+          <ul className="mt-5 divide-y divide-line text-[14px]">
+            {log.map((e, i) => (
+              <li key={i} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2.5">
+                <span className="w-[118px] shrink-0 tabular-nums text-mute">{new Date(e.at.replace(" ", "T") + "Z").toLocaleString("es-ES", {
+                    timeZone: "Europe/Madrid",
+                    day: "2-digit",
+                    month: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}</span>
+                <span className="font-medium">{e.user_name ?? "—"}</span>
+                <span className="text-ink-2">
+                  {LABEL[e.action] ?? e.action} {e.detail && <b className="font-medium text-ink">{e.detail}</b>}
+                </span>
+                {e.ip && e.ip !== "local" && <span className="ml-auto text-[12px] text-mute">IP {e.ip}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

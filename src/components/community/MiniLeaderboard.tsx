@@ -1,0 +1,32 @@
+import Link from "next/link";
+import Avatar from "@/components/Avatar";
+import { levelFor } from "@/lib/levels";
+import { leaderboard } from "@/lib/social";
+
+export default function MiniLeaderboard() {
+  const rows = leaderboard(30, 5);
+  return (
+    <aside className="rounded-2xl border border-line bg-white p-5">
+      <h3 className="mb-3 font-bold">Clasificación (30 días)</h3>
+      {rows.length === 0 ? (
+        <p className="text-sm text-mute">Aún nadie ha ganado monedas. ¡Completa una lección o ayuda a alguien!</p>
+      ) : (
+        <ol className="space-y-2.5">
+          {rows.map((r, i) => (
+            <li key={r.id} className="flex items-center gap-3 text-[15px]">
+              <span className="w-4 text-center font-bold text-mute">{["🥇", "🥈", "🥉"][i] ?? i + 1}</span>
+              <Avatar user={r} size={30} level={levelFor(r.total)} />
+              <Link href={`/members/${r.id}`} className="min-w-0 flex-1 truncate font-medium hover:underline">
+                {r.name}
+              </Link>
+              <span className="font-bold text-[#0071e3]">+{r.points}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <Link href="/leaderboards" className="mt-4 block text-center text-sm font-medium text-[#0071e3] hover:underline">
+        Ver clasificación completa
+      </Link>
+    </aside>
+  );
+}

@@ -1,0 +1,509 @@
+import "server-only";
+import { DatabaseSync } from "node:sqlite";
+import fs from "node:fs";
+import path from "node:path";
+import { createHash, randomUUID } from "node:crypto";
+import { SEED_CARD_FOCUS, SEED_CARD_RARITY, SEED_COURSES } from "./seed-data";
+import { hashPassword } from "./password";
+
+export const STORAGE_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), "storage");
+export const UPLOADS_DIR = path.join(STORAGE_DIR, "uploads");
+
+export function newId() {
+  return randomUUID().replace(/-/g, "").slice(0, 16);
+}
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS community (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  name TEXT NOT NULL,
+  avatar TEXT,
+  description TEXT
+);
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'member',
+  avatar TEXT,
+  bio TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- token = SHA-256 del valor de la cookie (si alguien copia la base de datos, no puede usar las sesiones)
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS courses (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  cover TEXT,
+  position INTEGER NOT NULL DEFAULT 0,
+  published INTEGER NOT NULL DEFAULT 1,
+  access TEXT NOT NULL DEFAULT 'open',
+  min_level INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS modules (
+  id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  position INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS lessons (
+  id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  module_id TEXT NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  position INTEGER NOT NULL DEFAULT 0,
+  video_url TEXT,
+  content TEXT NOT NULL DEFAULT '',
+  published INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS lesson_progress (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  completed_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, lesson_id)
+);
+CREATE TABLE IF NOT EXISTS watchlist (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, course_id)
+);
+CREATE INDEX IF NOT EXISTS idx_modules_course ON modules(course_id);
+CREATE INDEX IF NOT EXISTS idx_lessons_module ON lessons(module_id);
+CREATE INDEX IF NOT EXISTS idx_lessons_course ON lessons(course_id);
+
+-- Álbum de cromos: uno por curso (course_id) o especiales (course_id NULL)
+CREATE TABLE IF NOT EXISTS cards (
+  id TEXT PRIMARY KEY,
+  course_id TEXT UNIQUE REFERENCES courses(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  image TEXT,
+  focus INTEGER NOT NULL DEFAULT 75,
+  rarity TEXT NOT NULL DEFAULT 'comun',
+  active INTEGER NOT NULL DEFAULT 1,
+  position INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- Cromos conseguidos. El id sirve también como código de verificación del certificado.
+CREATE TABLE IF NOT EXISTS user_cards (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  card_id TEXT NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+  unlocked_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (user_id, card_id)
+);
+CREATE INDEX IF NOT EXISTS idx_user_cards_user ON user_cards(user_id);
+
+-- Comunidad
+CREATE TABLE IF NOT EXISTS categories (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  emoji TEXT NOT NULL DEFAULT '',
+  position INTEGER NOT NULL DEFAULT 0,
+  admins_only INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS posts (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  category_id TEXT REFERENCES categories(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  pinned INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_posts_created ON posts(created_at);
+CREATE TABLE IF NOT EXISTS comments (
+  id TEXT PRIMARY KEY,
+  post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  parent_id TEXT REFERENCES comments(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_comments_post ON comments(post_id);
+-- «Me gusta»: cada uno da 1 punto al autor (author_id) → niveles y clasificación
+CREATE TABLE IF NOT EXISTS likes (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  target_id TEXT NOT NULL,
+  author_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, kind, target_id)
+);
+CREATE INDEX IF NOT EXISTS idx_likes_author ON likes(author_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_likes_target ON likes(kind, target_id);
+
+-- Calendario
+CREATE TABLE IF NOT EXISTS events (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  starts_at TEXT NOT NULL,
+  duration_min INTEGER NOT NULL DEFAULT 60,
+  link TEXT,
+  cover TEXT,
+  recurrence TEXT NOT NULL DEFAULT 'none',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Intentos fallidos de inicio de sesión (límite contra ataques de fuerza bruta)
+CREATE TABLE IF NOT EXISTS login_attempts (
+  key TEXT NOT NULL,
+  at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_login_attempts ON login_attempts(key, at);
+
+-- Gamificación: días con actividad (rachas) y logros conseguidos
+CREATE TABLE IF NOT EXISTS user_days (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  PRIMARY KEY (user_id, day)
+);
+CREATE TABLE IF NOT EXISTS user_achievements (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code TEXT NOT NULL,
+  xp INTEGER NOT NULL DEFAULT 0,
+  earned_at TEXT NOT NULL DEFAULT (datetime('now')),
+  seen_at TEXT,
+  PRIMARY KEY (user_id, code)
+);
+
+-- Premios de misiones diarias (cofre) y retos semanales
+-- Monedas que no salen de otra tabla: cofre gratis, premios de liga y compras (en negativo).
+CREATE TABLE IF NOT EXISTS coin_ledger (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  amount INTEGER NOT NULL,
+  kind TEXT NOT NULL,             -- 'free_chest' | 'league' | 'buy_rescue' …
+  ref TEXT NOT NULL,              -- evita duplicados: hora del cofre, semana de la liga…
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (user_id, kind, ref)
+);
+CREATE INDEX IF NOT EXISTS idx_coin_ledger_user ON coin_ledger(user_id, created_at);
+CREATE TABLE IF NOT EXISTS rewards (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,             -- 'daily' | 'weekly'
+  period TEXT NOT NULL,           -- '2026-12-03' o '2026-W49'
+  xp INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, kind, period)
+);
+
+-- Tests al final de las lecciones
+CREATE TABLE IF NOT EXISTS quiz_questions (
+  id TEXT PRIMARY KEY,
+  lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL DEFAULT 0,
+  question TEXT NOT NULL,
+  options TEXT NOT NULL,          -- JSON: ["opción A", "opción B", …]
+  correct INTEGER NOT NULL,       -- índice de la opción correcta
+  explanation TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_quiz_lesson ON quiz_questions(lesson_id, position);
+CREATE TABLE IF NOT EXISTS quiz_results (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  best_score INTEGER NOT NULL,
+  total INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 1,
+  xp INTEGER NOT NULL DEFAULT 0,  -- XP ya dado (como mucho 6: 3 por aprobar + 3 por sacar pleno)
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, lesson_id)
+);
+
+-- Notificaciones (me gusta, comentarios, respuestas)
+CREATE TABLE IF NOT EXISTS notifications (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  actor_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  target_id TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  read_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at);
+
+-- Registro de actividad sensible (inicios de sesión, contraseñas, acciones de admin).
+CREATE TABLE IF NOT EXISTS audit_log (
+  id TEXT PRIMARY KEY,
+  at TEXT NOT NULL DEFAULT (datetime('now')),
+  user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  action TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_audit_at ON audit_log(at);
+
+-- Índices para que todo siga rápido con muchos miembros (y para borrar en cascada sin recorrer tablas enteras).
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_progress_lesson ON lesson_progress(lesson_id, completed_at);
+CREATE INDEX IF NOT EXISTS idx_progress_user_time ON lesson_progress(user_id, completed_at);
+CREATE INDEX IF NOT EXISTS idx_posts_user ON posts(user_id);
+CREATE INDEX IF NOT EXISTS idx_posts_category ON posts(category_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_comments_user ON comments(user_id);
+CREATE INDEX IF NOT EXISTS idx_comments_parent ON comments(parent_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_actor ON notifications(actor_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_post ON notifications(post_id);
+CREATE INDEX IF NOT EXISTS idx_user_cards_card ON user_cards(card_id);
+CREATE INDEX IF NOT EXISTS idx_watchlist_course ON watchlist(course_id);
+
+-- Juego: la tirada diaria de la escuela (2 dados a las 20:00, hora de España). Se tira la primera vez que alguien la mira.
+CREATE TABLE IF NOT EXISTS game_rolls (
+  day TEXT PRIMARY KEY,
+  d1 INTEGER NOT NULL,
+  d2 INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- Juego: cartas de pique usadas (foco mediático, inspección, trato). seen_at = la víctima ya lo ha visto.
+CREATE TABLE IF NOT EXISTS pique_log (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL,
+  actor_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  target_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  amount INTEGER NOT NULL DEFAULT 0,
+  detail TEXT NOT NULL DEFAULT '',
+  revenge_of TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  seen_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_pique_actor ON pique_log(actor_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_pique_target ON pique_log(target_id, created_at);
+`;
+
+/** Añade una columna si todavía no existe (migraciones sencillas). */
+function addColumn(db: DatabaseSync, table: string, column: string, def: string) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${def}`);
+}
+
+function migrate(db: DatabaseSync) {
+  addColumn(db, "users", "location", "TEXT");
+  addColumn(db, "users", "lat", "REAL");
+  addColumn(db, "users", "lng", "REAL");
+  addColumn(db, "users", "last_seen_at", "TEXT");
+  addColumn(db, "community", "about_html", "TEXT NOT NULL DEFAULT ''");
+  addColumn(db, "community", "about_media", "TEXT");
+  addColumn(db, "community", "price_text", "TEXT NOT NULL DEFAULT ''");
+  addColumn(db, "community", "level_names", "TEXT");
+  addColumn(db, "users", "last_level", "INTEGER NOT NULL DEFAULT 1");
+  addColumn(db, "courses", "formal_title", "TEXT");
+  addColumn(db, "courses", "shelf", "TEXT");
+  addColumn(db, "cards", "ability", "TEXT NOT NULL DEFAULT ''");
+  // Brillo holográfico: terminó el curso y aprobó todos sus tests (antes se llamaba gold_at).
+  const ucCols = (db.prepare("PRAGMA table_info(user_cards)").all() as { name: string }[]).map((c) => c.name);
+  if (ucCols.includes("gold_at") && !ucCols.includes("holo_at")) db.exec("ALTER TABLE user_cards RENAME COLUMN gold_at TO holo_at");
+  else addColumn(db, "user_cards", "holo_at", "TEXT");
+  // Sobres y niveles: copias de cada cromo (para subirlo de nivel) y su nivel (1–5). Cuándo recogió lo que producen.
+  addColumn(db, "user_cards", "copies", "INTEGER NOT NULL DEFAULT 0");
+  addColumn(db, "user_cards", "level", "INTEGER NOT NULL DEFAULT 1");
+  addColumn(db, "users", "mint_at", "TEXT");
+  // Juego: avisos (desbloqueos, bienvenida), pase de temporada, ciudad, pandillas y marcos de foto.
+  addColumn(db, "users", "frame", "TEXT");
+  addColumn(db, "cards", "season", "INTEGER");
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS game_notices (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      code TEXT NOT NULL,
+      emoji TEXT NOT NULL DEFAULT '🔓',
+      title TEXT NOT NULL,
+      text TEXT NOT NULL DEFAULT '',
+      href TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      seen_at TEXT,
+      PRIMARY KEY (user_id, code)
+    );
+    CREATE TABLE IF NOT EXISTS season_claims (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      season INTEGER NOT NULL,
+      tier INTEGER NOT NULL,
+      claimed_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, season, tier)
+    );
+    CREATE TABLE IF NOT EXISTS city (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      season INTEGER NOT NULL,
+      building TEXT NOT NULL,
+      level INTEGER NOT NULL DEFAULT 1,
+      PRIMARY KEY (user_id, season, building)
+    );
+    CREATE TABLE IF NOT EXISTS gangs (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      emoji TEXT NOT NULL,
+      owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS gang_members (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      gang_id TEXT NOT NULL REFERENCES gangs(id) ON DELETE CASCADE,
+      joined_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_gang_members ON gang_members(gang_id);
+    CREATE TABLE IF NOT EXISTS gang_claims (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      week TEXT NOT NULL,
+      PRIMARY KEY (user_id, week)
+    );`);
+  // Rarezas: de común/rara/épica/legendaria a normal/plata/oro.
+  db.exec("UPDATE cards SET rarity = 'plata' WHERE rarity IN ('rara', 'epica'); UPDATE cards SET rarity = 'oro' WHERE rarity = 'legendaria';");
+
+  // Monedas GANADAS (internamente «xp»: dan el nivel y la clasificación): 1 por «me gusta» recibido, 2 por lección completada, 10 por cromo conseguido, 15 al hacerlo holográfico y lo que den los logros.
+  db.exec(`DROP VIEW IF EXISTS xp_events;
+    CREATE VIEW xp_events AS
+      SELECT author_id AS user_id, 1 AS xp, created_at AS at, 'like' AS source FROM likes
+      UNION ALL SELECT user_id, 2, completed_at, 'lesson' FROM lesson_progress
+      UNION ALL SELECT user_id, 10, unlocked_at, 'card' FROM user_cards
+      UNION ALL SELECT user_id, 15, holo_at, 'holo' FROM user_cards WHERE holo_at IS NOT NULL
+      UNION ALL SELECT user_id, xp, earned_at, 'achievement' FROM user_achievements
+      UNION ALL SELECT user_id, xp, updated_at, 'quiz' FROM quiz_results WHERE xp > 0
+      UNION ALL SELECT user_id, xp, created_at, 'reward' FROM rewards
+      UNION ALL SELECT user_id, amount, created_at, kind FROM coin_ledger WHERE amount > 0 AND kind <> 'pique';`);
+
+  // Monedero: lo ganado (xp_events) menos lo gastado (apuntes negativos de coin_ledger), más lo que llega por los piques
+  // (las monedas de un pique cambian de monedero, pero no cuentan como ganadas: no suben la clasificación ni el nivel).
+  db.exec(`DROP VIEW IF EXISTS coin_events;
+    CREATE VIEW coin_events AS
+      SELECT user_id, xp AS coins, at, source FROM xp_events
+      UNION ALL SELECT user_id, amount, created_at, kind FROM coin_ledger WHERE amount < 0 OR kind = 'pique';`);
+
+  const version = (db.prepare("PRAGMA user_version").get() as { user_version: number }).user_version;
+  if (version < 1) {
+    // v1: las sesiones pasan a guardarse como hash; convertimos las que ya existen para no cerrar la sesión a nadie.
+    const rows = db.prepare("SELECT token FROM sessions").all() as { token: string }[];
+    const upd = db.prepare("UPDATE sessions SET token = ? WHERE token = ?");
+    for (const r of rows) upd.run(createHash("sha256").update(r.token).digest("hex"), r.token);
+    db.exec("PRAGMA user_version = 1");
+  }
+}
+
+function seed(db: DatabaseSync) {
+  const hasCommunity = db.prepare("SELECT 1 FROM community WHERE id = 1").get();
+  if (!hasCommunity) {
+    db.prepare("INSERT INTO community (id, name, avatar, description) VALUES (1, ?, ?, ?)").run(
+      "IA para Vivir Mejor (by Pau)",
+      "/seed/avatar.png",
+      "La comunidad para aprender a usar la IA y vivir mejor."
+    );
+  }
+
+  const adminEmail = (process.env.ADMIN_EMAIL || "admin@local").toLowerCase();
+  const hasAdmin = db.prepare("SELECT 1 FROM users WHERE role = 'admin'").get();
+  if (!hasAdmin) {
+    const password = process.env.ADMIN_PASSWORD || "cambiame";
+    db.prepare(
+      "INSERT INTO users (id, email, name, password_hash, role, avatar) VALUES (?, ?, ?, ?, 'admin', ?)"
+    ).run(newId(), adminEmail, process.env.ADMIN_NAME || "Pau", hashPassword(password), "/seed/avatar.png");
+  }
+
+  const courseCount = (db.prepare("SELECT COUNT(*) AS n FROM courses").get() as { n: number }).n;
+  if (courseCount === 0) {
+    const insCourse = db.prepare(
+      "INSERT INTO courses (id, title, description, cover, position) VALUES (?, ?, ?, ?, ?)"
+    );
+    const insModule = db.prepare("INSERT INTO modules (id, course_id, title, position) VALUES (?, ?, ?, 0)");
+    SEED_COURSES.forEach((c, i) => {
+      const id = newId();
+      insCourse.run(id, c.title, c.description, `/seed/covers/${String(i + 1).padStart(2, "0")}.jpg`, i);
+      insModule.run(newId(), id, "Módulo 1");
+    });
+  }
+
+  // Categorías iniciales de la comunidad
+  const catCount = (db.prepare("SELECT COUNT(*) AS n FROM categories").get() as { n: number }).n;
+  if (catCount === 0) {
+    const ins = db.prepare("INSERT INTO categories (id, name, emoji, position, admins_only) VALUES (?, ?, ?, ?, ?)");
+    [
+      ["General", "💬", 0],
+      ["Preséntate", "👋", 0],
+      ["Dudas", "🙋", 0],
+      ["Logros", "🏆", 0],
+      ["Anuncios", "📣", 1],
+    ].forEach(([name, emoji, adminsOnly], i) => ins.run(newId(), name, emoji, i, adminsOnly));
+  }
+
+  // Un cromo por cada curso que todavía no lo tenga (menos «Más cursos próximamente»)
+  const missing = db
+    .prepare(
+      `SELECT c.id, c.title, c.position FROM courses c
+       WHERE NOT EXISTS (SELECT 1 FROM cards k WHERE k.course_id = c.id)`
+    )
+    .all() as { id: string; title: string; position: number }[];
+  const insCard = db.prepare(
+    "INSERT INTO cards (id, course_id, name, focus, rarity, active, position) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  );
+  for (const c of missing) {
+    const comingSoon = /próximamente/i.test(c.title);
+    insCard.run(
+      newId(), c.id, c.title.replace(/^[^\p{L}\d]+/u, "").trim() || c.title,
+      SEED_CARD_FOCUS[c.position] ?? 75, SEED_CARD_RARITY[c.position] ?? "comun", comingSoon ? 0 : 1, c.position
+    );
+  }
+}
+
+function open(): DatabaseSync {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  const db = new DatabaseSync(path.join(STORAGE_DIR, "app.db"), { timeout: 10000 });
+  // WAL: lecturas y escrituras a la vez; synchronous NORMAL es seguro con WAL y mucho más rápido.
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA temp_store = MEMORY; PRAGMA cache_size = -32000;");
+  db.exec(SCHEMA);
+  migrate(db);
+  seed(db);
+  return db;
+}
+
+// Se abre la primera vez que se usa (no al importar), para no bloquear la base de datos durante el build.
+const g = globalThis as unknown as { __db?: DatabaseSync };
+type Params = (string | number | null)[];
+type Stmt = {
+  get: (...p: Params) => unknown;
+  all: (...p: Params) => unknown[];
+  run: (...p: Params) => { changes: number | bigint };
+};
+
+function real(): DatabaseSync {
+  return g.__db ?? (g.__db = open());
+}
+
+// node:sqlite devuelve objetos sin prototipo; los copiamos a objetos normales
+// para poder pasarlos a componentes de cliente.
+export const db = {
+  prepare(sql: string): Stmt {
+    const s = real().prepare(sql);
+    return {
+      get: (...p) => {
+        const r = s.get(...p);
+        return r ? { ...r } : undefined;
+      },
+      all: (...p) => s.all(...p).map((r) => ({ ...r })),
+      run: (...p) => s.run(...p),
+    };
+  },
+  exec(sql: string) {
+    real().exec(sql);
+  },
+};
+
+export function tx<T>(fn: () => T): T {
+  db.exec("BEGIN");
+  try {
+    const r = fn();
+    db.exec("COMMIT");
+    return r;
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}

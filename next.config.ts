@@ -1,0 +1,53 @@
+import type { NextConfig } from "next";
+
+const isDev = process.env.NODE_ENV !== "production";
+
+// Política de seguridad del contenido: qué puede cargar la página y desde dónde.
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' https://www.youtube.com${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob:",
+  "font-src 'self' data:",
+  "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.loom.com https://fast.wistia.net https://drive.google.com",
+  `connect-src 'self' https://nominatim.openstreetmap.org${isDev ? " ws: wss:" : ""}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), payment=()" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
+];
+
+const nextConfig: NextConfig = {
+  serverExternalPackages: ["sanitize-html"],
+  poweredByHeader: false,
+  // Reenviar la consola del navegador escribe en .next/dev/logs y, con varias pestañas abiertas,
+  // provocaba recargas en bucle en desarrollo.
+  logging: { browserToTerminal: false },
+  // El servidor MCP de desarrollo guarda en .next/dev/logs lo que pasa en el navegador; cada escritura
+  // recompilaba y recargaba las pestañas abiertas, que volvían a escribir: un bucle de recargas.
+  experimental: { mcpServer: false },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;

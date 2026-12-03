@@ -1,0 +1,73 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Avatar from "@/components/Avatar";
+import Comments from "@/components/community/Comments";
+import CommunitySidebar from "@/components/community/CommunitySidebar";
+import LikeButton from "@/components/community/LikeButton";
+import PostActions from "@/components/community/PostActions";
+import { requireUser } from "@/lib/auth";
+import { levelFor } from "@/lib/levels";
+import { getPost, listCategories, listComments, timeAgo } from "@/lib/social";
+
+export default async function PostPage({ params }: PageProps<"/community/[postId]">) {
+  const { postId } = await params;
+  const user = await requireUser();
+  const isAdmin = user.role === "admin";
+  const post = getPost(user.id, postId);
+  if (!post) notFound();
+  const comments = listComments(user.id, postId).map(({ created_at, ...c }) => ({ ...c, when: timeAgo(created_at) }));
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="min-w-0">
+        <Link href="/community" className="mb-4 inline-block text-[15px] text-mute hover:text-ink">
+          ‹ Volver a la comunidad
+        </Link>
+        <article className="rounded-2xl border border-line bg-white p-6">
+          <div className="flex items-center gap-3">
+            <Avatar user={{ id: post.user_id, name: post.user_name, avatar: post.user_avatar }} size={44} level={levelFor(post.user_points)} />
+            <div className="min-w-0 flex-1 text-[15px] leading-tight">
+              <Link href={`/members/${post.user_id}`} className="font-bold hover:underline">
+                {post.user_name}
+              </Link>
+              <div className="text-[13px] text-mute">
+                {timeAgo(post.created_at)}
+                {post.updated_at && " · editado"}
+                {post.category_name && (
+                  <>
+                    {" · "}
+                    <Link href={`/community?c=${post.category_id}`} className="hover:underline">
+                      {post.category_emoji} {post.category_name}
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+            {post.pinned ? <span className="rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">📌 Fijado</span> : null}
+            <PostActions
+              post={{ id: post.id, title: post.title, body: post.body, category_id: post.category_id }}
+              pinned={!!post.pinned}
+              canEdit={post.user_id === user.id || isAdmin}
+              isAdmin={isAdmin}
+              categories={listCategories()}
+            />
+          </div>
+          <h1 className="mt-4 text-2xl font-bold leading-tight">{post.title}</h1>
+          {post.body && <div className="prose-lesson mt-3" dangerouslySetInnerHTML={{ __html: post.body }} />}
+          <div className="mt-5 flex items-center gap-4 border-t border-line pt-3">
+            <LikeButton kind="post" id={post.id} count={post.likes} liked={!!post.liked} own={post.user_id === user.id} />
+            <span className="text-[15px] text-mute">
+              {post.comments} {post.comments === 1 ? "comentario" : "comentarios"}
+            </span>
+          </div>
+          <div className="mt-5 border-t border-line pt-5">
+            <Comments postId={post.id} comments={comments} me={{ id: user.id, name: user.name, avatar: user.avatar, isAdmin }} />
+          </div>
+        </article>
+      </div>
+      <div className="hidden lg:block">
+        <CommunitySidebar isAdmin={isAdmin} />
+      </div>
+    </div>
+  );
+}

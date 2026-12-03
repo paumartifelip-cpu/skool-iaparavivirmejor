@@ -1,0 +1,90 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { openNotifications } from "@/lib/client-actions";
+import { type NotificationItem } from "@/lib/social-actions";
+import Avatar from "./Avatar";
+import { BellIcon } from "./icons";
+
+const TEXT: Record<NotificationItem["kind"], string> = {
+  like_post: "le ha gustado tu publicación",
+  like_comment: "le ha gustado tu comentario en",
+  comment: "ha comentado en",
+  reply: "ha respondido a tu comentario en",
+};
+
+function ago(sql: string) {
+  const s = (Date.now() - new Date(sql.replace(" ", "T") + "Z").getTime()) / 1000;
+  if (s < 60) return "ahora";
+  if (s < 3600) return `hace ${Math.floor(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.floor(s / 3600)} h`;
+  return `hace ${Math.floor(s / 86400)} d`;
+}
+
+export default function NotificationBell({ unread }: { unread: number }) {
+  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState<NotificationItem[] | null>(null);
+  const [count, setCount] = useState(unread);
+  const [prevUnread, setPrevUnread] = useState(unread);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Si el servidor trae un número nuevo (al navegar), lo mostramos.
+  if (unread !== prevUnread) {
+    setPrevUnread(unread);
+    setCount(unread);
+  }
+
+  useEffect(() => {
+    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+
+  async function toggle() {
+    if (open) return setOpen(false);
+    setOpen(true);
+    setItems(await openNotifications());
+    setCount(0);
+  }
+
+  return (
+    <div className="relative" ref={ref}>
+      <button onClick={toggle} title="Notificaciones" className="relative block">
+        <BellIcon className={`h-6 w-6 ${count > 0 ? "bell-ring" : ""}`} />
+        {count > 0 && (
+          <span className="badge-pop absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-badge px-1 text-[11px] font-bold text-white">
+            {count > 9 ? "9+" : count}
+          </span>
+        )}
+      </button>
+      {open && (
+        <div className="absolute right-0 top-10 z-30 w-[360px] max-w-[90vw] rounded-xl border border-line bg-white shadow-lg">
+          <div className="border-b border-line px-4 py-3 font-bold text-ink">Notificaciones</div>
+          <div className="max-h-[420px] overflow-y-auto">
+            {items === null ? (
+              <p className="p-6 text-center text-sm text-mute">Cargando…</p>
+            ) : items.length === 0 ? (
+              <p className="p-6 text-center text-sm text-mute">Nada nuevo por aquí. Cuando alguien comente o dé «me gusta» a lo tuyo, lo verás aquí.</p>
+            ) : (
+              items.map((n) => (
+                <Link
+                  key={n.id}
+                  href={`/community/${n.post_id}${n.kind === "like_post" ? "" : "#comentarios"}`}
+                  onClick={() => setOpen(false)}
+                  className={`flex gap-3 px-4 py-3 text-[14px] leading-snug text-ink hover:bg-page ${n.read ? "" : "bg-[#e8f1fc]"}`}
+                >
+                  <Avatar user={{ name: n.actor_name, avatar: n.actor_avatar }} size={36} link={false} />
+                  <div className="min-w-0">
+                    <b>{n.actor_name}</b> {TEXT[n.kind]} <b>«{n.post_title}»</b>
+                    <div className="mt-0.5 text-[12px] text-mute">{ago(n.created_at)}</div>
+                  </div>
+                </Link>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,80 @@
+"use client";
+
+import Coin from "@/components/coins/Coin";
+import { useOptimistic, useRef, useState, useTransition } from "react";
+import { toggleLessonComplete } from "@/lib/client-actions";
+import { type UnlockResult } from "@/lib/actions";
+import { burst, haptic, rain, sounds } from "@/lib/fx";
+import { CheckCircleIcon } from "./icons";
+import UnlockCelebration from "./UnlockCelebration";
+
+/** Celebración de una lección dorada (huevo de pascua): lluvia de monedas y aviso. */
+export function celebrateGolden(xp: number, setNote: (s: string | null) => void) {
+  sounds.coins();
+  haptic([10, 30, 10, 30, 10]);
+  rain(["coin", "✨", "coin", "💛"], 50, 2800);
+  setNote(`✨ ¡Lección dorada! Te ha tocado +${xp} monedas extra`);
+  setTimeout(() => setNote(null), 4500);
+}
+
+export default function CompleteButton({ lessonId, done }: { lessonId: string; done: boolean }) {
+  const [optimistic, setOptimistic] = useOptimistic(done);
+  const [unlocked, setUnlocked] = useState<UnlockResult>(null);
+  const [floats, setFloats] = useState<number[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [, start] = useTransition();
+  const btn = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button
+        ref={btn}
+        title={optimistic ? "Marcar como no completada" : "Marcar como completada"}
+        onClick={() =>
+          start(async () => {
+            setOptimistic(!optimistic);
+            if (!optimistic) {
+              const id = Date.now();
+              setFloats((f) => [...f, id]);
+              setTimeout(() => setFloats((f) => f.filter((x) => x !== id)), 1500);
+              if (btn.current) burst(btn.current, { colors: ["#34c759", "#30d158", "#0071e3", "#ffd60a"], count: 16, spread: 60 });
+              sounds.done();
+              haptic(15);
+            }
+            try {
+              const result = await toggleLessonComplete(lessonId);
+              if (result.golden) celebrateGolden(result.golden, setNote);
+              if (result.unlock) setUnlocked(result.unlock);
+            } catch (e) {
+              // El botón vuelve solo a su estado real; avisamos sin tirar la página.
+              setError(e instanceof Error ? e.message : "No se ha podido guardar. Inténtalo otra vez.");
+              setTimeout(() => setError(null), 4000);
+            }
+          })
+        }
+        className={`relative flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition ${
+          optimistic ? "border-[#bfe5cb] bg-[#effaf2] text-[#166534]" : "border-line hover:bg-page"
+        }`}
+      >
+        {floats.map((id) => (
+          <span key={id} className="xp-float whitespace-nowrap rounded-full bg-[#ffcd2e] px-2.5 py-1 text-[13px] font-bold text-[#5a3b00] shadow">
+            +2 <Coin />
+          </span>
+        ))}
+        <CheckCircleIcon done={optimistic} className={`h-5 w-5 ${optimistic ? "check-pop" : ""}`} />
+        {optimistic ? "Completada" : "Completar"}
+      </button>
+      {(error || note) && (
+        <p
+          role="status"
+          className={`toast-in fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg ${
+            note ? "bg-gradient-to-r from-[#f7d774] via-[#ffe9a8] to-[#e8b730] text-[#5a3d00]" : "bg-ink text-white"
+          }`}
+        >
+          {note ?? error}
+        </p>
+      )}
+      {unlocked && <UnlockCelebration result={unlocked} onClose={() => setUnlocked(null)} />}
+    </>
+  );
+}

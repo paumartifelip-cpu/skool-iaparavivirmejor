@@ -1,0 +1,57 @@
+import "server-only";
+import { db } from "./db";
+import { QUIZ_PASS } from "./quiz";
+
+/** XP extra al hacer holográfico un cromo (se suma en la vista xp_events de db.ts). */
+export const XP_HOLO = 15;
+
+export type TestStatus = { tests: number; passed: number };
+
+/** Cuántas lecciones publicadas del curso tienen test y cuántas ha aprobado el usuario (≥ 70 %). */
+export function courseTestStatus(userId: string, courseId: string): TestStatus {
+  return db
+    .prepare(
+      `SELECT COUNT(*) AS tests,
+         COALESCE(SUM(CASE WHEN r.total > 0 AND r.best_score * 1.0 / r.total >= ? THEN 1 ELSE 0 END), 0) AS passed
+       FROM lessons l
+       LEFT JOIN quiz_results r ON r.lesson_id = l.id AND r.user_id = ?
+       WHERE l.course_id = ? AND l.published = 1
+         AND EXISTS (SELECT 1 FROM quiz_questions q WHERE q.lesson_id = l.id)`
+    )
+    .get(QUIZ_PASS, userId, courseId) as TestStatus;
+}
+
+/** Estado de los tests de todos los cursos para un usuario (para el álbum). */
+export function allTestStatus(userId: string): Record<string, TestStatus> {
+  const rows = db
+    .prepare(
+      `SELECT l.course_id, COUNT(*) AS tests,
+         COALESCE(SUM(CASE WHEN r.total > 0 AND r.best_score * 1.0 / r.total >= ? THEN 1 ELSE 0 END), 0) AS passed
+       FROM lessons l
+       LEFT JOIN quiz_results r ON r.lesson_id = l.id AND r.user_id = ?
+       WHERE l.published = 1 AND EXISTS (SELECT 1 FROM quiz_questions q WHERE q.lesson_id = l.id)
+       GROUP BY l.course_id`
+    )
+    .all(QUIZ_PASS, userId) as (TestStatus & { course_id: string })[];
+  return Object.fromEntries(rows.map(({ course_id, ...s }) => [course_id, s]));
+}
+
+export type HoloResult = { name: string; ability: string } | null;
+
+/**
+ * Hace holográfico el cromo del curso si el usuario ya lo tiene (terminó el curso) y ha aprobado todos sus tests.
+ * Solo una vez: devuelve el cromo si acaba de hacerse holográfico, o null.
+ */
+export function tryHoloCard(userId: string, courseId: string): HoloResult {
+  const card = db
+    .prepare(
+      `SELECT u.id, u.holo_at, k.name, k.ability FROM user_cards u JOIN cards k ON k.id = u.card_id
+       WHERE u.user_id = ? AND k.course_id = ?`
+    )
+    .get(userId, courseId) as { id: string; holo_at: string | null; name: string; ability: string } | undefined;
+  if (!card || card.holo_at) return null;
+  const t = courseTestStatus(userId, courseId);
+  if (!t.tests || t.passed < t.tests) return null;
+  db.prepare("UPDATE user_cards SET holo_at = datetime('now') WHERE id = ? AND holo_at IS NULL").run(card.id);
+  return { name: card.name, ability: card.ability };
+}
