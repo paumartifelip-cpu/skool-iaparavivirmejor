@@ -140,7 +140,8 @@ async function deletePostImpl(id: string) {
 }
 
 async function togglePinImpl(id: string) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:togglePin", id);
   db.prepare("UPDATE posts SET pinned = 1 - pinned WHERE id = ?").run(id);
   revalidatePath("/community", "layout");
 }
@@ -197,7 +198,8 @@ async function deleteCommentImpl(id: string) {
 // ---------- Categorías ----------
 
 async function saveCategoriesImpl(cats: { id?: string; name: string; emoji: string; admins_only: boolean }[]) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:saveCategories", "");
   const keep = new Set<string>();
   db.exec("BEGIN");
   try {
@@ -231,7 +233,8 @@ async function saveCategoriesImpl(cats: { id?: string; name: string; emoji: stri
 // ---------- Calendario ----------
 
 async function saveEventImpl(form: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:saveEvent", "");
   const id = str(form.get("id"));
   const title = str(form.get("title"), 200);
   const startsAt = str(form.get("starts_at"), 40);
@@ -259,7 +262,8 @@ async function saveEventImpl(form: FormData) {
 }
 
 async function deleteEventImpl(id: string) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:deleteEvent", id);
   db.prepare("DELETE FROM events WHERE id = ?").run(id);
   revalidatePath("/calendar");
 }
@@ -344,7 +348,8 @@ async function removeMemberImpl(userId: string) {
 // ---------- Acerca de y niveles (admin) ----------
 
 async function updateAboutImpl(form: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:updateAbout", "");
   db.prepare("UPDATE community SET about_html = ?, about_media = ?, price_text = ?, description = ? WHERE id = 1").run(
     cleanHtml(String(form.get("about_html") ?? "")),
     cleanUrl(str(form.get("about_media"))),
@@ -355,7 +360,8 @@ async function updateAboutImpl(form: FormData) {
 }
 
 async function saveLevelNamesImpl(names: string[]) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:saveLevelNames", String(names.length));
   if (names.length !== LEVEL_POINTS.length) throw new UserError("Faltan niveles.");
   db.prepare("UPDATE community SET level_names = ? WHERE id = 1").run(
     JSON.stringify(names.map((n, i) => n.trim().slice(0, 40) || `Nivel ${i + 1}`))

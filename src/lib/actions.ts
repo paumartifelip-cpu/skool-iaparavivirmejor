@@ -135,7 +135,8 @@ function nextPosition(table: "courses" | "modules" | "lessons" | "cards", groupC
 // ---------- Comunidad ----------
 
 async function updateCommunityImpl(form: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:updateCommunity", "");
   db.prepare("UPDATE community SET name = ?, avatar = ?, description = ? WHERE id = 1").run(
     str(form.get("name"), 120) || "Mi comunidad",
     cleanUrl(str(form.get("avatar"))),
@@ -147,7 +148,8 @@ async function updateCommunityImpl(form: FormData) {
 // ---------- Cursos ----------
 
 async function saveCourseImpl(form: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:saveCourse", "");
   const id = str(form.get("id"));
   const title = str(form.get("title"), 200);
   if (!title) throw new UserError("El curso necesita un título.");
@@ -220,7 +222,8 @@ async function deleteCourseImpl(id: string) {
 }
 
 async function moveCourseImpl(id: string, dir: -1 | 1) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:moveCourse", id);
   moveRow("courses", id, dir);
   revalidatePath("/classroom");
 }
@@ -228,7 +231,8 @@ async function moveCourseImpl(id: string, dir: -1 | 1) {
 // ---------- Módulos ----------
 
 async function addModuleImpl(courseId: string, title: string) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:addModule", courseId);
   db.prepare("INSERT INTO modules (id, course_id, title, position) VALUES (?, ?, ?, ?)").run(
     newId(),
     courseId,
@@ -239,7 +243,8 @@ async function addModuleImpl(courseId: string, title: string) {
 }
 
 async function renameModuleImpl(id: string, title: string) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:renameModule", id);
   const m = db.prepare("SELECT course_id FROM modules WHERE id = ?").get(id) as { course_id: string } | undefined;
   if (!m) return;
   db.prepare("UPDATE modules SET title = ? WHERE id = ?").run(title.trim().slice(0, 200) || "Módulo", id);
@@ -256,7 +261,8 @@ async function deleteModuleImpl(id: string) {
 }
 
 async function moveModuleImpl(id: string, dir: -1 | 1) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:moveModule", id);
   const m = db.prepare("SELECT course_id FROM modules WHERE id = ?").get(id) as { course_id: string } | undefined;
   moveRow("modules", id, dir, "course_id");
   if (m) revalidatePath(`/classroom/${m.course_id}`);
@@ -265,7 +271,8 @@ async function moveModuleImpl(id: string, dir: -1 | 1) {
 // ---------- Lecciones ----------
 
 async function addLessonImpl(moduleId: string) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:addLesson", moduleId);
   const m = db.prepare("SELECT course_id FROM modules WHERE id = ?").get(moduleId) as
     | { course_id: string }
     | undefined;
@@ -279,7 +286,8 @@ async function addLessonImpl(moduleId: string) {
 }
 
 async function saveLessonImpl(form: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:saveLesson", "");
   const id = str(form.get("id"));
   const l = db.prepare("SELECT course_id FROM lessons WHERE id = ?").get(id) as { course_id: string } | undefined;
   if (!l) throw new UserError("Lección no encontrada.");
@@ -305,7 +313,8 @@ async function deleteLessonImpl(id: string) {
 }
 
 async function moveLessonImpl(id: string, dir: -1 | 1) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:moveLesson", id);
   const l = db.prepare("SELECT course_id FROM lessons WHERE id = ?").get(id) as { course_id: string } | undefined;
   moveRow("lessons", id, dir, "module_id");
   if (l) revalidatePath(`/classroom/${l.course_id}`);
@@ -393,7 +402,8 @@ function unlockCourseCard(userId: string, courseId: string): UnlockResult {
 
 /** Recoloca los cursos recibidos (en su nuevo orden) en los huecos que ocupaban. */
 async function reorderCoursesImpl(ids: string[]) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:reorderCourses", `${ids.length} cursos`);
   tx(() => {
     const all = (db.prepare("SELECT id FROM courses ORDER BY position, rowid").all() as { id: string }[]).map((r) => r.id);
     const moved = new Set(ids);
@@ -408,7 +418,8 @@ async function reorderCoursesImpl(ids: string[]) {
 
 /** Guarda el orden completo del índice de un curso: módulos y lecciones (también entre módulos). */
 async function reorderCourseTreeImpl(courseId: string, layout: { moduleId: string; lessonIds: string[] }[]) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:reorderCourseTree", courseId);
   tx(() => {
     const modIds = new Set(
       (db.prepare("SELECT id FROM modules WHERE course_id = ?").all(courseId) as { id: string }[]).map((r) => r.id)
@@ -436,7 +447,8 @@ async function patchLessonImpl(
   id: string,
   patch: { title?: string; video_url?: string | null; content?: string; published?: boolean }
 ) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:patchLesson", id);
   const l = db.prepare("SELECT course_id FROM lessons WHERE id = ?").get(id) as { course_id: string } | undefined;
   if (!l) throw new UserError("Lección no encontrada.");
   if (patch.title !== undefined) {
@@ -458,7 +470,8 @@ async function patchLessonImpl(
 // ---------- Cromos especiales ----------
 
 async function saveSpecialCardImpl(form: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:saveSpecialCard", "");
   const id = str(form.get("id"));
   const name = str(form.get("card_name"), 80);
   if (!name) throw new UserError("El cromo necesita un nombre.");
@@ -477,7 +490,8 @@ async function saveSpecialCardImpl(form: FormData) {
 }
 
 async function deleteSpecialCardImpl(id: string) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:deleteSpecialCard", id);
   db.prepare("DELETE FROM cards WHERE id = ? AND course_id IS NULL").run(id);
   revalidatePath("/album", "layout");
 }

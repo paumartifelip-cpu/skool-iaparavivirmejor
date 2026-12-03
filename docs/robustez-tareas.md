@@ -60,7 +60,7 @@ Leyenda: [x] hecho y comprobado · [ ] pendiente
 ## G. Pruebas automáticas
 41. [x] Prueba: sin sesión, ninguna página privada se ve.
 42. [x] Prueba: un miembro no puede abrir ninguna página ni acción de admin.
-43. [ ] Prueba: dos cobros a la vez del mismo premio solo pagan uno.
-44. [ ] Prueba de carga: muchas peticiones seguidas y la web sigue respondiendo.
-45. [ ] Registro (auditoría) de las acciones de administración.
-46. [ ] Guía de despliegue: variables, copias, restaurar y qué hacer si algo falla.
+43. [x] Prueba: dos cobros a la vez del mismo premio solo pagan uno.
+44. [x] Prueba de carga: muchas peticiones seguidas y la web sigue respondiendo.
+45. [x] Registro (auditoría) de las acciones de administración.
+46. [x] Guía de despliegue: variables, copias, restaurar y qué hacer si algo falla.

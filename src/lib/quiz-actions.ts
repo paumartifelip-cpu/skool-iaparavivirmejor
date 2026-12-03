@@ -5,6 +5,7 @@ import { lessonCourseFor } from "./access";
 import { limit } from "./rate-limit";
 import { requireAdmin, requireUser } from "./auth";
 import { db, newId } from "./db";
+import { audit } from "./audit";
 import { guard, UserError } from "./errors";
 import { tryHoloCard } from "./holo";
 import { getQuiz, QUIZ_PASS, XP_PASS, XP_PERFECT, type QuizQuestion } from "./quiz";
@@ -12,7 +13,8 @@ import { getQuiz, QUIZ_PASS, XP_PASS, XP_PERFECT, type QuizQuestion } from "./qu
 const clip = (s: string, max: number) => String(s ?? "").trim().slice(0, max);
 
 async function saveQuizImpl(lessonId: string, questions: Omit<QuizQuestion, "id">[]) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:saveQuiz", lessonId);
   const lesson = db.prepare("SELECT course_id FROM lessons WHERE id = ?").get(lessonId) as { course_id: string } | undefined;
   if (!lesson) throw new UserError("La lección ya no existe.");
   if (questions.length > 30) throw new UserError("Como mucho 30 preguntas por lección.");
