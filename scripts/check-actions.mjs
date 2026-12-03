@@ -31,7 +31,7 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".ts"))) {
     const impl = body.match(/guard\((\w+)/)?.[1];
     if (impl && bodies[impl]) body = bodies[impl];
     const head = body.split("\n").slice(0, 12).join("\n");
-    const user = /require(User|Admin)\(|getCurrentUser\(|requireFeature\(/.test(head);
+    const user = /require(User|Admin)\(|getCurrentUser\(|requireFeature\(|player\(/.test(head);
     const admin = /requireAdmin\(/.test(head);
     if (!user) {
       console.log(`✗ ${f} · ${name}: no comprueba la sesión al principio`);

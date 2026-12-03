@@ -3,15 +3,24 @@
 import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "./auth";
-import { db } from "./db";
+import { db, tx } from "./db";
 import { guard, UserError } from "./errors";
+import { limit } from "./rate-limit";
 import { balanceOf, CHEST_ODDS, chestReadyAt, RESCUE_PRICE, rescueOffer } from "./coins";
 import { collectMint, grantPack, LEVEL_COST, MAX_LEVEL, ownedCards, packDropsFor, packPrice, PACKS } from "./card-power";
 import { requireFeature } from "./unlocks";
 
+/** Quien juega: con sesión y sin pasarse de velocidad (frena scripts que pulsan mil veces). */
+const player = async () => {
+  const u = await requireUser();
+  limit(u, "game");
+  return u;
+};
+
+
 /** Abre el cofre gratis (uno cada 4 horas). Devuelve qué cofre ha salido y cuántas monedas da. */
 async function openFreeChestImpl() {
-  const user = await requireUser();
+  const user = await player();
   if (chestReadyAt(user.id)) throw new UserError("Tu cofre aún se está cargando.");
   let roll = randomInt(100);
   const tier = CHEST_ODDS.find((t) => (roll -= t.pct) < 0) ?? CHEST_ODDS[0];
@@ -28,12 +37,11 @@ async function openFreeChestImpl() {
 
 /** Tienda: rescate de racha. Rellena el día que te saltaste. */
 async function buyRescueImpl() {
-  const user = await requireUser();
+  const user = await player();
   const offer = rescueOffer(user.id);
   if (!offer) throw new UserError("Ahora mismo no tienes ninguna racha que rescatar.");
   if (balanceOf(user.id) < RESCUE_PRICE) throw new UserError(`Te faltan monedas: cuesta ${RESCUE_PRICE} monedas.`);
-  db.exec("BEGIN");
-  try {
+  tx(() => {
     db.prepare("INSERT OR IGNORE INTO user_days (user_id, day) VALUES (?, ?)").run(user.id, offer.day);
     db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'buy_rescue', ?, ?)").run(
       user.id,
@@ -41,32 +49,17 @@ async function buyRescueImpl() {
       offer.day,
       `Racha de ${offer.streak} días`,
     );
-    db.exec("COMMIT");
-  } catch (e) {
-    db.exec("ROLLBACK");
-    throw e;
-  }
+  });
   revalidatePath("/", "layout");
   return { streak: offer.streak };
 }
 
-function tx<T>(fn: () => T): T {
-  db.exec("BEGIN");
-  try {
-    const r = fn();
-    db.exec("COMMIT");
-    return r;
-  } catch (e) {
-    db.exec("ROLLBACK");
-    throw e;
-  }
-}
 
 export type { PackDrop } from "./card-power";
 
 /** Compra un sobre: copias al azar de cromos que ya tienes. */
 async function buyPackImpl(packId: string) {
-  const user = await requireUser();
+  const user = await player();
   const pack = PACKS.find((p) => p.id === packId);
   if (!pack) throw new UserError("Ese sobre no existe.");
   requireFeature(user, "sobres");
@@ -89,7 +82,7 @@ async function buyPackImpl(packId: string) {
 
 /** Sube un cromo de nivel gastando copias y monedas. */
 async function upgradeCardImpl(cardId: string) {
-  const user = await requireUser();
+  const user = await player();
   const row = db.prepare("SELECT level, copies FROM user_cards WHERE user_id = ? AND card_id = ?").get(user.id, String(cardId)) as
     | { level: number; copies: number }
     | undefined;
@@ -119,7 +112,7 @@ async function upgradeCardImpl(cardId: string) {
 
 /** Recoge las monedas que han producido tus cromos. */
 async function collectCoinsImpl() {
-  const user = await requireUser();
+  const user = await player();
   const coins = collectMint(user.id);
   if (!coins) throw new UserError("Tus cromos aún no han producido ninguna moneda entera. Vuelve en un rato.");
   revalidatePath("/", "layout");

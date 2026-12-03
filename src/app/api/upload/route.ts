@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
   const limit = isAdmin ? MAX_BYTES : MEMBER_MAX_BYTES;
   const original = decodeURIComponent(req.headers.get("x-filename") ?? "");
   const ext = path.extname(original).toLowerCase();
-  if (!ALLOWED[kind]?.includes(ext)) {
+  if (!Object.hasOwn(ALLOWED, kind) || !ALLOWED[kind].includes(ext)) {
     return Response.json({ error: `Tipo de archivo no permitido (${ext || "sin extensión"})` }, { status: 400 });
   }
   const size = Number(req.headers.get("content-length") ?? 0);

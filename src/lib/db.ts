@@ -281,6 +281,8 @@ CREATE TABLE IF NOT EXISTS pique_log (
 );
 CREATE INDEX IF NOT EXISTS idx_pique_actor ON pique_log(actor_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_pique_target ON pique_log(target_id, created_at);
+-- Cada pique solo se puede devolver una vez (aunque lleguen dos peticiones a la vez)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_pique_revenge_once ON pique_log(revenge_of) WHERE revenge_of IS NOT NULL;
 `;
 
 /** Añade una columna si todavía no existe (migraciones sencillas). */
@@ -500,8 +502,16 @@ export const db = {
   },
 };
 
+let txDepth = 0;
+/**
+ * Todo o nada: si algo falla a mitad, no queda nada a medias (ni monedas cobradas sin premio).
+ * BEGIN IMMEDIATE reserva la escritura desde el principio: aunque haya varias copias del servidor,
+ * dos cobros del mismo premio no se pueden cruzar. Si ya estamos dentro de una, se reutiliza.
+ */
 export function tx<T>(fn: () => T): T {
-  db.exec("BEGIN");
+  if (txDepth > 0) return fn();
+  db.exec("BEGIN IMMEDIATE");
+  txDepth++;
   try {
     const r = fn();
     db.exec("COMMIT");
@@ -509,5 +519,7 @@ export function tx<T>(fn: () => T): T {
   } catch (e) {
     db.exec("ROLLBACK");
     throw e;
+  } finally {
+    txDepth--;
   }
 }

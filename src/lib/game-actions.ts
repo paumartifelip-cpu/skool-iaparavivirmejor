@@ -4,8 +4,9 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "./auth";
 import { balanceOf, weekWindow } from "./coins";
-import { db } from "./db";
+import { db, tx } from "./db";
 import { guard, UserError } from "./errors";
+import { limit } from "./rate-limit";
 import { grantPack, packDropsFor } from "./card-power";
 import { collectMint } from "./card-power";
 import { buildingLevel } from "./city";
@@ -27,17 +28,14 @@ import { eventAt, FOCO_TAKE, PIQUES, type PiqueKind } from "./game-rules";
 import { requireFeature } from "./unlocks";
 import { getPique, inspectionPreview, leagueMates, piquesLeft, tradeOptions } from "./pique";
 
-function tx<T>(fn: () => T): T {
-  db.exec("BEGIN");
-  try {
-    const r = fn();
-    db.exec("COMMIT");
-    return r;
-  } catch (e) {
-    db.exec("ROLLBACK");
-    throw e;
-  }
-}
+/** Quien juega: con sesión y sin pasarse de velocidad (frena scripts que pulsan mil veces). */
+const player = async () => {
+  const u = await requireUser();
+  limit(u, "game");
+  return u;
+};
+
+
 
 const ledger = db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, ?, ?, ?)");
 const nameOf = (id: string) => (db.prepare("SELECT name FROM users WHERE id = ?").get(id) as { name: string } | undefined)?.name;
@@ -45,7 +43,7 @@ const nameOf = (id: string) => (db.prepare("SELECT name FROM users WHERE id = ?"
 // ---------- La tirada ----------
 
 async function seeRollImpl() {
-  const user = await requireUser();
+  const user = await player();
   const r = claimTodayRoll(user.id);
   revalidatePath("/", "layout");
   return {
@@ -76,7 +74,7 @@ const toHit = (h: Hit) => ({
 
 /** Casino: repite tu tirada con tus dados. */
 async function rerollImpl() {
-  const user = await requireUser();
+  const user = await player();
   requireFeature(user, "ciudad");
   const r = rerollToday(user.id);
   revalidatePath("/", "layout");
@@ -86,9 +84,10 @@ async function rerollImpl() {
 // ---------- Tu ciudad ----------
 
 async function buildImpl(building: string) {
-  const user = await requireUser();
+  const user = await player();
   requireFeature(user, "ciudad");
-  const b = BUILDINGS[building as BuildingId];
+  // Object.hasOwn: que «toString», «constructor»… no cuenten como edificios
+  const b = typeof building === "string" && Object.hasOwn(BUILDINGS, building) ? BUILDINGS[building as BuildingId] : null;
   if (!b) throw new UserError("Ese edificio no existe.");
   const level = buildingLevel(user.id, building as BuildingId);
   if (level >= BUILDING_COST.length) throw new UserError(`${b.name} ya está al nivel máximo.`);
@@ -109,8 +108,9 @@ async function buildImpl(building: string) {
 // ---------- Pase de temporada ----------
 
 async function claimTierImpl(k: number) {
-  const user = await requireUser();
+  const user = await player();
   const st = seasonState(user.id);
+  if (!Number.isInteger(Number(k))) throw new UserError("Ese escalón no existe.");
   const t = st.tiers.find((x) => x.k === Number(k));
   if (!t) throw new UserError("Ese escalón no existe.");
   if (!t.reached) throw new UserError(`Aún no has llegado a este escalón: te faltan ${(t.k * TIER_POINTS) - st.points} puntos.`);
@@ -146,8 +146,8 @@ async function claimTierImpl(k: number) {
 }
 
 async function setFrameImpl(frame: string | null) {
-  const user = await requireUser();
-  if (frame !== null && !(frame in FRAMES)) throw new UserError("Ese marco no existe.");
+  const user = await player();
+  if (frame !== null && (typeof frame !== "string" || !Object.hasOwn(FRAMES, frame))) throw new UserError("Ese marco no existe.");
   if (frame) {
     const k = { bronce: 8, plata: 16, oro: 24 }[frame as FrameId];
     if (!db.prepare("SELECT 1 FROM season_claims WHERE user_id = ? AND tier = ?").get(user.id, k)) throw new UserError("Aún no tienes ese marco.");
@@ -162,12 +162,14 @@ async function setFrameImpl(frame: string | null) {
 const cleanName = (s: unknown) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, 30);
 
 async function createGangImpl(input: { name: string; emoji: string }) {
-  const user = await requireUser();
+  const user = await player();
+  if (!input || typeof input !== "object") throw new UserError("Datos no válidos.");
   requireFeature(user, "pandillas");
   if (gangIdOf(user.id)) throw new UserError("Ya estás en una pandilla. Sal de ella para crear otra.");
   const name = cleanName(input.name);
   if (name.length < 3) throw new UserError("Ponle un nombre de al menos 3 letras.");
   if (db.prepare("SELECT 1 FROM gangs WHERE lower(name) = lower(?)").get(name)) throw new UserError("Ya hay una pandilla con ese nombre.");
+  if (/[<>{}\\]|https?:/i.test(name)) throw new UserError("El nombre solo puede llevar letras, números y emojis.");
   const emoji = GANG_EMOJIS.includes(input.emoji) ? input.emoji : GANG_EMOJIS[0];
   const id = randomBytes(8).toString("hex");
   tx(() => {
@@ -179,10 +181,11 @@ async function createGangImpl(input: { name: string; emoji: string }) {
 }
 
 async function joinGangImpl(gangId: string) {
-  const user = await requireUser();
+  const user = await player();
   requireFeature(user, "pandillas");
   if (gangIdOf(user.id)) throw new UserError("Ya estás en una pandilla. Sal de ella para unirte a otra.");
-  const g = getGang(String(gangId));
+  if (typeof gangId !== "string" || gangId.length > 64) throw new UserError("Esa pandilla ya no existe.");
+  const g = getGang(gangId);
   if (!g) throw new UserError("Esa pandilla ya no existe.");
   if (g.members.length >= GANG_MAX) throw new UserError(`${g.name} ya está llena (${GANG_MAX} miembros).`);
   db.prepare("INSERT INTO gang_members (user_id, gang_id) VALUES (?, ?)").run(user.id, g.id);
@@ -191,7 +194,7 @@ async function joinGangImpl(gangId: string) {
 }
 
 async function leaveGangImpl() {
-  const user = await requireUser();
+  const user = await player();
   const id = gangIdOf(user.id);
   if (!id) throw new UserError("No estás en ninguna pandilla.");
   tx(() => {
@@ -208,7 +211,7 @@ async function leaveGangImpl() {
 }
 
 async function claimGangRewardImpl() {
-  const user = await requireUser();
+  const user = await player();
   const id = gangIdOf(user.id);
   if (!id) throw new UserError("No estás en ninguna pandilla.");
   const g = getGang(id)!;
@@ -229,7 +232,7 @@ async function claimGangRewardImpl() {
 // ---------- Avisos ----------
 
 async function ackNoticesImpl() {
-  const user = await requireUser();
+  const user = await player();
   db.prepare("UPDATE game_notices SET seen_at = datetime('now') WHERE user_id = ? AND seen_at IS NULL").run(user.id);
   return true;
 }
@@ -239,8 +242,9 @@ async function ackNoticesImpl() {
 type PiqueInput = { kind: PiqueKind; targetId?: string; give?: string; take?: string; revengeOf?: string };
 
 async function playPiqueImpl(input: PiqueInput) {
-  const user = await requireUser();
-  const card = PIQUES[input.kind];
+  const user = await player();
+  if (!input || typeof input !== "object") throw new UserError("Datos no válidos.");
+  const card = typeof input.kind === "string" && Object.hasOwn(PIQUES, input.kind) ? PIQUES[input.kind] : null;
   if (!card) throw new UserError("Esa carta no existe.");
   requireFeature(user, "piques");
   if (eventAt().code === "paz") throw new UserError("Es la Semana de la paz 🕊️: esta semana no hay piques. ¡El lunes vuelven!");
@@ -326,13 +330,13 @@ async function playPiqueImpl(input: PiqueInput) {
 }
 
 async function tradeChoicesImpl(targetId: string) {
-  const user = await requireUser();
+  const user = await player();
   if (!nameOf(targetId)) throw new UserError("No encuentro a ese miembro.");
   return tradeOptions(user.id, targetId);
 }
 
 async function markPiquesSeenImpl() {
-  const user = await requireUser();
+  const user = await player();
   db.prepare("UPDATE pique_log SET seen_at = datetime('now') WHERE target_id = ? AND seen_at IS NULL").run(user.id);
   revalidatePath("/", "layout");
   return true;

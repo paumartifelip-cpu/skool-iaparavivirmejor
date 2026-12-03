@@ -17,6 +17,7 @@ export const LIMITS = {
   watchlist: { max: 60, windowMs: 10 * 60_000, message: "Demasiados cambios en «Mi lista». Espera un momento." },
   profile: { max: 20, windowMs: 60 * 60_000, message: "Has cambiado tu perfil muchas veces. Inténtalo más tarde." },
   password: { max: 5, windowMs: 15 * 60_000, message: "Demasiados intentos de cambiar la contraseña. Espera 15 minutos." },
+  game: { max: 150, windowMs: 10 * 60_000, message: "Vas muy rápido en el juego. Espera un par de minutos." },
   upload: { max: 15, windowMs: 60 * 60_000, message: "Has subido muchas imágenes. Inténtalo dentro de un rato." },
 } satisfies Record<string, Rule>;
 

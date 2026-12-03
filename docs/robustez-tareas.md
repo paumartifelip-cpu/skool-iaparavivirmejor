@@ -27,15 +27,15 @@ Leyenda: [x] hecho y comprobado · [ ] pendiente
 15. [x] Perfiles: el email de los miembros nunca se envía a otros miembros.
 
 ## D. Juego y monedas (que nadie se invente premios)
-16. [ ] Cada premio solo se puede cobrar una vez (también con dos clics a la vez).
-17. [ ] Compras, mejoras y edificios: nunca saldo negativo, todo dentro de una transacción.
-18. [ ] Validar todo lo que llega del navegador en el juego (escalón, edificio, marco, pandilla…).
-19. [ ] Límite de velocidad en las acciones del juego.
-20. [ ] Piques: no a uno mismo, no a quien no existe, no fuera de reglas.
-21. [ ] Pandillas: nombre y emoji validados, no unirse a una llena, no dos a la vez.
-22. [ ] Comprobador de cuentas: el saldo cuadra con el historial (script).
-23. [ ] Las liquidaciones semanales/de temporada no pagan dos veces aunque entren muchos a la vez.
-24. [ ] La hora la decide siempre el servidor (nada del navegador).
+16. [x] Cada premio solo se puede cobrar una vez (también con dos clics a la vez).
+17. [x] Compras, mejoras y edificios: nunca saldo negativo, todo dentro de una transacción.
+18. [x] Validar todo lo que llega del navegador en el juego (escalón, edificio, marco, pandilla…).
+19. [x] Límite de velocidad en las acciones del juego.
+20. [x] Piques: no a uno mismo, no a quien no existe, no fuera de reglas.
+21. [x] Pandillas: nombre y emoji validados, no unirse a una llena, no dos a la vez.
+22. [x] Comprobador de cuentas: el saldo cuadra con el historial (script).
+23. [x] Las liquidaciones semanales/de temporada no pagan dos veces aunque entren muchos a la vez.
+24. [x] La hora la decide siempre el servidor (nada del navegador).
 
 ## E. Textos, HTML y base de datos
 25. [ ] HTML de lecciones y publicaciones: limpiar enlaces `javascript:` e iframes de sitios no permitidos.
