@@ -1,3 +1,4 @@
+import { cached } from "@/lib/memo";
 import Coin from "@/components/coins/Coin";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
@@ -170,12 +171,12 @@ export default async function LeaderboardsPage() {
       <div className="grid gap-6 md:grid-cols-3">
         <Board
           title="Esta semana"
-          rows={coinBoard(week.since)}
+          rows={cached(`coins:${week.since}`, 30_000, () => coinBoard(week.since))}
           meId={user.id}
           league
         />
-        <Board title="Este mes" rows={coinBoard(monthSince())} meId={user.id} />
-        <Board title="Desde siempre" rows={coinBoard(null)} meId={user.id} />
+        <Board title="Este mes" rows={cached(`coins:${monthSince()}`, 30_000, () => coinBoard(monthSince()))} meId={user.id} />
+        <Board title="Desde siempre" rows={cached("coins:all", 30_000, () => coinBoard(null))} meId={user.id} />
       </div>
     </div>
   );

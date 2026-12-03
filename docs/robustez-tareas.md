@@ -46,14 +46,14 @@ Leyenda: [x] hecho y comprobado · [ ] pendiente
 30. [x] Nombres de archivo: sin rutas raras (`../`).
 
 ## F. Que no se caiga
-31. [ ] Base de datos: espera si está ocupada (busy_timeout), claves foráneas activas.
-32. [ ] Índices en las consultas más usadas.
-33. [ ] Listados largos con límite (comunidad, miembros, notificaciones, clasificación).
-34. [ ] Tamaño máximo de lo que se envía en una acción.
-35. [ ] Los errores nunca enseñan detalles técnicos al alumno.
-36. [ ] Página de error amable en todas las secciones.
-37. [ ] Comprobación de salud que avisa si la base de datos no puede escribir.
-38. [ ] Copias de seguridad: probar que se hacen y que se pueden restaurar.
+31. [x] Base de datos: espera si está ocupada (busy_timeout), claves foráneas activas.
+32. [x] Índices en las consultas más usadas.
+33. [x] Listados largos con límite (comunidad, miembros, notificaciones, clasificación).
+34. [x] Tamaño máximo de lo que se envía en una acción.
+35. [x] Los errores nunca enseñan detalles técnicos al alumno.
+36. [x] Página de error amable en todas las secciones.
+37. [x] Comprobación de salud que avisa si la base de datos no puede escribir.
+38. [x] Copias de seguridad: probar que se hacen y que se pueden restaurar.
 39. [ ] La versión de producción compila (`next build`) sin errores.
 40. [ ] Dependencias sin vulnerabilidades graves (`npm audit`).
 

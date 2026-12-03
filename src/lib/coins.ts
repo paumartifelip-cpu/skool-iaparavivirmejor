@@ -125,14 +125,15 @@ export type CoinRow = { id: string; name: string; avatar: string | null; coins: 
 
 /** Clasificación por monedas ganadas desde `since` (sin fecha = desde siempre). */
 export function coinBoard(since: string | null, limit = 10, until?: string): CoinRow[] {
-  const range = since ? `AND e.at >= '${since}'` + (until ? ` AND e.at < '${until}'` : "") : "";
+  const range = since ? "AND e.at >= ?" + (until ? " AND e.at < ?" : "") : "";
+  const args = since ? (until ? [since, until] : [since]) : [];
   return db
     .prepare(
       `SELECT u.id, u.name, u.avatar,
          (SELECT COALESCE(SUM(e.coins), 0) FROM coin_events e WHERE e.user_id = u.id AND e.coins > 0 AND e.source NOT IN ${NOT_RANKED} ${range}) AS coins
        FROM users u WHERE coins > 0 ORDER BY coins DESC, u.created_at LIMIT ?`,
     )
-    .all(limit) as CoinRow[];
+    .all(...args, limit) as CoinRow[];
 }
 
 export function monthSince(d = new Date()) {

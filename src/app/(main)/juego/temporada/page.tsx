@@ -1,3 +1,4 @@
+import { cached } from "@/lib/memo";
 import GameScreen from "@/components/game/GameScreen";
 import SeasonPass from "@/components/game/SeasonPass";
 import { requireUser } from "@/lib/auth";
@@ -25,7 +26,7 @@ export default async function TemporadaPage() {
         ["Llega al 30", "El cromo de la temporada solo se consigue ahora. Después, no vuelve."],
       ]}
     >
-      <SeasonPass serverNow={serverTime()} season={season} board={seasonBoard(10)} myId={user.id} frame={me.frame} frames={frames} />
+      <SeasonPass serverNow={serverTime()} season={season} board={cached(`season:${season.n}`, 30_000, () => seasonBoard(10))} myId={user.id} frame={me.frame} frames={frames} />
     </GameScreen>
   );
 }

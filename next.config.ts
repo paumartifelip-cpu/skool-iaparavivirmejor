@@ -36,7 +36,11 @@ const nextConfig: NextConfig = {
   logging: { browserToTerminal: false },
   // El servidor MCP de desarrollo guarda en .next/dev/logs lo que pasa en el navegador; cada escritura
   // recompilaba y recargaba las pestañas abiertas, que volvían a escribir: un bucle de recargas.
-  experimental: { mcpServer: false },
+  experimental: {
+    mcpServer: false,
+    // Lo máximo que puede enviar una acción (texto de una publicación, test…). Los archivos grandes van por /api/upload.
+    serverActions: { bodySizeLimit: "1mb" },
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

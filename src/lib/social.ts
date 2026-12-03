@@ -131,7 +131,7 @@ export function listComments(viewerId: string, postId: string): CommentRow[] {
          (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id) AS user_points,
          (SELECT COUNT(*) FROM likes l WHERE l.kind = 'comment' AND l.target_id = m.id) AS likes,
          (SELECT COUNT(*) FROM likes l WHERE l.kind = 'comment' AND l.target_id = m.id AND l.user_id = ?) AS liked
-       FROM comments m JOIN users u ON u.id = m.user_id WHERE m.post_id = ? ORDER BY m.created_at`
+       FROM comments m JOIN users u ON u.id = m.user_id WHERE m.post_id = ? ORDER BY m.created_at LIMIT 1000`
     )
     .all(viewerId, postId) as CommentRow[];
 }

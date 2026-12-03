@@ -21,6 +21,11 @@ export async function guard<A extends unknown[], R>(fn: (...a: A) => Promise<R>,
     return await fn(...args);
   } catch (e) {
     if (e instanceof UserError) return { actionError: e.message };
+    // Errores de la base de datos que el alumno puede entender (sin detalles técnicos):
+    const msg = e instanceof Error ? e.message : "";
+    if (/UNIQUE constraint failed|PRIMARY KEY/i.test(msg)) return { actionError: "Eso ya estaba hecho. Recarga la página para verlo." };
+    if (/database is locked|SQLITE_BUSY/i.test(msg)) return { actionError: "Hay mucha gente a la vez. Vuelve a intentarlo en unos segundos." };
+    if (/FOREIGN KEY constraint failed/i.test(msg)) return { actionError: "Eso ya no existe. Recarga la página." };
     throw e;
   }
 }

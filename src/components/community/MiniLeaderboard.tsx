@@ -1,10 +1,11 @@
+import { cached } from "@/lib/memo";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import { levelFor } from "@/lib/levels";
 import { leaderboard } from "@/lib/social";
 
 export default function MiniLeaderboard() {
-  const rows = leaderboard(30, 5);
+  const rows = cached("leader:30:5", 30_000, () => leaderboard(30, 5));
   return (
     <aside className="rounded-2xl border border-line bg-white p-5">
       <h3 className="mb-3 font-bold">Clasificación (30 días)</h3>
