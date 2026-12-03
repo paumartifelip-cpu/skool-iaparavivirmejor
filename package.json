@@ -10,8 +10,9 @@
     "backup": "node scripts/backup.mjs",
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke.mjs",
-    "check": "npm run secrets && npm run typecheck && npm run lint && npm audit --omit=dev --audit-level=high && npm run smoke",
-    "secrets": "node scripts/check-secrets.mjs"
+    "check": "npm run secrets && npm run check:actions && npm run typecheck && npm run lint && npm audit --omit=dev --audit-level=high && npm run smoke",
+    "secrets": "node scripts/check-secrets.mjs",
+    "check:actions": "node scripts/check-actions.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

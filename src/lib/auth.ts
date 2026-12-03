@@ -10,6 +10,7 @@ import { UserError } from "./errors";
 // nadie puede plantar una cookie de sesión desde otro subdominio.
 export const SESSION_COOKIE = process.env.NODE_ENV === "production" ? "__Host-session" : "session";
 const SESSION_DAYS = 30;
+const MAX_SESSIONS = 10;
 
 export type User = {
   id: string;
@@ -31,6 +32,11 @@ export async function createSession(userId: string) {
     userId,
     expires.toISOString()
   );
+  // Como mucho 10 dispositivos con la sesión abierta: si entra en uno más, se cierra el más antiguo.
+  db.prepare(
+    `DELETE FROM sessions WHERE user_id = ? AND token NOT IN
+       (SELECT token FROM sessions WHERE user_id = ? ORDER BY expires_at DESC LIMIT ${MAX_SESSIONS})`
+  ).run(userId, userId);
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",

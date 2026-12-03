@@ -306,7 +306,7 @@ async function addMemberImpl(name: string, email: string): Promise<string> {
   const e = email.trim().toLowerCase().slice(0, 200);
   if (!n || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new UserError("Escribe un nombre y un email válidos.");
   if (db.prepare("SELECT 1 FROM users WHERE email = ?").get(e)) throw new UserError("Ya hay un miembro con ese email.");
-  const temp = randomBytes(6).toString("base64url");
+  const temp = randomBytes(9).toString("base64url"); // 12 caracteres al azar
   db.prepare("INSERT INTO users (id, email, name, password_hash, role) VALUES (?, ?, ?, ?, 'member')").run(newId(), e, n, hashPassword(temp));
   await audit((await requireAdmin()).id, "añadir-miembro", e);
   revalidatePath("/members");
@@ -317,7 +317,10 @@ async function setRoleImpl(userId: string, role: "admin" | "member") {
   const me = await requireAdmin();
   if (userId === me.id) throw new UserError("No puedes cambiar tu propio rol.");
   const target = db.prepare("SELECT email FROM users WHERE id = ?").get(userId) as { email: string } | undefined;
+  if (!target) throw new UserError("Ese miembro ya no existe.");
   db.prepare("UPDATE users SET role = ? WHERE id = ?").run(role === "admin" ? "admin" : "member", userId);
+  // Al quitar permisos, se cierran sus sesiones para que vuelva a entrar ya como miembro.
+  if (role !== "admin") db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
   if (target) await audit(me.id, role === "admin" ? "hacer-admin" : "quitar-admin", target.email);
   revalidatePath("/members");
 }
@@ -326,6 +329,8 @@ async function removeMemberImpl(userId: string) {
   const me = await requireAdmin();
   if (userId === me.id) throw new UserError("No puedes eliminarte a ti mismo.");
   const target = db.prepare("SELECT email FROM users WHERE id = ?").get(userId) as { email: string } | undefined;
+  // Primero se cierran sus sesiones (por si acaso), después se borra la cuenta.
+  db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
   db.prepare("DELETE FROM users WHERE id = ?").run(userId);
   if (target) await audit(me.id, "eliminar-miembro", target.email);
   revalidatePath("/", "layout");

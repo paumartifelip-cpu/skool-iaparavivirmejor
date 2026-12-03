@@ -12,18 +12,18 @@ Leyenda: [x] hecho y comprobado · [ ] pendiente
 4. [x] Script `check-secrets` que revisa que no se suben contraseñas ni claves (dentro de `npm run check`).
 
 ## B. Cuentas y sesiones
-5. [ ] Contraseñas: longitud mínima y máxima en todos los sitios donde se ponen.
-6. [ ] Sesiones: máximo de sesiones abiertas por persona y limpieza de caducadas.
-7. [ ] Al borrar o bloquear a alguien, cerrar todas sus sesiones al momento.
-8. [ ] Comprobar que todas las acciones del servidor exigen sesión (script automático).
-9. [ ] Comprobar que todas las acciones de administración exigen ser admin (script automático).
-10. [ ] Subidas de archivos: comprobar el origen de la petición (que venga de nuestra web).
+5. [x] Contraseñas: longitud mínima y máxima en todos los sitios donde se ponen.
+6. [x] Sesiones: máximo de sesiones abiertas por persona y limpieza de caducadas.
+7. [x] Al borrar o bloquear a alguien, cerrar todas sus sesiones al momento.
+8. [x] Comprobar que todas las acciones del servidor exigen sesión (script automático).
+9. [x] Comprobar que todas las acciones de administración exigen ser admin (script automático).
+10. [x] Subidas de archivos: comprobar el origen de la petición (que venga de nuestra web).
 
 ## C. Acceso al contenido (que nadie vea lo que no le toca)
 11. [ ] Lecciones privadas, sin publicar o de nivel: bloqueadas también por URL directa.
 12. [ ] Vídeos y archivos subidos: solo con sesión y con acceso a su curso.
 13. [ ] Páginas de administración: solo admin, también por URL directa.
-14. [ ] Editar o borrar publicaciones y comentarios: solo su autor o un admin.
+14. [x] Editar o borrar publicaciones y comentarios: solo su autor o un admin.
 15. [ ] Perfiles: el email de los miembros nunca se envía a otros miembros.
 
 ## D. Juego y monedas (que nadie se invente premios)

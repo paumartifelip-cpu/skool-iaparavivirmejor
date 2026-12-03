@@ -31,7 +31,22 @@ function looksLikeImage(head: Buffer, ext: string): boolean {
 
 // Sube un archivo enviado tal cual en el cuerpo (no multipart), para poder
 // subir vídeos grandes sin cargarlos en memoria. Cabecera x-filename = nombre original.
+/** La petición viene de nuestra propia web (no de otra página que intente subir algo con tu sesión). */
+function sameOrigin(req: NextRequest): boolean {
+  const site = req.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin") return false;
+  const origin = req.headers.get("origin");
+  if (!origin) return true; // navegadores antiguos o herramientas: la cookie SameSite=Lax ya frena lo demás
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(req: NextRequest) {
+  if (!sameOrigin(req)) return Response.json({ error: "Origen no permitido" }, { status: 403 });
   const user = userFromToken(req.cookies.get(SESSION_COOKIE)?.value);
   if (!user) return Response.json({ error: "No autorizado" }, { status: 401 });
   const kind = req.nextUrl.searchParams.get("kind") ?? "";
