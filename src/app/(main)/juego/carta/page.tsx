@@ -71,8 +71,8 @@ export default async function CartaPage() {
               </li>
             ))}
           </ul>
-          <Link href="/juego/mercado" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-[15px] font-semibold hover:bg-white/20">
-            Más diseños de carta en el mercado ›
+          <Link href="/tienda" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-[15px] font-semibold hover:bg-white/20">
+            Camisetas y más diseños de carta en la tienda ›
           </Link>
         </div>
       </section>

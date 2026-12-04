@@ -316,6 +316,8 @@ function migrate(db: DatabaseSync) {
   addColumn(db, "users", "frame", "TEXT");
   // Primera semana: qué quiere conseguir (su ruta de 5 lecciones) o «none» si no quiere ruta.
   addColumn(db, "users", "goal", "TEXT");
+  // Tienda: la celebración que sale al completar una lección.
+  addColumn(db, "users", "celebration", "TEXT");
   addColumn(db, "cards", "season", "INTEGER");
   db.exec(`
     CREATE TABLE IF NOT EXISTS game_notices (

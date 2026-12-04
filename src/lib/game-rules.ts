@@ -142,7 +142,7 @@ export type TierReward =
   | { kind: "frame"; frame: FrameId; label: string; emoji: string }
   | { kind: "card"; label: string; emoji: string };
 
-export type FrameId = "bronce" | "plata" | "oro" | "neon" | "fuego" | "arcoiris";
+export type FrameId = "bronce" | "plata" | "oro" | "neon" | "fuego" | "arcoiris" | "sakura" | "hielo" | "galaxia" | "ororosa" | "diamante" | "selva" | "es" | "mx" | "ar" | "co" | "cl" | "pe" | "uy" | "ve";
 export const FRAMES: Record<FrameId, { name: string; ring: string }> = {
   bronce: { name: "Marco de bronce", ring: "linear-gradient(135deg,#e0a370,#8a4f22,#e0a370)" },
   plata: { name: "Marco de plata", ring: "linear-gradient(135deg,#ffffff,#8e9aab,#e4ecf7)" },
@@ -151,6 +151,20 @@ export const FRAMES: Record<FrameId, { name: string; ring: string }> = {
   neon: { name: "Marco neón", ring: "linear-gradient(135deg,#39ff9f,#00c2ff,#39ff9f)" },
   fuego: { name: "Marco de fuego", ring: "linear-gradient(135deg,#ffd23f,#ff5a2a,#c3133f,#ffb02e)" },
   arcoiris: { name: "Marco arcoíris", ring: "conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#0a84ff,#af52de,#ff3b30)" },
+  sakura: { name: "Marco sakura", ring: "linear-gradient(135deg,#ffe1ee,#ff8fc1,#d94f8f,#ffe1ee)" },
+  hielo: { name: "Marco de hielo", ring: "linear-gradient(135deg,#ffffff,#8fdcf5,#2f86b8,#e6faff)" },
+  selva: { name: "Marco selva", ring: "linear-gradient(135deg,#b8ff6b,#3fae4a,#0b5a2a,#b8ff6b)" },
+  ororosa: { name: "Marco oro rosa", ring: "linear-gradient(135deg,#fbe3d6,#e8a99a,#b76e79,#fbe3d6)" },
+  galaxia: { name: "Marco galaxia", ring: "conic-gradient(#1d7bff,#7a2cff,#ff4fd8,#0a0420,#1d7bff)" },
+  es: { name: "Marco España", ring: "linear-gradient(180deg,#c60b1e 0 25%,#ffc400 25% 75%,#c60b1e 75%)" },
+  mx: { name: "Marco México", ring: "linear-gradient(90deg,#006847 0 33%,#ffffff 33% 66%,#ce1126 66%)" },
+  ar: { name: "Marco Argentina", ring: "linear-gradient(180deg,#74acdf 0 33%,#ffffff 33% 66%,#74acdf 66%)" },
+  co: { name: "Marco Colombia", ring: "linear-gradient(180deg,#fcd116 0 50%,#003893 50% 75%,#ce1126 75%)" },
+  cl: { name: "Marco Chile", ring: "linear-gradient(180deg,#0039a6 0 50%,#ffffff 50% 75%,#d52b1e 75%)" },
+  pe: { name: "Marco Perú", ring: "linear-gradient(90deg,#d91023 0 33%,#ffffff 33% 66%,#d91023 66%)" },
+  uy: { name: "Marco Uruguay", ring: "repeating-linear-gradient(180deg,#ffffff 0 11%,#0038a8 11% 22%)" },
+  ve: { name: "Marco Venezuela", ring: "linear-gradient(180deg,#ffcc00 0 33%,#00247d 33% 66%,#cf142b 66%)" },
+  diamante: { name: "Marco diamante", ring: "conic-gradient(#ffffff,#b9f2ff,#ffffff,#d9c8ff,#ffffff,#b9f2ff,#ffffff)" },
 };
 /** Marcos que se ganan en el pase de temporada (escalón que los da). */
 export const SEASON_FRAMES: Partial<Record<FrameId, number>> = { bronce: 8, plata: 16, oro: 24 };

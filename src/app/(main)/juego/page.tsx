@@ -207,21 +207,6 @@ export default async function JuegoPage() {
       emoji: "🧩",
     },
     {
-      id: "mercado",
-      href: "/juego/mercado",
-      title: "Mercado",
-      status: "Oferta del día",
-      about: "Diseños para tu carta, colores para tu nombre, insignias y marcos. Solo para lucir.",
-      how: ["Se compra con monedas ganadas aprendiendo.", "Cada día hay un artículo un 30 % más barato.", "Te lo pones y se ve en toda la escuela."],
-      open: true,
-      when: "",
-      left: "",
-      badge: 0,
-      bg: "radial-gradient(circle at 70% 30%,#ff2d95,#5a16b8 45%,#0b0a24 85%)",
-      images: [],
-      emoji: "🛍️",
-    },
-    {
       id: "tirada",
       href: "/juego/tirada",
       title: "La tirada",
@@ -340,8 +325,8 @@ export default async function JuegoPage() {
       {/* Accesos directos: lo que antes estaba en el menú de arriba */}
       <nav className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[
-          ["🎁", "Tienda", chestReady ? "¡Cofre listo!" : "Cofre y sobres", "/tienda", "linear-gradient(135deg,#ffcd2e,#c77700)"],
-          ["🛍️", "Mercado", "Oferta del día", "/juego/mercado", "linear-gradient(135deg,#ff2d95,#5a16b8)"],
+          ["🛍️", "Tienda", "Camisetas, banderas y celebraciones", "/tienda", "linear-gradient(135deg,#ff2d95,#5a16b8)"],
+          ["🎁", "Cofre gratis", chestReady ? "¡Listo para abrir!" : "Y sobres de cromos", "/tienda?ver=cofre", "linear-gradient(135deg,#ffcd2e,#c77700)"],
           ["🏆", "Clasificación", "Niveles y liga", "/leaderboards", "linear-gradient(135deg,#0a84ff,#0b2a6b)"],
         ].map(([emoji, name, sub, href, bg]) => (
           <Link

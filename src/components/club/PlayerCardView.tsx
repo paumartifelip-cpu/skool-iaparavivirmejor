@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { BADGES, lookFor, TIERS, type Tier } from "@/lib/card-designs";
+import { lookFor, TIERS, type Tier, badgeLook } from "@/lib/card-designs";
 
 export type PlayerCardData = {
   name: string;
@@ -106,7 +106,7 @@ export default function PlayerCardView({
             <span className="grid h-[1.9em] w-[1.9em] place-items-center rounded-full text-[0.85em] font-black" style={{ border: `0.12em solid ${look.line}` }} title={`Nivel ${card.level}`}>
               {card.level}
             </span>
-            {card.badge && BADGES[card.badge] && <span className="mt-[0.45em] text-[1.3em]">{BADGES[card.badge].emoji}</span>}
+            {badgeLook(card.badge) && <span className="mt-[0.45em] text-[1.3em]">{badgeLook(card.badge)!.emoji}</span>}
           </div>
 
           {/* Nombre */}

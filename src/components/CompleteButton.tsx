@@ -4,7 +4,7 @@ import Coin from "@/components/coins/Coin";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import { toggleLessonComplete } from "@/lib/client-actions";
 import { type UnlockResult } from "@/lib/actions";
-import { burst, haptic, rain, sounds } from "@/lib/fx";
+import { burst, celebrate, haptic, rain, sounds } from "@/lib/fx";
 import { CheckCircleIcon } from "./icons";
 import UnlockCelebration from "./UnlockCelebration";
 
@@ -17,7 +17,16 @@ export function celebrateGolden(xp: number, setNote: (s: string | null) => void)
   setTimeout(() => setNote(null), 4500);
 }
 
-export default function CompleteButton({ lessonId, done }: { lessonId: string; done: boolean }) {
+/** `celebration`: la que lleva puesta de la tienda (lluvia y, a veces, grito) al completar. */
+export default function CompleteButton({
+  lessonId,
+  done,
+  celebration,
+}: {
+  lessonId: string;
+  done: boolean;
+  celebration?: { rain: string[]; shout?: string } | null;
+}) {
   const [optimistic, setOptimistic] = useOptimistic(done);
   const [unlocked, setUnlocked] = useState<UnlockResult>(null);
   const [floats, setFloats] = useState<number[]>([]);
@@ -40,6 +49,7 @@ export default function CompleteButton({ lessonId, done }: { lessonId: string; d
               if (btn.current) burst(btn.current, { colors: ["#34c759", "#30d158", "#0071e3", "#ffd60a"], count: 16, spread: 60 });
               sounds.done();
               haptic(15);
+              celebrate(celebration);
             }
             try {
               const result = await toggleLessonComplete(lessonId);

@@ -12,8 +12,10 @@ export default function LessonView({
   nextId,
   nextTitle,
   route,
+  celebration,
   quiz,
 }: {
+  celebration?: { rain: string[]; shout?: string } | null;
   /** Si es un paso de su ruta: el siguiente paso de la ruta (o null si es el último). */
   route?: { goal: string; win: string; step: number; total: number; next: { href: string; title: string } | null };
   quiz?: React.ReactNode;
@@ -44,7 +46,7 @@ export default function LessonView({
               <PencilIcon className="h-4 w-4" /> Volver a editar
             </Link>
           )}
-          <CompleteButton lessonId={lesson.id} done={done} />
+          <CompleteButton lessonId={lesson.id} done={done} celebration={celebration} />
         </div>
       </div>
       {!lesson.published && (

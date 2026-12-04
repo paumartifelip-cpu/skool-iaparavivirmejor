@@ -8,16 +8,17 @@ export function ownedItems(userId: string): Set<string> {
 }
 
 /** Columna de la tabla users donde se guarda lo que lleva puesto en cada hueco. */
-export const SLOT_COLUMN: Record<Slot, "card_design" | "name_color" | "badge" | "frame"> = {
+export const SLOT_COLUMN: Record<Slot, "card_design" | "name_color" | "badge" | "frame" | "celebration"> = {
   design: "card_design",
   color: "name_color",
   badge: "badge",
   frame: "frame",
+  fx: "celebration",
 };
 
 export function equipped(userId: string): Record<Slot, string | null> {
-  const r = db.prepare("SELECT card_design, name_color, badge, frame FROM users WHERE id = ?").get(userId) as
-    | { card_design: string | null; name_color: string | null; badge: string | null; frame: string | null }
+  const r = db.prepare("SELECT card_design, name_color, badge, frame, celebration FROM users WHERE id = ?").get(userId) as
+    | { card_design: string | null; name_color: string | null; badge: string | null; frame: string | null; celebration: string | null }
     | undefined;
-  return { design: r?.card_design ?? null, color: r?.name_color ?? null, badge: r?.badge ?? null, frame: r?.frame ?? null };
+  return { design: r?.card_design ?? null, color: r?.name_color ?? null, badge: r?.badge ?? null, frame: r?.frame ?? null, fx: r?.celebration ?? null };
 }

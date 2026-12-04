@@ -3,11 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import Coin from "@/components/coins/Coin";
-import { BADGES, NAME_COLORS } from "@/lib/card-designs";
+import { badgeLook, CELEBRATIONS, NAME_COLORS } from "@/lib/card-designs";
 import { buyItem, equipItem } from "@/lib/client-actions";
-import { fireworks, haptic, sounds } from "@/lib/fx";
+import { celebrate, fireworks, haptic, sounds } from "@/lib/fx";
 import { FRAMES, type FrameId } from "@/lib/game-rules";
-import { DEAL_OFF, SLOT_NAMES, type Item, type Slot } from "@/lib/market-items";
+import { DEAL_OFF, shelfOf, SHELVES, type Item, type Slot } from "@/lib/market-items";
 import PlayerCardView, { type PlayerCardData } from "./PlayerCardView";
 
 type Me = { name: string; avatar: string | null; card: PlayerCardData };
@@ -22,7 +22,25 @@ function Preview({ item, me, big = false }: { item: Item; me: Me; big?: boolean 
         {me.name.split(" ")[0]}
       </span>
     );
-  if (item.slot === "badge") return <span className={big ? "text-[110px]" : "text-[64px]"}>{BADGES[item.ref]?.emoji}</span>;
+  if (item.slot === "badge") return <span className={big ? "text-[110px]" : "text-[64px]"}>{badgeLook(item.ref)?.emoji}</span>;
+  if (item.slot === "fx") {
+    const c = CELEBRATIONS[item.ref];
+    const em = c.rain.filter((e) => e !== "coin").slice(0, 3);
+    return (
+      <span className="relative grid place-items-center">
+        <span className={`flex ${big ? "gap-2 text-[72px]" : "gap-0.5 text-[34px]"}`}>
+          {em.map((e, k) => (
+            <span key={k} className={k === 1 ? "-translate-y-[30%]" : ""}>
+              {e}
+            </span>
+          ))}
+        </span>
+        {c.shout && (
+          <span className={`mt-1 max-w-[150px] truncate rounded-full bg-[#ff2d95] px-2.5 py-0.5 font-black text-white ${big ? "max-w-none text-[22px]" : "text-[12px]"}`}>{c.shout}</span>
+        )}
+      </span>
+    );
+  }
   const size = big ? 150 : 84;
   return (
     <span className="inline-block rounded-full" style={{ width: size, height: size, padding: size * 0.07, background: FRAMES[item.ref as FrameId]?.ring }}>
@@ -41,6 +59,7 @@ const TILE_BG: Record<Slot, string> = {
   color: "radial-gradient(circle at 50% 30%,#3a2b6b,#120b2e 75%)",
   badge: "radial-gradient(circle at 50% 30%,#6b2b4a,#2e0b1c 75%)",
   frame: "radial-gradient(circle at 50% 30%,#1f6b5a,#062e24 75%)",
+  fx: "radial-gradient(circle at 50% 30%,#7a4b00,#2e1500 75%)",
 };
 
 export default function MarketBoard({
@@ -80,7 +99,8 @@ export default function MarketBoard({
         await buyItem(i.id);
         sounds.coins();
         sounds.fanfare();
-        fireworks(4);
+        if (i.slot === "fx") celebrate(CELEBRATIONS[i.ref]);
+        else fireworks(4);
         haptic([20, 40, 60]);
         router.refresh();
       } catch (e) {
@@ -129,22 +149,27 @@ export default function MarketBoard({
       </section>
 
       {/* Filas por categoría */}
-      {(Object.keys(SLOT_NAMES) as Slot[]).map((slot) => (
-        <section key={slot}>
-          <h2 className="text-[22px] font-bold tracking-[-0.01em]">{SLOT_NAMES[slot]}</h2>
+      {SHELVES.map((shelf) => (
+        <section key={shelf}>
+          <h2 className="text-[22px] font-bold tracking-[-0.01em]">
+            {shelf} <span className="text-[15px] font-medium text-white/45">{items.filter((i) => shelfOf(i) === shelf).length}</span>
+          </h2>
           <div className="-mx-5 overflow-x-auto px-5 pb-6 pt-4 [scrollbar-width:none]">
             <div className="flex w-max gap-4">
               {items
-                .filter((i) => i.slot === slot)
+                .filter((i) => shelfOf(i) === shelf)
                 .map((i) => (
                   <button
                     key={i.id}
                     onMouseEnter={() => focus(i.id)}
                     onFocus={() => focus(i.id)}
-                    onClick={() => focus(i.id)}
+                    onClick={() => {
+                      focus(i.id);
+                      if (i.slot === "fx") celebrate(CELEBRATIONS[i.ref]);
+                    }}
                     data-on={sel === i.id}
                     className="game-tile relative h-[210px] w-[160px] shrink-0 overflow-hidden rounded-[22px] text-left"
-                    style={{ background: TILE_BG[slot] }}
+                    style={{ background: TILE_BG[i.slot] }}
                   >
                     <span className="absolute inset-x-0 top-[10%] flex h-[58%] items-center justify-center">
                       <Preview item={i} me={me} />
@@ -164,12 +189,17 @@ export default function MarketBoard({
                 ))}
             </div>
           </div>
-          {item.slot === slot && (
+          {shelfOf(item) === shelf && (
             <div key={item.id} className="cr-rise flex flex-wrap items-center justify-between gap-4 rounded-[22px] bg-white/[.06] p-5 ring-1 ring-white/10">
               <div className="min-w-0">
                 <p className="text-[20px] font-bold">{item.name}</p>
                 <p className="text-[15px] text-white/70">{item.text}</p>
               </div>
+              {item.slot === "fx" && (
+                <button onClick={() => celebrate(CELEBRATIONS[item.ref])} className="rounded-full bg-white/10 px-5 py-2.5 text-[15px] font-semibold hover:bg-white/20">
+                  ▶ Probar
+                </button>
+              )}
               <Action item={item} has={has(item)} wearing={wearing(item)} price={price(item)} balance={balance} pending={pending} onBuy={buy} onWear={wear} />
             </div>
           )}

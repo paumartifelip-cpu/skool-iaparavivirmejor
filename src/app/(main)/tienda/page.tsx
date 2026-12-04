@@ -7,6 +7,10 @@ import FreeChest from "@/components/coins/FreeChest";
 import RescueButton from "@/components/coins/RescueButton";
 import MintBox from "@/components/coins/MintBox";
 import PackShop from "@/components/coins/PackShop";
+import MarketBoard from "@/components/club/MarketBoard";
+import { equipped, ownedItems } from "@/lib/market";
+import { dealOf, ITEMS, priceOf } from "@/lib/market-items";
+import { playerCard } from "@/lib/player-card";
 import { MINT_CAP_HOURS, mintState, packPrice, PACKS } from "@/lib/card-power";
 import { weekEvent } from "@/lib/game-events";
 import { unlockState } from "@/lib/unlocks";
@@ -32,18 +36,6 @@ import {
 
 export const metadata = { title: "Tienda" };
 
-const SOON = [
-  {
-    emoji: "🖼️",
-    name: "Marcos para tu foto",
-    text: "Que se note en la comunidad que eres de los que más aprenden.",
-  },
-  {
-    emoji: "🎨",
-    name: "Color de tu nombre",
-    text: "Tu nombre en dorado, arcoíris o neón en los comentarios.",
-  },
-];
 
 function endsIn(iso: string) {
   const ms = Date.parse(iso) - Date.now();
@@ -52,8 +44,22 @@ function endsIn(iso: string) {
   return d > 0 ? `${d} d ${h} h` : `${h} h`;
 }
 
-export default async function TiendaPage() {
+type Tab = "lucir" | "cofre" | "monedero";
+const TABS: [Tab, string][] = [
+  ["lucir", "🛍️ Para lucir"],
+  ["cofre", "🎁 Cofre y sobres"],
+  ["monedero", "🪙 Tu monedero"],
+];
+
+/**
+ * La tienda: todo lo que se compra con monedas, en un solo sitio.
+ * «Para lucir» (antes, el mercado), «Cofre y sobres» y «Tu monedero».
+ */
+export default async function TiendaPage({ searchParams }: PageProps<"/tienda">) {
   const user = await requireUser();
+  const ver = (await searchParams).ver;
+  const tab: Tab = ver === "cofre" || ver === "monedero" ? ver : "lucir";
+  const day = new Date().toISOString().slice(0, 10);
   settleLastWeek();
   const balance = balanceOf(user.id);
   const earned = earnedOf(user.id);
@@ -66,20 +72,14 @@ export default async function TiendaPage() {
   const now = serverTime();
   const packs = unlockState(user).find((f) => f.id === "sobres")!;
   const sale = weekEvent().code === "rebajas";
+  const card = playerCard(user.id)!;
 
   return (
     <GameBackdrop>
       <GameScreen
-        eyebrow="Cofre, sobres y más"
+        compact
+        eyebrow="Todo lo que se compra con monedas"
         title="Tienda"
-        steps={[
-          ["Gana monedas", "Aprendiendo: lecciones, tests y cursos."],
-          [
-            "Abre el cofre gratis",
-            `Se carga solo cada ${chestHours(user.id)} horas.`,
-          ],
-          ["Compra sobres", "Traen copias para subir tus cromos de nivel."],
-        ]}
         aside={
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 rounded-2xl bg-white/10 px-5 py-2.5 ring-1 ring-white/15">
@@ -116,6 +116,48 @@ export default async function TiendaPage() {
         }
       >
         <div className="space-y-6">
+          {/* Pestañas: todo lo de comprar, en un sitio */}
+          <nav className="flex gap-6 overflow-x-auto border-b border-white/10 [scrollbar-width:none]">
+            {TABS.map(([t, label]) => (
+              <Link
+                key={t}
+                href={t === "lucir" ? "/tienda" : `/tienda?ver=${t}`}
+                aria-current={tab === t ? "page" : undefined}
+                className={`relative shrink-0 whitespace-nowrap pb-3 text-[17px] font-semibold transition ${tab === t ? "text-white" : "text-white/55 hover:text-white/85"}`}
+              >
+                {label}
+                {t === "lucir" && <span className="ml-1.5 text-[13px] font-medium text-white/45">{ITEMS.length}</span>}
+                {t === "cofre" && chestReadyAt(user.id) === null && (
+                  <span className="ml-2 rounded-full bg-[#ff3b30] px-2 py-0.5 text-[11px] font-bold text-white">¡Listo!</span>
+                )}
+                {tab === t && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#0a84ff] shadow-[0_0_12px_#0a84ff]" />}
+              </Link>
+            ))}
+          </nav>
+
+          {tab === "lucir" && (
+            <>
+              <MarketBoard
+                items={ITEMS}
+                owned={[...ownedItems(user.id)]}
+                equipped={equipped(user.id)}
+                balance={balance}
+                deal={dealOf(day)}
+                prices={Object.fromEntries(ITEMS.map((i) => [i.id, priceOf(i, day)]))}
+                me={{
+                  name: user.name,
+                  avatar: card.avatar,
+                  card: { name: card.name, avatar: card.avatar, media: card.media, tier: card.tier, role: card.role, stats: card.stats, design: null, level: card.level, badge: card.badge },
+                }}
+              />
+              <p className="border-t border-white/10 pt-6 text-[14px] text-white/50">
+                Todo lo de «Para lucir» es solo para que se vea: no da ventaja en el juego. Se paga con monedas ganadas aprendiendo, nunca con dinero.
+              </p>
+            </>
+          )}
+
+          {tab === "cofre" && (
+            <>
           <FreeChest
             serverNow={now}
             readyAt={chestReadyAt(user.id)}
@@ -176,10 +218,10 @@ export default async function TiendaPage() {
             )}
           </section>
 
-          {/* Tienda */}
+          {/* Rescate de racha */}
           <section className="rounded-2xl border border-line bg-white p-6">
-            <h2 className="mb-4 text-[20px] font-bold">🛒 Más cosas</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <h2 className="mb-4 text-[20px] font-bold">🛟 Para tu racha</h2>
+            <div className="grid gap-4">
               <div className="flex flex-col gap-3 rounded-xl border border-[#ffd8bf] bg-[#fff6ef] p-4">
                 <div className="flex items-start gap-3">
                   <span className="text-[34px]">🛟</span>
@@ -209,26 +251,13 @@ export default async function TiendaPage() {
                   </p>
                 )}
               </div>
-              {SOON.map((s) => (
-                <div
-                  key={s.name}
-                  className="flex items-start gap-3 rounded-xl border border-dashed border-line p-4 opacity-75"
-                >
-                  <span className="text-[34px] grayscale-[.3]">{s.emoji}</span>
-                  <div>
-                    <h3 className="font-bold">
-                      {s.name}{" "}
-                      <span className="ml-1 rounded-full bg-[#ececf0] px-2 py-0.5 text-[11px] font-bold uppercase text-mute">
-                        Muy pronto
-                      </span>
-                    </h3>
-                    <p className="text-[14px] text-ink-2">{s.text}</p>
-                  </div>
-                </div>
-              ))}
             </div>
           </section>
 
+            </>
+          )}
+
+          {tab === "monedero" && (
           <div className="grid gap-6 md:grid-cols-2">
             <section className="rounded-2xl border border-line bg-white p-6">
               <h2 className="mb-3 text-[18px] font-bold">
@@ -297,6 +326,7 @@ export default async function TiendaPage() {
               )}
             </section>
           </div>
+          )}
         </div>
       </GameScreen>
     </GameBackdrop>

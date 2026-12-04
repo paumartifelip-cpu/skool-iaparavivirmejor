@@ -7,6 +7,8 @@ import LessonView from "@/components/LessonView";
 import QuizEditor from "@/components/QuizEditor";
 import { getQuiz, getQuizResult, publicQuiz } from "@/lib/quiz";
 import { goalOf, routeFor, routeSteps } from "@/lib/first-route";
+import { CELEBRATIONS } from "@/lib/card-designs";
+import { equipped } from "@/lib/market";
 import { ArrowLeftIcon } from "@/components/icons";
 import { requireUser } from "@/lib/auth";
 import { getCompletedLessonIds, getCourse, getCourseTree } from "@/lib/queries";
@@ -127,6 +129,10 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
               nextId={nextLesson?.id}
               nextTitle={nextLesson?.title}
               route={routeInfo}
+              celebration={(() => {
+                const fx = equipped(user.id).fx;
+                return fx && Object.hasOwn(CELEBRATIONS, fx) ? CELEBRATIONS[fx] : null;
+              })()}
               quiz={
                 quizQuestions.length > 0 && (
                   <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={getQuizResult(user.id, lesson.id)} />

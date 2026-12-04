@@ -1,9 +1,9 @@
-import { BADGES, NAME_COLORS, TIERS, type Tier } from "@/lib/card-designs";
+import { badgeLook, NAME_COLORS, TIERS, type Tier } from "@/lib/card-designs";
 
 /** Nombre con su color e insignia del mercado (si los tiene). */
 export default function UserName({ name, color, badge, className = "" }: { name: string; color?: string | null; badge?: string | null; className?: string }) {
   const c = color && Object.hasOwn(NAME_COLORS, color) ? NAME_COLORS[color].css : undefined;
-  const b = badge && Object.hasOwn(BADGES, badge) ? BADGES[badge] : null;
+  const b = badgeLook(badge);
   return (
     <span className={className}>
       <span style={c}>{name}</span>

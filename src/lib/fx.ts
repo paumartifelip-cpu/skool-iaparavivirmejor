@@ -250,3 +250,33 @@ function center(el: Element) {
   const r = el.getBoundingClientRect();
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
+
+/** Un grito en grande en mitad de la pantalla («¡GOOOOOL!», «¡Olé!»…). */
+export function shout(text: string) {
+  if (typeof document === "undefined" || reduced()) return;
+  const el = document.createElement("div");
+  el.textContent = text;
+  el.style.cssText =
+    "position:fixed;left:50%;top:42%;z-index:10000;pointer-events:none;white-space:nowrap;font-weight:900;letter-spacing:-.03em;" +
+    "font-size:clamp(34px,9vw,96px);color:#fff;-webkit-text-stroke:2px rgba(0,0,0,.25);" +
+    "text-shadow:0 6px 0 #ff2d95,0 12px 30px rgba(0,0,0,.45)";
+  document.body.appendChild(el);
+  el.animate(
+    [
+      { transform: "translate(-50%,-50%) scale(.2) rotate(-8deg)", opacity: 0 },
+      { transform: "translate(-50%,-50%) scale(1.15) rotate(3deg)", opacity: 1, offset: 0.18 },
+      { transform: "translate(-50%,-50%) scale(1) rotate(-2deg)", opacity: 1, offset: 0.3 },
+      { transform: "translate(-50%,-50%) scale(1.04) rotate(1deg)", opacity: 1, offset: 0.8 },
+      { transform: "translate(-50%,-70%) scale(.9)", opacity: 0 },
+    ],
+    { duration: 2200, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" }
+  );
+  setTimeout(() => el.remove(), 2400);
+}
+
+/** La celebración que lleva puesta (tienda) al completar una lección. */
+export function celebrate(c: { rain: string[]; shout?: string } | null | undefined) {
+  if (!c) return;
+  rain(c.rain, 46, 2800);
+  if (c.shout) shout(c.shout);
+}
