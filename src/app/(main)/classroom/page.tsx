@@ -1,5 +1,7 @@
 import Link from "next/link";
 import CourseCard from "@/components/CourseCard";
+import CourseConsole from "@/components/CourseConsole";
+import GameBackdrop from "@/components/game/GameBackdrop";
 import CourseGrid from "@/components/CourseGrid";
 import { requireUser } from "@/lib/auth";
 import { COURSES_PER_PAGE, cinemaExtras, latestEpisodes, getCompletedLessonIds, getCourseTree, listCourses } from "@/lib/queries";
@@ -72,16 +74,46 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
     );
   }
 
+  // Vista ilustrada: biblioteca estilo consola (el admin puede pasar a ordenar y editar)
+  const editing = isAdmin && sp.editar === "1";
+  if (view === "ilustrada" && !editing) {
+    return (
+      <GameBackdrop>
+        <CourseConsole
+          courses={visible.map((c) => ({ ...c, locked: isLocked(c) }))}
+          toolbar={
+            <div className="flex flex-wrap items-center gap-2">
+              {isAdmin && (
+                <Link href="/classroom?editar=1" className="rounded-full bg-white/10 px-4 py-2 text-[14px] font-medium hover:bg-white/20">
+                  ✏️ Ordenar y editar
+                </Link>
+              )}
+              <ViewToggle view={view} dark />
+            </div>
+          }
+          footer={<Quests />}
+        />
+      </GameBackdrop>
+    );
+  }
+
   return (
     <>
-      {p === 1 && (
+      {editing && (
+        <div className="mb-5">
+          <Link href="/classroom" className="text-[15px] font-medium text-[#0071e3] hover:underline">
+            ‹ Volver a la vista ilustrada
+          </Link>
+        </div>
+      )}
+      {p === 1 && !editing && (
         <div className="mb-6">
           <Quests />
         </div>
       )}
       <div className="mb-5 flex items-center justify-between gap-3">
         <span className="text-[14px] text-mute">
-          {view === "clasica" ? "Vista clásica · títulos formales, sin imágenes" : "Vista ilustrada"}
+          {view === "clasica" ? "Vista clásica · títulos formales, sin imágenes" : "Ordenar y editar cursos"}
           {isAdmin && view === "clasica" && " · para ordenar o editar cursos, cambia a la vista ilustrada"}
         </span>
         <ViewToggle view={view} />
@@ -105,21 +137,21 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
       {pages > 1 && (
         <div className="mt-8 flex items-center justify-center gap-2 text-[15px]">
           {p > 1 && (
-            <Link href={`/classroom?p=${p - 1}`} className="rounded-lg px-3 py-2 text-mute hover:bg-white">
+            <Link href={`/classroom?${editing ? "editar=1&" : ""}p=${p - 1}`} className="rounded-lg px-3 py-2 text-mute hover:bg-white">
               ‹ Anterior
             </Link>
           )}
           {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
             <Link
               key={n}
-              href={`/classroom?p=${n}`}
+              href={`/classroom?${editing ? "editar=1&" : ""}p=${n}`}
               className={`grid h-9 w-9 place-items-center rounded-full ${n === p ? "bg-ink text-white font-semibold" : "text-mute hover:bg-white"}`}
             >
               {n}
             </Link>
           ))}
           {p < pages && (
-            <Link href={`/classroom?p=${p + 1}`} className="rounded-lg px-3 py-2 text-mute hover:bg-white">
+            <Link href={`/classroom?${editing ? "editar=1&" : ""}p=${p + 1}`} className="rounded-lg px-3 py-2 text-mute hover:bg-white">
               Siguiente ›
             </Link>
           )}

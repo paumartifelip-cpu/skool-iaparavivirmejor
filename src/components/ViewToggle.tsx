@@ -11,7 +11,7 @@ const OPTIONS = [
   { key: "mosaico", label: "Mosaico", icon: "⊞", title: "Todas las portadas a pantalla completa, con buscador" },
 ] as const;
 
-export default function ViewToggle({ view }: { view: "ilustrada" | "clasica" | "cine" | "mosaico" }) {
+export default function ViewToggle({ view, dark = false }: { view: "ilustrada" | "clasica" | "cine" | "mosaico"; dark?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   function choose(v: string) {
@@ -21,7 +21,8 @@ export default function ViewToggle({ view }: { view: "ilustrada" | "clasica" | "
     });
   }
   return (
-    <div className={`inline-flex rounded-lg border border-line bg-white p-1 text-[14px] ${pending ? "opacity-60" : ""}`} role="radiogroup" aria-label="Vista de los cursos">
+    <div
+      className={`inline-flex p-1 text-[14px] ${dark ? "rounded-full bg-white/10 ring-1 ring-white/15" : "rounded-lg border border-line bg-white"} ${pending ? "opacity-60" : ""}`} role="radiogroup" aria-label="Vista de los cursos">
       {OPTIONS.map((o) => (
         <button
           key={o.key}
@@ -29,7 +30,12 @@ export default function ViewToggle({ view }: { view: "ilustrada" | "clasica" | "
           aria-checked={view === o.key}
           title={o.title}
           onClick={() => view !== o.key && choose(o.key)}
-          className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 ${view === o.key ? "bg-[#202124] font-medium text-white" : "text-ink-2 hover:bg-page"}`}
+          className={`flex items-center gap-1.5 px-3 py-1.5 ${
+            dark
+              ? `rounded-full ${view === o.key ? "font-semibold" : "text-white/70 hover:bg-white/10 hover:text-white"}`
+              : `rounded-md ${view === o.key ? "bg-[#202124] font-medium text-white" : "text-ink-2 hover:bg-page"}`
+          }`}
+          style={dark && view === o.key ? { background: "#fff", color: "#070a17" } : undefined}
         >
           <span aria-hidden>{o.icon}</span>
           {o.label}
