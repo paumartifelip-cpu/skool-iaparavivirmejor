@@ -19,8 +19,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { addLesson, addModule, deleteModule, renameModule, reorderCourseTree } from "@/lib/client-actions";
 import type { Lesson, Module } from "@/lib/queries";
-import ProgressBar from "./ProgressBar";
-import { CheckCircleIcon, ChevronIcon, EyeOffIcon, GripIcon, PencilIcon, PlusIcon, TrashIcon } from "./icons";
+import { ChevronIcon, EyeOffIcon, GripIcon, PencilIcon, PlusIcon, TrashIcon } from "./icons";
 
 type Props = {
   course: { id: string; title: string };
@@ -46,6 +45,7 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
   const [pending, start] = useTransition();
   const justDragged = useRef(false);
   const done = new Set(completed);
+  const total = modules.reduce((n, m) => n + m.lessons.length, 0);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -169,13 +169,16 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
   );
 
   return (
-    <aside className="w-full shrink-0 overflow-hidden rounded-2xl border border-line bg-white md:sticky md:top-[88px] md:w-[340px]">
-      <div className="border-b border-line p-5">
-        <h1 className="text-[18px] font-bold leading-snug">{course.title}</h1>
-        <div className="mt-3">
-          <ProgressBar pct={pct} />
+    <aside className="w-full shrink-0 overflow-hidden rounded-[28px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.06),0_20px_50px_-30px_rgba(0,40,120,.3)] ring-1 ring-black/5 md:sticky md:top-[88px] md:w-[340px]">
+      <div className="border-b border-black/[.06] px-5 pb-4 pt-5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[13px] font-semibold uppercase tracking-[.18em] text-mute">Índice</p>
+          <span className="text-[13px] font-semibold tabular-nums text-[#0a84ff]">
+            {done.size > 0 ? `${Math.round(pct)} %` : `${total} lecciones`}
+          </span>
         </div>
-        {isAdmin && <p className="mt-3 text-xs text-mute">Arrastra módulos y lecciones para ordenarlos.</p>}
+        <p className="mt-1 truncate text-[16px] font-bold">{course.title}</p>
+        {isAdmin && <p className="mt-2 text-xs text-mute">Arrastra módulos y lecciones para ordenarlos.</p>}
       </div>
       {isAdmin ? (
         <DndContext
@@ -329,14 +332,21 @@ function LessonRow({
       <Link
         href={`/classroom/${courseId}?md=${l.id}`}
         draggable={false}
-        className={`my-0.5 flex min-w-0 items-center gap-2.5 rounded-lg px-3 py-2.5 text-[15px] ${
-          active ? "bg-black/[.06] font-medium" : "hover:bg-page"
+        className={`my-0.5 flex min-w-0 items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] transition ${
+          active ? "bg-[#0a84ff]/10 font-semibold text-ink ring-1 ring-[#0a84ff]/40" : "hover:bg-black/[.04]"
         } ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""}`}
       >
-        {isAdmin && <GripIcon className="-ml-1 h-4 w-4 shrink-0 text-transparent group-hover/l:text-mute" />}
+        {isAdmin && <GripIcon className="-ml-1.5 -mr-1.5 h-4 w-4 shrink-0 text-transparent group-hover/l:text-mute" />}
+        {/* Estado de la lección: ▶ la actual, ✓ las hechas, aro vacío las que faltan */}
+        <span
+          className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
+            done ? "bg-[#34c759] text-white" : active ? "bg-[#0a84ff] text-white shadow-[0_0_12px_rgba(10,132,255,.5)]" : "ring-2 ring-inset ring-black/10"
+          }`}
+        >
+          {done ? "✓" : active ? "▶" : ""}
+        </span>
         <span className="min-w-0 flex-1 truncate">{l.title}</span>
         {!l.published && <EyeOffIcon className="h-4 w-4 shrink-0 text-mute" />}
-        {done && <CheckCircleIcon done className="h-5 w-5 shrink-0" />}
       </Link>
     </li>
   );

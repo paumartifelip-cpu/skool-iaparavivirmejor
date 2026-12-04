@@ -10,6 +10,7 @@ export default function LessonView({
   isAdmin,
   prevId,
   nextId,
+  nextTitle,
   quiz,
 }: {
   quiz?: React.ReactNode;
@@ -18,6 +19,7 @@ export default function LessonView({
   isAdmin: boolean;
   prevId?: string;
   nextId?: string;
+  nextTitle?: string;
 }) {
   const base = `/classroom/${lesson.course_id}`;
   const q = isAdmin ? "&preview=1" : "";
@@ -29,7 +31,7 @@ export default function LessonView({
         </p>
       )}
       <div className="mb-5 flex items-start justify-between gap-4">
-        <h2 className="text-[24px] font-bold leading-tight">{lesson.title}</h2>
+        <h2 className="text-[30px] font-bold leading-[1.1] tracking-[-0.025em]">{lesson.title}</h2>
         <div className="flex shrink-0 items-center gap-2">
           {isAdmin && (
             <Link
@@ -54,12 +56,26 @@ export default function LessonView({
         !lesson.video_url && <p className="text-mute">Esta lección todavía no tiene contenido.</p>
       )}
       {quiz}
-      <div className="mt-10 flex justify-between border-t border-line pt-5 text-[15px]">
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-black/10 pt-6 text-[15px]">
         {prevId ? (
-          <Link href={`${base}?md=${prevId}${q}`} className="text-mute hover:text-ink">‹ Anterior</Link>
-        ) : <span />}
+          <Link href={`${base}?md=${prevId}${q}`} className="rounded-full bg-black/[.05] px-5 py-2.5 font-medium text-ink-2 hover:bg-black/10 hover:text-ink">
+            ‹ Anterior
+          </Link>
+        ) : (
+          <span />
+        )}
         {nextId && (
-          <Link href={`${base}?md=${nextId}${q}`} className="font-medium hover:underline">Siguiente lección ›</Link>
+          // A continuación: la siguiente lección como ficha de consola
+          <Link
+            href={`${base}?md=${nextId}${q}`}
+            className="game-tile tile-row flex min-w-0 max-w-full items-center gap-4 rounded-[20px] bg-white py-3 pl-5 pr-3 shadow-[0_8px_24px_-12px_rgba(0,40,120,.35)] ring-1 ring-black/10 sm:max-w-[420px]"
+          >
+            <span className="min-w-0">
+              <span className="block text-[12px] font-semibold uppercase tracking-[.18em] text-[#0a84ff]">A continuación</span>
+              <span className="block truncate text-[16px] font-semibold">{nextTitle ?? "Siguiente lección"}</span>
+            </span>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-[20px] text-white">›</span>
+          </Link>
         )}
       </div>
     </article>
