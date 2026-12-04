@@ -11,6 +11,7 @@ import AlbumLogo from "./AlbumLogo";
 import Cromo, { RARITY } from "./Cromo";
 import Modal, { btnPrimary, inputCls } from "./Modal";
 import ShareButtons from "./ShareButtons";
+import GameBackdrop from "./game/GameBackdrop";
 
 export type AlbumItem = {
   id: string;
@@ -36,6 +37,9 @@ export type AlbumItem = {
 
 type Filter = "todos" | "tengo" | "faltan" | "especiales";
 
+const RANK: Record<string, number> = { oro: 3, plata: 2, comun: 1 };
+const RARITY_COLOR: Record<string, string> = { oro: "#ffcd2e", plata: "#d7e0ea", comun: "#9fb3c8" };
+
 export default function AlbumView({
   cards,
   ownerName,
@@ -54,154 +58,114 @@ export default function AlbumView({
   const [filter, setFilter] = useState<Filter>("todos");
   const [open, setOpen] = useState<AlbumItem | null>(null);
   const owned = cards.filter((c) => c.unlocked_id);
-  const pct = cards.length
-    ? Math.round((owned.length / cards.length) * 100)
-    : 0;
+  const pct = cards.length ? Math.round((owned.length / cards.length) * 100) : 0;
   const shown = useMemo(
     () =>
       cards.filter((c) =>
-        filter === "tengo"
-          ? c.unlocked_id
-          : filter === "faltan"
-            ? !c.unlocked_id
-            : filter === "especiales"
-              ? !c.course_id
-              : true,
+        filter === "tengo" ? c.unlocked_id : filter === "faltan" ? !c.unlocked_id : filter === "especiales" ? !c.course_id : true,
       ),
     [cards, filter],
   );
   const byRarity = (r: string) => owned.filter((c) => c.rarity === r).length;
   const holos = owned.filter((c) => c.holo).length;
+  // El cromo destacado arriba: al principio, tu mejor cromo (o el que tienes más cerca de conseguir)
+  const best = useMemo(() => {
+    const mine = cards.filter((c) => c.unlocked_id).sort((a, b) => (RANK[b.rarity] ?? 0) + (b.holo ? 4 : 0) - ((RANK[a.rarity] ?? 0) + (a.holo ? 4 : 0)))[0];
+    const near = cards.filter((c) => !c.unlocked_id && c.total > 0).sort((a, b) => b.done / b.total - a.done / a.total)[0];
+    return mine ?? near ?? cards[0];
+  }, [cards]);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const focus = cards.find((c) => c.id === focusId) ?? best;
+
+  function hover(c: AlbumItem) {
+    if (c.id === focus?.id) return;
+    setFocusId(c.id);
+    sounds.pop();
+  }
 
   return (
-    <>
-      <section
-        className="relative mb-6 overflow-hidden rounded-[24px] text-white shadow-[0_20px_50px_-20px_rgba(45,27,143,.55)]"
-        style={{ background: "linear-gradient(130deg,#0f0c29 0%,#231a63 48%,#0b2447 100%)" }}
-      >
-        {/* Brillos de fondo */}
-        <div className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-[#7b5cff] opacity-40 blur-[90px]" />
-        <div className="pointer-events-none absolute -bottom-28 right-10 h-72 w-72 rounded-full bg-[#ffb400] opacity-25 blur-[100px]" />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[.07]"
-          style={{ backgroundImage: "radial-gradient(#fff 1px, transparent 1px)", backgroundSize: "18px 18px" }}
-        />
+    <GameBackdrop>
+      {focus && <Showcase card={focus} isMe={isMe} ownerName={ownerName} onOpen={() => setOpen(focus)} />}
 
-        <div className="relative flex flex-col gap-8 p-6 sm:p-8 md:flex-row md:items-center">
-          <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1 pl-1.5 pr-3 backdrop-blur">
-              <AlbumLogo size={26} />
-              <span className="text-[12px] font-bold uppercase tracking-[.18em] text-white/80">Álbum de cromos</span>
-            </div>
-            <h1 className="mt-4 text-[34px] font-extrabold leading-[1.05] tracking-tight sm:text-[40px]">
-              {isMe ? "Mi álbum" : `Álbum de ${ownerName}`}
-            </h1>
-            <p className="mt-2 max-w-[560px] text-[15px] leading-relaxed text-white/70">
-              {isMe
-                ? "Termina un curso y consigue el cromo de su personaje. Aprueba sus tests y se vuelve holográfico, con su habilidad especial."
-                : `${ownerName} lleva ${owned.length} de ${cards.length} cromos.`}
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {[
-                { n: byRarity("plata"), label: "de plata", color: "#d7e0ea" },
-                { n: byRarity("oro"), label: "de oro", color: "#ffcd2e" },
-                { n: holos, label: "holográficos", color: "#c4a6ff", holo: true },
-              ].map((s) => (
+      {/* Cabecera: progreso y filtros */}
+      <section className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
+        <Ring pct={pct} have={owned.length} total={cards.length} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <AlbumLogo size={26} />
+            <span className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#5eb0ff]">Álbum de cromos</span>
+          </div>
+          <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">{isMe ? "Mi álbum" : `Álbum de ${ownerName}`}</h1>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[
+              { n: byRarity("plata"), label: "de plata", color: "#d7e0ea" },
+              { n: byRarity("oro"), label: "de oro", color: "#ffcd2e" },
+              { n: holos, label: "holográficos", color: "#c4a6ff", holo: true },
+            ].map((x) => (
+              <span key={x.label} className="inline-flex items-center gap-2 rounded-full bg-white/[.07] px-3.5 py-1.5 text-[13px] ring-1 ring-white/10">
                 <span
-                  key={s.label}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.07] px-3.5 py-1.5 text-[13px] backdrop-blur"
-                >
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{
-                      background: s.holo ? "conic-gradient(#ff7ad9,#7bdcff,#c4a6ff,#ffe27a,#ff7ad9)" : s.color,
-                      boxShadow: `0 0 10px ${s.color}`,
-                    }}
-                  />
-                  <b className="tabular-nums" style={{ color: s.color }}>
-                    {s.n}
-                  </b>
-                  <span className="text-white/70">{s.label}</span>
-                </span>
-              ))}
-            </div>
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ background: x.holo ? "conic-gradient(#ff7ad9,#7bdcff,#c4a6ff,#ffe27a,#ff7ad9)" : x.color, boxShadow: `0 0 10px ${x.color}` }}
+                />
+                <b className="tabular-nums" style={{ color: x.color }}>
+                  {x.n}
+                </b>
+                <span className="text-white/70">{x.label}</span>
+              </span>
+            ))}
           </div>
-
-          <div className="flex items-center justify-center gap-6 sm:gap-8">
-            <Fan cards={owned} />
-            <Ring pct={pct} have={owned.length} total={cards.length} />
-          </div>
-        </div>
-
-        {/* Barra de progreso fina abajo */}
-        <div className="relative h-1.5 w-full bg-white/10">
-          <div
-            className="h-full bg-gradient-to-r from-[#7b5cff] via-[#ff7ad9] to-[#ffcd2e] shadow-[0_0_12px_rgba(255,205,46,.8)]"
-            style={{ width: `${Math.max(pct, 1)}%` }}
-          />
-        </div>
-      </section>
-
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ["todos", `Todos (${cards.length})`],
-              ["tengo", `Conseguidos (${owned.length})`],
-              ["faltan", `Me faltan (${cards.length - owned.length})`],
-              ["especiales", "Especiales"],
-            ] as [Filter, string][]
-          ).map(([f, label]) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium ${filter === f ? "bg-ink text-white" : "bg-white text-ink-2 ring-1 ring-line hover:bg-page"}`}
-            >
-              {label}
-            </button>
-          ))}
         </div>
         {isAdmin && (
-          <Link
-            href="/album/gestionar"
-            className="text-sm font-medium text-mute underline hover:text-ink"
-          >
-            Gestionar cromos especiales
+          <Link href="/album/gestionar" className="rounded-full bg-white/10 px-4 py-2 text-[14px] font-medium hover:bg-white/20">
+            ⚙️ Cromos especiales
           </Link>
         )}
-      </div>
+      </section>
+
+      {/* Pestañas, como en la biblioteca de la consola */}
+      <nav className="mt-7 flex gap-6 overflow-x-auto border-b border-white/10 [scrollbar-width:none]">
+        {(
+          [
+            ["todos", "Todos", cards.length],
+            ["tengo", "Conseguidos", owned.length],
+            ["faltan", "Por conseguir", cards.length - owned.length],
+            ["especiales", "Especiales", cards.filter((c) => !c.course_id).length],
+          ] as [Filter, string, number][]
+        ).map(([f, label, n]) => (
+          <button
+            key={f}
+            onClick={() => (setFilter(f), sounds.pop())}
+            className={`relative shrink-0 pb-3 text-[16px] font-semibold transition ${filter === f ? "text-white" : "text-white/50 hover:text-white/80"}`}
+          >
+            {label} <span className="text-[13px] text-white/40">{n}</span>
+            {filter === f && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,.8)]" />}
+          </button>
+        ))}
+      </nav>
 
       {shown.length === 0 ? (
-        <p className="rounded-xl border border-line bg-white p-10 text-center text-mute">
-          {filter === "especiales"
-            ? "Todavía no hay cromos especiales."
-            : "No hay cromos aquí."}
+        <p className="mt-8 rounded-[22px] bg-white/[.05] p-10 text-center text-white/60 ring-1 ring-white/10">
+          {filter === "especiales" ? "Todavía no hay cromos especiales." : "No hay cromos aquí."}
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
           {shown.map((c) => (
             <button
               key={c.id}
               onClick={() => setOpen(c)}
-              className="text-left transition hover:-translate-y-1"
+              onMouseEnter={() => hover(c)}
+              onFocus={() => hover(c)}
+              data-on={c.id === focus?.id}
+              className="game-tile rounded-[18px] text-left"
             >
               <Cromo
                 size="sm"
                 locked={!c.unlocked_id}
-                card={{
-                  ...c,
-                  level: c.level ?? undefined,
-                  subtitle: c.unlocked_id
-                    ? (c.course_title ?? "Cromo especial")
-                    : c.course_title,
-                }}
+                card={{ ...c, level: c.level ?? undefined, subtitle: c.unlocked_id ? (c.course_title ?? "Cromo especial") : c.course_title }}
               />
               {!c.unlocked_id && c.course_id && c.total > 0 && (
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
-                  <div
-                    className="h-full bg-brand"
-                    style={{ width: `${(c.done / c.total) * 100}%` }}
-                  />
+                <div className="mx-1 mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full rounded-full bg-[#5eb0ff]" style={{ width: `${(c.done / c.total) * 100}%` }} />
                 </div>
               )}
             </button>
@@ -209,18 +173,81 @@ export default function AlbumView({
         </div>
       )}
 
-      {open && (
-        <CardModal
-          card={open}
-          isMe={isMe}
-          isAdmin={isAdmin}
-          balance={balance}
-          ownerName={ownerName}
-          baseUrl={baseUrl}
-          onClose={() => setOpen(null)}
+      {open && <CardModal card={open} isMe={isMe} isAdmin={isAdmin} balance={balance} ownerName={ownerName} baseUrl={baseUrl} onClose={() => setOpen(null)} />}
+    </GameBackdrop>
+  );
+}
+
+/** El cromo destacado, a lo grande, como la portada del juego elegido en la consola. */
+function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: boolean; ownerName: string; onOpen: () => void }) {
+  const got = !!card.unlocked_id;
+  const r = RARITY[card.rarity] ?? RARITY.comun;
+  const color = RARITY_COLOR[card.rarity] ?? "#9fb3c8";
+  return (
+    <section className="relative min-h-[420px] overflow-hidden rounded-[32px] ring-1 ring-white/10">
+      {/* La imagen del cromo, enorme y desenfocada de fondo */}
+      {card.image && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={card.id}
+          src={card.image}
+          alt=""
+          className="album-bg absolute inset-0 h-full w-full scale-110 object-cover"
+          style={{ objectPosition: `50% ${card.focus}%`, filter: got ? "blur(28px) saturate(1.3)" : "blur(40px) grayscale(.6) brightness(.6)" }}
         />
       )}
-    </>
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,10,23,.95)_0%,rgba(7,10,23,.7)_45%,rgba(7,10,23,.25)_100%)]" />
+      <div className="relative flex min-h-[420px] flex-col-reverse items-center gap-8 p-8 sm:p-12 md:flex-row">
+        <div key={card.id} className="cr-rise min-w-0 flex-1">
+          <p className="text-[13px] font-semibold uppercase tracking-[.22em]" style={{ color }}>
+            {"✦".repeat(r.gems)} {r.label}
+            {got && card.holo ? " · Holográfico" : ""}
+            {card.number ? ` · Nº ${String(card.number).padStart(2, "0")}` : ""}
+          </p>
+          <h2 className="mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{got ? card.name : "Cromo por descubrir"}</h2>
+          <p className="mt-2 text-[17px] text-white/70">{card.course_title ?? "Cromo especial"}</p>
+          {got && card.ability && card.holo && <p className="mt-4 max-w-[520px] text-[16px] leading-relaxed text-white/85">✨ {card.ability}</p>}
+
+          {got ? (
+            <p className="mt-4 text-[15px] text-white/60">
+              {isMe ? "Lo conseguiste" : `${ownerName} lo consiguió`} el {card.unlocked_date}
+              {card.level ? ` · nivel ${card.level}` : ""}
+            </p>
+          ) : card.course_id && card.total > 0 ? (
+            <div className="mt-5 max-w-[420px]">
+              <div className="flex justify-between text-[14px] text-white/70">
+                <span>{isMe ? "Tu progreso en el curso" : "Progreso"}</span>
+                <b className="text-white">
+                  {card.done} / {card.total} lecciones
+                </b>
+              </div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15">
+                <div className="h-full rounded-full bg-[linear-gradient(90deg,#5eb0ff,#c4a6ff)]" style={{ width: `${(card.done / card.total) * 100}%` }} />
+              </div>
+            </div>
+          ) : (
+            <p className="mt-4 text-[15px] text-white/60">Se consigue con los retos especiales de la comunidad.</p>
+          )}
+
+          <div className="mt-7 flex flex-wrap gap-3">
+            <button onClick={onOpen} className="game-cta rounded-full px-7 py-3 text-[16px] font-semibold transition hover:scale-[1.03]">
+              {got ? "Ver cromo" : "Ver detalles"} ›
+            </button>
+            {!got && card.course_id && isMe && (
+              <Link href={`/classroom/${card.course_id}`} className="rounded-full bg-white/15 px-6 py-3 text-[16px] font-semibold hover:bg-white/25">
+                Ir al curso
+              </Link>
+            )}
+          </div>
+        </div>
+
+        <button key={`c${card.id}`} onClick={onOpen} className="album-float w-[230px] shrink-0 sm:w-[260px]" aria-label="Ver cromo">
+          <div className="rounded-[22px]" style={{ boxShadow: `0 40px 90px -20px ${got ? color : "rgba(0,0,0,.6)"}` }}>
+            <Cromo size="md" locked={!got} card={{ ...card, level: card.level ?? undefined, subtitle: got ? (card.course_title ?? "Cromo especial") : card.course_title }} />
+          </div>
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -521,37 +548,6 @@ function AwardForm({ cardId }: { cardId: string }) {
       </div>
       {msg && <p className="mt-2 text-sm text-ink-2">{msg}</p>}
     </form>
-  );
-}
-
-const RANK: Record<string, number> = { oro: 3, plata: 2, comun: 1 };
-
-/** Tus tres mejores cromos en abanico (o huecos por llenar). */
-function Fan({ cards }: { cards: AlbumItem[] }) {
-  const best = [...cards]
-    .sort((a, b) => (RANK[b.rarity] ?? 0) + (b.holo ? 4 : 0) - ((RANK[a.rarity] ?? 0) + (a.holo ? 4 : 0)))
-    .slice(0, 3);
-  const slots = [best[1], best[0], best[2]];
-  const pose = ["-rotate-[12deg] translate-x-6 translate-y-2", "z-10 -translate-y-1", "rotate-[12deg] -translate-x-6 translate-y-2"];
-  return (
-    <div className="hidden items-center sm:flex">
-      {slots.map((c, i) => (
-        <div
-          key={i}
-          className={`relative aspect-[5/7] w-[78px] overflow-hidden rounded-[12px] border-2 shadow-[0_12px_30px_rgba(0,0,0,.45)] transition-transform duration-300 hover:-translate-y-3 ${pose[i]} ${
-            c ? "border-white/70" : "border-dashed border-white/25 bg-white/[.04]"
-          }`}
-          style={c && c.rarity !== "comun" ? { borderColor: c.rarity === "oro" ? "#ffcd2e" : "#d7e0ea" } : undefined}
-        >
-          {c?.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={c.image} alt={c.name} className="h-full w-full object-cover" style={{ objectPosition: `50% ${c.focus}%` }} />
-          ) : (
-            <div className="grid h-full place-items-center text-[22px] font-black text-white/25">?</div>
-          )}
-        </div>
-      ))}
-    </div>
   );
 }
 
