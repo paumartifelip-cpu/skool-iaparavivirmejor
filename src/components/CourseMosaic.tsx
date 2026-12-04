@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { sounds } from "@/lib/fx";
 import type { CourseCard } from "@/lib/queries";
 import { LockIcon } from "./icons";
 
@@ -14,7 +15,7 @@ const norm = (s: string | null | undefined) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
-/** Vista «Mosaico»: todas las portadas a pantalla completa, pegadas; la que tiene el cursor se agranda. */
+/** Vista «Mosaico»: todas las portadas a la vista (en claro); la que tiene el cursor se agranda y sale abajo, en la barra de consola. */
 export default function CourseMosaic({
   courses,
   toolbar,
@@ -54,92 +55,76 @@ export default function CourseMosaic({
     });
   }, [q, courses]);
 
+  // Al entrar: el curso que tienes a medias (o el primero que puedes empezar)
+  const first = useMemo(
+    () => courses.find((c) => !c.locked && c.done > 0 && c.done < c.total) ?? courses.find((c) => !c.locked) ?? courses[0],
+    [courses],
+  );
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const focus = courses.find((c) => c.id === focusId) ?? first;
+
   // La portada crece hacia dentro de la pantalla: las de los bordes no se cortan.
-  function setOrigin(e: React.MouseEvent<HTMLElement>) {
+  function enter(e: React.MouseEvent<HTMLElement>, c: Course) {
     const el = e.currentTarget;
     const r = el.getBoundingClientRect();
-    const x =
-      r.left < 8
-        ? "left"
-        : r.right > window.innerWidth - 8
-          ? "right"
-          : "center";
+    const x = r.left < 40 ? "left" : r.right > window.innerWidth - 40 ? "right" : "center";
     el.style.transformOrigin = `${x} center`;
+    if (c.id !== focus?.id) {
+      setFocusId(c.id);
+      sounds.pop();
+    }
   }
+
+  const fpct = focus?.total ? Math.round((focus.done / focus.total) * 100) : 0;
+  const cta = !focus || focus.locked ? null : fpct >= 100 ? "Repasar" : fpct > 0 ? "Continuar" : "Empezar";
 
   return (
     <>
-      <div
-        data-cine
-        className="relative left-1/2 -my-8 min-h-[calc(100vh-64px)] w-screen -translate-x-1/2 bg-[#141414] pb-32 text-white md:-my-10"
-      >
-        <div className="flex items-center justify-between gap-3 px-6 py-4 md:px-10">
-          <span className="text-[14px] text-white/55">
-            {q
-              ? `${shown.length} de ${courses.length} cursos`
-              : `${courses.length} cursos`}
-          </span>
+      <div className="game-light relative left-1/2 -my-8 min-h-[calc(100vh-64px)] w-screen -translate-x-1/2 pb-44 md:-my-10">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-end justify-between gap-3 px-5 pb-6 pt-8 md:px-8">
+          <div>
+            <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Mosaico</p>
+            <h1 className="mt-1 text-[32px] font-bold tracking-[-0.03em] sm:text-[40px]">Todos los cursos</h1>
+            <p className="mt-1 text-[15px] text-mute">
+              {q ? `${shown.length} de ${courses.length} cursos` : `${courses.length} cursos`} · pulsa <kbd className="rounded-md bg-black/[.06] px-1.5 py-0.5 text-[13px] font-semibold text-ink-2">/</kbd> para buscar
+            </p>
+          </div>
           {toolbar}
         </div>
 
         {shown.length ? (
-          <div className="grid grid-cols-1 gap-[3px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [&:has(>a:hover)>a:not(:hover)]:brightness-[0.6]">
+          <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-3 px-5 sm:grid-cols-2 md:px-8 lg:grid-cols-3 xl:grid-cols-4 [&:has(>a:hover)>a:not(:hover)]:opacity-75">
             {shown.map((c) => {
               const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
               const tile = (
                 <>
                   {c.cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={c.cover}
-                      alt=""
-                      draggable={false}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
+                    <img src={c.cover} alt="" draggable={false} loading="lazy" className="h-full w-full object-cover" />
                   ) : (
-                    <div className="grid h-full w-full place-items-center bg-[#222] p-6 text-center text-xl font-bold">
-                      {c.title}
-                    </div>
+                    <div className="grid h-full w-full place-items-center bg-[linear-gradient(150deg,#0a84ff,#5e2bff)] p-6 text-center text-xl font-bold text-white">{c.title}</div>
                   )}
                   {c.locked && (
-                    <div className="absolute inset-0 grid place-items-center bg-black/60 text-sm font-medium">
+                    <div className="absolute inset-0 grid place-items-center bg-black/55 text-sm font-medium text-white">
                       <div className="flex flex-col items-center gap-1">
                         <LockIcon className="h-7 w-7" />
-                        {c.access === "level"
-                          ? `Se desbloquea en el nivel ${c.min_level}`
-                          : "Curso privado"}
+                        {c.access === "level" ? `Se desbloquea en el nivel ${c.min_level}` : "Curso privado"}
                       </div>
                     </div>
                   )}
-                  {!c.published && (
-                    <span className="absolute left-2 top-2 rounded bg-black/70 px-2 py-0.5 text-[12px]">
-                      Borrador
-                    </span>
-                  )}
-                  {pct > 0 && (
-                    <div
-                      className="absolute inset-x-0 bottom-0 h-[5px] bg-black/50"
-                      title={`${pct} % visto`}
-                    >
-                      <div
-                        className={`h-full ${pct >= 100 ? "bg-[#34a853]" : "bg-[#e50914]"}`}
-                        style={{ width: `${pct}%` }}
-                      />
+                  {!c.published && <span className="absolute left-2.5 top-2.5 rounded-full bg-black/70 px-2.5 py-0.5 text-[12px] font-semibold text-white">Borrador</span>}
+                  {pct >= 100 && <span className="absolute right-2.5 top-2.5 rounded-full bg-[#34c759] px-2.5 py-0.5 text-[12px] font-bold text-white">✓</span>}
+                  {pct > 0 && pct < 100 && (
+                    <div className="absolute inset-x-0 bottom-0 h-[5px] bg-black/30" title={`${pct} % visto`}>
+                      <div className="h-full bg-[#0a84ff]" style={{ width: `${pct}%` }} />
                     </div>
                   )}
                 </>
               );
               const cls =
-                "relative block aspect-video overflow-hidden bg-[#222] transition duration-300 ease-out hover:z-10 hover:scale-[1.14] hover:rounded-lg hover:shadow-[0_18px_50px_rgba(0,0,0,0.75)] focus-visible:z-10 focus-visible:scale-[1.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:hover:scale-100";
+                "game-tile relative block aspect-video overflow-hidden rounded-[16px] bg-black/[.04] shadow-[0_8px_24px_-14px_rgba(0,0,0,.35)] transition-opacity hover:z-10 focus-visible:z-10";
               return c.locked ? (
-                <a
-                  key={c.id}
-                  aria-disabled
-                  title={c.title}
-                  onMouseEnter={setOrigin}
-                  className={`${cls} cursor-not-allowed`}
-                >
+                <a key={c.id} aria-disabled title={c.title} onMouseEnter={(e) => enter(e, c)} data-on={c.id === focus?.id} className={`${cls} cursor-not-allowed`}>
                   {tile}
                 </a>
               ) : (
@@ -148,7 +133,9 @@ export default function CourseMosaic({
                   href={`/classroom/${c.id}`}
                   title={c.title}
                   draggable={false}
-                  onMouseEnter={setOrigin}
+                  onMouseEnter={(e) => enter(e, c)}
+                  onFocus={() => setFocusId(c.id)}
+                  data-on={c.id === focus?.id}
                   className={cls}
                 >
                   {tile}
@@ -157,64 +144,70 @@ export default function CourseMosaic({
             })}
           </div>
         ) : (
-          <p className="px-6 py-24 text-center text-lg text-white/60">
+          <p className="px-6 py-24 text-center text-lg text-mute">
             No hay ningún curso con «{q}».{" "}
-            <button
-              onClick={() => setQ("")}
-              className="underline hover:text-white"
-            >
+            <button onClick={() => setQ("")} className="font-medium text-ink underline">
               Ver todos
             </button>
           </p>
         )}
       </div>
 
-      {/* Fuera del bloque de ancho completo: su «transform» impediría que el buscador se quede fijo abajo. */}
-      <form
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          input.current?.blur();
-        }}
-        className="fixed bottom-6 left-1/2 z-30 flex w-[min(720px,calc(100vw-32px))] -translate-x-1/2 items-center gap-2 rounded-2xl border border-white/10 bg-[#1c1c1e]/90 p-2 pl-5 shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl"
-      >
-        <input
-          ref={input}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => e.key === "Escape" && setQ("")}
-          placeholder="Busca un curso…"
-          aria-label="Buscar cursos"
-          className="min-w-0 flex-1 bg-transparent py-2 text-[16px] text-white placeholder:text-white/45 focus:outline-none"
-        />
-        {q && (
-          <button
-            type="button"
-            onClick={() => setQ("")}
-            aria-label="Borrar búsqueda"
-            className="px-2 text-xl text-white/50 hover:text-white"
-          >
-            ×
-          </button>
+      {/* Barra de abajo, como la de una consola: el curso señalado y el buscador.
+          Fuera del bloque de ancho completo: su «transform» impediría que se quede fija abajo. */}
+      <div className="fixed bottom-5 left-1/2 z-30 flex w-[min(980px,calc(100vw-24px))] -translate-x-1/2 items-center gap-3 rounded-[24px] bg-white/85 p-2.5 shadow-[0_20px_60px_-10px_rgba(0,40,120,.35)] ring-1 ring-black/10 backdrop-blur-xl">
+        {focus && (
+          <div key={focus.id} className="cr-rise hidden min-w-0 flex-1 items-center gap-3 sm:flex">
+            {focus.cover && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={focus.cover} alt="" className="aspect-video w-[104px] shrink-0 rounded-[12px] object-cover ring-1 ring-black/5" />
+            )}
+            <div className="min-w-0 flex-1">
+              <b className="block truncate text-[16px] leading-tight">{focus.title}</b>
+              <div className="mt-1.5 flex items-center gap-2 text-[12px] text-mute">
+                <span className="h-1.5 w-24 overflow-hidden rounded-full bg-black/10">
+                  <span className="block h-full rounded-full bg-[#0a84ff]" style={{ width: `${fpct}%` }} />
+                </span>
+                {focus.locked ? (focus.access === "level" ? `Nivel ${focus.min_level}` : "Privado") : `${focus.done}/${focus.total} lecciones`}
+              </div>
+            </div>
+            {cta && (
+              <Link href={`/classroom/${focus.id}`} className="shrink-0 rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-white transition hover:scale-[1.03]">
+                ▶ {cta}
+              </Link>
+            )}
+          </div>
         )}
-        <button
-          type="submit"
-          aria-label="Buscar"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#e4ff3a] text-black transition hover:brightness-110"
+        <form
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            input.current?.blur();
+          }}
+          className="flex w-full items-center gap-1 rounded-[16px] bg-black/[.05] p-1 pl-4 sm:w-[300px] sm:shrink-0"
         >
-          <svg
-            viewBox="0 0 24 24"
-            className="h-5 w-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-        </button>
-      </form>
+          <input
+            ref={input}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && setQ("")}
+            placeholder="Busca un curso…"
+            aria-label="Buscar cursos"
+            className="min-w-0 flex-1 bg-transparent py-2 text-[15px] placeholder:text-mute focus:outline-none"
+          />
+          {q && (
+            <button type="button" onClick={() => setQ("")} aria-label="Borrar búsqueda" className="px-1.5 text-xl text-mute hover:text-ink">
+              ×
+            </button>
+          )}
+          <button type="submit" aria-label="Buscar" className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-[#0a84ff] text-white transition hover:brightness-110">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </button>
+        </form>
+      </div>
     </>
   );
 }
