@@ -47,7 +47,7 @@ export default function MondayClassButton({ startsAt, currentLink }: { startsAt:
             <div className="space-y-4 text-center">
               <p className="text-[48px]">✅</p>
               <p className="text-[16px]">
-                La clase del <b>{day}</b>, de <b>{hours}</b> (hora de España), ya está en el calendario con su enlace de Zoom.
+                La clase del <b>{raw}</b>, de <b>{hours}</b> (hora de España), ya está en el calendario con su enlace de Zoom.
               </p>
               <button className={btnPrimary} onClick={() => setOpen(false)}>
                 Listo
