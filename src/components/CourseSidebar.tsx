@@ -169,7 +169,7 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
   );
 
   return (
-    <aside className="flex w-full shrink-0 flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.06),0_20px_50px_-30px_rgba(0,40,120,.3)] ring-1 ring-black/5 md:h-full md:w-[320px]">
+    <aside className="order-last flex w-full shrink-0 flex-col md:order-none overflow-hidden rounded-[28px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.06),0_20px_50px_-30px_rgba(0,40,120,.3)] ring-1 ring-black/5 md:h-full md:w-[320px]">
       <div className="shrink-0 border-b border-black/[.06] px-5 py-3.5" title={course.title}>
         <div className="flex items-center justify-between gap-3">
           <p className="text-[13px] font-semibold uppercase tracking-[.18em] text-mute">Índice</p>

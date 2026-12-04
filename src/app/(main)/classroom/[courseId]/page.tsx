@@ -75,7 +75,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">{title}</h1>
         {lesson && (
-          <span className="shrink-0 text-[13px] font-semibold uppercase tracking-[.14em] text-[#0a84ff]">
+          <span className="hidden shrink-0 text-[13px] font-semibold uppercase tracking-[.14em] text-[#0a84ff] sm:inline">
             Lección {idx + 1} de {lessons.length}
             {moduleOfLesson && modules.length > 1 ? ` · ${moduleOfLesson.title}` : ""}
           </span>
@@ -87,7 +87,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         )}
         {publishedIds.size > 0 && (
           <span className="flex shrink-0 items-center gap-2 text-[13px] text-mute">
-            <span className="h-1.5 w-28 overflow-hidden rounded-full bg-black/10">
+            <span className="h-1.5 w-14 overflow-hidden rounded-full bg-black/10 sm:w-28">
               <span className="block h-full rounded-full bg-[linear-gradient(90deg,#0a84ff,#8b5cf6)]" style={{ width: `${pct}%` }} />
             </span>
             <b className="tabular-nums text-ink">

@@ -67,7 +67,7 @@ export default function CompleteButton({ lessonId, done }: { lessonId: string; d
       {(error || note) && (
         <p
           role="status"
-          className={`toast-in fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg ${
+          className={`toast-in fixed bottom-24 left-1/2 md:bottom-6 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg ${
             note ? "bg-gradient-to-r from-[#f7d774] via-[#ffe9a8] to-[#e8b730] text-[#5a3d00]" : "bg-ink text-white"
           }`}
         >

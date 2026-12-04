@@ -20,7 +20,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   return (
     <>
       <Header user={user} streak={streakOf(user.id).current} />
-      <main className="mx-auto max-w-[1120px] px-5 py-8 md:py-10">{children}</main>
+      <main className="mx-auto max-w-[1120px] px-5 pb-28 pt-8 md:py-10">{children}</main>
       <EasterEggs />
       {/* Los avisos del juego esperan a que acaben los logros y subidas de nivel. */}
       {notices.length > 0 && celebrations.length === 0 && <GameNotices key={notices.map((n) => n.code).join()} items={notices} />}

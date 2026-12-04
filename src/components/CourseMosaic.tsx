@@ -160,7 +160,7 @@ export default function CourseMosaic({
 
       {/* Barra de abajo, como la de una consola: el curso señalado y el buscador.
           Fuera del bloque de ancho completo: su «transform» impediría que se quede fija abajo. */}
-      <div className="fixed bottom-5 left-1/2 z-30 flex w-[min(980px,calc(100vw-24px))] -translate-x-1/2 items-center gap-3 rounded-[24px] bg-white/85 p-2.5 shadow-[0_20px_60px_-10px_rgba(0,40,120,.35)] ring-1 ring-black/10 backdrop-blur-xl">
+      <div className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-1/2 z-30 md:bottom-5 flex w-[min(980px,calc(100vw-24px))] -translate-x-1/2 items-center gap-3 rounded-[24px] bg-white/85 p-2.5 shadow-[0_20px_60px_-10px_rgba(0,40,120,.35)] ring-1 ring-black/10 backdrop-blur-xl">
         {focus && (
           <div key={focus.id} className="cr-rise hidden min-w-0 flex-1 items-center gap-3 sm:flex">
             {focus.cover && (

@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import SearchBox from "@/components/SearchBox";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import { requireUser } from "@/lib/auth";
@@ -14,6 +16,11 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex md:hidden">
+        <Suspense fallback={<div className="h-10 flex-1 rounded-full bg-black/[.05]" />}>
+          <SearchBox />
+        </Suspense>
+      </div>
       <h1 className="text-xl font-bold">
         {q ? (
           <>
