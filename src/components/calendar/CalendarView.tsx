@@ -5,6 +5,7 @@ import { sounds } from "@/lib/fx";
 import Modal from "@/components/Modal";
 import type { EventRow } from "@/lib/social";
 import EventForm from "./EventForm";
+import MondayClassButton from "./MondayClassButton";
 
 type Occ = { ev: EventRow; start: Date; end: Date };
 
@@ -85,7 +86,7 @@ function until(ms: number) {
   return `${m} min`;
 }
 
-export default function CalendarView({ events, isAdmin }: { events: EventRow[]; isAdmin: boolean }) {
+export default function CalendarView({ events, isAdmin, mondayClass }: { events: EventRow[]; isAdmin: boolean; mondayClass?: string }) {
   // La hora local solo se conoce en el navegador: en el servidor no pintamos fechas.
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [offset, setOffset] = useState(0);
@@ -130,9 +131,12 @@ export default function CalendarView({ events, isAdmin }: { events: EventRow[]; 
           <h1 className="mt-1 text-[36px] font-bold tracking-[-0.03em] sm:text-[44px]">Clases y directos</h1>
         </div>
         {isAdmin && (
-          <button onClick={() => setEditing({})} className="rounded-full bg-ink text-white hover:opacity-90 px-5 py-2.5 text-[15px] font-semibold">
-            + Evento
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {mondayClass && <MondayClassButton startsAt={mondayClass} currentLink={events.find((e) => e.starts_at === mondayClass)?.link ?? null} />}
+            <button onClick={() => setEditing({})} className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-white hover:opacity-90">
+              + Evento
+            </button>
+          </div>
         )}
       </div>
 

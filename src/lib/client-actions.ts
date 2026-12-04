@@ -45,6 +45,7 @@ export const deleteComment = unwrap(S.deleteComment);
 export const saveCategories = unwrap(S.saveCategories);
 export const saveEvent = unwrap(S.saveEvent);
 export const deleteEvent = unwrap(S.deleteEvent);
+export const scheduleMondayClass = unwrap(S.scheduleMondayClass);
 export const updateProfile = unwrap(S.updateProfile);
 export const changePassword = unwrap(S.changePassword);
 export const addMember = unwrap(S.addMember);

@@ -12,6 +12,7 @@ import { pointsOf } from "./social";
 import { limit } from "./rate-limit";
 import { audit } from "./audit";
 import { hashPassword, passwordProblem, verifyPassword } from "./password";
+import { MONDAY_CLASS, nextMondayClass } from "./monday-class";
 
 const str = (v: FormDataEntryValue | null, max = 5000) => String(v ?? "").trim().slice(0, max);
 
@@ -261,6 +262,28 @@ async function saveEventImpl(form: FormData) {
   revalidatePath("/calendar");
 }
 
+/** Un clic: la clase del próximo lunes a las 19:00 de España, de 1 h 30 min, con su enlace de Zoom.
+ *  Si esa clase ya estaba creada, solo le cambia el enlace (no la duplica). */
+async function scheduleMondayClassImpl(rawLink: string) {
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:scheduleMondayClass", "");
+  const link = cleanUrl(str(rawLink));
+  if (!link) throw new UserError("Pega el enlace de Zoom (empieza por https://).");
+  const startsAt = nextMondayClass().toISOString();
+  const existing = db.prepare("SELECT id FROM events WHERE starts_at = ?").get(startsAt) as { id: string } | undefined;
+  if (existing) {
+    db.prepare("UPDATE events SET link = ? WHERE id = ?").run(link, existing.id);
+  } else {
+    // Portada: la del curso «Lunes de Skool», si existe
+    const cover = (db.prepare("SELECT cover FROM courses WHERE title LIKE 'Lunes de Skool%' AND cover IS NOT NULL LIMIT 1").get() as { cover: string } | undefined)?.cover ?? null;
+    db.prepare(
+      "INSERT INTO events (title, description, starts_at, duration_min, link, cover, recurrence, id) VALUES (?, '', ?, ?, ?, ?, 'none', ?)"
+    ).run(MONDAY_CLASS.title, startsAt, MONDAY_CLASS.durationMin, link, cover, newId());
+  }
+  revalidatePath("/calendar");
+  return { startsAt, updated: !!existing };
+}
+
 async function deleteEventImpl(id: string) {
   const admin = await requireAdmin();
   await audit(admin.id, "admin:deleteEvent", id);
@@ -397,6 +420,9 @@ export async function saveCategories(...args: Parameters<typeof saveCategoriesIm
 }
 export async function saveEvent(...args: Parameters<typeof saveEventImpl>) {
   return guard(saveEventImpl, args);
+}
+export async function scheduleMondayClass(...args: Parameters<typeof scheduleMondayClassImpl>) {
+  return guard(scheduleMondayClassImpl, args);
 }
 export async function deleteEvent(...args: Parameters<typeof deleteEventImpl>) {
   return guard(deleteEventImpl, args);
