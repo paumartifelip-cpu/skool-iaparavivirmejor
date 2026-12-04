@@ -403,3 +403,13 @@ body:has([data-cine]) header [class~="bg-white"] {
 @media (min-width: 768px) {
   .lesson-media { width: 100%; max-width: max(420px, calc((100dvh - 400px) * 16 / 9)); margin-inline: auto; }
 }
+
+/* Tienda dentro de la consola: el cofre, la producción y los sobres pasan a cristal de color */
+.game-dark [class*="from-[#fff8e1]"] { background-image: linear-gradient(135deg, rgba(255, 205, 46, 0.2), rgba(255, 159, 10, 0.12)); border-color: rgba(255, 205, 46, 0.25); }
+.game-dark .text-\[\#5a3b00\] { color: #ffe08a; }
+.game-dark [class*="from-[#effaf3]"] { background-image: linear-gradient(135deg, rgba(52, 199, 89, 0.16), rgba(10, 132, 255, 0.12)); border-color: rgba(52, 199, 89, 0.25); }
+.game-dark [class*="bg-[linear-gradient(135deg,#f4efff"] { background: linear-gradient(135deg, rgba(109, 74, 255, 0.22), rgba(255, 205, 46, 0.1)); border-color: rgba(185, 168, 255, 0.25); }
+.game-dark .bg-white\/70 { background-color: rgba(255, 255, 255, 0.1); }
+.game-dark [class*="from-[#f3f0ff]"] { background-image: linear-gradient(135deg, rgba(124, 92, 255, 0.22), rgba(124, 92, 255, 0.08)); border-color: rgba(185, 168, 255, 0.25); }
+.game-dark [class*="from-[#fff6dc]"] { background-image: linear-gradient(135deg, rgba(255, 205, 46, 0.18), rgba(255, 159, 10, 0.1)); border-color: rgba(255, 205, 46, 0.25); }
+.game-dark .text-\[\#166534\] { color: #7ee2a8; }
