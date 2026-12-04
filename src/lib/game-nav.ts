@@ -2,7 +2,7 @@
 export type GameNav = { href: string; name: string; emoji: string; bg: string };
 
 export const GAME_NAV: GameNav[] = [
-  { href: "/juego/once", name: "Mi Once", emoji: "⚽", bg: "linear-gradient(160deg,#1fa34a,#0b3d1a)" },
+  { href: "/juego/equipo", name: "Tu Equipo", emoji: "🏆", bg: "linear-gradient(160deg,#5b2be0,#0a84ff)" },
   { href: "/juego/tirada", name: "La tirada", emoji: "🎲", bg: "radial-gradient(circle at 50% 30%,#2f7bff 0%,#0b2a6b 60%,#06122e 100%)" },
   { href: "/juego/familias", name: "Familias", emoji: "👨‍👩‍👧", bg: "linear-gradient(160deg,#5b2be0,#1c0b4f)" },
   { href: "/tienda", name: "Tienda", emoji: "🎁", bg: "linear-gradient(160deg,#ffcd2e,#c77700)" },

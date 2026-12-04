@@ -439,25 +439,25 @@ function migrate(db: DatabaseSync) {
       PRIMARY KEY (user_id, week)
     );`);
 
-  // Mi Once: el equipo de cada alumno (sus cromos en una alineación) y su partido de cada día.
+  // Tu Equipo: los 5 cromos de cada alumno y su duelo de cada día.
   db.exec(`
-    CREATE TABLE IF NOT EXISTS once_lineups (
+    CREATE TABLE IF NOT EXISTS equipo_lineups (
       user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-      formation TEXT NOT NULL,
-      slots TEXT NOT NULL,            -- JSON: 11 ids de cromo o null (canterano)
+      slots TEXT NOT NULL,            -- JSON: 5 ids de cromo o null (becario)
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
-    CREATE TABLE IF NOT EXISTS once_matches (
+    CREATE TABLE IF NOT EXISTS equipo_matches (
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      day TEXT NOT NULL,              -- día en España: un partido al día
+      day TEXT NOT NULL,              -- día en España: un duelo al día
+      comp TEXT NOT NULL,             -- la competición de ese día
       rival_name TEXT NOT NULL,
       rival_crest TEXT,
       rival_user INTEGER NOT NULL DEFAULT 0,
       me INTEGER NOT NULL,            -- fuerza de cada equipo
       them INTEGER NOT NULL,
-      gf INTEGER NOT NULL,
+      gf INTEGER NOT NULL,            -- rondas ganadas
       ga INTEGER NOT NULL,
-      events TEXT NOT NULL,
+      rounds TEXT NOT NULL,
       coins INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       PRIMARY KEY (user_id, day)
