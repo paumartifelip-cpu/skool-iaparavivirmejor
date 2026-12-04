@@ -20,6 +20,8 @@ import { db } from "@/lib/db";
 import { SBCS } from "@/lib/sbc-rules";
 import { DIVISION_COLORS, divisionOf, settleDivisions } from "@/lib/divisions";
 import { myEmpire, WORLD } from "@/lib/world";
+import { teamOf, todayMatch } from "@/lib/once";
+import { resultOf } from "@/lib/once-rules";
 
 export const metadata = { title: "Juego" };
 
@@ -60,6 +62,8 @@ export default async function JuegoPage() {
   const div = user.role === "admin" ? null : divisionOf(user.id);
   const empire = gang ? myEmpire(gang.id) : null;
   const worldOwned = (db.prepare("SELECT COUNT(*) AS n FROM world_owners").get() as { n: number }).n;
+  const once = teamOf(user.id);
+  const onceToday = todayMatch(user.id);
   const spare = (db.prepare("SELECT COALESCE(SUM(copies), 0) AS n FROM user_cards WHERE user_id = ?").get(user.id) as { n: number }).n;
 
   // Lo que toca ahora (la imagen grande de arriba), por orden de importancia
@@ -89,6 +93,15 @@ export default async function JuegoPage() {
       text: `Te esperan ${weekly.reward.coins} monedas${weekly.reward.pack ? " y un sobre" : ""}. Recógelas antes del domingo.`,
       cta: "Recoger",
       href: "/juego/semana",
+    };
+  else if (!onceToday)
+    spot = {
+      eyebrow: "Mi Once",
+      title: "Tu partido de hoy te espera",
+      text: `Tu equipo sale con fuerza ${once.stats.strength} (${once.form.emoji} ${once.form.label.toLowerCase()}). Cada lección que haces esta semana lo pone más en forma.`,
+      cta: "Jugar el partido",
+      href: "/juego/once",
+      image: "/seed/once/estadio.jpg",
     };
   else if (card.media > card.seen)
     spot = {
@@ -131,6 +144,23 @@ export default async function JuegoPage() {
 
   const ownedImages = mine.map((c) => c.image).filter((x): x is string => !!x);
   const tiles: Tile[] = [
+    {
+      id: "once",
+      href: "/juego/once",
+      title: "Mi Once",
+      status: onceToday
+        ? `Hoy: ${onceToday.gf}-${onceToday.ga} ${resultOf(onceToday) === "win" ? "✅" : resultOf(onceToday) === "draw" ? "🤝" : "❌"}`
+        : `Media ${once.stats.media} · ¡partido listo!`,
+      about: "Tu equipo de fútbol hecho con tus cromos. Cada curso que terminas es un fichaje, y cada día juegas un partido.",
+      how: ["Coloca tus cromos en el campo: cada familia juega en su línea.", "Juntar cromos de la misma familia sube la química.", "Si aprendes esta semana, tu equipo juega en forma."],
+      open: true,
+      when: "",
+      left: "",
+      badge: onceToday ? 0 : 1,
+      bg: "linear-gradient(160deg,#1fa34a,#0b3d1a)",
+      images: ["/seed/once/estadio.jpg"],
+      emoji: "⚽",
+    },
     {
       id: "carta",
       href: "/juego/carta",

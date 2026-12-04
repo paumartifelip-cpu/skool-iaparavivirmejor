@@ -439,6 +439,30 @@ function migrate(db: DatabaseSync) {
       PRIMARY KEY (user_id, week)
     );`);
 
+  // Mi Once: el equipo de cada alumno (sus cromos en una alineación) y su partido de cada día.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS once_lineups (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      formation TEXT NOT NULL,
+      slots TEXT NOT NULL,            -- JSON: 11 ids de cromo o null (canterano)
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS once_matches (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      day TEXT NOT NULL,              -- día en España: un partido al día
+      rival_name TEXT NOT NULL,
+      rival_crest TEXT,
+      rival_user INTEGER NOT NULL DEFAULT 0,
+      me INTEGER NOT NULL,            -- fuerza de cada equipo
+      them INTEGER NOT NULL,
+      gf INTEGER NOT NULL,
+      ga INTEGER NOT NULL,
+      events TEXT NOT NULL,
+      coins INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, day)
+    );`);
+
   // Rarezas: de común/rara/épica/legendaria a normal/plata/oro.
   db.exec("UPDATE cards SET rarity = 'plata' WHERE rarity IN ('rara', 'epica'); UPDATE cards SET rarity = 'oro' WHERE rarity = 'legendaria';");
 

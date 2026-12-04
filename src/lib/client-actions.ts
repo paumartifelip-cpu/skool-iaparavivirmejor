@@ -9,6 +9,7 @@ import * as G from "./game-actions";
 import * as M from "./quest-actions";
 import * as Q from "./quiz-actions";
 import * as S from "./social-actions";
+import * as O from "./once-actions";
 
 function unwrap<Args extends unknown[], R>(fn: (...a: Args) => Promise<R>) {
   return async (...a: Args): Promise<Exclude<R, ActionFailure>> => {
@@ -90,3 +91,6 @@ export const submitSbc = unwrap(K.submitSbc);
 export const claimWeeklyReward = unwrap(K.claimWeeklyReward);
 export const donate = unwrap(W.donate);
 export const conquer = unwrap(W.conquer);
+
+export const saveOnce = unwrap(O.saveOnce);
+export const playMatch = unwrap(O.playMatch);
