@@ -83,35 +83,27 @@ export default function PiquePanel({
   }, [unseen, router]);
 
   return (
-    <section id="piques" className="scroll-mt-44 rounded-[28px] bg-white shadow-[0_1px_2px_rgba(0,0,0,.04),0_12px_40px_rgba(0,0,0,.05)] p-6 sm:p-8">
+    <section id="piques" className="scroll-mt-44">
       {peace && (
         <p className="mb-4 rounded-2xl bg-[#e8f7ee] px-4 py-3 text-[15px] font-semibold text-[#1f6f3a]">
           🕊️ Es la Semana de la paz: esta semana no hay piques y todo el mundo está protegido. ¡El lunes vuelven!
         </p>
       )}
 
-      {/* Las reglas, a la vista */}
-      <div className="grid gap-2.5 sm:grid-cols-3">
-        <div className={`rounded-2xl p-3.5 text-[14px] ${shielded ? "bg-[#e8f7ee] text-[#1f6f3a]" : "bg-[#f3f1fb] text-ink-2"}`}>
-          <b className="block text-[15px]">🛡️ Aprender te protege</b>
-          {shielded ? "Hoy has completado una lección: nadie te puede hacer un pique hasta mañana." : "Si hoy completas una lección, nadie te podrá hacer un pique hasta mañana."}
-        </div>
-        <div className="rounded-2xl bg-[#f3f1fb] p-3.5 text-[14px] text-ink-2">
-          <b className="block text-[15px]">💰 Solo el monedero</b>
-          Se mueven monedas del monedero. Tu nivel y la clasificación no bajan nunca.
-        </div>
-        <div className="rounded-2xl bg-[#f3f1fb] p-3.5 text-[14px] text-ink-2">
-          <b className="block text-[15px]">🃏 {perWeek === 1 ? "1 carta" : `${perWeek} cartas`} esta semana</b>
+      {/* Cómo estás hoy, en una línea */}
+      <p className="flex flex-wrap gap-x-6 gap-y-1 text-[14px] text-white/60">
+        <span className={shielded ? "font-semibold text-[#7ee2a8]" : ""}>🛡️ {shielded ? "Hoy estás protegido: has completado una lección" : "Completa una lección hoy y nadie te podrá hacer un pique"}</span>
+        <span>
+          🃏{" "}
           {peace
-            ? "Esta semana descansan."
+            ? "Esta semana las cartas descansan"
             : left > 0
               ? left === 1
-                ? "Esta semana todavía puedes usar una."
-                : `Esta semana todavía puedes usar ${left}.`
-              : "Ya las has usado esta semana. El lunes tienes más."}{" "}
-          Devolverla no cuenta.
-        </div>
-      </div>
+                ? "Te queda 1 carta esta semana"
+                : `Te quedan ${left} cartas esta semana`
+              : `Ya has usado ${perWeek === 1 ? "tu carta" : `tus ${perWeek} cartas`} de esta semana`}
+        </span>
+      </p>
 
       {/* Lo que te han hecho */}
       {against.length > 0 && (
@@ -152,12 +144,12 @@ export default function PiquePanel({
           const p = PIQUES[k];
           const can = left > 0 && balance >= p.price;
           return (
-            <div key={k} className="flex flex-col rounded-2xl border border-line bg-gradient-to-b from-white to-[#faf8ff] p-5">
+            <div key={k} className="flex flex-col rounded-[24px] bg-white/[.05] p-6">
               <div className="text-[44px] leading-none">{p.emoji}</div>
-              <h3 className="mt-3 text-[18px] font-extrabold">{p.name}</h3>
-              <p className="mt-1 flex-1 text-[14px] text-ink-2">{p.how}</p>
+              <h3 className="mt-4 text-[20px] font-bold tracking-[-0.01em]">{p.name}</h3>
+              <p className="mt-1 flex-1 text-[14px] leading-relaxed text-white/60">{p.how}</p>
               {k === "inspeccion" && (
-                <p className="mt-2 rounded-xl bg-page px-3 py-2 text-[13px] text-ink-2">
+                <p className="mt-3 text-[13px] text-white/50">
                   {inspection.target ? (
                     <>
                       Ahora le tocaría a <b>{inspection.target.name}</b> ({inspection.target.balance} <Coin size={11} />): pagaría{" "}
@@ -171,7 +163,7 @@ export default function PiquePanel({
               <button
                 onClick={() => setOpen({ kind: k })}
                 disabled={!can}
-                className="mt-4 rounded-full bg-[#1b1240] px-4 py-2.5 text-[15px] font-bold text-white hover:bg-[#2c1f66] disabled:opacity-40"
+                className="game-cta mt-5 rounded-full px-4 py-2.5 text-[15px] font-bold transition hover:scale-[1.02] disabled:opacity-40 disabled:hover:scale-100"
               >
                 {peace ? "Semana de la paz 🕊️" : left <= 0 ? "Ya la has usado esta semana" : balance < p.price ? `Te faltan monedas · ${p.price}` : <>Usar · {p.price} <Coin size={13} /></>}
               </button>
