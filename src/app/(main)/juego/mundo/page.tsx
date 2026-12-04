@@ -1,4 +1,4 @@
-import GameScreen from "@/components/game/GameScreen";
+import Link from "next/link";
 import WorldMap from "@/components/world/WorldMap";
 import { requireUser } from "@/lib/auth";
 import { balanceOf } from "@/lib/coins";
@@ -6,33 +6,35 @@ import { tx } from "@/lib/db";
 import { gangIdOf } from "@/lib/gangs";
 import { timeAgo } from "@/lib/social";
 import { collectTribute, countryById, myEmpire, worldNews, worldView, WORLD } from "@/lib/world";
-import { CONTINENTS, CONTINENT_MULT, REVENGE_HOURS, type ContinentId } from "@/lib/world-rules";
+import { CONTINENT_MULT, CONTINENTS, flag, MAX_DEFENSE, REVENGE_HOURS, REVENGE_OFF, TRIBUTE_CAP_HOURS } from "@/lib/world-rules";
 
 export const metadata = { title: "El mundo" };
-
-const flag = (id: string) => String.fromCodePoint(...[...id].map((c) => 0x1f1a5 + c.charCodeAt(0)));
 
 export default async function MundoPage() {
   const user = await requireUser();
   const gang = gangIdOf(user.id);
-  // El tributo de vuestros países entra en el tesoro al abrir el mapa
+  // Lo que han dado vuestros países entra en la hucha al abrir el mapa
   if (gang) tx(() => collectTribute(gang));
   const view = worldView(gang);
   const empire = gang ? myEmpire(gang) : null;
-  const news = worldNews(10);
-  const gangName = new Map(view.gangs.map((g) => [g.id, g]));
+  const news = worldNews(8);
   const free = view.countries.filter((c) => !c.owner).length;
 
   return (
-    <GameScreen
-      eyebrow="El mundo"
-      title="Conquistad el mundo aprendiendo"
-      steps={[
-        ["Llenad el tesoro", "Cada miembro aporta monedas. Vuestros países pagan tributo cada día."],
-        ["Conquistad países", "Libres a precio base. Los de otras pandillas, según lo que aprendan."],
-        ["Defendedlos aprendiendo", "Cada lección de la pandilla sube vuestra defensa. Si paráis, os los quitan."],
-      ]}
-    >
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <Link href="/juego" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-1.5 text-[14px] font-medium text-white/85 backdrop-blur hover:bg-white/20">
+            <span className="text-[18px] leading-none">‹</span> Juego
+          </Link>
+          <h1 className="mt-4 text-[40px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[52px]">🌍 El mundo</h1>
+          <p className="mt-2 max-w-[640px] text-[17px] text-white/70">Tu pandilla compra países con monedas. Cada país os da monedas todos los días. Si dejáis de aprender, os los quitan.</p>
+        </div>
+        <p className="rounded-full bg-white/10 px-4 py-2 text-[14px] text-white/75">
+          {free} de {WORLD.length} países libres
+        </p>
+      </div>
+
       <WorldMap
         countries={view.countries}
         gangs={view.gangs}
@@ -41,77 +43,61 @@ export default async function MundoPage() {
         balance={balanceOf(user.id)}
       />
 
-      <section className="grid gap-4 lg:grid-cols-3">
-        {/* Clasificación de imperios */}
+      <section className="grid gap-4 lg:grid-cols-2">
+        {/* Quién va ganando */}
         <div className="rounded-[26px] bg-white/[.06] p-6 ring-1 ring-white/10">
-          <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-[#5eb0ff]">Imperios</p>
+          <h2 className="text-[20px] font-bold">🏆 Quién va ganando</h2>
           {view.gangs.length === 0 ? (
             <p className="mt-3 text-white/65">Aún no hay pandillas. ¡La primera se puede quedar medio mundo!</p>
           ) : (
-            <ol className="mt-3 space-y-2.5">
-              {view.gangs.slice(0, 8).map((g, i) => (
-                <li key={g.id} className={`flex items-center gap-3 ${g.id === gang ? "font-bold" : ""}`}>
-                  <span className="w-5 text-center text-white/50">{i + 1}</span>
+            <ol className="mt-4 space-y-3">
+              {view.gangs.slice(0, 6).map((g, i) => (
+                <li key={g.id} className={`flex items-center gap-3 text-[16px] ${g.id === gang ? "font-bold" : ""}`}>
+                  <span className="w-6 text-center">{["🥇", "🥈", "🥉"][i] ?? i + 1}</span>
                   <span className="h-4 w-4 shrink-0 rounded-full" style={{ background: g.color }} />
                   <span className="flex-1 truncate">
                     {g.emoji} {g.name}
+                    {g.id === gang && <span className="ml-2 text-[13px] font-semibold text-[#5eb0ff]">la tuya</span>}
                     {g.continents.map((c) => (
                       <span key={c} title={`Tiene ${CONTINENTS[c].name} entera`} className="ml-1">
                         {CONTINENTS[c].emoji}
                       </span>
                     ))}
                   </span>
-                  <span className="text-[14px] tabular-nums text-white/70">{g.countries} países</span>
+                  <span className="tabular-nums text-white/70">
+                    {g.countries} {g.countries === 1 ? "país" : "países"}
+                  </span>
                 </li>
               ))}
             </ol>
           )}
-          <p className="mt-4 text-[13px] text-white/45">Quedan {free} países libres de {WORLD.length}.</p>
         </div>
 
-        {/* Continentes */}
+        {/* Lo último que ha pasado */}
         <div className="rounded-[26px] bg-white/[.06] p-6 ring-1 ring-white/10">
-          <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-[#5eb0ff]">Quién manda en cada continente</p>
-          <ul className="mt-3 space-y-2.5">
-            {view.rulers.map((r) => {
-              const g = r.gang ? gangName.get(r.gang) : null;
-              return (
-                <li key={r.id} className="flex items-center gap-3">
-                  <span className="text-[20px]">{CONTINENTS[r.id as ContinentId].emoji}</span>
-                  <span className="flex-1">
-                    <span className="block text-[15px] font-semibold">{CONTINENTS[r.id as ContinentId].name}</span>
-                    <span className="text-[13px] text-white/55">{g ? `${g.emoji} ${g.name} · ${r.count} de ${r.total}` : `Nadie todavía · ${r.total} países`}</span>
-                  </span>
-                  <span className="h-2 w-16 overflow-hidden rounded-full bg-white/10">
-                    <span className="block h-full rounded-full" style={{ width: `${(r.count / r.total) * 100}%`, background: g?.color ?? "transparent" }} />
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-4 text-[13px] text-white/45">Un continente entero multiplica su tributo ×{CONTINENT_MULT}.</p>
-        </div>
-
-        {/* Lo último */}
-        <div className="rounded-[26px] bg-white/[.06] p-6 ring-1 ring-white/10">
-          <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-[#5eb0ff]">Últimas conquistas</p>
+          <h2 className="text-[20px] font-bold">📰 Lo último</h2>
           {news.length === 0 ? (
             <p className="mt-3 text-white/65">Todavía no ha conquistado nadie. El mundo está esperando.</p>
           ) : (
-            <ul className="mt-3 space-y-3">
+            <ul className="mt-4 space-y-3">
               {news.map((n, i) => (
-                <li key={i} className="text-[14px] leading-snug">
-                  <span className="mr-1 text-[18px]">{flag(n.country)}</span>
-                  <b>{n.emoji} {n.gang ?? "Una pandilla"}</b> conquistó <b>{countryById(n.country)?.name ?? n.country}</b>
-                  {n.from_name && (
-                    <>
-                      {" "}
-                      a {n.from_emoji} {n.from_name}
-                    </>
-                  )}
-                  <span className="block text-[12px] text-white/45">
-                    {n.user_name ? `${n.user_name} · ` : ""}
-                    {timeAgo(n.at)} · {n.price} monedas
+                <li key={i} className="flex gap-3 text-[15px] leading-snug">
+                  <span className="text-[24px] leading-none">{flag(n.country)}</span>
+                  <span>
+                    <b>
+                      {n.emoji} {n.gang ?? "Una pandilla"}
+                    </b>{" "}
+                    {n.from_name ? "le quitó" : "conquistó"} <b>{countryById(n.country)?.name ?? n.country}</b>
+                    {n.from_name && (
+                      <>
+                        {" "}
+                        a {n.from_emoji} {n.from_name}
+                      </>
+                    )}
+                    <span className="block text-[12px] text-white/45">
+                      {n.user_name ? `${n.user_name} · ` : ""}
+                      {timeAgo(n.at)}
+                    </span>
                   </span>
                 </li>
               ))}
@@ -121,9 +107,9 @@ export default async function MundoPage() {
       </section>
 
       {empire && empire.moves.length > 0 && (
-        <section className="rounded-[26px] bg-white/[.06] p-6 ring-1 ring-white/10">
-          <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-[#5eb0ff]">Movimientos del tesoro</p>
-          <ul className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+        <details className="rounded-[26px] bg-white/[.06] p-6 ring-1 ring-white/10">
+          <summary className="cursor-pointer text-[17px] font-semibold">💰 Movimientos de la hucha</summary>
+          <ul className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2">
             {empire.moves.map((m, i) => (
               <li key={i} className="flex items-center gap-3 text-[14px]">
                 <span className="flex-1 truncate">
@@ -137,13 +123,21 @@ export default async function MundoPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </details>
       )}
 
-      <p className="border-t border-white/10 pt-6 text-[14px] leading-relaxed text-white/50">
-        Si os quitan un país, recuperáis la mitad de su precio base y tenéis {REVENGE_HOURS} horas para reconquistarlo un 30 % más barato. Vuestra capital
-        (el primer país) no se puede quitar mientras alguien de la pandilla aprenda algo cada semana.
-      </p>
-    </GameScreen>
+      <details className="rounded-[26px] bg-white/[.06] p-6 ring-1 ring-white/10">
+        <summary className="cursor-pointer text-[17px] font-semibold">📜 Todas las reglas</summary>
+        <ul className="mt-4 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-white/75">
+          <li>Los países grandes cuestan más, pero también dan más monedas cada día.</li>
+          <li>Un país libre cuesta siempre lo mismo. Uno de otra pandilla cuesta más cuanto más ha aprendido esa pandilla en los últimos 7 días (hasta +{MAX_DEFENSE * 100} %).</li>
+          <li>El primer país que conquistáis es vuestra capital 👑. Nadie os la puede quitar mientras alguien de la pandilla aprenda algo cada semana.</li>
+          <li>Si os quitan un país, recuperáis la mitad de lo que vale y tenéis {REVENGE_HOURS} horas para reconquistarlo un {REVENGE_OFF * 100} % más barato.</li>
+          <li>Si tenéis un continente entero, sus países dan el doble (×{CONTINENT_MULT}).</li>
+          <li>Podéis tener 3 países más por cada persona de la pandilla.</li>
+          <li>Lo que dan los países se guarda hasta {TRIBUTE_CAP_HOURS / 24} días: entrad de vez en cuando para cobrarlo.</li>
+        </ul>
+      </details>
+    </div>
   );
 }

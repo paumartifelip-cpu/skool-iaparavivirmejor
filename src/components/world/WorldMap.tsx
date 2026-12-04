@@ -2,22 +2,93 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Coin from "@/components/coins/Coin";
 import Walkout from "@/components/club/Walkout";
 import { conquer, donate } from "@/lib/client-actions";
 import { haptic, sounds } from "@/lib/fx";
 import WORLD_DATA from "@/lib/world-data.json";
-import { CONTINENTS, MIN_DONATION, TIER_NAMES, type ContinentId, type Country } from "@/lib/world-rules";
+import { CONTINENTS, flag, MIN_DONATION, type ContinentId, type Country } from "@/lib/world-rules";
 import type { MapCountry, MapGang } from "@/lib/world";
 
 const WORLD = WORLD_DATA as Country[];
-const FULL = { x: 0, y: 0, w: 1000, h: 450 };
+const BY_ID = new Map(WORLD.map((c) => [c.id, c]));
 
-/** Bandera a partir del código del país (🇪🇸). */
-export const flag = (id: string) => (id.length === 2 ? String.fromCodePoint(...[...id].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "🏳️");
 
 type Empire = { treasury: number; count: number; max: number; defense: number; members: number };
+type View = { lam: number; phi: number; z: number };
+
+// ---------- El globo: proyección ortográfica (como se ve la Tierra desde el espacio) ----------
+const W = 1000;
+const H = 640;
+const BASE_R = 245;
+const RAD = Math.PI / 180;
+
+// Centro de cada continente, para volar hasta él
+const CONT_CENTER: Record<ContinentId, [number, number]> = { EU: [15, 50], AS: [90, 35], AF: [20, 3], NA: [-100, 42], SA: [-60, -18], OC: [140, -25] };
+
+// Estrellas fijas del fondo (siempre las mismas)
+const STARS = Array.from({ length: 90 }, (_, i) => {
+  const a = Math.sin(i * 12.9898) * 43758.5453;
+  const b = Math.sin(i * 78.233) * 12543.123;
+  const c = Math.sin(i * 3.7) * 9999.1;
+  return { x: (a - Math.floor(a)) * W, y: (b - Math.floor(b)) * H, r: 0.4 + (c - Math.floor(c)) * 1.2 };
+});
+
+function projector(v: View, cx: number) {
+  const R = BASE_R * v.z;
+  const s0 = Math.sin(v.phi * RAD);
+  const c0 = Math.cos(v.phi * RAD);
+  /** Devuelve [x, y, visible]. Si queda detrás, lo pega al borde del globo. */
+  return (lon: number, lat: number): [number, number, boolean] => {
+    const l = (lon - v.lam) * RAD;
+    const p = lat * RAD;
+    const cp = Math.cos(p);
+    const x = cp * Math.sin(l);
+    const y = c0 * Math.sin(p) - s0 * cp * Math.cos(l);
+    const front = s0 * Math.sin(p) + c0 * cp * Math.cos(l) >= 0;
+    if (front) return [cx + x * R, H / 2 - y * R, true];
+    const k = 1 / (Math.hypot(x, y) || 1);
+    return [cx + x * k * R, H / 2 - y * k * R, false];
+  };
+}
+
+function ringPath(flat: number[], P: ReturnType<typeof projector>) {
+  let d = "";
+  let any = false;
+  for (let i = 0; i < flat.length; i += 2) {
+    const [x, y, f] = P(flat[i], flat[i + 1]);
+    if (f) any = true;
+    d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+  }
+  return any ? d + "Z" : "";
+}
+
+function graticule(P: ReturnType<typeof projector>) {
+  let d = "";
+  const line = (pts: [number, number][]) => {
+    let pen = false;
+    for (const [lo, la] of pts) {
+      const [x, y, f] = P(lo, la);
+      if (!f) {
+        pen = false;
+        continue;
+      }
+      d += (pen ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+      pen = true;
+    }
+  };
+  for (let lo = -180; lo < 180; lo += 30) line(Array.from({ length: 37 }, (_, i) => [lo, -90 + i * 5]));
+  for (let la = -60; la <= 60; la += 30) line(Array.from({ length: 73 }, (_, i) => [-180 + i * 5, la]));
+  return d;
+}
+
+const clampView = (nv: View): View => ({
+  lam: ((((nv.lam + 180) % 360) + 360) % 360) - 180,
+  phi: Math.max(-80, Math.min(80, nv.phi)),
+  z: Math.max(0.8, Math.min(4, nv.z)),
+});
+const wideQuery = "(min-width: 1024px)";
 
 export default function WorldMap({
   countries,
@@ -35,82 +106,155 @@ export default function WorldMap({
   const router = useRouter();
   const state = useMemo(() => new Map(countries.map((c) => [c.id, c])), [countries]);
   const gangById = useMemo(() => new Map(gangs.map((g) => [g.id, g])), [gangs]);
-  const [view, setView] = useState(FULL);
-  const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
+  const me = myGang ? gangById.get(myGang) : null;
+  const wide = useSyncExternalStore(
+    (cb) => {
+      const m = matchMedia(wideQuery);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => matchMedia(wideQuery).matches,
+    () => true,
+  );
+  const cx = wide ? 345 : W / 2;
+  // El globo se dibuja solo en el navegador (los cálculos pueden variar un decimal respecto al servidor)
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+
+  // Empieza mirando a vuestra capital (o a Europa)
+  const home = useMemo(() => {
+    const cap = countries.find((c) => c.capital && c.owner === myGang);
+    return cap ? BY_ID.get(cap.id)?.ll ?? CONT_CENTER.EU : CONT_CENTER.EU;
+  }, [countries, myGang]);
+  const [view, setView] = useState<View>({ lam: home[0], phi: Math.max(-50, Math.min(50, home[1])), z: 1 });
+  const v = useRef(view);
+  const [hover, setHover] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
+  const [give, setGive] = useState(false);
   const [amount, setAmount] = useState(50);
   const [won, setWon] = useState<{ id: string; name: string; capital: boolean } | null>(null);
   const [pending, start] = useTransition();
   const svg = useRef<SVGSVGElement>(null);
-  const box = useRef<HTMLDivElement>(null);
-  // Posición del ratón dentro del mapa (para la etiqueta flotante)
-  const at = (e: React.PointerEvent) => {
-    const b = box.current!.getBoundingClientRect();
-    return { x: e.clientX - b.left, y: e.clientY - b.top };
-  };
-  const drag = useRef<{ x: number; y: number; v: typeof FULL; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; moved: boolean; t: number } | null>(null);
+  const vel = useRef({ lam: 0, phi: 0 });
+  const fly = useRef<{ from: View; to: View; t0: number } | null>(null);
+  const idleSince = useRef(0);
+  const busy = useRef(false); // ratón encima o algo elegido: no gira solo
+  useEffect(() => {
+    busy.current = !!hover || !!sel;
+  }, [hover, sel]);
 
-  const zoom = view.w / FULL.w;
-  const selC = sel ? WORLD.find((c) => c.id === sel) : null;
-  const selS = sel ? state.get(sel) : null;
+  function set(nv: View) {
+    const n = clampView(nv);
+    v.current = n;
+    setView(n);
+  }
 
-  // ---------- Zoom y arrastrar ----------
-  function toMap(clientX: number, clientY: number) {
+  // Un solo bucle de animación: volar, inercia y girar solo
+  useEffect(() => {
+    let raf = 0;
+    const set = (nv: View) => {
+      const n = clampView(nv);
+      v.current = n;
+      setView(n);
+    };
+    const tick = (now: number) => {
+      const cur = v.current;
+      if (fly.current) {
+        if (fly.current.t0 < 0) fly.current.t0 = now;
+        const { from, to, t0 } = fly.current;
+        const k = Math.min(1, (now - t0) / 900);
+        const e = 1 - Math.pow(1 - k, 3);
+        let dl = to.lam - from.lam;
+        if (dl > 180) dl -= 360;
+        if (dl < -180) dl += 360;
+        set({ lam: from.lam + dl * e, phi: from.phi + (to.phi - from.phi) * e, z: from.z + (to.z - from.z) * e });
+        if (k >= 1) {
+          fly.current = null;
+          idleSince.current = now;
+        }
+      } else if (!drag.current && (Math.abs(vel.current.lam) > 0.02 || Math.abs(vel.current.phi) > 0.02)) {
+        set({ ...cur, lam: cur.lam + vel.current.lam, phi: cur.phi + vel.current.phi });
+        vel.current.lam *= 0.93;
+        vel.current.phi *= 0.93;
+        idleSince.current = now;
+      } else if (!drag.current && !busy.current && now - idleSince.current > 2500) {
+        set({ ...cur, lam: cur.lam + 0.06 });
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // Pellizcar en el trackpad (o Ctrl + rueda) acerca y aleja
+  useEffect(() => {
+    const el = svg.current!;
+    const wheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const n = clampView({ ...v.current, z: v.current.z * Math.exp(-e.deltaY * 0.01) });
+      v.current = n;
+      setView(n);
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, []);
+
+  function units() {
     const b = svg.current!.getBoundingClientRect();
-    return { x: view.x + ((clientX - b.left) / b.width) * view.w, y: view.y + ((clientY - b.top) / b.height) * view.h };
-  }
-  function clamp(v: typeof FULL) {
-    const w = Math.min(FULL.w, Math.max(60, v.w));
-    const h = (w / FULL.w) * FULL.h;
-    return { w, h, x: Math.min(FULL.w - w, Math.max(0, v.x)), y: Math.min(FULL.h - h, Math.max(0, v.y)) };
-  }
-  function zoomAt(f: number, cx = view.x + view.w / 2, cy = view.y + view.h / 2) {
-    const w = view.w * f;
-    const h = view.h * f;
-    setView(clamp({ w, h, x: cx - (cx - view.x) * f, y: cy - (cy - view.y) * f }));
-  }
-  function onWheel(e: React.WheelEvent) {
-    const p = toMap(e.clientX, e.clientY);
-    zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, p.x, p.y);
+    return W / b.width;
   }
   function onDown(e: React.PointerEvent) {
-    drag.current = { x: e.clientX, y: e.clientY, v: view, moved: false };
+    fly.current = null;
+    vel.current = { lam: 0, phi: 0 };
+    drag.current = { x: e.clientX, y: e.clientY, moved: false, t: performance.now() };
   }
   function onMove(e: React.PointerEvent) {
     const d = drag.current;
-    if (d && e.buttons) {
-      const b = svg.current!.getBoundingClientRect();
-      const dx = ((e.clientX - d.x) / b.width) * view.w;
-      const dy = ((e.clientY - d.y) / b.height) * view.h;
-      if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 4) d.moved = true;
-      if (d.moved) setView(clamp({ ...d.v, x: d.v.x - dx, y: d.v.y - dy }));
-    }
+    if (!d || !e.buttons) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+    if (!d.moved) (e.target as Element).setPointerCapture?.(e.pointerId);
+    d.moved = true;
+    const k = (units() / (BASE_R * v.current.z)) * 57.3;
+    const dl = -dx * k;
+    const dp = dy * k;
+    vel.current = { lam: dl, phi: dp };
+    d.x = e.clientX;
+    d.y = e.clientY;
+    set({ ...v.current, lam: v.current.lam + dl, phi: v.current.phi + dp });
   }
   function onUp() {
+    idleSince.current = performance.now();
     setTimeout(() => (drag.current = null), 0);
   }
-  function goContinent(c: ContinentId) {
-    const pts = WORLD.filter((x) => x.c === c);
-    const xs = pts.map((p) => p.x);
-    const ys = pts.map((p) => p.y);
-    const pad = 30;
-    const x0 = Math.min(...xs) - pad;
-    const x1 = Math.max(...xs) + pad;
-    const y0 = Math.min(...ys) - pad;
-    const y1 = Math.max(...ys) + pad;
-    const w = Math.max(x1 - x0, ((y1 - y0) * FULL.w) / FULL.h);
-    sounds.pop();
-    setView(clamp({ w, h: (w / FULL.w) * FULL.h, x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - ((w / FULL.w) * FULL.h) / 2 }));
+  function flyTo(lon: number, lat: number, z = v.current.z) {
+    vel.current = { lam: 0, phi: 0 };
+    fly.current = { from: v.current, to: { lam: lon, phi: Math.max(-60, Math.min(60, lat)), z }, t0: -1 }; // el bucle pone la hora de salida
   }
-
+  function zoomBy(f: number) {
+    sounds.pop();
+    flyTo(v.current.lam, v.current.phi, Math.max(0.8, Math.min(4, v.current.z * f)));
+  }
   function pick(id: string) {
     if (drag.current?.moved) return;
+    const c = BY_ID.get(id);
+    if (!c) return;
     setSel(id);
+    setGive(false);
     sounds.pop();
     haptic(8);
+    flyTo(c.ll[0], c.ll[1], Math.max(v.current.z, c.t <= 2 ? 2.2 : c.t === 3 ? 1.6 : 1.2));
   }
 
   // ---------- Acciones ----------
+  const selC = sel ? BY_ID.get(sel) : null;
+  const selS = sel ? state.get(sel) : null;
   function doConquer() {
     if (!selC) return;
     start(async () => {
@@ -129,6 +273,7 @@ export default function WorldMap({
       try {
         await donate(amount);
         sounds.coins();
+        setGive(false);
         router.refresh();
       } catch (e) {
         alert((e as Error).message);
@@ -136,202 +281,280 @@ export default function WorldMap({
     });
   }
 
-  const fill = (id: string) => {
+  // ---------- Dibujo ----------
+  const P = projector(view, cx);
+  const R = BASE_R * view.z;
+  const color = (id: string) => {
     const s = state.get(id);
-    if (!s?.owner) return "rgba(255,255,255,.13)";
-    return gangById.get(s.owner)?.color ?? "#888";
+    return s?.owner ? (gangById.get(s.owner)?.color ?? "#888") : null;
   };
-  const hoverC = hover ? WORLD.find((c) => c.id === hover.id) : null;
-  const hoverS = hover ? state.get(hover.id) : null;
+  const shapes = (mounted ? WORLD : []).filter((c) => c.g.length).map((c) => ({ c, d: c.g.map((r) => ringPath(r, P)).join("") })).filter((x) => x.d);
+  const marks = (mounted ? WORLD : []).map((c) => {
+    const [x, y, f] = P(c.ll[0], c.ll[1]);
+    return { c, x, y, f };
+  }).filter((m) => m.f);
+  const hoverC = hover ? BY_ID.get(hover) : null;
+  const hoverM = hover ? marks.find((m) => m.c.id === hover) : null;
+  const selM = sel ? marks.find((m) => m.c.id === sel) : null;
 
   return (
     <div className="space-y-5">
-      {/* Tu imperio */}
-      {empire ? (
-        <div className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_1.6fr]">
-          <Stat label="Tesoro de la pandilla" value={<>{empire.treasury} <Coin size={20} /></>} />
-          <Stat label="Países" value={`${empire.count} / ${empire.max}`} />
-          <Stat label="Defensa" value={`+${empire.defense} %`} hint="Sube con las lecciones de la pandilla (7 días)" />
-          <div className="flex flex-col justify-center gap-2 rounded-[22px] bg-white/[.06] p-4 ring-1 ring-white/10">
-            <span className="text-[13px] text-white/60">Aporta monedas al tesoro (tienes {balance})</span>
-            <div className="flex gap-2">
-              <input
-                type="number"
-                min={MIN_DONATION}
-                step={10}
-                value={amount}
-                onChange={(e) => setAmount(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
-                className="w-24 rounded-full bg-white/10 px-4 py-2 text-[15px] outline-none ring-1 ring-white/15 focus:ring-white/40"
-              />
-              <button onClick={doDonate} disabled={pending || amount < MIN_DONATION || amount > balance} className="game-cta flex-1 rounded-full px-4 py-2 text-[15px] font-semibold disabled:opacity-40">
-                Aportar
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[22px] bg-[linear-gradient(135deg,rgba(52,199,89,.25),rgba(10,132,255,.2))] p-5 ring-1 ring-white/15">
-          <p className="text-[16px]">
-            <b>Los países se conquistan en equipo.</b> Únete a una pandilla o crea la tuya para empezar vuestro imperio.
-          </p>
-          <Link href="/juego/pandillas" className="game-cta rounded-full px-5 py-2.5 text-[15px] font-semibold">
-            Ir a pandillas ›
-          </Link>
-        </div>
-      )}
+      <div className="relative overflow-hidden rounded-[32px] bg-[radial-gradient(ellipse_at_35%_50%,#0d1f4d_0%,#050816_65%)] ring-1 ring-white/10">
+        <div className="relative">
+        <svg
+          ref={svg}
+          viewBox={`0 0 ${W} ${H}`}
+          className="block h-[62vh] max-h-[680px] min-h-[420px] w-full cursor-grab touch-none select-none active:cursor-grabbing"
+          preserveAspectRatio="xMidYMid slice"
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          role="img"
+          aria-label="Globo terráqueo con los países"
+        >
+          <defs>
+            <radialGradient id="ocean" cx="38%" cy="32%" r="75%">
+              <stop offset="0%" stopColor="#2b6fd6" />
+              <stop offset="55%" stopColor="#123a8a" />
+              <stop offset="100%" stopColor="#071538" />
+            </radialGradient>
+            <radialGradient id="shade" cx="35%" cy="30%" r="80%">
+              <stop offset="0%" stopColor="#fff" stopOpacity=".18" />
+              <stop offset="45%" stopColor="#fff" stopOpacity="0" />
+              <stop offset="85%" stopColor="#000" stopOpacity=".35" />
+              <stop offset="100%" stopColor="#000" stopOpacity=".6" />
+            </radialGradient>
+            <radialGradient id="air" cx="50%" cy="50%" r="50%">
+              <stop offset="86%" stopColor="#4aa3ff" stopOpacity="0" />
+              <stop offset="92%" stopColor="#4aa3ff" stopOpacity=".35" />
+              <stop offset="100%" stopColor="#4aa3ff" stopOpacity="0" />
+            </radialGradient>
+            <clipPath id="ball">
+              <circle cx={cx} cy={H / 2} r={R} />
+            </clipPath>
+          </defs>
 
-      {/* Continentes */}
-      <div className="flex flex-wrap gap-2">
-        <button onClick={() => (sounds.pop(), setView(FULL))} className="rounded-full bg-white/10 px-4 py-1.5 text-[14px] font-medium hover:bg-white/20">
-          🌍 Todo el mundo
-        </button>
-        {(Object.keys(CONTINENTS) as ContinentId[]).map((c) => (
-          <button key={c} onClick={() => goContinent(c)} className="rounded-full bg-white/10 px-4 py-1.5 text-[14px] font-medium hover:bg-white/20">
-            {CONTINENTS[c].emoji} {CONTINENTS[c].name}
-          </button>
-        ))}
-      </div>
+          {(mounted ? STARS : []).map((s, i) => (
+            <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#fff" opacity={0.25 + (i % 5) * 0.1} />
+          ))}
+          <circle cx={cx} cy={H / 2} r={R * 1.16} fill="url(#air)" className="pointer-events-none" />
+          <circle cx={cx} cy={H / 2} r={R} fill="url(#ocean)" />
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-        {/* El mapa */}
-        <div ref={box} className="relative overflow-hidden rounded-[28px] bg-[radial-gradient(circle_at_50%_40%,#0f2a5c,#060a1a_75%)] ring-1 ring-white/10">
-          <svg
-            ref={svg}
-            viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
-            className="block h-auto w-full cursor-grab touch-none select-none active:cursor-grabbing"
-            onWheel={onWheel}
-            onPointerDown={onDown}
-            onPointerMove={onMove}
-            onPointerUp={onUp}
-            onPointerLeave={() => {
-              setHover(null);
-              onUp();
-            }}
-            role="img"
-            aria-label="Mapa del mundo"
-          >
-            {/* Cuadrícula de meridianos, como un globo */}
-            <g stroke="rgba(255,255,255,.05)" strokeWidth={0.6 * zoom}>
-              {Array.from({ length: 19 }, (_, i) => (
-                <line key={`v${i}`} x1={i * 55.5} y1={0} x2={i * 55.5} y2={450} />
-              ))}
-              {Array.from({ length: 9 }, (_, i) => (
-                <line key={`h${i}`} x1={0} y1={i * 56} x2={1000} y2={i * 56} />
-              ))}
-            </g>
-            {WORLD.filter((c) => c.d).map((c) => {
-              const s = state.get(c.id);
-              const mine = !!myGang && s?.owner === myGang;
-              const on = sel === c.id || hover?.id === c.id;
+          <g clipPath="url(#ball)">
+            <path d={mounted ? graticule(P) : ""} fill="none" stroke="rgba(255,255,255,.07)" strokeWidth={0.8} />
+            {shapes.map(({ c, d }) => {
+              const own = color(c.id);
+              const mine = !!myGang && state.get(c.id)?.owner === myGang;
+              const on = sel === c.id || hover === c.id;
               return (
                 <path
                   key={c.id}
                   data-country={c.id}
-                  d={c.d}
-                  fill={fill(c.id)}
-                  fillOpacity={s?.owner ? (on ? 1 : 0.82) : on ? 0.3 : 1}
-                  stroke={sel === c.id ? "#fff" : mine ? "rgba(255,255,255,.9)" : "rgba(255,255,255,.22)"}
-                  strokeWidth={(sel === c.id ? 1.6 : mine ? 0.9 : 0.4) * zoom}
-                  className="cursor-pointer transition-[fill-opacity] duration-150"
-                  onPointerEnter={(e) => setHover({ id: c.id, ...at(e) })}
-                  onPointerMove={(e) => setHover({ id: c.id, ...at(e) })}
-                  onPointerLeave={() => setHover(null)}
+                  d={d}
+                  fill={own ?? (on ? "#e9f1ff" : "#c9d6e8")}
+                  fillOpacity={own ? (on ? 1 : 0.9) : on ? 1 : 0.88}
+                  stroke={sel === c.id ? "#fff" : mine ? "#fff" : "rgba(20,40,90,.55)"}
+                  strokeWidth={sel === c.id ? 2.2 : mine ? 1.4 : 0.6}
+                  className="cursor-pointer"
+                  onPointerEnter={() => setHover(c.id)}
+                  onPointerLeave={() => setHover((h) => (h === c.id ? null : h))}
                   onClick={() => pick(c.id)}
                 />
               );
             })}
-            {/* Países pequeños: un punto */}
-            {WORLD.filter((c) => !c.d).map((c) => (
-              <circle
-                key={c.id}
-                data-country={c.id}
-                cx={c.x}
-                cy={c.y}
-                r={(sel === c.id ? 3.6 : 2.4) * Math.max(zoom, 0.35)}
-                fill={state.get(c.id)?.owner ? fill(c.id) : "rgba(255,255,255,.45)"}
-                stroke={sel === c.id ? "#fff" : "rgba(0,0,0,.4)"}
-                strokeWidth={0.5 * zoom}
-                className="cursor-pointer"
-                onPointerEnter={(e) => setHover({ id: c.id, ...at(e) })}
-                onPointerLeave={() => setHover(null)}
-                onClick={() => pick(c.id)}
-              />
-            ))}
-            {/* Capitales */}
-            {WORLD.filter((c) => state.get(c.id)?.capital).map((c) => (
-              <text key={`k${c.id}`} x={c.x} y={c.y} fontSize={14 * Math.max(zoom, 0.4)} textAnchor="middle" dominantBaseline="middle" className="pointer-events-none">
-                👑
+            {/* Islas y países pequeños: un punto */}
+            {marks
+              .filter((m) => !m.c.g.length)
+              .map(({ c, x, y }) => (
+                <circle
+                  key={c.id}
+                  data-country={c.id}
+                  cx={x}
+                  cy={y}
+                  r={sel === c.id ? 6 : hover === c.id ? 5 : 3.2}
+                  fill={color(c.id) ?? "rgba(233,241,255,.75)"}
+                  stroke={sel === c.id ? "#fff" : "rgba(10,25,60,.6)"}
+                  strokeWidth={0.8}
+                  className="cursor-pointer"
+                  onPointerEnter={() => setHover(c.id)}
+                  onPointerLeave={() => setHover((h) => (h === c.id ? null : h))}
+                  onClick={() => pick(c.id)}
+                />
+              ))}
+            {/* Banderas en los países con dueño y corona en las capitales */}
+            {marks
+              .filter((m) => state.get(m.c.id)?.owner)
+              .map(({ c, x, y }) => (
+                <text key={`f${c.id}`} x={x} y={y} fontSize={state.get(c.id)?.capital ? 22 : 16} textAnchor="middle" dominantBaseline="middle" className="pointer-events-none">
+                  {state.get(c.id)?.capital ? "👑" : gangById.get(state.get(c.id)!.owner!)?.emoji}
+                </text>
+              ))}
+          </g>
+          {/* Luz y sombra: lo que da sensación de bola */}
+          <circle cx={cx} cy={H / 2} r={R} fill="url(#shade)" className="pointer-events-none" />
+
+          {/* País elegido: anillo que late */}
+          {selM && (
+            <g className="pointer-events-none">
+              <circle cx={selM.x} cy={selM.y} r={14} fill="none" stroke="#fff" strokeWidth={2.5} className="globe-ping" />
+              <circle cx={selM.x} cy={selM.y} r={5} fill="#fff" />
+            </g>
+          )}
+          {/* Nombre al pasar por encima */}
+          {hoverC && hoverM && hover !== sel && (
+            <g className="pointer-events-none">
+              <rect x={hoverM.x - 90} y={hoverM.y - 52} width={180} height={34} rx={17} fill="rgba(0,0,0,.78)" />
+              <text x={hoverM.x} y={hoverM.y - 30} textAnchor="middle" fontSize={16} fontWeight={600} fill="#fff">
+                {flag(hoverC.id)} {hoverC.name.length > 18 ? hoverC.name.slice(0, 17) + "…" : hoverC.name}
               </text>
-            ))}
-          </svg>
+            </g>
+          )}
+        </svg>
 
-          {/* Botones de zoom */}
-          <div className="absolute bottom-4 right-4 flex flex-col overflow-hidden rounded-2xl bg-black/50 ring-1 ring-white/15 backdrop-blur">
-            <button onClick={() => zoomAt(1 / 1.5)} className="grid h-10 w-10 place-items-center text-[20px] hover:bg-white/10" aria-label="Acercar">
-              +
-            </button>
-            <button onClick={() => zoomAt(1.5)} className="grid h-10 w-10 place-items-center text-[20px] hover:bg-white/10" aria-label="Alejar">
-              −
-            </button>
-          </div>
-          <p className="pointer-events-none absolute bottom-4 left-5 text-[12px] text-white/40">Arrastra para moverte · rueda o +/− para acercarte</p>
-
-          {hover && hoverC && (
-            <div className="pointer-events-none absolute z-50 -translate-x-1/2 -translate-y-[130%] whitespace-nowrap rounded-xl bg-black/85 px-3 py-2 text-[13px] shadow-xl ring-1 ring-white/15" style={{ left: hover.x, top: hover.y }}>
-              <b>
-                {flag(hoverC.id)} {hoverC.name}
-              </b>
-              <span className="ml-2 text-white/60">
-                {hoverS?.owner ? `${gangById.get(hoverS.owner)?.emoji} ${gangById.get(hoverS.owner)?.name}` : "Libre"}
-              </span>
+        {/* Tu pandilla (arriba a la izquierda) */}
+        <div className="absolute left-4 top-4 max-w-[calc(100%-2rem)] sm:left-6 sm:top-6">
+          {me && empire ? (
+            <div className="rounded-[22px] bg-[#0a1230]/85 p-4 ring-1 ring-white/15">
+              <p className="flex items-center gap-2 text-[15px] font-semibold">
+                <span className="h-3 w-3 rounded-full" style={{ background: me.color }} />
+                {me.emoji} {me.name}
+              </p>
+              <div className="mt-2 flex gap-5">
+                <div>
+                  <p className="text-[12px] text-white/55">Hucha</p>
+                  <p className="flex items-center gap-1 text-[22px] font-bold">
+                    {empire.treasury} <Coin size={16} />
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[12px] text-white/55">Países</p>
+                  <p className="text-[22px] font-bold">
+                    {empire.count}
+                    <span className="text-[15px] text-white/50"> / {empire.max}</span>
+                  </p>
+                </div>
+              </div>
+              {give ? (
+                <div className="mt-3 flex gap-2">
+                  <input
+                    type="number"
+                    min={MIN_DONATION}
+                    step={10}
+                    value={amount}
+                    autoFocus
+                    onChange={(e) => setAmount(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                    className="w-20 rounded-full bg-white/10 px-3 py-1.5 text-[15px] outline-none ring-1 ring-white/20 focus:ring-white/50"
+                  />
+                  <button onClick={doDonate} disabled={pending || amount < MIN_DONATION || amount > balance} className="game-cta rounded-full px-4 py-1.5 text-[14px] font-semibold disabled:opacity-40">
+                    Poner
+                  </button>
+                </div>
+              ) : (
+                <button onClick={() => (sounds.pop(), setGive(true))} className="mt-3 w-full rounded-full bg-white/15 px-4 py-1.5 text-[14px] font-semibold hover:bg-white/25">
+                  + Poner monedas en la hucha
+                </button>
+              )}
+              {give && <p className="mt-1.5 text-[12px] text-white/50">Tienes {balance} monedas</p>}
             </div>
+          ) : (
+            <Link href="/juego/pandillas" className="block rounded-[22px] bg-[#0a1230]/85 p-4 ring-1 ring-white/15 hover:bg-black/55">
+              <p className="text-[15px] font-semibold">👥 Aún no tienes pandilla</p>
+              <p className="mt-1 text-[13px] text-white/65">El mundo se conquista en equipo.</p>
+              <span className="mt-2 inline-block text-[14px] font-semibold text-[#5eb0ff]">Unirme o crear una ›</span>
+            </Link>
           )}
         </div>
 
-        {/* Ficha del país */}
-        <aside className="rounded-[28px] bg-white/[.06] p-6 ring-1 ring-white/10">
+        {/* Acercar / alejar */}
+        <div className="absolute bottom-16 right-4 flex flex-col overflow-hidden rounded-2xl bg-[#0a1230]/85 ring-1 ring-white/15 lg:bottom-4 lg:right-[396px]">
+          <button onClick={() => zoomBy(1.4)} className="grid h-11 w-11 place-items-center text-[22px] hover:bg-white/10" aria-label="Acercar">
+            +
+          </button>
+          <button onClick={() => zoomBy(1 / 1.4)} className="grid h-11 w-11 place-items-center text-[22px] hover:bg-white/10" aria-label="Alejar">
+            −
+          </button>
+        </div>
+
+        {/* Ir a un continente */}
+        <div className="absolute bottom-4 left-4 right-4 flex gap-2 overflow-x-auto [scrollbar-width:none] sm:left-6 lg:right-[460px]">
+          {(Object.keys(CONTINENTS) as ContinentId[]).map((c) => (
+            <button
+              key={c}
+              onClick={() => (sounds.pop(), setSel(null), flyTo(CONT_CENTER[c][0], CONT_CENTER[c][1], 1.3))}
+              className="shrink-0 rounded-full bg-[#0a1230]/85 px-3.5 py-1.5 text-[13px] font-medium ring-1 ring-white/15 hover:bg-white/20"
+            >
+              {CONTINENTS[c].emoji} {CONTINENTS[c].name}
+            </button>
+          ))}
+        </div>
+
+        </div>
+
+        {/* Panel de la derecha: cómo se juega, o el país elegido */}
+        <aside className="border-t border-white/10 bg-[#0a1230]/95 p-6 lg:absolute lg:bottom-4 lg:right-4 lg:top-4 lg:w-[360px] lg:overflow-y-auto lg:rounded-[26px] lg:border-0 lg:ring-1 lg:ring-white/15">
           {!selC || !selS ? (
-            <div className="flex h-full flex-col justify-center text-center text-white/60">
-              <p className="text-[54px]">🗺️</p>
-              <p className="mt-2 text-[17px] font-semibold text-white">Elige un país</p>
-              <p className="mt-1 text-[14px]">Pulsa cualquier país del mapa para ver de quién es, cuánto da y cuánto cuesta conquistarlo.</p>
-            </div>
+            <HowTo hasGang={!!me} />
           ) : (
             <div key={selC.id} className="cr-rise space-y-4">
+              <button onClick={() => setSel(null)} className="text-[13px] text-white/55 hover:text-white">
+                ‹ Cómo se juega
+              </button>
               <div>
-                <p className="text-[56px] leading-none">{flag(selC.id)}</p>
-                <h3 className="mt-2 text-[26px] font-bold leading-tight tracking-[-0.02em]">{selC.name}</h3>
-                <p className="text-[14px] text-white/60">
-                  {CONTINENTS[selC.c].emoji} {CONTINENTS[selC.c].name} · {TIER_NAMES[selC.t]}
+                <p className="text-[64px] leading-none">{flag(selC.id)}</p>
+                <h3 className="mt-2 text-[28px] font-bold leading-tight tracking-[-0.02em]">{selC.name}</h3>
+                <p className="mt-1 text-[15px] text-white/65">
+                  {selS.owner ? (
+                    <>
+                      Es de{" "}
+                      <b className="text-white">
+                        {gangById.get(selS.owner)?.emoji} {gangById.get(selS.owner)?.name}
+                      </b>
+                      {selS.capital ? " · 👑 su capital" : ""}
+                    </>
+                  ) : (
+                    "🏳️ Libre: no es de nadie"
+                  )}
                 </p>
               </div>
-              <dl className="grid grid-cols-2 gap-2 text-[14px]">
-                <Info k="Dueño" v={selS.owner ? `${gangById.get(selS.owner)?.emoji ?? ""} ${gangById.get(selS.owner)?.name ?? "—"}` : "Libre"} />
-                <Info k="Tributo" v={`${selS.tribute} al día`} />
-                {selS.owner && <Info k="Defensa" v={`+${selS.defense} %`} />}
-                {selS.capital && <Info k="Capital" v={selS.protected ? "👑 Protegida" : "👑 Sin proteger"} />}
-              </dl>
-              {selS.revenge && <p className="rounded-xl bg-[#ff9f0a]/20 px-3 py-2 text-[13px] text-[#ffd08a]">¡Os lo quitaron hace poco! Recuperarlo os cuesta un 30 % menos.</p>}
+
+              <div className="grid grid-cols-2 gap-2">
+                <Big label="Da cada día" value={<>+{selS.tribute} <Coin size={16} /></>} />
+                <Big label="Cuesta" value={selS.owner === myGang && myGang ? "Vuestro" : selS.protected ? "—" : <>{selS.price} <Coin size={16} /></>} />
+              </div>
+
+              {selS.revenge && <p className="rounded-xl bg-[#ff9f0a]/20 px-3 py-2 text-[13px] text-[#ffd08a]">¡Os lo quitaron hace poco! Recuperarlo os sale un 30 % más barato.</p>}
+
               {selS.owner === myGang && myGang ? (
-                <p className="rounded-xl bg-[#34c759]/20 px-3 py-2.5 text-[14px] text-[#8ff0b0]">✓ Es vuestro. Os da {selS.tribute} monedas al día para el tesoro.</p>
+                <p className="rounded-2xl bg-[#34c759]/20 px-4 py-3 text-[15px] text-[#8ff0b0]">
+                  ✓ Es vuestro. Mete {selS.tribute} monedas al día en la hucha. Seguid aprendiendo para que no os lo quiten.
+                </p>
               ) : selS.protected ? (
-                <p className="rounded-xl bg-white/10 px-3 py-2.5 text-[14px] text-white/75">Es una capital: no se puede conquistar mientras su pandilla siga aprendiendo cada semana.</p>
+                <p className="rounded-2xl bg-white/10 px-4 py-3 text-[15px] text-white/75">👑 Es su capital y siguen aprendiendo: no se puede conquistar.</p>
               ) : myGang && empire ? (
-                <button
-                  onClick={doConquer}
-                  disabled={pending || empire.treasury < selS.price || empire.count >= empire.max}
-                  className="game-cta w-full rounded-full px-5 py-3 text-[16px] font-semibold transition hover:scale-[1.02] disabled:opacity-40 disabled:hover:scale-100"
-                >
-                  {pending ? "Conquistando…" : empire.count >= empire.max ? "Ya tenéis el máximo de países" : empire.treasury < selS.price ? `Al tesoro le faltan ${selS.price - empire.treasury}` : `⚔️ Conquistar · ${selS.price}`}
-                  {!pending && empire.treasury >= selS.price && empire.count < empire.max && <Coin size={16} className="ml-1" />}
-                </button>
+                <>
+                  <button
+                    onClick={doConquer}
+                    disabled={pending || empire.treasury < selS.price || empire.count >= empire.max}
+                    className="game-cta w-full rounded-full px-5 py-3.5 text-[17px] font-bold transition hover:scale-[1.02] disabled:opacity-40 disabled:hover:scale-100"
+                  >
+                    {pending ? "Conquistando…" : `🚩 Conquistar por ${selS.price}`}
+                  </button>
+                  {empire.count >= empire.max ? (
+                    <p className="text-[13px] text-white/60">Ya tenéis {empire.max} países, el máximo para {empire.members} {empire.members === 1 ? "persona" : "personas"}. Cuantos más seáis en la pandilla, más países podéis tener.</p>
+                  ) : empire.treasury < selS.price ? (
+                    <p className="text-[13px] text-white/60">
+                      A la hucha le faltan <b className="text-white">{selS.price - empire.treasury}</b> monedas. Poned más entre todos (arriba a la izquierda).
+                    </p>
+                  ) : null}
+                </>
               ) : (
-                <Link href="/juego/pandillas" className="game-cta block rounded-full px-5 py-3 text-center text-[15px] font-semibold">
+                <Link href="/juego/pandillas" className="game-cta block rounded-full px-5 py-3.5 text-center text-[16px] font-bold">
                   Únete a una pandilla para conquistar
                 </Link>
               )}
               {selS.owner && selS.owner !== myGang && !selS.protected && (
-                <p className="text-[12px] text-white/45">Cuanto más aprende su pandilla, más cara sale. Si dejan de aprender, se abarata.</p>
+                <p className="text-[13px] text-white/50">Cuanto más aprenden sus dueños, más caro es. Si dejan de aprender, se abarata.</p>
               )}
             </div>
           )}
@@ -342,7 +565,7 @@ export default function WorldMap({
         <Walkout
           color="#34c759"
           clues={[
-            { small: "Nueva conquista", big: CONTINENTS[WORLD.find((c) => c.id === won.id)!.c].name },
+            { small: "Nueva conquista", big: CONTINENTS[BY_ID.get(won.id)!.c].name },
             { small: won.capital ? "Vuestra capital" : "Ya es vuestro", big: won.name },
           ]}
           onDone={() => setWon(null)}
@@ -359,20 +582,41 @@ export default function WorldMap({
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
+function HowTo({ hasGang }: { hasGang: boolean }) {
+  const steps = [
+    ["💰", "Llenad la hucha", "Cada uno de la pandilla pone monedas en la hucha común."],
+    ["🚩", "Conquistad países", "Gira el mundo, toca un país y cómpralo con la hucha."],
+    ["📈", "Cobrad cada día", "Cada país mete monedas en la hucha todos los días."],
+    ["📚", "Seguid aprendiendo", "Si vuestra pandilla deja de aprender, otras os pueden quitar los países."],
+  ];
   return (
-    <div className="rounded-[22px] bg-white/[.06] p-4 ring-1 ring-white/10" title={hint}>
-      <p className="text-[13px] text-white/60">{label}</p>
-      <p className="mt-1 text-[26px] font-bold tracking-[-0.02em]">{value}</p>
+    <div>
+      <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-[#5eb0ff]">Cómo se juega</p>
+      <ol className="mt-4 space-y-4">
+        {steps.map(([e, t, d], i) => (
+          <li key={t} className="flex gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/10 text-[22px]">{e}</span>
+            <span>
+              <b className="block text-[16px]">
+                {i + 1}. {t}
+              </b>
+              <span className="text-[14px] leading-snug text-white/65">{d}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-5 rounded-2xl bg-white/10 px-4 py-3 text-center text-[14px] font-medium">
+        👆 {hasGang ? "Arrastra el mundo para girarlo y toca un país" : "Primero únete a una pandilla (arriba a la izquierda)"}
+      </p>
     </div>
   );
 }
 
-function Info({ k, v }: { k: string; v: string }) {
+function Big({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-xl bg-white/[.05] px-3 py-2">
-      <dt className="text-[12px] text-white/50">{k}</dt>
-      <dd className="truncate font-semibold">{v}</dd>
+    <div className="rounded-2xl bg-white/[.07] px-4 py-3">
+      <p className="text-[12px] text-white/55">{label}</p>
+      <p className="mt-0.5 flex items-center gap-1 text-[22px] font-bold">{value}</p>
     </div>
   );
 }

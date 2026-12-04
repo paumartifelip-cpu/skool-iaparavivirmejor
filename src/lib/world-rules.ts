@@ -53,4 +53,8 @@ export function gangColor(id: string) {
   return `hsl(${h % 360} 80% 58%)`;
 }
 
-export type Country = { id: string; name: string; c: ContinentId; d: string; x: number; y: number; t: number };
+/** País del globo: centro (lon, lat) y contornos como listas planas [lon, lat, lon, lat…]. */
+export type Country = { id: string; name: string; c: ContinentId; t: number; ll: [number, number]; g: number[][] };
+
+/** Bandera a partir del código del país (🇪🇸). */
+export const flag = (id: string) => (id.length === 2 ? String.fromCodePoint(...[...id].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "🏳️");

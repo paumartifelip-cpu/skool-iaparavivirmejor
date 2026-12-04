@@ -383,3 +383,7 @@ body:has([data-cine]) header [class~="bg-white"] {
 .story-in { animation: story-in .35s cubic-bezier(.2,.9,.3,1.2) both }
 .story-zoom { animation: story-zoom 6s ease-out both }
 .story-pop { animation: story-pop .6s cubic-bezier(.2,.9,.3,1.3) both }
+
+/* Globo: anillo que late en el país elegido */
+@keyframes globe-ping { 0% { r: 8; opacity: 1 } 100% { r: 30; opacity: 0 } }
+.globe-ping { animation: globe-ping 1.4s ease-out infinite }
