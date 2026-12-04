@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import GameIcon from "@/components/game/GameIcon";
 import { sounds } from "@/lib/fx";
 
@@ -67,7 +67,12 @@ function Cover({ t }: { t: Tile }) {
 /** Fila de juegos tipo consola: al pasar por una tarjeta, se ilumina y abajo se explica qué es. */
 export default function GameHub({ tiles }: { tiles: Tile[] }) {
   const [on, setOn] = useState(0);
+  const row = useRef<HTMLDivElement>(null);
   const t = tiles[on];
+  const slide = (dir: number) => {
+    sounds.pop();
+    row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.8, behavior: "smooth" });
+  };
 
   function focus(i: number) {
     if (i === on) return;
@@ -77,8 +82,19 @@ export default function GameHub({ tiles }: { tiles: Tile[] }) {
 
   return (
     <section>
-      <h2 className="text-[22px] font-bold tracking-[-0.01em]">Juegos</h2>
-      <div className="-mx-5 mt-4 overflow-x-auto px-5 pb-8 pt-4 [scrollbar-width:none]">
+      <div className="flex items-center gap-3">
+        <h2 className="text-[22px] font-bold tracking-[-0.01em]">Juegos</h2>
+        <span className="text-[14px] text-white/50">{tiles.length} · desliza para ver todos</span>
+        <span className="ml-auto flex gap-2">
+          <button onClick={() => slide(-1)} aria-label="Anteriores" className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-[22px] hover:bg-white/20">
+            ‹
+          </button>
+          <button onClick={() => slide(1)} aria-label="Siguientes" className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-[22px] hover:bg-white/20">
+            ›
+          </button>
+        </span>
+      </div>
+      <div ref={row} className="-mx-5 mt-4 overflow-x-auto px-5 pb-8 pt-4 [mask-image:linear-gradient(90deg,#000_88%,transparent)] [scrollbar-width:none]">
         <div className="flex w-max gap-5">
           {tiles.map((x, i) => (
             <Link

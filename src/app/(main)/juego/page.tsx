@@ -353,6 +353,30 @@ export default async function JuegoPage() {
 
   return (
     <div className="space-y-10">
+      {/* Accesos directos: lo que antes estaba en el menú de arriba */}
+      <nav className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          ["📒", "Álbum", `${album} cromo${album === 1 ? "" : "s"}`, "/album", "linear-gradient(135deg,#ff9f0a,#7a1fa2)"],
+          ["🎁", "Tienda", chestReady ? "¡Cofre listo!" : "Cofre y sobres", "/tienda", "linear-gradient(135deg,#ffcd2e,#c77700)"],
+          ["🛍️", "Mercado", "Oferta del día", "/juego/mercado", "linear-gradient(135deg,#ff2d95,#5a16b8)"],
+          ["🏆", "Clasificación", "Niveles y liga", "/leaderboards", "linear-gradient(135deg,#0a84ff,#0b2a6b)"],
+        ].map(([emoji, name, sub, href, bg]) => (
+          <Link
+            key={href}
+            href={href}
+            className="group flex items-center gap-3 rounded-[22px] bg-white/[.07] p-3 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/[.12]"
+          >
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-[24px] shadow-[0_8px_20px_rgba(0,0,0,.35)] transition group-hover:scale-110" style={{ background: bg }}>
+              {emoji}
+            </span>
+            <span className="min-w-0">
+              <b className="block text-[16px] leading-tight">{name}</b>
+              <span className="block truncate text-[13px] text-white/60">{sub}</span>
+            </span>
+          </Link>
+        ))}
+      </nav>
+
       {/* Lo que toca ahora */}
       <section className="relative min-h-[380px] overflow-hidden rounded-[32px] ring-1 ring-white/10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_40%,#1f4fd1_0%,#0b1640_45%,#070a17_100%)]" />
