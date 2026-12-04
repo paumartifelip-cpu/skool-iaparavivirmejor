@@ -142,12 +142,18 @@ export type TierReward =
   | { kind: "frame"; frame: FrameId; label: string; emoji: string }
   | { kind: "card"; label: string; emoji: string };
 
-export type FrameId = "bronce" | "plata" | "oro";
+export type FrameId = "bronce" | "plata" | "oro" | "neon" | "fuego" | "arcoiris";
 export const FRAMES: Record<FrameId, { name: string; ring: string }> = {
   bronce: { name: "Marco de bronce", ring: "linear-gradient(135deg,#e0a370,#8a4f22,#e0a370)" },
   plata: { name: "Marco de plata", ring: "linear-gradient(135deg,#ffffff,#8e9aab,#e4ecf7)" },
   oro: { name: "Marco de oro", ring: "linear-gradient(135deg,#fff3b0,#d4a017,#ffcd2e,#a87800)" },
+  // Del mercado
+  neon: { name: "Marco neón", ring: "linear-gradient(135deg,#39ff9f,#00c2ff,#39ff9f)" },
+  fuego: { name: "Marco de fuego", ring: "linear-gradient(135deg,#ffd23f,#ff5a2a,#c3133f,#ffb02e)" },
+  arcoiris: { name: "Marco arcoíris", ring: "conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#0a84ff,#af52de,#ff3b30)" },
 };
+/** Marcos que se ganan en el pase de temporada (escalón que los da). */
+export const SEASON_FRAMES: Partial<Record<FrameId, number>> = { bronce: 8, plata: 16, oro: 24 };
 
 export function tierReward(k: number): TierReward {
   if (k === TIERS) return { kind: "card", label: "Cromo de la temporada", emoji: "🌟" };

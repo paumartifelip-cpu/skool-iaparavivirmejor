@@ -2,6 +2,7 @@
 // lo lanzan como Error con el mensaje legible (también en producción).
 import * as A from "./actions";
 import * as C from "./coin-actions";
+import * as K from "./club-actions";
 import { isActionFailure, type ActionFailure } from "./errors";
 import * as G from "./game-actions";
 import * as M from "./quest-actions";
@@ -78,3 +79,9 @@ export const joinGang = unwrap(G.joinGang);
 export const leaveGang = unwrap(G.leaveGang);
 export const claimGangReward = unwrap(G.claimGangReward);
 export const ackNotices = unwrap(G.ackNotices);
+
+export const buyItem = unwrap(K.buyItem);
+export const equipItem = unwrap(K.equipItem);
+export const seeCard = unwrap(K.seeCard);
+export const submitSbc = unwrap(K.submitSbc);
+export const claimWeeklyReward = unwrap(K.claimWeeklyReward);

@@ -7,7 +7,7 @@ export default function CommunitySidebar({ isAdmin }: { isAdmin: boolean }) {
   const c = getCommunity();
   const s = communityStats();
   return (
-    <aside className="overflow-hidden rounded-2xl border border-line bg-white">
+    <aside className="overflow-hidden rounded-[26px] bg-white/85 ring-1 ring-black/[.04] shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] backdrop-blur-xl">
       {c.about_media && !/youtu|vimeo|loom/.test(c.about_media) ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={c.about_media} alt="" className="aspect-[16/9] w-full object-cover" />

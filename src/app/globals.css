@@ -350,3 +350,27 @@ body:has([data-cine]) header [class~="bg-white"] {
 
 /* Botón principal del juego: blanco sólido con texto oscuro (no lo toca el modo oscuro). */
 .game-dark .game-cta { background-color: #fff; color: #070a17; }
+
+/* Tu carta de alumno: reflejo que la recorre (diseños especiales) */
+@keyframes pc-sheen { 0% { background-position: 150% 0; } 60%, 100% { background-position: -50% 0; } }
+.pc-sheen { animation: pc-sheen 3.6s ease-in-out infinite; }
+
+/* «La salida»: rayos, haz de luz, pistas y la carta que aparece */
+@keyframes wo-rays { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.wo-rays { animation: wo-rays 24s linear infinite; }
+@keyframes wo-beam { from { transform: translateX(-50%) scaleY(0); opacity: 0; } to { transform: translateX(-50%) scaleY(1); opacity: 1; } }
+.wo-beam { transform-origin: bottom; animation: wo-beam 1.2s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes wo-clue { 0% { transform: scale(1.6); opacity: 0; filter: blur(8px); } 30% { transform: scale(1); opacity: 1; filter: blur(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: scale(.96); } }
+.wo-clue { animation: wo-clue 1.15s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes wo-flash { from { opacity: .9; } to { opacity: 0; } }
+.wo-flash { animation: wo-flash .7s ease-out both; }
+@keyframes wo-card { 0% { transform: scale(.4) rotateY(180deg); opacity: 0; } 60% { transform: scale(1.08) rotateY(0); opacity: 1; } 100% { transform: scale(1); } }
+.wo-card { animation: wo-card 1s cubic-bezier(.2,.8,.3,1.1) both; }
+@media (prefers-reduced-motion: reduce) { .pc-sheen, .wo-rays, .wo-beam, .wo-clue, .wo-card { animation: none; } }
+
+/* Comunidad: las carátulas de temas brillan en azul al pasar (sobre fondo claro) */
+.community-tile:hover, .community-tile:focus-visible, .community-tile[data-on="true"] {
+  outline-color: #0071e3;
+  box-shadow: 0 0 0 1px rgba(0, 113, 227, 0.25), 0 24px 50px -14px rgba(0, 0, 0, 0.35);
+}
+

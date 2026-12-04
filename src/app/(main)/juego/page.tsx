@@ -13,6 +13,11 @@ import { gangIdOf, getGang, settleGangWeek } from "@/lib/gangs";
 import { piquesLeft, unseenPiques } from "@/lib/pique";
 import { seasonState, settleLastSeason } from "@/lib/season";
 import { levelOf } from "@/lib/social";
+import { TIERS as CARD_TIERS } from "@/lib/card-designs";
+import { playerCard } from "@/lib/player-card";
+import { lastWeekStar, settleStar, weeklyRewardState } from "@/lib/weekly";
+import { db } from "@/lib/db";
+import { SBCS } from "@/lib/sbc-rules";
 
 export const metadata = { title: "Juego" };
 
@@ -26,6 +31,7 @@ export default async function JuegoPage() {
   settleLastWeek();
   settleLastSeason();
   settleGangWeek();
+  settleStar();
   const now = serverTime();
   const F = features(user);
   const ev = weekEvent();
@@ -44,6 +50,11 @@ export default async function JuegoPage() {
   const standing = weekStanding(user.id);
   const balance = balanceOf(user.id);
   const level = levelOf(user.id);
+  const card = playerCard(user.id)!;
+  const weekly = weeklyRewardState(user.id);
+  const star = lastWeekStar();
+  const sbcDone = (db.prepare("SELECT COUNT(*) AS n FROM sbc_claims WHERE user_id = ? AND period IN (?, 'siempre')").get(user.id, weekWindow().key) as { n: number }).n;
+  const spare = (db.prepare("SELECT COALESCE(SUM(copies), 0) AS n FROM user_cards WHERE user_id = ?").get(user.id) as { n: number }).n;
 
   // Lo que toca ahora (la imagen grande de arriba), por orden de importancia
   let spot: Spot;
@@ -64,6 +75,23 @@ export default async function JuegoPage() {
       cta: "Ver la tirada",
       href: "/juego/tirada",
       dice: [6, 6],
+    };
+  else if (weekly.available)
+    spot = {
+      eyebrow: "Recompensas de la semana",
+      title: `Acabaste en liga ${weekly.league.name} ${weekly.league.emoji}`,
+      text: `Te esperan ${weekly.reward.coins} monedas${weekly.reward.pack ? " y un sobre" : ""}. Recógelas antes del domingo.`,
+      cta: "Recoger",
+      href: "/juego/semana",
+    };
+  else if (card.media > card.seen)
+    spot = {
+      eyebrow: "Tu carta de alumno",
+      title: card.seen === 0 ? "Ya tienes tu carta" : `Tu media ha subido a ${card.media}`,
+      text: "Mira cómo ha quedado y qué te falta para la siguiente categoría.",
+      cta: "Ver mi carta",
+      href: "/juego/carta",
+      image: card.avatar,
     };
   else if (gifts > 0)
     spot = {
@@ -97,6 +125,66 @@ export default async function JuegoPage() {
 
   const ownedImages = mine.map((c) => c.image).filter((x): x is string => !!x);
   const tiles: Tile[] = [
+    {
+      id: "carta",
+      href: "/juego/carta",
+      title: "Tu carta",
+      status: `Media ${card.media} · ${CARD_TIERS[card.tier].name}`,
+      about: "Tu carta de alumno, como la de un jugador. Su media sube con todo lo que aprendes y participas.",
+      how: ["6 estadísticas: constancia, cursos, tests, comunidad, ayuda y colección.", "Bronce, plata, oro y élite a partir de 85.", "Tu media se ve junto a tu nombre en la comunidad."],
+      open: true,
+      when: "",
+      left: "",
+      badge: card.media > card.seen ? 1 : 0,
+      bg: CARD_TIERS[card.tier].bg,
+      images: card.avatar ? [card.avatar] : [],
+      emoji: "🃏",
+    },
+    {
+      id: "semana",
+      href: "/juego/semana",
+      title: "Tu semana",
+      status: weekly.available ? "¡Recompensas listas!" : star ? `⭐ ${star.name.split(" ")[0]}` : "Alumno de la semana",
+      about: "Cada lunes, recompensas según tu liga y un alumno de la semana con carta especial.",
+      how: ["Gana monedas aprendiendo durante la semana.", "El lunes recoges tu premio según tu liga.", "Quien más aprendió es el alumno de la semana."],
+      open: true,
+      when: "",
+      left: "",
+      badge: weekly.available ? 1 : 0,
+      bg: "radial-gradient(circle at 50% 20%,#5a4a1a,#0d0d0d 70%)",
+      images: [],
+      emoji: "⭐",
+    },
+    {
+      id: "retos",
+      href: "/juego/retos",
+      title: "Retos de plantilla",
+      status: `${sbcDone} de ${SBCS.length} hechos · ${spare} repetidas`,
+      about: "Entrega copias repetidas de tus cromos y llévate monedas, sobres o una carta especial.",
+      how: ["Elige un reto: cada uno pide copias distintas.", "Pon tus repetidas o pulsa «Rellenar solo».", "Se renuevan cada lunes."],
+      open: true,
+      when: "",
+      left: "",
+      badge: 0,
+      bg: "linear-gradient(160deg,#0a84ff,#0b2a6b)",
+      images: [],
+      emoji: "🧩",
+    },
+    {
+      id: "mercado",
+      href: "/juego/mercado",
+      title: "Mercado",
+      status: "Oferta del día",
+      about: "Diseños para tu carta, colores para tu nombre, insignias y marcos. Solo para lucir.",
+      how: ["Se compra con monedas ganadas aprendiendo.", "Cada día hay un artículo un 30 % más barato.", "Te lo pones y se ve en toda la escuela."],
+      open: true,
+      when: "",
+      left: "",
+      badge: 0,
+      bg: "radial-gradient(circle at 70% 30%,#ff2d95,#5a16b8 45%,#0b0a24 85%)",
+      images: [],
+      emoji: "🛍️",
+    },
     {
       id: "tirada",
       href: "/juego/tirada",

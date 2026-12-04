@@ -359,6 +359,32 @@ function migrate(db: DatabaseSync) {
       week TEXT NOT NULL,
       PRIMARY KEY (user_id, week)
     );`);
+  // Tu carta de alumno (media que sube), mercado, retos de plantilla y alumno de la semana.
+  addColumn(db, "users", "card_design", "TEXT");
+  addColumn(db, "users", "name_color", "TEXT");
+  addColumn(db, "users", "badge", "TEXT");
+  addColumn(db, "users", "card_seen", "INTEGER NOT NULL DEFAULT 0"); // última media que vio (para la salida al subir)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS user_items (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      item_id TEXT NOT NULL,
+      bought_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, item_id)
+    );
+    CREATE TABLE IF NOT EXISTS sbc_claims (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      sbc_id TEXT NOT NULL,
+      period TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, sbc_id, period)
+    );
+    CREATE TABLE IF NOT EXISTS student_of_week (
+      week TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      coins INTEGER NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );`);
+
   // Rarezas: de común/rara/épica/legendaria a normal/plata/oro.
   db.exec("UPDATE cards SET rarity = 'plata' WHERE rarity IN ('rara', 'epica'); UPDATE cards SET rarity = 'oro' WHERE rarity = 'legendaria';");
 

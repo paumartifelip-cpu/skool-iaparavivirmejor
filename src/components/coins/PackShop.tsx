@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import AlbumLogo from "@/components/AlbumLogo";
 import Coin from "@/components/coins/Coin";
 import Cromo from "@/components/Cromo";
 import { buyPack } from "@/lib/client-actions";
 import type { PackDrop } from "@/lib/coin-actions";
 import { fireworks, haptic, rain, sounds } from "@/lib/fx";
+import Walkout from "@/components/club/Walkout";
 
-type Pack = { id: string; name: string; emoji: string; price: number; was?: number; cards: number; odds: Record<string, number> };
+export type Pack = { id: string; name: string; emoji: string; price: number; was?: number; cards: number; odds: Record<string, number> };
 
 const GLOW: Record<string, string> = { comun: "transparent", plata: "#e4ecf7", oro: "#ffc928" };
 const LABEL: Record<string, string> = { comun: "Normal", plata: "Plata", oro: "Oro" };
@@ -112,7 +114,7 @@ function PackArt({ name, small = false }: { name: string; small?: boolean }) {
   );
 }
 
-function PackOpening({
+export function PackOpening({
   pack,
   drops,
   canAgain,
@@ -121,11 +123,11 @@ function PackOpening({
 }: {
   pack: Pack;
   drops: PackDrop[];
-  canAgain: boolean;
-  onAgain: () => void;
+  canAgain?: boolean;
+  onAgain?: () => void;
   onClose: () => void;
 }) {
-  const [phase, setPhase] = useState<"pack" | "tearing" | "cards">("pack");
+  const [phase, setPhase] = useState<"pack" | "tearing" | "walkout" | "cards">("pack");
   const [flipped, setFlipped] = useState<boolean[]>(() => drops.map(() => false));
   const packRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -134,6 +136,7 @@ function PackOpening({
   });
   const done = flipped.every(Boolean);
   const best = drops.some((d) => d.rarity === "oro") ? "oro" : drops.some((d) => d.rarity === "plata") ? "plata" : "comun";
+  const star = drops.find((d) => d.rarity === "oro");
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -165,6 +168,8 @@ function PackOpening({
     );
     setTimeout(() => {
       sounds.impact();
+      // Si hay un cromo de oro, primero «la salida»
+      if (best === "oro") return setPhase("walkout");
       if (best !== "comun") sounds.shimmer();
       setPhase("cards");
     }, 1100);
@@ -199,7 +204,8 @@ function PackOpening({
     ? "w-[min(140px,21vw,calc((100dvh-280px)*0.36))]"
     : "w-[min(210px,28vw,calc((100dvh-260px)*0.714))]";
 
-  return (
+  // En <body>: tapa toda la pantalla aunque se abra dentro del fondo del juego
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -214,6 +220,21 @@ function PackOpening({
       >
         ×
       </button>
+      {phase === "walkout" && star && (
+        <Walkout
+          color="#ffc928"
+          clues={[
+            { small: "Ha salido algo especial", big: "Oro" },
+            ...(star.course_title ? [{ small: "Del curso", big: star.course_title }] : []),
+          ]}
+          onDone={() => setPhase("cards")}
+          doneLabel="Ver todo el sobre"
+        >
+          <div className="w-[min(240px,60vw)]">
+            <Cromo size="md" interactive={false} card={{ ...star, subtitle: star.course_title, level: star.level }} />
+          </div>
+        </Walkout>
+      )}
       <div className="flex min-h-full flex-col items-center justify-center gap-6 px-4 py-8">
         {phase !== "cards" ? (
           <Fragment key="pack">
@@ -222,7 +243,7 @@ function PackOpening({
               <PackArt name={pack.name} />
             </div>
             {phase === "pack" && (
-              <button onClick={tear} className="cr-pulse rounded-full bg-white px-6 py-3 text-[15px] font-bold text-[#1b1240]">
+              <button onClick={tear} className="cr-pulse rounded-full px-6 py-3 text-[15px] font-bold" style={{ background: "#fff", color: "#1b1240" }}>
                 ✂️ Toca el sobre para abrirlo
               </button>
             )}
@@ -283,10 +304,10 @@ function PackOpening({
                 </button>
               ) : (
                 <>
-                  <Link href="/album" className="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#1b1240]">
+                  <Link href="/album" className="rounded-full px-5 py-2.5 text-sm font-bold" style={{ background: "#fff", color: "#1b1240" }}>
                     ⬆️ Subir de nivel en el álbum
                   </Link>
-                  {canAgain && (
+                  {canAgain && onAgain && (
                     <button onClick={onAgain} className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-bold hover:bg-white/10">
                       Abrir otro · {pack.price} <Coin />
                     </button>
@@ -300,6 +321,7 @@ function PackOpening({
           </Fragment>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

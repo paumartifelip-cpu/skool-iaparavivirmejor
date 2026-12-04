@@ -16,6 +16,7 @@ import {
   BUILDINGS,
   FRAMES,
   GANG_EMOJIS,
+  SEASON_FRAMES,
   GANG_MAX,
   seasonAt,
   TIER_POINTS,
@@ -149,8 +150,12 @@ async function setFrameImpl(frame: string | null) {
   const user = await player();
   if (frame !== null && (typeof frame !== "string" || !Object.hasOwn(FRAMES, frame))) throw new UserError("Ese marco no existe.");
   if (frame) {
-    const k = { bronce: 8, plata: 16, oro: 24 }[frame as FrameId];
-    if (!db.prepare("SELECT 1 FROM season_claims WHERE user_id = ? AND tier = ?").get(user.id, k)) throw new UserError("Aún no tienes ese marco.");
+    // Los de bronce, plata y oro se ganan en el pase de temporada; los demás se compran en el mercado.
+    const k = SEASON_FRAMES[frame as FrameId];
+    const has = k
+      ? db.prepare("SELECT 1 FROM season_claims WHERE user_id = ? AND tier = ?").get(user.id, k)
+      : db.prepare("SELECT 1 FROM user_items WHERE user_id = ? AND item_id = ?").get(user.id, `frame:${frame}`);
+    if (!has) throw new UserError("Aún no tienes ese marco.");
   }
   db.prepare("UPDATE users SET frame = ? WHERE id = ?").run(frame, user.id);
   revalidatePath("/", "layout");

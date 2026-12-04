@@ -65,6 +65,9 @@ export type PostRow = {
   user_name: string;
   user_avatar: string | null;
   user_points: number;
+  user_color: string | null; // color del nombre (mercado)
+  user_badge: string | null; // insignia (mercado)
+  user_frame: string | null; // marco de foto
   likes: number;
   liked: number;
   comments: number;
@@ -75,6 +78,7 @@ const POST_SELECT = `
   p.id, p.title, p.body, p.pinned, p.created_at, p.updated_at, p.category_id,
   c.name AS category_name, c.emoji AS category_emoji,
   u.id AS user_id, u.name AS user_name, u.avatar AS user_avatar,
+  u.name_color AS user_color, u.badge AS user_badge, u.frame AS user_frame,
   (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id) AS user_points,
   (SELECT COUNT(*) FROM likes l WHERE l.kind = 'post' AND l.target_id = p.id) AS likes,
   (SELECT COUNT(*) FROM likes l WHERE l.kind = 'post' AND l.target_id = p.id AND l.user_id = ?) AS liked,
@@ -120,6 +124,9 @@ export type CommentRow = {
   user_name: string;
   user_avatar: string | null;
   user_points: number;
+  user_color: string | null;
+  user_badge: string | null;
+  user_frame: string | null;
   likes: number;
   liked: number;
 };
@@ -128,6 +135,7 @@ export function listComments(viewerId: string, postId: string): CommentRow[] {
   return db
     .prepare(
       `SELECT m.id, m.parent_id, m.body, m.created_at, u.id AS user_id, u.name AS user_name, u.avatar AS user_avatar,
+         u.name_color AS user_color, u.badge AS user_badge, u.frame AS user_frame,
          (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id) AS user_points,
          (SELECT COUNT(*) FROM likes l WHERE l.kind = 'comment' AND l.target_id = m.id) AS likes,
          (SELECT COUNT(*) FROM likes l WHERE l.kind = 'comment' AND l.target_id = m.id AND l.user_id = ?) AS liked

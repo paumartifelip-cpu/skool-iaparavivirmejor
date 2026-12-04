@@ -56,15 +56,16 @@ export default function PostComposer({
       {!post && user && (
         <button
           onClick={() => setOpen(true)}
-          className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3.5 text-left text-[17px] text-mute shadow-[0_1px_2px_rgba(0,0,0,.04)] hover:border-[#cfcfcf]"
+          className="group flex w-full items-center gap-4 rounded-[26px] bg-white/85 px-4 py-3.5 text-left shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] ring-1 ring-black/[.04] backdrop-blur-xl transition hover:shadow-[0_18px_40px_rgba(0,0,0,.09)]"
         >
           {user.avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={user.avatar} alt="" className="h-10 w-10 rounded-full object-cover" />
+            <img src={user.avatar} alt="" className="h-11 w-11 rounded-full object-cover" />
           ) : (
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#ececf0] font-bold text-ink-2">{user.name[0]}</span>
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-[#ececf0] font-bold text-ink-2">{user.name[0]}</span>
           )}
-          Escribe algo…
+          <span className="flex-1 text-[17px] text-mute">¿Qué has aprendido hoy, {user.name.split(" ")[0]}?</span>
+          <span className="rounded-full bg-ink px-5 py-2 text-[15px] font-semibold text-white transition group-hover:scale-[1.03]">Publicar</span>
         </button>
       )}
       {open && (

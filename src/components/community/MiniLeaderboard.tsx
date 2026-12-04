@@ -7,7 +7,7 @@ import { leaderboard } from "@/lib/social";
 export default function MiniLeaderboard() {
   const rows = cached("leader:30:5", 30_000, () => leaderboard(30, 5));
   return (
-    <aside className="rounded-2xl border border-line bg-white p-5">
+    <aside className="rounded-[26px] bg-white/85 ring-1 ring-black/[.04] shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] backdrop-blur-xl p-5">
       <h3 className="mb-3 font-bold">Clasificación (30 días)</h3>
       {rows.length === 0 ? (
         <p className="text-sm text-mute">Aún nadie ha ganado monedas. ¡Completa una lección o ayuda a alguien!</p>

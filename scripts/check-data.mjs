@@ -23,6 +23,13 @@ rule("Escalones de temporada entre 1 y 30", q(`SELECT user_id, season, tier FROM
 rule("Cada pique se devuelve como mucho una vez", q(`SELECT revenge_of, COUNT(*) n FROM pique_log WHERE revenge_of IS NOT NULL GROUP BY 1 HAVING n > 1`));
 rule("Nadie se ha hecho un pique a sí mismo", q(`SELECT id FROM pique_log WHERE actor_id = target_id`));
 rule("Sin movimientos de monedas desorbitados (±5000 de golpe)", q(`SELECT user_id, amount, kind FROM coin_ledger WHERE ABS(amount) > 5000`));
+rule("Lo que llevan puesto del mercado lo tienen comprado", q(`SELECT u.name, u.card_design, u.name_color, u.badge FROM users u
+  WHERE (u.card_design IS NOT NULL AND NOT EXISTS (SELECT 1 FROM user_items i WHERE i.user_id = u.id AND i.item_id = 'design:' || u.card_design))
+     OR (u.name_color IS NOT NULL AND NOT EXISTS (SELECT 1 FROM user_items i WHERE i.user_id = u.id AND i.item_id = 'color:' || u.name_color))
+     OR (u.badge IS NOT NULL AND NOT EXISTS (SELECT 1 FROM user_items i WHERE i.user_id = u.id AND i.item_id = 'badge:' || u.badge))`));
+rule("Cada compra del mercado se pagó una vez", q(`SELECT i.user_id, i.item_id FROM user_items i WHERE i.item_id NOT LIKE 'design:coleccionista'
+  AND NOT EXISTS (SELECT 1 FROM coin_ledger l WHERE l.user_id = i.user_id AND l.kind = 'market' AND l.ref = i.item_id)`));
+rule("Un solo alumno de la semana por semana y nunca un admin", q(`SELECT s.week FROM student_of_week s JOIN users u ON u.id = s.user_id WHERE u.role = 'admin'`));
 rule("Sin sesiones de cuentas borradas", q(`SELECT s.user_id FROM sessions s LEFT JOIN users u ON u.id = s.user_id WHERE u.id IS NULL`));
 rule("Hay al menos un administrador", q(`SELECT 1 FROM users WHERE role = 'admin'`).length ? [] : [{ problema: "no hay admin" }]);
 rule("Roles válidos", q(`SELECT id, role FROM users WHERE role NOT IN ('admin', 'member')`));
