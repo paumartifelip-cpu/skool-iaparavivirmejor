@@ -4,5 +4,7 @@ import { listEvents } from "@/lib/social";
 
 export default async function CalendarPage() {
   const user = await requireUser();
-  return <CalendarView events={listEvents()} isAdmin={user.role === "admin"} />;
+  return (
+    <CalendarView events={listEvents()} isAdmin={user.role === "admin"} />
+  );
 }
