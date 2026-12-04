@@ -65,9 +65,9 @@ export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; d
   }
 
   return (
-    <article className="flex flex-col gap-5">
+    <article className="flex flex-col gap-4">
       {/* Barra de herramientas */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-page px-4 py-2.5 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-page px-4 py-2 text-sm">
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -117,7 +117,7 @@ export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; d
 
       {/* Vídeo */}
       {video ? (
-        <div className="group relative">
+        <div className="lesson-media group relative">
           <VideoPlayer url={video} />
           <div className="absolute right-3 top-3 flex gap-2 opacity-0 transition group-hover:opacity-100">
             <button
@@ -138,7 +138,9 @@ export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; d
           </div>
         </div>
       ) : (
-        <VideoDrop onVideo={setVideoAndSave} />
+        <div className="lesson-media">
+          <VideoDrop onVideo={setVideoAndSave} />
+        </div>
       )}
 
       {/* Contenido */}

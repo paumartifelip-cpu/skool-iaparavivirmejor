@@ -26,12 +26,12 @@ export default function LessonView({
   return (
     <article>
       {isAdmin && (
-        <p className="mb-5 rounded-2xl bg-accent/10 text-accent px-4 py-2.5 text-sm font-medium">
+        <p className="mb-4 rounded-2xl bg-accent/10 px-4 py-2 text-sm font-medium text-accent">
           👁 Estás viendo la lección como la ve un alumno.
         </p>
       )}
-      <div className="mb-5 flex items-start justify-between gap-4">
-        <h2 className="text-[30px] font-bold leading-[1.1] tracking-[-0.025em]">{lesson.title}</h2>
+      <div className="mb-4 flex items-start justify-between gap-4">
+        <h2 className="text-[26px] font-bold leading-[1.15] tracking-[-0.025em]">{lesson.title}</h2>
         <div className="flex shrink-0 items-center gap-2">
           {isAdmin && (
             <Link
@@ -49,7 +49,11 @@ export default function LessonView({
           <EyeOffIcon className="h-4 w-4" /> Borrador: los miembros todavía no ven esta lección.
         </p>
       )}
-      {lesson.video_url && <VideoPlayer url={lesson.video_url} />}
+      {lesson.video_url && (
+        <div className="lesson-media">
+          <VideoPlayer url={lesson.video_url} />
+        </div>
+      )}
       {lesson.content ? (
         <div className="prose-lesson mt-6" dangerouslySetInnerHTML={{ __html: lesson.content }} />
       ) : (

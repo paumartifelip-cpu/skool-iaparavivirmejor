@@ -398,3 +398,8 @@ body:has([data-cine]) header [class~="bg-white"] {
 @keyframes album-bg { from { opacity: 0 } to { opacity: 1 } }
 .album-bg { animation: album-bg .6s ease both }
 @media (prefers-reduced-motion: reduce) { .album-float, .album-bg { animation: none } }
+
+/* Lección: el vídeo se ajusta al alto de la ventana para que se vea entero sin bajar */
+@media (min-width: 768px) {
+  .lesson-media { width: 100%; max-width: max(420px, calc((100dvh - 400px) * 16 / 9)); margin-inline: auto; }
+}

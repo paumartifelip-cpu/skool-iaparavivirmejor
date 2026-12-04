@@ -131,7 +131,7 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
 
   const list = (
     <div
-      className={`max-h-[calc(100vh-260px)] overflow-y-auto px-3 py-3 ${pending ? "opacity-70" : ""}`}
+      className={`max-h-[50vh] overflow-y-auto px-3 py-3 md:max-h-none md:min-h-0 md:flex-1 ${pending ? "opacity-70" : ""}`}
       onClickCapture={(e) => {
         if (justDragged.current) {
           e.preventDefault();
@@ -169,16 +169,16 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
   );
 
   return (
-    <aside className="w-full shrink-0 overflow-hidden rounded-[28px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.06),0_20px_50px_-30px_rgba(0,40,120,.3)] ring-1 ring-black/5 md:sticky md:top-[88px] md:w-[340px]">
-      <div className="border-b border-black/[.06] px-5 pb-4 pt-5">
+    <aside className="flex w-full shrink-0 flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.06),0_20px_50px_-30px_rgba(0,40,120,.3)] ring-1 ring-black/5 md:h-full md:w-[320px]">
+      <div className="shrink-0 border-b border-black/[.06] px-5 py-3.5" title={course.title}>
         <div className="flex items-center justify-between gap-3">
           <p className="text-[13px] font-semibold uppercase tracking-[.18em] text-mute">Índice</p>
           <span className="text-[13px] font-semibold tabular-nums text-[#0a84ff]">
-            {done.size > 0 ? `${Math.round(pct)} %` : `${total} lecciones`}
+            {done.size > 0 ? `${Math.round(pct)} % · ` : ""}
+            {total} lecciones
           </span>
         </div>
-        <p className="mt-1 truncate text-[16px] font-bold">{course.title}</p>
-        {isAdmin && <p className="mt-2 text-xs text-mute">Arrastra módulos y lecciones para ordenarlos.</p>}
+        {isAdmin && <p className="mt-1 text-xs text-mute">Arrastra módulos y lecciones para ordenarlos.</p>}
       </div>
       {isAdmin ? (
         <DndContext
