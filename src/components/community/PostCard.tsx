@@ -17,7 +17,7 @@ const BG = [
   "linear-gradient(150deg,#ff9f0a,#ff375f)",
   "linear-gradient(150deg,#64d2ff,#5e5ce6)",
 ];
-const bgFor = (s: string) => BG[[...s].reduce((n, c) => n + c.charCodeAt(0), 0) % BG.length];
+export const bgFor = (s: string) => BG[[...s].reduce((n, c) => n + c.charCodeAt(0), 0) % BG.length];
 
 /** Una publicación como en Instagram: quién, la imagen grande (o una tarjeta de color con el título) y las acciones. */
 export default function PostCard({
