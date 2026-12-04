@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-/** Cinco pestañas. Lo demás vive dentro de ellas (y la pestaña se ilumina igual). */
+/** Seis pestañas. Lo demás vive dentro de ellas (y la pestaña se ilumina igual). */
 export const TABS = [
   { href: "/community", label: "Comunidad", also: [] as string[] },
   { href: "/classroom", label: "Cursos", also: [] },
-  { href: "/juego", label: "Juego", also: ["/album", "/tienda", "/leaderboards", "/logros"] },
+  { href: "/album", label: "Álbum", also: [] },
+  { href: "/juego", label: "Juego", also: ["/tienda", "/leaderboards", "/logros"] },
   { href: "/calendar", label: "Calendario", also: [] },
   { href: "/members", label: "Miembros", also: ["/map"] },
 ];

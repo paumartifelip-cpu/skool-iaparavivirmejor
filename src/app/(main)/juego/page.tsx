@@ -60,7 +60,6 @@ export default async function JuegoPage() {
   const div = user.role === "admin" ? null : divisionOf(user.id);
   const empire = gang ? myEmpire(gang.id) : null;
   const worldOwned = (db.prepare("SELECT COUNT(*) AS n FROM world_owners").get() as { n: number }).n;
-  const album = (db.prepare("SELECT COUNT(*) AS n FROM user_cards WHERE user_id = ?").get(user.id) as { n: number }).n;
   const spare = (db.prepare("SELECT COALESCE(SUM(copies), 0) AS n FROM user_cards WHERE user_id = ?").get(user.id) as { n: number }).n;
 
   // Lo que toca ahora (la imagen grande de arriba), por orden de importancia
@@ -283,21 +282,6 @@ export default async function JuegoPage() {
       emoji: "🎁",
     },
     {
-      id: "album",
-      href: "/album",
-      title: "Álbum",
-      status: `${album} cromo${album === 1 ? "" : "s"}`,
-      about: "Todos tus cromos: uno por cada curso que terminas.",
-      how: ["Termina un curso y consigue su cromo.", "Los de la misma estantería forman una familia.", "Sube tus cromos de nivel con copias y monedas."],
-      open: true,
-      when: "",
-      left: "",
-      badge: 0,
-      bg: "linear-gradient(160deg,#ff9f0a,#7a1fa2)",
-      images: ownedImages.slice(0, 3),
-      emoji: "📒",
-    },
-    {
       id: "piques",
       href: "/juego/piques",
       title: "Piques",
@@ -354,9 +338,8 @@ export default async function JuegoPage() {
   return (
     <div className="space-y-10">
       {/* Accesos directos: lo que antes estaba en el menú de arriba */}
-      <nav className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <nav className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[
-          ["📒", "Álbum", `${album} cromo${album === 1 ? "" : "s"}`, "/album", "linear-gradient(135deg,#ff9f0a,#7a1fa2)"],
           ["🎁", "Tienda", chestReady ? "¡Cofre listo!" : "Cofre y sobres", "/tienda", "linear-gradient(135deg,#ffcd2e,#c77700)"],
           ["🛍️", "Mercado", "Oferta del día", "/juego/mercado", "linear-gradient(135deg,#ff2d95,#5a16b8)"],
           ["🏆", "Clasificación", "Niveles y liga", "/leaderboards", "linear-gradient(135deg,#0a84ff,#0b2a6b)"],
