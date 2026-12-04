@@ -54,7 +54,7 @@ async function playDuelImpl(): Promise<{ duel: Duel; balance: number }> {
       .run(user.id, day, sim.comp.name, sim.rival.name, sim.rival.crest, sim.rival.user ? 1 : 0, sim.me, sim.rival.strength, sim.gf, sim.ga, JSON.stringify(sim.rounds), coins);
     if (!ins.changes) throw new UserError("Hoy ya has competido. Mañana, otra competición.");
     if (coins > 0) {
-      const note = `${r === "win" ? "Victoria" : r === "draw" ? "Empate" : "Derrota"} ${sim.gf}-${sim.ga} en ${sim.comp.name} contra ${sim.rival.name}`;
+      const note = `${r === "win" ? "Ganaste" : r === "draw" ? "Empate" : "Participaste"} en ${sim.comp.name} contra ${sim.rival.name}`;
       db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'equipo', ?, ?)").run(user.id, coins, day, note);
     }
   });

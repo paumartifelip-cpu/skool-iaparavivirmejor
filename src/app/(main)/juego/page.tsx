@@ -21,7 +21,7 @@ import { SBCS } from "@/lib/sbc-rules";
 import { DIVISION_COLORS, divisionOf, settleDivisions } from "@/lib/divisions";
 import { myEmpire, WORLD } from "@/lib/world";
 import { teamOf, todayDuel } from "@/lib/equipo";
-import { resultOf } from "@/lib/equipo-rules";
+import { RESULT_TEXT, resultOf } from "@/lib/equipo-rules";
 
 export const metadata = { title: "Juego" };
 
@@ -149,7 +149,7 @@ export default async function JuegoPage() {
       href: "/juego/equipo",
       title: "Tu Equipo",
       status: duelToday
-        ? `Hoy: ${duelToday.gf}-${duelToday.ga} ${resultOf(duelToday) === "win" ? "✅" : resultOf(duelToday) === "draw" ? "🤝" : "❌"}`
+        ? `Hoy: ${RESULT_TEXT[resultOf(duelToday)].toLowerCase()}`
         : `${equipo.comp.emoji} Hoy: ${equipo.comp.name}`,
       about: "Tus 5 mejores cromos forman un equipo y compiten cada día contra el de otro alumno de tu división.",
       how: ["Cada cromo tiene un rol: Estratega, Creativo, Vendedor, Constructor o Conector.", "Cada día hay una competición y un rol rinde más: elige a tus 5.", "Si aprendes esta semana, tu equipo compite en forma."],

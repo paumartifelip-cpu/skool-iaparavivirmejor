@@ -168,4 +168,6 @@ export type Duel = {
 };
 
 export const resultOf = (m: { gf: number; ga: number }) => (m.gf > m.ga ? "win" : m.gf < m.ga ? "loss" : "draw");
+/** Cómo se dice el resultado: sin marcadores, que no es un partido. */
+export const RESULT_TEXT = { win: "Has ganado", draw: "Empate", loss: "Esta vez no" } as const;
 export const roundWinner = (r: Round) => (r.me.pts > r.rival.pts ? "me" : r.me.pts < r.rival.pts ? "rival" : "tie");

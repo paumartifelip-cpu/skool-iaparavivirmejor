@@ -2,7 +2,7 @@ import EquipoPanel from "@/components/game/EquipoPanel";
 import GameScreen from "@/components/game/GameScreen";
 import { requireUser } from "@/lib/auth";
 import { divisionOf, settleDivisions } from "@/lib/divisions";
-import { recentDuels, teamOf, todayDuel, weekRecord } from "@/lib/equipo";
+import { teamOf, todayDuel, weekRecord } from "@/lib/equipo";
 
 export const metadata = { title: "Tu Equipo" };
 
@@ -21,7 +21,6 @@ export default async function EquipoPage() {
         comp={team.comp}
         form={team.form}
         today={todayDuel(user.id)}
-        last={recentDuels(user.id, 1)[0] ?? null}
         week={weekRecord(user.id)}
         division={admin ? null : divisionOf(user.id).division}
         admin={admin}
