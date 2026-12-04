@@ -4,19 +4,32 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { sounds } from "@/lib/fx";
 import type { CourseCard as Course } from "@/lib/queries";
-import { LockIcon } from "./icons";
+import { formalTitle } from "@/lib/text";
+import { EyeOffIcon, LockIcon } from "./icons";
 
 type Item = Course & { locked: boolean };
 type Filter = "todos" | "curso" | "nuevo" | "hecho";
 
 const pctOf = (c: Course) => (c.total ? Math.round((c.done / c.total) * 100) : 0);
 const stateOf = (c: Course): Exclude<Filter, "todos"> => (c.total > 0 && c.done >= c.total ? "hecho" : c.done > 0 ? "curso" : "nuevo");
+const nameOf = (c: Course, classic: boolean) => (classic ? c.formal_title || formalTitle(c.title) : c.title);
 
 /**
  * Vista ilustrada de los cursos, como la biblioteca de una consola:
  * arriba el curso elegido a lo grande; al pasar por cada portada, cambia.
+ * Con `classic` es la vista clásica: sin imágenes, con títulos formales y en lista.
  */
-export default function CourseConsole({ courses, toolbar, footer }: { courses: Item[]; toolbar: React.ReactNode; footer?: React.ReactNode }) {
+export default function CourseConsole({
+  courses,
+  toolbar,
+  footer,
+  classic = false,
+}: {
+  courses: Item[];
+  toolbar: React.ReactNode;
+  footer?: React.ReactNode;
+  classic?: boolean;
+}) {
   const [filter, setFilter] = useState<Filter>("todos");
   // Al entrar: el curso que tienes a medias (o el primero que puedes empezar)
   const start = useMemo(
@@ -36,21 +49,21 @@ export default function CourseConsole({ courses, toolbar, footer }: { courses: I
   }
 
   return (
-    <div>
+    <div className="game-light">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#5eb0ff]">Tus cursos</p>
-          <p className="mt-1 text-[15px] text-white/60">
+          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Tus cursos</p>
+          <p className="mt-1 text-[15px] text-mute">
             {finished} de {courses.length} terminados · cada curso terminado te da su cromo
           </p>
         </div>
         {toolbar}
       </div>
 
-      {focus && <Showcase c={focus} />}
+      {focus && <Showcase c={focus} classic={classic} num={courses.indexOf(focus) + 1} />}
 
       {/* Pestañas de biblioteca */}
-      <nav className="mt-9 flex gap-6 overflow-x-auto border-b border-white/10 [scrollbar-width:none]">
+      <nav className="mt-9 flex gap-6 overflow-x-auto border-b border-black/10 [scrollbar-width:none]">
         {(
           [
             ["todos", "Todos", courses.length],
@@ -62,23 +75,68 @@ export default function CourseConsole({ courses, toolbar, footer }: { courses: I
           <button
             key={f}
             onClick={() => (setFilter(f), sounds.pop())}
-            className={`relative shrink-0 pb-3 text-[16px] font-semibold transition ${filter === f ? "text-white" : "text-white/50 hover:text-white/80"}`}
+            className={`relative shrink-0 pb-3 text-[16px] font-semibold transition ${filter === f ? "text-ink" : "text-mute hover:text-ink"}`}
           >
-            {label} <span className="text-[13px] text-white/40">{n}</span>
-            {filter === f && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,.8)]" />}
+            {label} <span className="text-[13px] text-mute">{n}</span>
+            {filter === f && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#0a84ff] shadow-[0_0_12px_rgba(10,132,255,.6)]" />}
           </button>
         ))}
       </nav>
 
       {shown.length === 0 ? (
-        <p className="mt-8 rounded-[22px] bg-white/[.05] p-10 text-center text-white/60 ring-1 ring-white/10">No hay cursos aquí todavía.</p>
+        <p className="mt-8 rounded-[22px] bg-white p-10 text-center text-mute ring-1 ring-black/5">No hay cursos aquí todavía.</p>
+      ) : classic ? (
+        <ul className="mt-6 space-y-3">
+          {shown.map((c) => {
+            const pct = pctOf(c);
+            const num = String(courses.indexOf(c) + 1).padStart(2, "0");
+            const row = (
+              <div className="grid grid-cols-[44px_1fr] items-center gap-x-4 gap-y-2 px-5 py-4 md:grid-cols-[60px_1fr_130px_190px]">
+                <span className="font-serif text-[24px] tabular-nums text-mute">{num}</span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    {!c.published && <EyeOffIcon className="h-4 w-4 shrink-0 text-mute" />}
+                    {c.locked && <LockIcon className="h-4 w-4 shrink-0 text-mute" />}
+                    <h3 className="truncate font-serif text-[19px] font-semibold tracking-tight">{nameOf(c, true)}</h3>
+                    {stateOf(c) === "hecho" && <span className="shrink-0 rounded-full bg-[#34c759]/15 px-2 py-0.5 text-[12px] font-bold text-[#1f8a3b]">✓ Terminado</span>}
+                  </div>
+                  {c.description && <p className="mt-0.5 line-clamp-1 text-[14px] text-ink-2">{c.description}</p>}
+                  {c.locked && <p className="mt-0.5 text-[12px] text-mute">{c.access === "level" ? `Disponible a partir del nivel ${c.min_level}` : "Acceso restringido"}</p>}
+                </div>
+                <span className="col-start-2 text-[14px] text-ink-2 md:col-start-auto">
+                  {c.total} {c.total === 1 ? "lección" : "lecciones"}
+                </span>
+                <div className="col-start-2 flex items-center gap-3 md:col-start-auto">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/10">
+                    <div className="h-full rounded-full bg-[#0a84ff]" style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="w-10 text-right text-[13px] tabular-nums text-mute">{pct} %</span>
+                </div>
+              </div>
+            );
+            const cls = "game-tile block rounded-[18px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5 tile-row";
+            return (
+              <li key={c.id}>
+                {c.locked ? (
+                  <div onMouseEnter={() => hover(c)} data-on={c.id === focus?.id} className={`${cls} cursor-not-allowed opacity-70`}>
+                    {row}
+                  </div>
+                ) : (
+                  <Link href={`/classroom/${c.id}`} onMouseEnter={() => hover(c)} onFocus={() => hover(c)} data-on={c.id === focus?.id} className={cls}>
+                    {row}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       ) : (
         <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((c) => {
             const pct = pctOf(c);
             const tile = (
               <>
-                <div className="relative aspect-[16/9] overflow-hidden rounded-[18px] bg-white/[.06]">
+                <div className="relative aspect-[16/9] overflow-hidden rounded-[18px] bg-black/[.04] shadow-[0_8px_24px_-12px_rgba(0,0,0,.3)]">
                   {c.cover && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={c.cover} alt="" draggable={false} className="h-full w-full object-cover" />
@@ -96,12 +154,12 @@ export default function CourseConsole({ courses, toolbar, footer }: { courses: I
                   {/* Progreso, en el borde de abajo de la portada */}
                   {pct > 0 && pct < 100 && (
                     <span className="absolute inset-x-0 bottom-0 h-[5px] bg-black/40">
-                      <span className="block h-full bg-[#5eb0ff]" style={{ width: `${pct}%` }} />
+                      <span className="block h-full bg-[#0a84ff]" style={{ width: `${pct}%` }} />
                     </span>
                   )}
                 </div>
                 <p className="mt-3 truncate px-1 text-[16px] font-semibold">{c.title}</p>
-                <p className="px-1 text-[13px] text-white/50">
+                <p className="px-1 text-[13px] text-mute">
                   {c.total ? (pct > 0 ? `${c.done} de ${c.total} lecciones` : `${c.total} lecciones`) : "Próximamente"}
                 </p>
               </>
@@ -132,52 +190,52 @@ export default function CourseConsole({ courses, toolbar, footer }: { courses: I
 }
 
 /** El curso elegido a lo grande, como la portada del juego en la consola. */
-function Showcase({ c }: { c: Item }) {
+function Showcase({ c, classic, num }: { c: Item; classic: boolean; num: number }) {
   const pct = pctOf(c);
   const st = stateOf(c);
   const cta = c.locked ? null : st === "hecho" ? "Repasar" : st === "curso" ? "Continuar" : "Empezar";
   return (
-    <section className="relative min-h-[440px] overflow-hidden rounded-[32px] ring-1 ring-white/10">
-      {c.cover && (
+    <section className="relative min-h-[440px] overflow-hidden rounded-[32px] bg-white shadow-[0_20px_60px_-30px_rgba(0,40,120,.35)] ring-1 ring-black/5">
+      {c.cover && !classic && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={c.id} src={c.cover} alt="" className="album-bg absolute inset-0 h-full w-full scale-110 object-cover" style={{ filter: "blur(30px) saturate(1.25) brightness(.8)" }} />
+        <img key={c.id} src={c.cover} alt="" className="album-bg absolute inset-0 h-full w-full scale-110 object-cover" style={{ filter: "blur(40px) saturate(1.4)" }} />
       )}
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,10,23,.96)_0%,rgba(7,10,23,.75)_45%,rgba(7,10,23,.3)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,.96)_0%,rgba(255,255,255,.82)_45%,rgba(255,255,255,.45)_100%)]" />
       <div className="relative grid min-h-[440px] items-center gap-8 p-8 sm:p-12 lg:grid-cols-[1fr_minmax(0,500px)]">
         <div key={c.id} className="cr-rise min-w-0">
-          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#5eb0ff]">
+          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">
             {st === "curso" ? "Sigue donde lo dejaste" : st === "hecho" ? "✓ Curso terminado" : c.locked ? "Bloqueado" : "Curso"}
             {c.shelf ? ` · ${c.shelf}` : ""}
           </p>
-          <h1 className="mt-3 text-[36px] font-bold leading-[1.04] tracking-[-0.035em] sm:text-[48px]">{c.title}</h1>
-          {c.description && <p className="mt-3 line-clamp-3 max-w-[560px] text-[17px] leading-relaxed text-white/75">{c.description}</p>}
+          <h1 className={`mt-3 text-[36px] font-bold leading-[1.04] tracking-[-0.035em] sm:text-[48px] ${classic ? "font-serif" : ""}`}>{nameOf(c, classic)}</h1>
+          {c.description && <p className="mt-3 line-clamp-3 max-w-[560px] text-[17px] leading-relaxed text-ink/75">{c.description}</p>}
 
           {c.total > 0 && (
             <div className="mt-6 max-w-[440px]">
-              <div className="flex justify-between text-[14px] text-white/70">
+              <div className="flex justify-between text-[14px] text-ink/70">
                 <span>{pct > 0 ? `${pct} % hecho` : "Aún no lo has empezado"}</span>
-                <b className="text-white">
+                <b className="text-ink">
                   {c.done} / {c.total} lecciones
                 </b>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15">
-                <div className="h-full rounded-full bg-[linear-gradient(90deg,#5eb0ff,#c4a6ff)]" style={{ width: `${pct}%` }} />
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/10">
+                <div className="h-full rounded-full bg-[linear-gradient(90deg,#0a84ff,#8b5cf6)]" style={{ width: `${pct}%` }} />
               </div>
             </div>
           )}
 
           <div className="mt-7 flex flex-wrap items-center gap-4">
             {cta ? (
-              <Link href={`/classroom/${c.id}`} className="game-cta rounded-full px-8 py-3 text-[17px] font-semibold transition hover:scale-[1.03]">
+              <Link href={`/classroom/${c.id}`} className="rounded-full bg-ink px-8 py-3 text-white text-[17px] font-semibold transition hover:scale-[1.03]">
                 ▶ {cta}
               </Link>
             ) : (
-              <span className="flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 text-[15px]">
+              <span className="flex items-center gap-2 rounded-full bg-black/[.05] px-5 py-3 text-[15px]">
                 <LockIcon className="h-4 w-4" /> {c.access === "level" ? `Se desbloquea en el nivel ${c.min_level}` : "Curso privado"}
               </span>
             )}
             {c.card_name && c.card_active ? (
-              <span className="flex items-center gap-3 rounded-full bg-white/[.08] py-1.5 pl-1.5 pr-4 text-[14px] ring-1 ring-white/10">
+              <span className="flex items-center gap-3 rounded-full bg-white/80 py-1.5 pl-1.5 pr-4 text-[14px] ring-1 ring-black/10">
                 {c.card_image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -188,7 +246,7 @@ function Showcase({ c }: { c: Item }) {
                   />
                 )}
                 <span>
-                  <span className="block text-[12px] text-white/55">{st === "hecho" ? "Tu cromo" : "Al terminarlo ganas"}</span>
+                  <span className="block text-[12px] text-mute">{st === "hecho" ? "Tu cromo" : "Al terminarlo ganas"}</span>
                   <b>{st === "hecho" ? c.card_name : "Un cromo nuevo 🎴"}</b>
                 </span>
               </span>
@@ -196,8 +254,15 @@ function Showcase({ c }: { c: Item }) {
           </div>
         </div>
 
-        {c.cover && (
-          <div key={`i${c.id}`} className="cr-rise hidden overflow-hidden rounded-[24px] shadow-[0_40px_90px_-20px_rgba(0,0,0,.7)] ring-1 ring-white/15 lg:block">
+        {classic ? (
+          <div key={`n${c.id}`} className="cr-rise hidden text-center lg:block">
+            <span className="block font-serif text-[200px] font-semibold leading-none tracking-tight text-[#0a84ff]/15">{String(num).padStart(2, "0")}</span>
+            <span className="mt-2 block text-[14px] font-semibold uppercase tracking-[.22em] text-mute">
+              {c.total} {c.total === 1 ? "lección" : "lecciones"}
+            </span>
+          </div>
+        ) : c.cover && (
+          <div key={`i${c.id}`} className="cr-rise hidden overflow-hidden rounded-[24px] shadow-[0_30px_70px_-25px_rgba(0,40,120,.45)] ring-1 ring-black/5 lg:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={c.cover} alt="" className="aspect-[16/9] w-full object-cover" />
           </div>

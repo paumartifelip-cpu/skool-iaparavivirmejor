@@ -123,7 +123,7 @@ export default function CalendarView({ events, isAdmin }: { events: EventRow[]; 
   }
 
   return (
-    <div className="cal-light space-y-9">
+    <div className="game-light space-y-9">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Calendario</p>

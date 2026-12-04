@@ -1,7 +1,8 @@
 import MembersSwitch from "@/components/members/MembersSwitch";
 import MemberList from "@/components/members/MemberList";
 import { requireUser } from "@/lib/auth";
-import { levelFor } from "@/lib/levels";
+import { getCommunity } from "@/lib/queries";
+import { levelFor, parseLevelNames } from "@/lib/levels";
 import { formatDate } from "@/lib/site";
 import { isOnline, listMembers, memberEmails, timeAgo } from "@/lib/social";
 
@@ -9,6 +10,7 @@ export default async function MembersPage() {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
   const emails = isAdmin ? memberEmails() : null;
+  const names = parseLevelNames(getCommunity().level_names);
   const members = listMembers().map((m) => ({
     id: m.id,
     name: m.name,
@@ -18,14 +20,13 @@ export default async function MembersPage() {
     bio: m.bio,
     location: m.location,
     level: levelFor(m.points),
+    levelName: names[levelFor(m.points) - 1] ?? null,
+    frame: m.frame,
     online: isOnline(m.last_seen_at),
     joined: formatDate(m.created_at),
     seen: m.last_seen_at ? timeAgo(m.last_seen_at) : null,
   }));
   return (
-    <div className="space-y-4">
-      <MembersSwitch on="list" />
-      <MemberList members={members} isAdmin={isAdmin} meId={user.id} />
-    </div>
+    <MemberList members={members} isAdmin={isAdmin} meId={user.id} switcher={<MembersSwitch on="list" />} />
   );
 }

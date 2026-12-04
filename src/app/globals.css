@@ -350,8 +350,10 @@ body:has([data-cine]) header [class~="bg-white"] {
 
 /* Botón principal del juego: blanco sólido con texto oscuro (no lo toca el modo oscuro). */
 .game-dark .game-cta { background-color: #fff; color: #070a17; }
-/* Fichas de consola sobre fondo claro (calendario): el marco de la elegida, en azul */
-.cal-light .game-tile:hover, .cal-light .game-tile:focus-visible, .cal-light .game-tile[data-on="true"] { outline-color: #0a84ff; box-shadow: 0 24px 50px -16px rgba(10, 132, 255, 0.5); }
+/* Fichas de consola sobre fondo claro (calendario, miembros, cursos): el marco de la elegida, en azul */
+.game-light .game-tile:hover, .game-light .game-tile:focus-visible, .game-light .game-tile[data-on="true"] { outline-color: #0a84ff; box-shadow: 0 24px 50px -16px rgba(10, 132, 255, 0.5); }
+/* Filas (vista clásica): crecen poco, que son anchas */
+.game-tile.tile-row:hover, .game-tile.tile-row:focus-visible, .game-tile.tile-row[data-on="true"] { transform: scale(1.015); outline-offset: 2px; }
 
 /* Tu carta de alumno: reflejo que la recorre (diseños especiales) */
 @keyframes pc-sheen { 0% { background-position: 150% 0; } 60%, 100% { background-position: -50% 0; } }

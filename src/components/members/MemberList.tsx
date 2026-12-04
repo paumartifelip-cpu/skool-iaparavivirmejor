@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import Avatar from "@/components/Avatar";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
 import { addMember, removeMember, setRole } from "@/lib/client-actions";
+import { sounds } from "@/lib/fx";
 
 export type MemberView = {
   id: string;
@@ -15,60 +16,182 @@ export type MemberView = {
   bio: string | null;
   location: string | null;
   level: number;
+  levelName: string | null;
+  frame: string | null;
   online: boolean;
   joined: string;
   seen: string | null;
 };
 
-export default function MemberList({ members, isAdmin, meId }: { members: MemberView[]; isAdmin: boolean; meId: string }) {
+type Tab = "all" | "admin" | "online";
+const inTab = (m: MemberView, t: Tab) => t === "all" || (t === "admin" ? m.role === "admin" : m.online);
+
+/**
+ * Miembros como la lista de amigos de una consola (en claro):
+ * arriba el miembro elegido a lo grande; al pasar por cada ficha, cambia.
+ */
+export default function MemberList({ members, isAdmin, meId, switcher }: { members: MemberView[]; isAdmin: boolean; meId: string; switcher?: React.ReactNode }) {
   const [q, setQ] = useState("");
-  const [tab, setTab] = useState<"all" | "admin" | "online">("all");
+  const [tab, setTab] = useState<Tab>("all");
   const [adding, setAdding] = useState(false);
+  // Al entrar: alguien conectado que no seas tú (o el primero de la lista)
+  const first = members.find((m) => m.online && m.id !== meId) ?? members.find((m) => m.id !== meId) ?? members[0];
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const focus = members.find((m) => m.id === focusId) ?? first;
   const term = q.trim().toLowerCase();
-  const shown = members.filter(
-    (m) =>
-      (tab === "all" || (tab === "admin" ? m.role === "admin" : m.online)) &&
-      (!term || [m.name, m.location, m.bio, m.email].some((v) => v?.toLowerCase().includes(term)))
-  );
-  const count = (t: typeof tab) => members.filter((m) => t === "all" || (t === "admin" ? m.role === "admin" : m.online)).length;
+  const shown = members.filter((m) => inTab(m, tab) && (!term || [m.name, m.location, m.bio, m.email].some((v) => v?.toLowerCase().includes(term))));
+  const online = members.filter((m) => m.online);
+  const count = (t: Tab) => members.filter((m) => inTab(m, t)).length;
+
+  function hover(m: MemberView) {
+    if (m.id === focus?.id) return;
+    setFocusId(m.id);
+    sounds.pop();
+  }
 
   return (
-    <div className="rounded-2xl border border-line bg-white">
-      <div className="flex flex-wrap items-center gap-2 border-b border-line p-4">
-        {(
-          [
-            ["all", "Miembros"],
-            ["admin", "Admins"],
-            ["online", "En línea"],
-          ] as const
-        ).map(([k, label]) => (
-          <button
-            key={k}
-            onClick={() => setTab(k)}
-            className={`rounded-full px-4 py-2 text-[15px] ${tab === k ? "bg-[#202124] text-white" : "bg-[#ececf0] text-ink-2 hover:bg-[#e3e3e8]"}`}
-          >
-            {label} {count(k)}
-          </button>
-        ))}
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar miembros…" className="ml-auto w-full rounded-full border-0 bg-black/[.05] px-4 py-2.5 text-[15px] outline-none transition placeholder:text-mute focus:bg-white focus:shadow-[0_0_0_4px_rgba(0,113,227,.15)] focus:ring-1 focus:ring-accent/40 sm:w-64" />
-        {isAdmin && (
-          <button onClick={() => setAdding(true)} className="rounded-full bg-ink text-white px-4 py-2.5 text-sm font-semibold hover:bg-ink/85">
-            + Añadir miembro
-          </button>
+    <div className="game-light space-y-9">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Miembros</p>
+          <h1 className="mt-1 text-[36px] font-bold tracking-[-0.03em] sm:text-[44px]">La comunidad</h1>
+          <p className="mt-1 text-[15px] text-mute">
+            {members.length} {members.length === 1 ? "persona" : "personas"} · <span className="text-[#16a34a]">{online.length} en línea ahora</span>
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {switcher}
+          {isAdmin && (
+            <button onClick={() => setAdding(true)} className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-white hover:opacity-90">
+              + Añadir miembro
+            </button>
+          )}
+        </div>
+      </div>
+
+      {focus && <Showcase m={focus} isMe={focus.id === meId} isAdmin={isAdmin} />}
+
+      {/* En línea ahora, como los amigos conectados de la consola */}
+      {online.length > 0 && (
+        <section>
+          <h2 className="text-[22px] font-bold tracking-[-0.01em]">
+            <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-[#22c55e] align-middle shadow-[0_0_10px_#22c55e]" />
+            En línea ahora
+          </h2>
+          <div className="-mx-5 mt-3 overflow-x-auto px-5 pb-3 pt-3 [scrollbar-width:none]">
+            <div className="flex w-max gap-6">
+              {online.map((m) => (
+                <Link key={m.id} href={`/members/${m.id}`} onMouseEnter={() => hover(m)} onFocus={() => hover(m)} className="group w-[84px] text-center">
+                  <span data-on={m.id === focus?.id} className="game-tile inline-block rounded-full">
+                    <Avatar user={m} size={76} online link={false} />
+                  </span>
+                  <span className="mt-2 block truncate text-[13px] font-semibold">{m.id === meId ? "Tú" : m.name.split(" ")[0]}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Pestañas y buscador */}
+      <div>
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-black/10">
+          {(
+            [
+              ["all", "Todos"],
+              ["admin", "Admins"],
+              ["online", "En línea"],
+            ] as const
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              onClick={() => (setTab(k), sounds.pop())}
+              className={`relative shrink-0 pb-3 text-[16px] font-semibold transition ${tab === k ? "text-ink" : "text-mute hover:text-ink"}`}
+            >
+              {label} <span className="text-[13px] text-mute">{count(k)}</span>
+              {tab === k && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#0a84ff] shadow-[0_0_12px_rgba(10,132,255,.6)]" />}
+            </button>
+          ))}
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar miembros…"
+            className="mb-2 ml-auto w-full rounded-full border-0 bg-black/[.05] px-4 py-2.5 text-[15px] outline-none transition placeholder:text-mute focus:bg-white focus:shadow-[0_0_0_4px_rgba(0,113,227,.15)] focus:ring-1 focus:ring-accent/40 sm:w-64"
+          />
+        </div>
+
+        {shown.length === 0 ? (
+          <p className="mt-8 rounded-[22px] bg-white p-10 text-center text-mute ring-1 ring-black/5">No hay nadie con esa búsqueda.</p>
+        ) : (
+          <ul className="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+            {shown.map((m) => (
+              <MemberTile key={m.id} m={m} on={m.id === focus?.id} isAdmin={isAdmin} isMe={m.id === meId} onHover={() => hover(m)} />
+            ))}
+          </ul>
         )}
       </div>
-      <ul className="divide-y divide-line">
-        {shown.map((m) => (
-          <MemberRow key={m.id} m={m} isAdmin={isAdmin} isMe={m.id === meId} />
-        ))}
-        {shown.length === 0 && <li className="p-8 text-center text-mute">No hay nadie con esa búsqueda.</li>}
-      </ul>
       {adding && <AddMember onClose={() => setAdding(false)} />}
     </div>
   );
 }
 
-function MemberRow({ m, isAdmin, isMe }: { m: MemberView; isAdmin: boolean; isMe: boolean }) {
+/** El miembro elegido a lo grande, como el perfil de un amigo en la consola. */
+function Showcase({ m, isMe, isAdmin }: { m: MemberView; isMe: boolean; isAdmin: boolean }) {
+  return (
+    <section className="relative min-h-[340px] overflow-hidden rounded-[32px] bg-white shadow-[0_20px_60px_-30px_rgba(0,40,120,.35)] ring-1 ring-black/5">
+      {m.avatar ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={m.id} src={m.avatar} alt="" className="album-bg absolute inset-0 h-full w-full scale-125 object-cover" style={{ filter: "blur(50px) saturate(1.5)" }} />
+      ) : (
+        <span className="absolute inset-0 bg-[radial-gradient(circle_at_78%_40%,#cfe3ff,#eef4ff_55%,#ffffff)]" />
+      )}
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,.96)_0%,rgba(255,255,255,.85)_50%,rgba(255,255,255,.5)_100%)]" />
+      <div className="relative grid min-h-[340px] items-center gap-8 p-8 sm:p-12 md:grid-cols-[1fr_auto]">
+        <div key={m.id} className="cr-rise min-w-0">
+          <p className={`text-[13px] font-semibold uppercase tracking-[.22em] ${m.online ? "text-[#16a34a]" : "text-mute"}`}>
+            {m.online ? "● En línea ahora" : m.seen ? `Activo ${m.seen}` : "Miembro"}
+          </p>
+          <h2 className="mt-3 flex flex-wrap items-center gap-3 text-[36px] font-bold leading-[1.04] tracking-[-0.035em] sm:text-[48px]">
+            {m.name}
+            {isMe && <span className="rounded-full bg-black/[.06] px-3 py-1 text-[14px] font-semibold tracking-normal text-mute">tú</span>}
+          </h2>
+          <div className="mt-4 flex flex-wrap gap-2 text-[14px]">
+            <span className="rounded-full bg-[#0a84ff] px-3 py-1 font-semibold text-white">
+              Nivel {m.level}
+              {m.levelName ? ` · ${m.levelName}` : ""}
+            </span>
+            {m.role === "admin" && <span className="rounded-full bg-[#0a84ff]/10 px-3 py-1 font-semibold text-[#0060c7]">Admin</span>}
+            {m.location && <span className="rounded-full bg-black/[.05] px-3 py-1">📍 {m.location}</span>}
+            <span className="rounded-full bg-black/[.05] px-3 py-1">Se unió el {m.joined}</span>
+            {isAdmin && m.email && <span className="rounded-full bg-black/[.05] px-3 py-1 text-mute">{m.email}</span>}
+          </div>
+          {m.bio ? (
+            <p className="mt-4 line-clamp-3 max-w-[560px] text-[17px] leading-relaxed text-ink/75">{m.bio}</p>
+          ) : (
+            <p className="mt-4 text-[16px] text-mute">{isMe ? "Aún no has escrito nada sobre ti." : "Aún no ha escrito nada sobre sí."}</p>
+          )}
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href={`/members/${m.id}`} className="rounded-full bg-ink px-7 py-3 text-[17px] font-semibold text-white transition hover:scale-[1.03]">
+              Ver perfil ›
+            </Link>
+            {isMe && (
+              <Link href="/perfil" className="rounded-full bg-white/80 px-6 py-3 text-[16px] font-semibold ring-1 ring-black/10 hover:bg-white">
+                ✏️ Editar mi perfil
+              </Link>
+            )}
+          </div>
+        </div>
+        <div key={`a${m.id}`} className="cr-rise hidden justify-self-center md:block">
+          <span className="block rounded-full shadow-[0_30px_70px_-20px_rgba(0,40,120,.5)]">
+            <Avatar user={m} size={220} level={m.level} link={false} />
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: boolean; isAdmin: boolean; isMe: boolean; onHover: () => void }) {
   const [menu, setMenu] = useState(false);
   const [, start] = useTransition();
   const run = (fn: () => Promise<unknown>) =>
@@ -80,31 +203,30 @@ function MemberRow({ m, isAdmin, isMe }: { m: MemberView; isAdmin: boolean; isMe
       }
     });
   return (
-    <li className="flex items-start gap-4 p-4">
-      <Avatar user={m} size={56} level={m.level} online={m.online} />
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/members/${m.id}`} className="text-[17px] font-bold hover:underline">
-            {m.name}
-          </Link>
-          {m.role === "admin" && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-semibold text-accent">Admin</span>}
-          {isMe && <span className="text-xs text-mute">(tú)</span>}
-        </div>
-        {m.bio && <p className="mt-0.5 line-clamp-2 text-[15px] text-ink-2">{m.bio}</p>}
-        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-mute">
-          {m.online ? <span className="text-[#16a34a]">● En línea</span> : m.seen && <span>Activo {m.seen}</span>}
-          <span>Se unió el {m.joined}</span>
-          {m.location && <span>📍 {m.location}</span>}
-          {isAdmin && m.email && <span>{m.email}</span>}
-        </div>
-      </div>
+    <li onMouseEnter={onHover} data-on={on} className="game-tile relative rounded-[22px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5">
+      <Link href={`/members/${m.id}`} onFocus={onHover} className="block px-4 pb-5 pt-6 text-center">
+        <span className="inline-block">
+          <Avatar user={m} size={88} level={m.level} online={m.online} link={false} />
+        </span>
+        <b className="mt-3 block truncate text-[16px]">
+          {m.name}
+          {isMe && <span className="ml-1 text-[13px] font-normal text-mute">(tú)</span>}
+        </b>
+        <span className="block truncate text-[13px] text-mute">
+          {m.role === "admin" ? "Admin · " : ""}
+          {m.levelName ?? `Nivel ${m.level}`}
+        </span>
+        <span className="mt-1 block truncate text-[12px] text-mute">
+          {m.online ? <span className="text-[#16a34a]">● En línea</span> : m.location ? `📍 ${m.location}` : m.seen ? `Activo ${m.seen}` : `Desde el ${m.joined}`}
+        </span>
+      </Link>
       {isAdmin && !isMe && (
-        <div className="relative">
+        <div className="absolute right-2 top-2">
           <button onClick={() => setMenu((x) => !x)} className="grid h-9 w-9 place-items-center rounded-full text-xl text-mute hover:bg-page" aria-label="Opciones">
             ⋯
           </button>
           {menu && (
-            <div className="absolute right-0 top-10 z-20 w-52 rounded-xl border border-line bg-white py-2 shadow-lg" onMouseLeave={() => setMenu(false)}>
+            <div className="absolute right-0 top-10 z-20 w-52 rounded-xl border border-line bg-white py-2 text-left shadow-lg" onMouseLeave={() => setMenu(false)}>
               <button
                 className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
                 onClick={() => (setMenu(false), run(() => setRole(m.id, m.role === "admin" ? "member" : "admin")))}
