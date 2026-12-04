@@ -3,17 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+/** Cinco pestañas. Lo demás vive dentro de ellas (y la pestaña se ilumina igual). */
 export const TABS = [
-  { href: "/community", label: "Comunidad" },
-  { href: "/classroom", label: "Cursos" },
-  { href: "/album", label: "Álbum" },
-  { href: "/juego", label: "Juego" },
-  { href: "/tienda", label: "Tienda" },
-  { href: "/calendar", label: "Calendario" },
-  { href: "/members", label: "Miembros" },
-  { href: "/map", label: "Mapa" },
-  { href: "/leaderboards", label: "Clasificación" },
-  { href: "/about", label: "Acerca de" },
+  { href: "/community", label: "Comunidad", also: [] as string[] },
+  { href: "/classroom", label: "Cursos", also: [] },
+  { href: "/juego", label: "Juego", also: ["/album", "/tienda", "/leaderboards", "/logros"] },
+  { href: "/calendar", label: "Calendario", also: [] },
+  { href: "/members", label: "Miembros", also: ["/map"] },
 ];
 
 export default function NavTabs({ dots = [] }: { dots?: string[] }) {
@@ -21,7 +17,7 @@ export default function NavTabs({ dots = [] }: { dots?: string[] }) {
   return (
     <nav className="mx-auto flex max-w-[1120px] gap-1 overflow-x-auto px-4 pb-2.5 text-[14px] [scrollbar-width:none]">
       {TABS.map((t) => {
-        const active = pathname === t.href || pathname.startsWith(t.href + "/");
+        const active = [t.href, ...t.also].some((h) => pathname === h || pathname.startsWith(h + "/"));
         return (
           <Link
             key={t.href}

@@ -1,3 +1,4 @@
+import MembersSwitch from "@/components/members/MembersSwitch";
 import MemberList from "@/components/members/MemberList";
 import { requireUser } from "@/lib/auth";
 import { levelFor } from "@/lib/levels";
@@ -21,5 +22,10 @@ export default async function MembersPage() {
     joined: formatDate(m.created_at),
     seen: m.last_seen_at ? timeAgo(m.last_seen_at) : null,
   }));
-  return <MemberList members={members} isAdmin={isAdmin} meId={user.id} />;
+  return (
+    <div className="space-y-4">
+      <MembersSwitch on="list" />
+      <MemberList members={members} isAdmin={isAdmin} meId={user.id} />
+    </div>
+  );
 }

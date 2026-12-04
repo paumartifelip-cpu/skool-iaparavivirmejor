@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MembersSwitch from "@/components/members/MembersSwitch";
 import MapClient from "@/components/map/MapClient";
 import { requireUser } from "@/lib/auth";
 import { listMembers } from "@/lib/social";
@@ -12,6 +13,7 @@ export default async function MapPage() {
   const mine = pins.some((p) => p.me);
   return (
     <div className="space-y-4">
+      <MembersSwitch on="map" />
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-bold">Mapa de la comunidad</h1>
         <span className="text-[15px] text-mute">

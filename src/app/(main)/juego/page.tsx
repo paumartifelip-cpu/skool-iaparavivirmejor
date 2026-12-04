@@ -18,6 +18,8 @@ import { playerCard } from "@/lib/player-card";
 import { lastWeekStar, settleStar, weeklyRewardState } from "@/lib/weekly";
 import { db } from "@/lib/db";
 import { SBCS } from "@/lib/sbc-rules";
+import { DIVISION_COLORS, divisionOf, settleDivisions } from "@/lib/divisions";
+import { myEmpire, WORLD } from "@/lib/world";
 
 export const metadata = { title: "Juego" };
 
@@ -32,6 +34,7 @@ export default async function JuegoPage() {
   settleLastSeason();
   settleGangWeek();
   settleStar();
+  settleDivisions();
   const now = serverTime();
   const F = features(user);
   const ev = weekEvent();
@@ -54,6 +57,10 @@ export default async function JuegoPage() {
   const weekly = weeklyRewardState(user.id);
   const star = lastWeekStar();
   const sbcDone = (db.prepare("SELECT COUNT(*) AS n FROM sbc_claims WHERE user_id = ? AND period IN (?, 'siempre')").get(user.id, weekWindow().key) as { n: number }).n;
+  const div = user.role === "admin" ? null : divisionOf(user.id);
+  const empire = gang ? myEmpire(gang.id) : null;
+  const worldOwned = (db.prepare("SELECT COUNT(*) AS n FROM world_owners").get() as { n: number }).n;
+  const album = (db.prepare("SELECT COUNT(*) AS n FROM user_cards WHERE user_id = ?").get(user.id) as { n: number }).n;
   const spare = (db.prepare("SELECT COALESCE(SUM(copies), 0) AS n FROM user_cards WHERE user_id = ?").get(user.id) as { n: number }).n;
 
   // Lo que toca ahora (la imagen grande de arriba), por orden de importancia
@@ -139,6 +146,36 @@ export default async function JuegoPage() {
       bg: CARD_TIERS[card.tier].bg,
       images: card.avatar ? [card.avatar] : [],
       emoji: "🃏",
+    },
+    {
+      id: "mundo",
+      href: "/juego/mundo",
+      title: "El mundo",
+      status: empire ? `${gang!.emoji} ${empire.count} país${empire.count === 1 ? "" : "es"} · tesoro ${empire.treasury}` : `${WORLD.length - worldOwned} países libres`,
+      about: "Las pandillas se reparten el mapa del mundo con monedas. Para no perder vuestros países, hay que seguir aprendiendo.",
+      how: ["Cada miembro aporta monedas al tesoro de la pandilla.", "Conquistad países libres o los de pandillas que no aprenden.", "Vuestros países pagan tributo cada día."],
+      open: true,
+      when: "",
+      left: "",
+      badge: 0,
+      bg: "radial-gradient(circle at 30% 30%,#1fa37a,#0b3d5a 50%,#06122e 90%)",
+      images: [],
+      emoji: "🌍",
+    },
+    {
+      id: "division",
+      href: "/juego/division",
+      title: "Divisiones",
+      status: div ? `División ${div.division}` : "Así van tus alumnos",
+      about: "Compites cada semana con los de tu división. Los mejores suben; quien no aprende, baja.",
+      how: ["Todos empiezan en la División 10.", "El lunes sube el 25 % mejor de cada división, con premio.", "Quien gana menos de 15 monedas en la semana, baja."],
+      open: true,
+      when: "",
+      left: "",
+      badge: 0,
+      bg: div ? DIVISION_COLORS[div.division] : DIVISION_COLORS[1],
+      images: [],
+      emoji: "🏆",
     },
     {
       id: "semana",
@@ -244,6 +281,21 @@ export default async function JuegoPage() {
       bg: "linear-gradient(160deg,#ffcd2e,#c77700)",
       images: [],
       emoji: "🎁",
+    },
+    {
+      id: "album",
+      href: "/album",
+      title: "Álbum",
+      status: `${album} cromo${album === 1 ? "" : "s"}`,
+      about: "Todos tus cromos: uno por cada curso que terminas.",
+      how: ["Termina un curso y consigue su cromo.", "Los de la misma estantería forman una familia.", "Sube tus cromos de nivel con copias y monedas."],
+      open: true,
+      when: "",
+      left: "",
+      badge: 0,
+      bg: "linear-gradient(160deg,#ff9f0a,#7a1fa2)",
+      images: ownedImages.slice(0, 3),
+      emoji: "📒",
     },
     {
       id: "piques",

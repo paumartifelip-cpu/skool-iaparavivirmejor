@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
 import RichTextEditor from "@/components/RichTextEditor";
 import { savePost } from "@/lib/client-actions";
@@ -29,6 +29,13 @@ export default function PostComposer({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
+  // La historia «Comparte» de arriba abre este mismo editor
+  useEffect(() => {
+    if (post) return;
+    const o = () => setOpen(true);
+    window.addEventListener("compose:open", o);
+    return () => window.removeEventListener("compose:open", o);
+  }, [post]);
   const usable = categories.filter((c) => isAdmin || !c.admins_only);
 
   function close() {

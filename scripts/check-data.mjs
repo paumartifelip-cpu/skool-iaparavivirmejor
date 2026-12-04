@@ -2,6 +2,7 @@
 // Uso: npm run check:data   (con la web encendida o apagada)
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 
 const db = new DatabaseSync(path.join(process.cwd(), "storage", "app.db"), { readOnly: true });
 const q = (sql, ...a) => db.prepare(sql).all(...a);
@@ -30,6 +31,18 @@ rule("Lo que llevan puesto del mercado lo tienen comprado", q(`SELECT u.name, u.
 rule("Cada compra del mercado se pagó una vez", q(`SELECT i.user_id, i.item_id FROM user_items i WHERE i.item_id NOT LIKE 'design:coleccionista'
   AND NOT EXISTS (SELECT 1 FROM coin_ledger l WHERE l.user_id = i.user_id AND l.kind = 'market' AND l.ref = i.item_id)`));
 rule("Un solo alumno de la semana por semana y nunca un admin", q(`SELECT s.week FROM student_of_week s JOIN users u ON u.id = s.user_id WHERE u.role = 'admin'`));
+const has = (t) => q(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?`, t).length > 0;
+if (has("world_owners")) {
+  const ids = new Set(JSON.parse(readFileSync(path.join(process.cwd(), "src", "lib", "world-data.json"), "utf8")).map((c) => c.id));
+  rule("El tesoro de ninguna pandilla está en negativo", q(`SELECT gang_id, SUM(amount) AS tesoro FROM gang_ledger GROUP BY gang_id HAVING tesoro < 0`));
+  rule("Solo se conquistan países que existen", q(`SELECT country FROM world_owners`).filter((r) => !ids.has(r.country)));
+  rule("Ninguna pandilla pasa de su máximo de países", q(`SELECT o.gang_id, COUNT(*) n, (SELECT COUNT(*) FROM gang_members m WHERE m.gang_id = o.gang_id) m FROM world_owners o GROUP BY o.gang_id HAVING n > 3 + 3 * m`));
+  rule("Como mucho una capital por pandilla", q(`SELECT gang_id, COUNT(*) n FROM world_owners WHERE capital = 1 GROUP BY gang_id HAVING n > 1`));
+}
+if (has("user_division")) {
+  rule("Divisiones entre 1 y 10 (y la mejor nunca peor que la actual)", q(`SELECT user_id, division, best FROM user_division WHERE division < 1 OR division > 10 OR best > division`));
+  rule("Ningún admin compite en divisiones con cambios", q(`SELECT l.user_id FROM division_log l JOIN users u ON u.id = l.user_id WHERE u.role = 'admin'`));
+}
 rule("Sin sesiones de cuentas borradas", q(`SELECT s.user_id FROM sessions s LEFT JOIN users u ON u.id = s.user_id WHERE u.id IS NULL`));
 rule("Hay al menos un administrador", q(`SELECT 1 FROM users WHERE role = 'admin'`).length ? [] : [{ problema: "no hay admin" }]);
 rule("Roles válidos", q(`SELECT id, role FROM users WHERE role NOT IN ('admin', 'member')`));

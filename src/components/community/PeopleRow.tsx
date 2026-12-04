@@ -7,7 +7,23 @@ import { FRAMES, type FrameId } from "@/lib/game-rules";
 export type Person = { id: string; name: string; avatar: string | null; frame: string | null; online: boolean; media: number | null };
 
 /** «Ahora en la escuela»: quién ha entrado hoy, como la lista de amigos de la consola. */
-export default function PeopleRow({ people }: { people: Person[] }) {
+export default function PeopleRow({ people, compact = false }: { people: Person[]; compact?: boolean }) {
+  if (compact)
+    return (
+      <div className="flex flex-wrap gap-2.5">
+        {people.map((p) => (
+          <Link key={p.id} href={`/members/${p.id}`} title={p.name} className="relative transition hover:scale-110">
+            {p.avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={p.avatar} alt={p.name} className="h-10 w-10 rounded-full object-cover" />
+            ) : (
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-[#e8e8ed] font-bold text-ink-2">{p.name.trim()[0]?.toUpperCase()}</span>
+            )}
+            {p.online && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-[#30d158]" />}
+          </Link>
+        ))}
+      </div>
+    );
   return (
     <div className="-mx-5 overflow-x-auto px-5 pb-2 pt-2 [scrollbar-width:none]">
       <div className="flex w-max gap-5">

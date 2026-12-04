@@ -46,6 +46,9 @@ export default function UserMenu({ user, frame }: { user: User; frame?: string |
           <Link href="/album" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
             Mi álbum de cromos
           </Link>
+          <Link href="/about" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+            Acerca de la escuela
+          </Link>
           {user.role === "admin" && (
             <Link href="/settings" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
               Ajustes de la comunidad

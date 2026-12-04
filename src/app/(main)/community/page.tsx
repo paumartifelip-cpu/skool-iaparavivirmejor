@@ -1,20 +1,20 @@
 import Link from "next/link";
 import PlayerCardView from "@/components/club/PlayerCardView";
 import CategoryManager from "@/components/community/CategoryManager";
-import CategoryRow from "@/components/community/CategoryRow";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
 import MiniLeaderboard from "@/components/community/MiniLeaderboard";
 import PeopleRow from "@/components/community/PeopleRow";
 import PostCard from "@/components/community/PostCard";
 import PostComposer from "@/components/community/PostComposer";
+import Stories from "@/components/community/Stories";
 import Quests from "@/components/Quests";
 import { requireUser } from "@/lib/auth";
 import { TIERS } from "@/lib/card-designs";
 import { db } from "@/lib/db";
 import { cached } from "@/lib/memo";
 import { mediasOf, playerCard } from "@/lib/player-card";
-import { getCommunity } from "@/lib/queries";
 import { isOnline, lastCommenters, listCategories, listPosts } from "@/lib/social";
+import { stories } from "@/lib/stories";
 import { lastWeekStar, settleStar, weeklyRewardState } from "@/lib/weekly";
 
 const SORTS = [
@@ -37,7 +37,6 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
   const { posts, hasMore } = listPosts(user.id, { categoryId: c || undefined, sort: s, page: p });
   const commenters = lastCommenters(posts.map((x) => x.id));
   const medias = mediasOf(posts.map((x) => x.user_id));
-  const community = getCommunity();
   const star = lastWeekStar();
   const starCard = star ? playerCard(star.user_id) : null;
   const me = playerCard(user.id)!;
@@ -57,6 +56,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
       .all() as Recent[],
   );
   const recentMedias = mediasOf(recent.map((r) => r.id));
+  const storyList = stories();
   const online = recent.filter((r) => isOnline(r.last_seen_at)).length;
 
   const href = (o: { c?: string; s?: string; p?: number }) => {
@@ -71,96 +71,41 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
   };
 
   return (
-    <div className="space-y-9">
-      {/* Lo destacado: alumno de la semana (o bienvenida) y tu carta */}
-      <section className="grid gap-5 lg:grid-cols-[1.65fr_1fr]">
-        {star && starCard ? (
-          <Link
-            href={`/members/${star.user_id}`}
-            className="group relative flex min-h-[300px] overflow-hidden rounded-[32px] bg-[radial-gradient(circle_at_75%_30%,rgba(255,215,106,.35),transparent_55%),linear-gradient(160deg,#1c1c1e,#000)] text-white shadow-[0_30px_60px_-20px_rgba(0,0,0,.45)]"
-          >
-            <div className="relative z-10 flex max-w-[60%] flex-col justify-center p-8 sm:p-10">
-              <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#ffd76a]">⭐ Alumno de la semana</p>
-              <h1 className="mt-3 text-[38px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[50px]">{star.name}</h1>
-              <p className="mt-3 text-[16px] leading-relaxed text-white/70">
-                Fue quien más aprendió la semana pasada: {star.coins} monedas. ¿Te animas a quitarle el puesto?
-              </p>
-              <span className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-white px-6 py-2.5 text-[15px] font-semibold text-black transition group-hover:scale-[1.03]">
-                Ver su perfil <span aria-hidden>›</span>
-              </span>
-            </div>
-            <div className="absolute right-[6%] top-1/2 -translate-y-1/2 rotate-[6deg] transition duration-500 group-hover:rotate-0 group-hover:scale-105">
-              <PlayerCardView card={starCard} size="sm" interactive={false} />
-            </div>
-          </Link>
-        ) : (
-          <div className="relative flex min-h-[300px] overflow-hidden rounded-[32px] bg-[radial-gradient(circle_at_80%_20%,#64d2ff,transparent_50%),linear-gradient(140deg,#0071e3,#3a1c9b)] p-8 text-white shadow-[0_30px_60px_-20px_rgba(0,80,200,.45)] sm:p-10">
-            <div className="flex max-w-[560px] flex-col justify-center">
-              <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-white/70">Bienvenido a la comunidad</p>
-              <h1 className="mt-3 text-[38px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[50px]">{community.name}</h1>
-              {community.description && <p className="mt-3 text-[17px] text-white/80">{community.description}</p>}
-            </div>
-          </div>
-        )}
-
-        <Link
-          href="/juego/carta"
-          className="group relative flex items-center gap-5 overflow-hidden rounded-[32px] bg-white/85 p-6 shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] ring-1 ring-black/[.04] backdrop-blur-xl transition hover:shadow-[0_22px_50px_rgba(0,0,0,.1)]"
-        >
-          <div className="shrink-0 transition duration-500 group-hover:-rotate-3 group-hover:scale-105">
-            <PlayerCardView card={me} size="xs" interactive={false} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[13px] font-semibold uppercase tracking-[.18em] text-[#0071e3]">Tu carta</p>
-            <p className="mt-1 text-[34px] font-bold leading-none tracking-[-0.03em]">
-              {me.media} <span className="text-[17px] font-semibold text-mute">{TIERS[me.tier].name}</span>
-            </p>
-            <p className="mt-2 text-[14px] text-ink-2">{nextTier ? `Te faltan ${nextTier.min - me.media} para ${nextTier.name}.` : "Estás en lo más alto."}</p>
-            {weekly.available ? (
-              <span className="mt-3 inline-flex rounded-full bg-[#ff9f0a] px-3 py-1 text-[13px] font-semibold text-white">🎁 Tienes recompensas esperando</span>
-            ) : (
-              <span className="mt-3 inline-block text-[14px] font-semibold text-[#0071e3]">Ver mi carta ›</span>
-            )}
-          </div>
-        </Link>
-      </section>
-
-      {/* Quién está por aquí */}
-      {recent.length > 0 && (
-        <section>
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-[22px] font-bold tracking-[-0.01em]">Ahora en la escuela</h2>
-            <span className="flex items-center gap-1.5 text-[14px] text-mute">
-              <span className="h-2 w-2 rounded-full bg-[#30d158]" /> {online} conectados
-            </span>
-          </div>
-          <PeopleRow
-            people={recent.map((r) => ({ id: r.id, name: r.name, avatar: r.avatar, frame: r.frame, online: isOnline(r.last_seen_at), media: recentMedias.get(r.id)?.media ?? null }))}
-          />
-        </section>
-      )}
-
-      {/* Temas */}
-      <section>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[22px] font-bold tracking-[-0.01em]">Temas</h2>
-          {isAdmin && <CategoryManager categories={categories} />}
+    <div className="mx-auto max-w-[964px] space-y-6">
+      {/* Historias: noticias de la escuela y lo que ha compartido cada uno */}
+      <section className="rounded-[30px] bg-white/70 px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] ring-1 ring-black/[.04] backdrop-blur-xl">
+        <div className="mb-2 flex items-baseline justify-between">
+          <h1 className="text-[20px] font-bold tracking-[-0.01em]">Novedades</h1>
+          <span className="flex items-center gap-1.5 text-[13px] text-mute">
+            <span className="h-2 w-2 rounded-full bg-[#30d158]" /> {online} conectados
+          </span>
         </div>
-        <CategoryRow
-          tiles={[
-            { id: "", name: "Todo", emoji: "✨", posts: total, href: href({ c: "", p: 1 }), active: !c },
-            ...categories.map((cat) => ({ id: cat.id, name: cat.name, emoji: cat.emoji || "💬", posts: counts[cat.id] ?? 0, href: href({ c: cat.id, p: 1 }), active: c === cat.id })),
-          ]}
-        />
+        <Stories stories={storyList} me={{ name: user.name, avatar: user.avatar }} />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-5">
           <PostComposer user={user} categories={categories} isAdmin={isAdmin} defaultCategory={c || undefined} />
 
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[22px] font-bold tracking-[-0.01em]">{c ? (categories.find((x) => x.id === c)?.name ?? "Publicaciones") : "Publicaciones"}</h2>
-            <div className="flex gap-1 rounded-full bg-black/[.05] p-1 text-[14px]">
+          {/* Temas y orden */}
+          <div className="space-y-3">
+            <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+              {[{ id: "", name: "Todo", emoji: "✨", n: total }, ...categories.map((cat) => ({ id: cat.id, name: cat.name, emoji: cat.emoji || "💬", n: counts[cat.id] ?? 0 }))].map((t) => (
+                <Link
+                  key={t.id || "all"}
+                  href={href({ c: t.id, p: 1 })}
+                  scroll={false}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold transition ${
+                    c === t.id ? "bg-ink text-white shadow-[0_8px_20px_rgba(0,0,0,.18)]" : "bg-white/80 text-ink-2 ring-1 ring-black/[.05] hover:bg-white hover:text-ink"
+                  }`}
+                >
+                  <span>{t.emoji}</span> {t.name}
+                  <span className={c === t.id ? "text-white/60" : "text-mute"}>{t.n}</span>
+                </Link>
+              ))}
+              {isAdmin && <CategoryManager categories={categories} />}
+            </div>
+            <div className="flex w-fit gap-1 rounded-full bg-black/[.05] p-1 text-[14px]">
               {SORTS.map((o) => (
                 <Link
                   key={o.key}
@@ -177,7 +122,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
           {posts.length === 0 ? (
             <div className="rounded-[26px] bg-white/70 p-12 text-center text-mute ring-1 ring-black/[.04]">
               <div className="mb-2 text-5xl">💬</div>
-              Aún no hay publicaciones aquí. ¡Sé el primero en escribir algo!
+              Aún no hay publicaciones aquí. ¡Sé el primero en compartir algo!
             </div>
           ) : (
             posts.map((post) => (
@@ -201,11 +146,55 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
           )}
         </div>
 
-        <div className="hidden space-y-5 lg:block">
+        <aside className="hidden space-y-5 lg:block">
+          {/* Tu carta */}
+          <Link
+            href="/juego/carta"
+            className="group flex items-center gap-4 rounded-[26px] bg-white/85 p-5 shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] ring-1 ring-black/[.04] backdrop-blur-xl transition hover:shadow-[0_22px_50px_rgba(0,0,0,.1)]"
+          >
+            <div className="shrink-0 transition duration-500 group-hover:-rotate-3 group-hover:scale-105">
+              <PlayerCardView card={me} size="xs" interactive={false} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#0071e3]">Tu carta</p>
+              <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.03em]">
+                {me.media} <span className="text-[15px] font-semibold text-mute">{TIERS[me.tier].name}</span>
+              </p>
+              <p className="mt-1.5 text-[13px] text-ink-2">{nextTier ? `Te faltan ${nextTier.min - me.media} para ${nextTier.name}.` : "Estás en lo más alto."}</p>
+              {weekly.available && <span className="mt-2 inline-flex rounded-full bg-[#ff9f0a] px-2.5 py-0.5 text-[12px] font-semibold text-white">🎁 Recompensas</span>}
+            </div>
+          </Link>
+
+          {star && starCard && (
+            <Link
+              href={`/members/${star.user_id}`}
+              className="group relative flex items-center gap-4 overflow-hidden rounded-[26px] bg-[radial-gradient(circle_at_80%_20%,rgba(255,215,106,.35),transparent_60%),linear-gradient(160deg,#1c1c1e,#000)] p-5 text-white shadow-[0_20px_40px_-15px_rgba(0,0,0,.4)]"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#ffd76a]">⭐ Alumno de la semana</p>
+                <p className="mt-1.5 truncate text-[20px] font-bold">{star.name}</p>
+                <p className="text-[13px] text-white/60">{star.coins} monedas la semana pasada</p>
+              </div>
+              <div className="shrink-0 rotate-[6deg] transition duration-500 group-hover:rotate-0">
+                <PlayerCardView card={starCard} size="xs" interactive={false} />
+              </div>
+            </Link>
+          )}
+
+          {recent.length > 0 && (
+            <div className="rounded-[26px] bg-white/85 p-5 shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] ring-1 ring-black/[.04] backdrop-blur-xl">
+              <h3 className="mb-3 font-bold">Por aquí estos días</h3>
+              <PeopleRow
+                people={recent.slice(0, 12).map((r) => ({ id: r.id, name: r.name, avatar: r.avatar, frame: r.frame, online: isOnline(r.last_seen_at), media: recentMedias.get(r.id)?.media ?? null }))}
+                compact
+              />
+            </div>
+          )}
+
           <Quests compact />
           <MiniLeaderboard />
           <CommunitySidebar isAdmin={isAdmin} />
-        </div>
+        </aside>
       </div>
     </div>
   );

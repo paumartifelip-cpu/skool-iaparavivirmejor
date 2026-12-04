@@ -385,6 +385,56 @@ function migrate(db: DatabaseSync) {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );`);
 
+  // El mundo (las pandillas conquistan países con su tesoro) y las divisiones semanales.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS gang_ledger (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      gang_id TEXT NOT NULL REFERENCES gangs(id) ON DELETE CASCADE,
+      user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      amount INTEGER NOT NULL,
+      kind TEXT NOT NULL,             -- 'aporte' | 'conquista' | 'tributo' | 'reembolso'
+      ref TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE (gang_id, kind, ref)
+    );
+    CREATE INDEX IF NOT EXISTS idx_gang_ledger ON gang_ledger(gang_id, created_at);
+    CREATE TABLE IF NOT EXISTS world_owners (
+      country TEXT PRIMARY KEY,
+      gang_id TEXT NOT NULL REFERENCES gangs(id) ON DELETE CASCADE,
+      paid INTEGER NOT NULL,
+      capital INTEGER NOT NULL DEFAULT 0,
+      since TEXT NOT NULL DEFAULT (datetime('now')),
+      tribute_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_world_owners_gang ON world_owners(gang_id);
+    CREATE TABLE IF NOT EXISTS world_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      country TEXT NOT NULL,
+      gang_id TEXT REFERENCES gangs(id) ON DELETE SET NULL,
+      from_gang TEXT REFERENCES gangs(id) ON DELETE SET NULL,
+      user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      price INTEGER NOT NULL,
+      at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_world_log_at ON world_log(at);
+    CREATE TABLE IF NOT EXISTS user_division (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      division INTEGER NOT NULL DEFAULT 10,
+      best INTEGER NOT NULL DEFAULT 10
+    );
+    CREATE TABLE IF NOT EXISTS division_weeks (
+      week TEXT PRIMARY KEY,
+      at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS division_log (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      week TEXT NOT NULL,
+      from_div INTEGER NOT NULL,
+      to_div INTEGER NOT NULL,
+      PRIMARY KEY (user_id, week)
+    );`);
+
   // Rarezas: de común/rara/épica/legendaria a normal/plata/oro.
   db.exec("UPDATE cards SET rarity = 'plata' WHERE rarity IN ('rara', 'epica'); UPDATE cards SET rarity = 'oro' WHERE rarity = 'legendaria';");
 

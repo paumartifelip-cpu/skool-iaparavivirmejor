@@ -3,6 +3,7 @@
 import * as A from "./actions";
 import * as C from "./coin-actions";
 import * as K from "./club-actions";
+import * as W from "./world-actions";
 import { isActionFailure, type ActionFailure } from "./errors";
 import * as G from "./game-actions";
 import * as M from "./quest-actions";
@@ -85,3 +86,5 @@ export const equipItem = unwrap(K.equipItem);
 export const seeCard = unwrap(K.seeCard);
 export const submitSbc = unwrap(K.submitSbc);
 export const claimWeeklyReward = unwrap(K.claimWeeklyReward);
+export const donate = unwrap(W.donate);
+export const conquer = unwrap(W.conquer);
