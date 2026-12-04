@@ -43,6 +43,14 @@ if (has("user_division")) {
   rule("Divisiones entre 1 y 10 (y la mejor nunca peor que la actual)", q(`SELECT user_id, division, best FROM user_division WHERE division < 1 OR division > 10 OR best > division`));
   rule("Ningún admin compite en divisiones con cambios", q(`SELECT l.user_id FROM division_log l JOIN users u ON u.id = l.user_id WHERE u.role = 'admin'`));
 }
+// Rutas de la primera semana (src/lib/first-route.ts): cada paso es una lección publicada que existe.
+{
+  const src = readFileSync(path.join(process.cwd(), "src", "lib", "first-route.ts"), "utf8");
+  const steps = [...src.matchAll(/^\s*\["([^"]+)", "([^"]+)"\],?$/gm)].map((m) => ({ curso: m[1], leccion: m[2] }));
+  const find = db.prepare(`SELECT 1 FROM lessons l JOIN courses c ON c.id = l.course_id WHERE c.title = ? AND l.title = ? AND l.published = 1 AND c.published = 1`);
+  rule(`Los ${steps.length} pasos de las rutas existen y están publicados`, steps.filter((s) => !find.get(s.curso, s.leccion)));
+  if (has("users")) rule("Objetivos de la primera semana válidos", q(`PRAGMA table_info(users)`).some((c) => c.name === "goal") ? q(`SELECT id, goal FROM users WHERE goal IS NOT NULL AND goal NOT IN ('none','dinero','tiempo','marca','automatizar','calma')`) : []);
+}
 rule("Sin sesiones de cuentas borradas", q(`SELECT s.user_id FROM sessions s LEFT JOIN users u ON u.id = s.user_id WHERE u.id IS NULL`));
 rule("Hay al menos un administrador", q(`SELECT 1 FROM users WHERE role = 'admin'`).length ? [] : [{ problema: "no hay admin" }]);
 rule("Roles válidos", q(`SELECT id, role FROM users WHERE role NOT IN ('admin', 'member')`));

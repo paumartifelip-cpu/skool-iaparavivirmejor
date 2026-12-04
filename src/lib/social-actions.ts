@@ -13,6 +13,7 @@ import { limit } from "./rate-limit";
 import { audit } from "./audit";
 import { hashPassword, passwordProblem, verifyPassword } from "./password";
 import { MONDAY_CLASS, nextMondayClass } from "./monday-class";
+import { routeFor } from "./first-route";
 
 const str = (v: FormDataEntryValue | null, max = 5000) => String(v ?? "").trim().slice(0, max);
 
@@ -262,6 +263,16 @@ async function saveEventImpl(form: FormData) {
   revalidatePath("/calendar");
 }
 
+// ---------- Primera semana: el objetivo del alumno ----------
+
+/** Elige qué quiere conseguir (su ruta de 5 lecciones) o «none» para no tener ruta. */
+async function chooseGoalImpl(goal: string) {
+  const user = await requireUser();
+  if (goal !== "none" && !routeFor(goal)) throw new UserError("Ese objetivo no existe.");
+  db.prepare("UPDATE users SET goal = ? WHERE id = ?").run(goal, user.id);
+  revalidatePath("/classroom", "layout");
+}
+
 /** Un clic: la clase del próximo lunes a las 19:00 de España, de 1 h 30 min, con su enlace de Zoom.
  *  Si esa clase ya estaba creada, solo le cambia el enlace (no la duplica). */
 async function scheduleMondayClassImpl(rawLink: string) {
@@ -423,6 +434,9 @@ export async function saveEvent(...args: Parameters<typeof saveEventImpl>) {
 }
 export async function scheduleMondayClass(...args: Parameters<typeof scheduleMondayClassImpl>) {
   return guard(scheduleMondayClassImpl, args);
+}
+export async function chooseGoal(...args: Parameters<typeof chooseGoalImpl>) {
+  return guard(chooseGoalImpl, args);
 }
 export async function deleteEvent(...args: Parameters<typeof deleteEventImpl>) {
   return guard(deleteEventImpl, args);

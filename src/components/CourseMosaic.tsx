@@ -19,9 +19,12 @@ const norm = (s: string | null | undefined) =>
 export default function CourseMosaic({
   courses,
   toolbar,
+  top,
 }: {
   courses: Course[];
   toolbar?: React.ReactNode;
+  /** Encima de las portadas: «Tu siguiente paso». */
+  top?: React.ReactNode;
 }) {
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -91,6 +94,8 @@ export default function CourseMosaic({
           </div>
           {toolbar}
         </div>
+
+        {top && !q && <div className="mx-auto max-w-[1600px] px-5 pb-6 md:px-8">{top}</div>}
 
         {shown.length ? (
           <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-3 px-5 sm:grid-cols-2 md:px-8 lg:grid-cols-3 xl:grid-cols-4 [&:has(>a:hover)>a:not(:hover)]:opacity-75">

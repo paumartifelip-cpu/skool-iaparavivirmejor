@@ -10,6 +10,7 @@ import CourseCinema from "@/components/cinema/CourseCinema";
 import { levelOf } from "@/lib/social";
 import CourseList from "@/components/CourseList";
 import CourseMosaic from "@/components/CourseMosaic";
+import NextStep from "@/components/NextStep";
 import Quests from "@/components/Quests";
 import ViewToggle from "@/components/ViewToggle";
 import { getCourseView } from "@/lib/view";
@@ -28,7 +29,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
   const isLocked = (c: (typeof slice)[number]): boolean => !isAdmin && (c.access === "private" || (c.access === "level" && memberLevel < c.min_level));
 
   if (view === "mosaico") {
-    return <CourseMosaic courses={visible.map((c) => ({ ...c, locked: isLocked(c) }))} toolbar={<ViewToggle view={view} />} />;
+    return <CourseMosaic courses={visible.map((c) => ({ ...c, locked: isLocked(c) }))} toolbar={<ViewToggle view={view} />} top={<NextStep />} />;
   }
 
   if (view === "cine") {
@@ -48,6 +49,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
       <>
         <CourseCinema
           toolbar={<ViewToggle view={view} />}
+          lead={<NextStep dark />}
           footer={<Quests />}
           courses={series}
           episodes={latestEpisodes().filter((e) => {
@@ -90,6 +92,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
               <ViewToggle view={view} />
             </div>
           }
+          top={<NextStep />}
           footer={<Quests />}
         />
     );
@@ -105,7 +108,8 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
         </div>
       )}
       {p === 1 && !editing && (
-        <div className="mb-6">
+        <div className="mb-6 space-y-6">
+          <NextStep />
           <Quests />
         </div>
       )}

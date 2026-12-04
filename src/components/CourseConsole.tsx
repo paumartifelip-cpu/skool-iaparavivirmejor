@@ -22,11 +22,14 @@ const nameOf = (c: Course, classic: boolean) => (classic ? c.formal_title || for
 export default function CourseConsole({
   courses,
   toolbar,
+  top,
   footer,
   classic = false,
 }: {
   courses: Item[];
   toolbar: React.ReactNode;
+  /** Encima de todo: «Tu siguiente paso». */
+  top?: React.ReactNode;
   footer?: React.ReactNode;
   classic?: boolean;
 }) {
@@ -59,6 +62,8 @@ export default function CourseConsole({
         </div>
         {toolbar}
       </div>
+
+      {top && <div className="mb-8">{top}</div>}
 
       {focus && <Showcase c={focus} classic={classic} num={courses.indexOf(focus) + 1} />}
 

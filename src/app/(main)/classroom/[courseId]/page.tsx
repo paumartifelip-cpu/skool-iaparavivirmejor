@@ -6,6 +6,7 @@ import LessonQuiz from "@/components/LessonQuiz";
 import LessonView from "@/components/LessonView";
 import QuizEditor from "@/components/QuizEditor";
 import { getQuiz, getQuizResult, publicQuiz } from "@/lib/quiz";
+import { goalOf, routeFor, routeSteps } from "@/lib/first-route";
 import { ArrowLeftIcon } from "@/components/icons";
 import { requireUser } from "@/lib/auth";
 import { getCompletedLessonIds, getCourse, getCourseTree } from "@/lib/queries";
@@ -54,6 +55,14 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const title = courseTitle(course, await getCourseView());
   const moduleOfLesson = lesson ? modules.find((m) => m.id === lesson.module_id) : undefined;
   const nextLesson = lessons[idx + 1];
+  // Si la lección es un paso de su ruta de la primera semana, «A continuación» lleva al siguiente paso (aunque sea de otro curso).
+  const route = routeFor(goalOf(user.id));
+  const steps = route && lesson ? routeSteps(user, route) : [];
+  const k = lesson ? steps.findIndex((s) => s.lessonId === lesson.id) : -1;
+  const routeInfo =
+    route && k >= 0
+      ? { goal: route.goal, emoji: route.emoji, win: route.win, step: k + 1, total: steps.length, next: steps[k + 1] ? { href: `/classroom/${steps[k + 1].courseId}?md=${steps[k + 1].lessonId}`, title: steps[k + 1].title } : null }
+      : undefined;
 
   return (
     // En pantallas medianas y grandes todo cabe sin bajar: índice y lección ocupan el alto de la ventana
@@ -70,6 +79,11 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
             Lección {idx + 1} de {lessons.length}
             {moduleOfLesson && modules.length > 1 ? ` · ${moduleOfLesson.title}` : ""}
           </span>
+        )}
+        {routeInfo && (
+          <Link href="/classroom" title={`Tu ruta: ${routeInfo.goal}`} className="shrink-0 rounded-full bg-[#0a84ff]/10 px-3 py-1 text-[13px] font-semibold text-[#0a84ff] hover:bg-[#0a84ff]/15">
+            {routeInfo.emoji} Tu ruta · paso {routeInfo.step} de {routeInfo.total}
+          </Link>
         )}
         {publishedIds.size > 0 && (
           <span className="flex shrink-0 items-center gap-2 text-[13px] text-mute">
@@ -112,6 +126,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
               prevId={lessons[idx - 1]?.id}
               nextId={nextLesson?.id}
               nextTitle={nextLesson?.title}
+              route={routeInfo}
               quiz={
                 quizQuestions.length > 0 && (
                   <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={getQuizResult(user.id, lesson.id)} />

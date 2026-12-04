@@ -314,6 +314,8 @@ function migrate(db: DatabaseSync) {
   addColumn(db, "users", "mint_at", "TEXT");
   // Juego: avisos (desbloqueos, bienvenida), pase de temporada, ciudad, pandillas y marcos de foto.
   addColumn(db, "users", "frame", "TEXT");
+  // Primera semana: qué quiere conseguir (su ruta de 5 lecciones) o «none» si no quiere ruta.
+  addColumn(db, "users", "goal", "TEXT");
   addColumn(db, "cards", "season", "INTEGER");
   db.exec(`
     CREATE TABLE IF NOT EXISTS game_notices (
