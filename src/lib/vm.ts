@@ -156,8 +156,20 @@ export function lockedCards(userId: string) {
     .all(userId) as (CardRow & { version: string })[];
 }
 
+/** Tus 5 tal cual están guardados: en tu equipo o, si no estás en ninguno (administradores), aparte. */
+export function rawFive(userId: string): string {
+  const r = (db.prepare("SELECT five FROM vm_members WHERE user_id = ?").get(userId) ??
+    db.prepare("SELECT five FROM vm_five_solo WHERE user_id = ?").get(userId)) as { five: string } | undefined;
+  return r?.five ?? "[]";
+}
+export function writeFive(userId: string, ids: string[]) {
+  const json = JSON.stringify(ids);
+  if (db.prepare("UPDATE vm_members SET five = ? WHERE user_id = ?").run(json, userId).changes === 0)
+    db.prepare("INSERT INTO vm_five_solo (user_id, five) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET five = excluded.five").run(userId, json);
+}
+
 export function fiveOf(userId: string): string[] {
-  const r = db.prepare("SELECT five FROM vm_members WHERE user_id = ?").get(userId) as { five: string } | undefined;
+  const r = { five: rawFive(userId) };
   try {
     const ids = JSON.parse(r?.five ?? "[]");
     return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string").slice(0, FIVE) : [];

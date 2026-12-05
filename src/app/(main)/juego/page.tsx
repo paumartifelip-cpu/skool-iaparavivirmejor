@@ -67,7 +67,9 @@ export default async function JuegoPage() {
   const powers = powersOf(user.id);
   const vista = team && powers.vista ? weakest(team, powers.vista.value, view.countries) : [];
   const five = open.personajes ? fiveOf(user.id) : [];
-  const cards = open.personajes ? myCards(user.id).filter((c) => five.includes(c.id)) : [];
+  const mine = open.personajes ? myCards(user.id) : [];
+  // En el orden en que los has puesto
+  const cards = five.map((id) => mine.find((c) => c.id === id)).filter((c) => !!c);
   const packs = unopenedPacks(user.id);
   if (open.racha && team) applyProtectors(user.id, mondayOf(new Date(now).toISOString().slice(0, 10)));
   const streak = open.racha ? streakOf(user.id).current : 0;

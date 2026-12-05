@@ -564,6 +564,8 @@ function migrate(db: DatabaseSync) {
       user_id TEXT REFERENCES users(id) ON DELETE SET NULL
     );
     CREATE TABLE IF NOT EXISTS vm_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    -- Tus 5 de quien no está en un equipo (los administradores): así también pueden elegirlos y verlos
+    CREATE TABLE IF NOT EXISTS vm_five_solo (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, five TEXT NOT NULL DEFAULT '[]');
     CREATE TABLE IF NOT EXISTS vm_unlocks (
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       code TEXT NOT NULL,

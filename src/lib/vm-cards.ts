@@ -16,7 +16,7 @@ import {
   VERSION_LEVEL,
   type Version,
 } from "./vm-rules";
-import { abilityOf, myCards, powersOf, teamOf } from "./vm";
+import { abilityOf, myCards, powersOf, rawFive, teamOf, writeFive } from "./vm";
 
 /**
  * Personajes de «La vuelta al mundo»: sobres (con Oro y Leyenda), candados, tienda, regalos y tus 5.
@@ -258,13 +258,12 @@ export function saveFive(userId: string, ids: unknown) {
     if (clean.includes(id)) throw new UserError("Un personaje no puede estar dos veces.");
     clean.push(id);
   }
-  db.prepare("UPDATE vm_members SET five = ? WHERE user_id = ?").run(JSON.stringify(clean), userId);
+  writeFive(userId, clean);
 }
 
 /** Si aún no ha elegido sus 5, se ponen solos los mejores. */
 export function autoFive(userId: string) {
-  const r = db.prepare("SELECT five FROM vm_members WHERE user_id = ?").get(userId) as { five: string } | undefined;
-  if (!r || r.five !== "[]") return;
+  if (rawFive(userId) !== "[]") return;
   const best: string[] = [];
   const seen = new Set<string>();
   for (const c of myCards(userId)) {
@@ -273,7 +272,12 @@ export function autoFive(userId: string) {
     best.push(c.id);
     if (best.length === FIVE) break;
   }
-  if (best.length) db.prepare("UPDATE vm_members SET five = ? WHERE user_id = ?").run(JSON.stringify(best), userId);
+  // Si no hay 5 habilidades distintas, se llenan los huecos con los demás (los mejores primero)
+  for (const c of myCards(userId)) {
+    if (best.length >= FIVE) break;
+    if (!best.includes(c.id)) best.push(c.id);
+  }
+  if (best.length) writeFive(userId, best);
 }
 
 /** Personajes nuevos que aún no se le han presentado (9.3). Los que ya tenía al entrar en el juego no salen. */

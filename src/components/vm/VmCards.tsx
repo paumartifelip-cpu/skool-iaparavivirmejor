@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
+import { DndContext, DragOverlay, pointerWithin, MouseSensor, TouchSensor, KeyboardSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { createPortal } from "react-dom";
 import { vmBuyCopy, vmGift, vmOpenPack, vmSaveFive, vmSell, vmUpgrade } from "@/lib/client-actions";
 import { sounds } from "@/lib/fx";
@@ -57,7 +58,13 @@ export default function VmCards({
   const [opening, setOpening] = useState<{ n: number; drop: Drop } | null>(null);
   const [giftTo, setGiftTo] = useState("");
   const [pending, start] = useTransition();
-  const dirty = JSON.stringify(five) !== JSON.stringify(initialFive);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [saveErr, setSaveErr] = useState<string | null>(null);
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 8 } }),
+    useSensor(KeyboardSensor),
+  );
   const card = sel ? cards.find((c) => c.id === sel) : null;
 
   function run(fn: () => Promise<unknown>, ok?: string) {
@@ -74,8 +81,51 @@ export default function VmCards({
       }
     });
   }
+  /** Cambia tus 5 y se guarda solo (si falla, vuelve a como estaba). */
+  function commit(next: string[]) {
+    const prev = five;
+    if (JSON.stringify(next) === JSON.stringify(prev)) return;
+    setFive(next);
+    setSaveErr(null);
+    start(async () => {
+      try {
+        await vmSaveFive(next);
+        router.refresh();
+      } catch (e) {
+        setFive(prev);
+        setSaveErr((e as Error).message);
+      }
+    });
+  }
   function toggleFive(id: string) {
-    setFive((f) => (f.includes(id) ? f.filter((x) => x !== id) : f.length >= FIVE ? f : [...f, id]));
+    if (five.includes(id)) commit(five.filter((x) => x !== id));
+    else if (five.length < FIVE) commit([...five, id]);
+    else setSaveErr("Tus 5 están llenos: arrastra el personaje encima del que quieras cambiar.");
+  }
+  function onDragEnd(e: DragEndEvent) {
+    setDragging(null);
+    const id = String(e.active.data.current?.id ?? "");
+    const fromSlot = e.active.data.current?.slot as number | undefined;
+    const over = e.over ? String(e.over.id) : null;
+    if (!id) return;
+    if (!over || !over.startsWith("slot:")) {
+      // Sacar un personaje de tus 5 arrastrándolo fuera
+      if (fromSlot !== undefined) commit(five.filter((x) => x !== id));
+      return;
+    }
+    const to = Number(over.slice(5));
+    const next = [...five];
+    const at = next.indexOf(id);
+    if (to >= next.length) {
+      if (at >= 0) next.splice(at, 1);
+      next.push(id);
+    } else if (at >= 0) {
+      [next[at], next[to]] = [next[to], next[at]];
+    } else {
+      next[to] = id;
+    }
+    commit(next.slice(0, FIVE));
+    sounds.coins();
   }
   function open() {
     start(async () => {
@@ -116,70 +166,69 @@ export default function VmCards({
         </button>
       )}
 
-      <section>
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Tus 5</p>
-            <p className="mt-1 text-[15px] text-white/60">Solo cuentan las habilidades de los 5 que llevas puestos. Toca un personaje para ponerlo o quitarlo.</p>
+      <DndContext id="vm-five" sensors={sensors} collisionDetection={pointerWithin} onDragStart={(e) => setDragging(String(e.active.data.current?.id ?? ""))} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
+        <section className="sticky top-[110px] z-20 -mx-3 rounded-[26px] px-3 pb-3 pt-2 backdrop-blur-xl [background:rgba(8,12,24,.72)]">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Tus 5 {pending && <span className="normal-case tracking-normal text-white/40">· guardando…</span>}</p>
+              <p className="mt-1 text-[15px] text-white/60">
+                Arrastra tus personajes a estos huecos. Solo cuentan las habilidades de los 5 que llevas puestos.
+              </p>
+            </div>
           </div>
-          {dirty && (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => run(() => vmSaveFive(five), "Guardado")}
-              className="shrink-0 rounded-full vm-white px-6 py-3 text-[15px] font-semibold"
-            >
-              Guardar
-            </button>
+          <div className="mt-3 grid max-w-[680px] grid-cols-5 gap-2.5 sm:gap-3">
+            {Array.from({ length: FIVE }, (_, i) => cards.find((c) => c.id === five[i])).map((c, i) => (
+              <Slot key={i} i={i} active={!!dragging}>
+                {c ? (
+                  <Drag id={c.id} slot={i}>
+                    <Face c={c} sub={c.abilityName} subColor={c.kind ? KIND[c.kind] : undefined} />
+                  </Drag>
+                ) : (
+                  <span className="absolute inset-0 grid place-items-center text-center text-[13px] text-white/35">
+                    <span>
+                      <span className="block text-[28px] leading-none">+</span>
+                      {i + 1}
+                    </span>
+                  </span>
+                )}
+              </Slot>
+            ))}
+          </div>
+          {saveErr && <p className="mt-2 text-center text-[14px] text-[#ff9f0a]">{saveErr}</p>}
+        </section>
+
+        {msg && <p className="text-center text-[15px] text-white/80">{msg}</p>}
+
+        <section>
+          <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Tu colección · {cards.length}</p>
+          <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6">
+            {cards.map((c) => (
+              <div key={c.id} className={`relative aspect-[3/4] ${sel === c.id ? "rounded-[18px] outline outline-2 outline-offset-4 outline-white" : ""}`}>
+                <Drag id={c.id} onTap={() => setSel(c.id === sel ? null : c.id)}>
+                  <Face c={c} sub={`Nv ${c.level}${c.copies > 0 ? ` · ${c.copies} rep.` : ""}`} dim={five.includes(c.id)} />
+                  {five.includes(c.id) && <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full vm-white text-[12px] font-bold">✓</span>}
+                </Drag>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {dragging &&
+          createPortal(
+        <DragOverlay dropAnimation={null} zIndex={80}>
+          {dragging &&
+            (() => {
+              const c = cards.find((x) => x.id === dragging);
+              return c ? (
+                <div className="relative aspect-[3/4] h-full w-full rotate-3 scale-105 cursor-grabbing shadow-[0_20px_60px_rgba(0,0,0,.6)]">
+                  <Face c={c} sub={c.abilityName} subColor={c.kind ? KIND[c.kind] : undefined} />
+                </div>
+              ) : null;
+            })()}
+        </DragOverlay>,
+            document.body,
           )}
-        </div>
-        <div className="mt-4 grid grid-cols-5 gap-3">
-          {Array.from({ length: FIVE }, (_, i) => cards.find((c) => c.id === five[i])).map((c, i) => (
-            <button
-              key={c?.id ?? `e${i}`}
-              type="button"
-              onClick={() => c && toggleFive(c.id)}
-              className={`relative aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] transition hover:-translate-y-1 ${c ? ring(c.version) : "ring-1 ring-dashed ring-white/15"}`}
-            >
-              {c?.image && <Image src={c.image} alt={c.name} fill sizes="200px" unoptimized className="object-cover" />}
-              {c && (
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2 pt-8 text-left text-[12px]">
-                  <b className="block truncate text-[13px]">{c.name}</b>
-                  <span style={{ color: c.kind ? KIND[c.kind] : undefined }}>{c.abilityName}</span>
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {msg && <p className="text-center text-[15px] text-white/80">{msg}</p>}
-
-      <section>
-        <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Tu colección · {cards.length}</p>
-        <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6">
-          {cards.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setSel(c.id === sel ? null : c.id)}
-              className={`group relative aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] transition duration-300 hover:-translate-y-1 hover:scale-[1.02] ${ring(c.version)} ${
-                sel === c.id ? "outline outline-2 outline-offset-4 outline-white" : ""
-              }`}
-            >
-              {c.image && <Image src={c.image} alt={c.name} fill sizes="180px" unoptimized className="object-cover" />}
-              {five.includes(c.id) && <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full vm-white text-[12px] font-bold">✓</span>}
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2 pt-8 text-left text-[12px]">
-                <b className="block truncate text-[13px]">{c.name}</b>
-                <span className="text-white/65">
-                  Nv {c.level}
-                  {c.copies > 0 ? ` · ${c.copies} rep.` : ""}
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
+      </DndContext>
 
       {card &&
         createPortal(
@@ -274,6 +323,53 @@ export default function VmCards({
           </div>
         </section>
       )}
+    </div>
+  );
+}
+
+/** La cara de un personaje (imagen, nombre y una línea debajo). */
+function Face({ c, sub, subColor, dim }: { c: CardView; sub: string | null; subColor?: string; dim?: boolean }) {
+  return (
+    <span className={`absolute inset-0 overflow-hidden rounded-[18px] bg-white/[.05] ${ring(c.version)}`}>
+      {c.image && <Image src={c.image} alt={c.name} fill sizes="200px" unoptimized draggable={false} className={`object-cover ${dim ? "opacity-45" : ""}`} />}
+      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2 pt-8 text-left text-[12px] leading-tight">
+        <b className="block truncate text-[13px]">{c.name}</b>
+        <span className="text-white/65" style={subColor ? { color: subColor } : undefined}>
+          {sub}
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** Un personaje que se puede arrastrar (y tocar para ver sus opciones). */
+function Drag({ id, slot, onTap, children }: { id: string; slot?: number; onTap?: () => void; children: ReactNode }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: slot === undefined ? `card:${id}` : `in:${id}`, data: { id, slot } });
+  return (
+    <button
+      ref={setNodeRef}
+      type="button"
+      onClick={onTap}
+      {...attributes}
+      {...listeners}
+      className={`absolute inset-0 cursor-grab touch-manipulation select-none transition duration-200 hover:-translate-y-1 active:cursor-grabbing ${isDragging ? "opacity-30" : ""}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Un hueco de tus 5: se ilumina al pasar un personaje por encima. */
+function Slot({ i, active, children }: { i: number; active: boolean; children: ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({ id: `slot:${i}` });
+  return (
+    <div
+      ref={setNodeRef}
+      className={`relative aspect-[3/4] rounded-[18px] transition duration-200 ${
+        isOver ? "scale-[1.04] bg-white/15 ring-2 ring-white" : active ? "bg-white/[.07] ring-2 ring-dashed ring-white/40" : "bg-white/[.04] ring-1 ring-white/10"
+      }`}
+    >
+      {children}
     </div>
   );
 }
