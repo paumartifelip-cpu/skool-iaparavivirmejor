@@ -4,9 +4,10 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { vmBuyCopy, vmGift, vmOpenPack, vmSaveFive, vmSell, vmUpgrade } from "@/lib/client-actions";
-import { fireworks, haptic, sounds } from "@/lib/fx";
+import { sounds } from "@/lib/fx";
 import { LEVEL_COST, MAX_LEVEL } from "@/lib/card-levels";
 import { FIVE, SELL_PRICE } from "@/lib/vm-rules";
+import VmPackReveal, { type Drop } from "./VmPackReveal";
 
 export type CardView = {
   id: string;
@@ -22,11 +23,6 @@ export type CardView = {
 };
 type Locked = { id: string; name: string; image: string | null; version: string; course: string | null };
 type Mate = { id: string; name: string };
-type Drop = {
-  kind: "copia" | "monedas" | "oro" | "leyenda" | "especial";
-  coins?: number;
-  card?: { name: string; image: string | null; text: string | null; locked: boolean; course?: string | null };
-};
 
 const KIND = { atacar: "#30d158", defender: "#3b8bff", premios: "#ff9f0a" } as const;
 const ring = (v: string) => (v === "leyenda" ? "ring-2 ring-[#bf5af2] shadow-[0_0_40px_-6px_rgba(191,90,242,.7)]" : v === "oro" ? "ring-2 ring-[#ffd60a] shadow-[0_0_30px_-8px_rgba(255,214,10,.6)]" : "ring-1 ring-white/10");
@@ -57,7 +53,7 @@ export default function VmCards({
   const [five, setFive] = useState(initialFive);
   const [sel, setSel] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const [opening, setOpening] = useState<{ phase: "light" | "show"; drop: Drop } | null>(null);
+  const [opening, setOpening] = useState<{ n: number; drop: Drop } | null>(null);
   const [giftTo, setGiftTo] = useState("");
   const [pending, start] = useTransition();
   const dirty = JSON.stringify(five) !== JSON.stringify(initialFive);
@@ -84,68 +80,24 @@ export default function VmCards({
     start(async () => {
       try {
         const r = await vmOpenPack();
-        setOpening({ phase: "light", drop: r.drop });
-        sounds.riser(1.8);
-        setTimeout(() => {
-          setOpening({ phase: "show", drop: r.drop });
-          if (r.drop.kind === "leyenda") {
-            sounds.legendary();
-            fireworks(5);
-          } else if (r.drop.kind === "oro") sounds.shimmer();
-          else sounds.impact();
-          haptic([20, 40, 30]);
-        }, 2000);
+        setOpening((o) => ({ n: (o?.n ?? 0) + 1, drop: r.drop }));
       } catch (e) {
         setMsg((e as Error).message);
       }
     });
   }
-  const light = (d: Drop) =>
-    d.kind === "leyenda"
-      ? "radial-gradient(circle,#e3b5ff 0%,#8e2de2 40%,#1a0533 75%)"
-      : d.kind === "oro"
-        ? "radial-gradient(circle,#fff3b0 0%,#ffb300 40%,#2a1a00 75%)"
-        : "radial-gradient(circle,#ffffff 0%,#7a8cb0 35%,#0a0f1d 75%)";
 
   return (
     <div className="space-y-12">
       {opening && (
-        <div className="fixed inset-0 z-[200] grid place-items-center bg-black p-6" role="dialog" aria-modal>
-          {opening.phase === "light" ? (
-            <div className="h-[70vmin] w-[70vmin] animate-pulse rounded-full blur-2xl" style={{ background: light(opening.drop) }} />
-          ) : (
-            <div className="cr-rise max-w-[420px] text-center">
-              <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/55">
-                {opening.drop.kind === "leyenda" ? "🌟 Leyenda" : opening.drop.kind === "oro" ? "✨ Oro" : opening.drop.kind === "especial" ? "Personaje especial" : opening.drop.kind === "monedas" ? "Monedas" : "Copia"}
-              </p>
-              {opening.drop.card?.image && (
-                <div className={`relative mx-auto mt-6 aspect-[3/4] w-[240px] overflow-hidden rounded-[28px] ${ring(opening.drop.kind)}`}>
-                  <Image src={opening.drop.card.image} alt="" fill sizes="240px" unoptimized className={`object-cover ${opening.drop.card.locked ? "grayscale" : ""}`} />
-                  {opening.drop.card.locked && <span className="absolute inset-0 grid place-items-center bg-black/40 text-[56px]">🔒</span>}
-                </div>
-              )}
-              <h2 className="mt-6 text-[32px] font-semibold tracking-[-0.03em]">
-                {opening.drop.kind === "monedas" ? `+${opening.drop.coins} monedas` : opening.drop.card?.name}
-              </h2>
-              {opening.drop.card?.locked ? (
-                <p className="mt-2 text-[17px] text-white/70">Acaba el curso «{opening.drop.card.course}» para despertarlo.</p>
-              ) : (
-                opening.drop.card?.text && <p className="mt-2 text-[17px] text-white/70">{opening.drop.card.text[0].toUpperCase() + opening.drop.card.text.slice(1)}.</p>
-              )}
-              <button
-                type="button"
-                autoFocus
-                onClick={() => {
-                  setOpening(null);
-                  router.refresh();
-                }}
-                className="mt-10 rounded-full vm-white px-10 py-4 text-[17px] font-semibold"
-              >
-                Seguir
-              </button>
-            </div>
-          )}
-        </div>
+        <VmPackReveal
+          key={opening.n}
+          drop={opening.drop}
+          onClose={() => {
+            setOpening(null);
+            router.refresh();
+          }}
+        />
       )}
 
       {packs > 0 && (

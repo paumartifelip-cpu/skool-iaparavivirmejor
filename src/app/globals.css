@@ -416,3 +416,36 @@ body:has([data-cine]) header [class~="bg-white"] {
 
 /* La vuelta al mundo: botón blanco (el fondo oscuro del juego aclara .bg-white, por eso va aparte) */
 @layer utilities { .vm-white { background-color: #fff; color: #070a17; } }
+
+/* La vuelta al mundo: abrir un sobre (la carta sale boca abajo, tiembla y se da la vuelta) */
+.vm-stage { perspective: 1400px; }
+.vm-card3d { position: relative; transform-style: preserve-3d; transition: transform 0.95s cubic-bezier(0.2, 0.9, 0.25, 1.15); }
+.vm-card3d.is-flipped { transform: rotateY(180deg); }
+.vm-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 28px; overflow: hidden; }
+.vm-face-front { transform: rotateY(180deg); }
+.vm-enter { animation: vm-enter 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.vm-charge { animation: vm-charge 1.3s ease-in 0.7s both; }
+.vm-rays { animation: cr-rays 14s linear infinite; }
+.vm-flash { animation: cr-flash 0.7s ease-out both; }
+.vm-ring { animation: cr-ring 0.9s ease-out both; }
+.vm-up { animation: vm-up 0.5s ease-out both; }
+@keyframes vm-enter {
+  from { transform: translateY(45vh) scale(0.5) rotate(-12deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes vm-charge {
+  0% { transform: none; }
+  20% { transform: translateX(-2px) rotate(-1deg); }
+  40% { transform: translateX(3px) rotate(1.5deg) scale(1.02); }
+  60% { transform: translateX(-5px) rotate(-2.5deg) scale(1.04); }
+  80% { transform: translateX(6px) rotate(3deg) scale(1.06); }
+  100% { transform: scale(1.08); }
+}
+@keyframes vm-up {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vm-enter, .vm-charge, .vm-rays, .vm-flash, .vm-ring, .vm-up { animation: none; }
+  .vm-card3d { transition: none; }
+}
