@@ -6,21 +6,17 @@ import { createPortal } from "react-dom";
 import { playDuel, saveEquipo } from "@/lib/client-actions";
 import { fireworks, sounds } from "@/lib/fx";
 import {
-  autoTeam,
   BECARIO,
   DUEL_COINS,
-  nextFormBonus,
   placeTeam,
   RESULT_TEXT,
   resultOf,
   ROLE_BOOST,
   ROLES,
   roundWinner,
-  teamStats,
   TEAM,
   type Competition,
   type Duel,
-  type Form,
   type Placed,
   type Player,
 } from "@/lib/equipo-rules";
@@ -32,26 +28,20 @@ const RARITY_BG: Record<string, string> = {
 };
 
 /**
- * Tu Equipo, minimalista como la consola: una portada con el escenario, la competición de hoy,
- * un solo botón y tus 5 cromos (imagen, nota y nombre). Debajo, tres números. Nada más.
+ * Tu Equipo, lo más simple posible: la competición de hoy explicada en una frase,
+ * un botón para competir y tus 5 cromos (imagen y nombre). Nada más.
  */
 export default function EquipoPanel({
   players,
   slots: s0,
   comp,
-  form,
   today,
-  week,
-  division,
   admin,
 }: {
   players: Player[];
   slots: (string | null)[];
   comp: Competition;
-  form: Form;
   today: Duel | null;
-  week: { w: number; d: number; l: number };
-  division: number | null;
   admin: boolean;
 }) {
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
@@ -64,10 +54,16 @@ export default function EquipoPanel({
     ids.map((id) => (id ? byId.get(id) ?? null : null)),
     comp,
   );
-  const stats = teamStats(placed, form);
   const fav = comp.role ? ROLES[comp.role] : null;
 
-  function commit(next: (string | null)[]) {
+  function put(slot: number, id: string | null) {
+    const next = [...ids];
+    const from = id ? next.indexOf(id) : -1;
+    // Si ya estaba en el equipo, se cambian el sitio
+    if (from >= 0) next[from] = next[slot];
+    next[slot] = id;
+    sounds.pop();
+    setPick(null);
     setIds(next);
     setError(null);
     startSave(async () => {
@@ -79,37 +75,26 @@ export default function EquipoPanel({
     });
   }
 
-  function put(slot: number, id: string | null) {
-    const next = [...ids];
-    const from = id ? next.indexOf(id) : -1;
-    // Si ya estaba en el equipo, se cambian el sitio
-    if (from >= 0) next[from] = next[slot];
-    next[slot] = id;
-    sounds.pop();
-    setPick(null);
-    commit(next);
-  }
-
-  const played = week.w + week.d + week.l;
-  const toNext = form.next !== null ? form.next - form.lessons : 0;
-
   return (
-    <div className="space-y-12">
+    <div>
       <section className="relative overflow-hidden rounded-[32px] bg-[#070a17]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/seed/equipo/escenario.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,10,23,.85)_0%,rgba(7,10,23,.25)_45%,rgba(7,10,23,.9)_100%)]" />
         <div className="relative px-5 pb-8 pt-8 sm:px-10 sm:pb-10 sm:pt-10">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <div className="cr-rise min-w-0">
-              <p className="text-[14px] font-medium text-white/60">Tu Equipo · hoy</p>
+            <div className="cr-rise min-w-0 max-w-[520px]">
+              <p className="text-[14px] font-medium text-white/60">Competición de hoy</p>
               <h1 className="mt-1 text-[36px] font-bold leading-[1.04] tracking-[-0.035em] sm:text-[52px]">{comp.name}</h1>
-              <p className="mt-2 text-[16px] text-white/65">{fav ? `Hoy rinden más los ${fav.plural}.` : "Hoy cuenta el equipo entero. Premio doble."}</p>
+              <p className="mt-3 text-[16px] leading-snug text-white/70">
+                Tus 5 cromos compiten contra el equipo de otro alumno. Gana quien sume más puntos.
+                {fav ? ` Hoy los ${fav.plural} suman más.` : " Hoy el premio es doble."}
+              </p>
             </div>
-            <DuelBox today={today} comp={comp} division={division} admin={admin} />
+            <DuelBox today={today} comp={comp} admin={admin} />
           </div>
 
-          <div className="mx-auto mt-20 grid max-w-[720px] grid-cols-5 gap-3 sm:mt-32 sm:gap-6">
+          <div className="mx-auto mt-16 grid max-w-[720px] grid-cols-5 gap-3 sm:mt-28 sm:gap-6">
             {placed.map((p, i) => (
               <button key={i} onClick={() => setPick(i)} className="group outline-none" aria-label={`Cambiar a ${p.player?.name ?? BECARIO.name}`}>
                 <Member p={p} />
@@ -118,29 +103,12 @@ export default function EquipoPanel({
           </div>
 
           <p className="mt-6 text-center text-[14px] text-white/55">
-            {error ? (
-              <span className="text-[#ff6b6b]">{error}</span>
-            ) : (
-              <button
-                onClick={() => {
-                  sounds.shimmer();
-                  commit(autoTeam(players, comp).map((p) => p?.id ?? null));
-                }}
-                disabled={saving}
-                className="font-medium text-white/70 hover:text-white"
-              >
-                {saving ? "Guardando…" : "Poner a los mejores para hoy"}
-              </button>
-            )}
+            {error ? <span className="text-[#ff6b6b]">{error}</span> : saving ? "Guardando…" : "Toca un cromo para cambiarlo"}
           </p>
         </div>
       </section>
 
-      <dl className="grid grid-cols-3 gap-6">
-        <Num label="Fuerza" value={stats.strength} />
-        <Num label="Forma" value={form.label} hint={form.next !== null ? `${toNext} lección${toNext === 1 ? "" : "es"} más para +${nextFormBonus(form)}` : undefined} />
-        <Num label="Esta semana" value={`${week.w} ${week.w === 1 ? "ganada" : "ganadas"}`} hint={played ? `de ${played}` : undefined} />
-      </dl>
+      <p className="mt-8 text-center text-[15px] text-white/50">Cada lección que completas esta semana hace más fuerte a tu equipo.</p>
 
       {pick !== null && <Picker slot={pick} players={players} ids={ids} comp={comp} onPut={put} onClose={() => setPick(null)} />}
     </div>
@@ -155,17 +123,7 @@ function Overlay({ children }: { children: React.ReactNode }) {
   return createPortal(<div className="game-dark">{children}</div>, document.body);
 }
 
-function Num({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-[13px] text-white/50">{label}</dt>
-      <dd className="mt-1 truncate text-[24px] font-semibold leading-tight tracking-[-0.02em] tabular-nums sm:text-[30px]">{value}</dd>
-      {hint && <dd className="mt-0.5 truncate text-[13px] text-white/45">{hint}</dd>}
-    </div>
-  );
-}
-
-/** Un cromo en el escenario: su imagen, su nota y su nombre. */
+/** Un cromo en el escenario: su imagen y su nombre. */
 function Member({ p }: { p: Placed }) {
   const pl = p.player;
   return (
@@ -179,10 +137,7 @@ function Member({ p }: { p: Placed }) {
           <img src={pl?.image ?? BECARIO.image} alt="" className={`h-full w-full object-cover object-top ${pl ? "" : "opacity-60 grayscale"}`} />
         </span>
       </span>
-      <span className="mt-2.5 block text-center text-[18px] font-semibold leading-none tabular-nums sm:text-[24px]" style={p.boost ? { color: "#34c759" } : undefined}>
-        {p.rating}
-      </span>
-      <span className="mt-1 block truncate text-center text-[11px] text-white/60 sm:text-[13px]">{pl?.name ?? BECARIO.name}</span>
+      <span className="mt-2.5 block truncate text-center text-[11px] text-white/60 sm:text-[13px]">{pl?.name ?? BECARIO.name}</span>
     </span>
   );
 }
@@ -223,13 +178,8 @@ function Picker({
                 <button disabled={p.id === cur} onClick={() => onPut(slot, p.id)} className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-left transition hover:bg-white/[.08] disabled:opacity-40">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.image ?? BECARIO.image} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover object-top" style={{ background: RARITY_BG[p.rarity] }} />
-                  <span className="min-w-0 flex-1">
-                    <b className="block truncate text-[15px] font-semibold">{p.name}</b>
-                    <span className="text-[13px] text-white/45">{ROLES[p.role].name}</span>
-                  </span>
-                  <b className="text-[20px] font-semibold tabular-nums" style={comp.role === p.role ? { color: "#34c759" } : undefined}>
-                    {score(p)}
-                  </b>
+                  <b className="min-w-0 flex-1 truncate text-[15px] font-semibold">{p.name}</b>
+                  <span className="text-[15px] tabular-nums text-white/60">{score(p)} puntos hoy</span>
                 </button>
               </li>
             ))}
@@ -248,7 +198,7 @@ function Picker({
 }
 
 /** El botón de competir y la competición a pantalla completa, ronda a ronda. */
-function DuelBox({ today, comp, division, admin }: { today: Duel | null; comp: Competition; division: number | null; admin: boolean }) {
+function DuelBox({ today, comp, admin }: { today: Duel | null; comp: Competition; admin: boolean }) {
   const [duel, setDuel] = useState<Duel | null>(today);
   const [shown, setShown] = useState(today ? TEAM : 0);
   const [live, setLive] = useState(false);
@@ -322,7 +272,7 @@ function DuelBox({ today, comp, division, admin }: { today: Duel | null; comp: C
       {duel && !live ? (
         <div className="cr-rise shrink-0 sm:text-right">
           <p className="text-[28px] font-bold leading-none tracking-[-0.02em] sm:text-[32px]">{RESULT_TEXT[resultOf(duel)]}</p>
-          <p className="mt-2 text-[14px] text-white/55">{duel.coins ? `+${duel.coins} monedas · ` : ""}Mañana, otra competición</p>
+          <p className="mt-2 text-[14px] text-white/55">{duel.coins ? `+${duel.coins} monedas · ` : ""}Vuelve mañana</p>
           <button onClick={() => run(duel)} className="mt-1 text-[14px] font-medium text-white/70 hover:text-white">
             Ver otra vez
           </button>
@@ -336,7 +286,7 @@ function DuelBox({ today, comp, division, admin }: { today: Duel | null; comp: C
           >
             {pending ? "Un momento…" : "Competir"}
           </button>
-          <p className="mt-2 text-[13px] text-white/50">{admin ? "Sin monedas: eres administrador" : `División ${division} · +${DUEL_COINS.win * mult} monedas si ganas`}</p>
+          <p className="mt-2 text-[13px] text-white/50">{admin ? "Sin monedas: eres administrador" : `+${DUEL_COINS.win * mult} monedas si ganas`}</p>
           {error && <p className="mt-1 text-[13px] text-[#ff6b6b]">{error}</p>}
         </div>
       )}
@@ -360,24 +310,28 @@ function DuelScreen({ duel, shown, live, onClose }: { duel: Duel; shown: number;
           <p className="mt-2 text-center text-[40px] font-bold leading-none tracking-[-0.03em] sm:text-[52px]">
             {done ? RESULT_TEXT[resultOf(duel)] : `Ronda ${Math.min(shown + 1, TEAM)} de ${TEAM}`}
           </p>
-          <p className="mt-3 text-center text-[15px] text-white/50">Tu Equipo contra {duel.rival.name}</p>
+          <p className="mt-3 text-center text-[15px] text-white/50">Contra {duel.rival.name}</p>
+          <div className="mt-10 grid grid-cols-[1fr_auto_auto] gap-6 border-b border-white/10 pb-3 text-[13px] text-white/50">
+            <span>Tus cromos</span>
+            <span className="w-10 text-right">Tú</span>
+            <span className="w-10 text-right">Rival</span>
+          </div>
 
-          <ol className="mt-10 min-h-[260px] space-y-1">
+          <ol className="mt-2 min-h-[260px] space-y-1">
             {rounds.map((x) => {
               const w = roundWinner(x);
               return (
-                <li key={x.n} className="cr-rise grid grid-cols-[1fr_auto_auto_1fr] items-center gap-4 py-2 text-[15px]">
+                <li key={x.n} className="cr-rise grid grid-cols-[1fr_auto_auto] items-center gap-6 py-2 text-[15px]">
                   <span className={`truncate ${w === "me" ? "font-semibold text-white" : "text-white/40"}`}>{x.me.name}</span>
-                  <span className={`w-8 text-right tabular-nums ${w === "me" ? "font-semibold text-white" : "text-white/40"}`}>{x.me.pts}</span>
-                  <span className={`w-8 tabular-nums ${w === "rival" ? "font-semibold text-white" : "text-white/40"}`}>{x.rival.pts}</span>
-                  <span className={`truncate text-right ${w === "rival" ? "font-semibold text-white" : "text-white/40"}`}>{duel.rival.user ? x.rival.name : ""}</span>
+                  <span className={`w-10 text-right tabular-nums ${w === "me" ? "font-semibold text-white" : "text-white/40"}`}>{x.me.pts}</span>
+                  <span className={`w-10 text-right tabular-nums ${w === "rival" ? "font-semibold text-white" : "text-white/40"}`}>{x.rival.pts}</span>
                 </li>
               );
             })}
           </ol>
 
           <div className={`mt-8 text-center transition-opacity duration-500 ${done ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-            <p className="text-[16px] text-white/60">{duel.coins ? `+${duel.coins} monedas` : "Mañana, otra competición"}</p>
+            <p className="text-[16px] text-white/60">{duel.coins ? `+${duel.coins} monedas` : "Vuelve mañana"}</p>
             <button onClick={onClose} className="game-cta mt-5 rounded-full px-10 py-3.5 text-[17px] font-semibold">
               Seguir
             </button>

@@ -1,8 +1,8 @@
 import EquipoPanel from "@/components/game/EquipoPanel";
 import GameScreen from "@/components/game/GameScreen";
 import { requireUser } from "@/lib/auth";
-import { divisionOf, settleDivisions } from "@/lib/divisions";
-import { teamOf, todayDuel, weekRecord } from "@/lib/equipo";
+import { settleDivisions } from "@/lib/divisions";
+import { teamOf, todayDuel } from "@/lib/equipo";
 
 export const metadata = { title: "Tu Equipo" };
 
@@ -19,10 +19,7 @@ export default async function EquipoPage() {
         players={team.players}
         slots={team.slots.map((p) => p?.id ?? null)}
         comp={team.comp}
-        form={team.form}
         today={todayDuel(user.id)}
-        week={weekRecord(user.id)}
-        division={admin ? null : divisionOf(user.id).division}
         admin={admin}
       />
     </GameScreen>
