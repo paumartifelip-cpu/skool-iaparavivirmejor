@@ -83,7 +83,15 @@ Hacen falta unas 1.720 victorias para conquistar el mapa entero. Con unas 190 vi
 - **Defensa 0 = cambio de dueño.** El país pasa al equipo atacante con la mitad de su defensa máxima.
 - **Las capitales** no tienen defensa, porque no se pueden atacar.
 
-### 3.4 Continentes
+### 3.4 «A punto de caer»
+
+- Cada jugador **elige qué país ataca**. No hay país obligatorio ni objetivo que valga doble.
+- Arriba del mapa sale la lista **«A punto de caer»**: los 3 países donde tu equipo está más cerca de ganar, con su avance. Por ejemplo: «España 7/10 · Marruecos 4/6 · Chile 2/3».
+  - Cuentan los países libres donde tu equipo lleva avance y los países enemigos con poca defensa.
+  - Se ordenan por lo que falta en proporción: primero el que está más cerca del final.
+- Así el equipo se junta solo en los mismos países, sin tener que organizarse.
+
+### 3.5 Continentes
 
 - Un equipo **controla un continente** si tiene **más de la mitad** de sus países (sin contar las capitales):
 
@@ -176,7 +184,21 @@ máximo: 4
   - los premios de continente.
 
   Los 13 primeros son Robin Bolsillos, Paco Raza, Leo Mucho, Ramiro Todo, Tere Vancha, Salva Dora, Paco Ciencia, Lola Pista, Otto Vez, Duplicata, Pepe Seta, Fortu Nata y Juan Todos.
-- **Los sobres nunca dan un personaje de curso que no tengas.** Solo dan copias de los que ya tienes. Así, para tener un personaje de curso hay que hacer el curso.
+- **Personajes de curso en sobres:** un sobre puede darte la versión **Oro** o **Leyenda** de cualquier personaje, también de un curso que aún no has hecho. En ese caso es tuyo pero sale **con candado 🔒**: «Acaba el curso X para despertarlo». Hasta que acabas el curso no cuenta en tus 5 ni se puede regalar ni vender.
+
+### Las tres versiones de cada personaje
+
+| Versión | Cómo se consigue | Qué tiene |
+|---|---|---|
+| **Normal** | Acabando su curso (seguro), o en la tienda si es especial | Empieza en nivel 1 |
+| **Oro** ✨ | Solo en sobres, poco común | Empieza en **nivel 3** y lleva marco dorado |
+| **Leyenda** 🌟 | Solo en sobres, muy rara | Empieza en **nivel 5** y lleva marco especial |
+
+- Si ya tenías el personaje, la versión que te sale **sube su nivel** hasta el de esa versión (nunca lo baja) y le pone su marco.
+- Si te sale una Leyenda que ya tenías, recibes **100 monedas** *(ajustable)*.
+- Las Leyendas **no se compran ni se venden**. Solo salen en sobres.
+- Cuando a alguien le sale una Leyenda, sale en la comunidad: «🌟 ¡Marta ha sacado a Fortu Nata Leyenda!».
+- La versión no rompe el juego: el daño sigue con el tope de 4 y las preguntas son iguales para todos.
 
 ### 5.2 Habilidades
 
@@ -256,23 +278,42 @@ Cada habilidad tiene un efecto que **sube con el nivel** del personaje, del 1 al
 
 ## 6. Sobres y monedas
 
-### 6.1 Sobre de victoria
+### 6.1 Sobres
 
-- **85 %:** una copia de un personaje que ya tienes. Sale más a menudo una de rareza normal.
-- **14 %:** entre 5 y 15 monedas.
+**De dónde salen:**
+- **1 gratis cada día** que hagas al menos una lección;
+- ganar un ataque o una defensa;
+- mantener la racha (cada 7 días seguidos);
+- la tienda, con monedas. **Nunca con dinero real.**
+
+**Qué trae un sobre** *(ajustable)*:
+- **80 %:** una copia de un personaje que ya tienes despierto. Sale más a menudo una de rareza normal.
+- **13 %:** entre 5 y 15 monedas.
+- **5 %:** la versión **Oro** de un personaje cualquiera.
 - **1 %:** un personaje especial que no tengas. Si ya los tienes todos, una copia de uno especial.
-- Si no tienes ningún personaje, el sobre da monedas.
+- **1 %:** la versión **Leyenda** de un personaje cualquiera.
+- **Garantía:** si abres 50 sobres seguidos sin Leyenda, el siguiente la trae seguro.
+- Si no tienes ningún personaje despierto, en vez de copia el sobre da monedas.
+
+**Al abrirlo:** una animación de unos 2 segundos. Antes de ver la carta, la luz avisa: blanca (normal), dorada (Oro) o morada con destellos (Leyenda).
 
 ### 6.2 Monedas
 
 - **Se ganan como ahora**: lecciones, tests, cursos acabados, logros, misiones… Además, con los premios de partida (4.6) y las habilidades Botín y Equipo.
 - **Sirven para:**
   - comprar sobres (ya existe);
+  - comprar copias de personajes que ya tienes despiertos, para subirlos de nivel;
   - subir de nivel (ya existe);
   - comprar en la tienda del día: cada día 3 cosas, incluido a veces un personaje especial, para todos igual;
   - comprar protectores de racha: 50 monedas, y como mucho 2 guardados;
   - todo lo de «Para lucir» de la tienda actual, que se queda.
 - Ningún movimiento puede dejar a nadie con saldo negativo.
+
+### 6.3 Vender en la tienda
+
+- Vendes a la tienda **copias repetidas**: común 5, plata 15, oro 40 monedas *(ajustable)*.
+- **Tu última copia no se puede vender.** Las Leyendas y los personajes con candado tampoco.
+- **No hay venta entre alumnos.** Con unos 40 activos casi nunca coincidiría quien vende con quien compra, y sería fácil pasarse monedas con una segunda cuenta. Para dar personajes está regalar (5.5).
 
 ---
 
@@ -428,6 +469,8 @@ Cuando consigues un personaje que no tenías (por un curso, un sobre o un regalo
 | Regalar a alguien de otro equipo | El servidor lo rechaza |
 | Usar algo que aún no se ha abierto (9.1) | El servidor lo rechaza |
 | Ganas un premio de algo que aún no tienes abierto | Se guarda y se entrega al abrirlo |
+| Vender tu última copia, una Leyenda o un personaje con candado | El servidor lo rechaza |
+| Te sale el Oro de un personaje que ya tienes en nivel 4 | Se queda en nivel 4 y gana el marco dorado |
 
 ---
 
@@ -442,7 +485,7 @@ Se añaden a `npm run check:data`:
 - Ningún reto está abierto más allá de su plazo y un margen de 1 hora.
 - Nadie tiene más de 5 retos abiertos ni más ataques de los permitidos en un día.
 - Ningún personaje con copias negativas o nivel imposible (ya existe).
-- Nadie tiene un personaje de curso sin haber acabado el curso, salvo los regalos permitidos.
+- Nadie tiene **despierto** un personaje de curso sin haber acabado el curso. Con candado sí puede tenerlo.
 - Nadie con saldo negativo (ya existe).
 - Ninguna pregunta de un reto deja de existir.
 - Nadie tiene usado algo que aún no se le ha abierto (9.1): ni retos sin 3 victorias, ni compras sin tienda abierta.
