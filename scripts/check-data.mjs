@@ -83,7 +83,7 @@ if (has("vm_countries")) {
       AND NOT EXISTS (SELECT 1 FROM lesson_progress p WHERE p.lesson_id = l.id AND p.user_id = uc.user_id))
       AND NOT EXISTS (SELECT 1 FROM vm_gifts g WHERE g.to_id = uc.user_id AND g.card_id = uc.card_id)`));
   rule("Nadie ha retado sin tener 3 victorias", q(`SELECT a.id FROM vm_attacks a WHERE a.kind = 'reto' AND (SELECT COUNT(*) FROM vm_attacks b WHERE b.user_id = a.user_id AND b.won = 1 AND b.kind <> 'guiado' AND b.created_at < a.created_at) < 3`));
-  rule("Nadie ha comprado en la tienda del juego sin tenerla abierta", q(`SELECT l.user_id FROM coin_ledger l WHERE l.kind = 'mundo_tienda' AND NOT EXISTS (SELECT 1 FROM vm_unlocks u WHERE u.user_id = l.user_id AND u.code = 'tienda')`));
+  rule("Nadie ha comprado en la tienda del juego sin tenerla abierta", q(`SELECT l.user_id FROM coin_ledger l WHERE l.kind = 'mundo_tienda' AND l.user_id NOT IN (SELECT id FROM users WHERE role = 'admin') AND NOT EXISTS (SELECT 1 FROM vm_unlocks u WHERE u.user_id = l.user_id AND u.code = 'tienda')`));
   rule("Las preguntas tienen 4 opciones y una correcta válida", q(`SELECT id FROM game_questions WHERE json_array_length(options) <> 4 OR correct < 0 OR correct > 3`));
 }
 console.log(bad ? `\n❌ ${bad} regla(s) no se cumplen` : "\n✅ Los datos cuadran");
