@@ -293,6 +293,9 @@ body:has([data-cine]) header [class~="bg-white"] {
 }
 .cr-stamp { animation: cr-stamp .55s cubic-bezier(.2,.8,.3,1.2) both; }
 @keyframes cr-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes cr-pack { 0% { opacity: 0; transform: translateY(-30px) rotate(-20deg) scale(.6); } 70% { transform: translateY(3px) rotate(6deg) scale(1.08); } 100% { opacity: 1; transform: rotate(var(--r, -4deg)); } }
+.cr-pack { animation: cr-pack .55s cubic-bezier(.2,.8,.3,1.2) both; }
+@media (prefers-reduced-motion: reduce) { .cr-pack { animation: none; } }
 .cr-rise { animation: cr-rise .6s ease-out both; }
 @keyframes cr-pulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
 .cr-pulse { animation: cr-pulse 1.4s ease-in-out infinite; }

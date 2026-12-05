@@ -26,6 +26,7 @@ export type CourseCard = {
   unlock_days: number;
   /** 1 = hay que acabar cada lección para abrir la siguiente. */
   sequential: number;
+  difficulty: number;
   total: number;
   done: number;
   card_name: string | null;
@@ -60,7 +61,7 @@ export function getCommunity(): Community {
 export function listCourses(userId: string, isAdmin: boolean): CourseCard[] {
   return db
     .prepare(
-      `SELECT c.id, c.title, c.formal_title, c.shelf, c.description, c.cover, c.position, c.published, c.access, c.min_level, c.unlock_days, c.sequential,
+      `SELECT c.id, c.title, c.formal_title, c.shelf, c.description, c.cover, c.position, c.published, c.access, c.min_level, c.unlock_days, c.sequential, c.difficulty,
         k.name AS card_name, k.ability AS card_ability, k.image AS card_image, k.focus AS card_focus, k.rarity AS card_rarity, k.active AS card_active,
         (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.published = 1) AS total,
         (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
@@ -75,9 +76,9 @@ export function listCourses(userId: string, isAdmin: boolean): CourseCard[] {
 
 export function getCourse(courseId: string) {
   return db
-    .prepare("SELECT id, title, formal_title, description, cover, published, access, min_level, unlock_days, sequential FROM courses WHERE id = ?")
+    .prepare("SELECT id, title, formal_title, description, cover, published, access, min_level, unlock_days, sequential, difficulty FROM courses WHERE id = ?")
     .get(courseId) as
-    | Pick<CourseCard, "id" | "title" | "formal_title" | "description" | "cover" | "published" | "access" | "min_level" | "unlock_days" | "sequential">
+    | Pick<CourseCard, "id" | "title" | "formal_title" | "description" | "cover" | "published" | "access" | "min_level" | "unlock_days" | "sequential" | "difficulty">
     | undefined;
 }
 

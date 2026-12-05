@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { saveCourse } from "@/lib/client-actions";
 import UploadButton from "./UploadButton";
 import CardFields from "./CardFields";
+import { DIFFICULTY, difficultyOf } from "@/lib/course-difficulty";
 
 export type CourseInput = {
   id?: string;
@@ -19,6 +20,7 @@ export type CourseInput = {
   min_level: number;
   unlock_days?: number | null;
   sequential?: number | null;
+  difficulty?: number | null;
   total?: number;
   card_name?: string | null;
   card_ability?: string | null;
@@ -67,6 +69,8 @@ export default function CourseForm({ course, onClose }: { course?: CourseInput; 
   const [days, setDays] = useState(course?.unlock_days && course.unlock_days > 0 ? course.unlock_days : 7);
   const [published, setPublished] = useState(course ? course.published === 1 : true);
   const [sequential, setSequential] = useState(course?.sequential === 1);
+  const [difficulty, setDifficulty] = useState(course?.difficulty ?? 0);
+  const reward = difficultyOf(difficulty, course?.total ?? 0);
   const [title, setTitle] = useState(course?.title ?? "");
   const [desc, setDesc] = useState(course?.description ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -109,6 +113,7 @@ export default function CourseForm({ course, onClose }: { course?: CourseInput; 
         <input type="hidden" name="unlock_days" value={days} />
         {published && <input type="hidden" name="published" value="on" />}
         {sequential && <input type="hidden" name="sequential" value="on" />}
+        <input type="hidden" name="difficulty" value={difficulty} />
 
         {/* Cabecera */}
         <header className="flex shrink-0 items-center gap-4 px-6 pb-1 pt-4 sm:px-8">
@@ -261,6 +266,26 @@ export default function CourseForm({ course, onClose }: { course?: CourseInput; 
               <p className={label}>Opciones</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 <Switch on={sequential} onChange={setSequential} label="Lecciones en orden" hint="Hay que acabar una lección para abrir la siguiente" />
+                <div className="rounded-[18px] bg-white px-4 py-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[14px] font-semibold">Dificultad</span>
+                    <span className="text-[12px] text-mute">
+                      Al acabarlo: cromo + 🎁 {reward.packs} {reward.packs === 1 ? "sobre" : "sobres"}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {[{ id: 0, name: "Auto" }, ...DIFFICULTY].map((d) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => setDifficulty(d.id)}
+                        className={`rounded-full px-2.5 py-1 text-[13px] font-semibold transition ${difficulty === d.id ? "bg-ink text-white" : "bg-[#f5f5f7] hover:ring-1 hover:ring-black/15"}`}
+                      >
+                        {d.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>

@@ -426,6 +426,36 @@ export default function UnlockCelebration({
                 </span>
               )}
             </p>
+            {result.reward && (
+              <Link
+                href="/juego/personajes"
+                className="cr-rise group flex w-full items-center gap-3 rounded-[20px] bg-[linear-gradient(120deg,#1b2a55,#3b1d6e)] p-3.5 text-left ring-1 ring-white/15 transition hover:scale-[1.02] hover:shadow-[0_0_40px_-8px_rgba(123,47,247,.8)]"
+                style={{ animationDelay: ".5s" }}
+              >
+                <span className="flex shrink-0 -space-x-3">
+                  {Array.from({ length: Math.min(result.reward.packs, 5) }, (_, i) => (
+                    <span
+                      key={i}
+                      className="cr-pack grid h-11 w-9 place-items-center rounded-[8px] bg-[linear-gradient(160deg,#7b6cff,#3b1d6e)] text-[16px] shadow-[0_4px_14px_rgba(0,0,0,.4)] ring-1 ring-white/30"
+                      style={{ animationDelay: `${0.7 + i * 0.12}s` }}
+                    >
+                      🎁
+                    </span>
+                  ))}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16px] font-bold">
+                    +{result.reward.packs} {result.reward.packs === 1 ? "sobre" : "sobres"} para el juego
+                  </span>
+                  <span className="block text-[13px] text-white/60">
+                    Curso de dificultad {result.reward.difficulty.toLowerCase()} · ábrelos en Personajes
+                  </span>
+                </span>
+                <span className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#151726]">
+                  Abrir
+                </span>
+              </Link>
+            )}
             <div
               className="cr-rise flex flex-wrap justify-center gap-2 sm:justify-start"
               style={{ animationDelay: ".55s" }}

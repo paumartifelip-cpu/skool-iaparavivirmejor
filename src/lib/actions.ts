@@ -5,7 +5,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import sanitizeHtml from "sanitize-html";
 import { db, newId, tx } from "./db";
-import { onLessonDone } from "./vm";
+import { givePack, onLessonDone } from "./vm";
+import { difficultyOf } from "./course-difficulty";
 import { awakenLocked } from "./vm-cards";
 import { guard, UserError } from "./errors";
 import { courseVisibleTo, lessonCourseFor } from "./access";
@@ -167,12 +168,13 @@ async function saveCourseImpl(form: FormData) {
     str(form.get("shelf"), 60) || null,
     access === "time" ? Math.min(365, Math.max(1, Math.round(Number(form.get("unlock_days")) || 7))) : 0,
     form.get("sequential") === "on" ? 1 : 0,
+    Math.min(4, Math.max(0, Math.round(Number(form.get("difficulty")) || 0))),
   ];
   const card = cardFields(form, title);
   if (id) {
     tx(() => {
       db.prepare(
-        "UPDATE courses SET title = ?, formal_title = ?, description = ?, cover = ?, published = ?, access = ?, min_level = ?, shelf = ?, unlock_days = ?, sequential = ? WHERE id = ?"
+        "UPDATE courses SET title = ?, formal_title = ?, description = ?, cover = ?, published = ?, access = ?, min_level = ?, shelf = ?, unlock_days = ?, sequential = ?, difficulty = ? WHERE id = ?"
       ).run(...values, id);
       const exists = db.prepare("SELECT 1 FROM cards WHERE course_id = ?").get(id);
       if (exists) {
@@ -189,7 +191,7 @@ async function saveCourseImpl(form: FormData) {
     const courseId = newId();
     tx(() => {
       db.prepare(
-        "INSERT INTO courses (title, formal_title, description, cover, published, access, min_level, shelf, unlock_days, sequential, id, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO courses (title, formal_title, description, cover, published, access, min_level, shelf, unlock_days, sequential, difficulty, id, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
       ).run(...values, courseId, nextPosition("courses"));
       db.prepare("INSERT INTO modules (id, course_id, title, position) VALUES (?, ?, 'Módulo 1', 0)").run(
         newId(),
@@ -324,8 +326,11 @@ async function moveLessonImpl(id: string, dir: -1 | 1) {
   if (l) revalidatePath(`/classroom/${l.course_id}`);
 }
 
-/** Lo que devuelve completar una lección: el cromo del curso (si lo terminas) y la XP extra si salió dorada. */
-export type CompleteResult = { unlock: UnlockResult; golden: number };
+/** Sobres que da un curso al terminarlo, según su dificultad. */
+export type CoursePacks = { packs: number; difficulty: string } | null;
+
+/** Lo que devuelve completar una lección: el cromo del curso y sus sobres (si lo terminas) y la XP extra si salió dorada. */
+export type CompleteResult = { unlock: UnlockResult; golden: number; reward: CoursePacks };
 
 /** 1 de cada 20 lecciones sale dorada para cada persona (fijo: desmarcar y volver a marcar no cambia nada). */
 const GOLDEN_EVERY = 20;
@@ -339,6 +344,7 @@ function isGolden(userId: string, lessonId: string) {
 export type UnlockResult = {
   unlockedId: string;
   card: { name: string; image: string | null; focus: number; rarity: string; courseTitle: string };
+  reward?: CoursePacks;
 } | null;
 
 /** Añade o quita una serie de «Mi lista» (vista Cine). Devuelve si queda en la lista. */
@@ -362,6 +368,9 @@ async function toggleLessonCompleteImpl(lessonId: string): Promise<CompleteResul
   if (done) db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").run(user.id, lessonId);
   else db.prepare("INSERT INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").run(user.id, lessonId);
   const unlocked = done ? null : unlockCourseCard(user.id, courseId);
+  // Además del cromo, sobres para el juego según la dificultad del curso (una sola vez por curso)
+  const reward = done ? null : courseReward(user.id, courseId);
+  if (unlocked && reward) unlocked.reward = reward;
   // La vuelta al mundo: la primera vez que completa la lección, defiende los países de su equipo
   if (!done) onLessonDone(user.id, lessonId);
   // Huevo de pascua: algunas lecciones salen doradas (+XP), solo la primera vez.
@@ -373,7 +382,27 @@ async function toggleLessonCompleteImpl(lessonId: string): Promise<CompleteResul
     if (r.changes) golden = GOLDEN_XP;
   }
   revalidatePath("/", "layout");
-  return { unlock: unlocked, golden };
+  return { unlock: unlocked, golden, reward };
+}
+
+/** Si acaba de terminar el curso, le da sus sobres (1 a 5 según la dificultad). Solo la primera vez. */
+function courseReward(userId: string, courseId: string): CoursePacks {
+  const p = db
+    .prepare(
+      `SELECT c.difficulty,
+         (SELECT COUNT(*) FROM lessons WHERE course_id = c.id AND published = 1) AS total,
+         (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
+            WHERE l.course_id = c.id AND l.published = 1 AND p.user_id = ?) AS done
+       FROM courses c WHERE c.id = ?`
+    )
+    .get(userId, courseId) as { difficulty: number; total: number; done: number } | undefined;
+  if (!p || !p.total || p.done < p.total) return null;
+  if (db.prepare("SELECT 1 FROM vm_packs WHERE user_id = ? AND source = 'curso' AND substr(ref, 1, ?) = ? LIMIT 1").get(userId, courseId.length + 1, `${courseId}:`)) return null;
+  const d = difficultyOf(p.difficulty, p.total);
+  tx(() => {
+    for (let i = 1; i <= d.packs; i++) givePack(userId, "curso", `${courseId}:${i}`);
+  });
+  return { packs: d.packs, difficulty: d.name };
 }
 
 /** Si el usuario ha completado todas las lecciones publicadas del curso, le da su cromo (una sola vez). */

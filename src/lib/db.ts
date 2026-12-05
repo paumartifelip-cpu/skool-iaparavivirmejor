@@ -306,6 +306,7 @@ function migrate(db: DatabaseSync) {
   // Desbloqueo por tiempo (días desde que entró) y lecciones en orden
   addColumn(db, "courses", "unlock_days", "INTEGER NOT NULL DEFAULT 0");
   addColumn(db, "courses", "sequential", "INTEGER NOT NULL DEFAULT 0");
+  addColumn(db, "courses", "difficulty", "INTEGER NOT NULL DEFAULT 0"); // 0 = automática (según lecciones)
   addColumn(db, "cards", "ability", "TEXT NOT NULL DEFAULT ''");
   // Brillo holográfico: terminó el curso y aprobó todos sus tests (antes se llamaba gold_at).
   const ucCols = (db.prepare("PRAGMA table_info(user_cards)").all() as { name: string }[]).map((c) => c.name);
@@ -569,7 +570,7 @@ function migrate(db: DatabaseSync) {
     CREATE TABLE IF NOT EXISTS vm_packs (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      source TEXT NOT NULL,           -- victoria · diario · racha · tienda · continente · mes
+      source TEXT NOT NULL,           -- victoria · diario · racha · tienda · continente · mes · curso
       ref TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       opened_at TEXT,

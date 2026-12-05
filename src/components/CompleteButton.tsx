@@ -55,6 +55,11 @@ export default function CompleteButton({
               const result = await toggleLessonComplete(lessonId);
               if (result.golden) celebrateGolden(result.golden, setNote);
               if (result.unlock) setUnlocked(result.unlock);
+              else if (result.reward) {
+                sounds.coins();
+                setNote(`🎁 ¡Curso terminado! +${result.reward.packs} ${result.reward.packs === 1 ? "sobre" : "sobres"} para el juego`);
+                setTimeout(() => setNote(null), 5000);
+              }
             } catch (e) {
               // El botón vuelve solo a su estado real; avisamos sin tirar la página.
               setError(e instanceof Error ? e.message : "No se ha podido guardar. Inténtalo otra vez.");
