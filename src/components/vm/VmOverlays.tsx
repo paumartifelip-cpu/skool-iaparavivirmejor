@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { vmSeen } from "@/lib/client-actions";
 import { haptic, sounds } from "@/lib/fx";
 
@@ -36,8 +37,9 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
       ).catch(() => {});
     setI((x) => x + 1);
   }
-  return (
-    <div className="fixed inset-0 z-[200] grid place-items-center bg-[#04060c]/95 p-6 backdrop-blur-xl" role="dialog" aria-modal>
+  // Va directo al <body>: así ninguna animación de la página lo mueve hacia abajo
+  return createPortal(
+    <div className="fixed inset-0 z-[200] grid h-[100dvh] place-items-center overflow-hidden bg-[#04060c]/95 p-6 text-white backdrop-blur-xl" role="dialog" aria-modal>
       <div key={i} className="cr-rise max-w-[480px] text-center">
         {cur.kind === "u" ? (
           <>
@@ -70,6 +72,7 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
           {i === items.length - 1 ? "¡Vamos!" : "Siguiente"}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

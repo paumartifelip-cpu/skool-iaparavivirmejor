@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { vmBuyCopy, vmGift, vmOpenPack, vmSaveFive, vmSell, vmUpgrade } from "@/lib/client-actions";
 import { sounds } from "@/lib/fx";
 import { LEVEL_COST, MAX_LEVEL } from "@/lib/card-levels";
@@ -180,8 +181,9 @@ export default function VmCards({
         </div>
       </section>
 
-      {card && (
-        <div className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-[560px] rounded-[26px] bg-[#0c1222]/95 p-5 ring-1 ring-white/15 backdrop-blur-xl">
+      {card &&
+        createPortal(
+        <div className="fixed inset-x-3 bottom-3 z-[60] text-white mx-auto max-w-[560px] rounded-[26px] bg-[#0c1222]/95 p-5 ring-1 ring-white/15 backdrop-blur-xl">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="text-[22px] font-semibold">
@@ -250,8 +252,9 @@ export default function VmCards({
               </button>
             </div>
           )}
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
 
       {locked.length > 0 && (
         <section>

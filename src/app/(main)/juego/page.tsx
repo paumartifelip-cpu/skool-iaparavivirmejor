@@ -34,6 +34,7 @@ import { applyProtectors, autoFive, pendingIntros, protectorsOf, unopenedPacks }
 import { duoState } from "@/lib/vm-duo";
 import { QUESTIONS, TEAMS, TEAM_IDS } from "@/lib/vm-rules";
 import { flag } from "@/lib/world-rules";
+import { OLD_GAMES } from "@/lib/game-nav";
 
 export const metadata = { title: "La vuelta al mundo" };
 
@@ -292,6 +293,24 @@ export default async function JuegoPage() {
           </Link>
         </p>
       )}
+
+      {/* Los juegos de antes siguen funcionando */}
+      <section>
+        <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Más juegos</p>
+        <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-7">
+          {[{ href: "/tienda?ver=cofre", name: "Cofre gratis", emoji: "🎁", bg: "linear-gradient(160deg,#ffcd2e,#c77700)" }, ...OLD_GAMES].map((g) => (
+            <Link key={g.href} href={g.href} className="group flex flex-col items-center gap-2 text-center">
+              <span
+                className="grid aspect-square w-full place-items-center rounded-[22px] text-[34px] ring-1 ring-white/10 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_0_30px_-6px_rgba(255,255,255,.4)] group-hover:ring-white/50"
+                style={{ background: g.bg }}
+              >
+                {g.emoji}
+              </span>
+              <span className="text-[13px] leading-tight text-white/75">{g.name}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

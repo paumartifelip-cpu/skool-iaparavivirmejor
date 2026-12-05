@@ -97,7 +97,7 @@ export function welcomeBack(userId: string) {
   );
 }
 
-const HIDDEN_OLD_GAMES = true;
+const HIDDEN_OLD_GAMES = false;
 
 export type Notice = { code: string; emoji: string; title: string; text: string; href: string | null };
 

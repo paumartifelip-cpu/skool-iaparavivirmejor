@@ -10,7 +10,7 @@ export default function VmNav({
   shop,
   cards,
 }: {
-  current: "mapa" | "personajes" | "tienda" | "admin";
+  current: "mapa" | "personajes" | "tienda" | "pasaporte" | "como" | "admin";
   team: TeamId | null;
   coins: number;
   shop: boolean;
@@ -19,10 +19,12 @@ export default function VmNav({
   const items: [string, string, string][] = [["mapa", "Mapa", "/juego"]];
   if (cards) items.push(["personajes", "Personajes", "/juego/personajes"]);
   if (shop) items.push(["tienda", "Tienda", "/juego/tienda"]);
+  items.push(["pasaporte", "Pasaporte", "/juego/pasaporte"]);
+  items.push(["como", "Cómo se juega", "/juego/como"]);
   if (current === "admin") items.push(["admin", "Panel", "/juego/admin"]);
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">
-      <nav className="flex items-center gap-1 rounded-full bg-white/[.06] p-1 ring-1 ring-white/10" aria-label="Juego">
+      <nav className="flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10" aria-label="Juego">
         {items.map(([id, name, href]) => (
           <Link
             key={id}
