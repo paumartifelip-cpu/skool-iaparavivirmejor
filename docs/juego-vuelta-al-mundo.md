@@ -309,21 +309,46 @@ Dentro de la escuela, en la campana y en la portada del juego:
 
 ---
 
-## 9. Alumnos nuevos (su primera semana)
+## 9. Se aprende jugando: cada cosa se abre cuando toca
+
+Como en los mejores juegos de móvil: el primer nivel tiene una sola cosa y cada paso añade otra. **Nadie ve todo de golpe y nadie tiene que leer instrucciones.** Vale para todos, también para los que ya están cuando se abre el juego.
+
+### 9.1 Qué se abre y cuándo
+
+| Cuándo | Qué se abre |
+|---|---|
+| **Día 1** | Solo atacar **países libres** |
+| **Día 2** | La racha |
+| **Cuando cae tu primer país** (uno que tu equipo conquista y en el que has ganado al menos un ataque) | La **tienda** |
+| **Cuando ganas 3 ataques** | **Retar** países de otros equipos |
+| **Cuando acabas tu primer curso** | Los **sobres**, tus personajes y «tus 5» |
+| **Semana 2** | La racha compartida y **regalar** |
+
+- Cada cosa se abre **con una pantalla y una sola frase**, por ejemplo: «🛒 ¡Se abre la tienda! Aquí vendes repetidos y compras sobres».
+- Lo que aún no está abierto **no se ve** (ni botones grises ni candados en el menú).
+- **Lo que se abre no se vuelve a cerrar nunca.**
+- El servidor también lo comprueba: si alguien intenta usar algo que aún no tiene abierto, se rechaza.
+- Los administradores lo ven todo abierto, para poder probar.
+- Los premios que se ganan antes de tener algo abierto **se guardan** y se entregan al abrirlo (por ejemplo, un sobre ganado antes de acabar el primer curso).
+
+### 9.2 La primera semana
 
 - **Día 1:**
   - le toca equipo, con una animación de bienvenida;
-  - hace un **ataque guiado** a un país libre, con 3 preguntas fáciles: gana aunque falle;
-  - recibe su primer sobre.
+  - hace un **ataque guiado** a un país libre, con 3 preguntas fáciles: gana aunque falle.
 - **Primeros 7 días:**
   - **no le pueden elegir como defensor**, así que no puede perder;
   - en los países libres gana con 3 aciertos.
-- **Cada cosa aparece cuando toca**, con una frase:
-  - día 2: la racha;
-  - al acabar su primer curso: personajes y «tus 5»;
-  - primera defensa, al acabar la primera semana: los retos;
-  - semana 2: la racha compartida y regalar;
-  - con 3 personajes: niveles y tienda.
+
+### 9.3 Cada personaje nuevo se presenta
+
+Cuando consigues un personaje que no tenías (por un curso, un sobre o un regalo), sale **a pantalla completa** con su imagen, su nombre y **una sola frase** que dice lo que hace:
+
+> ¡Nuevo! **Robin Bolsillos**: tus victorias hacen +1 de daño.
+
+- Se enseña **una vez por personaje**. Si llegan varios a la vez, salen uno detrás de otro.
+- La frase sale de su habilidad y su nivel, así que siempre está bien aunque se cambien los números.
+- Si llega mientras estás respondiendo un ataque, espera a que acabes.
 
 ---
 
@@ -401,6 +426,8 @@ Dentro de la escuela, en la campana y en la portada del juego:
 | Se publica o despublica una pregunta durante un reto | El reto guarda sus 5 preguntas al empezar, así que no le afecta |
 | Cambias tus 5 durante un reto | El reto usa los 5 que llevabas al empezarlo |
 | Regalar a alguien de otro equipo | El servidor lo rechaza |
+| Usar algo que aún no se ha abierto (9.1) | El servidor lo rechaza |
+| Ganas un premio de algo que aún no tienes abierto | Se guarda y se entrega al abrirlo |
 
 ---
 
@@ -418,6 +445,7 @@ Se añaden a `npm run check:data`:
 - Nadie tiene un personaje de curso sin haber acabado el curso, salvo los regalos permitidos.
 - Nadie con saldo negativo (ya existe).
 - Ninguna pregunta de un reto deja de existir.
+- Nadie tiene usado algo que aún no se le ha abierto (9.1): ni retos sin 3 victorias, ni compras sin tienda abierta.
 
 ---
 
@@ -477,7 +505,7 @@ Cada paso se prueba con alumnos de prueba, en ordenador y en móvil, antes de pa
 | **1. Equipos y mapa** | Los 4 equipos, capitales, mapa, ataques a países libres y lecciones que defienden | Un alumno de prueba conquista un país pequeño |
 | **2. Robar** | Retos, 24 h, rescate, avisos en la campana y desgaste | Dos alumnos de prueba se roban un país y lo recuperan |
 | **3. Personajes** | Habilidades, tus 5, sobres de victoria y regalar | Cada habilidad probada con su efecto |
-| **4. Lo que hace volver** | Racha compartida, protectores y primera semana guiada | Un alumno nuevo de prueba pasa su primera semana sin perder |
+| **4. Lo que hace volver** | Racha compartida, protectores, primera semana guiada, cosas que se abren poco a poco y presentación de personajes nuevos | Un alumno nuevo de prueba pasa su primera semana sin perder |
 | **5. Lo social** | Hoja para el directo, trofeos del mes y continentes | La hoja del lunes sale con datos de prueba |
 | **6. Extras** | Tienda del día y panel para crear personajes | — |
 
