@@ -33,17 +33,39 @@ function projector(v: View) {
     return [W / 2 + x * k * R, H / 2 - y * k * R, false];
   };
 }
-function ringPath(flat: number[], P: ReturnType<typeof projector>) {
+type Box = { x0: number; y0: number; x1: number; y1: number };
+/** Contorno de un trozo de país. Vacío si queda detrás del globo o fuera de la pantalla (así, con mucho zoom, solo se dibuja lo que se ve). */
+function ringPath(flat: number[], P: ReturnType<typeof projector>, vb?: Box) {
   let d = "";
   let any = false;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (let i = 0; i < flat.length; i += 2) {
     const [x, y, f] = P(flat[i], flat[i + 1]);
     if (f) any = true;
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
     d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
   }
-  return any ? d + "Z" : "";
+  if (!any) return "";
+  if (vb && (x1 < vb.x0 || x0 > vb.x1 || y1 < vb.y0 || y0 > vb.y1)) return "";
+  return d + "Z";
 }
-const clampView = (n: View): View => ({ lam: ((((n.lam + 180) % 360) + 360) % 360) - 180, phi: Math.max(-75, Math.min(75, n.phi)), z: Math.max(0.6, Math.min(4, n.z)) });
+const MAX_Z = 14;
+/** A partir de este zoom se usa el mapa de alta definición (se descarga la primera vez que hace falta). */
+const HD_Z = 1.8;
+type HD = Record<string, number[][]>;
+let hdCache: HD | null = null;
+let hdLoading: Promise<HD | null> | null = null;
+function loadHD() {
+  hdLoading ??= fetch("/world-hd.json")
+    .then((r) => (r.ok ? (r.json() as Promise<HD>) : null))
+    .then((j) => (hdCache = j))
+    .catch(() => null);
+  return hdLoading;
+}
+const clampView = (n: View): View => ({ lam: ((((n.lam + 180) % 360) + 360) % 360) - 180, phi: Math.max(-75, Math.min(75, n.phi)), z: Math.max(0.6, Math.min(MAX_Z, n.z)) });
 const noop = () => () => {};
 /** Oscurece un color #rrggbb (para el canto de los países, que parezcan en relieve). */
 function shade(hex: string, f: number) {
@@ -124,6 +146,16 @@ export default function VmGlobe({
   });
   const idle = useRef(0);
   const [hover, setHover] = useState<string | null>(null);
+  const [hd, setHd] = useState<HD | null>(hdCache);
+  const wantHD = view.z >= HD_Z * 0.85;
+  useEffect(() => {
+    if (!wantHD || hd) return;
+    let alive = true;
+    loadHD().then((j) => alive && j && setHd(j));
+    return () => {
+      alive = false;
+    };
+  }, [wantHD, hd]);
   const busy = useRef(false);
   useEffect(() => {
     busy.current = !!hover || !!selected;
@@ -194,12 +226,32 @@ export default function VmGlobe({
     onSelect(id);
     flyTo(c.ll[0], c.ll[1], Math.max(v.current.z, c.t <= 2 ? 2.2 : c.t === 3 ? 1.6 : 1.25));
   }
+  // Dos dedos: pellizcar para acercar o alejar
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ d0: number; z0: number } | null>(null);
+  const spread = () => {
+    const [a, b] = [...touches.current.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y) || 1;
+  };
   function onDown(e: React.PointerEvent) {
     fly.current = null;
     vel.current = { lam: 0, phi: 0 };
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.current.size === 2) {
+      pinch.current = { d0: spread(), z0: v.current.z };
+      if (drag.current) drag.current.moved = true; // que no cuente como tocar un país
+      (e.target as Element).setPointerCapture?.(e.pointerId);
+      return;
+    }
     drag.current = { x: e.clientX, y: e.clientY, moved: false };
   }
   function onMove(e: React.PointerEvent) {
+    if (touches.current.has(e.pointerId)) touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch.current && touches.current.size === 2) {
+      v.current = clampView({ ...v.current, z: pinch.current.z0 * (spread() / pinch.current.d0) });
+      setView(v.current);
+      return;
+    }
     const d = drag.current;
     if (!d || !e.buttons) return;
     const dx = e.clientX - d.x;
@@ -215,13 +267,22 @@ export default function VmGlobe({
     v.current = clampView({ ...v.current, lam: v.current.lam - dx * k, phi: v.current.phi + dy * k });
     setView(v.current);
   }
-  function onUp() {
+  function onUp(e: React.PointerEvent) {
+    touches.current.delete(e.pointerId);
+    if (touches.current.size < 2) pinch.current = null;
+    // Si queda un dedo, sigue arrastrando desde donde está (sin saltos)
+    const left = touches.current.size === 1 ? [...touches.current.values()][0] : null;
+    if (left && drag.current) {
+      drag.current.x = left.x;
+      drag.current.y = left.y;
+      return;
+    }
     idle.current = performance.now();
     setTimeout(() => (drag.current = null), 0);
   }
   function zoom(f: number) {
     sounds.pop();
-    flyTo(v.current.lam, v.current.phi, Math.max(0.85, Math.min(4, v.current.z * f)));
+    flyTo(v.current.lam, v.current.phi, Math.max(0.85, Math.min(MAX_Z, v.current.z * f)));
   }
 
   const P = projector(view);
@@ -230,13 +291,15 @@ export default function VmGlobe({
     if (c?.owner) return TEAMS[c.owner].color;
     return on ? FREE_ON : FREE;
   };
-  const lift = Math.max(3.5, 6 * Math.sqrt(view.z)); // alto del relieve
+  const lift = Math.min(12, Math.max(3.5, 6 * Math.sqrt(view.z))); // alto del relieve
   // Las fronteras del mapa no encajan al milímetro: un trazo gordo del color de cada país tapa los huecos (crece con el zoom)
-  const seal = 1.6 + view.z * 1.6;
+  const seal = hd && view.z >= HD_Z ? 2 + view.z * 0.45 : 1.6 + view.z * 1.6;
   const grid = mounted ? GRID.map((g) => linePath(g, P)).join("") : "";
+  const vb: Box = { x0: W / 2 - box.w / 2 - 40, y0: H / 2 - box.h / 2 - 40, x1: W / 2 + box.w / 2 + 40, y1: H / 2 + box.h / 2 + 40 };
+  const useHD = hd && view.z >= HD_Z;
   const shapes = (mounted ? WORLD : [])
     .filter((c) => c.g.length)
-    .map((c) => ({ c, d: c.g.map((r) => ringPath(r, P)).join("") }))
+    .map((c) => ({ c, d: ((useHD && hd[c.id]) || c.g).map((r) => ringPath(r, P, vb)).join("") }))
     .filter((x) => x.d);
   const marks = (mounted ? WORLD : [])
     .map((c) => {
