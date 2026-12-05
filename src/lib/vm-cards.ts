@@ -14,9 +14,18 @@ import {
   PITY,
   SELL_PRICE,
   VERSION_LEVEL,
+  ABILITIES,
+  BIG_PACK,
+  CHAR_PRICE,
+  DEAL_OFF,
+  DEALS,
+  EXTRA_ATTACK_PRICE,
+  GOLD_PACK_PRICE,
+  MAX_EXTRA_BUY,
+  type AbilityKind,
   type Version,
 } from "./vm-rules";
-import { abilityOf, myCards, powersOf, rawFive, teamOf, writeFive } from "./vm";
+import { abilityOf, addExtra, extraToday, myCards, powersOf, rawFive, teamOf, writeFive } from "./vm";
 
 /**
  * Personajes de «La vuelta al mundo»: sobres (con Oro y Leyenda), candados, tienda, regalos y tus 5.
@@ -100,7 +109,7 @@ const pickWeighted = <T,>(items: T[], w: (x: T) => number): T => {
 };
 
 /** Abre un sobre (6.1). Lo que sale lo decide el servidor. */
-function openPackFor(userId: string): Drop {
+function openPackFor(userId: string, forced?: "oro"): Drop {
   const mine = myCards(userId);
   const luck = (powersOf(userId).suerte?.value ?? 0) / 100;
   const m = db.prepare("SELECT pity FROM vm_members WHERE user_id = ?").get(userId) as { pity: number } | undefined;
@@ -108,7 +117,8 @@ function openPackFor(userId: string): Drop {
   const all = pool();
   let roll = randomInt(100);
   let kind: Drop["kind"];
-  if (pity + 1 >= PITY) kind = "leyenda";
+  if (forced) kind = forced;
+  else if (pity + 1 >= PITY) kind = "leyenda";
   else if (roll < PACK_ODDS.leyenda) kind = "leyenda";
   else if ((roll -= PACK_ODDS.leyenda) < PACK_ODDS.special) kind = "especial";
   else if ((roll -= PACK_ODDS.special) < PACK_ODDS.oro) kind = "oro";
@@ -164,9 +174,12 @@ export function unopenedPacks(userId: string) {
 
 export function openOnePack(userId: string): Drop {
   return tx(() => {
-    const p = db.prepare("SELECT id FROM vm_packs WHERE user_id = ? AND opened_at IS NULL ORDER BY created_at LIMIT 1").get(userId) as { id: string } | undefined;
+    // Los sobres dorados primero (se han pagado caros: que se vean ya)
+    const p = db
+      .prepare("SELECT id, source FROM vm_packs WHERE user_id = ? AND opened_at IS NULL ORDER BY source = 'oro' DESC, created_at LIMIT 1")
+      .get(userId) as { id: string; source: string } | undefined;
     if (!p) throw new UserError("No tienes sobres sin abrir.");
-    const drop = openPackFor(userId);
+    const drop = openPackFor(userId, p.source === "oro" ? "oro" : undefined);
     const r = db.prepare("UPDATE vm_packs SET opened_at = datetime('now'), result = ? WHERE id = ? AND opened_at IS NULL").run(JSON.stringify(drop), p.id);
     if (!r.changes) throw new UserError("Ese sobre ya estaba abierto.");
     return drop;
@@ -334,5 +347,115 @@ export function buyProtector(userId: string) {
     if (balanceOf(userId) < PROTECTOR_PRICE) throw new UserError(`Te faltan monedas: un protector cuesta ${PROTECTOR_PRICE}.`);
     coins(userId, -PROTECTOR_PRICE, "mundo_tienda", `prot:${Date.now()}:${randomInt(1e9)}`, "Tienda: protector de racha");
     db.prepare("UPDATE vm_members SET protectors = protectors + 1 WHERE user_id = ?").run(userId);
+  });
+}
+
+// ---------- Tienda: todos los personajes, ofertas del día y más ----------
+
+/** Las ofertas de hoy: 3 personajes al azar del día, iguales para todos. */
+function dealIds(day = dayKey()): Set<string> {
+  const h = (x: string) => {
+    let n = 2166136261;
+    for (const ch of x) n = Math.imul(n ^ ch.charCodeAt(0), 16777619) >>> 0;
+    return n;
+  };
+  return new Set(
+    pool()
+      .map((c) => ({ id: c.id, k: h(`${day}:${c.id}`) }))
+      .sort((a, b) => a.k - b.k)
+      .slice(0, DEALS)
+      .map((c) => c.id),
+  );
+}
+const charPrice = (rarity: string, deal: boolean) => Math.round((CHAR_PRICE[rarity] ?? CHAR_PRICE.comun) * (deal ? 1 - DEAL_OFF : 1));
+
+export type ShopChar = {
+  id: string;
+  name: string;
+  image: string | null;
+  focus: number;
+  rarity: string;
+  ability: string;
+  kind: AbilityKind;
+  text: string;
+  course: string | null;
+  state: "tienes" | "candado" | "libre";
+  price: number;
+  full: number;
+  deal: boolean;
+  copyPrice: number;
+};
+
+/** Todos los personajes que se pueden conseguir, con lo que cuestan para ti. */
+export function shopCatalog(userId: string): ShopChar[] {
+  const mine = new Set(myCards(userId).map((c) => c.id));
+  const locked = new Set((db.prepare("SELECT card_id FROM vm_locked WHERE user_id = ?").all(userId) as { card_id: string }[]).map((r) => r.card_id));
+  const deals = dealIds();
+  const titles = new Map((db.prepare("SELECT id, title FROM courses").all() as { id: string; title: string }[]).map((r) => [r.id, r.title]));
+  return pool()
+    .map((c) => {
+      const ab = abilityOf(c)!;
+      const deal = deals.has(c.id);
+      return {
+        id: c.id,
+        name: c.name,
+        image: c.image,
+        focus: c.focus,
+        rarity: c.rarity,
+        ability: ABILITIES[ab].name,
+        kind: ABILITIES[ab].kind,
+        text: abilityText(ab, 1),
+        course: c.course_id ? (titles.get(c.course_id) ?? null) : null,
+        state: mine.has(c.id) ? ("tienes" as const) : locked.has(c.id) ? ("candado" as const) : ("libre" as const),
+        price: charPrice(c.rarity, deal),
+        full: charPrice(c.rarity, false),
+        deal,
+        copyPrice: BUY_PRICE[c.rarity] ?? BUY_PRICE.comun,
+      };
+    })
+    .sort((a, b) => Number(b.deal) - Number(a.deal) || a.name.localeCompare(b.name, "es"));
+}
+
+/** Comprar un personaje que no tienes. Los de curso llegan con candado: se despiertan al acabar su curso. */
+export function buyCharacter(userId: string, cardId: unknown) {
+  if (typeof cardId !== "string") throw new UserError("Ese personaje no existe.");
+  return tx(() => {
+    const c = pool().find((x) => x.id === cardId);
+    if (!c) throw new UserError("Ese personaje no está en la tienda.");
+    if (db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, cardId)) throw new UserError("Ya lo tienes: compra copias para subirlo de nivel.");
+    if (db.prepare("SELECT 1 FROM vm_locked WHERE user_id = ? AND card_id = ?").get(userId, cardId)) throw new UserError("Ya lo tienes con candado: acaba su curso para despertarlo.");
+    const price = charPrice(c.rarity, dealIds().has(c.id));
+    if (balanceOf(userId) < price) throw new UserError(`Te faltan monedas: cuesta ${price}.`);
+    coins(userId, -price, "mundo_tienda", `char:${cardId}:${Date.now()}`, `Tienda: ${c.name}`);
+    if (c.course_id) {
+      db.prepare("INSERT INTO vm_locked (user_id, card_id, version) VALUES (?, ?, 'normal')").run(userId, cardId);
+      return { locked: true, name: c.name };
+    }
+    db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(newId(), userId, cardId);
+    return { locked: false, name: c.name };
+  });
+}
+
+/** Lote de sobres (más barato que uno a uno) o un sobre dorado (Oro seguro). */
+export function buyBundle(userId: string, what: unknown) {
+  if (what !== "lote" && what !== "oro") throw new UserError("Eso no está en la tienda.");
+  return tx(() => {
+    const price = what === "lote" ? BIG_PACK.price : GOLD_PACK_PRICE;
+    if (balanceOf(userId) < price) throw new UserError(`Te faltan monedas: cuesta ${price}.`);
+    const ref = `${what}:${Date.now()}-${randomInt(1e9)}`;
+    coins(userId, -price, "mundo_tienda", ref, what === "lote" ? `Tienda: lote de ${BIG_PACK.n} sobres` : "Tienda: sobre dorado");
+    const n = what === "lote" ? BIG_PACK.n : 1;
+    for (let i = 0; i < n; i++) db.prepare("INSERT INTO vm_packs (id, user_id, source, ref) VALUES (?, ?, ?, ?)").run(newId(), userId, what === "oro" ? "oro" : "tienda", `${ref}:${i}`);
+    return n;
+  });
+}
+
+/** Un ataque más para hoy (como mucho 2 comprados al día). */
+export function buyExtraAttack(userId: string) {
+  return tx(() => {
+    if (extraToday(userId).bought >= MAX_EXTRA_BUY) throw new UserError(`Hoy ya has comprado ${MAX_EXTRA_BUY} ataques de más. Mañana, más.`);
+    if (balanceOf(userId) < EXTRA_ATTACK_PRICE) throw new UserError(`Te faltan monedas: cuesta ${EXTRA_ATTACK_PRICE}.`);
+    coins(userId, -EXTRA_ATTACK_PRICE, "mundo_tienda", `extra:${Date.now()}-${randomInt(1e9)}`, "Tienda: ataque extra");
+    addExtra(userId, "bought", 1);
   });
 }

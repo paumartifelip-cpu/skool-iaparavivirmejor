@@ -8,7 +8,7 @@ import { db } from "./db";
 import { guard, UserError } from "./errors";
 import { limit } from "./rate-limit";
 import { answerStep, currentStep, ensureMember, requireUnlock, startAttack, vmTick } from "./vm";
-import { buyCopy, buyPack, buyProtector, giftCopy, markIntros, openOnePack, saveFive, sellCopy, upgrade } from "./vm-cards";
+import { buyBundle, buyCharacter, buyCopy, buyExtraAttack, buyPack, buyProtector, giftCopy, markIntros, openOnePack, saveFive, sellCopy, upgrade } from "./vm-cards";
 import { isTeam } from "./vm-rules";
 import { duoAnswer, duoInvite, duoLeave } from "./vm-duo";
 
@@ -59,6 +59,31 @@ async function vmBuyPackImpl() {
   const user = await player();
   requireUnlock(user, "tienda");
   buyPack(user.id);
+  revalidatePath("/juego");
+  return { balance: balanceOf(user.id) };
+}
+
+async function vmBuyCharacterImpl(cardId: string) {
+  const user = await player();
+  requireUnlock(user, "tienda");
+  const r = buyCharacter(user.id, cardId);
+  revalidatePath("/juego");
+  return { ...r, balance: balanceOf(user.id) };
+}
+
+async function vmBuyBundleImpl(what: "lote" | "oro") {
+  const user = await player();
+  requireUnlock(user, "tienda");
+  const n = buyBundle(user.id, what);
+  revalidatePath("/juego");
+  return { n, balance: balanceOf(user.id) };
+}
+
+async function vmBuyExtraImpl() {
+  const user = await player();
+  requireUnlock(user, "tienda");
+  if (user.role === "admin") throw new UserError("Los administradores no atacan: solo miran.");
+  buyExtraAttack(user.id);
   revalidatePath("/juego");
   return { balance: balanceOf(user.id) };
 }
@@ -209,6 +234,15 @@ export async function vmOpenPack(...a: Parameters<typeof vmOpenPackImpl>) {
 }
 export async function vmBuyPack(...a: Parameters<typeof vmBuyPackImpl>) {
   return guard(vmBuyPackImpl, a);
+}
+export async function vmBuyCharacter(...a: Parameters<typeof vmBuyCharacterImpl>) {
+  return guard(vmBuyCharacterImpl, a);
+}
+export async function vmBuyBundle(...a: Parameters<typeof vmBuyBundleImpl>) {
+  return guard(vmBuyBundleImpl, a);
+}
+export async function vmBuyExtra(...a: Parameters<typeof vmBuyExtraImpl>) {
+  return guard(vmBuyExtraImpl, a);
 }
 export async function vmBuyProtector(...a: Parameters<typeof vmBuyProtectorImpl>) {
   return guard(vmBuyProtectorImpl, a);

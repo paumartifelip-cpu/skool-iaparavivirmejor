@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { vmBuyCopy, vmGift, vmOpenPack, vmSaveFive, vmSell, vmUpgrade } from "@/lib/client-actions";
 import { sounds } from "@/lib/fx";
 import { LEVEL_COST, MAX_LEVEL } from "@/lib/card-levels";
-import { FIVE, SELL_PRICE } from "@/lib/vm-rules";
+import { FIVE, KIND_COLOR, SELL_PRICE, type AbilityKind } from "@/lib/vm-rules";
 import VmPackReveal, { type Drop } from "./VmPackReveal";
 
 export type CardView = {
@@ -21,12 +21,12 @@ export type CardView = {
   version: string;
   text: string | null;
   abilityName: string | null;
-  kind: "atacar" | "defender" | "premios" | null;
+  kind: AbilityKind | null;
 };
 type Locked = { id: string; name: string; image: string | null; version: string; course: string | null };
 type Mate = { id: string; name: string };
 
-const KIND = { atacar: "#30d158", defender: "#3b8bff", premios: "#ff9f0a" } as const;
+const KIND = KIND_COLOR;
 const ring = (v: string) => (v === "leyenda" ? "ring-2 ring-[#bf5af2] shadow-[0_0_40px_-6px_rgba(191,90,242,.7)]" : v === "oro" ? "ring-2 ring-[#ffd60a] shadow-[0_0_30px_-8px_rgba(255,214,10,.6)]" : "ring-1 ring-white/10");
 
 /** Tus personajes: sobres, tus 5, subir de nivel y, si lo tienes abierto, vender, comprar y regalar. */

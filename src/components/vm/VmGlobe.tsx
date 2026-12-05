@@ -7,7 +7,7 @@ import type { Country } from "@/lib/world-rules";
 import { TEAMS, type TeamId } from "@/lib/vm-rules";
 
 /** País tal y como lo pinta el mapa. */
-export type GlobeCountry = { id: string; owner: TeamId | null; capital: boolean; defense: number; max: number; progress: number };
+export type GlobeCountry = { id: string; owner: TeamId | null; capital: boolean; defense: number; max: number; progress: number; shield?: boolean };
 
 const WORLD = WORLD_DATA as Country[];
 const BY_ID = new Map(WORLD.map((c) => [c.id, c]));

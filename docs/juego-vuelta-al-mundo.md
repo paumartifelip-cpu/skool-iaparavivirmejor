@@ -115,7 +115,7 @@ Hacen falta unas 1.720 victorias para conquistar el mapa entero. Con unas 190 vi
 
 ### 4.1 Límites
 
-- **3 ataques al día** por persona *(ajustable)*. El día es el de España: cambia a las 00:00.
+- **3 ataques al día** por persona *(ajustable)*. El día es el de España: cambia a las 00:00. Se suman los de la habilidad Ataque extra, los comprados en la tienda y los ganados con Contraataque.
 - Puedes tener **5 retos abiertos a la vez** como atacante, esperando a que el rival responda.
 - No puedes atacar un país de tu propio equipo.
 
@@ -220,6 +220,10 @@ Cada habilidad tiene un efecto que **sube con el nivel** del personaje, del 1 al
 | **Botín** | 🟠 Premios | +2 / +4 / +6 monedas por victoria |
 | **Suerte** | 🟠 Premios | Sobres mejores: más probabilidad de copias de rareza alta (+10 / +20 / +30 %) |
 | **Equipo** | 🟠 Premios | Cuando ganas, cada compañero que ha jugado hoy recibe +1 / +1 / +2 monedas (como mucho 20 al día por persona) |
+| **Ladrón** | 🔴 Pique | Cuando ganas un reto, le robas 3 / 5 / 8 monedas a quien tenía que defender (nunca más de las que tiene). Le llega un aviso |
+| **Burla** | 🔴 Pique | Cuando ganas un reto, +3 / +5 / +8 monedas y todo el otro equipo recibe tu burla en sus avisos |
+| **Contraataque** | 🔴 Pique | Si ganas una defensa, tienes 1 / 1 / 2 ataques más ese día para devolverla |
+| **Escudo** | 🔵 Defender | Si ganas una defensa, nadie puede retar ese país durante 6 / 12 / 24 h (en el mapa sale «🛡️ Con escudo») |
 
 **Reglas para que no se descontrole:**
 - Si llevas **varios personajes con la misma habilidad**, **solo cuenta el mejor**. No se suman.
@@ -243,6 +247,15 @@ Cada habilidad tiene un efecto que **sube con el nivel** del personaje, del 1 al
 | El camino | Salvavidas |
 | Vive mejor | Suerte |
 | En directo y en comunidad | Equipo |
+
+**Personajes con habilidad propia** (manda sobre la de su familia):
+
+| Personaje | Habilidad |
+|---|---|
+| Ladrón Honrado | Ladrón |
+| Don Modesto | Burla |
+| Agente Doble | Contraataque |
+| Rey Baúl | Escudo |
 
 **Personajes especiales:**
 
@@ -309,6 +322,23 @@ Cada habilidad tiene un efecto que **sube con el nivel** del personaje, del 1 al
   - comprar protectores de racha: 50 monedas, y como mucho 2 guardados;
   - todo lo de «Para lucir» de la tienda actual, que se queda.
 - Ningún movimiento puede dejar a nadie con saldo negativo.
+
+### 6.2 bis La tienda
+
+Todo con monedas de la escuela, **nunca con dinero real**:
+
+| Qué | Precio *(ajustable)* | Qué hace |
+|---|---|---|
+| **Todos los personajes** | común 150 · plata 350 · oro 800 | Compras la versión normal de cualquier personaje que no tengas. Los especiales son tuyos ya; **los de un curso llegan con candado 🔒** y se despiertan cuando acabas el curso (así sigue mandando aprender) |
+| **Ofertas de hoy** | −40 % | 3 personajes al azar cada día, los mismos para todos. Cambian a medianoche |
+| **Copias** | común 20 · plata 60 · oro 160 | De personajes que ya tienes, para subirlos de nivel |
+| **Sobre** | 60 | Como siempre |
+| **Lote de 5 sobres** | 250 | Te ahorras 50 |
+| **Sobre dorado** | 450 | Trae seguro un Oro de un personaje cualquiera. Se abre antes que los demás |
+| **Ataque extra** | 40 | Un ataque más hoy. Como mucho 2 comprados al día |
+| **Protector de racha** | 50 | Como mucho 2 guardados |
+
+Las Leyendas no se compran: solo salen en sobres.
 
 ### 6.3 Vender en la tienda
 

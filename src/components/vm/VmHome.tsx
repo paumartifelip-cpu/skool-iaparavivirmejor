@@ -92,7 +92,8 @@ export default function VmHome({
     else if (c.owner && c.owner === myTeam) status = `Es de tu equipo · aguanta ${c.defense} de ${c.max}`;
     else if (c.owner) {
       status = `Del equipo ${TEAMS[c.owner].name} · aguanta ${c.defense} de ${c.max}`;
-      if (canReto) action = "attack";
+      if (c.shield) status += " · 🛡️ Con escudo: ahora no se puede retar";
+      else if (canReto) action = "attack";
       else if (myTeam) status += ". Podrás retarlo cuando ganes 3 ataques.";
     } else {
       status = myTeam ? (c.progress ? `Libre · tu equipo lleva ${c.progress} de ${c.max}` : `Libre · hacen falta ${c.max} victorias`) : `Libre · ${c.max} de defensa`;

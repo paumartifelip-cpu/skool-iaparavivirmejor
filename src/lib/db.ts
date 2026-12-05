@@ -566,6 +566,8 @@ function migrate(db: DatabaseSync) {
     CREATE TABLE IF NOT EXISTS vm_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     -- Tus 5 de quien no está en un equipo (los administradores): así también pueden elegirlos y verlos
     CREATE TABLE IF NOT EXISTS vm_five_solo (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, five TEXT NOT NULL DEFAULT '[]');
+    -- Ataques de más de un día: comprados en la tienda o ganados con Contraataque
+    CREATE TABLE IF NOT EXISTS vm_extra (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, bought INTEGER NOT NULL DEFAULT 0, won INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day));
     CREATE TABLE IF NOT EXISTS vm_unlocks (
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       code TEXT NOT NULL,
@@ -639,6 +641,8 @@ function migrate(db: DatabaseSync) {
   addColumn(db, "vm_members", "protectors", "INTEGER NOT NULL DEFAULT 0"); // protectores de racha guardados (como mucho 2)
   // Ya no hay capitales: las 4 que se sembraban al principio (sin defensa) quedan libres para conquistar.
   db.exec(`DELETE FROM vm_countries WHERE defense IS NULL AND country IN ('IS', 'PA', 'TN', 'LK');`);
+  // Escudo: hasta cuándo no se puede retar un país
+  addColumn(db, "vm_countries", "shield_until", "TEXT");
 
   // Rarezas: de común/rara/épica/legendaria a normal/plata/oro.
   db.exec("UPDATE cards SET rarity = 'plata' WHERE rarity IN ('rara', 'epica'); UPDATE cards SET rarity = 'oro' WHERE rarity = 'legendaria';");

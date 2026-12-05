@@ -27,6 +27,16 @@ export const maxDef = (id: string, tier: number) => MAX_DEF[tier] * (HOME.has(id
 export const startDefense = (id: string, tier: number) => Math.ceil(maxDef(id, tier) / 2);
 
 export const ATTACKS_PER_DAY = 3;
+// ---------- Tienda ----------
+/** Comprar un personaje que no tienes (los de curso llegan con candado hasta que acabas el curso). */
+export const CHAR_PRICE: Record<string, number> = { comun: 150, plata: 350, oro: 800 };
+/** Ofertas del día: 3 personajes con descuento, iguales para todos. */
+export const DEALS = 3;
+export const DEAL_OFF = 0.4;
+export const BIG_PACK = { n: 5, price: 250 };
+export const GOLD_PACK_PRICE = 450;
+export const EXTRA_ATTACK_PRICE = 40;
+export const MAX_EXTRA_BUY = 2;
 export const MAX_OPEN_RETOS = 5;
 export const QUESTIONS = 5;
 export const QUESTION_MS = 20_000;
@@ -70,9 +80,14 @@ export type AbilityId =
   | "salvavidas"
   | "botin"
   | "suerte"
-  | "equipo";
+  | "equipo"
+  | "ladron"
+  | "burla"
+  | "contra"
+  | "escudo";
 
-type Ability = { name: string; kind: "atacar" | "defender" | "premios"; values: [number, number, number]; text: (v: number) => string };
+export type AbilityKind = "atacar" | "defender" | "premios" | "pique";
+type Ability = { name: string; kind: AbilityKind; values: [number, number, number]; text: (v: number) => string };
 
 export const ABILITIES: Record<AbilityId, Ability> = {
   golpe: { name: "Golpe", kind: "atacar", values: [1, 1, 2], text: (v) => `tus victorias hacen +${v} de daño` },
@@ -88,6 +103,18 @@ export const ABILITIES: Record<AbilityId, Ability> = {
   botin: { name: "Botín", kind: "premios", values: [2, 4, 6], text: (v) => `+${v} monedas por victoria` },
   suerte: { name: "Suerte", kind: "premios", values: [10, 20, 30], text: (v) => `sobres mejores (+${v} %)` },
   equipo: { name: "Equipo", kind: "premios", values: [1, 1, 2], text: (v) => `cuando ganas, tus compañeros que han jugado hoy reciben +${v} monedas` },
+  // De pique: se notan en el otro equipo
+  ladron: { name: "Ladrón", kind: "pique", values: [3, 5, 8], text: (v) => `cuando ganas un reto, le robas ${v} monedas a quien tenía que defender` },
+  burla: { name: "Burla", kind: "pique", values: [3, 5, 8], text: (v) => `cuando ganas un reto, +${v} monedas y todo el otro equipo recibe tu burla` },
+  contra: { name: "Contraataque", kind: "pique", values: [1, 1, 2], text: (v) => `si ganas una defensa, ${v === 1 ? "un ataque más" : `${v} ataques más`} ese día para devolverla` },
+  escudo: { name: "Escudo", kind: "defender", values: [6, 12, 24], text: (v) => `si ganas una defensa, nadie puede retar ese país durante ${v} h` },
+};
+/** Personajes con una habilidad propia (manda sobre la de su familia). */
+export const CARD_ABILITY: Record<string, AbilityId> = {
+  "136d2dacd4e445a5": "ladron", // Ladrón Honrado
+  eabc83dff8194abf: "burla", // Don Modesto
+  "12889056bdd74753": "contra", // Agente Doble
+  b8063b8675b446b2: "escudo", // Rey Baúl
 };
 export const isAbility = (a: unknown): a is AbilityId => typeof a === "string" && a in ABILITIES;
 
@@ -112,7 +139,8 @@ export const SHELF_ABILITY: Record<string, AbilityId> = {
 export const FIVE = 5;
 
 /** Colores del tipo de habilidad. */
-export const KIND_COLOR = { atacar: "#30d158", defender: "#3b8bff", premios: "#ff9f0a" } as const;
+export const KIND_COLOR = { atacar: "#30d158", defender: "#3b8bff", premios: "#ff9f0a", pique: "#ff375f" } as const;
+export const KIND_NAME = { atacar: "Atacar", defender: "Defender", premios: "Premios", pique: "Pique" } as const;
 
 // ---------- Versiones de los personajes ----------
 

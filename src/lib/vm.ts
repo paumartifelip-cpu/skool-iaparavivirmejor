@@ -1,5 +1,6 @@
 import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
+import { balanceOf } from "./coins";
 import { db, tx } from "./db";
 import { UserError } from "./errors";
 import { dayKey } from "./game";
@@ -12,6 +13,7 @@ import {
   ACTIVE_DAYS,
   ATTACKS_PER_DAY,
   CAPITALS,
+  CARD_ABILITY,
   DECAY_AFTER_DAYS,
   DEFEND_HOURS,
   FIVE,
@@ -126,7 +128,8 @@ const CARD_SQL = `SELECT k.id, k.name, COALESCE(k.image, c.cover) AS image, k.fo
   FROM cards k LEFT JOIN courses c ON c.id = k.course_id`;
 
 /** Habilidad de un personaje: la suya si es especial; si es de curso, la de la familia de su curso. */
-export function abilityOf(card: { ability: string; shelf: string | null }): AbilityId | null {
+export function abilityOf(card: { id?: string; ability: string; shelf: string | null }): AbilityId | null {
+  if (card.id && CARD_ABILITY[card.id]) return CARD_ABILITY[card.id];
   if (isAbility(card.ability)) return card.ability;
   return card.shelf && SHELF_ABILITY[card.shelf] ? SHELF_ABILITY[card.shelf] : null;
 }
@@ -333,10 +336,10 @@ function pickQuestions(userId: string, n: number): string[] {
 
 // ---------- El mapa ----------
 
-type Owner = { country: string; team: TeamId; defense: number | null; since: string };
+type Owner = { country: string; team: TeamId; defense: number | null; since: string; shield: number };
 
 export function owners(): Map<string, Owner> {
-  return new Map((db.prepare("SELECT country, team, defense, since FROM vm_countries").all() as Owner[]).map((r) => [r.country, r]));
+  return new Map((db.prepare("SELECT country, team, defense, since, COALESCE(shield_until > datetime('now'), 0) AS shield FROM vm_countries").all() as Owner[]).map((r) => [r.country, r]));
 }
 function progressOf(team: TeamId): Map<string, number> {
   return new Map(
@@ -344,7 +347,7 @@ function progressOf(team: TeamId): Map<string, number> {
   );
 }
 
-export type MapCountry = { id: string; owner: TeamId | null; capital: boolean; defense: number; max: number; progress: number };
+export type MapCountry = { id: string; owner: TeamId | null; capital: boolean; defense: number; max: number; progress: number; shield?: boolean };
 
 /** Lo que necesita la pantalla del mapa, visto por un equipo (o por un administrador, sin equipo). */
 export function mapView(team: TeamId | null) {
@@ -358,6 +361,7 @@ export function mapView(team: TeamId | null) {
       capital: CAPITALS.has(c.id),
       defense: o ? (o.defense ?? 0) : 0,
       max: maxDef(c.id, c.t),
+      shield: !!o?.shield,
       progress: o ? 0 : (prog.get(c.id) ?? 0),
     };
   });
@@ -589,7 +593,23 @@ export function mondaySheet() {
 export function attacksToday(userId: string) {
   return (db.prepare("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND day = ? AND kind <> 'guiado'").get(userId, dayKey()) as { n: number }).n;
 }
-export const attacksPerDay = (userId: string) => ATTACKS_PER_DAY + pv(powersOf(userId), "extra");
+/** Ataques de más de hoy: comprados en la tienda y ganados con Contraataque. */
+export function extraToday(userId: string) {
+  const r = db.prepare("SELECT bought, won FROM vm_extra WHERE user_id = ? AND day = ?").get(userId, dayKey()) as { bought: number; won: number } | undefined;
+  return { bought: r?.bought ?? 0, won: r?.won ?? 0 };
+}
+export function addExtra(userId: string, col: "bought" | "won", n: number) {
+  db.prepare(`INSERT INTO vm_extra (user_id, day, ${col}) VALUES (?, ?, ?) ON CONFLICT(user_id, day) DO UPDATE SET ${col} = ${col} + excluded.${col}`).run(userId, dayKey(), n);
+}
+export const attacksPerDay = (userId: string) => {
+  const x = extraToday(userId);
+  return ATTACKS_PER_DAY + pv(powersOf(userId), "extra") + x.bought + x.won;
+};
+/** Hasta cuándo tiene escudo un país (o null). */
+export function shieldOf(country: string): string | null {
+  const r = db.prepare("SELECT shield_until FROM vm_countries WHERE country = ? AND shield_until > datetime('now')").get(country) as { shield_until: string } | undefined;
+  return r?.shield_until ?? null;
+}
 export function openRetos(userId: string) {
   return (db.prepare("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND status = 'esperando'").get(userId) as { n: number }).n;
 }
@@ -607,6 +627,11 @@ export function startAttack(user: Who, countryId: string): string {
     if (playing) return playing.id;
     const own = owners().get(country.id);
     if (own?.team === team) throw new UserError("Ese país ya es de tu equipo.");
+    const shield = own ? shieldOf(country.id) : null;
+    if (shield) {
+      const left = Math.max(1, Math.round((Date.parse(shield.replace(" ", "T") + "Z") - Date.now()) / 36e5));
+      throw new UserError(`🛡️ ${countryName(country.id)} tiene escudo: se podrá retar dentro de ${left === 1 ? "1 hora" : `${left} horas`}.`);
+    }
     const first = !(db.prepare("SELECT 1 FROM vm_attacks WHERE user_id = ? LIMIT 1").get(user.id));
     let kind: "libre" | "reto" | "guiado" = own ? "reto" : "libre";
     if (first && !own) kind = "guiado";
@@ -957,13 +982,51 @@ function applyReto(a: AttackRow, won: boolean, defenderUser: string | null) {
     const max = maxDef(a.country, BY_ID.get(a.country)!.t);
     if (wall) db.prepare("UPDATE vm_countries SET defense = MIN(?, defense + ?) WHERE country = ?").run(max, wall, a.country);
     effect = wall ? `${what} resiste y gana +${wall} de defensa` : `${what} resiste`;
+    // Escudo: nadie puede retar el país durante unas horas
+    const shield = pv(dp, "escudo");
+    if (shield) {
+      db.prepare("UPDATE vm_countries SET shield_until = datetime('now', ?) WHERE country = ?").run(`+${shield} hours`, a.country);
+      effect += ` · 🛡️ escudo ${shield} h`;
+    }
+    // Contraataque: ataques de más hoy para devolverla
+    const back = pv(dp, "contra");
+    if (back && defenderUser) {
+      addExtra(defenderUser, "won", back);
+      notice(defenderUser, `contra:${a.id}`, "↩️", `¡Contraataque! Tienes ${back === 1 ? "un ataque más" : `${back} ataques más`} hoy`, `Devuélvesela al equipo ${TEAMS[a.team].name}.`, "/juego");
+    }
     if (defenderUser) db.prepare("INSERT INTO vm_log (kind, country, team, from_team, user_id) VALUES ('defensa', ?, ?, ?, ?)").run(a.country, a.defender_team, a.team, defenderUser);
   }
+  if (won && a.user_id && own && own.team === a.defender_team) effect += pique(a, powers, defenderUser ?? a.defender_id, what);
   db.prepare("UPDATE vm_attacks SET status = 'terminado', damage = ?, effect = ?, finished_at = datetime('now') WHERE id = ?").run(damage, effect, a.id);
   prize(a.user_id, won, a.id, powers, what);
   if (defenderUser) prize(defenderUser, !won, `${a.id}:d`, powersOf(defenderUser), `defensa de ${what}`);
   if (a.user_id)
     notice(a.user_id, `res:${a.id}`, won ? "🏆" : "🛡️", won ? `Has ganado tu reto en ${what}` : `Te han defendido ${what}`, effect, `/juego/ataque/${a.id}`);
+}
+
+/** Habilidades de pique del que gana un reto (Ladrón y Burla). Devuelve lo que se añade al resultado. */
+function pique(a: AttackRow, powers: Powers, victim: string | null, what: string): string {
+  let out = "";
+  const name = (id: string | null) => (id ? ((db.prepare("SELECT name FROM users WHERE id = ?").get(id) as { name: string } | undefined)?.name ?? "Alguien") : "Alguien");
+  const steal = pv(powers, "ladron");
+  if (steal && victim && a.user_id) {
+    const take = Math.min(steal, Math.max(0, balanceOf(victim)));
+    if (take > 0) {
+      db.prepare("INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'mundo', ?, ?)").run(victim, -take, `robo:${a.id}`, `Te han robado en ${what}`.slice(0, 120));
+      coins(a.user_id, take, `robado:${a.id}`, `Robo en ${what}`);
+      notice(victim, `robo:${a.id}`, "🦹", `${name(a.user_id)} te ha robado ${take} monedas`, `Ha ganado el reto en ${what}. ¡Devuélvesela!`, "/juego");
+      out += ` · 🦹 ${take} monedas robadas`;
+    }
+  }
+  const mock = pv(powers, "burla");
+  if (mock && a.user_id && a.defender_team) {
+    coins(a.user_id, mock, `burla:${a.id}`, `Burla en ${what}`);
+    const who = name(a.user_id);
+    const LINES = [`¿Eso era una defensa?`, `Gracias por ${what}, lo cuidaremos bien.`, `Os espero en la próxima.`, `Demasiado fácil.`, `Estudiad un poquito más 😉`];
+    noticeTeam(a.defender_team, `burla:${a.id}`, "😜", `${who}: «${LINES[randomInt(LINES.length)]}»`, `Ha ganado el reto en ${what}. ¿Os vais a dejar?`, "/juego");
+    out += ` · 😜 burla enviada`;
+  }
+  return out;
 }
 
 /** Resumen de un ataque para la pantalla de resultado. */
