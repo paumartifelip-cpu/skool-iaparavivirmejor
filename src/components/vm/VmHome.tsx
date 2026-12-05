@@ -9,7 +9,7 @@ import { vmAttack } from "@/lib/client-actions";
 import { sounds } from "@/lib/fx";
 import WORLD_DATA from "@/lib/world-data.json";
 import { flag, type Country } from "@/lib/world-rules";
-import { TEAMS, type TeamId } from "@/lib/vm-rules";
+import { TEAM_IDS, TEAMS, type TeamId } from "@/lib/vm-rules";
 
 const NAMES = new Map((WORLD_DATA as Country[]).map((c) => [c.id, c.name]));
 const TIER = new Map((WORLD_DATA as Country[]).map((c) => [c.id, c.t]));
@@ -48,6 +48,7 @@ export default function VmHome({
   const [error, setError] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const byId = new Map(countries.map((c) => [c.id, c]));
+  const score = TEAM_IDS.map((t) => ({ t, n: countries.filter((x) => x.owner === t).length })).sort((a, b) => b.n - a.n);
   const c = sel ? byId.get(sel) : null;
 
   function choose(id: string) {
@@ -153,13 +154,29 @@ export default function VmHome({
             >
               {full ? "✕ Salir" : <>⛶<span className="hidden sm:inline"> Pantalla completa</span></>}
             </button>
+            {/* Marcador: cuántos países tiene cada equipo */}
+            <div className="pointer-events-none absolute left-3 right-16 top-3 flex flex-wrap gap-1.5 sm:left-4 sm:right-auto sm:top-4 sm:flex-col">
+              {score.map(({ t, n }, i) => (
+                <div
+                  key={t}
+                  className={`vm-in flex items-center gap-1.5 rounded-full bg-white/15 py-0.5 pl-0.5 pr-2.5 text-[12px] font-semibold sm:gap-2 sm:py-1 sm:pl-1 sm:pr-3 sm:text-[13px] text-white ring-1 backdrop-blur-md ${t === myTeam ? "ring-white/70" : "ring-white/15"}`}
+                  style={{ animationDelay: `${0.4 + i * 0.12}s` }}
+                >
+                  <span className="grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[12px] font-bold tabular-nums" style={{ background: TEAMS[t].color, color: t === "amarillo" ? "#3d2c00" : "#fff" }}>
+                    {n}
+                  </span>
+                  {TEAMS[t].name}
+                  {t === myTeam && <span className="hidden text-[11px] font-medium text-white/70 sm:inline">· tú</span>}
+                </div>
+              ))}
+            </div>
             {!c && (
-              <p className="pointer-events-none absolute left-1/2 top-5 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/50 px-4 py-1.5 text-[14px] text-white/70 backdrop-blur">
-                Toca un país
+              <p className="vm-in vm-white pointer-events-none absolute bottom-5 left-4 whitespace-nowrap rounded-full px-5 py-2 text-[14px] font-semibold shadow-[0_10px_30px_-10px_rgba(0,0,0,.5)] sm:left-1/2 sm:-translate-x-1/2" style={{ animationDelay: "1.6s" }}>
+                👆 Toca un país<span className="hidden sm:inline"> para conquistarlo</span>
               </p>
             )}
             {c && (
-              <div className="absolute inset-x-3 bottom-3 rounded-[24px] bg-[#0c1222]/90 p-5 ring-1 ring-white/15 backdrop-blur-xl sm:left-5 sm:right-auto sm:w-[360px]">
+              <div key={c.id} className="vm-in absolute inset-x-3 bottom-3 rounded-[24px] bg-[#0f1b4d]/80 p-5 ring-1 ring-white/25 shadow-[0_30px_80px_-30px_rgba(0,0,0,.7)] backdrop-blur-xl sm:left-5 sm:right-auto sm:w-[360px]">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-[13px] text-white/50">{TIER_NAME[TIER.get(c.id) ?? 1]}</p>
@@ -208,9 +225,9 @@ export default function VmHome({
           </>
         );
         return full ? (
-          createPortal(<div className="fixed inset-0 z-[150] h-[100dvh] overflow-hidden bg-[#05080f] text-white">{map}</div>, document.body)
+          createPortal(<div className="vm-sky fixed inset-0 z-[150] h-[100dvh] overflow-hidden text-white">{map}</div>, document.body)
         ) : (
-          <section className="relative h-[calc(100dvh-150px)] max-h-[900px] min-h-[440px] overflow-hidden rounded-[32px] bg-[#05080f] ring-1 ring-white/10">{map}</section>
+          <section className="vm-sky relative h-[calc(100dvh-120px)] max-h-[1000px] min-h-[480px] overflow-hidden rounded-[32px] ring-1 ring-white/15 shadow-[0_40px_120px_-40px_rgba(59,139,255,.55)]">{map}</section>
         );
       })()}
       {!myTeam && !admin && (

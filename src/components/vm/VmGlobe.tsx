@@ -13,7 +13,7 @@ const WORLD = WORLD_DATA as Country[];
 const BY_ID = new Map(WORLD.map((c) => [c.id, c]));
 const W = 1000;
 const H = 640;
-const BASE_R = 270;
+const BASE_R = 296;
 const RAD = Math.PI / 180;
 type View = { lam: number; phi: number; z: number };
 
@@ -43,12 +43,33 @@ function ringPath(flat: number[], P: ReturnType<typeof projector>) {
   }
   return any ? d + "Z" : "";
 }
-const clampView = (n: View): View => ({ lam: ((((n.lam + 180) % 360) + 360) % 360) - 180, phi: Math.max(-75, Math.min(75, n.phi)), z: Math.max(0.85, Math.min(4, n.z)) });
+const clampView = (n: View): View => ({ lam: ((((n.lam + 180) % 360) + 360) % 360) - 180, phi: Math.max(-75, Math.min(75, n.phi)), z: Math.max(0.6, Math.min(4, n.z)) });
 const noop = () => () => {};
 
+/** Líneas de latitud y longitud, para que se note que es una bola que gira. */
+const GRID: number[][] = [
+  ...[-60, -30, 0, 30, 60].map((lat) => Array.from({ length: 73 }, (_, i) => [-180 + i * 5, lat]).flat()),
+  ...Array.from({ length: 12 }, (_, k) => Array.from({ length: 37 }, (_, i) => [-180 + k * 30, -90 + i * 5]).flat()),
+];
+function linePath(flat: number[], P: ReturnType<typeof projector>) {
+  let d = "";
+  let pen = false;
+  for (let i = 0; i < flat.length; i += 2) {
+    const [x, y, f] = P(flat[i], flat[i + 1]);
+    if (!f) {
+      pen = false;
+      continue;
+    }
+    d += (pen ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+    pen = true;
+  }
+  return d;
+}
+
 /**
- * El globo de «La vuelta al mundo», minimalista: océano negro azulado, países en gris
- * y los de cada equipo en su color. Se gira arrastrando y se elige un país tocándolo.
+ * El globo de «La vuelta al mundo», luminoso y con vida: océano azul con reflejo, atmósfera que respira,
+ * países libres en claro y los de cada equipo en su color con brillo. Entra girando, se gira arrastrando
+ * y se elige un país tocándolo.
  */
 export default function VmGlobe({
   countries,
@@ -80,12 +101,18 @@ export default function VmGlobe({
   const state = useMemo(() => new Map(countries.map((c) => [c.id, c])), [countries]);
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const home = useMemo(() => BY_ID.get(myTeam ? TEAMS[myTeam].capital : "ES")?.ll ?? [10, 40], [myTeam]);
-  const [view, setView] = useState<View>({ lam: home[0], phi: Math.max(-40, Math.min(45, home[1])), z: 1 });
+  // Entrada: empieza pequeño y girado, y vuela hasta la casa de tu equipo
+  const [view, setView] = useState<View>({ lam: home[0] - 110, phi: Math.max(-40, Math.min(45, home[1])) - 20, z: 0.62 });
   const v = useRef(view);
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const vel = useRef({ lam: 0, phi: 0 });
-  const fly = useRef<{ from: View; to: View; t0: number } | null>(null);
+  const fly = useRef<{ from: View; to: View; t0: number; ms?: number } | null>({
+    from: view,
+    to: { lam: home[0], phi: Math.max(-40, Math.min(45, home[1])), z: 1 },
+    t0: -1,
+    ms: 1900,
+  });
   const idle = useRef(0);
   const [hover, setHover] = useState<string | null>(null);
   const busy = useRef(false);
@@ -104,7 +131,7 @@ export default function VmGlobe({
       if (fly.current) {
         if (fly.current.t0 < 0) fly.current.t0 = now;
         const { from, to, t0 } = fly.current;
-        const k = Math.min(1, (now - t0) / 850);
+        const k = Math.min(1, (now - t0) / (fly.current.ms ?? 850));
         const e = 1 - Math.pow(1 - k, 3);
         let dl = to.lam - from.lam;
         if (dl > 180) dl -= 360;
@@ -192,8 +219,9 @@ export default function VmGlobe({
   const R = BASE_R * view.z;
   const fill = (c: GlobeCountry | undefined, on: boolean) => {
     if (c?.owner) return TEAMS[c.owner].color;
-    return on ? "#56607a" : "#2b3347";
+    return on ? "#fff7e6" : "#eadfc6";
   };
+  const grid = mounted ? GRID.map((g) => linePath(g, P)).join("") : "";
   const shapes = (mounted ? WORLD : [])
     .filter((c) => c.g.length)
     .map((c) => ({ c, d: c.g.map((r) => ringPath(r, P)).join("") }))
@@ -222,22 +250,43 @@ export default function VmGlobe({
         aria-label="Mapa del mundo con los países de cada equipo"
       >
         <defs>
-          <radialGradient id="vm-ocean" cx="40%" cy="35%" r="75%">
-            <stop offset="0%" stopColor="#14213d" />
-            <stop offset="100%" stopColor="#070b17" />
+          <radialGradient id="vm-ocean" cx="36%" cy="30%" r="80%">
+            <stop offset="0%" stopColor="#3f8cff" />
+            <stop offset="45%" stopColor="#1f5fd6" />
+            <stop offset="100%" stopColor="#0c2a78" />
+          </radialGradient>
+          <radialGradient id="vm-shine" cx="32%" cy="24%" r="45%">
+            <stop offset="0%" stopColor="#fff" stopOpacity=".35" />
+            <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="vm-shade" cx="62%" cy="66%" r="60%">
+            <stop offset="55%" stopColor="#000814" stopOpacity="0" />
+            <stop offset="100%" stopColor="#000814" stopOpacity=".55" />
           </radialGradient>
           <radialGradient id="vm-rim" cx="50%" cy="50%" r="50%">
-            <stop offset="88%" stopColor="#4d8dff" stopOpacity="0" />
-            <stop offset="95%" stopColor="#4d8dff" stopOpacity=".22" />
-            <stop offset="100%" stopColor="#4d8dff" stopOpacity="0" />
+            <stop offset="80%" stopColor="#6fc3ff" stopOpacity="0" />
+            <stop offset="90%" stopColor="#6fc3ff" stopOpacity=".55" />
+            <stop offset="100%" stopColor="#6fc3ff" stopOpacity="0" />
           </radialGradient>
+          <filter id="vm-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
           <clipPath id="vm-ball">
             <circle cx={W / 2} cy={H / 2} r={R} />
           </clipPath>
         </defs>
-        <circle cx={W / 2} cy={H / 2} r={R * 1.12} fill="url(#vm-rim)" className="pointer-events-none" />
-        <circle cx={W / 2} cy={H / 2} r={R} fill="url(#vm-ocean)" stroke="rgba(255,255,255,.08)" />
+        <circle cx={W / 2} cy={H / 2} r={R * 1.2} fill="url(#vm-rim)" className="vm-breathe pointer-events-none" />
+        <circle cx={W / 2} cy={H / 2} r={R} fill="url(#vm-ocean)" />
         <g clipPath="url(#vm-ball)">
+          <path d={grid} fill="none" stroke="rgba(255,255,255,.13)" strokeWidth={0.7} className="pointer-events-none" />
+          {/* Brillo de los países de cada equipo (debajo, difuminado) */}
+          <g filter="url(#vm-glow)" className="pointer-events-none" opacity={0.75}>
+            {shapes
+              .filter(({ c }) => state.get(c.id)?.owner)
+              .map(({ c, d }) => (
+                <path key={`g${c.id}`} d={d} fill={TEAMS[state.get(c.id)!.owner!].color} />
+              ))}
+          </g>
           {shapes.map(({ c, d }) => {
             const s = state.get(c.id);
             const on = selected === c.id || hover === c.id;
@@ -248,11 +297,11 @@ export default function VmGlobe({
                 data-country={c.id}
                 d={d}
                 fill={fill(s, on)}
-                fillOpacity={s?.owner ? (on ? 1 : 0.86) : 1}
-                stroke={selected === c.id ? "#fff" : mineProgress ? TEAMS[myTeam!].color : "rgba(7,11,23,.9)"}
-                strokeWidth={selected === c.id ? 2.4 : mineProgress ? 1.6 : 0.6}
-                strokeDasharray={mineProgress && selected !== c.id ? "3 2" : undefined}
-                className="cursor-pointer transition-[fill-opacity]"
+                fillOpacity={s?.owner ? (on ? 1 : 0.94) : 1}
+                stroke={selected === c.id ? "#fff" : mineProgress ? TEAMS[myTeam!].color : s?.owner ? "rgba(255,255,255,.55)" : "rgba(120,95,55,.45)"}
+                strokeWidth={selected === c.id ? 2.6 : mineProgress ? 2 : 0.6}
+                strokeDasharray={mineProgress && selected !== c.id ? "4 3" : undefined}
+                className={`cursor-pointer transition-[fill,fill-opacity] duration-300 ${mineProgress && selected !== c.id ? "vm-march" : ""}`}
                 onPointerEnter={() => setHover(c.id)}
                 onPointerLeave={() => setHover((h) => (h === c.id ? null : h))}
                 onClick={() => pick(c.id)}
@@ -269,9 +318,9 @@ export default function VmGlobe({
                   data-country={c.id}
                   cx={x}
                   cy={y}
-                  r={selected === c.id ? 6 : hover === c.id ? 5 : 3}
-                  fill={s?.owner ? TEAMS[s.owner].color : "#56607a"}
-                  stroke={selected === c.id ? "#fff" : "rgba(7,11,23,.9)"}
+                  r={selected === c.id ? 6 : hover === c.id ? 5 : 3.2}
+                  fill={s?.owner ? TEAMS[s.owner].color : "#f3ead6"}
+                  stroke={selected === c.id ? "#fff" : "rgba(20,50,120,.6)"}
                   strokeWidth={0.8}
                   className="cursor-pointer"
                   onPointerEnter={() => setHover(c.id)}
@@ -280,15 +329,24 @@ export default function VmGlobe({
                 />
               );
             })}
+          <circle cx={W / 2} cy={H / 2} r={R} fill="url(#vm-shade)" className="pointer-events-none" />
+          <circle cx={W / 2} cy={H / 2} r={R} fill="url(#vm-shine)" className="pointer-events-none" />
           {marks
             .filter((m) => state.get(m.c.id)?.capital)
-            .map(({ c, x, y }) => (
-              <g key={`cap${c.id}`} className="pointer-events-none">
-                <circle cx={x} cy={y} r={7} fill="#fff" />
-                <circle cx={x} cy={y} r={3.5} fill={TEAMS[state.get(c.id)!.owner!].color} />
-              </g>
-            ))}
+            .map(({ c, x, y }) => {
+              const col = TEAMS[state.get(c.id)!.owner!].color;
+              return (
+                <g key={`cap${c.id}`} className="pointer-events-none">
+                  <circle cx={x} cy={y} r={9} fill="none" stroke={col} strokeWidth={2.5} className="vm-cap-ping" />
+                  <circle cx={x} cy={y} r={9} fill="#fff" stroke={col} strokeWidth={2.5} />
+                  <text x={x} y={y + 4} textAnchor="middle" fontSize={11}>
+                    👑
+                  </text>
+                </g>
+              );
+            })}
         </g>
+        <circle cx={W / 2} cy={H / 2} r={R} fill="none" stroke="rgba(160,215,255,.55)" strokeWidth={1.2} className="pointer-events-none" />
         {selM && (
           <g className="pointer-events-none">
             <circle cx={selM.x} cy={selM.y} r={14} fill="none" stroke="#fff" strokeWidth={2} className="globe-ping" />
@@ -296,8 +354,8 @@ export default function VmGlobe({
         )}
         {hovM && (
           <g className="pointer-events-none">
-            <rect x={hovM.x - 80} y={hovM.y - 46} width={160} height={30} rx={15} fill="rgba(0,0,0,.8)" />
-            <text x={hovM.x} y={hovM.y - 26} textAnchor="middle" fontSize={15} fontWeight={600} fill="#fff">
+            <rect x={hovM.x - 80} y={hovM.y - 46} width={160} height={30} rx={15} fill="rgba(255,255,255,.95)" />
+            <text x={hovM.x} y={hovM.y - 26} textAnchor="middle" fontSize={15} fontWeight={600} fill="#0b1630">
               {hovM.c.name.length > 18 ? hovM.c.name.slice(0, 17) + "…" : hovM.c.name}
             </text>
           </g>
@@ -312,7 +370,7 @@ export default function VmGlobe({
             key={t as string}
             type="button"
             onClick={() => zoom(f as number)}
-            className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-[20px] font-light text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            className="grid h-11 w-11 place-items-center rounded-full bg-white/15 text-[22px] font-light text-white ring-1 ring-white/25 backdrop-blur transition hover:scale-110 hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             aria-label={t === "+" ? "Acercar" : "Alejar"}
           >
             {t}

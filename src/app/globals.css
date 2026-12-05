@@ -395,6 +395,28 @@ body:has([data-cine]) header [class~="bg-white"] {
 @keyframes globe-ping { 0% { r: 8; opacity: 1 } 100% { r: 30; opacity: 0 } }
 .globe-ping { animation: globe-ping 1.4s ease-out infinite }
 
+/* El mundo: atmósfera que respira, capitales que laten, «hormigas» en lo que estás conquistando y cielo con estrellas */
+@keyframes vm-breathe { 0%, 100% { opacity: .75; transform: scale(1) } 50% { opacity: 1; transform: scale(1.025) } }
+.vm-breathe { animation: vm-breathe 4s ease-in-out infinite; transform-origin: center; transform-box: fill-box }
+@keyframes vm-cap-ping { 0% { r: 9; opacity: .9 } 100% { r: 26; opacity: 0 } }
+.vm-cap-ping { animation: vm-cap-ping 2s ease-out infinite }
+@keyframes vm-march { to { stroke-dashoffset: -14 } }
+.vm-march { animation: vm-march .8s linear infinite }
+@keyframes vm-stars { from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0 } to { background-position: -400px 200px, -200px 100px, 0 0, 0 0, 0 0, 0 0 } }
+.vm-sky {
+  background:
+    radial-gradient(1.2px 1.2px at 20px 30px, #fff 50%, transparent 51%) 0 0 / 200px 160px,
+    radial-gradient(1px 1px at 120px 90px, rgba(255,255,255,.75) 50%, transparent 51%) 0 0 / 160px 120px,
+    radial-gradient(ellipse 70% 60% at 18% 20%, rgba(94,92,230,.55), transparent 60%),
+    radial-gradient(ellipse 60% 55% at 85% 80%, rgba(10,132,255,.5), transparent 60%),
+    radial-gradient(ellipse 50% 50% at 80% 15%, rgba(191,90,242,.35), transparent 60%),
+    linear-gradient(160deg, #1a2a6c 0%, #0f1b4d 45%, #141048 100%);
+  animation: vm-stars 120s linear infinite;
+}
+@keyframes vm-in { from { opacity: 0; transform: translateY(-8px) scale(.96) } to { opacity: 1; transform: none } }
+.vm-in { animation: vm-in .6s cubic-bezier(.2,.8,.3,1.1) both }
+@media (prefers-reduced-motion: reduce) { .vm-breathe, .vm-cap-ping, .vm-march, .vm-sky { animation: none } }
+
 /* Álbum estilo consola: el cromo destacado flota y el fondo aparece suave */
 @keyframes album-float { 0%, 100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-12px) rotate(2deg) } }
 .album-float { animation: album-float 6s ease-in-out infinite }
