@@ -8,7 +8,7 @@ export default function EditCourseButton({ course }: { course: CourseInput }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="shrink-0 rounded-full px-3.5 py-2 text-[13px] font-medium text-mute transition hover:bg-black/[.06] hover:text-ink">
+      <button type="button" onClick={() => setOpen(true)} title="Solo lo ves tú (administrador)" className="shrink-0 rounded-full bg-[#ff9f0a]/12 px-3.5 py-2 text-[13px] font-semibold text-[#a35400] ring-1 ring-[#ff9f0a]/40 transition hover:bg-[#ff9f0a]/20">
         ✏️ Editar curso
       </button>
       {open && <CourseForm course={course} onClose={() => setOpen(false)} />}

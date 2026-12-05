@@ -100,11 +100,11 @@ export default function CourseForm({ course, onClose }: { course?: CourseInput; 
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/35 p-3 backdrop-blur-sm sm:p-6" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/50 p-3 backdrop-blur-sm sm:p-6" onMouseDown={onClose}>
       <form
         action={submit}
         onMouseDown={(e) => e.stopPropagation()}
-        className="flex max-h-[96dvh] w-full max-w-[1180px] flex-col overflow-hidden rounded-[32px] bg-[#f5f5f7] text-ink shadow-[0_40px_120px_-30px_rgba(0,0,0,.45)]"
+        className="flex max-h-[96dvh] w-full max-w-[1180px] flex-col overflow-hidden rounded-[32px] bg-[#f5f5f7] text-ink shadow-[0_40px_120px_-30px_rgba(0,0,0,.55)] ring-[3px] ring-[#ff9f0a]"
       >
         {course?.id && <input type="hidden" name="id" value={course.id} />}
         <input type="hidden" name="cover" value={cover} />
@@ -115,8 +115,15 @@ export default function CourseForm({ course, onClose }: { course?: CourseInput; 
         {sequential && <input type="hidden" name="sequential" value="on" />}
         <input type="hidden" name="difficulty" value={difficulty} />
 
+        {/* Franja de modo edición: deja claro que esto no lo ven los alumnos */}
+        <div className="flex shrink-0 items-center justify-center gap-2 bg-[repeating-linear-gradient(135deg,#ff9f0a_0_14px,#ffaa26_14px_28px)] px-4 py-1.5 text-[12px] font-bold uppercase tracking-[.14em] text-[#3d2300]">
+          <span>✏️ Modo edición</span>
+          <span className="opacity-50">·</span>
+          <span className="normal-case tracking-normal">Solo administradores: los alumnos no ven esta pantalla</span>
+        </div>
+
         {/* Cabecera */}
-        <header className="flex shrink-0 items-center gap-4 px-6 pb-1 pt-4 sm:px-8">
+        <header className="flex shrink-0 items-center gap-4 px-6 pb-1 pt-3 sm:px-8">
           <h2 className="text-[24px] font-semibold tracking-[-0.02em]">{course?.id ? "Editar curso" : "Nuevo curso"}</h2>
           {course?.total !== undefined && <span className="text-[14px] text-mute">{course.total} lecciones</span>}
           <span className="flex-1" />
