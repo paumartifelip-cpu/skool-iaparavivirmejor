@@ -303,6 +303,9 @@ function migrate(db: DatabaseSync) {
   addColumn(db, "users", "last_level", "INTEGER NOT NULL DEFAULT 1");
   addColumn(db, "courses", "formal_title", "TEXT");
   addColumn(db, "courses", "shelf", "TEXT");
+  // Desbloqueo por tiempo (días desde que entró) y lecciones en orden
+  addColumn(db, "courses", "unlock_days", "INTEGER NOT NULL DEFAULT 0");
+  addColumn(db, "courses", "sequential", "INTEGER NOT NULL DEFAULT 0");
   addColumn(db, "cards", "ability", "TEXT NOT NULL DEFAULT ''");
   // Brillo holográfico: terminó el curso y aprobó todos sus tests (antes se llamaba gold_at).
   const ucCols = (db.prepare("PRAGMA table_info(user_cards)").all() as { name: string }[]).map((c) => c.name);

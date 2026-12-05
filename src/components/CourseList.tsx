@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { lockLabel } from "@/lib/course-lock";
 import type { CourseCard } from "@/lib/queries";
 import { formalTitle } from "@/lib/text";
 import { EyeOffIcon, LockIcon } from "./icons";
@@ -38,7 +39,7 @@ export default function CourseList({
                 <p className="mt-0.5 line-clamp-1 text-[14px] text-ink-2">{c.description}</p>
                 {locked && (
                   <p className="mt-0.5 text-[12px] text-mute">
-                    {c.access === "level" ? `Disponible a partir del nivel ${c.min_level}` : "Acceso restringido"}
+                    {lockLabel(c)}
                   </p>
                 )}
               </div>

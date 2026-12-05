@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CourseSidebar from "@/components/CourseSidebar";
+import EditCourseButton from "@/components/EditCourseButton";
 import LessonInlineEditor from "@/components/LessonInlineEditor";
 import LessonQuiz from "@/components/LessonQuiz";
 import LessonView from "@/components/LessonView";
@@ -11,8 +12,9 @@ import { CELEBRATIONS } from "@/lib/card-designs";
 import { equipped } from "@/lib/market";
 import { ArrowLeftIcon } from "@/components/icons";
 import { requireUser } from "@/lib/auth";
-import { getCompletedLessonIds, getCourse, getCourseTree } from "@/lib/queries";
-import { levelOf } from "@/lib/social";
+import { getCompletedLessonIds, getCourse, getCourseTree, listCourses } from "@/lib/queries";
+import { courseLocked } from "@/lib/access";
+import { lockLabel } from "@/lib/course-lock";
 import { courseTitle, getCourseView } from "@/lib/view";
 
 export default async function CoursePage({ params, searchParams }: PageProps<"/classroom/[courseId]">) {
@@ -22,14 +24,15 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const sp = await searchParams;
   const course = getCourse(courseId);
   if (!course || (!isAdmin && (!course.published || course.access === "private"))) notFound();
-  if (!isAdmin && course.access === "level" && levelOf(user.id) < course.min_level) {
+  if (courseLocked(user, course)) {
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-line bg-white p-8 text-center">
         <div className="mb-3 text-4xl">🔒</div>
         <h1 className="text-xl font-bold">{course.title}</h1>
         <p className="mt-2 text-[15px] text-ink-2">
-          Este curso se desbloquea en el nivel {course.min_level}. Sube de nivel ganando monedas: completando lecciones, consiguiendo cromos,
-          logros y «me gusta» en la comunidad.
+          {course.access === "level"
+            ? `Este curso se desbloquea en el nivel ${course.min_level}. Sube de nivel ganando monedas: completando lecciones, consiguiendo cromos, logros y «me gusta» en la comunidad.`
+            : `${lockLabel(course)} en la comunidad. Mientras tanto, sigue con los demás cursos.`}
         </p>
         <div className="mt-5 flex justify-center gap-3">
           <Link href="/leaderboards" className="rounded-full border border-line px-4 py-2.5 text-[15px] hover:bg-page">
@@ -47,6 +50,11 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const lessons = modules.flatMap((m) => m.lessons);
   const completed = getCompletedLessonIds(user.id, courseId);
   const lesson = lessons.find((l) => l.id === sp.md) ?? lessons[0];
+  // Lecciones en orden: no se abre una lección hasta acabar la anterior (los administradores lo ven todo)
+  const doneSet = new Set(completed);
+  const firstOpen = course.sequential && !isAdmin ? lessons.findIndex((l) => l.published && !doneSet.has(l.id)) : -1;
+  const lockedFrom = firstOpen >= 0 ? firstOpen + 1 : null;
+  const blockedBy = lockedFrom !== null && lesson && lessons.indexOf(lesson) >= lockedFrom ? lessons[firstOpen] : null;
   const editing = isAdmin && sp.preview !== "1" && !!lesson;
   const idx = lesson ? lessons.indexOf(lesson) : -1;
   const publishedIds = new Set(lessons.filter((l) => l.published).map((l) => l.id));
@@ -75,6 +83,11 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
           <ArrowLeftIcon className="h-5 w-5" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-[15px] font-medium text-mute">{title}</h1>
+        {isAdmin &&
+          (() => {
+            const full = listCourses(user.id, true).find((c) => c.id === course.id);
+            return full ? <EditCourseButton course={full} /> : null;
+          })()}
         {routeInfo && (
           <Link href="/classroom" title={`Tu ruta: ${routeInfo.goal}`} className="hidden shrink-0 text-[13px] font-medium text-mute hover:text-ink sm:inline">
             {routeInfo.emoji} Tu ruta · {routeInfo.step}/{routeInfo.total}
@@ -98,6 +111,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
           currentLessonId={lesson?.id}
           pct={pct}
           isAdmin={isAdmin}
+          lockedFrom={lockedFrom}
         />
         <section className="min-w-0 flex-1 md:overflow-y-auto md:pr-2">
           {!lesson ? (
@@ -105,6 +119,15 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
               {isAdmin
                 ? "Este curso aún no tiene lecciones. Pulsa «＋ Lección» en el índice de la izquierda para crear la primera."
                 : "Este curso aún no tiene lecciones. ¡Pronto habrá contenido!"}
+            </div>
+          ) : blockedBy ? (
+            <div className="flex flex-col items-center py-24 text-center">
+              <span className="text-[44px]">🔒</span>
+              <h2 className="mt-4 text-[28px] font-semibold tracking-[-0.03em]">Esta lección aún está cerrada</h2>
+              <p className="mt-2 max-w-[420px] text-[16px] text-mute">En este curso las lecciones van en orden. Termina primero «{blockedBy.title}».</p>
+              <Link href={`/classroom/${course.id}?md=${blockedBy.id}`} className="mt-6 rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-white transition hover:scale-[1.03]">
+                Ir a esa lección
+              </Link>
             </div>
           ) : editing ? (
             <>

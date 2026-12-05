@@ -7,7 +7,7 @@ import { COURSES_PER_PAGE, cinemaExtras, latestEpisodes, getCompletedLessonIds, 
 import SeriesModal from "@/components/cinema/SeriesModal";
 import { getCertificateId } from "@/lib/cards";
 import CourseCinema from "@/components/cinema/CourseCinema";
-import { levelOf } from "@/lib/social";
+import { courseLocked } from "@/lib/access";
 import CourseList from "@/components/CourseList";
 import CourseMosaic from "@/components/CourseMosaic";
 import NextStep from "@/components/NextStep";
@@ -24,9 +24,8 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
   const sp = await searchParams;
   const p = Math.min(pages, Math.max(1, Number(sp.p) || 1));
   const slice = visible.slice((p - 1) * COURSES_PER_PAGE, p * COURSES_PER_PAGE);
-  const memberLevel = levelOf(user.id);
   const view = await getCourseView();
-  const isLocked = (c: (typeof slice)[number]): boolean => !isAdmin && (c.access === "private" || (c.access === "level" && memberLevel < c.min_level));
+  const isLocked = (c: (typeof slice)[number]): boolean => courseLocked(user, c);
 
   if (view === "mosaico") {
     return <CourseMosaic courses={visible.map((c) => ({ ...c, locked: isLocked(c) }))} toolbar={<ViewToggle view={view} />} top={<NextStep />} />;
@@ -130,7 +129,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
             key={c.id}
             course={c}
             isAdmin={isAdmin}
-            locked={c.access === "private" || (c.access === "level" && memberLevel < c.min_level)}
+            locked={isLocked(c)}
           />
         ))}
       </div>

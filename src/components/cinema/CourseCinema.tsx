@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { lockLabel } from "@/lib/course-lock";
 import { Suspense } from "react";
 import type { CinemaExtra, CourseCard, NewEpisode } from "@/lib/queries";
 import { videoThumb } from "@/lib/text";
@@ -285,7 +286,7 @@ function Poster({ course, pct, showProgress, locked }: { course: Course; pct: nu
         )}
         {locked && (
           <div className="absolute inset-0 grid place-items-center bg-black/60 text-center text-[14px] font-bold">
-            🔒 {course.access === "level" ? `Nivel ${course.min_level}` : "Privado"}
+            🔒 {lockLabel(course, true)}
           </div>
         )}
         <span className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-white text-black opacity-0 shadow transition group-hover:opacity-100">

@@ -19,7 +19,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { addLesson, addModule, deleteModule, renameModule, reorderCourseTree } from "@/lib/client-actions";
 import type { Lesson, Module } from "@/lib/queries";
-import { ChevronIcon, EyeOffIcon, GripIcon, PencilIcon, PlusIcon, TrashIcon } from "./icons";
+import { ChevronIcon, EyeOffIcon, GripIcon, LockIcon, PencilIcon, PlusIcon, TrashIcon } from "./icons";
 
 type Props = {
   course: { id: string; title: string };
@@ -28,6 +28,8 @@ type Props = {
   currentLessonId?: string;
   pct: number;
   isAdmin: boolean;
+  /** Lecciones en orden: a partir de esta posición (en todo el curso) están cerradas. */
+  lockedFrom?: number | null;
 };
 
 const M = (id: string) => `m:${id}`;
@@ -39,13 +41,15 @@ export default function CourseSidebar(props: Props) {
   return <SidebarInner key={sig} {...props} />;
 }
 
-function SidebarInner({ course, modules: initial, completed, currentLessonId, pct, isAdmin }: Props) {
+function SidebarInner({ course, modules: initial, completed, currentLessonId, pct, isAdmin, lockedFrom = null }: Props) {
   const [modules, setModules] = useState(initial);
   const [active, setActive] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const justDragged = useRef(false);
   const done = new Set(completed);
   const total = modules.reduce((n, m) => n + m.lessons.length, 0);
+  const order = new Map(modules.flatMap((m) => m.lessons).map((l, i) => [l.id, i]));
+  const isClosed = (id: string) => lockedFrom !== null && (order.get(id) ?? 0) >= lockedFrom;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -151,6 +155,7 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
             canDelete={modules.length > 1}
             start={start}
             hideHeader={!isAdmin && modules.length === 1}
+            isClosed={isClosed}
           />
         ))}
       </SortableContext>
@@ -219,6 +224,7 @@ function ModuleBlock({
   canDelete,
   start,
   hideHeader,
+  isClosed,
 }: {
   module: Module;
   courseId: string;
@@ -228,6 +234,7 @@ function ModuleBlock({
   canDelete: boolean;
   start: (fn: () => Promise<void>) => void;
   hideHeader: boolean;
+  isClosed: (id: string) => boolean;
 }) {
   const [open, setOpen] = useState(true);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: M(m.id), disabled: !isAdmin });
@@ -284,7 +291,7 @@ function ModuleBlock({
         <SortableContext items={m.lessons.map((l) => L(l.id))} strategy={verticalListSortingStrategy}>
           <ul ref={setDropRef} className="min-h-[8px]">
             {m.lessons.map((l) => (
-              <LessonRow key={l.id} lesson={l} courseId={courseId} active={l.id === currentLessonId} done={done.has(l.id)} isAdmin={isAdmin} />
+              <LessonRow key={l.id} lesson={l} courseId={courseId} active={l.id === currentLessonId} done={done.has(l.id)} isAdmin={isAdmin} closed={isClosed(l.id)} />
             ))}
             {isAdmin && (
               <li>
@@ -309,12 +316,14 @@ function LessonRow({
   active,
   done,
   isAdmin,
+  closed,
 }: {
   lesson: Lesson;
   courseId: string;
   active: boolean;
   done: boolean;
   isAdmin: boolean;
+  closed: boolean;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: L(l.id), disabled: !isAdmin });
   return (
@@ -330,12 +339,12 @@ function LessonRow({
         draggable={false}
         className={`my-px flex min-w-0 items-center gap-3 rounded-[14px] px-3 py-2.5 text-[15px] transition ${
           active ? "bg-white font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,.05),0_8px_24px_-12px_rgba(0,0,0,.18)]" : "text-ink-2 hover:bg-black/[.04] hover:text-ink"
-        } ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""}`}
+        } ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""} ${closed ? "opacity-45" : ""}`}
       >
         {isAdmin && <GripIcon className="-ml-2 -mr-2 h-4 w-4 shrink-0 text-transparent group-hover/l:text-mute" />}
         {/* Estado: ✓ hecha, punto negro la actual, punto gris las que faltan */}
         <span className="grid w-4 shrink-0 place-items-center text-[13px] font-bold text-[#34c759]">
-          {done ? "✓" : <span className={`h-[7px] w-[7px] rounded-full ${active ? "bg-ink" : "bg-black/15"}`} />}
+          {done ? "✓" : closed ? <LockIcon className="h-3.5 w-3.5 text-mute" /> : <span className={`h-[7px] w-[7px] rounded-full ${active ? "bg-ink" : "bg-black/15"}`} />}
         </span>
         <span className="min-w-0 flex-1 truncate">{l.title}</span>
         {!l.published && <EyeOffIcon className="h-4 w-4 shrink-0 text-mute" />}

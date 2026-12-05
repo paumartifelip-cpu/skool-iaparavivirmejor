@@ -12,15 +12,32 @@ export function lessonCourseFor(user: Pick<User, "id" | "role">, lessonId: strin
   if (typeof lessonId !== "string" || lessonId.length > 64) return null;
   const r = db
     .prepare(
-      `SELECT l.course_id, l.published AS lp, c.published AS cp, c.access, c.min_level
+      `SELECT l.course_id, l.published AS lp, c.published AS cp, c.access, c.min_level, c.unlock_days
        FROM lessons l JOIN courses c ON c.id = l.course_id WHERE l.id = ?`
     )
-    .get(lessonId) as { course_id: string; lp: number; cp: number; access: string; min_level: number } | undefined;
+    .get(lessonId) as { course_id: string; lp: number; cp: number; access: string; min_level: number; unlock_days: number } | undefined;
   if (!r) return null;
   if (user.role === "admin") return r.course_id;
-  if (!r.lp || !r.cp || r.access === "private") return null;
-  if (r.access === "level" && levelOf(user.id) < r.min_level) return null;
+  if (!r.lp || !r.cp) return null;
+  if (courseLocked(user, r)) return null;
   return r.course_id;
+}
+
+/** Días que lleva en la comunidad (desde que se creó su cuenta). */
+export function daysIn(userId: string): number {
+  const r = db.prepare("SELECT created_at FROM users WHERE id = ?").get(userId) as { created_at: string } | undefined;
+  if (!r) return 0;
+  const t = Date.parse(r.created_at.replace(" ", "T") + (r.created_at.endsWith("Z") ? "" : "Z"));
+  return Math.max(0, Math.floor((Date.now() - t) / 864e5));
+}
+
+/** ¿Está cerrado este curso para este usuario? Privado, por nivel o por tiempo. Los administradores lo ven todo. */
+export function courseLocked(user: Pick<User, "id" | "role">, c: { access: string; min_level: number; unlock_days?: number | null }): boolean {
+  if (user.role === "admin") return false;
+  if (c.access === "private") return true;
+  if (c.access === "level") return levelOf(user.id) < c.min_level;
+  if (c.access === "time") return daysIn(user.id) < (c.unlock_days ?? 0);
+  return false;
 }
 
 /** ¿Puede este usuario ver el curso en el listado (publicado y no privado)? */

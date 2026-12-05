@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { lockLabel } from "@/lib/course-lock";
 import type { CinemaExtra, CourseCard, Module } from "@/lib/queries";
 import { excerpt, firstThumb, videoThumb } from "@/lib/text";
 import SeasonPicker from "./SeasonPicker";
@@ -55,7 +56,7 @@ export default function SeriesModal({
             <div className="flex flex-wrap items-center gap-3">
             {locked ? (
               <span className="inline-flex items-center gap-2 rounded-md bg-white/20 px-6 py-2.5 text-[17px] font-bold backdrop-blur">
-                🔒 {course.access === "level" ? `Se desbloquea en el nivel ${course.min_level}` : "Serie privada"}
+                🔒 {lockLabel(course)}
               </span>
             ) : (
               <Link href={playHref} className="inline-flex items-center gap-2 rounded-md bg-white px-7 py-2.5 text-[17px] font-bold text-black hover:bg-white/80">

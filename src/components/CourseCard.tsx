@@ -1,5 +1,6 @@
 "use client";
 
+import { lockLabel } from "@/lib/course-lock";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { deleteCourse } from "@/lib/client-actions";
@@ -31,7 +32,7 @@ export default function CourseCard({ course, isAdmin, locked }: { course: Course
           <div className="absolute inset-0 grid place-items-center bg-black/55 text-white">
             <div className="flex flex-col items-center gap-1 text-sm font-medium">
               <LockIcon className="h-7 w-7" />
-              {course.access === "level" ? `Se desbloquea en el nivel ${course.min_level}` : "Curso privado"}
+              {lockLabel(course)}
             </div>
           </div>
         )}

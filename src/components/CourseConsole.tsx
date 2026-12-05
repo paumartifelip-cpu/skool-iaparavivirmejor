@@ -1,5 +1,6 @@
 "use client";
 
+import { lockLabel } from "@/lib/course-lock";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { sounds } from "@/lib/fx";
@@ -105,7 +106,7 @@ export default function CourseConsole({
                     {stateOf(c) === "hecho" && <span className="shrink-0 rounded-full bg-[#34c759]/15 px-2 py-0.5 text-[12px] font-bold text-[#1f8a3b]">✓ Terminado</span>}
                   </div>
                   {c.description && <p className="mt-0.5 line-clamp-1 text-[14px] text-ink-2">{c.description}</p>}
-                  {c.locked && <p className="mt-0.5 text-[12px] text-mute">{c.access === "level" ? `Disponible a partir del nivel ${c.min_level}` : "Acceso restringido"}</p>}
+                  {c.locked && <p className="mt-0.5 text-[12px] text-mute">{lockLabel(c)}</p>}
                 </div>
                 <span className="col-start-2 text-[14px] text-ink-2 md:col-start-auto">
                   {c.total} {c.total === 1 ? "lección" : "lecciones"}
@@ -149,7 +150,7 @@ export default function CourseConsole({
                     <div className="absolute inset-0 grid place-items-center bg-black/60 text-white">
                       <span className="flex flex-col items-center gap-1 text-[14px] font-medium">
                         <LockIcon className="h-7 w-7" />
-                        {c.access === "level" ? `Nivel ${c.min_level}` : "Privado"}
+                        {lockLabel(c, true)}
                       </span>
                     </div>
                   )}
@@ -235,7 +236,7 @@ function Showcase({ c, classic, num }: { c: Item; classic: boolean; num: number 
               </Link>
             ) : (
               <span className="flex items-center gap-2 rounded-full bg-black/[.05] px-5 py-3 text-[15px]">
-                <LockIcon className="h-4 w-4" /> {c.access === "level" ? `Se desbloquea en el nivel ${c.min_level}` : "Curso privado"}
+                <LockIcon className="h-4 w-4" /> {lockLabel(c)}
               </span>
             )}
             {c.card_name && c.card_active ? (

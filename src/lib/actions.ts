@@ -155,7 +155,7 @@ async function saveCourseImpl(form: FormData) {
   const id = str(form.get("id"));
   const title = str(form.get("title"), 200);
   if (!title) throw new UserError("El curso necesita un título.");
-  const access = ["open", "level", "private"].includes(str(form.get("access"))) ? str(form.get("access")) : "open";
+  const access = ["open", "level", "time", "private"].includes(str(form.get("access"))) ? str(form.get("access")) : "open";
   const values = [
     title,
     str(form.get("formal_title"), 200) || null,
@@ -165,12 +165,14 @@ async function saveCourseImpl(form: FormData) {
     access,
     Math.min(9, Math.max(1, Number(form.get("min_level")) || 1)),
     str(form.get("shelf"), 60) || null,
+    access === "time" ? Math.min(365, Math.max(1, Math.round(Number(form.get("unlock_days")) || 7))) : 0,
+    form.get("sequential") === "on" ? 1 : 0,
   ];
   const card = cardFields(form, title);
   if (id) {
     tx(() => {
       db.prepare(
-        "UPDATE courses SET title = ?, formal_title = ?, description = ?, cover = ?, published = ?, access = ?, min_level = ?, shelf = ? WHERE id = ?"
+        "UPDATE courses SET title = ?, formal_title = ?, description = ?, cover = ?, published = ?, access = ?, min_level = ?, shelf = ?, unlock_days = ?, sequential = ? WHERE id = ?"
       ).run(...values, id);
       const exists = db.prepare("SELECT 1 FROM cards WHERE course_id = ?").get(id);
       if (exists) {
@@ -187,7 +189,7 @@ async function saveCourseImpl(form: FormData) {
     const courseId = newId();
     tx(() => {
       db.prepare(
-        "INSERT INTO courses (title, formal_title, description, cover, published, access, min_level, shelf, id, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO courses (title, formal_title, description, cover, published, access, min_level, shelf, unlock_days, sequential, id, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
       ).run(...values, courseId, nextPosition("courses"));
       db.prepare("INSERT INTO modules (id, course_id, title, position) VALUES (?, ?, 'Módulo 1', 0)").run(
         newId(),

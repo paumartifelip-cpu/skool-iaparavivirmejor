@@ -1,5 +1,6 @@
 "use client";
 
+import { lockLabel } from "@/lib/course-lock";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { sounds } from "@/lib/fx";
@@ -112,7 +113,7 @@ export default function CourseMosaic({
                     <div className="absolute inset-0 grid place-items-center bg-black/55 text-sm font-medium text-white">
                       <div className="flex flex-col items-center gap-1">
                         <LockIcon className="h-7 w-7" />
-                        {c.access === "level" ? `Se desbloquea en el nivel ${c.min_level}` : "Curso privado"}
+                        {lockLabel(c)}
                       </div>
                     </div>
                   )}
@@ -172,7 +173,7 @@ export default function CourseMosaic({
                 <span className="h-1.5 w-24 overflow-hidden rounded-full bg-black/10">
                   <span className="block h-full rounded-full bg-[#0a84ff]" style={{ width: `${fpct}%` }} />
                 </span>
-                {focus.locked ? (focus.access === "level" ? `Nivel ${focus.min_level}` : "Privado") : `${focus.done}/${focus.total} lecciones`}
+                {focus.locked ? (lockLabel(focus, true)) : `${focus.done}/${focus.total} lecciones`}
               </div>
             </div>
             {cta && (

@@ -1,10 +1,10 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { courseLocked } from "@/lib/access";
 import CinemaPlayer from "@/components/cinema/CinemaPlayer";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getCompletedLessonIds, getCourse, getCourseTree } from "@/lib/queries";
 import { getQuizResult, publicQuiz } from "@/lib/quiz";
-import { levelOf } from "@/lib/social";
 import { videoThumb } from "@/lib/text";
 import { toEmbed } from "@/lib/video";
 
@@ -20,7 +20,7 @@ export default async function WatchPage({ params }: PageProps<"/ver/[lessonId]">
   if (!found) notFound();
   const course = getCourse(found);
   if (!course || (!isAdmin && (!course.published || course.access === "private"))) notFound();
-  if (!isAdmin && course.access === "level" && levelOf(user.id) < course.min_level) notFound();
+  if (courseLocked(user, course)) notFound();
 
   const modules = getCourseTree(course.id, isAdmin).filter((m) => m.lessons.length > 0);
   const episodes = modules.flatMap((m, s) => m.lessons.map((l, e) => ({ ...l, season: s + 1, episode: e + 1, seasonTitle: m.title })));
@@ -29,6 +29,11 @@ export default async function WatchPage({ params }: PageProps<"/ver/[lessonId]">
   const lesson = episodes[idx];
   const next = episodes[idx + 1] ?? null;
   const completed = new Set(getCompletedLessonIds(user.id, course.id));
+  // Lecciones en orden: si aún no ha acabado la anterior, le llevamos a la que le toca
+  if (course.sequential && !isAdmin) {
+    const first = episodes.findIndex((l) => l.published && !completed.has(l.id));
+    if (first >= 0 && idx > first) redirect(`/classroom/${course.id}?md=${episodes[first].id}`);
+  }
   const hasQuiz = publicQuiz(lesson.id).length > 0;
   const quizPassed = hasQuiz && (getQuizResult(user.id, lesson.id)?.xp ?? 0) > 0;
 
