@@ -227,7 +227,7 @@ export default function VmHome({
         return full ? (
           createPortal(<div className="vm-sky fixed inset-0 z-[150] h-[100dvh] overflow-hidden text-white">{map}</div>, document.body)
         ) : (
-          <section className="vm-sky relative h-[calc(100dvh-120px)] max-h-[1000px] min-h-[480px] overflow-hidden rounded-[32px] ring-1 ring-white/15 shadow-[0_40px_120px_-40px_rgba(59,139,255,.55)]">{map}</section>
+          <section className="vm-sky relative left-1/2 h-[calc(100dvh-84px)] min-h-[520px] w-[min(calc(100vw-24px),1700px)] -translate-x-1/2 overflow-hidden rounded-[32px] ring-1 ring-white/15 shadow-[0_40px_120px_-40px_rgba(59,139,255,.55)]">{map}</section>
         );
       })()}
       {!myTeam && !admin && (

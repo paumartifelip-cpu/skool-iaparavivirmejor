@@ -51,9 +51,9 @@ function shade(hex: string, f: number) {
   const ch = (v: number) => Math.max(0, Math.min(255, Math.round(v * f)));
   return `rgb(${ch(n >> 16)}, ${ch((n >> 8) & 255)}, ${ch(n & 255)})`;
 }
-const FREE = "#6f7684"; // país libre: gris de «bloqueado», con rayas
-const FREE_ON = "#8d94a1";
-const FREE_EDGE = "#3f444d"; // canto y bordes de los libres
+const FREE = "#4b515d"; // país libre: gris de «bloqueado», con rayas
+const FREE_ON = "#6a7180";
+const FREE_EDGE = "#22262c"; // canto y bordes de los libres
 
 /** Líneas de latitud y longitud, para que se note que es una bola que gira. */
 const GRID: number[][] = [
@@ -230,7 +230,7 @@ export default function VmGlobe({
     if (c?.owner) return TEAMS[c.owner].color;
     return on ? FREE_ON : FREE;
   };
-  const lift = Math.max(2, 3.2 * Math.sqrt(view.z)); // alto del relieve
+  const lift = Math.max(3.5, 6 * Math.sqrt(view.z)); // alto del relieve
   // Las fronteras del mapa no encajan al milímetro: un trazo gordo del color de cada país tapa los huecos (crece con el zoom)
   const seal = 1.6 + view.z * 1.6;
   const grid = mounted ? GRID.map((g) => linePath(g, P)).join("") : "";
@@ -308,7 +308,7 @@ export default function VmGlobe({
         <g clipPath="url(#vm-ball)">
           <path d={grid} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth={0.7} className="pointer-events-none" />
           {/* Sombra suave de la tierra sobre el mar */}
-          <g filter="url(#vm-soft)" className="pointer-events-none" opacity={0.35} transform={`translate(${lift * 0.6} ${lift * 1.6})`}>
+          <g filter="url(#vm-soft)" className="pointer-events-none" opacity={0.5} transform={`translate(${lift * 0.7} ${lift * 1.8})`}>
             {shapes.map(({ c, d }) => (
               <path key={`s${c.id}`} d={d} fill="#06235e" stroke="#06235e" strokeWidth={seal} />
             ))}
@@ -328,6 +328,12 @@ export default function VmGlobe({
                 <path key={`g${c.id}`} d={d} fill={TEAMS[state.get(c.id)!.owner!].color} />
               ))}
           </g>
+          {/* Bisel de luz arriba de cada país (asoma por el borde de arriba): más relieve */}
+          <g className="pointer-events-none" transform={`translate(0 ${-lift * 0.35})`}>
+            {shapes.map(({ c, d }) => (
+              <path key={`b${c.id}`} d={d} fill="none" stroke={state.get(c.id)?.owner ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.28)"} strokeWidth={seal + 1.2} strokeLinejoin="round" />
+            ))}
+          </g>
           {/* Relleno de huecos entre países: cada uno, un poco más gordo y de su color */}
           <g className="pointer-events-none">
             {shapes.map(({ c, d }) => {
@@ -346,7 +352,7 @@ export default function VmGlobe({
                   data-country={c.id}
                   d={d}
                   fill={col}
-                  stroke={selected === c.id ? "#fff" : mineProgress ? TEAMS[myTeam!].color : s?.owner ? shade(TEAMS[s.owner].color, 0.8) : "#555b66"}
+                  stroke={selected === c.id ? "#fff" : mineProgress ? TEAMS[myTeam!].color : s?.owner ? shade(TEAMS[s.owner].color, 0.8) : "#363b44"}
                   strokeWidth={selected === c.id ? 2.6 : mineProgress ? 2 : 0.9}
                   strokeLinejoin="round"
                   strokeDasharray={mineProgress && selected !== c.id ? "4 3" : undefined}
