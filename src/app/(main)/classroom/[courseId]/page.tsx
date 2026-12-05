@@ -55,7 +55,6 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const pct = publishedIds.size ? (doneCount / publishedIds.size) * 100 : 0;
 
   const title = courseTitle(course, await getCourseView());
-  const moduleOfLesson = lesson ? modules.find((m) => m.id === lesson.module_id) : undefined;
   const nextLesson = lessons[idx + 1];
   // Si la lección es un paso de su ruta de la primera semana, «A continuación» lleva al siguiente paso (aunque sea de otro curso).
   const route = routeFor(goalOf(user.id));
@@ -69,37 +68,29 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   return (
     // En pantallas medianas y grandes todo cabe sin bajar: índice y lección ocupan el alto de la ventana
     // y cada uno se desplaza por dentro si no le cabe.
-    <div className="game-light flex flex-col gap-4 md:-mt-4 md:h-[calc(100dvh-172px)]">
-      {/* Barra fina del curso: volver, título, lección y progreso */}
-      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
-        <Link href="/classroom" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[14px] font-medium text-ink-2 shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5 hover:text-ink">
-          <ArrowLeftIcon className="h-4 w-4" /> Cursos
+    <div className="game-light flex flex-col gap-6 md:-mt-4 md:h-[calc(100dvh-172px)]">
+      {/* Barra mínima: volver, curso y progreso */}
+      <div className="flex shrink-0 items-center gap-3">
+        <Link href="/classroom" aria-label="Volver a los cursos" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-2 transition hover:bg-black/[.06] hover:text-ink">
+          <ArrowLeftIcon className="h-5 w-5" />
         </Link>
-        <h1 className="min-w-0 flex-1 truncate text-[20px] font-bold tracking-[-0.02em]">{title}</h1>
-        {lesson && (
-          <span className="hidden shrink-0 text-[13px] font-semibold uppercase tracking-[.14em] text-[#0a84ff] sm:inline">
-            Lección {idx + 1} de {lessons.length}
-            {moduleOfLesson && modules.length > 1 ? ` · ${moduleOfLesson.title}` : ""}
-          </span>
-        )}
+        <h1 className="min-w-0 flex-1 truncate text-[15px] font-medium text-mute">{title}</h1>
         {routeInfo && (
-          <Link href="/classroom" title={`Tu ruta: ${routeInfo.goal}`} className="shrink-0 rounded-full bg-[#0a84ff]/10 px-3 py-1 text-[13px] font-semibold text-[#0a84ff] hover:bg-[#0a84ff]/15">
-            {routeInfo.emoji} Tu ruta · paso {routeInfo.step} de {routeInfo.total}
+          <Link href="/classroom" title={`Tu ruta: ${routeInfo.goal}`} className="hidden shrink-0 text-[13px] font-medium text-mute hover:text-ink sm:inline">
+            {routeInfo.emoji} Tu ruta · {routeInfo.step}/{routeInfo.total}
           </Link>
         )}
-        {publishedIds.size > 0 && (
-          <span className="flex shrink-0 items-center gap-2 text-[13px] text-mute">
-            <span className="h-1.5 w-14 overflow-hidden rounded-full bg-black/10 sm:w-28">
-              <span className="block h-full rounded-full bg-[linear-gradient(90deg,#0a84ff,#8b5cf6)]" style={{ width: `${pct}%` }} />
+        {lesson && (
+          <span className="flex shrink-0 items-center gap-3 text-[13px] tabular-nums text-mute">
+            <span className="hidden h-[3px] w-24 overflow-hidden rounded-full bg-black/[.08] sm:block">
+              <span className="block h-full rounded-full bg-ink transition-[width] duration-500" style={{ width: `${pct}%` }} />
             </span>
-            <b className="tabular-nums text-ink">
-              {doneCount}/{publishedIds.size}
-            </b>
+            {idx + 1} / {lessons.length}
           </span>
         )}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-5 md:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col gap-8 md:flex-row">
         <CourseSidebar
           course={{ id: course.id, title }}
           modules={modules}
@@ -108,7 +99,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
           pct={pct}
           isAdmin={isAdmin}
         />
-        <section className="min-w-0 flex-1 rounded-[28px] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,.06),0_20px_50px_-30px_rgba(0,40,120,.3)] ring-1 ring-black/5 md:overflow-y-auto md:p-6">
+        <section className="min-w-0 flex-1 md:overflow-y-auto md:pr-2">
           {!lesson ? (
             <div className="py-16 text-center text-mute">
               {isAdmin

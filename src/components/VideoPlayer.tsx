@@ -20,7 +20,7 @@ export default function VideoPlayer({ url }: { url: string }) {
   }
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black shadow-sm">
+    <div className="relative aspect-video w-full overflow-hidden rounded-[24px] bg-black">
       {v.type === "file" ? (
         <video src={v.src} controls playsInline preload="metadata" className="h-full w-full" />
       ) : v.type === "youtube" && !playing ? (

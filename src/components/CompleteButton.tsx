@@ -62,8 +62,8 @@ export default function CompleteButton({
             }
           })
         }
-        className={`relative flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition ${
-          optimistic ? "border-[#bfe5cb] bg-[#effaf2] text-[#166534]" : "border-line hover:bg-page"
+        className={`relative flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
+          optimistic ? "bg-[#34c759]/12 text-[#166534]" : "bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,.06)] ring-1 ring-black/10 hover:ring-black/25"
         }`}
       >
         {floats.map((id) => (

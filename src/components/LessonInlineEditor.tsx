@@ -65,9 +65,9 @@ export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; d
   }
 
   return (
-    <article className="flex flex-col gap-4">
+    <article className="flex flex-col gap-5">
       {/* Barra de herramientas */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-page px-4 py-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-[13px]">
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -77,15 +77,15 @@ export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; d
               save({ published: !published }, 0);
             }}
           >
-            <span className={`relative h-6 w-11 rounded-full transition ${published ? "bg-brand" : "bg-line"}`}>
-              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${published ? "left-[22px]" : "left-0.5"}`} />
+            <span className={`relative h-5 w-9 rounded-full transition ${published ? "bg-[#34c759]" : "bg-black/15"}`}>
+              <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${published ? "left-[18px]" : "left-0.5"}`} />
             </span>
             {published ? "Publicada" : "Borrador (solo la ves tú)"}
           </button>
           <SaveStatus status={status} onRetry={flush} />
         </div>
         <div className="flex items-center gap-2">
-          <Link href={`/classroom/${lesson.course_id}?md=${lesson.id}&preview=1`} className="rounded-lg px-3 py-1.5 font-medium text-mute hover:bg-white hover:text-ink">
+          <Link href={`/classroom/${lesson.course_id}?md=${lesson.id}&preview=1`} className="rounded-full px-3 py-1.5 font-medium text-mute hover:bg-black/[.05] hover:text-ink">
             👁 Ver como alumno
           </Link>
           <button
@@ -93,7 +93,7 @@ export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; d
             onClick={() => {
               if (confirm(`¿Eliminar la lección «${lesson.title}»?`)) startDelete(() => deleteLesson(lesson.id));
             }}
-            className="grid h-8 w-8 place-items-center rounded-lg text-mute hover:bg-white hover:text-badge"
+            className="grid h-8 w-8 place-items-center rounded-full text-mute hover:bg-black/[.05] hover:text-badge"
           >
             <TrashIcon className="h-4 w-4" />
           </button>
@@ -110,7 +110,7 @@ export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; d
           placeholder="Título de la lección"
           autoFocus={lesson.title === "Nueva lección"}
           onFocus={(e) => lesson.title === "Nueva lección" && e.currentTarget.select()}
-          className="-mx-2 min-w-0 flex-1 rounded-lg px-2 py-1 text-[26px] font-bold leading-tight outline-none hover:bg-page focus:bg-page"
+          className="-mx-2 min-w-0 flex-1 rounded-[14px] bg-transparent px-2 py-1 text-[30px] font-semibold leading-tight tracking-[-0.03em] outline-none hover:bg-black/[.03] focus:bg-black/[.03] sm:text-[34px]"
         />
         <CompleteButton lessonId={lesson.id} done={done} />
       </div>
@@ -206,8 +206,8 @@ function VideoDrop({ onVideo }: { onVideo: (url: string) => void }) {
         if (f) upload(f);
         else tryLink(e.dataTransfer.getData("text/plain"));
       }}
-      className={`flex aspect-video w-full flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed p-6 text-center transition ${
-        over ? "border-brand bg-brand/5" : "border-line bg-page/50"
+      className={`flex aspect-video w-full flex-col items-center justify-center gap-4 rounded-[24px] border-2 border-dashed p-6 text-center transition ${
+        over ? "border-ink/40 bg-white" : "border-black/10 bg-white/60"
       }`}
     >
       {pct !== null ? (
@@ -220,12 +220,9 @@ function VideoDrop({ onVideo }: { onVideo: (url: string) => void }) {
         </div>
       ) : (
         <>
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-[#ff0033] shadow">
-            <svg viewBox="0 0 24 24" className="ml-0.5 h-7 w-7 fill-white"><path d="M8 5v14l11-7z" /></svg>
-          </div>
           <div>
-            <p className="text-[17px] font-bold">Añade el vídeo de la lección</p>
-            <p className="text-sm text-mute">Pega el enlace de YouTube (o Vimeo, Loom, Drive) y listo</p>
+            <p className="text-[17px] font-semibold">Añade el vídeo</p>
+            <p className="mt-1 text-[14px] text-mute">Pega un enlace de YouTube, Vimeo, Loom o Drive</p>
           </div>
           <input
             value={link}
@@ -240,15 +237,15 @@ function VideoDrop({ onVideo }: { onVideo: (url: string) => void }) {
             }}
             onKeyDown={(e) => e.key === "Enter" && tryLink(link)}
             placeholder="https://www.youtube.com/watch?v=…"
-            className="w-full max-w-md rounded-lg border border-line bg-white px-4 py-3 text-center text-[15px] outline-none focus:border-ink-2"
+            className="w-full max-w-md rounded-full bg-white px-5 py-3 text-center text-[15px] shadow-[0_1px_2px_rgba(0,0,0,.06)] outline-none ring-1 ring-black/10 focus:ring-ink/40"
           />
           {error && <p className="text-sm text-badge">{error}</p>}
-          <p className="text-sm text-mute">
+          <p className="text-[13px] text-mute">
             o{" "}
             <button onClick={() => fileInput.current?.click()} className="font-medium text-ink underline">
               sube un archivo de vídeo
             </button>{" "}
-            (también puedes arrastrarlo aquí)
+            o arrástralo aquí
           </p>
           <input
             ref={fileInput}

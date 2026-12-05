@@ -86,8 +86,7 @@ export default function CourseMosaic({
       <div className="game-light relative left-1/2 -my-8 min-h-[calc(100vh-64px)] w-screen -translate-x-1/2 pb-44 md:-my-10">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-end justify-between gap-3 px-5 pb-6 pt-8 md:px-8">
           <div>
-            <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Mosaico</p>
-            <h1 className="mt-1 text-[32px] font-bold tracking-[-0.03em] sm:text-[40px]">Todos los cursos</h1>
+            <h1 className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[40px]">Cursos</h1>
             <p className="mt-1 text-[15px] text-mute">
               {q ? `${shown.length} de ${courses.length} cursos` : `${courses.length} cursos`} · pulsa <kbd className="rounded-md bg-black/[.06] px-1.5 py-0.5 text-[13px] font-semibold text-ink-2">/</kbd> para buscar
             </p>

@@ -36,16 +36,15 @@ export default function NextStepCard({ data, routes, dark }: { data: NextStepDat
 
   const card = dark
     ? "bg-white/[.06] text-white ring-1 ring-white/10"
-    : "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,.06),0_20px_50px_-30px_rgba(0,40,120,.3)] ring-1 ring-black/5";
+    : "bg-white text-ink";
   const mute = dark ? "text-white/60" : "text-mute";
   const ghost = dark ? "text-white/60 hover:text-white" : "text-mute hover:text-ink";
-  const cta =
-    "inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0a84ff] px-6 py-3 text-[16px] font-semibold text-white shadow-[0_10px_24px_-8px_rgba(10,132,255,.7)] transition hover:brightness-110";
+  const cta = `inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-3 text-[16px] font-semibold transition hover:scale-[1.03] ${dark ? "bg-white text-ink" : "bg-ink text-white"}`;
 
   if (data.mode === "pick" || picking) {
     return (
       <section className={`rounded-[28px] p-6 sm:p-7 ${card}`} aria-busy={pending}>
-        <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Tu primera semana</p>
+        <p className={`${dark ? "text-[14px] font-medium text-white/55" : "text-[14px] font-medium text-mute"}`}>Tu primera semana</p>
         <h2 className="mt-1.5 text-[26px] font-bold leading-tight tracking-[-0.025em] sm:text-[30px]">¿Qué quieres conseguir con la IA?</h2>
         <p className={`mt-1.5 max-w-[640px] text-[15px] ${mute}`}>
           Elige uno y te preparo una ruta de 5 lecciones que acaba en algo real. Puedes cambiarlo cuando quieras.
@@ -57,7 +56,7 @@ export default function NextStepCard({ data, routes, dark }: { data: NextStepDat
               disabled={pending}
               onMouseEnter={() => sounds.pop()}
               onClick={() => pick(r.key)}
-              className="game-tile group relative flex min-h-[150px] flex-col justify-between overflow-hidden rounded-[22px] p-4 text-left text-white shadow-[0_14px_30px_-16px_rgba(0,0,0,.55)] transition disabled:opacity-60"
+              className="game-tile group relative flex min-h-[150px] flex-col justify-between overflow-hidden rounded-[22px] p-4 text-left text-white shadow-[0_10px_24px_-18px_rgba(0,0,0,.5)] transition disabled:opacity-60"
               style={{ background: r.bg }}
             >
               <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_10%,rgba(255,255,255,.3),transparent_60%)]" />
@@ -102,7 +101,7 @@ export default function NextStepCard({ data, routes, dark }: { data: NextStepDat
             <span className="relative">{route.emoji}</span>
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-[#0a84ff]">
+            <p className={`${dark ? "text-[14px] font-medium text-white/55" : "text-[14px] font-medium text-mute"}`}>
               Tu ruta · {route.goal} · {doneCount} de {steps.length}
             </p>
             <h2 className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.02em] sm:text-[26px]">
@@ -163,7 +162,7 @@ export default function NextStepCard({ data, routes, dark }: { data: NextStepDat
       {next ? (
         <div className="flex flex-col gap-4 md:flex-row md:items-center">
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Tu siguiente paso</p>
+            <p className={`${dark ? "text-[14px] font-medium text-white/55" : "text-[14px] font-medium text-mute"}`}>Tu siguiente paso</p>
             <h2 className="mt-1 truncate text-[22px] font-bold leading-tight tracking-[-0.02em] sm:text-[26px]">{next.title}</h2>
             <p className={`mt-0.5 text-[14px] ${mute}`}>{next.course}</p>
           </div>

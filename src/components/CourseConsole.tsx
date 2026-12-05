@@ -55,7 +55,7 @@ export default function CourseConsole({
     <div className="game-light">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Tus cursos</p>
+          <h1 className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[40px]">Cursos</h1>
           <p className="mt-1 text-[15px] text-mute">
             {finished} de {courses.length} terminados · cada curso terminado te da su cromo
           </p>
@@ -68,7 +68,7 @@ export default function CourseConsole({
       {focus && <Showcase c={focus} classic={classic} num={courses.indexOf(focus) + 1} />}
 
       {/* Pestañas de biblioteca */}
-      <nav className="mt-9 flex gap-6 overflow-x-auto border-b border-black/10 [scrollbar-width:none]">
+      <nav className="mt-10 flex gap-2 overflow-x-auto [scrollbar-width:none]">
         {(
           [
             ["todos", "Todos", courses.length],
@@ -80,16 +80,15 @@ export default function CourseConsole({
           <button
             key={f}
             onClick={() => (setFilter(f), sounds.pop())}
-            className={`relative shrink-0 pb-3 text-[16px] font-semibold transition ${filter === f ? "text-ink" : "text-mute hover:text-ink"}`}
+            className={`relative shrink-0 rounded-full px-4 py-2 text-[15px] font-medium transition ${filter === f ? "bg-ink text-white" : "text-mute hover:bg-black/[.05] hover:text-ink"}`}
           >
-            {label} <span className="text-[13px] text-mute">{n}</span>
-            {filter === f && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#0a84ff] shadow-[0_0_12px_rgba(10,132,255,.6)]" />}
+            {label} <span className={`text-[13px] ${filter === f ? "text-white/60" : "text-mute"}`}>{n}</span>
           </button>
         ))}
       </nav>
 
       {shown.length === 0 ? (
-        <p className="mt-8 rounded-[22px] bg-white p-10 text-center text-mute ring-1 ring-black/5">No hay cursos aquí todavía.</p>
+        <p className="mt-8 p-10 text-center text-mute">No hay cursos aquí todavía.</p>
       ) : classic ? (
         <ul className="mt-6 space-y-3">
           {shown.map((c) => {
@@ -113,13 +112,13 @@ export default function CourseConsole({
                 </span>
                 <div className="col-start-2 flex items-center gap-3 md:col-start-auto">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/10">
-                    <div className="h-full rounded-full bg-[#0a84ff]" style={{ width: `${pct}%` }} />
+                    <div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
                   </div>
                   <span className="w-10 text-right text-[13px] tabular-nums text-mute">{pct} %</span>
                 </div>
               </div>
             );
-            const cls = "game-tile block rounded-[18px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5 tile-row";
+            const cls = "game-tile block rounded-[18px] bg-white tile-row";
             return (
               <li key={c.id}>
                 {c.locked ? (
@@ -141,7 +140,7 @@ export default function CourseConsole({
             const pct = pctOf(c);
             const tile = (
               <>
-                <div className="relative aspect-[16/9] overflow-hidden rounded-[18px] bg-black/[.04] shadow-[0_8px_24px_-12px_rgba(0,0,0,.3)]">
+                <div className="relative aspect-[16/9] overflow-hidden rounded-[18px] bg-black/[.04]">
                   {c.cover && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={c.cover} alt="" draggable={false} className="h-full w-full object-cover" />
@@ -158,8 +157,8 @@ export default function CourseConsole({
                   {!c.published && <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[12px] font-semibold text-white">Oculto</span>}
                   {/* Progreso, en el borde de abajo de la portada */}
                   {pct > 0 && pct < 100 && (
-                    <span className="absolute inset-x-0 bottom-0 h-[5px] bg-black/40">
-                      <span className="block h-full bg-[#0a84ff]" style={{ width: `${pct}%` }} />
+                    <span className="absolute inset-x-0 bottom-0 h-[4px] bg-black/40">
+                      <span className="block h-full bg-white" style={{ width: `${pct}%` }} />
                     </span>
                   )}
                 </div>
@@ -200,19 +199,19 @@ function Showcase({ c, classic, num }: { c: Item; classic: boolean; num: number 
   const st = stateOf(c);
   const cta = c.locked ? null : st === "hecho" ? "Repasar" : st === "curso" ? "Continuar" : "Empezar";
   return (
-    <section className="relative min-h-[440px] overflow-hidden rounded-[32px] bg-white shadow-[0_20px_60px_-30px_rgba(0,40,120,.35)] ring-1 ring-black/5">
+    <section className="relative isolate min-h-[440px] overflow-hidden rounded-[32px] [transform:translateZ(0)]">
       {c.cover && !classic && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={c.id} src={c.cover} alt="" className="album-bg absolute inset-0 h-full w-full scale-110 object-cover" style={{ filter: "blur(40px) saturate(1.4)" }} />
+        <img key={c.id} src={c.cover} alt="" className="album-bg absolute -inset-16 h-[calc(100%+8rem)] w-[calc(100%+8rem)] max-w-none object-cover" style={{ filter: "blur(40px) saturate(1.4)" }} />
       )}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,.96)_0%,rgba(255,255,255,.82)_45%,rgba(255,255,255,.45)_100%)]" />
       <div className="relative grid min-h-[440px] items-center gap-8 p-8 sm:p-12 lg:grid-cols-[1fr_minmax(0,500px)]">
         <div key={c.id} className="cr-rise min-w-0">
-          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">
+          <p className="text-[14px] font-medium text-mute">
             {st === "curso" ? "Sigue donde lo dejaste" : st === "hecho" ? "✓ Curso terminado" : c.locked ? "Bloqueado" : "Curso"}
             {c.shelf ? ` · ${c.shelf}` : ""}
           </p>
-          <h1 className={`mt-3 text-[36px] font-bold leading-[1.04] tracking-[-0.035em] sm:text-[48px] ${classic ? "font-serif" : ""}`}>{nameOf(c, classic)}</h1>
+          <h2 className={`mt-2 text-[36px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[48px] ${classic ? "font-serif" : ""}`}>{nameOf(c, classic)}</h2>
           {c.description && <p className="mt-3 line-clamp-3 max-w-[560px] text-[17px] leading-relaxed text-ink/75">{c.description}</p>}
 
           {c.total > 0 && (
@@ -223,8 +222,8 @@ function Showcase({ c, classic, num }: { c: Item; classic: boolean; num: number 
                   {c.done} / {c.total} lecciones
                 </b>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/10">
-                <div className="h-full rounded-full bg-[linear-gradient(90deg,#0a84ff,#8b5cf6)]" style={{ width: `${pct}%` }} />
+              <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-black/10">
+                <div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
               </div>
             </div>
           )}
@@ -261,13 +260,13 @@ function Showcase({ c, classic, num }: { c: Item; classic: boolean; num: number 
 
         {classic ? (
           <div key={`n${c.id}`} className="cr-rise hidden text-center lg:block">
-            <span className="block font-serif text-[200px] font-semibold leading-none tracking-tight text-[#0a84ff]/15">{String(num).padStart(2, "0")}</span>
-            <span className="mt-2 block text-[14px] font-semibold uppercase tracking-[.22em] text-mute">
+            <span className="block font-serif text-[200px] font-semibold leading-none tracking-tight text-black/[.06]">{String(num).padStart(2, "0")}</span>
+            <span className="mt-2 block text-[14px] font-medium text-mute">
               {c.total} {c.total === 1 ? "lección" : "lecciones"}
             </span>
           </div>
         ) : c.cover && (
-          <div key={`i${c.id}`} className="cr-rise hidden overflow-hidden rounded-[24px] shadow-[0_30px_70px_-25px_rgba(0,40,120,.45)] ring-1 ring-black/5 lg:block">
+          <div key={`i${c.id}`} className="cr-rise hidden overflow-hidden rounded-[24px] lg:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={c.cover} alt="" className="aspect-[16/9] w-full object-cover" />
           </div>

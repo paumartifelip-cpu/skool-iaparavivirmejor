@@ -131,7 +131,7 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
 
   const list = (
     <div
-      className={`max-h-[50vh] overflow-y-auto px-3 py-3 md:max-h-none md:min-h-0 md:flex-1 ${pending ? "opacity-70" : ""}`}
+      className={`max-h-[50vh] overflow-y-auto py-2 md:max-h-none md:min-h-0 md:flex-1 ${pending ? "opacity-70" : ""}`}
       onClickCapture={(e) => {
         if (justDragged.current) {
           e.preventDefault();
@@ -160,7 +160,7 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
             const t = prompt("Nombre del nuevo módulo", "Nuevo módulo");
             if (t !== null) start(() => addModule(course.id, t));
           }}
-          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-line py-2.5 text-sm text-mute hover:bg-page hover:text-ink"
+          className="mt-3 flex w-full items-center gap-1.5 rounded-[14px] px-3 py-2.5 text-[14px] text-mute hover:bg-black/[.04] hover:text-ink"
         >
           <PlusIcon className="h-4 w-4" /> Añadir módulo
         </button>
@@ -169,16 +169,12 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
   );
 
   return (
-    <aside className="order-last flex w-full shrink-0 flex-col md:order-none overflow-hidden rounded-[28px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.06),0_20px_50px_-30px_rgba(0,40,120,.3)] ring-1 ring-black/5 md:h-full md:w-[320px]">
-      <div className="shrink-0 border-b border-black/[.06] px-5 py-3.5" title={course.title}>
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-[13px] font-semibold uppercase tracking-[.18em] text-mute">Índice</p>
-          <span className="text-[13px] font-semibold tabular-nums text-[#0a84ff]">
-            {done.size > 0 ? `${Math.round(pct)} % · ` : ""}
-            {total} lecciones
-          </span>
-        </div>
-        {isAdmin && <p className="mt-1 text-xs text-mute">Arrastra módulos y lecciones para ordenarlos.</p>}
+    <aside className="order-last flex w-full shrink-0 flex-col md:order-none md:h-full md:w-[300px]">
+      <div className="shrink-0 px-3 pb-1" title={course.title}>
+        <p className="text-[13px] tabular-nums text-mute">
+          {total} lecciones{done.size > 0 ? ` · ${Math.round(pct)} % hecho` : ""}
+        </p>
+        {isAdmin && <p className="mt-0.5 text-[12px] text-mute/80">Arrastra para ordenar.</p>}
       </div>
       {isAdmin ? (
         <DndContext
@@ -247,13 +243,13 @@ function ModuleBlock({
         <div className="group flex items-center gap-1">
           <button
             onClick={() => setOpen((o) => !o)}
-            className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2.5 text-left hover:bg-page ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""}`}
+            className={`flex min-w-0 flex-1 items-center gap-2 rounded-[12px] px-3 pb-1.5 pt-4 text-left text-mute hover:text-ink ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""}`}
             {...attributes}
             {...listeners}
           >
             {isAdmin && <GripIcon className="h-4 w-4 shrink-0 text-line group-hover:text-mute" />}
-            <ChevronIcon className={`h-4 w-4 shrink-0 transition ${open ? "rotate-90" : ""}`} />
-            <span className="truncate text-[15px] font-bold">{m.title}</span>
+            <span className="truncate text-[12px] font-semibold uppercase tracking-[.14em]">{m.title}</span>
+            <ChevronIcon className={`h-3.5 w-3.5 shrink-0 transition ${open ? "rotate-90" : ""}`} />
           </button>
           {isAdmin && (
             <div className="flex shrink-0 opacity-0 transition group-hover:opacity-100">
@@ -286,7 +282,7 @@ function ModuleBlock({
       )}
       {open && (
         <SortableContext items={m.lessons.map((l) => L(l.id))} strategy={verticalListSortingStrategy}>
-          <ul ref={setDropRef} className={`${hideHeader ? "" : "pl-3"} min-h-[8px]`}>
+          <ul ref={setDropRef} className="min-h-[8px]">
             {m.lessons.map((l) => (
               <LessonRow key={l.id} lesson={l} courseId={courseId} active={l.id === currentLessonId} done={done.has(l.id)} isAdmin={isAdmin} />
             ))}
@@ -294,7 +290,7 @@ function ModuleBlock({
               <li>
                 <button
                   onClick={() => start(() => addLesson(m.id))}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-mute hover:bg-page hover:text-ink"
+                  className="flex w-full items-center gap-2 rounded-[14px] px-3 py-2 text-[14px] text-mute hover:bg-black/[.04] hover:text-ink"
                 >
                   <PlusIcon className="h-4 w-4" /> Lección
                 </button>
@@ -332,18 +328,14 @@ function LessonRow({
       <Link
         href={`/classroom/${courseId}?md=${l.id}`}
         draggable={false}
-        className={`my-0.5 flex min-w-0 items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] transition ${
-          active ? "bg-[#0a84ff]/10 font-semibold text-ink ring-1 ring-[#0a84ff]/40" : "hover:bg-black/[.04]"
+        className={`my-px flex min-w-0 items-center gap-3 rounded-[14px] px-3 py-2.5 text-[15px] transition ${
+          active ? "bg-white font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,.05),0_8px_24px_-12px_rgba(0,0,0,.18)]" : "text-ink-2 hover:bg-black/[.04] hover:text-ink"
         } ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""}`}
       >
-        {isAdmin && <GripIcon className="-ml-1.5 -mr-1.5 h-4 w-4 shrink-0 text-transparent group-hover/l:text-mute" />}
-        {/* Estado de la lección: ▶ la actual, ✓ las hechas, aro vacío las que faltan */}
-        <span
-          className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
-            done ? "bg-[#34c759] text-white" : active ? "bg-[#0a84ff] text-white shadow-[0_0_12px_rgba(10,132,255,.5)]" : "ring-2 ring-inset ring-black/10"
-          }`}
-        >
-          {done ? "✓" : active ? "▶" : ""}
+        {isAdmin && <GripIcon className="-ml-2 -mr-2 h-4 w-4 shrink-0 text-transparent group-hover/l:text-mute" />}
+        {/* Estado: ✓ hecha, punto negro la actual, punto gris las que faltan */}
+        <span className="grid w-4 shrink-0 place-items-center text-[13px] font-bold text-[#34c759]">
+          {done ? "✓" : <span className={`h-[7px] w-[7px] rounded-full ${active ? "bg-ink" : "bg-black/15"}`} />}
         </span>
         <span className="min-w-0 flex-1 truncate">{l.title}</span>
         {!l.published && <EyeOffIcon className="h-4 w-4 shrink-0 text-mute" />}

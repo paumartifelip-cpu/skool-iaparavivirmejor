@@ -31,17 +31,15 @@ export default function LessonView({
   return (
     <article>
       {isAdmin && (
-        <p className="mb-4 rounded-2xl bg-accent/10 px-4 py-2 text-sm font-medium text-accent">
-          👁 Estás viendo la lección como la ve un alumno.
-        </p>
+        <p className="mb-5 text-[13px] text-mute">👁 Estás viendo la lección como la ve un alumno.</p>
       )}
-      <div className="mb-4 flex items-start justify-between gap-4">
-        <h2 className="text-[26px] font-bold leading-[1.15] tracking-[-0.025em]">{lesson.title}</h2>
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <h2 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[34px]">{lesson.title}</h2>
         <div className="flex shrink-0 items-center gap-2">
           {isAdmin && (
             <Link
               href={`${base}?md=${lesson.id}`}
-              className="flex items-center gap-1.5 rounded-full border border-line px-3 py-2 text-sm font-medium hover:bg-page"
+              className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-ink-2 hover:bg-black/[.05] hover:text-ink"
             >
               <PencilIcon className="h-4 w-4" /> Volver a editar
             </Link>
@@ -50,7 +48,7 @@ export default function LessonView({
         </div>
       </div>
       {!lesson.published && (
-        <p className="mb-4 flex items-center gap-2 rounded-lg bg-page px-3 py-2 text-sm text-mute">
+        <p className="mb-4 flex items-center gap-2 text-sm text-mute">
           <EyeOffIcon className="h-4 w-4" /> Borrador: los miembros todavía no ven esta lección.
         </p>
       )}
@@ -60,14 +58,14 @@ export default function LessonView({
         </div>
       )}
       {lesson.content ? (
-        <div className="prose-lesson mt-6" dangerouslySetInnerHTML={{ __html: lesson.content }} />
+        <div className="prose-lesson mt-8" dangerouslySetInnerHTML={{ __html: lesson.content }} />
       ) : (
         !lesson.video_url && <p className="text-mute">Esta lección todavía no tiene contenido.</p>
       )}
       {quiz}
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-black/10 pt-6 text-[15px]">
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-4 pb-4 text-[15px]">
         {prevId ? (
-          <Link href={`${base}?md=${prevId}${q}`} className="rounded-full bg-black/[.05] px-5 py-2.5 font-medium text-ink-2 hover:bg-black/10 hover:text-ink">
+          <Link href={`${base}?md=${prevId}${q}`} className="rounded-full px-4 py-2.5 font-medium text-mute transition hover:bg-black/[.05] hover:text-ink">
             ‹ Anterior
           </Link>
         ) : (
@@ -77,15 +75,15 @@ export default function LessonView({
           route.next ? (
             <Link
               href={route.next.href}
-              className="game-tile tile-row flex min-w-0 max-w-full items-center gap-4 rounded-[20px] bg-white py-3 pl-5 pr-3 shadow-[0_8px_24px_-12px_rgba(0,40,120,.35)] ring-1 ring-black/10 sm:max-w-[420px]"
+              className="group flex min-w-0 max-w-full items-center gap-4 rounded-full bg-ink py-2.5 pl-6 pr-2.5 text-white transition hover:scale-[1.02] hover:shadow-[0_16px_40px_-14px_rgba(0,0,0,.5)] sm:max-w-[440px]"
             >
               <span className="min-w-0">
-                <span className="block text-[12px] font-semibold uppercase tracking-[.18em] text-[#0a84ff]">
+                <span className="block text-[12px] font-medium text-white/55">
                   Tu ruta · paso {route.step + 1} de {route.total}
                 </span>
-                <span className="block truncate text-[16px] font-semibold">{route.next.title}</span>
+                <span className="block truncate text-[15px] font-semibold">{route.next.title}</span>
               </span>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#0a84ff] text-[20px] text-white">›</span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[20px] text-ink">›</span>
             </Link>
           ) : (
             <p className="max-w-full rounded-[20px] bg-[linear-gradient(90deg,rgba(255,205,46,.22),rgba(255,159,10,.12))] px-5 py-3 text-[15px] sm:max-w-[460px]">
@@ -93,16 +91,16 @@ export default function LessonView({
             </p>
           )
         ) : nextId && (
-          // A continuación: la siguiente lección como ficha de consola
+          // A continuación: la siguiente lección
           <Link
             href={`${base}?md=${nextId}${q}`}
-            className="game-tile tile-row flex min-w-0 max-w-full items-center gap-4 rounded-[20px] bg-white py-3 pl-5 pr-3 shadow-[0_8px_24px_-12px_rgba(0,40,120,.35)] ring-1 ring-black/10 sm:max-w-[420px]"
+            className="group flex min-w-0 max-w-full items-center gap-4 rounded-full bg-ink py-2.5 pl-6 pr-2.5 text-white transition hover:scale-[1.02] hover:shadow-[0_16px_40px_-14px_rgba(0,0,0,.5)] sm:max-w-[440px]"
           >
             <span className="min-w-0">
-              <span className="block text-[12px] font-semibold uppercase tracking-[.18em] text-[#0a84ff]">A continuación</span>
-              <span className="block truncate text-[16px] font-semibold">{nextTitle ?? "Siguiente lección"}</span>
+              <span className="block text-[12px] font-medium text-white/55">A continuación</span>
+              <span className="block truncate text-[15px] font-semibold">{nextTitle ?? "Siguiente lección"}</span>
             </span>
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-[20px] text-white">›</span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[20px] text-ink">›</span>
           </Link>
         )}
       </div>
