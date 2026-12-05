@@ -156,7 +156,20 @@ async function saveCourseImpl(form: FormData) {
   const id = str(form.get("id"));
   const title = str(form.get("title"), 200);
   if (!title) throw new UserError("El curso necesita un título.");
-  const access = ["open", "level", "time", "private"].includes(str(form.get("access"))) ? str(form.get("access")) : "open";
+  let access = ["open", "level", "time", "after", "date", "private"].includes(str(form.get("access"))) ? str(form.get("access")) : "open";
+  // «Tras otro curso»: tiene que existir y no puede ser el mismo
+  const afterId = str(form.get("after_course"), 64);
+  const after = access === "after" && afterId && afterId !== id && db.prepare("SELECT 1 FROM courses WHERE id = ?").get(afterId) ? afterId : null;
+  if (access === "after" && !after) throw new UserError("Elige qué curso hay que terminar antes.");
+  if (after && id && (db.prepare("SELECT after_course FROM courses WHERE id = ?").get(after) as { after_course: string | null }).after_course === id)
+    throw new UserError("Ese curso ya pide terminar este: se quedarían los dos cerrados.");
+  // «Estreno»: una fecha válida
+  const premiereMs = Date.parse(str(form.get("premiere_at"), 40));
+  if (access === "date" && Number.isNaN(premiereMs)) throw new UserError("Elige la fecha del estreno.");
+  const premiere = access === "date" ? new Date(premiereMs).toISOString() : null;
+  if (access === "date" && premiereMs <= Date.now()) access = "open"; // si la fecha ya pasó, queda abierto
+  const badge = ["nuevo", "popular", "top", "regalo", "ultimos", "actualizado"].includes(str(form.get("badge"))) ? str(form.get("badge")) : null;
+  const bonus = [0, 25, 50, 100, 200].includes(Number(form.get("bonus_coins"))) ? Number(form.get("bonus_coins")) : 0;
   const values = [
     title,
     str(form.get("formal_title"), 200) || null,
@@ -169,12 +182,16 @@ async function saveCourseImpl(form: FormData) {
     access === "time" ? Math.min(365, Math.max(1, Math.round(Number(form.get("unlock_days")) || 7))) : 0,
     form.get("sequential") === "on" ? 1 : 0,
     Math.min(4, Math.max(0, Math.round(Number(form.get("difficulty")) || 0))),
+    after,
+    access === "date" ? premiere : null,
+    badge,
+    bonus,
   ];
   const card = cardFields(form, title);
   if (id) {
     tx(() => {
       db.prepare(
-        "UPDATE courses SET title = ?, formal_title = ?, description = ?, cover = ?, published = ?, access = ?, min_level = ?, shelf = ?, unlock_days = ?, sequential = ?, difficulty = ? WHERE id = ?"
+        "UPDATE courses SET title = ?, formal_title = ?, description = ?, cover = ?, published = ?, access = ?, min_level = ?, shelf = ?, unlock_days = ?, sequential = ?, difficulty = ?, after_course = ?, premiere_at = ?, badge = ?, bonus_coins = ? WHERE id = ?"
       ).run(...values, id);
       const exists = db.prepare("SELECT 1 FROM cards WHERE course_id = ?").get(id);
       if (exists) {
@@ -191,7 +208,7 @@ async function saveCourseImpl(form: FormData) {
     const courseId = newId();
     tx(() => {
       db.prepare(
-        "INSERT INTO courses (title, formal_title, description, cover, published, access, min_level, shelf, unlock_days, sequential, difficulty, id, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO courses (title, formal_title, description, cover, published, access, min_level, shelf, unlock_days, sequential, difficulty, after_course, premiere_at, badge, bonus_coins, id, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
       ).run(...values, courseId, nextPosition("courses"));
       db.prepare("INSERT INTO modules (id, course_id, title, position) VALUES (?, ?, 'Módulo 1', 0)").run(
         newId(),
@@ -327,7 +344,7 @@ async function moveLessonImpl(id: string, dir: -1 | 1) {
 }
 
 /** Sobres que da un curso al terminarlo, según su dificultad. */
-export type CoursePacks = { packs: number; difficulty: string } | null;
+export type CoursePacks = { packs: number; difficulty: string; coins: number } | null;
 
 /** Lo que devuelve completar una lección: el cromo del curso y sus sobres (si lo terminas) y la XP extra si salió dorada. */
 export type CompleteResult = { unlock: UnlockResult; golden: number; reward: CoursePacks };
@@ -389,20 +406,23 @@ async function toggleLessonCompleteImpl(lessonId: string): Promise<CompleteResul
 function courseReward(userId: string, courseId: string): CoursePacks {
   const p = db
     .prepare(
-      `SELECT c.difficulty,
+      `SELECT c.difficulty, c.bonus_coins,
          (SELECT COUNT(*) FROM lessons WHERE course_id = c.id AND published = 1) AS total,
          (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
             WHERE l.course_id = c.id AND l.published = 1 AND p.user_id = ?) AS done
        FROM courses c WHERE c.id = ?`
     )
-    .get(userId, courseId) as { difficulty: number; total: number; done: number } | undefined;
+    .get(userId, courseId) as { difficulty: number; bonus_coins: number; total: number; done: number } | undefined;
   if (!p || !p.total || p.done < p.total) return null;
   if (db.prepare("SELECT 1 FROM vm_packs WHERE user_id = ? AND source = 'curso' AND substr(ref, 1, ?) = ? LIMIT 1").get(userId, courseId.length + 1, `${courseId}:`)) return null;
   const d = difficultyOf(p.difficulty, p.total);
   tx(() => {
     for (let i = 1; i <= d.packs; i++) givePack(userId, "curso", `${courseId}:${i}`);
+    // Monedas extra que el admin le haya puesto al curso
+    if (p.bonus_coins > 0)
+      db.prepare("INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'curso', ?, 'Premio por terminar un curso')").run(userId, p.bonus_coins, courseId);
   });
-  return { packs: d.packs, difficulty: d.name };
+  return { packs: d.packs, difficulty: d.name, coins: p.bonus_coins };
 }
 
 /** Si el usuario ha completado todas las lecciones publicadas del curso, le da su cromo (una sola vez). */

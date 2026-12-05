@@ -57,7 +57,7 @@ export default function CompleteButton({
               if (result.unlock) setUnlocked(result.unlock);
               else if (result.reward) {
                 sounds.coins();
-                setNote(`🎁 ¡Curso terminado! +${result.reward.packs} ${result.reward.packs === 1 ? "sobre" : "sobres"} para el juego`);
+                setNote(`🎁 ¡Curso terminado! +${result.reward.packs} ${result.reward.packs === 1 ? "sobre" : "sobres"} para el juego${result.reward.coins ? ` y +${result.reward.coins} monedas` : ""}`);
                 setTimeout(() => setNote(null), 5000);
               }
             } catch (e) {

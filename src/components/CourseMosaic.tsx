@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { sounds } from "@/lib/fx";
 import type { CourseCard } from "@/lib/queries";
+import CourseBadge from "@/components/CourseBadge";
 import { LockIcon } from "./icons";
 
 type Course = CourseCard & { locked: boolean };
@@ -109,6 +110,7 @@ export default function CourseMosaic({
                   ) : (
                     <div className="grid h-full w-full place-items-center bg-[linear-gradient(150deg,#0a84ff,#5e2bff)] p-6 text-center text-xl font-bold text-white">{c.title}</div>
                   )}
+                  {c.published && !c.locked && <CourseBadge badge={c.badge} className="left-3 top-3" />}
                   {c.locked && (
                     <div className="absolute inset-0 grid place-items-center bg-black/55 text-sm font-medium text-white">
                       <div className="flex flex-col items-center gap-1">

@@ -29,6 +29,7 @@ const LABEL: Record<string, string> = {
   lesson: "Lección completada",
   like: "«Me gusta» recibido",
   card: "Cromo conseguido",
+  curso: "Premio por terminar un curso",
   holo: "Cromo holográfico",
   quiz: "Test aprobado",
   achievement: "Logro",

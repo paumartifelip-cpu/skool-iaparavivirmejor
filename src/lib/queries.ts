@@ -20,13 +20,20 @@ export type CourseCard = {
   cover: string | null;
   position: number;
   published: number;
-  access: "open" | "level" | "time" | "private";
+  access: "open" | "level" | "time" | "after" | "date" | "private";
   min_level: number;
   /** Con acceso «time»: días desde que entró en la comunidad. */
   unlock_days: number;
   /** 1 = hay que acabar cada lección para abrir la siguiente. */
   sequential: number;
   difficulty: number;
+  /** Con acceso «after»: el curso que hay que terminar antes (y su título). */
+  after_course: string | null;
+  after_title: string | null;
+  /** Con acceso «date»: cuándo se estrena (ISO). */
+  premiere_at: string | null;
+  badge: string | null;
+  bonus_coins: number;
   total: number;
   done: number;
   card_name: string | null;
@@ -62,6 +69,7 @@ export function listCourses(userId: string, isAdmin: boolean): CourseCard[] {
   return db
     .prepare(
       `SELECT c.id, c.title, c.formal_title, c.shelf, c.description, c.cover, c.position, c.published, c.access, c.min_level, c.unlock_days, c.sequential, c.difficulty,
+        c.after_course, (SELECT a.title FROM courses a WHERE a.id = c.after_course) AS after_title, c.premiere_at, c.badge, c.bonus_coins,
         k.name AS card_name, k.ability AS card_ability, k.image AS card_image, k.focus AS card_focus, k.rarity AS card_rarity, k.active AS card_active,
         (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.published = 1) AS total,
         (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
@@ -76,9 +84,13 @@ export function listCourses(userId: string, isAdmin: boolean): CourseCard[] {
 
 export function getCourse(courseId: string) {
   return db
-    .prepare("SELECT id, title, formal_title, description, cover, published, access, min_level, unlock_days, sequential, difficulty FROM courses WHERE id = ?")
+    .prepare(
+      `SELECT id, title, formal_title, description, cover, published, access, min_level, unlock_days, sequential, difficulty,
+        after_course, (SELECT a.title FROM courses a WHERE a.id = c.after_course) AS after_title, premiere_at, badge, bonus_coins
+       FROM courses c WHERE id = ?`
+    )
     .get(courseId) as
-    | Pick<CourseCard, "id" | "title" | "formal_title" | "description" | "cover" | "published" | "access" | "min_level" | "unlock_days" | "sequential" | "difficulty">
+    | Pick<CourseCard, "id" | "title" | "formal_title" | "description" | "cover" | "published" | "access" | "min_level" | "unlock_days" | "sequential" | "difficulty" | "after_course" | "after_title" | "premiere_at" | "badge" | "bonus_coins">
     | undefined;
 }
 

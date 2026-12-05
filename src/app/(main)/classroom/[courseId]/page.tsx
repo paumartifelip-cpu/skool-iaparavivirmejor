@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CourseSidebar from "@/components/CourseSidebar";
 import EditCourseButton from "@/components/EditCourseButton";
+import Countdown from "@/components/Countdown";
 import LessonInlineEditor from "@/components/LessonInlineEditor";
 import LessonQuiz from "@/components/LessonQuiz";
 import LessonView from "@/components/LessonView";
@@ -27,13 +28,21 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   if (courseLocked(user, course)) {
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-line bg-white p-8 text-center">
-        <div className="mb-3 text-4xl">🔒</div>
+        <div className="mb-3 text-4xl">{course.access === "date" ? "🎬" : "🔒"}</div>
         <h1 className="text-xl font-bold">{course.title}</h1>
         <p className="mt-2 text-[15px] text-ink-2">
           {course.access === "level"
             ? `Este curso se desbloquea en el nivel ${course.min_level}. Sube de nivel ganando monedas: completando lecciones, consiguiendo cromos, logros y «me gusta» en la comunidad.`
-            : `${lockLabel(course)} en la comunidad. Mientras tanto, sigue con los demás cursos.`}
+            : course.access === "time"
+              ? `${lockLabel(course)} en la comunidad. Mientras tanto, sigue con los demás cursos.`
+              : `${lockLabel(course)}. Mientras tanto, sigue con los demás cursos.`}
         </p>
+        {course.access === "date" && course.premiere_at && <Countdown iso={course.premiere_at} />}
+        {course.access === "after" && course.after_course && (
+          <Link href={`/classroom/${course.after_course}`} className="mt-4 inline-block rounded-full bg-[#0071e3] px-5 py-2.5 text-[15px] font-semibold text-white">
+            Ir a «{course.after_title}»
+          </Link>
+        )}
         <div className="mt-5 flex justify-center gap-3">
           <Link href="/leaderboards" className="rounded-full border border-line px-4 py-2.5 text-[15px] hover:bg-page">
             Ver niveles
@@ -85,8 +94,9 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         <h1 className="min-w-0 flex-1 truncate text-[15px] font-medium text-mute">{title}</h1>
         {isAdmin &&
           (() => {
-            const full = listCourses(user.id, true).find((c) => c.id === course.id);
-            return full ? <EditCourseButton course={full} /> : null;
+            const all = listCourses(user.id, true);
+            const full = all.find((c) => c.id === course.id);
+            return full ? <EditCourseButton course={full} others={all.map((c) => ({ id: c.id, title: c.title }))} /> : null;
           })()}
         {routeInfo && (
           <Link href="/classroom" title={`Tu ruta: ${routeInfo.goal}`} className="hidden shrink-0 text-[13px] font-medium text-mute hover:text-ink sm:inline">

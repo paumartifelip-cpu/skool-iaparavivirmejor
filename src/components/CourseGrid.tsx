@@ -21,6 +21,9 @@ import { lockLabel } from "@/lib/course-lock";
 import { difficultyOf } from "@/lib/course-difficulty";
 import CourseForm from "./CourseForm";
 import { PlusIcon } from "./icons";
+import CourseBadge from "./CourseBadge";
+
+type Other = { id: string; title: string };
 
 /** Cuadrícula de cursos del administrador: se reordena arrastrando las tarjetas. */
 export default function CourseGrid({ courses, showNew }: { courses: Course[]; showNew: boolean }) {
@@ -60,6 +63,7 @@ export default function CourseGrid({ courses, showNew }: { courses: Course[]; sh
   }
 
   const active = items.find((c) => c.id === activeId);
+  const others = items.map((c) => ({ id: c.id, title: c.title }));
 
   return (
     <>
@@ -84,15 +88,15 @@ export default function CourseGrid({ courses, showNew }: { courses: Course[]; sh
             }}
           >
             {items.map((c, i) => (
-              <SortableCard key={c.id} course={c} n={i + 1} />
+              <SortableCard key={c.id} course={c} n={i + 1} others={others} />
             ))}
-            {showNew && <NewTile />}
+            {showNew && <NewTile others={others} />}
           </div>
         </SortableContext>
         <DragOverlay>
           {active && (
             <div className="rotate-2 cursor-grabbing rounded-[20px] shadow-2xl">
-              <EditTile course={active} n={items.indexOf(active) + 1} />
+              <EditTile course={active} n={items.indexOf(active) + 1} others={others} />
             </div>
           )}
         </DragOverlay>
@@ -101,7 +105,7 @@ export default function CourseGrid({ courses, showNew }: { courses: Course[]; sh
   );
 }
 
-function SortableCard({ course, n }: { course: Course; n: number }) {
+function SortableCard({ course, n, others }: { course: Course; n: number; others: Other[] }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: course.id });
   return (
     <div
@@ -111,13 +115,13 @@ function SortableCard({ course, n }: { course: Course; n: number }) {
       {...attributes}
       {...listeners}
     >
-      <EditTile course={course} n={n} />
+      <EditTile course={course} n={n} others={others} />
     </div>
   );
 }
 
 /** Tarjeta de edición: número de orden, estado, lecciones y dificultad, y los botones siempre a la vista. */
-function EditTile({ course, n }: { course: Course; n: number }) {
+function EditTile({ course, n, others }: { course: Course; n: number; others: Other[] }) {
   const [editing, setEditing] = useState(false);
   const [, start] = useTransition();
   const stop = { onPointerDown: (e: React.PointerEvent) => e.stopPropagation(), onKeyDown: (e: React.KeyboardEvent) => e.stopPropagation() };
@@ -125,7 +129,7 @@ function EditTile({ course, n }: { course: Course; n: number }) {
     ? { text: "Borrador", cls: "bg-black/70 text-white" }
     : course.access === "private"
       ? { text: "🔒 Privado", cls: "bg-black/70 text-white" }
-      : course.access === "level" || course.access === "time"
+      : course.access !== "open"
         ? { text: `⏳ ${lockLabel(course, true)}`, cls: "bg-white/90 text-ink" }
         : null;
   return (
@@ -136,6 +140,7 @@ function EditTile({ course, n }: { course: Course; n: number }) {
           <img src={course.cover} alt="" draggable={false} className={`h-full w-full object-cover ${course.published ? "" : "opacity-60 grayscale"}`} />
         )}
         <span className="absolute left-2 top-2 grid h-7 min-w-7 place-items-center rounded-full bg-black/75 px-2 text-[13px] font-bold text-white">{n}</span>
+        <CourseBadge badge={course.badge} className="left-11 top-2" />
         <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-white/90 text-[14px] text-ink/70" title="Arrastra para mover">
           ⠿
         </span>
@@ -146,6 +151,7 @@ function EditTile({ course, n }: { course: Course; n: number }) {
         <p className="mt-0.5 text-[12.5px] text-mute">
           {course.total} {course.total === 1 ? "lección" : "lecciones"} · {difficultyOf(course.difficulty, course.total).name}
           {course.sequential ? " · en orden" : ""}
+          {course.bonus_coins ? ` · +${course.bonus_coins} 🪙` : ""}
         </p>
         <div className="mt-2.5 flex items-center gap-1.5" {...stop}>
           <button
@@ -173,14 +179,14 @@ function EditTile({ course, n }: { course: Course; n: number }) {
       </div>
       {editing && (
         <div {...stop}>
-          <CourseForm course={course} onClose={() => setEditing(false)} />
+          <CourseForm course={course} others={others} onClose={() => setEditing(false)} />
         </div>
       )}
     </div>
   );
 }
 
-function NewTile() {
+function NewTile({ others }: { others: Other[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -191,7 +197,7 @@ function NewTile() {
       >
         <PlusIcon /> Nuevo curso
       </button>
-      {open && <CourseForm onClose={() => setOpen(false)} />}
+      {open && <CourseForm others={others} onClose={() => setOpen(false)} />}
     </>
   );
 }

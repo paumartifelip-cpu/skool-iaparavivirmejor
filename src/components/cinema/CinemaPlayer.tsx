@@ -104,7 +104,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
       if (r.unlock) setUnlocked(r.unlock);
       else if (r.reward) {
         sounds.coins();
-        setToast(`🎁 ¡Serie terminada! +${r.reward.packs} ${r.reward.packs === 1 ? "sobre" : "sobres"} para el juego`);
+        setToast(`🎁 ¡Serie terminada! +${r.reward.packs} ${r.reward.packs === 1 ? "sobre" : "sobres"} para el juego${r.reward.coins ? ` y +${r.reward.coins} monedas` : ""}`);
         setTimeout(() => setToast(null), 5000);
       }
     } catch {

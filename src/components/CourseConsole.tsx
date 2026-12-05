@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { sounds } from "@/lib/fx";
 import type { CourseCard as Course } from "@/lib/queries";
+import CourseBadge from "@/components/CourseBadge";
 import { formalTitle } from "@/lib/text";
 import { EyeOffIcon, LockIcon } from "./icons";
 
@@ -104,6 +105,7 @@ export default function CourseConsole({
                     {c.locked && <LockIcon className="h-4 w-4 shrink-0 text-mute" />}
                     <h3 className="truncate font-serif text-[19px] font-semibold tracking-tight">{nameOf(c, true)}</h3>
                     {stateOf(c) === "hecho" && <span className="shrink-0 rounded-full bg-[#34c759]/15 px-2 py-0.5 text-[12px] font-bold text-[#1f8a3b]">✓ Terminado</span>}
+                    {stateOf(c) !== "hecho" && <CourseBadge badge={c.badge} className="!static shrink-0 !shadow-none" />}
                   </div>
                   {c.description && <p className="mt-0.5 line-clamp-1 text-[14px] text-ink-2">{c.description}</p>}
                   {c.locked && <p className="mt-0.5 text-[12px] text-mute">{lockLabel(c)}</p>}
@@ -146,6 +148,7 @@ export default function CourseConsole({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={c.cover} alt="" draggable={false} className="h-full w-full object-cover" />
                   )}
+                  {c.published && !c.locked && <CourseBadge badge={c.badge} className="left-3 top-3" />}
                   {c.locked && (
                     <div className="absolute inset-0 grid place-items-center bg-black/60 text-white">
                       <span className="flex flex-col items-center gap-1 text-[14px] font-medium">

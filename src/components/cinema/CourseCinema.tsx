@@ -2,6 +2,7 @@ import Link from "next/link";
 import { lockLabel } from "@/lib/course-lock";
 import { Suspense } from "react";
 import type { CinemaExtra, CourseCard, NewEpisode } from "@/lib/queries";
+import CourseBadge from "@/components/CourseBadge";
 import { videoThumb } from "@/lib/text";
 import { youTubeId } from "@/lib/video";
 import CinemaRow from "./CinemaRow";
@@ -275,6 +276,7 @@ function Poster({ course, pct, showProgress, locked }: { course: Course; pct: nu
         ) : (
           <div className="grid h-full place-items-center p-4 text-center text-lg font-black uppercase">{course.title}</div>
         )}
+        {!locked && <CourseBadge badge={course.badge} className="left-2 top-2" />}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent px-3 pb-2 pt-8">
           <h3 className="line-clamp-2 text-[14px] font-bold leading-tight drop-shadow lg:text-[15px]">{course.title}</h3>
         </div>

@@ -446,6 +446,7 @@ export default function UnlockCelebration({
                 <span className="min-w-0 flex-1">
                   <span className="block text-[16px] font-bold">
                     +{result.reward.packs} {result.reward.packs === 1 ? "sobre" : "sobres"} para el juego
+                    {result.reward.coins ? ` y +${result.reward.coins} monedas` : ""}
                   </span>
                   <span className="block text-[13px] text-white/60">
                     Curso de dificultad {result.reward.difficulty.toLowerCase()} · ábrelos en Personajes

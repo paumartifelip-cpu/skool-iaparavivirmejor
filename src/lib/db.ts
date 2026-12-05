@@ -307,6 +307,10 @@ function migrate(db: DatabaseSync) {
   addColumn(db, "courses", "unlock_days", "INTEGER NOT NULL DEFAULT 0");
   addColumn(db, "courses", "sequential", "INTEGER NOT NULL DEFAULT 0");
   addColumn(db, "courses", "difficulty", "INTEGER NOT NULL DEFAULT 0"); // 0 = automática (según lecciones)
+  addColumn(db, "courses", "after_course", "TEXT"); // acceso «after»: se abre al terminar este otro curso
+  addColumn(db, "courses", "premiere_at", "TEXT"); // acceso «date»: se estrena en esta fecha (ISO)
+  addColumn(db, "courses", "badge", "TEXT"); // etiqueta en la portada: nuevo, popular…
+  addColumn(db, "courses", "bonus_coins", "INTEGER NOT NULL DEFAULT 0"); // monedas extra al terminarlo
   addColumn(db, "cards", "ability", "TEXT NOT NULL DEFAULT ''");
   // Brillo holográfico: terminó el curso y aprobó todos sus tests (antes se llamaba gold_at).
   const ucCols = (db.prepare("PRAGMA table_info(user_cards)").all() as { name: string }[]).map((c) => c.name);

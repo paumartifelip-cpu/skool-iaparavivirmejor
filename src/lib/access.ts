@@ -12,10 +12,10 @@ export function lessonCourseFor(user: Pick<User, "id" | "role">, lessonId: strin
   if (typeof lessonId !== "string" || lessonId.length > 64) return null;
   const r = db
     .prepare(
-      `SELECT l.course_id, l.published AS lp, c.published AS cp, c.access, c.min_level, c.unlock_days
+      `SELECT l.course_id, l.published AS lp, c.published AS cp, c.access, c.min_level, c.unlock_days, c.after_course, c.premiere_at
        FROM lessons l JOIN courses c ON c.id = l.course_id WHERE l.id = ?`
     )
-    .get(lessonId) as { course_id: string; lp: number; cp: number; access: string; min_level: number; unlock_days: number } | undefined;
+    .get(lessonId) as { course_id: string; lp: number; cp: number; access: string; min_level: number; unlock_days: number; after_course: string | null; premiere_at: string | null } | undefined;
   if (!r) return null;
   if (user.role === "admin") return r.course_id;
   if (!r.lp || !r.cp) return null;
@@ -31,12 +31,31 @@ export function daysIn(userId: string): number {
   return Math.max(0, Math.floor((Date.now() - t) / 864e5));
 }
 
-/** ¿Está cerrado este curso para este usuario? Privado, por nivel o por tiempo. Los administradores lo ven todo. */
-export function courseLocked(user: Pick<User, "id" | "role">, c: { access: string; min_level: number; unlock_days?: number | null }): boolean {
+/** ¿Ha terminado todas las lecciones publicadas de este curso? */
+export function courseFinished(userId: string, courseId: string): boolean {
+  const r = db
+    .prepare(
+      `SELECT (SELECT COUNT(*) FROM lessons WHERE course_id = ? AND published = 1) AS total,
+         (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id WHERE l.course_id = ? AND l.published = 1 AND p.user_id = ?) AS done`
+    )
+    .get(courseId, courseId, userId) as { total: number; done: number };
+  return r.total > 0 && r.done >= r.total;
+}
+
+/** ¿Está cerrado este curso para este usuario? Privado, por nivel, por tiempo, tras otro curso o por estreno. Los administradores lo ven todo. */
+export function courseLocked(
+  user: Pick<User, "id" | "role">,
+  c: { access: string; min_level: number; unlock_days?: number | null; after_course?: string | null; premiere_at?: string | null }
+): boolean {
   if (user.role === "admin") return false;
   if (c.access === "private") return true;
   if (c.access === "level") return levelOf(user.id) < c.min_level;
   if (c.access === "time") return daysIn(user.id) < (c.unlock_days ?? 0);
+  if (c.access === "after") return !!c.after_course && !courseFinished(user.id, c.after_course);
+  if (c.access === "date") {
+    const t = c.premiere_at ? Date.parse(c.premiere_at) : NaN;
+    return !Number.isNaN(t) && Date.now() < t;
+  }
   return false;
 }
 
