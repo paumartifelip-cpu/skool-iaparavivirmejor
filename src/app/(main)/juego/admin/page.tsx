@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import VmAdminMove from "@/components/vm/VmAdminMove";
 import VmAdminQuestions from "@/components/vm/VmAdminQuestions";
 import VmNav from "@/components/vm/VmNav";
-import { requireAdmin } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { balanceOf } from "@/lib/coins";
 import { db } from "@/lib/db";
 import { continentControl, countryName, mapView, mondaySheet, teamMembers, vmTick } from "@/lib/vm";
@@ -15,7 +16,8 @@ const PER = 30;
 
 /** Panel del juego para administradores: preguntas, equipos, retos abiertos y la hoja del lunes. */
 export default async function VmAdminPage({ searchParams }: PageProps<"/juego/admin">) {
-  const admin = await requireAdmin();
+  const admin = await requireUser();
+  if (admin.role !== "admin") redirect("/juego");
   vmTick();
   const sp = await searchParams;
   const estado = ["pendiente", "aprobada", "rechazada"].includes(String(sp.estado)) ? String(sp.estado) : "pendiente";

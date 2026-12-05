@@ -13,7 +13,14 @@ import * as E from "./equipo-actions";
 
 function unwrap<Args extends unknown[], R>(fn: (...a: Args) => Promise<R>) {
   return async (...a: Args): Promise<Exclude<R, ActionFailure>> => {
-    const r = await fn(...a);
+    let r: R;
+    try {
+      r = await fn(...a);
+    } catch (e) {
+      // Sin conexión el navegador da un error en inglés («Failed to fetch»): mejor uno que se entienda
+      if (e instanceof TypeError) throw new Error("Se ha cortado la conexión a internet. Comprueba la red y vuelve a intentarlo.");
+      throw e;
+    }
     if (isActionFailure(r)) throw new Error(r.actionError);
     return r as Exclude<R, ActionFailure>;
   };

@@ -6,6 +6,19 @@ import { vmAnswer, vmStep } from "@/lib/client-actions";
 import { haptic, sounds } from "@/lib/fx";
 import { QUESTION_MS } from "@/lib/vm-rules";
 
+/** Reintenta si se corta la conexión. El servidor ignora la segunda vez la misma respuesta, así que es seguro. */
+async function retry<T>(fn: () => Promise<T>, tries = 3): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      const offline = e instanceof TypeError || /fetch|network|conexi/i.test((e as Error)?.message ?? "");
+      if (!offline || i >= tries) throw e;
+      await new Promise((r) => setTimeout(r, 700 * i));
+    }
+  }
+}
+
 type Q = { idx: number; total: number; question: string; options: string[]; msLeft: number; score: number };
 type Fb = { choice: number | null; right: number; correct: boolean; points: number; late: boolean };
 
@@ -23,10 +36,19 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
   const [busy, setBusy] = useState(true);
   const deadline = useRef(0);
   const sent = useRef(false);
+  const next = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Al salir de la pantalla, no se sigue pidiendo la siguiente pregunta
+  useEffect(
+    () => () => {
+      if (next.current) clearTimeout(next.current);
+    },
+    [],
+  );
 
   async function load() {
     try {
-      const s = await vmStep(attackId, side);
+      const s = await retry(() => vmStep(attackId, side));
       if (s.done) {
         sounds.done();
         router.refresh();
@@ -72,11 +94,11 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
     sent.current = true;
     haptic(10);
     try {
-      const r = await vmAnswer(attackId, side, q.idx, choice);
+      const r = await retry(() => vmAnswer(attackId, side, q.idx, choice));
       setFb({ choice: choice >= 0 ? choice : null, right: r.right, correct: r.correct, points: r.points, late: r.late || choice < 0 });
       if (r.correct) sounds.correct();
       else sounds.wrong();
-      setTimeout(load, 1400);
+      next.current = setTimeout(load, 1400);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -86,9 +108,24 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
     return (
       <div className="mx-auto max-w-[560px] py-16 text-center">
         <p className="text-[18px] text-white/80">{error}</p>
-        <button type="button" onClick={() => router.push("/juego")} className="mt-6 rounded-full vm-white px-6 py-3 font-semibold">
-          Volver al mapa
-        </button>
+        <p className="mt-2 text-[15px] text-white/50">No se pierde nada: lo que ya has respondido está guardado.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setBusy(true);
+              setStarted(true);
+              void load();
+            }}
+            className="rounded-full vm-white px-6 py-3 font-semibold"
+          >
+            Volver a intentarlo
+          </button>
+          <button type="button" onClick={() => router.push("/juego")} className="rounded-full bg-white/10 px-6 py-3 font-semibold hover:bg-white/20">
+            Volver al mapa
+          </button>
+        </div>
       </div>
     );
 

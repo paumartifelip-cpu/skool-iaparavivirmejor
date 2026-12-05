@@ -263,7 +263,30 @@ function questionById(id: string): GameQuestion | null {
   const q = db.prepare("SELECT id, question, options, correct, explanation, lesson_id FROM game_questions WHERE id = ?").get(id) as
     | (Omit<GameQuestion, "options"> & { options: string })
     | undefined;
-  return q ? { ...q, options: JSON.parse(q.options) as string[] } : null;
+  if (!q) return null;
+  try {
+    const options = JSON.parse(q.options) as unknown;
+    if (!Array.isArray(options) || options.length < 2) return null;
+    return { ...q, options: options.map(String) };
+  } catch {
+    return null;
+  }
+}
+
+/** Si una pregunta de la partida ya no existe (o está rota), pone otra aprobada en su lugar. */
+function replaceQuestion(attackId: string, side: "a" | "d", idx: number, ids: string[]): GameQuestion | null {
+  const used = new Set(ids);
+  const pool = (db.prepare("SELECT id FROM game_questions WHERE status = 'aprobada'").all() as { id: string }[]).filter((r) => !used.has(r.id));
+  for (let tries = 0; tries < 5 && pool.length; tries++) {
+    const [pick] = pool.splice(randomInt(pool.length), 1);
+    const q = questionById(pick.id);
+    if (!q) continue;
+    ids[idx] = q.id;
+    db.prepare("UPDATE vm_attacks SET questions = ? WHERE id = ?").run(JSON.stringify(ids), attackId);
+    db.prepare("UPDATE vm_answers SET question_id = ? WHERE attack_id = ? AND side = ? AND idx = ?").run(q.id, attackId, side, idx);
+    return q;
+  }
+  return null;
 }
 
 export function approvedCount() {
@@ -384,18 +407,35 @@ export function onLessonDone(userId: string, lessonId: string) {
 
 /** Cierra los retos caducados y aplica el desgaste de cada noche. Es seguro llamarlo muchas veces. */
 export function vmTick() {
+  // Se llama en cada visita: si algo falla aquí, se apunta y la página sigue funcionando
+  try {
+    tick();
+  } catch (e) {
+    console.error("[vm] tick", e);
+  }
+}
+
+function tick() {
   const now = Date.now();
   // Retos sin respuesta a tiempo: gana el atacante. Si el defensor ya está respondiendo, le damos el tiempo de sus preguntas.
   const due = db
     .prepare("SELECT id FROM vm_attacks WHERE status = 'esperando' AND deadline <= ?")
     .all(sql(now - (QUESTIONS * (QUESTION_MS + GRACE_MS) + 60_000))) as { id: string }[];
   const dueNoOne = db.prepare("SELECT id FROM vm_attacks WHERE status = 'esperando' AND deadline <= ? AND def_by IS NULL").all(sql(now)) as { id: string }[];
-  for (const r of [...dueNoOne, ...due]) tx(() => finishReto(r.id, true));
+  for (const r of [...dueNoOne, ...due]) {
+    try {
+      tx(() => finishReto(r.id, true));
+    } catch (e) {
+      console.error("[vm] cerrar reto", r.id, e);
+    }
+  }
   // Avisos de las 6 últimas horas
   const late = db
     .prepare("SELECT id, defender_id, defender_team, country FROM vm_attacks WHERE status = 'esperando' AND def_by IS NULL AND deadline <= ?")
     .all(sql(now + RESCUE_HOURS * 36e5)) as { id: string; defender_id: string | null; defender_team: string; country: string }[];
   for (const r of late) {
+    // Una sola vez por reto (si no, se repasaría a todo el equipo en cada visita)
+    if (!db.prepare("INSERT OR IGNORE INTO vm_meta (key, value) VALUES (?, '1')").run(`sos:${r.id}`).changes) continue;
     notice(r.defender_id, `late:${r.id}`, "⏰", `Te quedan menos de 6 h para defender ${countryName(r.country)}`, "", `/juego/defender/${r.id}`);
     noticeTeam(r.defender_team, `sos:${r.id}`, "🆘", `${countryName(r.country)} está a punto de caer: defiéndelo tú`, "", `/juego/defender/${r.id}`, r.defender_id);
   }
@@ -627,7 +667,11 @@ export function currentStep(user: Who, attackId: string, side: "a" | "d"): Step 
     if (side === "d" && a.status === "esperando" && !a.def_by && canPlay(a, "d", user))
       db.prepare("UPDATE vm_attacks SET def_by = ? WHERE id = ? AND def_by IS NULL").run(user.id, a.id);
     const fresh = getAttack(attackId)!;
-    if (!canPlay(fresh, side, user)) throw new UserError("Esta partida ya no es tuya o ya ha terminado.");
+    if (!canPlay(fresh, side, user)) {
+      if (side === "d" && fresh.status === "esperando" && fresh.def_by && fresh.def_by !== user.id) throw new UserError("Ya lo está defendiendo un compañero de tu equipo.");
+      if (fresh.status === "terminado") throw new UserError("Esta partida ya ha terminado.");
+      throw new UserError("Esta partida ya no es tuya o ya ha terminado.");
+    }
     const ids = JSON.parse(fresh.questions) as string[];
     const now = Date.now();
     const rows = db.prepare("SELECT idx, shown_at, answered_at, points FROM vm_answers WHERE attack_id = ? AND side = ? ORDER BY idx").all(a.id, side) as {
@@ -668,7 +712,7 @@ export function currentStep(user: Who, attackId: string, side: "a" | "d"): Step 
       finishSide(fresh, side, score, hits);
       return { done: true, total: ids.length, score, hits };
     }
-    const q = questionById(ids[idx]);
+    const q = questionById(ids[idx]) ?? replaceQuestion(a.id, side, idx, ids);
     if (!q) throw new UserError("Falta una pregunta. Avísanos.");
     return { done: false, idx, total: ids.length, question: q.question, options: q.options, msLeft: Math.max(0, QUESTION_MS - (now - shown)), score };
   });
@@ -685,7 +729,13 @@ export function answerStep(user: Who, attackId: string, side: "a" | "d", idx: nu
       | { question_id: string; shown_at: number; answered_at: number | null; choice: number | null; correct: number | null; points: number | null }
       | undefined;
     if (!row) throw new UserError("Esa pregunta aún no ha salido.");
-    const q = questionById(row.question_id)!;
+    const q = questionById(row.question_id);
+    if (!q) {
+      // La pregunta se borró mientras la respondía: no cuenta ni a favor ni en contra
+      if (row.answered_at === null)
+        db.prepare("UPDATE vm_answers SET answered_at = ?, choice = NULL, correct = 0, points = 0 WHERE attack_id = ? AND side = ? AND idx = ?").run(Date.now(), a.id, side, idx);
+      return { correct: false, right: -1, points: 0, explanation: "", late: false };
+    }
     if (row.answered_at !== null)
       return { correct: !!row.correct, right: q.correct, points: row.points ?? 0, explanation: q.explanation, late: row.choice === null };
     const now = Date.now();
@@ -854,9 +904,20 @@ function finishSide(a: AttackRow, side: "a" | "d", score: number, hits: number) 
 function finishReto(id: string, timeout: boolean) {
   const a = getAttack(id);
   if (!a || a.status !== "esperando") return;
+  let defScore = timeout ? null : a.def_score;
+  if (timeout && a.def_by) {
+    // Empezó a defender pero no llegó a cerrar la partida: cuenta lo que respondió
+    const r = db
+      .prepare("SELECT COUNT(*) AS n, COALESCE(SUM(points), 0) AS pts, COALESCE(SUM(correct), 0) AS hits FROM vm_answers WHERE attack_id = ? AND side = 'd' AND answered_at IS NOT NULL")
+      .get(a.id) as { n: number; pts: number; hits: number };
+    if (r.n > 0) {
+      defScore = r.pts;
+      db.prepare("UPDATE vm_attacks SET def_score = ?, def_hits = ? WHERE id = ?").run(r.pts, r.hits, a.id);
+    }
+  }
   // Gana el que tenga más puntos; si empatan, el defensor; si nadie responde a tiempo, el atacante
-  const defended = !timeout && a.def_score !== null;
-  const won = defended ? (a.score ?? 0) > (a.def_score ?? 0) : true;
+  const defended = defScore !== null;
+  const won = defended ? (a.score ?? 0) > (defScore ?? 0) : true;
   db.prepare("UPDATE vm_attacks SET won = ? WHERE id = ?").run(won ? 1 : 0, a.id);
   applyReto({ ...a, won: won ? 1 : 0 }, won, defended ? a.def_by : null);
 }
