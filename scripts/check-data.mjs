@@ -64,8 +64,9 @@ if (has("vm_countries")) {
   const world = JSON.parse(readFileSync(path.join(process.cwd(), "src", "lib", "world-data.json"), "utf8"));
   const tier = new Map(world.map((c) => [c.id, c.t]));
   const MAX = [0, 3, 6, 10, 16, 24];
+  const HOME = new Set(["ES", "MX", "GT", "BZ", "HN", "SV", "NI", "CR", "PA", "CU", "DO", "PR", "HT", "CO", "VE", "EC", "PE", "BO", "CL", "AR", "UY", "PY", "BR"]);
   rule("Solo hay países que existen y con defensa entre 1 y su máximo", q(`SELECT country, team, defense FROM vm_countries`).filter(
-    (r) => !tier.has(r.country) || r.defense === null || r.defense < 1 || r.defense > MAX[tier.get(r.country)],
+    (r) => !tier.has(r.country) || r.defense === null || r.defense < 1 || r.defense > MAX[tier.get(r.country)] * (HOME.has(r.country) ? 3 : 1),
   ));
   rule("Ningún administrador está en un equipo ni tiene ataques", q(`SELECT u.name FROM users u WHERE u.role = 'admin' AND (EXISTS (SELECT 1 FROM vm_members m WHERE m.user_id = u.id) OR EXISTS (SELECT 1 FROM vm_attacks a WHERE a.user_id = u.id))`));
   if (has("vm_duos")) rule("Nadie tiene dos rachas compartidas a la vez", q(`SELECT u, COUNT(*) n FROM (SELECT a u FROM vm_duos WHERE status = 'activa' UNION ALL SELECT b FROM vm_duos WHERE status = 'activa') GROUP BY u HAVING n > 1`));

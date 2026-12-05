@@ -291,9 +291,9 @@ export default function VmGlobe({
     if (c?.owner) return TEAMS[c.owner].color;
     return on ? FREE_ON : FREE;
   };
-  const lift = Math.min(12, Math.max(3.5, 6 * Math.sqrt(view.z))); // alto del relieve
+  const lift = Math.min(8, Math.max(3.5, 5 * Math.sqrt(view.z))); // alto del relieve
   // Las fronteras del mapa no encajan al milímetro: un trazo gordo del color de cada país tapa los huecos (crece con el zoom)
-  const seal = hd && view.z >= HD_Z ? 2 + view.z * 0.45 : 1.6 + view.z * 1.6;
+  const seal = hd && view.z >= HD_Z ? 1.2 + view.z * 0.15 : 1.6 + view.z * 1.6;
   const grid = mounted ? GRID.map((g) => linePath(g, P)).join("") : "";
   const vb: Box = { x0: W / 2 - box.w / 2 - 40, y0: H / 2 - box.h / 2 - 40, x1: W / 2 + box.w / 2 + 40, y1: H / 2 + box.h / 2 + 40 };
   const useHD = hd && view.z >= HD_Z;
@@ -392,9 +392,9 @@ export default function VmGlobe({
               ))}
           </g>
           {/* Bisel de luz arriba de cada país (asoma por el borde de arriba): más relieve */}
-          <g className="pointer-events-none" transform={`translate(0 ${-lift * 0.35})`}>
+          <g className="pointer-events-none" transform={`translate(0 ${hd && view.z >= HD_Z ? -1 : -lift * 0.35})`}>
             {shapes.map(({ c, d }) => (
-              <path key={`b${c.id}`} d={d} fill="none" stroke={state.get(c.id)?.owner ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.28)"} strokeWidth={seal + 1.2} strokeLinejoin="round" />
+              <path key={`b${c.id}`} d={d} fill="none" stroke={state.get(c.id)?.owner ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.28)"} strokeWidth={hd && view.z >= HD_Z ? 1.5 : seal + 1.2} strokeLinejoin="round" />
             ))}
           </g>
           {/* Relleno de huecos entre países: cada uno, un poco más gordo y de su color */}

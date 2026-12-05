@@ -64,6 +64,8 @@ Depende de su tamaño, que ya está en los datos del mapa:
 | 4 · Muy grande | 25 | 16 |
 | 5 · Enorme | 14 | 24 |
 
+**España y Latinoamérica tienen el triple de defensa máxima** (casi todos los alumnos son de allí, así que son los países más disputados): España, México, Guatemala, Belice, Honduras, El Salvador, Nicaragua, Costa Rica, Panamá, Cuba, República Dominicana, Puerto Rico, Haití, Colombia, Venezuela, Ecuador, Perú, Bolivia, Chile, Argentina, Uruguay, Paraguay y Brasil.
+
 Hacen falta unas 1.720 victorias para conquistar el mapa entero. Con unas 190 victorias por semana (40 activos, unos 4 días por semana, unos 2 ataques al día y ganando el 60 % de las veces), **el mapa se llena en unos 2 meses**. Después empieza el robo.
 
 ### 3.2 Países libres

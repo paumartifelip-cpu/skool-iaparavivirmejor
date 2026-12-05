@@ -9,7 +9,7 @@ import { vmAttack } from "@/lib/client-actions";
 import { sounds } from "@/lib/fx";
 import WORLD_DATA from "@/lib/world-data.json";
 import { flag, type Country } from "@/lib/world-rules";
-import { TEAM_IDS, TEAMS, type TeamId } from "@/lib/vm-rules";
+import { HOME, HOME_X, TEAM_IDS, TEAMS, type TeamId } from "@/lib/vm-rules";
 
 const NAMES = new Map((WORLD_DATA as Country[]).map((c) => [c.id, c.name]));
 const TIER = new Map((WORLD_DATA as Country[]).map((c) => [c.id, c.t]));
@@ -179,7 +179,10 @@ export default function VmHome({
               <div key={c.id} className="vm-in absolute inset-x-3 bottom-3 rounded-[24px] bg-[#0f1b4d]/80 p-5 ring-1 ring-white/25 shadow-[0_30px_80px_-30px_rgba(0,0,0,.7)] backdrop-blur-xl sm:left-5 sm:right-auto sm:w-[360px]">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[13px] text-white/50">{TIER_NAME[TIER.get(c.id) ?? 1]}</p>
+                    <p className="text-[13px] text-white/50">
+                      {TIER_NAME[TIER.get(c.id) ?? 1]}
+                      {HOME.has(c.id) && <span className="ml-2 rounded-full bg-[#ffd60a]/15 px-2 py-0.5 text-[11.5px] font-semibold text-[#ffd60a]">🛡️ Defensa ×{HOME_X}</span>}
+                    </p>
                     <h2 className="mt-0.5 text-[24px] font-semibold tracking-[-0.02em]">
                       {flag(c.id)} {NAMES.get(c.id)}
                     </h2>

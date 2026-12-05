@@ -18,8 +18,13 @@ export const CAPITALS = new Set<string>();
 
 /** Defensa máxima según el tamaño del país (1 pequeño … 5 enorme). */
 export const MAX_DEF = [0, 3, 6, 10, 16, 24];
+/** España y Latinoamérica (de donde son casi todos los alumnos): defensa ×3. */
+export const HOME = new Set(["ES", "MX", "GT", "BZ", "HN", "SV", "NI", "CR", "PA", "CU", "DO", "PR", "HT", "CO", "VE", "EC", "PE", "BO", "CL", "AR", "UY", "PY", "BR"]);
+export const HOME_X = 3;
+/** Defensa máxima de un país: según su tamaño, ×3 en España y Latinoamérica. */
+export const maxDef = (id: string, tier: number) => MAX_DEF[tier] * (HOME.has(id) ? HOME_X : 1);
 /** Al conquistar, el país empieza con la mitad (hacia arriba). */
-export const startDefense = (tier: number) => Math.ceil(MAX_DEF[tier] / 2);
+export const startDefense = (id: string, tier: number) => Math.ceil(maxDef(id, tier) / 2);
 
 export const ATTACKS_PER_DAY = 3;
 export const MAX_OPEN_RETOS = 5;

@@ -19,7 +19,7 @@ import {
   isAbility,
   isTeam,
   MAX_DAMAGE,
-  MAX_DEF,
+  maxDef,
   MAX_NOTICES_PER_DAY,
   MAX_OPEN_RETOS,
   MAX_PENDING_DEFENSES,
@@ -345,7 +345,7 @@ export function mapView(team: TeamId | null) {
       owner: o?.team ?? null,
       capital: CAPITALS.has(c.id),
       defense: o ? (o.defense ?? 0) : 0,
-      max: MAX_DEF[c.t],
+      max: maxDef(c.id, c.t),
       progress: o ? 0 : (prog.get(c.id) ?? 0),
     };
   });
@@ -394,7 +394,7 @@ export function onLessonDone(userId: string, lessonId: string) {
   let left = Math.max(1, pv(powersOf(userId), "estudio"));
   while (left > 0) {
     const mine = (db.prepare("SELECT country, defense FROM vm_countries WHERE team = ? AND defense IS NOT NULL").all(team) as { country: string; defense: number }[])
-      .map((r) => ({ ...r, max: MAX_DEF[BY_ID.get(r.country)?.t ?? 1], tier: BY_ID.get(r.country)?.t ?? 1 }))
+      .map((r) => ({ ...r, max: maxDef(r.country, BY_ID.get(r.country)?.t ?? 1), tier: BY_ID.get(r.country)?.t ?? 1 }))
       .filter((r) => r.defense < r.max)
       .sort((a, b) => a.defense - b.defense || b.tier - a.tier);
     if (!mine.length) return;
@@ -801,7 +801,7 @@ function conquer(countryId: string, team: TeamId, from: TeamId | null, byUser: s
   const c = BY_ID.get(countryId)!;
   db.prepare(
     "INSERT INTO vm_countries (country, team, defense, since) VALUES (?, ?, ?, datetime('now')) ON CONFLICT(country) DO UPDATE SET team = excluded.team, defense = excluded.defense, since = excluded.since",
-  ).run(countryId, team, startDefense(c.t));
+  ).run(countryId, team, startDefense(countryId, c.t));
   db.prepare("DELETE FROM vm_progress WHERE country = ?").run(countryId);
   db.prepare("INSERT INTO vm_log (kind, country, team, from_team, user_id) VALUES (?, ?, ?, ?, ?)").run(from ? "robo" : "conquista", countryId, team, from, byUser);
   if (byUser) coins(byUser, PRIZE.conquer, `final:${countryId}:${Date.now()}`, `Golpe final: ${c.name}`);
@@ -851,7 +851,7 @@ function finishSide(a: AttackRow, side: "a" | "d", score: number, hits: number) 
     let damage = 0;
     if (won && !own) {
       damage = damageOf(a);
-      const max = MAX_DEF[BY_ID.get(a.country)!.t];
+      const max = maxDef(a.country, BY_ID.get(a.country)!.t);
       db.prepare("INSERT INTO vm_progress (country, team, points) VALUES (?, ?, ?) ON CONFLICT(country, team) DO UPDATE SET points = points + excluded.points").run(
         a.country,
         a.team,
@@ -942,7 +942,7 @@ function applyReto(a: AttackRow, won: boolean, defenderUser: string | null) {
   } else {
     const dp = defenderUser ? powersOf(defenderUser) : {};
     const wall = pv(dp, "muralla");
-    const max = MAX_DEF[BY_ID.get(a.country)!.t];
+    const max = maxDef(a.country, BY_ID.get(a.country)!.t);
     if (wall) db.prepare("UPDATE vm_countries SET defense = MIN(?, defense + ?) WHERE country = ?").run(max, wall, a.country);
     effect = wall ? `${what} resiste y gana +${wall} de defensa` : `${what} resiste`;
     if (defenderUser) db.prepare("INSERT INTO vm_log (kind, country, team, from_team, user_id) VALUES ('defensa', ?, ?, ?, ?)").run(a.country, a.defender_team, a.team, defenderUser);
