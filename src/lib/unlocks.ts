@@ -65,6 +65,8 @@ const addNotice = db.prepare(
 
 /** Apunta un aviso «🔓 ¡Nuevo!» por cada cosa que se acaba de desbloquear. */
 export function syncUnlocks(user: Who) {
+  // Los juegos de antes están escondidos (La vuelta al mundo tiene sus propias pantallas de «se abre»): ya no avisan.
+  if (HIDDEN_OLD_GAMES) return;
   const admin = user.role === "admin";
   for (const f of unlockState(user)) {
     if (!f.open) continue;
@@ -89,16 +91,23 @@ export function welcomeBack(userId: string) {
     `bienvenida:${today}`,
     "👋",
     "¡Qué alegría verte de vuelta!",
-    `Te regalamos ${WELCOME_COINS} monedas. Y no te preocupes: lo de las tiradas mientras no estabas ya está cobrado.`,
+    `Te regalamos ${WELCOME_COINS} monedas. Tu equipo te espera en el mapa.`,
     "/juego",
     null,
   );
 }
 
+const HIDDEN_OLD_GAMES = true;
+
 export type Notice = { code: string; emoji: string; title: string; text: string; href: string | null };
 
 export function pendingNotices(userId: string): Notice[] {
   return db
-    .prepare("SELECT code, emoji, title, text, href FROM game_notices WHERE user_id = ? AND seen_at IS NULL ORDER BY created_at, rowid")
+    .prepare(
+      // De La vuelta al mundo solo saltan aquí los avisos de defender; los demás se ven en la portada del juego
+      `SELECT code, emoji, title, text, href FROM game_notices WHERE user_id = ? AND seen_at IS NULL
+         AND (code NOT LIKE 'vm:%' OR code LIKE 'vm:def:%' OR code LIKE 'vm:late:%' OR code LIKE 'vm:sos:%')
+       ORDER BY created_at, rowid`,
+    )
     .all(userId) as Notice[];
 }

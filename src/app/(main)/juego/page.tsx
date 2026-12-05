@@ -1,478 +1,297 @@
+import Image from "next/image";
 import Link from "next/link";
-import Coin from "@/components/coins/Coin";
-import Dice from "@/components/game/Dice";
-import GameHub, { Countdown, type Tile } from "@/components/game/GameHub";
+import VmHome from "@/components/vm/VmHome";
+import VmNav from "@/components/vm/VmNav";
+import VmDuo from "@/components/vm/VmDuo";
+import VmOverlays from "@/components/vm/VmOverlays";
+import { streakOf } from "@/lib/achievements";
 import { requireUser } from "@/lib/auth";
-import { cityOf } from "@/lib/city";
-import { balanceOf, chestReadyAt, serverTime, settleLastWeek, weekStanding, weekWindow } from "@/lib/coins";
-import { myFamilies, myGameCards, settleMissedRolls, todayRoll } from "@/lib/game";
-import { weekEvent } from "@/lib/game-events";
-import { features } from "@/lib/game-features";
-import { CONSOLATION_AFTER, eventAt, fmtMult, TIERS, WELCOME_DAYS } from "@/lib/game-rules";
-import { gangIdOf, getGang, settleGangWeek } from "@/lib/gangs";
-import { piquesLeft, unseenPiques } from "@/lib/pique";
-import { seasonState, settleLastSeason } from "@/lib/season";
-import { levelOf } from "@/lib/social";
-import { TIERS as CARD_TIERS } from "@/lib/card-designs";
-import { playerCard } from "@/lib/player-card";
-import { lastWeekStar, settleStar, weeklyRewardState } from "@/lib/weekly";
+import { balanceOf, serverTime } from "@/lib/coins";
 import { db } from "@/lib/db";
-import { SBCS } from "@/lib/sbc-rules";
-import { DIVISION_COLORS, divisionOf, settleDivisions } from "@/lib/divisions";
-import { myEmpire, WORLD } from "@/lib/world";
-import { teamOf, todayDuel } from "@/lib/equipo";
-import { RESULT_TEXT, resultOf } from "@/lib/equipo-rules";
+import { timeAgo } from "@/lib/social";
+import {
+  almostThere,
+  approvedCount,
+  attacksPerDay,
+  attacksToday,
+  countryName,
+  ensureMember,
+  mapView,
+  myCards,
+  myDefenses,
+  myRecent,
+  teamMembers,
+  fiveOf,
+  mondayOf,
+  newUnlocks,
+  powersOf,
+  unlocksOf,
+  vmTick,
+  weakest,
+  worldNews,
+} from "@/lib/vm";
+import { applyProtectors, autoFive, pendingIntros, protectorsOf, unopenedPacks } from "@/lib/vm-cards";
+import { duoState } from "@/lib/vm-duo";
+import { QUESTIONS, TEAMS, TEAM_IDS } from "@/lib/vm-rules";
+import { flag } from "@/lib/world-rules";
 
-export const metadata = { title: "Juego" };
+export const metadata = { title: "La vuelta al mundo" };
 
-const daysLeft = (iso: string, now: number) => Math.max(0, Math.ceil((Date.parse(iso) - now) / 864e5));
-
-type Spot = { eyebrow: string; title: string; text: string; cta: string; href: string; image?: string | null; dice?: [number, number]; countdown?: string };
-
+/** La vuelta al mundo: cuatro equipos se pelean por el mapa respondiendo preguntas de los cursos. */
 export default async function JuegoPage() {
   const user = await requireUser();
-  settleMissedRolls(user.id);
-  settleLastWeek();
-  settleLastSeason();
-  settleGangWeek();
-  settleStar();
-  settleDivisions();
+  const admin = user.role === "admin";
+  vmTick();
   const now = serverTime();
-  const F = features(user);
-  const ev = weekEvent();
-  const nextEv = eventAt(new Date(Date.parse(weekWindow().endsAt) + 864e5));
-  const season = seasonState(user.id);
-  const gifts = season.tiers.filter((x) => x.reached && !x.claimed).length;
-  const t = todayRoll(user.id);
-  const mine = myGameCards(user.id);
-  const chestReady = chestReadyAt(user.id) === null;
-  const unseen = unseenPiques(user.id);
-  const left = piquesLeft(user.id);
-  const city = cityOf(user.id);
-  const built = Object.values(city).reduce((n, l) => n + l, 0);
-  const gang = gangIdOf(user.id) ? getGang(gangIdOf(user.id)!) : null;
-  const bestFamily = myFamilies(user.id)[0];
-  const standing = weekStanding(user.id);
-  const balance = balanceOf(user.id);
-  const level = levelOf(user.id);
-  const card = playerCard(user.id)!;
-  const weekly = weeklyRewardState(user.id);
-  const star = lastWeekStar();
-  const sbcDone = (db.prepare("SELECT COUNT(*) AS n FROM sbc_claims WHERE user_id = ? AND period IN (?, 'siempre')").get(user.id, weekWindow().key) as { n: number }).n;
-  const div = user.role === "admin" ? null : divisionOf(user.id);
-  const empire = gang ? myEmpire(gang.id) : null;
-  const worldOwned = (db.prepare("SELECT COUNT(*) AS n FROM world_owners").get() as { n: number }).n;
-  const equipo = teamOf(user.id);
-  const duelToday = todayDuel(user.id);
-  const spare = (db.prepare("SELECT COALESCE(SUM(copies), 0) AS n FROM user_cards WHERE user_id = ?").get(user.id) as { n: number }).n;
-
-  // Lo que toca ahora (la imagen grande de arriba), por orden de importancia
-  let spot: Spot;
-  if (!F.tirada.open)
-    spot = {
-      eyebrow: "Empieza aquí",
-      title: "Consigue tu primer cromo",
-      text: "Termina tu primer curso: te llevas su cromo y empieza a jugar por ti en la tirada de cada día.",
-      cta: "Ir a los cursos",
-      href: "/classroom",
-      dice: [3, 4],
-    };
-  else if (t.out && !t.seen)
-    spot = {
-      eyebrow: "La tirada de hoy",
-      title: "¡Ya han salido los dados!",
-      text: "Mira si ha salido el número de alguno de tus cromos y cobra lo que te toque.",
-      cta: "Ver la tirada",
-      href: "/juego/tirada",
-      dice: [6, 6],
-    };
-  else if (weekly.available)
-    spot = {
-      eyebrow: "Recompensas de la semana",
-      title: `Acabaste en liga ${weekly.league.name} ${weekly.league.emoji}`,
-      text: `Te esperan ${weekly.reward.coins} monedas${weekly.reward.pack ? " y un sobre" : ""}. Recógelas antes del domingo.`,
-      cta: "Recoger",
-      href: "/juego/semana",
-    };
-  else if (!duelToday)
-    spot = {
-      eyebrow: `Tu Equipo · ${equipo.comp.emoji} ${equipo.comp.name}`,
-      title: "Hoy compite tu equipo",
-      text: `Tus 5 cromos salen con fuerza ${equipo.stats.strength} (${equipo.form.emoji} ${equipo.form.label.toLowerCase()}). Cada lección que haces esta semana los pone más en forma.`,
-      cta: "Competir",
-      href: "/juego/equipo",
-      image: "/seed/equipo/escenario.jpg",
-    };
-  else if (card.media > card.seen)
-    spot = {
-      eyebrow: "Tu carta de alumno",
-      title: card.seen === 0 ? "Ya tienes tu carta" : `Tu media ha subido a ${card.media}`,
-      text: "Mira cómo ha quedado y qué te falta para la siguiente categoría.",
-      cta: "Ver mi carta",
-      href: "/juego/carta",
-      image: card.avatar,
-    };
-  else if (gifts > 0)
-    spot = {
-      eyebrow: `Temporada ${season.n} · ${season.name}`,
-      title: gifts === 1 ? "Tienes un regalo esperándote" : `Tienes ${gifts} regalos esperándote`,
-      text: "Has subido escalones en el pase de temporada. Recógelos antes de seguir.",
-      cta: "Recoger",
-      href: "/juego/temporada",
-      image: season.card.image,
-    };
-  else if (unseen > 0)
-    spot = {
-      eyebrow: "Piques",
-      title: unseen === 1 ? "Te han hecho un pique" : `Te han hecho ${unseen} piques`,
-      text: "Mira quién ha sido. Puedes devolvérsela durante 7 días sin gastar tu carta de la semana.",
-      cta: "Ver qué ha pasado",
-      href: "/juego/piques",
-    };
-  else if (chestReady)
-    spot = { eyebrow: "Tienda", title: "Tu cofre gratis está listo", text: "Ábrelo y llévate monedas. Se vuelve a cargar solo.", cta: "Abrir el cofre", href: "/tienda" };
-  else
-    spot = {
-      eyebrow: "La próxima tirada",
-      title: "Los dados salen en",
-      text: t.seen && t.roll ? `Hoy salió el ${t.roll.sum}. Vuelve a las 20:00 para la siguiente.` : "Cada día a las 20:00 la escuela tira 2 dados. Si suman el número de un cromo tuyo, cobras.",
-      cta: "Ver mis números",
-      href: "/juego/tirada",
-      dice: [5, 2],
-      countdown: t.nextAt,
-    };
-
-  const ownedImages = mine.map((c) => c.image).filter((x): x is string => !!x);
-  const tiles: Tile[] = [
-    {
-      id: "equipo",
-      href: "/juego/equipo",
-      title: "Tu Equipo",
-      status: duelToday
-        ? `Hoy: ${RESULT_TEXT[resultOf(duelToday)].toLowerCase()}`
-        : `${equipo.comp.emoji} Hoy: ${equipo.comp.name}`,
-      about: "Tus 5 mejores cromos forman un equipo y compiten cada día contra el de otro alumno de tu división.",
-      how: ["Cada cromo tiene un rol: Estratega, Creativo, Vendedor, Constructor o Conector.", "Cada día hay una competición y un rol rinde más: elige a tus 5.", "Si aprendes esta semana, tu equipo compite en forma."],
-      open: true,
-      when: "",
-      left: "",
-      badge: duelToday ? 0 : 1,
-      bg: "linear-gradient(160deg,#5b2be0,#0a84ff)",
-      images: ["/seed/equipo/escenario.jpg"],
-      emoji: "🏆",
-    },
-    {
-      id: "carta",
-      href: "/juego/carta",
-      title: "Tu carta",
-      status: `Media ${card.media} · ${CARD_TIERS[card.tier].name}`,
-      about: "Tu carta de alumno, como la de un jugador. Su media sube con todo lo que aprendes y participas.",
-      how: ["6 estadísticas: constancia, cursos, tests, comunidad, ayuda y colección.", "Bronce, plata, oro y élite a partir de 85.", "Tu media se ve junto a tu nombre en la comunidad."],
-      open: true,
-      when: "",
-      left: "",
-      badge: card.media > card.seen ? 1 : 0,
-      bg: CARD_TIERS[card.tier].bg,
-      images: card.avatar ? [card.avatar] : [],
-      emoji: "🃏",
-    },
-    {
-      id: "mundo",
-      href: "/juego/mundo",
-      title: "El mundo",
-      status: empire ? `${gang!.emoji} ${empire.count} país${empire.count === 1 ? "" : "es"} · tesoro ${empire.treasury}` : `${WORLD.length - worldOwned} países libres`,
-      about: "Las pandillas se reparten el mapa del mundo con monedas. Para no perder vuestros países, hay que seguir aprendiendo.",
-      how: ["Cada miembro aporta monedas al tesoro de la pandilla.", "Conquistad países libres o los de pandillas que no aprenden.", "Vuestros países pagan tributo cada día."],
-      open: true,
-      when: "",
-      left: "",
-      badge: 0,
-      bg: "radial-gradient(circle at 30% 30%,#1fa37a,#0b3d5a 50%,#06122e 90%)",
-      images: [],
-      emoji: "🌍",
-    },
-    {
-      id: "division",
-      href: "/juego/division",
-      title: "Divisiones",
-      status: div ? `División ${div.division}` : "Así van tus alumnos",
-      about: "Compites cada semana con los de tu división. Los mejores suben; quien no aprende, baja.",
-      how: ["Todos empiezan en la División 10.", "El lunes sube el 25 % mejor de cada división, con premio.", "Quien gana menos de 15 monedas en la semana, baja."],
-      open: true,
-      when: "",
-      left: "",
-      badge: 0,
-      bg: div ? DIVISION_COLORS[div.division] : DIVISION_COLORS[1],
-      images: [],
-      emoji: "🏆",
-    },
-    {
-      id: "semana",
-      href: "/juego/semana",
-      title: "Tu semana",
-      status: weekly.available ? "¡Recompensas listas!" : star ? `⭐ ${star.name.split(" ")[0]}` : "Alumno de la semana",
-      about: "Cada lunes, recompensas según tu liga y un alumno de la semana con carta especial.",
-      how: ["Gana monedas aprendiendo durante la semana.", "El lunes recoges tu premio según tu liga.", "Quien más aprendió es el alumno de la semana."],
-      open: true,
-      when: "",
-      left: "",
-      badge: weekly.available ? 1 : 0,
-      bg: "radial-gradient(circle at 50% 20%,#5a4a1a,#0d0d0d 70%)",
-      images: [],
-      emoji: "⭐",
-    },
-    {
-      id: "retos",
-      href: "/juego/retos",
-      title: "Retos de plantilla",
-      status: `${sbcDone} de ${SBCS.length} hechos · ${spare} repetidas`,
-      about: "Entrega copias repetidas de tus cromos y llévate monedas, sobres o una carta especial.",
-      how: ["Elige un reto: cada uno pide copias distintas.", "Pon tus repetidas o pulsa «Rellenar solo».", "Se renuevan cada lunes."],
-      open: true,
-      when: "",
-      left: "",
-      badge: 0,
-      bg: "linear-gradient(160deg,#0a84ff,#0b2a6b)",
-      images: [],
-      emoji: "🧩",
-    },
-    {
-      id: "tirada",
-      href: "/juego/tirada",
-      title: "La tirada",
-      status: !t.out ? "Sale a las 20:00" : t.seen ? `Hoy salió el ${t.roll?.sum}` : "¡Ya ha salido!",
-      about: "Cada día a las 20:00 salen dos dados. Si suman el número de uno de tus cromos, cobras.",
-      how: ["Cada cromo tiene un número del 2 al 12.", "A las 20:00 la escuela tira 2 dados para todos.", "Si suman tu número, cobras. El 2 y el 12 pagan más."],
-      open: F.tirada.open,
-      when: F.tirada.when,
-      left: F.tirada.left,
-      badge: t.out && !t.seen && F.tirada.open ? 1 : 0,
-      bg: "radial-gradient(circle at 50% 30%,#2f7bff 0%,#0b2a6b 60%,#06122e 100%)",
-      images: [],
-      emoji: "🎲",
-    },
-    {
-      id: "temporada",
-      href: "/juego/temporada",
-      title: "Temporada",
-      status: `Escalón ${season.tier} de ${TIERS}`,
-      about: `Un camino gratis de ${TIERS} escalones con regalos. El último es un cromo que solo existe esta temporada.`,
-      how: ["Gana monedas aprendiendo y jugando.", "Cada 40 monedas subes un escalón y te llevas su regalo.", `Quedan ${daysLeft(season.end, now)} días para llegar al final.`],
-      open: true,
-      when: "",
-      left: "",
-      badge: gifts,
-      bg: "linear-gradient(160deg,#ff2d55,#ff9f0a)",
-      images: season.card.image ? [season.card.image] : [],
-      emoji: "🌟",
-    },
-    {
-      id: "familias",
-      href: "/juego/familias",
-      title: "Familias",
-      status: bestFamily && bestFamily.owned ? `Tu mejor familia: ${fmtMult(bestFamily.mult)}` : "Junta cromos",
-      about: "Los cromos de la misma estantería son una familia. Cuantos más juntes, más paga cada uno.",
-      how: ["2 cromos de la misma familia → ×1,5.", "3 cromos → ×2. 4 o más → ×3.", "Vale para la tirada y para lo que producen cada día."],
-      open: F.familias.open,
-      when: F.familias.when,
-      left: F.familias.left,
-      badge: 0,
-      bg: "linear-gradient(160deg,#5b2be0,#1c0b4f)",
-      images: ownedImages.slice(0, 3),
-      emoji: "👨‍👩‍👧",
-    },
-    {
-      id: "tienda",
-      href: "/tienda",
-      title: "Cofre y sobres",
-      status: chestReady ? "¡Cofre listo!" : "Sobres de cromos",
-      about: "Abre tu cofre gratis cada pocas horas y compra sobres para subir tus cromos de nivel.",
-      how: ["El cofre gratis se carga solo cada 4 horas.", "Los sobres traen copias de tus cromos.", "Con copias y monedas, tus cromos suben de nivel y ganan más."],
-      open: true,
-      when: "",
-      left: "",
-      badge: chestReady ? 1 : 0,
-      bg: "linear-gradient(160deg,#ffcd2e,#c77700)",
-      images: [],
-      emoji: "🎁",
-    },
-    {
-      id: "piques",
-      href: "/juego/piques",
-      title: "Piques",
-      status: ev.code === "paz" ? "Semana de la paz" : left ? `Te queda${left === 1 ? "" : "n"} ${left} carta${left === 1 ? "" : "s"}` : "Carta usada",
-      about: "Una carta por semana para sacarle monedas a otro miembro… y que te la devuelva.",
-      how: ["Elige una carta: Foco, Inspección o Trato.", "Le quitas monedas del monedero (nunca nivel ni puesto).", "Si hoy has aprendido algo, nadie te puede hacer un pique."],
-      open: F.piques.open,
-      when: F.piques.when,
-      left: F.piques.left,
-      badge: F.piques.open ? unseen : 0,
-      bg: "linear-gradient(160deg,#ff3b6b,#5a0b4d)",
-      images: [],
-      emoji: "⚡",
-    },
-    {
-      id: "ciudad",
-      href: "/juego/ciudad",
-      title: "Tu ciudad",
-      status: `${built} de 12 niveles`,
-      about: "Construye edificios con tus monedas. Cada uno te da un poder para el resto del juego.",
-      how: ["Observatorio, Fábrica, Puerto y Casino.", "Cada edificio tiene 3 niveles.", "Se vuelve a construir cada temporada."],
-      open: F.ciudad.open,
-      when: F.ciudad.when,
-      left: F.ciudad.left,
-      badge: 0,
-      bg: "linear-gradient(160deg,#00c2a8,#04384a)",
-      images: [],
-      emoji: "🏙️",
-    },
-    {
-      id: "pandillas",
-      href: "/juego/pandillas",
-      title: "Pandillas",
-      status: gang ? `${gang.emoji} ${gang.name}` : "Sin pandilla",
-      about: "Juega en equipo: un reto semanal entre todos y una liga de pandilla contra pandilla.",
-      how: ["Crea una pandilla o únete a una (2 a 10 personas).", "Reto: 10 lecciones por persona a la semana.", "Si lo conseguís, sobre para cada uno."],
-      open: F.pandillas.open,
-      when: F.pandillas.when,
-      left: F.pandillas.left,
-      badge: 0,
-      bg: "linear-gradient(160deg,#34c759,#0b3d2a)",
-      images: [],
-      emoji: "👥",
-    },
-  ];
-
-  const loop = [
-    ["📘", "Aprende", "Termina cursos"],
-    ["🎴", "Consigue cromos", "Uno por cada curso"],
-    ["🪙", "Ganan monedas", "En la tirada y cada día"],
-    ["⬆️", "Mejóralos", "Sube de nivel y construye"],
-  ];
+  const team = ensureMember(user);
+  const open = unlocksOf(user);
+  if (open.personajes) autoFive(user.id);
+  const view = mapView(team);
+  const almost = team ? almostThere(team, view.countries) : [];
+  const done = attacksToday(user.id);
+  const max = attacksPerDay(user.id);
+  const left = Math.max(0, max - done);
+  const enough = approvedCount() >= QUESTIONS;
+  const defenses = myDefenses(user);
+  const waiting = (
+    db.prepare("SELECT id, country, deadline FROM vm_attacks WHERE user_id = ? AND status = 'esperando' ORDER BY deadline").all(user.id) as {
+      id: string;
+      country: string;
+      deadline: string;
+    }[]
+  ).map((r) => ({ ...r, hours: Math.max(0, Math.round((Date.parse(r.deadline.replace(" ", "T") + "Z") - now) / 36e5)) }));
+  const playing = db.prepare("SELECT id, country FROM vm_attacks WHERE user_id = ? AND status = 'jugando'").get(user.id) as { id: string; country: string } | undefined;
+  const news = worldNews(6);
+  const recent = myRecent(user.id, 4);
+  const powers = powersOf(user.id);
+  const vista = team && powers.vista ? weakest(team, powers.vista.value, view.countries) : [];
+  const five = open.personajes ? fiveOf(user.id) : [];
+  const cards = open.personajes ? myCards(user.id).filter((c) => five.includes(c.id)) : [];
+  const packs = unopenedPacks(user.id);
+  if (open.racha && team) applyProtectors(user.id, mondayOf(new Date(now).toISOString().slice(0, 10)));
+  const streak = open.racha ? streakOf(user.id).current : 0;
+  const protectors = team ? protectorsOf(user.id) : 0;
+  const notices = (
+    db
+      .prepare("SELECT emoji, title, href, created_at FROM game_notices WHERE user_id = ? AND code LIKE 'vm:%' AND code NOT LIKE 'vm:win:%' AND code NOT LIKE 'vm:lost:%' AND created_at >= datetime('now', '-3 days') ORDER BY created_at DESC LIMIT 4")
+      .all(user.id) as { emoji: string; title: string; href: string | null; created_at: string }[]
+  );
+  const unlockScreens = newUnlocks(user);
+  const intros = open.personajes ? pendingIntros(user) : [];
 
   return (
     <div className="space-y-10">
-      {/* Accesos directos: lo que antes estaba en el menú de arriba */}
-      <nav className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[
-          ["🛍️", "Tienda", "Camisetas, banderas y celebraciones", "/tienda", "linear-gradient(135deg,#ff2d95,#5a16b8)"],
-          ["🎁", "Cofre gratis", chestReady ? "¡Listo para abrir!" : "Y sobres de cromos", "/tienda?ver=cofre", "linear-gradient(135deg,#ffcd2e,#c77700)"],
-          ["🏆", "Clasificación", "Niveles y liga", "/leaderboards", "linear-gradient(135deg,#0a84ff,#0b2a6b)"],
-        ].map(([emoji, name, sub, href, bg]) => (
-          <Link
-            key={href}
-            href={href}
-            className="group flex items-center gap-3 rounded-[22px] bg-white/[.07] p-3 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/[.12]"
-          >
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-[24px] shadow-[0_8px_20px_rgba(0,0,0,.35)] transition group-hover:scale-110" style={{ background: bg }}>
-              {emoji}
-            </span>
-            <span className="min-w-0">
-              <b className="block text-[16px] leading-tight">{name}</b>
-              <span className="block truncate text-[13px] text-white/60">{sub}</span>
-            </span>
-          </Link>
-        ))}
-      </nav>
+      <VmOverlays unlocks={unlockScreens} intros={intros} />
+      <VmNav current="mapa" team={team} coins={balanceOf(user.id)} shop={open.tienda} cards={open.personajes} />
 
-      {/* Lo que toca ahora */}
-      <section className="relative min-h-[380px] overflow-hidden rounded-[32px] ring-1 ring-white/10">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_40%,#1f4fd1_0%,#0b1640_45%,#070a17_100%)]" />
-        {spot.image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={spot.image} alt="" className="absolute inset-y-0 right-0 h-full w-[60%] object-cover [mask-image:linear-gradient(90deg,transparent,#000_45%)]" style={{ objectPosition: "50% 20%" }} />
-        )}
-        {spot.dice && (
-          <div className="cr-float absolute right-[8%] top-1/2 hidden -translate-y-1/2 gap-6 md:flex">
-            <Dice value={spot.dice[0]} size={130} className="rotate-[-12deg] shadow-[0_30px_80px_rgba(47,123,255,.55)]" />
-            <Dice value={spot.dice[1]} size={130} className="translate-y-10 rotate-[14deg] shadow-[0_30px_80px_rgba(123,47,247,.55)]" />
-          </div>
-        )}
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,10,23,.92)_0%,rgba(7,10,23,.55)_50%,transparent_80%)]" />
-        <div className="relative flex min-h-[380px] max-w-[560px] flex-col justify-center p-8 sm:p-12">
-          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#5eb0ff]">{spot.eyebrow}</p>
-          <h1 className="mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[56px]">
-            {spot.title}
-            {spot.countdown && (
-              <span className="mt-1 block text-[56px] text-white sm:text-[72px]">
-                <Countdown serverNow={now} target={spot.countdown} />
-              </span>
+      <section className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">La vuelta al mundo</p>
+          <h1 className="mt-2 text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[60px]">
+            {team ? (
+              <>
+                Conquista el mundo
+                <br />
+                <span style={{ color: TEAMS[team].color }}>con el equipo {TEAMS[team].name.toLowerCase()}</span>
+              </>
+            ) : (
+              "El mapa del mundo"
             )}
           </h1>
-          <p className="mt-4 text-[18px] leading-relaxed text-white/75">{spot.text}</p>
-          <Link
-            href={spot.href}
-            className="mt-7 inline-flex w-fit items-center gap-2 game-cta rounded-full px-7 py-3 text-[17px] font-semibold text-[#070a17] shadow-[0_10px_40px_rgba(255,255,255,.25)] transition hover:scale-[1.03]"
-          >
-            {spot.cta} <span aria-hidden>›</span>
-          </Link>
         </div>
-      </section>
-
-      {/* Cómo funciona, en 4 pasos */}
-      <section>
-        <h2 className="text-[22px] font-bold tracking-[-0.01em]">Cómo funciona</h2>
-        <ol className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {loop.map(([e, title, d], i) => (
-            <li key={title} className="relative flex items-center gap-3 rounded-2xl bg-white/[.06] p-4 ring-1 ring-white/10">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-[24px]">{e}</span>
-              <span className="leading-tight">
-                <span className="text-[12px] font-semibold text-white/50">{i + 1}</span>
-                <b className="block text-[16px]">{title}</b>
-                <span className="text-[13px] text-white/60">{d}</span>
-              </span>
-              {i < loop.length - 1 && <span className="absolute -right-3 top-1/2 z-[1] hidden -translate-y-1/2 text-[20px] text-white/40 md:block">›</span>}
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <GameHub tiles={tiles} />
-
-      {/* Esta semana y tu progreso */}
-      <section className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
-        <div className="flex items-center gap-5 rounded-[26px] bg-white/[.06] p-6 ring-1 ring-white/10">
-          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[20px] bg-white/10 text-[34px]">{ev.emoji}</span>
-          <div className="min-w-0">
-            <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-[#ff9f0a]">Evento · quedan {daysLeft(weekWindow().endsAt, now)} días</p>
-            <p className="text-[22px] font-bold tracking-[-0.02em]">{ev.name}</p>
-            <p className="text-[15px] text-white/70">{ev.text}</p>
-            <p className="mt-1 text-[13px] text-white/45">
-              La semana que viene: {nextEv.emoji} {nextEv.name}
-            </p>
+        {team && (
+          <div className="flex items-center gap-8">
+            <div>
+              <p className="flex gap-1.5">
+                {Array.from({ length: max }, (_, i) => (
+                  <span key={i} className={`h-3 w-3 rounded-full ${i < left ? "bg-white/95 shadow-[0_0_10px_rgba(255,255,255,.6)]" : "bg-white/15"}`} />
+                ))}
+              </p>
+              <p className="mt-2 text-[14px] text-white/55">{left === 1 ? "Te queda 1 ataque hoy" : `Te quedan ${left} ataques hoy`}</p>
+            </div>
+            {open.racha && (
+              <div>
+                <p className="text-[28px] font-light leading-none tabular-nums">🔥 {streak}</p>
+                <p className="mt-1 text-[14px] text-white/55">
+                  días de racha{protectors > 0 ? ` · 🛡️ ${protectors}` : ""}
+                </p>
+              </div>
+            )}
           </div>
-        </div>
-        <div className="grid grid-cols-3 gap-3">
-          {[
-            ["Nivel", String(level), "/logros"],
-            [`Liga ${standing.league.name}`, `${standing.rank}º`, "/leaderboards"],
-            ["Monedas", String(balance), "/tienda"],
-          ].map(([k, v, href]) => (
-            <Link key={k} href={href} className="flex flex-col justify-center rounded-[22px] bg-white/[.06] p-4 text-center ring-1 ring-white/10 transition hover:bg-white/10">
-              <span className="text-[30px] font-bold tracking-[-0.03em]">
-                {k === "Monedas" && <Coin size={22} className="mr-1" />}
-                {v}
+        )}
+      </section>
+
+      {!enough && (
+        <p className="rounded-[22px] bg-white/[.06] p-5 text-[16px] text-white/75 ring-1 ring-white/10">
+          🛠️ El juego se está preparando: faltan preguntas aprobadas. {admin && <Link href="/juego/admin" className="underline">Apruébalas en el panel.</Link>}
+        </p>
+      )}
+
+      {playing && (
+        <Link href={`/juego/ataque/${playing.id}`} className="flex items-center justify-between rounded-[22px] vm-white p-5 transition hover:scale-[1.01]">
+          <span className="text-[17px] font-semibold">
+            Tienes un ataque a medias: {flag(playing.country)} {countryName(playing.country)}
+          </span>
+          <span className="font-semibold">Seguir →</span>
+        </Link>
+      )}
+
+      {defenses.length > 0 && (
+        <section className="space-y-3">
+          <p className="text-[13px] font-medium uppercase tracking-[.2em] text-[#ff8a80]">Te necesitan</p>
+          {defenses.map((d) => {
+            const hours = d.deadline ? Math.max(0, Math.round((Date.parse(d.deadline.replace(" ", "T") + "Z") - now) / 36e5)) : 0;
+            return (
+              <Link
+                key={d.id}
+                href={`/juego/defender/${d.id}`}
+                className="flex items-center justify-between gap-4 rounded-[22px] bg-[#ff453a]/15 p-5 ring-1 ring-[#ff453a]/40 transition hover:bg-[#ff453a]/25"
+              >
+                <span>
+                  <span className="block text-[17px] font-semibold">
+                    ⚔️ {d.attacker ?? "Alguien"} ataca {flag(d.country)} {d.countryName}
+                  </span>
+                  <span className="mt-0.5 block text-[14px] text-white/60">Quedan {hours} h · sacó {d.score} puntos</span>
+                </span>
+                <span className="rounded-full vm-white px-5 py-2.5 text-[15px] font-semibold">Defender</span>
+              </Link>
+            );
+          })}
+        </section>
+      )}
+
+      <VmHome
+        countries={view.countries}
+        myTeam={team}
+        almost={almost.map((a) => ({ id: a.id, name: a.name, owner: a.owner, done: a.done, max: a.max }))}
+        canAttack={!!team && left > 0 && enough && !playing}
+        canReto={open.retos}
+        attacksLeft={left}
+        admin={admin}
+      />
+
+      {vista.length > 0 && (
+        <section>
+          <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">👁️ Los enemigos más débiles</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {vista.map((v) => (
+              <span key={v.id} className="rounded-full bg-white/[.06] px-4 py-2 text-[15px] ring-1 ring-white/10">
+                {flag(v.id)} {v.name} · {v.defense}/{v.max}
               </span>
-              <span className="text-[13px] text-white/60">{k}</span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr]">
+        <section>
+          <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Los equipos</p>
+          <ol className="mt-4 space-y-3">
+            {[...view.teams]
+              .sort((a, b) => b.countries - a.countries)
+              .map((t, i) => (
+                <li key={t.id} className="flex items-center gap-4">
+                  <span className="w-5 text-[15px] tabular-nums text-white/40">{i + 1}</span>
+                  <span className="h-3 w-3 rounded-full" style={{ background: TEAMS[t.id].color }} />
+                  <span className={`flex-1 text-[17px] ${t.id === team ? "font-semibold" : "text-white/80"}`}>Equipo {TEAMS[t.id].name}</span>
+                  <span className="text-[17px] tabular-nums">{t.countries}</span>
+                  <span className="w-16 text-[13px] text-white/45">países</span>
+                </li>
+              ))}
+          </ol>
+          {TEAM_IDS.length > 0 && <p className="mt-4 text-[13px] text-white/40">Cada capital cuenta como un país y no se puede atacar.</p>}
+        </section>
+
+        <section>
+          <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Lo último</p>
+          <ul className="mt-4 space-y-3 text-[15px]">
+            {notices.map((n, i) => (
+              <li key={`n${i}`}>
+                {n.href ? (
+                  <Link href={n.href} className="hover:underline">
+                    {n.emoji} {n.title}
+                  </Link>
+                ) : (
+                  <span>
+                    {n.emoji} {n.title}
+                  </span>
+                )}
+                <span className="ml-2 text-white/40">{timeAgo(n.created_at)}</span>
+              </li>
+            ))}
+            {news.map((n, i) => (
+              <li key={i} className="text-white/75">
+                <span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: TEAMS[n.team]?.color ?? "#fff" }} />
+                {n.kind === "leyenda"
+                  ? `🌟 ${n.user_name ?? "Alguien"} ha sacado una Leyenda`
+                  : n.kind === "defensa"
+                    ? `🛡️ ${n.user_name ?? "Alguien"} ha defendido ${countryName(n.country)}`
+                    : n.kind === "robo"
+                      ? `⚔️ El equipo ${TEAMS[n.team].name.toLowerCase()} ha robado ${countryName(n.country)}${n.from_team ? ` al ${TEAMS[n.from_team].name.toLowerCase()}` : ""}`
+                      : `🚩 El equipo ${TEAMS[n.team].name.toLowerCase()} ha conquistado ${countryName(n.country)}`}
+                <span className="ml-2 text-white/40">{timeAgo(n.at)}</span>
+              </li>
+            ))}
+            {waiting.map((w) => (
+              <li key={w.id}>
+                <Link href={`/juego/ataque/${w.id}`} className="text-white/75 hover:underline">
+                  ⏳ Tu reto en {flag(w.country)} {countryName(w.country)}: quedan {w.hours} h
+                </Link>
+              </li>
+            ))}
+            {recent
+              .filter((r) => r.status === "terminado")
+              .slice(0, 3)
+              .map((r) => (
+                <li key={r.id}>
+                  <Link href={`/juego/ataque/${r.id}`} className="text-white/60 hover:underline">
+                    {r.won ? "🏆" : "·"} {flag(r.country)} {r.countryName}: {r.won ? "ganaste" : "perdiste"}
+                  </Link>
+                </li>
+              ))}
+            {!notices.length && !news.length && !waiting.length && !recent.length && <li className="text-white/50">Aún no ha pasado nada. ¡Sé el primero en conquistar un país!</li>}
+          </ul>
+        </section>
+      </div>
+
+      {open.social && team && <VmDuo state={duoState(user.id)} mates={teamMembers(team).filter((m) => m.id !== user.id).map((m) => ({ id: m.id, name: m.name }))} />}
+
+      {open.personajes && (
+        <section>
+          <div className="flex items-end justify-between">
+            <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Tus 5</p>
+            <Link href="/juego/personajes" className="text-[15px] text-white/70 hover:text-white">
+              {packs > 0 ? `Abrir ${packs === 1 ? "1 sobre" : `${packs} sobres`} →` : "Cambiar →"}
             </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Reglas para jugar tranquilo */}
-      <section className="grid gap-x-8 gap-y-5 border-t border-white/10 pt-8 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          ["Nunca pierdes por no entrar", `Las tiradas que te pierdes se cobran solas al volver. Si llevas ${WELCOME_DAYS} días fuera, te espera un regalo.`],
-          ["La mala suerte tiene premio", `Tras ${CONSOLATION_AFTER} tiradas sin cobrar, la siguiente te da monedas seguras.`],
-          ["Sin atracones", "Los cromos llenan su almacén en 24 horas y hay pocas cartas de pique."],
-          ["Crece contigo", "Cada curso nuevo trae un cromo nuevo, con su número y su familia."],
-        ].map(([h, d]) => (
-          <div key={h}>
-            <p className="text-[15px] font-semibold">{h}</p>
-            <p className="mt-1 text-[14px] leading-relaxed text-white/55">{d}</p>
           </div>
-        ))}
-      </section>
+          <div className="mt-4 grid grid-cols-5 gap-3">
+            {Array.from({ length: 5 }, (_, i) => cards[i]).map((c, i) => (
+              <Link
+                key={c?.id ?? `e${i}`}
+                href="/juego/personajes"
+                className="group relative aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] ring-1 ring-white/10 transition hover:-translate-y-1 hover:ring-white/60"
+              >
+                {c?.image && <Image src={c.image} alt={c.name} fill sizes="200px" unoptimized className="object-cover" />}
+                {c && (
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2 pt-8 text-[12px] leading-tight">
+                    <b className="block truncate text-[13px]">{c.name}</b>
+                    <span className="text-white/65">Nv {c.level}</span>
+                  </span>
+                )}
+                {!c && <span className="absolute inset-0 grid place-items-center text-[28px] text-white/25">+</span>}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      {!open.personajes && team && (
+        <p className="text-center text-[15px] text-white/50">
+          Acaba tu primer curso y se abrirán los personajes: te ayudan a ganar países.{" "}
+          <Link href="/classroom" className="text-white/80 underline">
+            Ir a los cursos
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

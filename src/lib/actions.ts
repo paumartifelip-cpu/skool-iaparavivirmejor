@@ -5,6 +5,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import sanitizeHtml from "sanitize-html";
 import { db, newId, tx } from "./db";
+import { onLessonDone } from "./vm";
+import { awakenLocked } from "./vm-cards";
 import { guard, UserError } from "./errors";
 import { courseVisibleTo, lessonCourseFor } from "./access";
 import { limit } from "./rate-limit";
@@ -358,6 +360,8 @@ async function toggleLessonCompleteImpl(lessonId: string): Promise<CompleteResul
   if (done) db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").run(user.id, lessonId);
   else db.prepare("INSERT INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").run(user.id, lessonId);
   const unlocked = done ? null : unlockCourseCard(user.id, courseId);
+  // La vuelta al mundo: la primera vez que completa la lección, defiende los países de su equipo
+  if (!done) onLessonDone(user.id, lessonId);
   // Huevo de pascua: algunas lecciones salen doradas (+XP), solo la primera vez.
   let golden = 0;
   if (!done && isGolden(user.id, lessonId)) {
@@ -391,6 +395,8 @@ function unlockCourseCard(userId: string, courseId: string): UnlockResult {
   if (db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, card.id)) return null;
   const unlockedId = newId();
   db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(unlockedId, userId, card.id);
+  // Si le salió en un sobre (Oro o Leyenda) con candado, se despierta con esa versión
+  awakenLocked(userId, card.id);
   // Si ya había aprobado todos los tests del curso, sale holográfico desde el principio.
   tryHoloCard(userId, courseId);
   const { id: _id, ...rest } = card;

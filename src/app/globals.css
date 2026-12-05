@@ -413,3 +413,6 @@ body:has([data-cine]) header [class~="bg-white"] {
 .game-dark [class*="from-[#f3f0ff]"] { background-image: linear-gradient(135deg, rgba(124, 92, 255, 0.22), rgba(124, 92, 255, 0.08)); border-color: rgba(185, 168, 255, 0.25); }
 .game-dark [class*="from-[#fff6dc]"] { background-image: linear-gradient(135deg, rgba(255, 205, 46, 0.18), rgba(255, 159, 10, 0.1)); border-color: rgba(255, 205, 46, 0.25); }
 .game-dark .text-\[\#166534\] { color: #7ee2a8; }
+
+/* La vuelta al mundo: botón blanco (el fondo oscuro del juego aclara .bg-white, por eso va aparte) */
+@layer utilities { .vm-white { background-color: #fff; color: #070a17; } }

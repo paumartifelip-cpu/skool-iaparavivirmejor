@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { flag } from "@/lib/world-rules";
+import { TEAMS } from "@/lib/vm-rules";
+import type { AttackSummary } from "@/lib/vm";
+
+/** Cómo ha ido una partida: lo que sacó cada uno y lo que ha pasado en el mapa. */
+export default function VmResult({ s, viewer, now }: { s: AttackSummary; viewer: "a" | "d" | "otro"; now: number }) {
+  const waiting = s.status === "esperando";
+  const iWon = viewer === "d" ? s.won === false : s.won === true;
+  const title = waiting
+    ? "Reto enviado"
+    : s.kind === "guiado"
+      ? "¡Tu primer ataque!"
+      : viewer === "otro"
+        ? s.won
+          ? `Ganó ${s.attacker ?? "el atacante"}`
+          : "Defendido"
+        : iWon
+          ? "¡Has ganado!"
+          : "Esta vez no";
+  const hours = s.deadline ? Math.max(0, Math.round((Date.parse(s.deadline.replace(" ", "T") + "Z") - now) / 36e5)) : 0;
+  return (
+    <div className="cr-rise mx-auto max-w-[620px] py-12 text-center">
+      <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">
+        {flag(s.country)} {s.countryName}
+      </p>
+      <h1 className="mt-3 text-[48px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[60px]">{title}</h1>
+      <div className="mx-auto mt-8 flex max-w-[420px] justify-center gap-10">
+        <div>
+          <p className="text-[40px] font-light tabular-nums">{s.score ?? "–"}</p>
+          <p className="text-[14px] text-white/50">
+            {s.kind === "reto" ? (s.attacker ?? "Atacante") : "Tus puntos"} · {s.hits ?? 0}/{s.total} aciertos
+          </p>
+        </div>
+        {s.kind === "reto" && (s.defScore !== null || waiting) && (
+          <div>
+            <p className="text-[40px] font-light tabular-nums">{s.defScore ?? "…"}</p>
+            <p className="text-[14px] text-white/50">
+              {s.defender ?? "Defensor"}
+              {s.defScore !== null ? ` · ${s.defHits ?? 0}/${s.total} aciertos` : ""}
+            </p>
+          </div>
+        )}
+      </div>
+      <p className="mx-auto mt-8 max-w-[440px] text-[17px] leading-relaxed text-white/70">
+        {waiting
+          ? `${s.defender ?? "Alguien"} del equipo ${s.defenderTeam ? TEAMS[s.defenderTeam].name : ""} tiene ${hours} h para defender. Si no responde, ganas tú.`
+          : s.effect ||
+            (s.kind === "libre" && !s.won ? "Hacen falta 4 aciertos para ganar en un país libre." : "")}
+      </p>
+      {!waiting && s.won !== null && viewer !== "otro" && (
+        <p className="mt-2 text-[15px] text-white/45">{iWon ? "Te llevas un sobre y monedas." : "Te llevas 1 moneda por participar."}</p>
+      )}
+      <Link
+        href="/juego"
+        className="mt-10 inline-block rounded-full vm-white px-10 py-4 text-[17px] font-semibold transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,.35)]"
+      >
+        Volver al mapa
+      </Link>
+    </div>
+  );
+}

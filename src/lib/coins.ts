@@ -5,7 +5,7 @@ import { buildingLevel } from "./city";
 import { PORT_HOURS } from "./game-rules";
 
 /** Monedas que llegan por el juego y no cuentan para la liga ni las clasificaciones (sí para el nivel). */
-export const NOT_RANKED = "('league', 'pique', 'season', 'season_final', 'pandilla', 'bienvenida', 'sbc', 'weekly_reward', 'totw', 'division', 'once', 'equipo')";
+export const NOT_RANKED = "('league', 'pique', 'season', 'season_final', 'pandilla', 'bienvenida', 'sbc', 'weekly_reward', 'totw', 'division', 'once', 'equipo', 'mundo')";
 
 /**
  * Monedas: lo único que se gana en la escuela (antes había XP; ahora es lo mismo).
@@ -57,6 +57,8 @@ const LABEL: Record<string, string> = {
   aporte: "Aporte al tesoro de tu pandilla",
   once: "Mi Once: partido",
   equipo: "Tu Equipo: competición",
+  mundo: "La vuelta al mundo",
+  mundo_tienda: "Tienda de la vuelta al mundo",
 };
 
 /** Hora del servidor al pintar la página (para que los contadores coincidan con el navegador). */

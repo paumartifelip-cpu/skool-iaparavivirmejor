@@ -59,5 +59,32 @@ rule("Roles válidos", q(`SELECT id, role FROM users WHERE role NOT IN ('admin',
 rule("Integridad de la base de datos", q(`PRAGMA integrity_check`).filter((r) => Object.values(r)[0] !== "ok"));
 rule("Claves foráneas correctas", q(`PRAGMA foreign_key_check`));
 
+if (has("vm_countries")) {
+  // La vuelta al mundo (docs/juego-vuelta-al-mundo.md, sección 14)
+  const world = JSON.parse(readFileSync(path.join(process.cwd(), "src", "lib", "world-data.json"), "utf8"));
+  const tier = new Map(world.map((c) => [c.id, c.t]));
+  const MAX = [0, 3, 6, 10, 16, 24];
+  const CAPS = { IS: "azul", PA: "rojo", TN: "verde", LK: "amarillo" };
+  rule("Solo hay países que existen y con defensa entre 1 y su máximo", q(`SELECT country, team, defense FROM vm_countries`).filter(
+    (r) => !tier.has(r.country) || (!(r.country in CAPS) && (r.defense === null || r.defense < 1 || r.defense > MAX[tier.get(r.country)])),
+  ));
+  rule("Las 4 capitales son de su equipo", Object.entries(CAPS).filter(([c, t]) => !q(`SELECT 1 FROM vm_countries WHERE country = ? AND team = ?`, c, t).length).map(([c]) => ({ c })));
+  rule("Ningún administrador está en un equipo ni tiene ataques", q(`SELECT u.name FROM users u WHERE u.role = 'admin' AND (EXISTS (SELECT 1 FROM vm_members m WHERE m.user_id = u.id) OR EXISTS (SELECT 1 FROM vm_attacks a WHERE a.user_id = u.id))`));
+  if (has("vm_duos")) rule("Nadie tiene dos rachas compartidas a la vez", q(`SELECT u, COUNT(*) n FROM (SELECT a u FROM vm_duos WHERE status = 'activa' UNION ALL SELECT b FROM vm_duos WHERE status = 'activa') GROUP BY u HAVING n > 1`));
+  rule("Cada miembro está en un equipo que existe", q(`SELECT user_id, team FROM vm_members WHERE team NOT IN ('azul', 'rojo', 'verde', 'amarillo')`));
+  rule("Ningún reto lleva abierto más de 1 hora después de su plazo", q(`SELECT id, deadline FROM vm_attacks WHERE status = 'esperando' AND deadline < datetime('now', '-1 hour')`));
+  rule("Nadie tiene más de 5 retos esperando", q(`SELECT user_id, COUNT(*) n FROM vm_attacks WHERE status = 'esperando' GROUP BY user_id HAVING n > 5`));
+  rule("Nadie ha hecho más ataques de los posibles en un día (3 + 2 extra)", q(`SELECT user_id, day, COUNT(*) n FROM vm_attacks WHERE kind <> 'guiado' GROUP BY user_id, day HAVING n > 5`));
+  rule("Nadie tiene dos ataques a medias", q(`SELECT user_id, COUNT(*) n FROM vm_attacks WHERE status = 'jugando' GROUP BY user_id HAVING n > 1`));
+  rule("Ninguna pregunta de un ataque ha dejado de existir", q(`SELECT a.attack_id, a.question_id FROM vm_answers a WHERE NOT EXISTS (SELECT 1 FROM game_questions g WHERE g.id = a.question_id)`));
+  rule("Nadie tiene un personaje con candado que ya tiene despierto", q(`SELECT l.user_id, l.card_id FROM vm_locked l JOIN user_cards u ON u.user_id = l.user_id AND u.card_id = l.card_id`));
+  rule("Nadie tiene despierto un personaje de curso sin haber acabado el curso", q(`SELECT uc.user_id, k.name FROM user_cards uc JOIN cards k ON k.id = uc.card_id
+    WHERE k.course_id IS NOT NULL AND EXISTS (SELECT 1 FROM lessons l WHERE l.course_id = k.course_id AND l.published = 1
+      AND NOT EXISTS (SELECT 1 FROM lesson_progress p WHERE p.lesson_id = l.id AND p.user_id = uc.user_id))
+      AND NOT EXISTS (SELECT 1 FROM vm_gifts g WHERE g.to_id = uc.user_id AND g.card_id = uc.card_id)`));
+  rule("Nadie ha retado sin tener 3 victorias", q(`SELECT a.id FROM vm_attacks a WHERE a.kind = 'reto' AND (SELECT COUNT(*) FROM vm_attacks b WHERE b.user_id = a.user_id AND b.won = 1 AND b.kind <> 'guiado' AND b.created_at < a.created_at) < 3`));
+  rule("Nadie ha comprado en la tienda del juego sin tenerla abierta", q(`SELECT l.user_id FROM coin_ledger l WHERE l.kind = 'mundo_tienda' AND NOT EXISTS (SELECT 1 FROM vm_unlocks u WHERE u.user_id = l.user_id AND u.code = 'tienda')`));
+  rule("Las preguntas tienen 4 opciones y una correcta válida", q(`SELECT id FROM game_questions WHERE json_array_length(options) <> 4 OR correct < 0 OR correct > 3`));
+}
 console.log(bad ? `\n❌ ${bad} regla(s) no se cumplen` : "\n✅ Los datos cuadran");
 process.exit(bad ? 1 : 0);

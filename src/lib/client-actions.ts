@@ -94,3 +94,24 @@ export const conquer = unwrap(W.conquer);
 
 export const saveEquipo = unwrap(E.saveEquipo);
 export const playDuel = unwrap(E.playDuel);
+
+import * as V from "./vm-actions";
+export const vmAttack = unwrap(V.vmAttack);
+export const vmStep = unwrap(V.vmStep);
+export const vmAnswer = unwrap(V.vmAnswer);
+export const vmOpenPack = unwrap(V.vmOpenPack);
+export const vmBuyPack = unwrap(V.vmBuyPack);
+export const vmSell = unwrap(V.vmSell);
+export const vmBuyCopy = unwrap(V.vmBuyCopy);
+export const vmUpgrade = unwrap(V.vmUpgrade);
+export const vmGift = unwrap(V.vmGift);
+export const vmSaveFive = unwrap(V.vmSaveFive);
+export const vmSeen = unwrap(V.vmSeen);
+export const vmReviewQuestion = unwrap(V.vmReviewQuestion);
+export const vmEditQuestion = unwrap(V.vmEditQuestion);
+export const vmMoveMember = unwrap(V.vmMoveMember);
+export const vmReviewMany = unwrap(V.vmReviewMany);
+export const vmBuyProtector = unwrap(V.vmBuyProtector);
+export const vmDuoInvite = unwrap(V.vmDuoInvite);
+export const vmDuoAnswer = unwrap(V.vmDuoAnswer);
+export const vmDuoLeave = unwrap(V.vmDuoLeave);

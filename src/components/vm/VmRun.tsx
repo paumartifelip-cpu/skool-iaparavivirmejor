@@ -1,0 +1,166 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { vmAnswer, vmStep } from "@/lib/client-actions";
+import { haptic, sounds } from "@/lib/fx";
+import { QUESTION_MS } from "@/lib/vm-rules";
+
+type Q = { idx: number; total: number; question: string; options: string[]; msLeft: number; score: number };
+type Fb = { choice: number | null; right: number; correct: boolean; points: number; late: boolean };
+
+/**
+ * Responder las preguntas de un ataque (o de una defensa), de una en una y con 20 segundos cada una.
+ * La hora la apunta el servidor: aquí solo se enseña la cuenta atrás.
+ */
+export default function VmRun({ attackId, side, title, subtitle, resumed }: { attackId: string; side: "a" | "d"; title: string; subtitle: string; resumed: boolean }) {
+  const router = useRouter();
+  const [started, setStarted] = useState(resumed);
+  const [q, setQ] = useState<Q | null>(null);
+  const [fb, setFb] = useState<Fb | null>(null);
+  const [left, setLeft] = useState(QUESTION_MS);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(true);
+  const deadline = useRef(0);
+  const sent = useRef(false);
+
+  async function load() {
+    try {
+      const s = await vmStep(attackId, side);
+      if (s.done) {
+        sounds.done();
+        router.refresh();
+        return;
+      }
+      setFb(null);
+      sent.current = false;
+      deadline.current = performance.now() + s.msLeft;
+      setLeft(s.msLeft);
+      setQ(s);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Si ya la había empezado, sigue donde estaba
+  useEffect(() => {
+    if (!resumed) return;
+    const t = setTimeout(() => void load(), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Cuenta atrás (solo para enseñar: el servidor manda)
+  useEffect(() => {
+    if (!q || fb) return;
+    const t = setInterval(() => {
+      const l = Math.max(0, deadline.current - performance.now());
+      setLeft(l);
+      if (l <= 0) {
+        clearInterval(t);
+        answer(-1);
+      }
+    }, 100);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, fb]);
+
+  async function answer(choice: number) {
+    if (!q || sent.current) return;
+    sent.current = true;
+    haptic(10);
+    try {
+      const r = await vmAnswer(attackId, side, q.idx, choice);
+      setFb({ choice: choice >= 0 ? choice : null, right: r.right, correct: r.correct, points: r.points, late: r.late || choice < 0 });
+      if (r.correct) sounds.correct();
+      else sounds.wrong();
+      setTimeout(load, 1400);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  if (error)
+    return (
+      <div className="mx-auto max-w-[560px] py-16 text-center">
+        <p className="text-[18px] text-white/80">{error}</p>
+        <button type="button" onClick={() => router.push("/juego")} className="mt-6 rounded-full vm-white px-6 py-3 font-semibold">
+          Volver al mapa
+        </button>
+      </div>
+    );
+
+  if (!started)
+    return (
+      <div className="cr-rise mx-auto max-w-[620px] py-14 text-center">
+        <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">{subtitle}</p>
+        <h1 className="mt-3 text-[44px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[56px]">{title}</h1>
+        <p className="mx-auto mt-5 max-w-[440px] text-[17px] leading-relaxed text-white/65">
+          Preguntas de los cursos, de una en una. Tienes 20 segundos para cada una: cuanto antes aciertes, más puntos.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            sounds.pop();
+            setStarted(true);
+            void load();
+          }}
+          className="mt-10 rounded-full vm-white px-10 py-4 text-[17px] font-semibold transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,.35)]"
+        >
+          Empezar
+        </button>
+      </div>
+    );
+
+  if (!q) return <p className="py-24 text-center text-white/50">{busy ? "Cargando…" : ""}</p>;
+
+  const pct = (left / QUESTION_MS) * 100;
+  return (
+    <div className="mx-auto max-w-[760px] py-6">
+      <div className="flex items-center justify-between text-[14px] text-white/50">
+        <span className="flex gap-1.5">
+          {Array.from({ length: q.total }, (_, i) => (
+            <span key={i} className={`h-1.5 w-8 rounded-full ${i < q.idx ? "bg-white/70" : i === q.idx ? "bg-white/95" : "bg-white/15"}`} />
+          ))}
+        </span>
+        <span className="tabular-nums">{q.score + (fb?.points ?? 0)} puntos</span>
+      </div>
+      <div className="mt-6 h-1 overflow-hidden rounded-full bg-white/10">
+        <div className={`h-full rounded-full transition-[width] duration-100 ${pct < 25 ? "bg-[#ff453a]" : "bg-white/95"}`} style={{ width: `${fb ? 0 : pct}%` }} />
+      </div>
+      <h2 key={q.idx} className="cr-rise mt-10 min-h-[96px] text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[34px]">
+        {q.question}
+      </h2>
+      <div className="mt-8 grid gap-3 sm:grid-cols-2">
+        {q.options.map((o, i) => {
+          const isRight = fb && i === fb.right;
+          const isWrong = fb && fb.choice === i && !fb.correct;
+          return (
+            <button
+              key={i}
+              type="button"
+              disabled={!!fb}
+              onClick={() => answer(i)}
+              className={`min-h-[72px] rounded-[20px] px-5 py-4 text-left text-[17px] font-medium ring-1 transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
+                isRight
+                  ? "bg-[#30d158] text-black ring-[#30d158]"
+                  : isWrong
+                    ? "bg-[#ff453a] text-white ring-[#ff453a]"
+                    : fb
+                      ? "bg-white/[.04] text-white/40 ring-white/5"
+                      : "bg-white/[.07] ring-white/10 hover:scale-[1.015] hover:bg-white/[.12] hover:ring-white/60 hover:shadow-[0_0_30px_-6px_rgba(255,255,255,.35)]"
+              }`}
+            >
+              {o}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-6 h-6 text-center text-[16px] text-white/70">
+        {fb ? (fb.correct ? `¡Bien! +${fb.points}` : fb.late && fb.choice === null ? "Se acabó el tiempo" : "Esa no era") : ""}
+      </p>
+    </div>
+  );
+}

@@ -463,6 +463,173 @@ function migrate(db: DatabaseSync) {
       PRIMARY KEY (user_id, day)
     );`);
 
+  // La vuelta al mundo (docs/juego-vuelta-al-mundo.md): equipos, mapa, ataques, retos y banco de preguntas.
+  addColumn(db, "user_cards", "version", "TEXT NOT NULL DEFAULT 'normal'"); // normal · oro · leyenda
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS game_questions (
+      id TEXT PRIMARY KEY,
+      lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+      question TEXT NOT NULL,
+      options TEXT NOT NULL,          -- JSON: 4 opciones
+      correct INTEGER NOT NULL,
+      explanation TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pendiente', -- pendiente · aprobada · rechazada
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      reviewed_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_gq_status ON game_questions(status);
+    CREATE TABLE IF NOT EXISTS vm_members (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      team TEXT NOT NULL,
+      joined_at TEXT NOT NULL DEFAULT (datetime('now')),
+      five TEXT NOT NULL DEFAULT '[]', -- tus 5: ids de cromo
+      pity INTEGER NOT NULL DEFAULT 0  -- sobres seguidos sin Leyenda
+    );
+    CREATE INDEX IF NOT EXISTS idx_vm_members_team ON vm_members(team);
+    CREATE TABLE IF NOT EXISTS vm_countries (
+      country TEXT PRIMARY KEY,
+      team TEXT NOT NULL,
+      defense INTEGER,                -- null en las capitales
+      since TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS vm_progress (
+      country TEXT NOT NULL,
+      team TEXT NOT NULL,
+      points INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (country, team)
+    );
+    CREATE TABLE IF NOT EXISTS vm_attacks (
+      id TEXT PRIMARY KEY,
+      user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      team TEXT NOT NULL,
+      country TEXT NOT NULL,
+      kind TEXT NOT NULL,             -- libre · reto · guiado
+      day TEXT NOT NULL,              -- día en España (para el límite diario)
+      questions TEXT NOT NULL,        -- JSON: ids de las 5 preguntas
+      powers TEXT NOT NULL DEFAULT '{}', -- habilidades del atacante al empezar
+      score INTEGER,
+      hits INTEGER,
+      status TEXT NOT NULL DEFAULT 'jugando', -- jugando · esperando · terminado
+      defender_team TEXT,
+      defender_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      defender_powers TEXT,
+      deadline TEXT,
+      def_by TEXT REFERENCES users(id) ON DELETE SET NULL, -- quien respondió (defensor o rescate)
+      def_score INTEGER,
+      def_hits INTEGER,
+      won INTEGER,                    -- 1 si ganó el atacante
+      damage INTEGER NOT NULL DEFAULT 0,
+      effect TEXT,                    -- lo que pasó en el mapa
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      finished_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_vm_attacks_user ON vm_attacks(user_id, day);
+    CREATE INDEX IF NOT EXISTS idx_vm_attacks_status ON vm_attacks(status, deadline);
+    CREATE INDEX IF NOT EXISTS idx_vm_attacks_def ON vm_attacks(defender_id, status);
+    CREATE TABLE IF NOT EXISTS vm_answers (
+      attack_id TEXT NOT NULL REFERENCES vm_attacks(id) ON DELETE CASCADE,
+      side TEXT NOT NULL,             -- a (atacante) · d (defensor)
+      idx INTEGER NOT NULL,
+      user_id TEXT,
+      question_id TEXT NOT NULL,
+      shown_at INTEGER NOT NULL,      -- ms del servidor
+      answered_at INTEGER,
+      choice INTEGER,
+      correct INTEGER,
+      points INTEGER,
+      PRIMARY KEY (attack_id, side, idx)
+    );
+    CREATE INDEX IF NOT EXISTS idx_vm_answers_user ON vm_answers(user_id, shown_at);
+    CREATE TABLE IF NOT EXISTS vm_lesson_credit (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      lesson_id TEXT NOT NULL,
+      at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, lesson_id)
+    );
+    CREATE TABLE IF NOT EXISTS vm_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at TEXT NOT NULL DEFAULT (datetime('now')),
+      kind TEXT NOT NULL,             -- conquista · robo · defensa
+      country TEXT NOT NULL,
+      team TEXT NOT NULL,
+      from_team TEXT,
+      user_id TEXT REFERENCES users(id) ON DELETE SET NULL
+    );
+    CREATE TABLE IF NOT EXISTS vm_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS vm_unlocks (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      code TEXT NOT NULL,
+      at TEXT NOT NULL DEFAULT (datetime('now')),
+      seen_at TEXT,
+      PRIMARY KEY (user_id, code)
+    );
+    CREATE TABLE IF NOT EXISTS vm_packs (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      source TEXT NOT NULL,           -- victoria · diario · racha · tienda · continente · mes
+      ref TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      opened_at TEXT,
+      result TEXT,                    -- JSON de lo que salió
+      UNIQUE (user_id, source, ref)
+    );
+    CREATE TABLE IF NOT EXISTS vm_gifts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      from_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      to_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      card_id TEXT NOT NULL,
+      day TEXT NOT NULL,
+      at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_vm_gifts_from ON vm_gifts(from_id, day);
+    -- Personajes de curso que salieron en un sobre (Oro o Leyenda) antes de hacer el curso: con candado.
+    CREATE TABLE IF NOT EXISTS vm_locked (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      card_id TEXT NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+      version TEXT NOT NULL,
+      at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, card_id)
+    );
+    CREATE TABLE IF NOT EXISTS vm_intro (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      card_id TEXT NOT NULL,
+      seen_at TEXT,
+      PRIMARY KEY (user_id, card_id)
+    );`);
+  // Los 13 primeros personajes especiales (no van ligados a un curso). Cada uno con su habilidad.
+  const SPECIALS: [string, string, string][] = [
+    ["robin-bolsillos", "Robin Bolsillos", "golpe"],
+    ["duplicata", "Duplicata", "doble"],
+    ["tere-vancha", "Tere Vancha", "revancha"],
+    ["ramiro-todo", "Ramiro Todo", "vista"],
+    ["otto-vez", "Otto Vez", "extra"],
+    ["paco-raza", "Paco Raza", "muralla"],
+    ["leo-mucho", "Leo Mucho", "estudio"],
+    ["paco-ciencia", "Paco Ciencia", "tiempo"],
+    ["lola-pista", "Lola Pista", "vigia"],
+    ["salva-dora", "Salva Dora", "salvavidas"],
+    ["pepe-seta", "Pepe Seta", "botin"],
+    ["fortu-nata", "Fortu Nata", "suerte"],
+    ["juan-todos", "Juan Todos", "equipo"],
+  ];
+  const addSpecial = db.prepare(
+    "INSERT OR IGNORE INTO cards (id, course_id, name, description, image, rarity, ability, active, position) VALUES (?, NULL, ?, 'Personaje especial de La vuelta al mundo', ?, 'plata', ?, 1, ?)",
+  );
+  SPECIALS.forEach(([slug, name, ab], i) => addSpecial.run(`esp-${slug}`, name, `/seed/personajes/${slug}.jpg`, ab, 900 + i));
+  // Racha compartida: dos compañeros del mismo equipo (una por persona)
+  db.exec(`CREATE TABLE IF NOT EXISTS vm_duos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    a TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, -- quien invita
+    b TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, -- invitado
+    status TEXT NOT NULL DEFAULT 'invitado', -- invitado · activa · terminada
+    since TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_vm_duos_a ON vm_duos(a, status);
+  CREATE INDEX IF NOT EXISTS idx_vm_duos_b ON vm_duos(b, status);`);
+  addColumn(db, "vm_members", "protectors", "INTEGER NOT NULL DEFAULT 0"); // protectores de racha guardados (como mucho 2)
+  // Las 4 capitales: siempre de su equipo (no se pueden atacar).
+  db.exec(`INSERT OR IGNORE INTO vm_countries (country, team, defense) VALUES ('IS', 'azul', NULL), ('PA', 'rojo', NULL), ('TN', 'verde', NULL), ('LK', 'amarillo', NULL);`);
+
   // Rarezas: de común/rara/épica/legendaria a normal/plata/oro.
   db.exec("UPDATE cards SET rarity = 'plata' WHERE rarity IN ('rara', 'epica'); UPDATE cards SET rarity = 'oro' WHERE rarity = 'legendaria';");
 
