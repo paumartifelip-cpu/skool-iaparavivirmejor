@@ -1,14 +1,12 @@
 import Link from "next/link";
-import CourseCard from "@/components/CourseCard";
 import CourseConsole from "@/components/CourseConsole";
 import CourseGrid from "@/components/CourseGrid";
 import { requireUser } from "@/lib/auth";
-import { COURSES_PER_PAGE, cinemaExtras, latestEpisodes, getCompletedLessonIds, getCourseTree, listCourses } from "@/lib/queries";
+import { cinemaExtras, latestEpisodes, getCompletedLessonIds, getCourseTree, listCourses } from "@/lib/queries";
 import SeriesModal from "@/components/cinema/SeriesModal";
 import { getCertificateId } from "@/lib/cards";
 import CourseCinema from "@/components/cinema/CourseCinema";
 import { courseLocked } from "@/lib/access";
-import CourseList from "@/components/CourseList";
 import CourseMosaic from "@/components/CourseMosaic";
 import NextStep from "@/components/NextStep";
 import Quests from "@/components/Quests";
@@ -20,12 +18,41 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
   const isAdmin = user.role === "admin";
   const all = listCourses(user.id, isAdmin);
   const visible = isAdmin ? all : all.filter((c) => c.access !== "private");
-  const pages = Math.max(1, Math.ceil((visible.length + (isAdmin ? 1 : 0)) / COURSES_PER_PAGE));
   const sp = await searchParams;
-  const p = Math.min(pages, Math.max(1, Number(sp.p) || 1));
-  const slice = visible.slice((p - 1) * COURSES_PER_PAGE, p * COURSES_PER_PAGE);
   const view = await getCourseView();
-  const isLocked = (c: (typeof slice)[number]): boolean => courseLocked(user, c);
+  const isLocked = (c: (typeof visible)[number]): boolean => courseLocked(user, c);
+
+  // Modo edición (solo admin): todos los cursos a la vez, para ordenarlos y editarlos
+  if (isAdmin && sp.editar === "1") {
+    const drafts = visible.filter((c) => !c.published).length;
+    return (
+      <div className="-mt-2">
+        <div className="overflow-hidden rounded-[28px] bg-white ring-[3px] ring-[#ff9f0a]">
+          <div className="flex items-center justify-center gap-2 bg-[repeating-linear-gradient(135deg,#ff9f0a_0_14px,#ffaa26_14px_28px)] px-4 py-1.5 text-[12px] font-bold uppercase tracking-[.14em] text-[#3d2300]">
+            <span className="whitespace-nowrap">✏️ Modo edición</span>
+            <span className="opacity-50">·</span>
+            <span className="normal-case tracking-normal">
+              Solo administradores<span className="hidden sm:inline">: los alumnos no ven esta pantalla</span>
+            </span>
+          </div>
+          <div className="flex flex-wrap items-end justify-between gap-4 px-6 pb-5 pt-5 sm:px-8">
+            <div>
+              <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.03em]">Ordenar y editar cursos</h1>
+              <p className="mt-1 text-[15px] text-mute">
+                {visible.length} cursos · {visible.length - drafts} publicados{drafts ? ` · ${drafts} en borrador` : ""} · Arrastra una tarjeta para cambiar el orden
+              </p>
+            </div>
+            <Link href="/classroom" className="rounded-full bg-ink px-6 py-2.5 text-[15px] font-semibold text-white transition hover:scale-[1.03]">
+              ✓ Listo
+            </Link>
+          </div>
+        </div>
+        <div className="mt-6">
+          <CourseGrid key={visible.map((c) => c.id + c.title + c.cover + c.published + c.access + c.difficulty).join()} courses={visible} showNew />
+        </div>
+      </div>
+    );
+  }
 
   if (view === "mosaico") {
     return <CourseMosaic courses={visible.map((c) => ({ ...c, locked: isLocked(c) }))} toolbar={<ViewToggle view={view} />} top={<NextStep />} />;
@@ -75,88 +102,26 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
   }
 
   // Vistas ilustrada y clásica: biblioteca estilo consola (el admin puede pasar a ordenar y editar)
-  const editing = isAdmin && sp.editar === "1";
-  if ((view === "ilustrada" || view === "clasica") && !editing) {
-    return (
-      <CourseConsole
-          classic={view === "clasica"}
-          courses={visible.map((c) => ({ ...c, locked: isLocked(c) }))}
-          toolbar={
-            <div className="flex flex-wrap items-center gap-2">
-              {isAdmin && (
-                <Link href="/classroom?editar=1" className="rounded-full bg-black/[.05] px-4 py-2 text-[14px] font-medium hover:bg-black/10">
-                  ✏️ Ordenar y editar
-                </Link>
-              )}
-              <ViewToggle view={view} />
-            </div>
-          }
-          top={<NextStep />}
-          footer={<Quests />}
-        />
-    );
-  }
-
   return (
-    <>
-      {editing && (
-        <div className="mb-5">
-          <Link href="/classroom" className="text-[15px] font-medium text-[#0071e3] hover:underline">
-            ‹ Volver a los cursos
-          </Link>
-        </div>
-      )}
-      {p === 1 && !editing && (
-        <div className="mb-6 space-y-6">
-          <NextStep />
-          <Quests />
-        </div>
-      )}
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <span className="text-[14px] text-mute">
-          {editing ? "Ordenar y editar cursos" : "Vista clásica · títulos formales, sin imágenes"}
-        </span>
-        <ViewToggle view={view} />
-      </div>
-      {view === "clasica" && !editing ? (
-        <CourseList courses={slice} isLocked={isLocked} startIndex={(p - 1) * COURSES_PER_PAGE} />
-      ) : isAdmin ? (
-        <CourseGrid key={slice.map((c) => c.id + c.title + c.cover + c.published).join()} courses={slice} showNew={p === pages} />
-      ) : (
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {slice.map((c) => (
-          <CourseCard
-            key={c.id}
-            course={c}
-            isAdmin={isAdmin}
-            locked={isLocked(c)}
-          />
-        ))}
-      </div>
-      )}
-      {pages > 1 && (
-        <div className="mt-8 flex items-center justify-center gap-2 text-[15px]">
-          {p > 1 && (
-            <Link href={`/classroom?${editing ? "editar=1&" : ""}p=${p - 1}`} className="rounded-lg px-3 py-2 text-mute hover:bg-white">
-              ‹ Anterior
-            </Link>
-          )}
-          {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+    <CourseConsole
+      classic={view === "clasica"}
+      courses={visible.map((c) => ({ ...c, locked: isLocked(c) }))}
+      toolbar={
+        <div className="flex flex-wrap items-center gap-2">
+          {isAdmin && (
             <Link
-              key={n}
-              href={`/classroom?${editing ? "editar=1&" : ""}p=${n}`}
-              className={`grid h-9 w-9 place-items-center rounded-full ${n === p ? "bg-ink text-white font-semibold" : "text-mute hover:bg-white"}`}
+              href="/classroom?editar=1"
+              title="Solo lo ves tú (administrador)"
+              className="rounded-full bg-[#ff9f0a]/12 px-4 py-2 text-[14px] font-semibold text-[#a35400] ring-1 ring-[#ff9f0a]/40 transition hover:bg-[#ff9f0a]/20"
             >
-              {n}
-            </Link>
-          ))}
-          {p < pages && (
-            <Link href={`/classroom?${editing ? "editar=1&" : ""}p=${p + 1}`} className="rounded-lg px-3 py-2 text-mute hover:bg-white">
-              Siguiente ›
+              ✏️ Ordenar y editar
             </Link>
           )}
+          <ViewToggle view={view} />
         </div>
-      )}
-    </>
+      }
+      top={<NextStep />}
+      footer={<Quests />}
+    />
   );
 }
