@@ -45,6 +45,15 @@ function ringPath(flat: number[], P: ReturnType<typeof projector>) {
 }
 const clampView = (n: View): View => ({ lam: ((((n.lam + 180) % 360) + 360) % 360) - 180, phi: Math.max(-75, Math.min(75, n.phi)), z: Math.max(0.6, Math.min(4, n.z)) });
 const noop = () => () => {};
+/** Oscurece un color #rrggbb (para el canto de los países, que parezcan en relieve). */
+function shade(hex: string, f: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v: number) => Math.max(0, Math.min(255, Math.round(v * f)));
+  return `rgb(${ch(n >> 16)}, ${ch((n >> 8) & 255)}, ${ch(n & 255)})`;
+}
+const FREE = "#b4b9c2"; // país libre: gris de «bloqueado», con rayas
+const FREE_ON = "#d3d7de";
+const FREE_EDGE = "#6b717c"; // canto y bordes de los libres
 
 /** Líneas de latitud y longitud, para que se note que es una bola que gira. */
 const GRID: number[][] = [
@@ -219,8 +228,11 @@ export default function VmGlobe({
   const R = BASE_R * view.z;
   const fill = (c: GlobeCountry | undefined, on: boolean) => {
     if (c?.owner) return TEAMS[c.owner].color;
-    return on ? "#fff7e6" : "#eadfc6";
+    return on ? FREE_ON : FREE;
   };
+  const lift = Math.max(2, 3.2 * Math.sqrt(view.z)); // alto del relieve
+  // Las fronteras del mapa no encajan al milímetro: un trazo gordo del color de cada país tapa los huecos (crece con el zoom)
+  const seal = 1.6 + view.z * 1.6;
   const grid = mounted ? GRID.map((g) => linePath(g, P)).join("") : "";
   const shapes = (mounted ? WORLD : [])
     .filter((c) => c.g.length)
@@ -250,62 +262,102 @@ export default function VmGlobe({
         aria-label="Mapa del mundo con los países de cada equipo"
       >
         <defs>
-          <radialGradient id="vm-ocean" cx="36%" cy="30%" r="80%">
-            <stop offset="0%" stopColor="#3f8cff" />
-            <stop offset="45%" stopColor="#1f5fd6" />
-            <stop offset="100%" stopColor="#0c2a78" />
+          <radialGradient id="vm-ocean" cx="38%" cy="32%" r="78%">
+            <stop offset="0%" stopColor="#6cc4ff" />
+            <stop offset="50%" stopColor="#3a92ec" />
+            <stop offset="100%" stopColor="#1d5ec7" />
           </radialGradient>
-          <radialGradient id="vm-shine" cx="32%" cy="24%" r="45%">
-            <stop offset="0%" stopColor="#fff" stopOpacity=".35" />
+          <radialGradient id="vm-shine" cx="30%" cy="22%" r="42%">
+            <stop offset="0%" stopColor="#fff" stopOpacity=".55" />
             <stop offset="100%" stopColor="#fff" stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="vm-shade" cx="62%" cy="66%" r="60%">
-            <stop offset="55%" stopColor="#000814" stopOpacity="0" />
-            <stop offset="100%" stopColor="#000814" stopOpacity=".55" />
+          <radialGradient id="vm-shade" cx="60%" cy="64%" r="62%">
+            <stop offset="60%" stopColor="#0a2a6b" stopOpacity="0" />
+            <stop offset="100%" stopColor="#0a2a6b" stopOpacity=".45" />
           </radialGradient>
           <radialGradient id="vm-rim" cx="50%" cy="50%" r="50%">
-            <stop offset="80%" stopColor="#6fc3ff" stopOpacity="0" />
-            <stop offset="90%" stopColor="#6fc3ff" stopOpacity=".55" />
-            <stop offset="100%" stopColor="#6fc3ff" stopOpacity="0" />
+            <stop offset="82%" stopColor="#8fd3ff" stopOpacity="0" />
+            <stop offset="91%" stopColor="#8fd3ff" stopOpacity=".5" />
+            <stop offset="100%" stopColor="#8fd3ff" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id="vm-floor" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#000" stopOpacity=".45" />
+            <stop offset="100%" stopColor="#000" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="vm-pin" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#ff7a93" />
+            <stop offset="100%" stopColor="#e0244d" />
+          </linearGradient>
+          <pattern id="vm-lock" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="2.2" height="7" fill="rgba(70,76,88,.28)" />
+          </pattern>
           <filter id="vm-glow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="5" />
+          </filter>
+          <filter id="vm-soft" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="3" />
           </filter>
           <clipPath id="vm-ball">
             <circle cx={W / 2} cy={H / 2} r={R} />
           </clipPath>
         </defs>
-        <circle cx={W / 2} cy={H / 2} r={R * 1.2} fill="url(#vm-rim)" className="vm-breathe pointer-events-none" />
+        {/* Sombra en el suelo, como un globo de juguete */}
+        <ellipse cx={W / 2} cy={H / 2 + R * 1.08} rx={R * 0.8} ry={R * 0.09} fill="url(#vm-floor)" className="pointer-events-none" />
+        <circle cx={W / 2} cy={H / 2} r={R * 1.16} fill="url(#vm-rim)" className="vm-breathe pointer-events-none" />
         <circle cx={W / 2} cy={H / 2} r={R} fill="url(#vm-ocean)" />
         <g clipPath="url(#vm-ball)">
-          <path d={grid} fill="none" stroke="rgba(255,255,255,.13)" strokeWidth={0.7} className="pointer-events-none" />
-          {/* Brillo de los países de cada equipo (debajo, difuminado) */}
-          <g filter="url(#vm-glow)" className="pointer-events-none" opacity={0.75}>
+          <path d={grid} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth={0.7} className="pointer-events-none" />
+          {/* Sombra suave de la tierra sobre el mar */}
+          <g filter="url(#vm-soft)" className="pointer-events-none" opacity={0.35} transform={`translate(${lift * 0.6} ${lift * 1.6})`}>
+            {shapes.map(({ c, d }) => (
+              <path key={`s${c.id}`} d={d} fill="#06235e" stroke="#06235e" strokeWidth={seal} />
+            ))}
+          </g>
+          {/* Canto de cada país (debajo y un poco más abajo): da el relieve */}
+          <g className="pointer-events-none" transform={`translate(0 ${lift})`}>
+            {shapes.map(({ c, d }) => {
+              const s = state.get(c.id);
+              return <path key={`e${c.id}`} d={d} fill={s?.owner ? shade(TEAMS[s.owner].color, 0.62) : FREE_EDGE} stroke={s?.owner ? shade(TEAMS[s.owner].color, 0.62) : FREE_EDGE} strokeWidth={seal} strokeLinejoin="round" />;
+            })}
+          </g>
+          {/* Brillo de los países de cada equipo */}
+          <g filter="url(#vm-glow)" className="pointer-events-none" opacity={0.7}>
             {shapes
               .filter(({ c }) => state.get(c.id)?.owner)
               .map(({ c, d }) => (
                 <path key={`g${c.id}`} d={d} fill={TEAMS[state.get(c.id)!.owner!].color} />
               ))}
           </g>
+          {/* Relleno de huecos entre países: cada uno, un poco más gordo y de su color */}
+          <g className="pointer-events-none">
+            {shapes.map(({ c, d }) => {
+              const col = fill(state.get(c.id), false);
+              return <path key={`f${c.id}`} d={d} fill={col} stroke={col} strokeWidth={seal} strokeLinejoin="round" />;
+            })}
+          </g>
           {shapes.map(({ c, d }) => {
             const s = state.get(c.id);
             const on = selected === c.id || hover === c.id;
             const mineProgress = !s?.owner && (s?.progress ?? 0) > 0 && myTeam;
+            const col = fill(s, on);
             return (
-              <path
-                key={c.id}
-                data-country={c.id}
-                d={d}
-                fill={fill(s, on)}
-                fillOpacity={s?.owner ? (on ? 1 : 0.94) : 1}
-                stroke={selected === c.id ? "#fff" : mineProgress ? TEAMS[myTeam!].color : s?.owner ? "rgba(255,255,255,.55)" : "rgba(120,95,55,.45)"}
-                strokeWidth={selected === c.id ? 2.6 : mineProgress ? 2 : 0.6}
-                strokeDasharray={mineProgress && selected !== c.id ? "4 3" : undefined}
-                className={`cursor-pointer transition-[fill,fill-opacity] duration-300 ${mineProgress && selected !== c.id ? "vm-march" : ""}`}
-                onPointerEnter={() => setHover(c.id)}
-                onPointerLeave={() => setHover((h) => (h === c.id ? null : h))}
-                onClick={() => pick(c.id)}
-              />
+              <g key={c.id}>
+                <path
+                  data-country={c.id}
+                  d={d}
+                  fill={col}
+                  stroke={selected === c.id ? "#fff" : mineProgress ? TEAMS[myTeam!].color : s?.owner ? shade(TEAMS[s.owner].color, 0.8) : "#8c929c"}
+                  strokeWidth={selected === c.id ? 2.6 : mineProgress ? 2 : 0.9}
+                  strokeLinejoin="round"
+                  strokeDasharray={mineProgress && selected !== c.id ? "4 3" : undefined}
+                  className={`cursor-pointer transition-[fill] duration-300 ${mineProgress && selected !== c.id ? "vm-march" : ""}`}
+                  onPointerEnter={() => setHover(c.id)}
+                  onPointerLeave={() => setHover((h) => (h === c.id ? null : h))}
+                  onClick={() => pick(c.id)}
+                />
+                {/* Libre = bloqueado: rayas encima */}
+                {!s?.owner && <path d={d} fill="url(#vm-lock)" className="pointer-events-none" />}
+              </g>
             );
           })}
           {marks
@@ -318,10 +370,10 @@ export default function VmGlobe({
                   data-country={c.id}
                   cx={x}
                   cy={y}
-                  r={selected === c.id ? 6 : hover === c.id ? 5 : 3.2}
-                  fill={s?.owner ? TEAMS[s.owner].color : "#f3ead6"}
-                  stroke={selected === c.id ? "#fff" : "rgba(20,50,120,.6)"}
-                  strokeWidth={0.8}
+                  r={selected === c.id ? 6 : hover === c.id ? 5 : 3.4}
+                  fill={s?.owner ? TEAMS[s.owner].color : FREE}
+                  stroke={selected === c.id ? "#fff" : s?.owner ? shade(TEAMS[s.owner].color, 0.62) : FREE_EDGE}
+                  strokeWidth={1.4}
                   className="cursor-pointer"
                   onPointerEnter={() => setHover(c.id)}
                   onPointerLeave={() => setHover((h) => (h === c.id ? null : h))}
@@ -331,25 +383,29 @@ export default function VmGlobe({
             })}
           <circle cx={W / 2} cy={H / 2} r={R} fill="url(#vm-shade)" className="pointer-events-none" />
           <circle cx={W / 2} cy={H / 2} r={R} fill="url(#vm-shine)" className="pointer-events-none" />
-          {marks
-            .filter((m) => state.get(m.c.id)?.capital)
-            .map(({ c, x, y }) => {
-              const col = TEAMS[state.get(c.id)!.owner!].color;
-              return (
-                <g key={`cap${c.id}`} className="pointer-events-none">
-                  <circle cx={x} cy={y} r={9} fill="none" stroke={col} strokeWidth={2.5} className="vm-cap-ping" />
-                  <circle cx={x} cy={y} r={9} fill="#fff" stroke={col} strokeWidth={2.5} />
-                  <text x={x} y={y + 4} textAnchor="middle" fontSize={11}>
-                    👑
+          {/* Candado en los países grandes que aún no son de nadie */}
+          {view.z >= 0.9 &&
+            marks
+              .filter((m) => m.c.t >= 5 - (view.z >= 1.8 ? 1 : 0) && !state.get(m.c.id)?.owner && m.c.id !== selected && Math.hypot(m.x - W / 2, m.y - H / 2) < R * 0.8)
+              .map(({ c, x, y }) => (
+                <g key={`l${c.id}`} className="pointer-events-none" transform={`translate(${x} ${y})`}>
+                  <circle r={10} fill="rgba(255,255,255,.92)" stroke={FREE_EDGE} strokeWidth={1.2} />
+                  <text y={4} textAnchor="middle" fontSize={11}>
+                    🔒
                   </text>
                 </g>
-              );
-            })}
+              ))}
+          {/* Chinchetas pequeñas en lo que tu equipo está conquistando */}
+          {myTeam &&
+            marks
+              .filter((m) => !state.get(m.c.id)?.owner && (state.get(m.c.id)?.progress ?? 0) > 0 && m.c.id !== selected)
+              .map(({ c, x, y }) => <Pin key={`p${c.id}`} x={x} y={y} s={0.65} color={TEAMS[myTeam].color} />)}
         </g>
-        <circle cx={W / 2} cy={H / 2} r={R} fill="none" stroke="rgba(160,215,255,.55)" strokeWidth={1.2} className="pointer-events-none" />
+        <circle cx={W / 2} cy={H / 2} r={R} fill="none" stroke="rgba(190,230,255,.6)" strokeWidth={1.2} className="pointer-events-none" />
         {selM && (
           <g className="pointer-events-none">
             <circle cx={selM.x} cy={selM.y} r={14} fill="none" stroke="#fff" strokeWidth={2} className="globe-ping" />
+            <Pin key={selM.c.id} x={selM.x} y={selM.y} s={1.15} />
           </g>
         )}
         {hovM && (
@@ -378,5 +434,19 @@ export default function VmGlobe({
         ))}
       </div>
     </div>
+  );
+}
+
+/** Chincheta de mapa, con la punta en (x, y). Cae con un rebote al aparecer. */
+function Pin({ x, y, s = 1, color }: { x: number; y: number; s?: number; color?: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} className="pointer-events-none">
+      <ellipse rx={6} ry={2.2} fill="rgba(0,0,0,.35)" />
+      <g className="vm-pin-drop">
+        <path d="M0 0 C-3 -7 -12 -13 -12 -23 A12 12 0 1 1 12 -23 C12 -13 3 -7 0 0Z" fill={color ?? "url(#vm-pin)"} stroke="rgba(0,0,0,.15)" strokeWidth={0.8} />
+        <circle cy={-23} r={4.6} fill="#fff" />
+        <ellipse cx={-4.5} cy={-28} rx={3} ry={2} fill="rgba(255,255,255,.45)" />
+      </g>
+    </g>
   );
 }

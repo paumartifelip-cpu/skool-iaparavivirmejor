@@ -13,7 +13,8 @@ export const TEAMS: Record<TeamId, { name: string; emoji: string; color: string;
 };
 export const TEAM_IDS = Object.keys(TEAMS) as TeamId[];
 export const isTeam = (t: unknown): t is TeamId => typeof t === "string" && t in TEAMS;
-export const CAPITALS = new Set(TEAM_IDS.map((t) => TEAMS[t].capital));
+/** Ya no hay capitales: todos los países se pueden conquistar. (`capital` de cada equipo solo sirve para que el mapa empiece mirando ahí.) */
+export const CAPITALS = new Set<string>();
 
 /** Defensa máxima según el tamaño del país (1 pequeño … 5 enorme). */
 export const MAX_DEF = [0, 3, 6, 10, 16, 24];

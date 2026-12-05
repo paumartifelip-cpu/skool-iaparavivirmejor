@@ -413,9 +413,11 @@ body:has([data-cine]) header [class~="bg-white"] {
     linear-gradient(160deg, #1a2a6c 0%, #0f1b4d 45%, #141048 100%);
   animation: vm-stars 120s linear infinite;
 }
+@keyframes vm-pin-drop { 0% { transform: translateY(-60px); opacity: 0 } 60% { transform: translateY(4px); opacity: 1 } 80% { transform: translateY(-3px) } 100% { transform: none } }
+.vm-pin-drop { animation: vm-pin-drop .6s cubic-bezier(.3,.7,.4,1.2) both }
 @keyframes vm-in { from { opacity: 0; transform: translateY(-8px) scale(.96) } to { opacity: 1; transform: none } }
 .vm-in { animation: vm-in .6s cubic-bezier(.2,.8,.3,1.1) both }
-@media (prefers-reduced-motion: reduce) { .vm-breathe, .vm-cap-ping, .vm-march, .vm-sky { animation: none } }
+@media (prefers-reduced-motion: reduce) { .vm-breathe, .vm-cap-ping, .vm-march, .vm-sky, .vm-pin-drop { animation: none } }
 
 /* Álbum estilo consola: el cromo destacado flota y el fondo aparece suave */
 @keyframes album-float { 0%, 100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-12px) rotate(2deg) } }

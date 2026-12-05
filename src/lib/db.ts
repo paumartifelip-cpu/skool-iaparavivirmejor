@@ -635,8 +635,8 @@ function migrate(db: DatabaseSync) {
   CREATE INDEX IF NOT EXISTS idx_vm_duos_a ON vm_duos(a, status);
   CREATE INDEX IF NOT EXISTS idx_vm_duos_b ON vm_duos(b, status);`);
   addColumn(db, "vm_members", "protectors", "INTEGER NOT NULL DEFAULT 0"); // protectores de racha guardados (como mucho 2)
-  // Las 4 capitales: siempre de su equipo (no se pueden atacar).
-  db.exec(`INSERT OR IGNORE INTO vm_countries (country, team, defense) VALUES ('IS', 'azul', NULL), ('PA', 'rojo', NULL), ('TN', 'verde', NULL), ('LK', 'amarillo', NULL);`);
+  // Ya no hay capitales: las 4 que se sembraban al principio (sin defensa) quedan libres para conquistar.
+  db.exec(`DELETE FROM vm_countries WHERE defense IS NULL AND country IN ('IS', 'PA', 'TN', 'LK');`);
 
   // Rarezas: de común/rara/épica/legendaria a normal/plata/oro.
   db.exec("UPDATE cards SET rarity = 'plata' WHERE rarity IN ('rara', 'epica'); UPDATE cards SET rarity = 'oro' WHERE rarity = 'legendaria';");

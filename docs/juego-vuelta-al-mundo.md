@@ -44,7 +44,7 @@ Tus personajes, que consigues acabando cursos, te ayudan a conquistar. Las lecci
 - **Cuándo se asigna.** La primera vez que el alumno abre el juego. Los alumnos que ya existen se reparten así el día de la apertura, empezando por los más activos para que queden equilibrados.
 - **Es para siempre.** Solo un administrador puede cambiar a alguien de equipo, y queda apuntado en el registro de actividad.
 - **Los administradores no tienen equipo.** Ven todo, pero no atacan, no defienden y no suman.
-- **Capitales.** Cada equipo empieza con una capital que **no se puede atacar nunca**. Así nadie empieza con el mapa vacío.
+- **Sin capitales.** Ningún equipo tiene capital: todos empiezan sin países y cualquier país se puede conquistar (decidido el 5 de diciembre de 2026).
   - Propuesta: 🔵 Islandia, 🔴 Panamá, 🟢 Túnez y 🟡 Sri Lanka.
   - Son países medianos, en continentes distintos y lejos entre sí.
 
@@ -81,7 +81,6 @@ Hacen falta unas 1.720 victorias para conquistar el mapa entero. Con unas 190 vi
   - Solo cuenta **la primera vez** que se completa cada lección.
 - **Desgaste.** Si el equipo lleva **3 días sin ninguna lección**, cada noche sus países pierden 1 de defensa, sin bajar nunca de 1.
 - **Defensa 0 = cambio de dueño.** El país pasa al equipo atacante con la mitad de su defensa máxima.
-- **Las capitales** no tienen defensa, porque no se pueden atacar.
 
 ### 3.4 «A punto de caer»
 
@@ -93,7 +92,7 @@ Hacen falta unas 1.720 victorias para conquistar el mapa entero. Con unas 190 vi
 
 ### 3.5 Continentes
 
-- Un equipo **controla un continente** si tiene **más de la mitad** de sus países (sin contar las capitales):
+- Un equipo **controla un continente** si tiene **más de la mitad** de sus países (todos cuentan):
 
 | Continente | Países | Para controlarlo |
 |---|---|---|
@@ -116,7 +115,7 @@ Hacen falta unas 1.720 victorias para conquistar el mapa entero. Con unas 190 vi
 
 - **3 ataques al día** por persona *(ajustable)*. El día es el de España: cambia a las 00:00.
 - Puedes tener **5 retos abiertos a la vez** como atacante, esperando a que el rival responda.
-- No puedes atacar tu capital, la de otro equipo, ni un país de tu propio equipo.
+- No puedes atacar un país de tu propio equipo.
 
 ### 4.2 Las preguntas
 
@@ -479,7 +478,6 @@ Cuando consigues un personaje que no tenías (por un curso, un sobre o un regalo
 Se añaden a `npm run check:data`:
 
 - Ningún país tiene más de un dueño, ni defensa por debajo de 0 o por encima de su máximo.
-- Las 4 capitales son siempre de su equipo.
 - Ningún administrador está en un equipo ni tiene retos.
 - Cada alumno con juego tiene exactamente un equipo.
 - Ningún reto está abierto más allá de su plazo y un margen de 1 hora.
@@ -503,7 +501,7 @@ Se añaden a `npm run check:data`:
      - **para abrir hacen falta al menos 300 preguntas aprobadas**.
    - Sin esto no hay juego.
 2. **Correo para los avisos.** Hace falta un servicio de envío de correo. Es lo que más ayuda a recuperar a los 60 alumnos que no entran. Se decide aparte.
-3. **Capitales.** Propuesta: Islandia, Panamá, Túnez y Sri Lanka.
+3. **Capitales.** Al final no hay capitales: todos los países se pueden conquistar.
 4. **Imágenes:**
    - rehacer los personajes especiales que se parecen demasiado a los cromos de referencia;
    - un personaje especial por mes para el trofeo.
@@ -532,7 +530,7 @@ Se añaden a `npm run check:data`:
   - la producción diaria de monedas de los cromos.
 
   **Los datos no se borran:** solo dejan de verse y de funcionar. Se pueden recuperar si hiciera falta.
-- **El mapa nuevo empieza con todos los países libres**, salvo las 4 capitales.
+- **El mapa nuevo empieza con todos los países libres.**
 - Las monedas que ya tiene cada alumno se quedan.
 - Los movimientos de monedas antiguos siguen en el historial.
 

@@ -32,7 +32,7 @@ import {
 } from "@/lib/vm";
 import { applyProtectors, autoFive, pendingIntros, protectorsOf, unopenedPacks } from "@/lib/vm-cards";
 import { duoState } from "@/lib/vm-duo";
-import { QUESTIONS, TEAMS, TEAM_IDS } from "@/lib/vm-rules";
+import { QUESTIONS, TEAMS } from "@/lib/vm-rules";
 import { flag } from "@/lib/world-rules";
 import { OLD_GAMES } from "@/lib/game-nav";
 
@@ -200,7 +200,6 @@ export default async function JuegoPage() {
                 </li>
               ))}
           </ol>
-          {TEAM_IDS.length > 0 && <p className="mt-4 text-[13px] text-white/40">Cada capital cuenta como un país y no se puede atacar.</p>}
         </section>
 
         <section>
