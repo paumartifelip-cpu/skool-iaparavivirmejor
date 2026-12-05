@@ -353,6 +353,8 @@ export function buyProtector(userId: string) {
 // ---------- Tienda: todos los personajes, ofertas del día y más ----------
 
 /** Las ofertas de hoy: 3 personajes al azar del día, iguales para todos. */
+/** Lo que se vende en la tienda: de momento, solo los cromos de los cursos. */
+const shopPool = () => pool().filter((c) => !!c.course_id);
 function dealIds(day = dayKey()): Set<string> {
   const h = (x: string) => {
     let n = 2166136261;
@@ -360,7 +362,7 @@ function dealIds(day = dayKey()): Set<string> {
     return n;
   };
   return new Set(
-    pool()
+    shopPool()
       .map((c) => ({ id: c.id, k: h(`${day}:${c.id}`) }))
       .sort((a, b) => a.k - b.k)
       .slice(0, DEALS)
@@ -392,7 +394,7 @@ export function shopCatalog(userId: string): ShopChar[] {
   const locked = new Set((db.prepare("SELECT card_id FROM vm_locked WHERE user_id = ?").all(userId) as { card_id: string }[]).map((r) => r.card_id));
   const deals = dealIds();
   const titles = new Map((db.prepare("SELECT id, title FROM courses").all() as { id: string; title: string }[]).map((r) => [r.id, r.title]));
-  return pool()
+  return shopPool()
     .map((c) => {
       const ab = abilityOf(c)!;
       const deal = deals.has(c.id);
@@ -420,7 +422,7 @@ export function shopCatalog(userId: string): ShopChar[] {
 export function buyCharacter(userId: string, cardId: unknown) {
   if (typeof cardId !== "string") throw new UserError("Ese personaje no existe.");
   return tx(() => {
-    const c = pool().find((x) => x.id === cardId);
+    const c = shopPool().find((x) => x.id === cardId);
     if (!c) throw new UserError("Ese personaje no está en la tienda.");
     if (db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, cardId)) throw new UserError("Ya lo tienes: compra copias para subirlo de nivel.");
     if (db.prepare("SELECT 1 FROM vm_locked WHERE user_id = ? AND card_id = ?").get(userId, cardId)) throw new UserError("Ya lo tienes con candado: acaba su curso para despertarlo.");

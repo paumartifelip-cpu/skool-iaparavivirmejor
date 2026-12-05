@@ -271,7 +271,7 @@ export default async function JuegoPage() {
               <Link
                 key={c?.id ?? `e${i}`}
                 href="/juego/personajes"
-                className="group relative aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] ring-1 ring-white/10 transition hover:-translate-y-1 hover:ring-white/60"
+                className="ps-sel group relative aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] ring-1 ring-white/10"
               >
                 {c?.image && <Image src={c.image} alt={c.name} fill sizes="200px" unoptimized className="object-cover" />}
                 {c && (
@@ -300,9 +300,9 @@ export default async function JuegoPage() {
         <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Más juegos</p>
         <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-7">
           {[{ href: "/tienda?ver=cofre", name: "Cofre gratis", emoji: "🎁", bg: "linear-gradient(160deg,#ffcd2e,#c77700)" }, ...OLD_GAMES].map((g) => (
-            <Link key={g.href} href={g.href} className="group flex flex-col items-center gap-2 text-center">
+            <Link key={g.href} href={g.href} className="ps-group flex flex-col items-center gap-2 text-center outline-none">
               <span
-                className="grid aspect-square w-full place-items-center rounded-[22px] text-[34px] ring-1 ring-white/10 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_0_30px_-6px_rgba(255,255,255,.4)] group-hover:ring-white/50"
+                className="ps-sel grid aspect-square w-full place-items-center rounded-[22px] text-[34px] ring-1 ring-white/10"
                 style={{ background: g.bg }}
               >
                 {g.emoji}

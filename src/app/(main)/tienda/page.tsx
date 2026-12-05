@@ -48,7 +48,7 @@ type Tab = "lucir" | "cofre" | "monedero";
 const TABS: [Tab, string][] = [
   ["lucir", "🛍️ Para lucir"],
   ["cofre", "🎁 Cofre y sobres"],
-  ["monedero", "🪙 Tu monedero"],
+  ["monedero", "Tu monedero"],
 ];
 
 /**
@@ -125,6 +125,7 @@ export default async function TiendaPage({ searchParams }: PageProps<"/tienda">)
                 aria-current={tab === t ? "page" : undefined}
                 className={`relative shrink-0 whitespace-nowrap pb-3 text-[17px] font-semibold transition ${tab === t ? "text-white" : "text-white/55 hover:text-white/85"}`}
               >
+                {t === "monedero" && <Coin className="mr-1.5" />}
                 {label}
                 {t === "lucir" && <span className="ml-1.5 text-[13px] font-medium text-white/45">{ITEMS.length}</span>}
                 {t === "cofre" && chestReadyAt(user.id) === null && (

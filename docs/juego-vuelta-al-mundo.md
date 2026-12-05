@@ -329,8 +329,8 @@ Todo con monedas de la escuela, **nunca con dinero real**:
 
 | Qué | Precio *(ajustable)* | Qué hace |
 |---|---|---|
-| **Todos los personajes** | común 150 · plata 350 · oro 800 | Compras la versión normal de cualquier personaje que no tengas. Los especiales son tuyos ya; **los de un curso llegan con candado 🔒** y se despiertan cuando acabas el curso (así sigue mandando aprender) |
-| **Ofertas de hoy** | −40 % | 3 personajes al azar cada día, los mismos para todos. Cambian a medianoche |
+| **Los cromos de los cursos** | común 150 · plata 350 · oro 800 | Compras la versión normal de un cromo de curso que no tengas. **Llega con candado 🔒** y se despierta cuando acabas el curso (así sigue mandando aprender). Los personajes especiales, de momento, no se venden |
+| **Ofertas de hoy** | −40 % | 3 cromos de curso al azar cada día, los mismos para todos. Cambian a medianoche |
 | **Copias** | común 20 · plata 60 · oro 160 | De personajes que ya tienes, para subirlos de nivel |
 | **Sobre** | 60 | Como siempre |
 | **Lote de 5 sobres** | 250 | Te ahorras 50 |

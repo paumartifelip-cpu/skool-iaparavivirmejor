@@ -1,5 +1,6 @@
 "use client";
 
+import Coin from "./coins/Coin";
 import { useRef, useState, useTransition } from "react";
 import {
   DndContext,
@@ -151,7 +152,7 @@ function EditTile({ course, n, others }: { course: Course; n: number; others: Ot
         <p className="mt-0.5 text-[12.5px] text-mute">
           {course.total} {course.total === 1 ? "lección" : "lecciones"} · {difficultyOf(course.difficulty, course.total).name}
           {course.sequential ? " · en orden" : ""}
-          {course.bonus_coins ? ` · +${course.bonus_coins} 🪙` : ""}
+          {course.bonus_coins ? <> · +{course.bonus_coins} <Coin /></> : ""}
         </p>
         <div className="mt-2.5 flex items-center gap-1.5" {...stop}>
           <button

@@ -1,5 +1,6 @@
 "use client";
 
+import Coin from "@/components/coins/Coin";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -113,7 +114,7 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
                   {drop.card.locked && <span className="absolute inset-0 grid place-items-center bg-black/45 text-[56px]">🔒</span>}
                 </>
               ) : (
-                <div className="grid h-full place-items-center bg-[radial-gradient(circle,#5a4500,#0d1224_70%)] text-[90px]">🪙</div>
+                <div className="grid h-full place-items-center bg-[radial-gradient(circle,#5a4500,#0d1224_70%)]"><Coin size={96} /></div>
               )}
             </div>
           </div>

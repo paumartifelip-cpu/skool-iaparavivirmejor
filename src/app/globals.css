@@ -355,6 +355,17 @@ body:has([data-cine]) header [class~="bg-white"] {
 .game-dark .game-cta { background-color: #fff; color: #070a17; }
 /* Fichas de consola sobre fondo claro (calendario, miembros, cursos): el marco de la elegida, en azul */
 .game-light .game-tile:hover, .game-light .game-tile:focus-visible, .game-light .game-tile[data-on="true"] { outline-color: #0a84ff; box-shadow: 0 24px 50px -16px rgba(10, 132, 255, 0.5); }
+/* Selección estilo consola en el juego: hilo azul alrededor de lo que eliges (y un «pop» al pasar, ver PsSounds) */
+.game-dark .game-tile:hover, .game-dark .game-tile:focus-visible, .game-dark .game-tile[data-on="true"] { outline-color: #0a84ff; box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.35), 0 24px 60px -12px rgba(10, 132, 255, 0.6); }
+.ps-sel { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s, outline-color 0.2s; outline: 3px solid transparent; outline-offset: 4px; }
+.ps-sel:hover, .ps-sel:focus-visible, .ps-group:hover .ps-sel, .ps-group:focus-visible .ps-sel, .ps-sel[data-on="true"] {
+  transform: scale(1.05);
+  outline-color: #0a84ff;
+  box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.35), 0 22px 55px -14px rgba(10, 132, 255, 0.7);
+}
+.ps-group:focus-visible { outline: none; }
+.ps-sel.ps-big:hover, .ps-sel.ps-big:focus-visible { transform: scale(1.02); }
+@media (prefers-reduced-motion: reduce) { .ps-sel { transition: none; } }
 /* Filas (vista clásica): crecen poco, que son anchas */
 .game-tile.tile-row:hover, .game-tile.tile-row:focus-visible, .game-tile.tile-row[data-on="true"] { transform: scale(1.015); outline-offset: 2px; }
 

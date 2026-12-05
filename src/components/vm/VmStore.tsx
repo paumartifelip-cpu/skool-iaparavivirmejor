@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import Coin from "@/components/coins/Coin";
 import { vmBuyBundle, vmBuyCharacter, vmBuyCopy, vmBuyExtra, vmBuyPack, vmBuyProtector } from "@/lib/client-actions";
 import { sounds } from "@/lib/fx";
 import { KIND_COLOR, KIND_NAME, type AbilityKind } from "@/lib/vm-rules";
@@ -18,31 +20,43 @@ type Prices = {
   off: number;
 };
 
-const FILTERS: { id: "todos" | "faltan" | AbilityKind; label: string }[] = [
-  { id: "todos", label: "Todos" },
-  { id: "faltan", label: "Los que no tengo" },
-  { id: "pique", label: "😜 Pique" },
-  { id: "atacar", label: "⚔️ Atacar" },
-  { id: "defender", label: "🛡️ Defender" },
-  { id: "premios", label: "🪙 Premios" },
+const ROWS: { kind: AbilityKind; title: string }[] = [
+  { kind: "pique", title: "😜 Para picar al otro equipo" },
+  { kind: "atacar", title: "⚔️ Para atacar" },
+  { kind: "defender", title: "🛡️ Para defender" },
+  { kind: "premios", title: "💰 Para ganar más premios" },
 ];
+const RARITY: Record<string, string> = { comun: "Común", plata: "Plata", oro: "Oro" };
+const POS = "50% 12%"; // las caras están arriba: que no se corten las cabezas
 
-/** La tienda del juego: ofertas del día, sobres, ventajas y todos los personajes. Solo con monedas de la escuela. */
+/** Precio con la moneda de oro de la escuela. */
+function Price({ n, size = 15, className = "" }: { n: number; size?: number; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1 font-semibold tabular-nums ${className}`} style={{ fontSize: size }}>
+      <Coin size={size + 1} />
+      {n}
+    </span>
+  );
+}
+
+/** La tienda del juego, estilo tienda de consola: destacado, estantes por tipo y ficha de cada producto. */
 export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; coins: number; prices: Prices }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("todos");
+  const [open, setOpen] = useState<string | null>(null);
   const deals = chars.filter((c) => c.deal);
-  const list = chars.filter((c) => (filter === "todos" ? true : filter === "faltan" ? c.state === "libre" : c.kind === filter));
+  const hero = deals[0];
+  const product = open ? chars.find((c) => c.id === open) : null;
 
-  function buy(fn: () => Promise<unknown>, ok: string | ((r: unknown) => string)) {
+  function buy(fn: () => Promise<unknown>, ok: string) {
     setToast(null);
     start(async () => {
       try {
-        const r = await fn();
+        await fn();
         sounds.coins();
-        setToast({ ok: true, text: typeof ok === "string" ? ok : ok(r) });
+        setToast({ ok: true, text: ok });
+        setOpen(null);
         router.refresh();
       } catch (e) {
         sounds.wrong();
@@ -50,18 +64,222 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
       }
     });
   }
-  const buyChar = (c: ShopChar) =>
-    buy(
-      () => vmBuyCharacter(c.id),
-      c.course ? `🔒 ${c.name} es tuyo. Se despierta cuando acabes «${c.course}».` : `🎉 ¡${c.name} ya es tuyo! Ponlo en tus 5.`,
-    );
+  const buyChar = (c: ShopChar) => buy(() => vmBuyCharacter(c.id), `🔒 ${c.name} es tuyo. Se despierta cuando acabes «${c.course}».`);
+  const buyCopy = (c: ShopChar) => buy(() => vmBuyCopy(c.id), `Copia de ${c.name} comprada: úsala para subirlo de nivel.`);
 
   return (
     <div className="space-y-12">
+      {/* Barra de la tienda: secciones y saldo */}
+      <div className="sticky top-[110px] z-30 -mx-3 flex items-center gap-2 rounded-full px-3 py-2 backdrop-blur-xl [background:rgba(8,12,24,.75)] max-sm:top-[64px]">
+        <nav className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
+          {[
+            ["#destacado", "Destacado"],
+            ["#sobres", "Sobres y ventajas"],
+            ...ROWS.map((r) => [`#${r.kind}`, KIND_NAME[r.kind]]),
+          ].map(([href, label]) => (
+            <a key={href} href={href} className="shrink-0 rounded-full px-4 py-2 text-[14px] font-medium text-white/70 transition hover:bg-white/10 hover:text-white">
+              {label}
+            </a>
+          ))}
+        </nav>
+        <span className="flex shrink-0 items-center gap-2 rounded-full bg-white/10 px-4 py-2 ring-1 ring-white/15">
+          <Price n={coins} size={16} />
+        </span>
+      </div>
+
+      {/* Destacado: la gran oferta del día y las otras dos */}
+      {hero && (
+        <section id="destacado" className="scroll-mt-40 grid gap-4 lg:grid-cols-[1.7fr_1fr]">
+          <button
+            type="button"
+            onClick={() => setOpen(hero.id)}
+            className="ps-sel ps-big group relative min-h-[360px] overflow-hidden rounded-[28px] text-left ring-1 ring-white/15"
+          >
+            {hero.image && <Image src={hero.image} alt="" fill sizes="900px" unoptimized className="object-cover transition duration-700 group-hover:scale-105" style={{ objectPosition: POS }} />}
+            <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,8,22,.95)_0%,rgba(4,8,22,.75)_38%,rgba(4,8,22,0)_70%)]" />
+            <span className="relative flex h-full max-w-[60%] flex-col justify-end p-8">
+              <span className="w-fit rounded-md bg-[#0a72ef] px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider">Oferta del día</span>
+              <span className="mt-4 block text-[40px] font-semibold leading-[1.02] tracking-[-0.03em]">{hero.name}</span>
+              <span className="mt-2 block text-[15px] text-white/75">
+                <b style={{ color: KIND_COLOR[hero.kind] }}>{hero.ability}</b>: {hero.text}
+              </span>
+              <span className="mt-5 flex items-center gap-3">
+                <span className="rounded-md bg-[#0a72ef] px-2 py-0.5 text-[14px] font-bold">−{Math.round(prices.off * 100)} %</span>
+                <s className="text-[16px] text-white/45">{hero.full}</s>
+                <Price n={hero.price} size={24} />
+              </span>
+            </span>
+          </button>
+          <div className="grid gap-4">
+            {deals.slice(1).map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setOpen(c.id)}
+                className="ps-sel ps-big group relative min-h-[170px] overflow-hidden rounded-[24px] text-left ring-1 ring-white/15"
+              >
+                {c.image && <Image src={c.image} alt="" fill sizes="500px" unoptimized className="object-cover transition duration-700 group-hover:scale-105" style={{ objectPosition: POS }} />}
+                <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,8,22,.95)_0%,rgba(4,8,22,.6)_50%,rgba(4,8,22,0)_80%)]" />
+                <span className="relative flex h-full flex-col justify-end p-5">
+                  <span className="w-fit rounded-md bg-[#0a72ef] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">Oferta</span>
+                  <span className="mt-2 block text-[22px] font-semibold leading-tight">{c.name}</span>
+                  <span className="mt-2 flex items-center gap-2">
+                    <s className="text-[14px] text-white/45">{c.full}</s>
+                    <Price n={c.price} size={18} />
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Sobres y ventajas */}
+      <Shelf id="sobres" title="Sobres y ventajas">
+        <Item
+          art={<span className="text-[64px]">🎁</span>}
+          bg="linear-gradient(150deg,#2a3d8f,#1a1450)"
+          title="Sobre"
+          sub="Copias, monedas y, con suerte, un Oro o una Leyenda"
+          price={prices.pack}
+          coins={coins}
+          pending={pending}
+          onBuy={() => buy(() => vmBuyPack(), "🎁 ¡Sobre comprado! Ábrelo en Personajes.")}
+        />
+        <Item
+          art={<span className="text-[64px]">📦</span>}
+          bg="linear-gradient(150deg,#155b8f,#2b1d6e)"
+          tag="Ahorra"
+          title={`Lote de ${prices.big.n} sobres`}
+          sub={`Te ahorras ${prices.pack * prices.big.n - prices.big.price} monedas`}
+          was={prices.pack * prices.big.n}
+          price={prices.big.price}
+          coins={coins}
+          pending={pending}
+          onBuy={() => buy(() => vmBuyBundle("lote"), `📦 ¡${prices.big.n} sobres comprados! Ábrelos en Personajes.`)}
+        />
+        <Item
+          art={<span className="text-[64px] drop-shadow-[0_0_24px_rgba(255,214,10,.8)]">✨</span>}
+          bg="linear-gradient(150deg,#8a5d00,#3a2400)"
+          tag="Oro seguro"
+          title="Sobre dorado"
+          sub="Un personaje Oro seguro: nivel 3 y marco dorado"
+          price={prices.gold}
+          coins={coins}
+          pending={pending}
+          onBuy={() => buy(() => vmBuyBundle("oro"), "✨ ¡Sobre dorado comprado! Ábrelo en Personajes.")}
+        />
+        <Item
+          art={<span className="text-[64px]">⚔️</span>}
+          bg="linear-gradient(150deg,#0f6b43,#0c2a2a)"
+          title="Ataque extra"
+          sub={`Un ataque más hoy · llevas ${prices.extra.bought} de ${prices.extra.max}`}
+          price={prices.extra.price}
+          coins={coins}
+          pending={pending}
+          off={prices.extra.bought >= prices.extra.max}
+          onBuy={() => buy(() => vmBuyExtra(), "⚔️ ¡Tienes un ataque más hoy!")}
+        />
+        <Item
+          art={<span className="text-[64px]">🛡️</span>}
+          bg="linear-gradient(150deg,#1b4d9e,#0f1f3d)"
+          title="Protector de racha"
+          sub={`Si un día no juegas, tu racha sigue · tienes ${prices.protector.have} de ${prices.protector.max}`}
+          price={prices.protector.price}
+          coins={coins}
+          pending={pending}
+          off={prices.protector.have >= prices.protector.max}
+          onBuy={() => buy(() => vmBuyProtector(), "🛡️ Protector guardado")}
+        />
+      </Shelf>
+
+      {/* Cromos de los cursos, por tipo */}
+      {ROWS.map((r) => {
+        const list = chars.filter((c) => c.kind === r.kind);
+        if (!list.length) return null;
+        return (
+          <Shelf key={r.kind} id={r.kind} title={r.title} count={list.length}>
+            {list.map((c) => (
+              <CharTile key={c.id} c={c} off={prices.off} onOpen={() => setOpen(c.id)} />
+            ))}
+          </Shelf>
+        );
+      })}
+
+      <p className="text-center text-[14px] text-white/45">Los cromos comprados llegan con candado 🔒: se despiertan al acabar su curso. Así aprender sigue siendo lo primero.</p>
+
+      {/* Ficha del producto */}
+      {product &&
+        createPortal(
+          <div className="fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4 backdrop-blur-md" onClick={() => setOpen(null)}>
+            <div
+              className="vm-in relative grid w-full max-w-[860px] overflow-hidden rounded-[30px] bg-[#0b1024] text-white ring-1 ring-white/15 sm:grid-cols-[1fr_1.1fr]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="relative aspect-[3/4] max-sm:aspect-[4/3]">
+                {product.image && <Image src={product.image} alt={product.name} fill sizes="440px" unoptimized className="object-cover" style={{ objectPosition: POS }} />}
+              </div>
+              <div className="flex flex-col p-7">
+                <button type="button" onClick={() => setOpen(null)} className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/10 text-[18px] hover:bg-white/20" aria-label="Cerrar">
+                  ×
+                </button>
+                <p className="text-[13px] font-medium uppercase tracking-[.18em] text-white/45">
+                  Cromo · {RARITY[product.rarity] ?? product.rarity}
+                </p>
+                <h2 className="mt-2 text-[34px] font-semibold leading-[1.05] tracking-[-0.03em]">{product.name}</h2>
+                <div className="mt-5 rounded-[18px] bg-white/[.06] p-4 ring-1 ring-white/10">
+                  <p className="text-[13px] font-bold uppercase tracking-wider" style={{ color: KIND_COLOR[product.kind] }}>
+                    {KIND_NAME[product.kind]} · {product.ability}
+                  </p>
+                  <p className="mt-1 text-[16px] text-white/85">{product.text}</p>
+                  <p className="mt-2 text-[13px] text-white/45">Sube con el nivel del personaje.</p>
+                </div>
+                <p className="mt-4 text-[14px] text-white/60">
+                  Del curso «{product.course}». {product.state === "libre" ? "Llega con candado 🔒 y se despierta al acabar el curso." : ""}
+                </p>
+                <div className="mt-auto pt-6">
+                  {product.state === "libre" && (
+                    <>
+                      <div className="mb-3 flex items-center gap-3">
+                        {product.deal && <span className="rounded-md bg-[#0a72ef] px-2 py-0.5 text-[14px] font-bold">−{Math.round(prices.off * 100)} %</span>}
+                        {product.deal && <s className="text-[17px] text-white/45">{product.full}</s>}
+                        <Price n={product.price} size={28} />
+                      </div>
+                      <button
+                        type="button"
+                        disabled={pending || coins < product.price}
+                        onClick={() => buyChar(product)}
+                        className="w-full rounded-full bg-[#0a72ef] py-4 text-[17px] font-semibold transition hover:bg-[#1f84ff] disabled:opacity-40"
+                      >
+                        {coins < product.price ? `Te faltan ${product.price - coins} monedas` : "Comprar"}
+                      </button>
+                    </>
+                  )}
+                  {product.state === "candado" && <p className="rounded-[16px] bg-white/[.06] p-4 text-center text-[15px] text-white/70">🔒 Ya es tuyo. Acaba «{product.course}» para despertarlo.</p>}
+                  {product.state === "tienes" && (
+                    <>
+                      <p className="mb-3 text-[15px] text-[#30d158]">✓ Está en tu colección</p>
+                      <button
+                        type="button"
+                        disabled={pending || coins < product.copyPrice}
+                        onClick={() => buyCopy(product)}
+                        className="flex w-full items-center justify-center gap-2 rounded-full bg-white/10 py-4 text-[17px] font-semibold transition hover:bg-white/20 disabled:opacity-40"
+                      >
+                        Comprar una copia · <Price n={product.copyPrice} size={17} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+
       {toast && (
         <div
           role="status"
-          className={`vm-in fixed inset-x-3 bottom-24 z-[70] mx-auto max-w-[520px] rounded-[20px] px-5 py-4 text-center text-[15px] font-medium shadow-2xl ring-1 backdrop-blur-xl sm:bottom-6 ${
+          className={`vm-in fixed inset-x-3 bottom-24 z-[90] mx-auto max-w-[520px] rounded-[20px] px-5 py-4 text-center text-[15px] font-medium shadow-2xl ring-1 backdrop-blur-xl sm:bottom-6 ${
             toast.ok ? "bg-[#0c1a12]/95 text-white ring-[#30d158]/40" : "bg-[#1a0c0c]/95 text-white ring-[#ff453a]/40"
           }`}
         >
@@ -73,226 +291,123 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
           )}
         </div>
       )}
-
-      {/* Ofertas del día */}
-      {deals.length > 0 && (
-        <section>
-          <div className="flex items-end justify-between">
-            <p className="text-[13px] font-medium uppercase tracking-[.2em] text-[#ff9f0a]">🔥 Ofertas de hoy · −{Math.round(prices.off * 100)} %</p>
-            <p className="text-[13px] text-white/45">Cambian cada día a medianoche</p>
-          </div>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            {deals.map((c) => (
-              <div key={c.id} className="relative overflow-hidden rounded-[26px] bg-[linear-gradient(160deg,#3a1d06,#1a0f2e)] ring-2 ring-[#ff9f0a]/60 shadow-[0_0_50px_-14px_rgba(255,159,10,.7)]">
-                <div className="relative aspect-[4/3]">
-                  {c.image && <Image src={c.image} alt={c.name} fill sizes="400px" unoptimized className="object-cover" style={{ objectPosition: `50% ${c.focus ?? 30}%` }} />}
-                  <span className="absolute left-3 top-3 rounded-full bg-[#ff9f0a] px-3 py-1 text-[13px] font-bold text-black">−{Math.round(prices.off * 100)} %</span>
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-4 pt-12">
-                    <b className="block text-[20px] leading-tight">{c.name}</b>
-                    <span className="text-[13px] font-semibold" style={{ color: KIND_COLOR[c.kind] }}>
-                      {c.ability}
-                    </span>
-                    <span className="text-[13px] text-white/70">: {c.text}</span>
-                  </span>
-                </div>
-                <div className="p-4">
-                  <Action c={c} coins={coins} pending={pending} onBuy={() => buyChar(c)} onCopy={() => buy(() => vmBuyCopy(c.id), `Copia de ${c.name} comprada`)} big />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Sobres */}
-      <section>
-        <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Sobres</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <Offer
-            emoji="🎁"
-            title="Sobre"
-            text="Copias, monedas y, con suerte, un Oro ✨ o una Leyenda 🌟."
-            price={prices.pack}
-            coins={coins}
-            pending={pending}
-            bg="linear-gradient(140deg,#1b2a55,#2c1d5e)"
-            onBuy={() => buy(() => vmBuyPack(), "🎁 ¡Sobre comprado!")}
-          />
-          <Offer
-            emoji="📦"
-            title={`Lote de ${prices.big.n} sobres`}
-            text={`Te ahorras ${prices.pack * prices.big.n - prices.big.price} monedas.`}
-            tag="Más vendido"
-            price={prices.big.price}
-            coins={coins}
-            pending={pending}
-            bg="linear-gradient(140deg,#123a5e,#2b1d6e)"
-            onBuy={() => buy(() => vmBuyBundle("lote"), `📦 ¡${prices.big.n} sobres comprados!`)}
-          />
-          <Offer
-            emoji="✨"
-            title="Sobre dorado"
-            text="Trae seguro un personaje Oro: empieza en nivel 3 y con marco dorado."
-            tag="Oro seguro"
-            price={prices.gold}
-            coins={coins}
-            pending={pending}
-            bg="linear-gradient(140deg,#5a3c05,#2a1a04)"
-            glow
-            onBuy={() => buy(() => vmBuyBundle("oro"), "✨ ¡Sobre dorado comprado!")}
-          />
-        </div>
-      </section>
-
-      {/* Ventajas */}
-      <section>
-        <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Ventajas</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <Offer
-            emoji="⚔️"
-            title="Ataque extra"
-            text={`Un ataque más hoy. Puedes comprar ${prices.extra.max} al día (llevas ${prices.extra.bought}).`}
-            price={prices.extra.price}
-            coins={coins}
-            pending={pending}
-            disabled={prices.extra.bought >= prices.extra.max}
-            bg="linear-gradient(140deg,#0f3d2a,#10202e)"
-            onBuy={() => buy(() => vmBuyExtra(), "⚔️ ¡Tienes un ataque más hoy!")}
-          />
-          <Offer
-            emoji="🛡️"
-            title="Protector de racha"
-            text={`Si un día no juegas, tu racha sigue. Guardas ${prices.protector.max} como mucho (tienes ${prices.protector.have}).`}
-            price={prices.protector.price}
-            coins={coins}
-            pending={pending}
-            disabled={prices.protector.have >= prices.protector.max}
-            bg="linear-gradient(140deg,#10305e,#10202e)"
-            onBuy={() => buy(() => vmBuyProtector(), "🛡️ Protector guardado")}
-          />
-        </div>
-      </section>
-
-      {/* Todos los personajes */}
-      <section>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Todos los personajes · {chars.length}</p>
-            <p className="mt-1 text-[15px] text-white/60">Los de un curso llegan con candado 🔒 y se despiertan al acabar su curso.</p>
-          </div>
-        </div>
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-          {FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFilter(f.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-medium transition ${filter === f.id ? "vm-white" : "bg-white/[.07] text-white/75 hover:bg-white/15"}`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {list.map((c) => (
-            <div key={c.id} className={`flex flex-col overflow-hidden rounded-[20px] bg-white/[.05] ring-1 ${c.deal ? "ring-[#ff9f0a]/60" : "ring-white/10"}`}>
-              <div className="relative aspect-[3/4]">
-                {c.image && (
-                  <Image
-                    src={c.image}
-                    alt={c.name}
-                    fill
-                    sizes="240px"
-                    unoptimized
-                    className={`object-cover ${c.state === "tienes" ? "" : c.state === "candado" ? "opacity-50 grayscale" : ""}`}
-                    style={{ objectPosition: `50% ${c.focus ?? 30}%` }}
-                  />
-                )}
-                <span className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11.5px] font-bold text-black" style={{ background: KIND_COLOR[c.kind] }}>
-                  {KIND_NAME[c.kind]}
-                </span>
-                {c.state === "tienes" && <span className="absolute right-2 top-2 rounded-full vm-white px-2 py-0.5 text-[11.5px] font-bold">✓ Tuyo</span>}
-                {c.state === "candado" && <span className="absolute right-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[11.5px] font-bold">🔒</span>}
-                {c.deal && c.state === "libre" && <span className="absolute right-2 top-2 rounded-full bg-[#ff9f0a] px-2 py-0.5 text-[11.5px] font-bold text-black">Oferta</span>}
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent p-2.5 pt-12 text-[12px] leading-snug">
-                  <b className="block truncate text-[14px]">{c.name}</b>
-                  <span className="font-semibold" style={{ color: KIND_COLOR[c.kind] }}>
-                    {c.ability}
-                  </span>
-                  <span className="line-clamp-2 text-white/70">{c.text}</span>
-                </span>
-              </div>
-              <div className="p-2.5">
-                <Action c={c} coins={coins} pending={pending} onBuy={() => buyChar(c)} onCopy={() => buy(() => vmBuyCopy(c.id), `Copia de ${c.name} comprada`)} />
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
 
-function Action({ c, coins, pending, onBuy, onCopy, big }: { c: ShopChar; coins: number; pending: boolean; onBuy: () => void; onCopy: () => void; big?: boolean }) {
-  const cls = `w-full rounded-full font-semibold transition disabled:opacity-40 ${big ? "py-3 text-[16px]" : "py-2 text-[13px]"}`;
-  if (c.state === "candado")
-    return <p className={`text-center text-white/55 ${big ? "text-[14px]" : "text-[12px]"} leading-tight`}>🔒 Acaba «{c.course}» para despertarlo</p>;
-  if (c.state === "tienes")
-    return (
-      <button type="button" disabled={pending || coins < c.copyPrice} onClick={onCopy} className={`${cls} bg-white/10 hover:bg-white/20`}>
-        + Copia · {c.copyPrice} 🪙
-      </button>
-    );
+/** Un estante que se desliza de lado, con flechas. */
+function Shelf({ id, title, count, children }: { id: string; title: string; count?: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const move = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.8, behavior: "smooth" });
   return (
-    <button type="button" disabled={pending || coins < c.price} onClick={onBuy} className={`${cls} vm-white hover:scale-[1.03]`}>
-      Comprar · {c.deal && <s className="mr-1 opacity-50">{c.full}</s>}
-      {c.price} 🪙
+    <section id={id} className="scroll-mt-40">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[22px] font-semibold tracking-[-0.02em]">
+          {title}
+          {count !== undefined && <span className="ml-2 text-[15px] font-normal text-white/40">{count}</span>}
+        </h2>
+        <div className="hidden gap-2 sm:flex">
+          {[-1, 1].map((d) => (
+            <button key={d} type="button" onClick={() => move(d)} aria-label={d < 0 ? "Anteriores" : "Siguientes"} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-[18px] transition hover:bg-white/25">
+              {d < 0 ? "‹" : "›"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div ref={ref} className="-mx-3 mt-2 flex snap-x gap-5 overflow-x-auto scroll-smooth px-4 pb-4 pt-3 [scrollbar-width:none]">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/** Un cromo en el estante: imagen y, debajo, nombre y precio (como en una tienda). */
+function CharTile({ c, off, onOpen }: { c: ShopChar; off: number; onOpen: () => void }) {
+  return (
+    <button type="button" onClick={onOpen} className="ps-group group w-[172px] shrink-0 snap-start text-left outline-none sm:w-[188px]">
+      <span className="ps-sel relative block aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] ring-1 ring-white/10">
+        {c.image && (
+          <Image
+            src={c.image}
+            alt={c.name}
+            fill
+            sizes="190px"
+            unoptimized
+            className={`object-cover transition duration-500 group-hover:scale-105 ${c.state === "candado" ? "opacity-50 grayscale" : ""}`}
+            style={{ objectPosition: POS }}
+          />
+        )}
+        {c.deal && c.state === "libre" && <span className="absolute left-2 top-2 rounded-md bg-[#0a72ef] px-1.5 py-0.5 text-[12px] font-bold">−{Math.round(off * 100)} %</span>}
+        {c.state === "candado" && <span className="absolute left-2 top-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[12px] font-bold">🔒 Comprado</span>}
+      </span>
+      <span className="mt-2.5 block truncate text-[15px] font-medium">{c.name}</span>
+      <span className="block truncate text-[12.5px]" style={{ color: KIND_COLOR[c.kind] }}>
+        {c.ability}
+      </span>
+      <span className="mt-1 flex items-center gap-2 text-[14px]">
+        {c.state === "libre" ? (
+          <>
+            {c.deal && <s className="text-white/40">{c.full}</s>}
+            <Price n={c.price} />
+          </>
+        ) : c.state === "tienes" ? (
+          <span className="text-white/55">En tu colección</span>
+        ) : (
+          <span className="text-white/55">Ya es tuyo</span>
+        )}
+      </span>
     </button>
   );
 }
 
-function Offer({
-  emoji,
+/** Un producto de los estantes de sobres y ventajas. */
+function Item({
+  art,
+  bg,
   title,
-  text,
+  sub,
   price,
+  was,
+  tag,
   coins,
   pending,
-  bg,
-  tag,
-  glow,
-  disabled,
+  off,
   onBuy,
 }: {
-  emoji: string;
+  art: ReactNode;
+  bg: string;
   title: string;
-  text: string;
+  sub: string;
   price: number;
+  was?: number;
+  tag?: string;
   coins: number;
   pending: boolean;
-  bg: string;
-  tag?: string;
-  glow?: boolean;
-  disabled?: boolean;
+  off?: boolean;
   onBuy: () => void;
 }) {
   return (
-    <div
-      className={`relative flex flex-col rounded-[26px] p-6 ring-1 ring-white/15 transition hover:-translate-y-1 ${glow ? "shadow-[0_0_50px_-12px_rgba(255,214,10,.65)] ring-[#ffd60a]/50" : ""}`}
-      style={{ background: bg }}
-    >
-      {tag && <span className="absolute right-4 top-4 rounded-full bg-white/15 px-3 py-1 text-[12px] font-semibold">{tag}</span>}
-      <span className="text-[40px] leading-none">{emoji}</span>
-      <h3 className="mt-3 text-[21px] font-semibold">{title}</h3>
-      <p className="mt-1 flex-1 text-[14.5px] text-white/70">{text}</p>
-      <button
-        type="button"
-        disabled={pending || disabled || coins < price}
-        onClick={onBuy}
-        className="mt-5 rounded-full vm-white py-3 text-[16px] font-semibold transition hover:scale-[1.03] disabled:bg-white/20 disabled:text-white/50"
-      >
-        {disabled ? "Hoy ya no" : `${price} 🪙`}
-      </button>
+    <div className="ps-group group w-[236px] shrink-0 snap-start">
+      <div className="ps-sel relative grid aspect-square place-items-center overflow-hidden rounded-[20px] ring-1 ring-white/10" style={{ background: bg }}>
+        <span className="transition duration-500 group-hover:scale-110">{art}</span>
+        {tag && <span className="absolute left-2.5 top-2.5 rounded-md bg-[#0a72ef] px-2 py-0.5 text-[12px] font-bold">{tag}</span>}
+      </div>
+      <p className="mt-2.5 text-[15px] font-medium">{title}</p>
+      <p className="line-clamp-2 text-[12.5px] leading-snug text-white/55">{sub}</p>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <span className="flex items-center gap-2 text-[14px]">
+          {was && <s className="text-white/40">{was}</s>}
+          <Price n={price} />
+        </span>
+        <button
+          type="button"
+          disabled={pending || off || coins < price}
+          onClick={onBuy}
+          className="rounded-full bg-[#0a72ef] px-4 py-1.5 text-[13px] font-semibold transition hover:bg-[#1f84ff] disabled:bg-white/10 disabled:text-white/40"
+        >
+          {off ? "Hoy no" : "Comprar"}
+        </button>
+      </div>
     </div>
   );
 }

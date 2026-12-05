@@ -1,5 +1,6 @@
 "use client";
 
+import Coin from "@/components/coins/Coin";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
@@ -373,7 +374,7 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
                     <span className="text-[14px] font-semibold">Dificultad</span>
                     <span className="text-[12px] text-mute">
                       Al acabarlo: cromo + 🎁 {reward.packs}
-                      {bonus ? ` + 🪙 ${bonus}` : ""}
+                      {bonus ? <> + <Coin /> {bonus}</> : ""}
                     </span>
                   </div>
                   <div className="mt-1.5 flex flex-wrap gap-1">
@@ -389,7 +390,7 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
                     ))}
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                    <span className="mr-0.5 text-[12px] font-medium text-mute">🪙 Extra</span>
+                    <span className="mr-0.5 inline-flex items-center gap-1 text-[12px] font-medium text-mute"><Coin /> Extra</span>
                     {[0, 25, 50, 100, 200].map((n) => (
                       <button
                         key={n}

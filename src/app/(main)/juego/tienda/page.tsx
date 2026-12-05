@@ -17,12 +17,11 @@ export default async function TiendaJuegoPage() {
   if (!open.tienda) redirect("/juego");
   const coins = balanceOf(user.id);
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <VmNav current="tienda" team={team} coins={coins} shop cards={open.personajes} />
-      <div>
-        <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">Tienda</p>
-        <h1 className="mt-2 text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px]">Gasta tus monedas</h1>
-        <p className="mt-3 text-[17px] text-white/60">Todos los personajes, sobres y ventajas. Todo con monedas de la escuela, nunca con dinero real.</p>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h1 className="text-[40px] font-semibold leading-none tracking-[-0.04em] sm:text-[48px]">Tienda</h1>
+        <p className="text-[14px] text-white/50">Todo con monedas de la escuela, nunca con dinero real.</p>
       </div>
       <VmStore
         chars={shopCatalog(user.id)}

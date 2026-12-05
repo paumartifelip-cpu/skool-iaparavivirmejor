@@ -1,3 +1,4 @@
+import PsSounds from "./PsSounds";
 /** Fondo de consola a todo el ancho (noche azul con luces suaves). Lo usan el Juego y el Álbum. */
 export default function GameBackdrop({ children }: { children: React.ReactNode }) {
   return (
@@ -6,6 +7,7 @@ export default function GameBackdrop({ children }: { children: React.ReactNode }
       <div className="game-glow pointer-events-none absolute -left-40 -top-40 h-[560px] w-[560px] rounded-full bg-[#0070d1] opacity-60 blur-[160px]" />
       <div className="game-glow pointer-events-none absolute -right-40 top-[30%] h-[480px] w-[480px] rounded-full bg-[#7b2ff7] opacity-50 blur-[160px] [animation-delay:2s]" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.06)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:linear-gradient(180deg,#000,transparent_70%)]" />
+      <PsSounds />
       <div className="relative mx-auto max-w-[1120px] px-5 py-8 md:py-10">{children}</div>
     </div>
   );

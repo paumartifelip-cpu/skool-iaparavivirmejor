@@ -1,3 +1,4 @@
+import Coin from "@/components/coins/Coin";
 /** Iconos de línea (estilo SF Symbols) para el juego: limpios y del color del texto. */
 export type IconName = "coins" | "pack" | "frame" | "star" | "check" | "lock" | "gift" | "trophy" | "clock" | "sparkle";
 
@@ -52,6 +53,8 @@ const PATHS: Record<IconName, React.ReactNode> = {
 };
 
 export default function GameIcon({ name, size = 20, className = "", stroke = 1.7 }: { name: IconName; size?: number; className?: string; stroke?: number }) {
+  // Las monedas, siempre la misma moneda de oro de toda la escuela
+  if (name === "coins") return <Coin size={size} className={className} />;
   return (
     <svg
       viewBox="0 0 24 24"

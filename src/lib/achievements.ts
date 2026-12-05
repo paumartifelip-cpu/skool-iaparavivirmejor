@@ -82,7 +82,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { code: "en-el-mapa", emoji: "📍", name: "En el mapa", desc: "Ponte en el mapa de la comunidad", xp: 5, tier: "bronce", progress: b((s) => s.onMap) },
 
   // Secretos (huevos de pascua): no se dice cómo se consiguen hasta tenerlos.
-  { code: "midas", emoji: "🪙", name: "Toque de Midas", desc: "Te salió una lección dorada", xp: 10, tier: "oro", secret: true, progress: n((s) => s.goldens, 1) },
+  { code: "midas", emoji: "✨", name: "Toque de Midas", desc: "Te salió una lección dorada", xp: 10, tier: "oro", secret: true, progress: n((s) => s.goldens, 1) },
   { code: "rey-midas", emoji: "👑", name: "Rey Midas", desc: "Has encontrado 5 lecciones doradas", xp: 40, tier: "diamante", secret: true, progress: n((s) => s.goldens, 5) },
   { code: "trebol", emoji: "🍀", name: "Trébol de cuatro hojas", desc: "Entraste justo el día de suerte que te tocaba (1 entre 150)", xp: 15, tier: "oro", secret: true, progress: b((s) => s.lucky) },
   { code: "madrugador", emoji: "🌅", name: "Madrugador", desc: "Completaste una lección entre las 5 y las 7 de la mañana", xp: 5, tier: "plata", secret: true, progress: b((s) => s.earlyBird) },

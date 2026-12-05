@@ -176,7 +176,7 @@ export function tierReward(k: number): TierReward {
   if (k === 24) return { kind: "frame", frame: "oro", label: FRAMES.oro.name, emoji: "🖼️" };
   if (k % 5 === 0) return k === 10 || k === 20 ? { kind: "pack", pack: "grande", label: "Sobre grande", emoji: "🎁" } : { kind: "pack", pack: "normal", label: "Sobre", emoji: "🎴" };
   const amount = 10 + k * 2;
-  return { kind: "coins", amount, label: `${amount} monedas`, emoji: "🪙" };
+  return { kind: "coins", amount, label: `${amount} monedas`, emoji: "💰" };
 }
 
 // ---------- Tu ciudad ----------

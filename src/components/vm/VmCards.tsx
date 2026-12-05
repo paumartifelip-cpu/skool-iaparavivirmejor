@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Coin from "@/components/coins/Coin";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { DndContext, DragOverlay, pointerWithin, MouseSensor, TouchSensor, KeyboardSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
@@ -262,12 +263,12 @@ export default function VmCards({
                 onClick={() => run(() => vmUpgrade(card.id), "¡Ha subido de nivel!")}
                 className="rounded-full vm-white px-4 py-2.5 text-[14px] font-semibold disabled:bg-white/20 disabled:text-white/50"
               >
-                Subir a nivel {card.level + 1} · {LEVEL_COST[card.level].copies} copias + {LEVEL_COST[card.level].coins}
+                Subir a nivel {card.level + 1} · {LEVEL_COST[card.level].copies} copias + <Coin /> {LEVEL_COST[card.level].coins}
               </button>
             )}
             {shop && card.copies > 0 && card.version !== "leyenda" && (
               <button type="button" disabled={pending} onClick={() => run(() => vmSell(card.id), "Vendida")} className="rounded-full bg-white/10 px-4 py-2.5 text-[14px] font-medium hover:bg-white/20">
-                Vender una repetida · +{SELL_PRICE[card.rarity] ?? 5}
+                Vender una repetida · +<Coin /> {SELL_PRICE[card.rarity] ?? 5}
               </button>
             )}
             {shop && (
@@ -277,7 +278,7 @@ export default function VmCards({
                 onClick={() => run(() => vmBuyCopy(card.id), "Copia comprada")}
                 className="rounded-full bg-white/10 px-4 py-2.5 text-[14px] font-medium hover:bg-white/20 disabled:opacity-40"
               >
-                Comprar una copia · {buyPrice[card.rarity] ?? 20}
+                Comprar una copia · <Coin /> {buyPrice[card.rarity] ?? 20}
               </button>
             )}
           </div>
@@ -352,7 +353,7 @@ function Drag({ id, slot, onTap, children }: { id: string; slot?: number; onTap?
       onClick={onTap}
       {...attributes}
       {...listeners}
-      className={`absolute inset-0 cursor-grab touch-manipulation select-none transition duration-200 hover:-translate-y-1 active:cursor-grabbing ${isDragging ? "opacity-30" : ""}`}
+      className={`ps-sel absolute inset-0 cursor-grab touch-manipulation select-none rounded-[18px] active:cursor-grabbing ${isDragging ? "opacity-30" : ""}`}
     >
       {children}
     </button>
