@@ -63,6 +63,20 @@ export default function VmGlobe({
   onSelect: (id: string) => void;
   focus?: string | null;
 }) {
+  // El dibujo se adapta a la forma de la caja: el globo llena el lado más corto
+  const [box, setBox] = useState({ w: W, h: H });
+  useEffect(() => {
+    const el = svg.current!;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const a = r.width / r.height;
+      // En el móvil (caja alta) el globo ocupa todo el ancho, aunque el borde se corte un poco
+      setBox(a >= 1 ? { w: H * a, h: H } : { w: H * 0.86, h: (H * 0.86) / a });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const state = useMemo(() => new Map(countries.map((c) => [c.id, c])), [countries]);
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const home = useMemo(() => BY_ID.get(myTeam ? TEAMS[myTeam].capital : "ES")?.ll ?? [10, 40], [myTeam]);
@@ -157,7 +171,7 @@ export default function VmGlobe({
     if (!d.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
     if (!d.moved) (e.target as Element).setPointerCapture?.(e.pointerId);
     d.moved = true;
-    const units = W / svg.current!.getBoundingClientRect().width;
+    const units = box.w / svg.current!.getBoundingClientRect().width;
     const k = (units / (BASE_R * v.current.z)) * 57.3;
     vel.current = { lam: -dx * k, phi: dy * k };
     d.x = e.clientX;
@@ -194,11 +208,11 @@ export default function VmGlobe({
   const hovM = hover && hover !== selected ? marks.find((m) => m.c.id === hover) : null;
 
   return (
-    <div className="relative">
+    <div className="relative h-full">
       <svg
         ref={svg}
-        viewBox={`0 0 ${W} ${H}`}
-        className="block h-[56vh] max-h-[620px] min-h-[380px] w-full cursor-grab touch-none select-none active:cursor-grabbing"
+        viewBox={`${W / 2 - box.w / 2} ${H / 2 - box.h / 2} ${box.w} ${box.h}`}
+        className="block h-full w-full cursor-grab touch-none select-none active:cursor-grabbing"
         preserveAspectRatio="xMidYMid slice"
         onPointerDown={onDown}
         onPointerMove={onMove}
