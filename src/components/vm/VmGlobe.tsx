@@ -51,9 +51,9 @@ function shade(hex: string, f: number) {
   const ch = (v: number) => Math.max(0, Math.min(255, Math.round(v * f)));
   return `rgb(${ch(n >> 16)}, ${ch((n >> 8) & 255)}, ${ch(n & 255)})`;
 }
-const FREE = "#b4b9c2"; // país libre: gris de «bloqueado», con rayas
-const FREE_ON = "#d3d7de";
-const FREE_EDGE = "#6b717c"; // canto y bordes de los libres
+const FREE = "#6f7684"; // país libre: gris de «bloqueado», con rayas
+const FREE_ON = "#8d94a1";
+const FREE_EDGE = "#3f444d"; // canto y bordes de los libres
 
 /** Líneas de latitud y longitud, para que se note que es una bola que gira. */
 const GRID: number[][] = [
@@ -289,7 +289,7 @@ export default function VmGlobe({
             <stop offset="100%" stopColor="#e0244d" />
           </linearGradient>
           <pattern id="vm-lock" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="2.2" height="7" fill="rgba(70,76,88,.28)" />
+            <rect width="2.2" height="7" fill="rgba(255,255,255,.1)" />
           </pattern>
           <filter id="vm-glow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="5" />
@@ -346,7 +346,7 @@ export default function VmGlobe({
                   data-country={c.id}
                   d={d}
                   fill={col}
-                  stroke={selected === c.id ? "#fff" : mineProgress ? TEAMS[myTeam!].color : s?.owner ? shade(TEAMS[s.owner].color, 0.8) : "#8c929c"}
+                  stroke={selected === c.id ? "#fff" : mineProgress ? TEAMS[myTeam!].color : s?.owner ? shade(TEAMS[s.owner].color, 0.8) : "#555b66"}
                   strokeWidth={selected === c.id ? 2.6 : mineProgress ? 2 : 0.9}
                   strokeLinejoin="round"
                   strokeDasharray={mineProgress && selected !== c.id ? "4 3" : undefined}
