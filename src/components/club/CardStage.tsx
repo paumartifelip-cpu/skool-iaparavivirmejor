@@ -49,7 +49,7 @@ export default function CardStage({
   const clues =
     seen === 0
       ? [
-          { small: "Por primera vez", big: "Tu carta" },
+          { small: "Por primera vez", big: "Tu ficha" },
           { small: "Tu estilo", big: card.role },
           { small: "Categoría", big: TIERS[card.tier].name },
         ]
@@ -72,7 +72,7 @@ export default function CardStage({
           ))}
         </div>
       )}
-      {star && <p className="text-center text-[14px] text-[#ffd76a]">⭐ Esta semana llevas la carta de alumno de la semana.</p>}
+      {star && <p className="text-center text-[14px] text-[#ffd76a]">⭐ Esta semana llevas la ficha de alumno de la semana.</p>}
       {show && (
         <Walkout color={look.glow} clues={clues} onDone={done} doneLabel="¡Vamos!">
           <PlayerCardView card={card} size="lg" />

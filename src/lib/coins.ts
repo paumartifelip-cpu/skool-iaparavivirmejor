@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { schoolDay } from "./today";
 import { weekKey } from "./quests";
 
 /** Monedas que llegan por el juego y no cuentan para la liga ni las clasificaciones (sí para el nivel). */
@@ -17,9 +18,9 @@ export const EARN = [
   { emoji: "✅", text: "Aprobar un test (pleno: el doble)", coins: "3–6" },
   { emoji: "👍", text: "Cada «me gusta» que recibes", coins: "1" },
   { emoji: "🎴", text: "Terminar un curso y ganar su personaje", coins: "10" },
-  { emoji: "🌈", text: "Personaje holográfico (todos sus tests aprobados)", coins: "15" },
+  { emoji: "🌈", text: "Personaje Oro (todos sus tests aprobados)", coins: "15" },
   { emoji: "🎁", text: "Cofre de las misiones del día", coins: "5–40" },
-  { emoji: "🏁", text: "Reto de la semana", coins: "30" },
+  { emoji: "🏁", text: "Misión de la semana", coins: "30" },
   { emoji: "🏅", text: "Logros", coins: "5–200" },
 ];
 
@@ -28,7 +29,7 @@ const LABEL: Record<string, string> = {
   like: "«Me gusta» recibido",
   card: "Personaje conseguido",
   curso: "Premio por terminar un curso",
-  holo: "Personaje holográfico",
+  holo: "Personaje Oro por los tests",
   quiz: "Test aprobado",
   achievement: "Logro",
   reward: "Cofre o lección dorada",
@@ -50,7 +51,7 @@ const LABEL: Record<string, string> = {
   pique: "Pique",
   pique_cost: "Carta de pique",
   market: "Mercado",
-  sbc: "Reto de plantilla",
+  sbc: "Puzle",
   weekly_reward: "Recompensas de la semana",
   totw: "Alumno de la semana",
   division: "Ascenso de división",
@@ -116,7 +117,8 @@ export function weekWindow(d = new Date()) {
   return { key, since: sqlDate(monday), endsAt: new Date(end).toISOString() };
 }
 
-export const RESCUE_PRICE = 100;
+// Unas 15 lecciones: que recuperar la racha esté al alcance (antes 100).
+export const RESCUE_PRICE = 30;
 
 const day = (t: number) => new Date(t).toISOString().slice(0, 10);
 
@@ -129,7 +131,7 @@ export async function rescueOffer(userId: string): Promise<{ day: string; streak
     (r) => r.day,
   );
   if (days.length < 2) return null;
-  const today = Date.parse(day(Date.now()));
+  const today = Date.parse(schoolDay());
   const d0 = Date.parse(days[0]);
   const gap = (d0 - Date.parse(days[1])) / 864e5;
   // El último día activo es hoy o ayer, y justo antes hay un único día vacío

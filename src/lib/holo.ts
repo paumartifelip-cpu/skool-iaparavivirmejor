@@ -5,6 +5,9 @@ import { QUIZ_PASS } from "./quiz";
 /** XP extra al hacer holográfico un cromo (se suma en la vista xp_events de db.ts). */
 export const XP_HOLO = 15;
 
+/** ¿Hay algún test en la escuela? Si no, no se habla de tests ni de subir a Oro con ellos. */
+export const schoolHasTests = async () => !!(await db.prepare("SELECT 1 FROM quiz_questions LIMIT 1").get());
+
 export type TestStatus = { tests: number; passed: number };
 
 /** Cuántas lecciones publicadas del curso tienen test y cuántas ha aprobado el usuario (≥ 70 %). */

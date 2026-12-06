@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { schoolDay } from "./today";
 import { UserError } from "./errors";
 import { FEATURES, WELCOME_COINS, WELCOME_DAYS, type FeatureId } from "./game-rules";
 import { pathOf, type StepId } from "./game-path";
@@ -53,7 +54,7 @@ export async function syncUnlocks(user: Who) {
 /** Si vuelve tras 3 días o más sin entrar: regalo y un «¡Qué alegría verte!». */
 export async function welcomeBack(userId: string) {
   const days = await db.prepare("SELECT day FROM user_days WHERE user_id = ? ORDER BY day DESC LIMIT 2").all(userId) as { day: string }[];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = schoolDay();
   if (days.length < 2 || days[0].day !== today) return;
   const away = Math.round((Date.parse(today) - Date.parse(days[1].day)) / 864e5);
   if (away < WELCOME_DAYS) return;

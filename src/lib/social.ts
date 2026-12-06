@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { schoolDay } from "./today";
 import { xpOf, xpSql } from "./game-rank";
 import { levelFor } from "./levels";
 
@@ -39,7 +40,7 @@ export async function levelOf(userId: string): Promise<number> {
 
 /** Marca al usuario como conectado (como mucho una vez por minuto). */
 export async function touchUser(userId: string) {
-  await db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, sqldate('now')) ON CONFLICT DO NOTHING").run(userId);
+  await db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, schoolDay());
   await db.prepare(
         "UPDATE users SET last_seen_at = datetime('now') WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < datetime('now', '-1 minute'))"
       ).run(userId);

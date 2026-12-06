@@ -185,11 +185,11 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
               <PlayerCardView card={me} size="xs" interactive={false} />
             </div>
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#0071e3]">Tu carta</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#0071e3]">Tu ficha</p>
               <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.03em]">
                 {myRank.emoji} <span className="text-[22px]">Rango {myRank.label}</span>
               </p>
-              <p className="mt-1.5 text-[13px] text-ink-2">Te faltan {myRank.left} XP para el siguiente rango.</p>
+              <p className="mt-1.5 text-[13px] text-ink-2">Te faltan {myRank.left} puntos para el siguiente rango.</p>
             </div>
           </Link>
 

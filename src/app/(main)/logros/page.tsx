@@ -13,6 +13,9 @@ import {
 } from "@/lib/achievements";
 import { requireUser } from "@/lib/auth";
 import { rankView } from "@/lib/game-rank";
+import { schoolDay } from "@/lib/today";
+import { balanceOf, RESCUE_PRICE, rescueOffer } from "@/lib/coins";
+import RescueButton from "@/components/coins/RescueButton";
 import { formatDate } from "@/lib/site";
 import { TIER } from "@/lib/tiers";
 
@@ -22,6 +25,9 @@ export default async function LogrosPage() {
   const level = rank.rank + 1;
   const stats = await statsOf(user.id);
   const streak = await streakOf(user.id);
+  // El rescate de racha también aquí (la tienda puede estar aún cerrada).
+  const rescue = await rescueOffer(user.id);
+  const coins = await balanceOf(user.id);
   const earned = new Map(
     (await earnedAchievements(user.id)).map((e) => [e.code, e.earned_at]),
   );
@@ -29,7 +35,7 @@ export default async function LogrosPage() {
 
   // Últimas 5 semanas de actividad (lunes a domingo)
   const active = new Set(streak.days);
-  const today = new Date();
+  const today = new Date(schoolDay() + "T00:00:00Z"); // hoy en hora de España
   const start = new Date(
     Date.UTC(
       today.getUTCFullYear(),
@@ -73,7 +79,7 @@ export default async function LogrosPage() {
                   {rank.emoji} Rango {rank.label}
                 </div>
                 <div className="text-[14px] text-mute">
-                  {rank.xp} XP · tus premios del juego ×{rank.mult.toFixed(2)}
+                  {rank.xp} puntos de rango (salen de cada lección, partida y día que entras; nunca bajan)
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#ececf0]">
                   <div
@@ -82,7 +88,7 @@ export default async function LogrosPage() {
                   />
                 </div>
                 <div className="mt-1 text-[12px] text-mute">
-                  Te faltan {rank.left} XP para {rank.next}
+                  Te faltan {rank.left} puntos para {rank.next}. Cuanto más alto el rango, más monedas te da el juego.
                 </div>
               </div>
             </div>
@@ -104,6 +110,12 @@ export default async function LogrosPage() {
                     ? "¡Vuelve mañana para no perderla!"
                     : "Entra mañana otra vez para empezar una racha."}
                 </div>
+                {rescue && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
+                    <span>🛟 ¿Te saltaste un día? Recupera tu racha de {rescue.streak}:</span>
+                    <RescueButton price={RESCUE_PRICE} canAfford={coins >= RESCUE_PRICE} streak={rescue.streak} />
+                  </div>
+                )}
               </div>
             </div>
             <div>

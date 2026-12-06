@@ -51,7 +51,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
           {streak > 0 && <div className="font-medium text-[#e8590c]">🔥 Racha de {streak} {streak === 1 ? "día" : "días"}</div>}
         </div>
         <div className="mt-5 grid grid-cols-3 border-t border-line pt-4">
-          <Stat n={m.points} label="XP" />
+          <Stat n={m.points} label="Puntos" />
           <Stat n={counts.posts} label="Publicaciones" />
           <Stat n={unlocked.length} label="Personajes" />
         </div>

@@ -7,6 +7,7 @@ import { unreadNotifications } from "@/lib/social";
 import { balanceOf, chestReadyAt } from "@/lib/coins";
 import { db } from "@/lib/db";
 import { seasonState } from "@/lib/season";
+import { pathIsOpen } from "@/lib/game-path";
 import NotificationBell from "./NotificationBell";
 import SearchBox from "./SearchBox";
 import NavTabs, { BottomTabs } from "./NavTabs";
@@ -22,7 +23,8 @@ export default async function Header({
 }) {
   const community = await getCommunity();
   const coins = await balanceOf(user.id);
-  const chestReady = await chestReadyAt(user.id) === null;
+  // El punto rojo del cofre solo si la tienda ya está abierta (si no, llevaría a un candado).
+  const chestReady = (await pathIsOpen(user, "tienda")) && (await chestReadyAt(user.id)) === null;
   const season = await seasonState(user.id);
   const prizes = season.tiers.some((t) => t.reached && !t.claimed);
   const gameNews = prizes;

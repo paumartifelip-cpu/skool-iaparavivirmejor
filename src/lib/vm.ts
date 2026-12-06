@@ -542,6 +542,22 @@ async function tick() {
       });
 }
 
+/**
+ * Para avisar del desgaste en el mapa: días desde la última lección de alguien del equipo
+ * (null si el equipo no tiene países, porque entonces no hay nada que perder).
+ */
+export async function teamQuietDays(team: TeamId): Promise<number | null> {
+  const has = await db.prepare("SELECT 1 FROM vm_countries WHERE team = ? AND defense IS NOT NULL LIMIT 1").get(team);
+  if (!has) return null;
+  const r = (await db
+    .prepare(
+      `SELECT MAX(p.completed_at) AS last FROM lesson_progress p JOIN vm_members m ON m.user_id = p.user_id WHERE m.team = ?`,
+    )
+    .get(team)) as { last: string | null };
+  if (!r.last) return DECAY_AFTER_DAYS;
+  return Math.floor((Date.now() - Date.parse(r.last.replace(" ", "T") + "Z")) / 864e5);
+}
+
 // ---------- Continentes, lunes y meses (3.5 y 10) ----------
 
 /** Equipo que controla cada continente: más de la mitad de sus países (sin contar capitales). */

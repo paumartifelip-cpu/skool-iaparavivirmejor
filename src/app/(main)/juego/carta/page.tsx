@@ -8,7 +8,7 @@ import { requireUser } from "@/lib/auth";
 import { ownedItems } from "@/lib/market";
 import { playerCard } from "@/lib/player-card";
 
-export const metadata = { title: "Tu carta" };
+export const metadata = { title: "Tu ficha" };
 
 const WHERE: Record<string, [string, string]> = {
   con: ["/classroom", "Entra y aprende algo cada día"],
@@ -29,12 +29,12 @@ export default async function CartaPage() {
 
   return (
     <GameScreen
-      eyebrow="Tu carta"
-      title="Tu carta de alumno"
+      eyebrow="Tu ficha"
+      title="Tu ficha de alumno"
       steps={[
         ["Aprende y participa", "Cada cosa que haces sube una de tus 6 estadísticas."],
-        ["Sube de rango", "El número de tu carta es tu rango: sube aprendiendo y jugando."],
-        ["Lúcela", "Tu carta se ve junto a tu nombre en la comunidad."],
+        ["Sube de rango", "El número de tu ficha es tu rango: sube aprendiendo y jugando."],
+        ["Lúcela", "Tu ficha se ve junto a tu nombre en la comunidad."],
       ]}
     >
       <section className="grid items-center gap-10 rounded-[32px] bg-white/[.04] p-6 ring-1 ring-white/10 md:grid-cols-[auto_1fr] md:p-10">
@@ -48,7 +48,7 @@ export default async function CartaPage() {
           <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-[#5eb0ff]">
             {rank.emoji} Rango {rank.label}
           </p>
-          <h2 className="mt-1 text-[30px] font-bold tracking-[-0.02em]">Te faltan {rank.left} XP para el siguiente rango</h2>
+          <h2 className="mt-1 text-[30px] font-bold tracking-[-0.02em]">Te faltan {rank.left} puntos para el siguiente rango</h2>
           <p className="mt-2 text-[15px] text-white/55">Tus 6 estadísticas dicen cómo eres como alumno. No cuentan para nada más.</p>
           <ul className="mt-6 space-y-3.5">
             {card.stats.map((s) => (

@@ -27,7 +27,7 @@ export default async function LoginPage() {
       </header>
 
       <main className="relative flex flex-1 items-center justify-center px-5 pb-20">
-        <LoginForm />
+        <LoginForm contactUrl={/^https:\/\//.test(process.env.CONTACT_URL ?? "") ? process.env.CONTACT_URL : null} />
       </main>
     </div>
   );

@@ -145,7 +145,7 @@ export default function QuestsPanel({ daily, weekly, compact }: { daily: DailySt
       <section className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-[#f3f0ff] to-white p-5">
         {burst === "w" && <Burst />}
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="font-bold">🏁 Reto de la semana</h3>
+          <h3 className="font-bold">🏁 Misión de la semana</h3>
           <span className="text-[12px] text-mute">Termina en {weekly.endsIn}</span>
         </div>
         <div className="flex items-center gap-3">

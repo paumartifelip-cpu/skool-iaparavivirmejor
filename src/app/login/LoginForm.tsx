@@ -30,7 +30,7 @@ function Avatar({ p, size }: { p: { name: string; avatar: string | null }; size:
 }
 
 /** Entrada estilo consola: eliges tu perfil (guardado en este dispositivo) y pones la contraseña. */
-export default function LoginForm() {
+export default function LoginForm({ contactUrl }: { contactUrl?: string | null }) {
   const raw = useSyncExternalStore(subscribe, readProfiles, () => "[]");
   let profiles: SavedProfile[] = [];
   try {
@@ -42,6 +42,7 @@ export default function LoginForm() {
   const step = pick ?? (profiles.length ? null : "nuevo");
   const me = profiles.find((p) => p.email === step);
   const pass = useRef<HTMLInputElement>(null);
+  const [forgot, setForgot] = useState(false);
 
   useEffect(() => {
     if (error) sounds.wrong();
@@ -129,6 +130,25 @@ export default function LoginForm() {
       >
         {pending ? "Entrando…" : "Entrar"}
       </button>
+      {/* Sin correo automático: quien la olvida pide una nueva al administrador (Miembros → ⋯ → Nueva contraseña). */}
+      <button type="button" onClick={() => setForgot((x) => !x)} className="mt-4 text-[14px] text-[#0a72ef] hover:underline">
+        ¿Has olvidado tu contraseña?
+      </button>
+      {forgot && (
+        <p className="mt-2 rounded-2xl bg-white/70 px-4 py-3 text-center text-[14px] leading-snug text-[#0b1020]/70 ring-1 ring-black/5">
+          Escribe a Pau por donde habláis siempre
+          {contactUrl && (
+            <>
+              {" "}(o{" "}
+              <a href={contactUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#0a72ef] hover:underline">
+                aquí
+              </a>
+              )
+            </>
+          )}{" "}
+          y te pone una contraseña nueva al momento.
+        </p>
+      )}
       <div className="mt-6 flex gap-6 text-[14px] text-[#0b1020]/55">
         {profiles.length > 0 && (
           <button type="button" onClick={() => setPick(null)} className="hover:text-[#0b1020]">

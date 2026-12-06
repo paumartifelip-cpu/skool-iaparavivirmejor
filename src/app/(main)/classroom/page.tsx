@@ -12,6 +12,10 @@ import NextStep from "@/components/NextStep";
 import Quests from "@/components/Quests";
 import ViewToggle from "@/components/ViewToggle";
 import { getCourseView } from "@/lib/view";
+import { db } from "@/lib/db";
+
+const lessonsDone = async (userId: string) =>
+  ((await db.prepare("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ?").get(userId)) as { n: number }).n;
 
 export default async function ClassroomPage({ searchParams }: PageProps<"/classroom">) {
   const user = await requireUser();
@@ -23,6 +27,8 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
   const lockedIds = new Set<string>();
   for (const c of visible) if (await courseLocked(user, c)) lockedIds.add(c.id);
   const isLocked = (c: (typeof visible)[number]): boolean => lockedIds.has(c.id);
+  // Al principio, una sola lista: «Tu siguiente paso». Las misiones del día salen a partir de 3 lecciones.
+  const showQuests = isAdmin || (await lessonsDone(user.id)) >= 3;
 
   // Modo edición (solo admin): todos los cursos a la vez, para ordenarlos y editarlos
   if (isAdmin && sp.editar === "1") {
@@ -78,7 +84,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
         <CourseCinema
           toolbar={<ViewToggle view={view} />}
           lead={<NextStep dark />}
-          footer={<Quests />}
+          footer={showQuests ? <Quests /> : null}
           courses={series}
           episodes={(await latestEpisodes()).filter((e) => {
             const c = series.find((x) => x.id === e.course_id);
@@ -123,7 +129,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
         </div>
       }
       top={<NextStep />}
-      footer={<Quests />}
+      footer={showQuests ? <Quests /> : null}
     />
   );
 }

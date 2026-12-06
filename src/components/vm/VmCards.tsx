@@ -259,7 +259,7 @@ export default function VmCards({
               </div>
               <p className="mt-1.5 text-[14px] text-white/50">
                 {card.copies} {card.copies === 1 ? "copia repetida" : "copias repetidas"}
-                {stageOf(card.level) === 0 ? " · Si es de un curso, aprueba todos sus tests y sube a Oro" : ""}
+                {stageOf(card.level) === 0 ? " · Junta copias repetidas para subirlo a Oro" : ""}
               </p>
             </div>
             <button type="button" onClick={() => setSel(null)} className="grid h-8 w-8 place-items-center rounded-full bg-white/10" aria-label="Cerrar">
