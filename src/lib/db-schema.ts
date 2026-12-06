@@ -6,13 +6,13 @@ export const SCHEMA_VERSION = 2;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
-CREATE OR REPLACE FUNCTION datetime(t text) RETURNS text LANGUAGE sql STABLE STRICT SET timezone TO 'UTC' AS
+CREATE OR REPLACE FUNCTION datetime(t text) RETURNS text LANGUAGE sql STABLE STRICT SET timezone TO 'UTC' SET search_path TO pg_catalog AS
 $$ SELECT to_char(CASE WHEN t = 'now' THEN now() ELSE t::timestamptz END, 'YYYY-MM-DD HH24:MI:SS') $$;
-CREATE OR REPLACE FUNCTION datetime(t text, m text) RETURNS text LANGUAGE sql STABLE STRICT SET timezone TO 'UTC' AS
+CREATE OR REPLACE FUNCTION datetime(t text, m text) RETURNS text LANGUAGE sql STABLE STRICT SET timezone TO 'UTC' SET search_path TO pg_catalog AS
 $$ SELECT to_char(CASE WHEN t = 'now' THEN now() ELSE t::timestamptz END + m::interval, 'YYYY-MM-DD HH24:MI:SS') $$;
-CREATE OR REPLACE FUNCTION sqldate(t text) RETURNS text LANGUAGE sql STABLE STRICT SET timezone TO 'UTC' AS
+CREATE OR REPLACE FUNCTION sqldate(t text) RETURNS text LANGUAGE sql STABLE STRICT SET timezone TO 'UTC' SET search_path TO pg_catalog AS
 $$ SELECT to_char(CASE WHEN t = 'now' THEN now() ELSE t::timestamptz END, 'YYYY-MM-DD') $$;
-CREATE OR REPLACE FUNCTION sqldate(t text, m text) RETURNS text LANGUAGE sql STABLE STRICT SET timezone TO 'UTC' AS
+CREATE OR REPLACE FUNCTION sqldate(t text, m text) RETURNS text LANGUAGE sql STABLE STRICT SET timezone TO 'UTC' SET search_path TO pg_catalog AS
 $$ SELECT to_char(CASE WHEN t = 'now' THEN now() ELSE t::timestamptz END + m::interval, 'YYYY-MM-DD') $$;
 
 CREATE TABLE IF NOT EXISTS community (
