@@ -35,7 +35,7 @@ export function requireFeature(user: Who, f: FeatureId) {
 // ---------- Avisos (desbloqueos y bienvenida) ----------
 
 const addNotice = db.prepare(
-  "INSERT OR IGNORE INTO game_notices (user_id, code, emoji, title, text, href, seen_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  "INSERT INTO game_notices (user_id, code, emoji, title, text, href, seen_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
 );
 
 /** Apunta un aviso «🔓 ¡Nuevo!» por cada cosa que se acaba de desbloquear. */
@@ -58,7 +58,7 @@ export function welcomeBack(userId: string) {
   const away = Math.round((Date.parse(today) - Date.parse(days[1].day)) / 864e5);
   if (away < WELCOME_DAYS) return;
   const r = db
-    .prepare("INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'bienvenida', ?, ?)")
+    .prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'bienvenida', ?, ?) ON CONFLICT DO NOTHING")
     .run(userId, WELCOME_COINS, today, `${away} días fuera`);
   if (!Number(r.changes)) return;
   addNotice.run(

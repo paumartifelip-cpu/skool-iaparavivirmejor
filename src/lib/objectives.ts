@@ -102,8 +102,8 @@ export function claimGoal(userId: string, goalId: unknown) {
     const card = g.reward.card ? giftCard(userId) : null;
     for (let i = 1; i <= (g.reward.packs ?? 0); i++) givePack(userId, "objetivo", `${g.id}:${i}`);
     if (g.reward.coins)
-      db.prepare("INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'objetivo', ?, ?)").run(userId, g.reward.coins, g.id, `Objetivo: ${g.goal}`);
-    if (g.opens) db.prepare("INSERT OR IGNORE INTO path_open (user_id, step) VALUES (?, ?)").run(userId, g.opens);
+      db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'objetivo', ?, ?) ON CONFLICT DO NOTHING").run(userId, g.reward.coins, g.id, `Objetivo: ${g.goal}`);
+    if (g.opens) db.prepare("INSERT INTO path_open (user_id, step) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, g.opens);
     return { reward: card ? g.rewardText.replace("un personaje", card) : g.rewardText, opens: g.opensName, emoji: g.opensEmoji, href: g.opens ? stepOf(g.opens).href : "/juego" };
   });
 }

@@ -60,7 +60,7 @@ async function claimTierImpl(k: number) {
       db.prepare("UPDATE users SET frame = ? WHERE id = ?").run(r.frame, user.id);
       text = `${FRAMES[r.frame].name} puesto en tu foto`;
     } else {
-      db.prepare("INSERT OR IGNORE INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(randomBytes(8).toString("hex"), user.id, st.card.id);
+      db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").run(randomBytes(8).toString("hex"), user.id, st.card.id);
       text = `¡Tienes el personaje «${st.card.name}»!`;
     }
   });

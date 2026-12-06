@@ -72,7 +72,7 @@ async function submitQuizImpl(lessonId: string, answers: Record<string, number>)
   const gained = xp - (prev?.xp ?? 0);
   if (prev) {
     db.prepare(
-      `UPDATE quiz_results SET best_score = MAX(best_score, ?), total = ?, attempts = attempts + 1, xp = ?,
+      `UPDATE quiz_results SET best_score = GREATEST(best_score, ?), total = ?, attempts = attempts + 1, xp = ?,
          updated_at = CASE WHEN ? > 0 THEN datetime('now') ELSE updated_at END
        WHERE user_id = ? AND lesson_id = ?`
     ).run(score, total, xp, gained, user.id, lessonId);

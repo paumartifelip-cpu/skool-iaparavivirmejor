@@ -83,7 +83,7 @@ export function awakenLocked(userId: string, cardId: string) {
   const l = db.prepare("SELECT version FROM vm_locked WHERE user_id = ? AND card_id = ?").get(userId, cardId) as { version: string } | undefined;
   if (!l) return;
   const v = (l.version in VERSION_LEVEL ? l.version : "normal") as Version;
-  db.prepare("UPDATE user_cards SET level = MAX(level, ?), version = ? WHERE user_id = ? AND card_id = ?").run(VERSION_LEVEL[v], v, userId, cardId);
+  db.prepare("UPDATE user_cards SET level = GREATEST(level, ?), version = ? WHERE user_id = ? AND card_id = ?").run(VERSION_LEVEL[v], v, userId, cardId);
   db.prepare("DELETE FROM vm_locked WHERE user_id = ? AND card_id = ?").run(userId, cardId);
 }
 
@@ -297,13 +297,13 @@ export function pendingIntros(user: Who) {
 
 export function markIntros(userId: string, ids: unknown) {
   if (!Array.isArray(ids)) return;
-  const ins = db.prepare("INSERT OR IGNORE INTO vm_intro (user_id, card_id, seen_at) VALUES (?, ?, datetime('now'))");
+  const ins = db.prepare("INSERT INTO vm_intro (user_id, card_id, seen_at) VALUES (?, ?, datetime('now')) ON CONFLICT DO NOTHING");
   for (const id of ids.slice(0, 100)) if (typeof id === "string") ins.run(userId, id);
 }
 
 /** Al entrar por primera vez: los personajes que ya tenía no se presentan uno a uno. */
 export function seedIntros(userId: string) {
-  db.prepare("INSERT OR IGNORE INTO vm_intro (user_id, card_id, seen_at) SELECT user_id, card_id, datetime('now') FROM user_cards WHERE user_id = ?").run(userId);
+  db.prepare("INSERT INTO vm_intro (user_id, card_id, seen_at) SELECT user_id, card_id, datetime('now') FROM user_cards WHERE user_id = ? ON CONFLICT DO NOTHING").run(userId);
 }
 
 // ---------- Protectores de racha (7) ----------
@@ -320,13 +320,13 @@ export function applyProtectors(userId: string, week: string) {
   tx(() => {
     const salv = powersOf(userId).salvavidas?.value ?? 0;
     if (salv) {
-      const r = db.prepare("INSERT OR IGNORE INTO vm_meta (key, value) VALUES (?, '1')").run(`salv:${userId}:${week}`);
-      if (r.changes) db.prepare("UPDATE vm_members SET protectors = MIN(?, protectors + ?) WHERE user_id = ?").run(MAX_PROTECTORS, salv, userId);
+      const r = db.prepare("INSERT INTO vm_meta (key, value) VALUES (?, '1') ON CONFLICT DO NOTHING").run(`salv:${userId}:${week}`);
+      if (r.changes) db.prepare("UPDATE vm_members SET protectors = LEAST(?, protectors + ?) WHERE user_id = ?").run(MAX_PROTECTORS, salv, userId);
     }
     const offer = rescueOffer(userId);
     if (!offer || protectorsOf(userId) < 1) return;
     const used = db.prepare("UPDATE vm_members SET protectors = protectors - 1 WHERE user_id = ? AND protectors >= 1").run(userId);
-    if (used.changes) db.prepare("INSERT OR IGNORE INTO user_days (user_id, day) VALUES (?, ?)").run(userId, offer.day);
+    if (used.changes) db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, offer.day);
   });
 }
 

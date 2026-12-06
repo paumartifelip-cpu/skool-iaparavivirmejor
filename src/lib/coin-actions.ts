@@ -40,7 +40,7 @@ async function buyRescueImpl() {
   if (!offer) throw new UserError("Ahora mismo no tienes ninguna racha que rescatar.");
   if (balanceOf(user.id) < RESCUE_PRICE) throw new UserError(`Te faltan monedas: cuesta ${RESCUE_PRICE} monedas.`);
   tx(() => {
-    db.prepare("INSERT OR IGNORE INTO user_days (user_id, day) VALUES (?, ?)").run(user.id, offer.day);
+    db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, offer.day);
     db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'buy_rescue', ?, ?)").run(
       user.id,
       -RESCUE_PRICE,

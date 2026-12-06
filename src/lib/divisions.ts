@@ -33,12 +33,12 @@ export const DIVISION_COLORS = [
 ];
 
 function ensure(userId: string) {
-  db.prepare("INSERT OR IGNORE INTO user_division (user_id) VALUES (?)").run(userId);
+  db.prepare("INSERT INTO user_division (user_id) VALUES (?) ON CONFLICT DO NOTHING").run(userId);
 }
 
 /** Todos los alumnos (no admins) empiezan en la División 10. */
 function ensureAll() {
-  db.prepare("INSERT OR IGNORE INTO user_division (user_id) SELECT id FROM users WHERE role <> 'admin'").run();
+  db.prepare("INSERT INTO user_division (user_id) SELECT id FROM users WHERE role <> 'admin' ON CONFLICT DO NOTHING").run();
 }
 
 export function divisionOf(userId: string) {
@@ -55,7 +55,7 @@ export function settleDivisions() {
   ensureAll();
   if (db.prepare("SELECT 1 FROM division_weeks WHERE week = ?").get(last.key)) return;
   tx(() => {
-    if (!db.prepare("INSERT OR IGNORE INTO division_weeks (week) VALUES (?)").run(last.key).changes) return;
+    if (!db.prepare("INSERT INTO division_weeks (week) VALUES (?) ON CONFLICT DO NOTHING").run(last.key).changes) return;
     // Todos los alumnos (no admins) que tienen división
     const rows = db
       .prepare(
@@ -64,10 +64,10 @@ export function settleDivisions() {
       .all(last.since, now.since) as { user_id: string; division: number; best: number; coins: number }[];
     const byDiv = new Map<number, typeof rows>();
     for (const r of rows) byDiv.set(r.division, [...(byDiv.get(r.division) ?? []), r]);
-    const upd = db.prepare("UPDATE user_division SET division = ?, best = MIN(best, ?) WHERE user_id = ?");
-    const log = db.prepare("INSERT OR IGNORE INTO division_log (user_id, week, from_div, to_div) VALUES (?, ?, ?, ?)");
-    const prize = db.prepare("INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note, created_at) VALUES (?, ?, 'division', ?, ?, ?)");
-    const notice = db.prepare("INSERT OR IGNORE INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, ?, ?, ?, '/juego/division')");
+    const upd = db.prepare("UPDATE user_division SET division = ?, best = LEAST(best, ?) WHERE user_id = ?");
+    const log = db.prepare("INSERT INTO division_log (user_id, week, from_div, to_div) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING");
+    const prize = db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note, created_at) VALUES (?, ?, 'division', ?, ?, ?) ON CONFLICT DO NOTHING");
+    const notice = db.prepare("INSERT INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, ?, ?, ?, '/juego/division') ON CONFLICT DO NOTHING");
     for (const [div, list] of byDiv) {
       list.sort((a, b) => b.coins - a.coins);
       const up = Math.max(1, Math.ceil(list.length * PROMOTE_PCT));

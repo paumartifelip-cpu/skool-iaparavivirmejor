@@ -394,7 +394,7 @@ async function toggleLessonCompleteImpl(lessonId: string): Promise<CompleteResul
   let golden = 0;
   if (!done && isGolden(user.id, lessonId)) {
     const r = db
-      .prepare("INSERT OR IGNORE INTO rewards (user_id, kind, period, xp) VALUES (?, 'golden', ?, ?)")
+      .prepare("INSERT INTO rewards (user_id, kind, period, xp) VALUES (?, 'golden', ?, ?) ON CONFLICT DO NOTHING")
       .run(user.id, lessonId, GOLDEN_XP);
     if (r.changes) golden = GOLDEN_XP;
   }
@@ -420,7 +420,7 @@ function courseReward(userId: string, courseId: string): CoursePacks {
     for (let i = 1; i <= d.packs; i++) givePack(userId, "curso", `${courseId}:${i}`);
     // Monedas extra que el admin le haya puesto al curso
     if (p.bonus_coins > 0)
-      db.prepare("INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'curso', ?, 'Premio por terminar un curso')").run(userId, p.bonus_coins, courseId);
+      db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'curso', ?, 'Premio por terminar un curso') ON CONFLICT DO NOTHING").run(userId, p.bonus_coins, courseId);
   });
   return { packs: d.packs, difficulty: d.name, coins: p.bonus_coins };
 }

@@ -77,7 +77,7 @@ export function buyCity(userId: string, country: unknown, city: unknown) {
     db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'mundo_tienda', ?, ?)").run(userId, -price, `city:${country}:${city}`, `Ciudad: ${city}`);
     db.prepare("INSERT INTO vm_cities (user_id, country, kind) VALUES (?, ?, ?)").run(userId, country, city);
     // Lo que da empieza a contar desde hoy
-    db.prepare("INSERT OR IGNORE INTO vm_city_claim (user_id, day) VALUES (?, ?)").run(userId, dayKey());
+    db.prepare("INSERT INTO vm_city_claim (user_id, day) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, dayKey());
     return { price, name: city };
   });
 }
@@ -88,7 +88,7 @@ export function claimCities(userId: string) {
     const p = pending(userId, teamOf(userId));
     if (!p.coins) throw new UserError("Ahora no hay nada que recoger. Vuelve mañana.");
     const today = dayKey();
-    db.prepare("INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'mundo', ?, 'Tus ciudades')").run(userId, p.coins, `ciudades:${today}`);
+    db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'mundo', ?, 'Tus ciudades') ON CONFLICT DO NOTHING").run(userId, p.coins, `ciudades:${today}`);
     db.prepare("INSERT INTO vm_city_claim (user_id, day) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET day = excluded.day").run(userId, today);
     return { coins: p.coins };
   });

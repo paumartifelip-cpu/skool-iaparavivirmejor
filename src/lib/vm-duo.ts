@@ -64,7 +64,7 @@ export function duoInvite(userId: string, toId: string) {
     if (activeOf(toId)) throw new UserError("Esa persona ya tiene una racha compartida.");
     db.prepare("UPDATE vm_duos SET status = 'terminada' WHERE a = ? AND status = 'invitado'").run(userId);
     db.prepare("INSERT INTO vm_duos (a, b) VALUES (?, ?)").run(userId, toId);
-    db.prepare("INSERT OR IGNORE INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, '🔥', ?, '', '/juego')").run(
+    db.prepare("INSERT INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, '🔥', ?, '', '/juego') ON CONFLICT DO NOTHING").run(
       toId,
       `vm:duo:${userId}:${Date.now()}`,
       `${(db.prepare("SELECT name FROM users WHERE id = ?").get(userId) as { name: string }).name} quiere hacer racha contigo`,

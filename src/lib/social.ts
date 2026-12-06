@@ -39,7 +39,7 @@ export function levelOf(userId: string): number {
 
 /** Marca al usuario como conectado (como mucho una vez por minuto). */
 export function touchUser(userId: string) {
-  db.prepare("INSERT OR IGNORE INTO user_days (user_id, day) VALUES (?, date('now'))").run(userId);
+  db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, sqldate('now')) ON CONFLICT DO NOTHING").run(userId);
   db.prepare(
     "UPDATE users SET last_seen_at = datetime('now') WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < datetime('now', '-1 minute'))"
   ).run(userId);

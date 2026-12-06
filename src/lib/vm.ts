@@ -102,7 +102,7 @@ export function ensureMember(user: Who): TeamId | null {
     const team = pool[randomInt(pool.length)].team;
     db.prepare("INSERT INTO vm_members (user_id, team) VALUES (?, ?)").run(user.id, team);
     // Los personajes que ya tenía no se presentan uno a uno (9.3)
-    db.prepare("INSERT OR IGNORE INTO vm_intro (user_id, card_id, seen_at) SELECT user_id, card_id, datetime('now') FROM user_cards WHERE user_id = ?").run(user.id);
+    db.prepare("INSERT INTO vm_intro (user_id, card_id, seen_at) SELECT user_id, card_id, datetime('now') FROM user_cards WHERE user_id = ? ON CONFLICT DO NOTHING").run(user.id);
     return team;
   });
 }
@@ -205,11 +205,11 @@ const pv = (p: Powers, a: AbilityId) => p[a]?.value ?? 0;
 
 function coins(userId: string, amount: number, ref: string, note: string) {
   if (amount <= 0) return;
-  db.prepare("INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'mundo', ?, ?)").run(userId, amount, ref, note.slice(0, 120));
+  db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'mundo', ?, ?) ON CONFLICT DO NOTHING").run(userId, amount, ref, note.slice(0, 120));
 }
 
 export function givePack(userId: string, source: string, ref: string) {
-  db.prepare("INSERT OR IGNORE INTO vm_packs (id, user_id, source, ref) VALUES (?, ?, ?, ?)").run(uid(), userId, source, ref);
+  db.prepare("INSERT INTO vm_packs (id, user_id, source, ref) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING").run(uid(), userId, source, ref);
 }
 
 /** Aviso en la portada del juego. Como mucho 5 al día por persona (8). */
@@ -219,7 +219,7 @@ function notice(userId: string | null | undefined, code: string, emoji: string, 
     db.prepare("SELECT COUNT(*) AS n FROM game_notices WHERE user_id = ? AND code LIKE 'vm:%' AND created_at >= datetime('now', '-1 day')").get(userId) as { n: number }
   ).n;
   if (today >= MAX_NOTICES_PER_DAY) return;
-  db.prepare("INSERT OR IGNORE INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, ?, ?, ?, ?)").run(
+  db.prepare("INSERT INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING").run(
     userId,
     `vm:${code}`.slice(0, 120),
     emoji,
@@ -254,7 +254,7 @@ export function unlocksOf(user: Who): UnlockState {
     personajes: !!path.get("personajes") && cards > 0,
     social: !!path.get("social"),
   };
-  const add = db.prepare("INSERT OR IGNORE INTO vm_unlocks (user_id, code) VALUES (?, ?)");
+  const add = db.prepare("INSERT INTO vm_unlocks (user_id, code) VALUES (?, ?) ON CONFLICT DO NOTHING");
   for (const k of all) if (now[k] && !have.has(k)) add.run(user.id, k);
   // Lo que se abre no se vuelve a cerrar nunca
   return Object.fromEntries(all.map((k) => [k, now[k] || have.has(k)])) as UnlockState;
@@ -463,7 +463,7 @@ export function worldNews(limit = 8) {
 export function onLessonDone(userId: string, lessonId: string) {
   const team = teamOf(userId);
   if (!team) return;
-  const first = db.prepare("INSERT OR IGNORE INTO vm_lesson_credit (user_id, lesson_id) VALUES (?, ?)").run(userId, lessonId);
+  const first = db.prepare("INSERT INTO vm_lesson_credit (user_id, lesson_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, lessonId);
   if (!first.changes) return;
   // Sobre gratis del día: el primer día que hace una lección
   givePack(userId, "diario", dayKey());
@@ -511,7 +511,7 @@ function tick() {
     .all(sql(now + RESCUE_HOURS * 36e5)) as { id: string; defender_id: string | null; defender_team: string; country: string }[];
   for (const r of late) {
     // Una sola vez por reto (si no, se repasaría a todo el equipo en cada visita)
-    if (!db.prepare("INSERT OR IGNORE INTO vm_meta (key, value) VALUES (?, '1')").run(`sos:${r.id}`).changes) continue;
+    if (!db.prepare("INSERT INTO vm_meta (key, value) VALUES (?, '1') ON CONFLICT DO NOTHING").run(`sos:${r.id}`).changes) continue;
     notice(r.defender_id, `late:${r.id}`, "⏰", `Te quedan menos de 6 h para defender ${countryName(r.country)}`, "", `/juego/defender/${r.id}`);
     noticeTeam(r.defender_team, `sos:${r.id}`, "🆘", `${countryName(r.country)} está a punto de caer: defiéndelo tú`, "", `/juego/defender/${r.id}`, r.defender_id);
   }
@@ -659,7 +659,7 @@ export function extraToday(userId: string) {
   return { bought: r?.bought ?? 0, won: r?.won ?? 0 };
 }
 export function addExtra(userId: string, col: "bought" | "won", n: number) {
-  db.prepare(`INSERT INTO vm_extra (user_id, day, ${col}) VALUES (?, ?, ?) ON CONFLICT(user_id, day) DO UPDATE SET ${col} = ${col} + excluded.${col}`).run(userId, dayKey(), n);
+  db.prepare(`INSERT INTO vm_extra (user_id, day, ${col}) VALUES (?, ?, ?) ON CONFLICT(user_id, day) DO UPDATE SET ${col} = vm_extra.${col} + excluded.${col}`).run(userId, dayKey(), n);
 }
 export const attacksPerDay = (userId: string) => {
   const x = extraToday(userId);
@@ -992,7 +992,7 @@ function conquer(countryId: string, team: TeamId, from: TeamId | null, byUser: s
   const helpers = db.prepare("SELECT DISTINCT user_id FROM vm_attacks WHERE country = ? AND team = ? AND won = 1 AND user_id IS NOT NULL").all(countryId, team) as {
     user_id: string;
   }[];
-  for (const h of helpers) db.prepare("INSERT OR IGNORE INTO vm_unlocks (user_id, code) VALUES (?, 'tienda')").run(h.user_id);
+  for (const h of helpers) db.prepare("INSERT INTO vm_unlocks (user_id, code) VALUES (?, 'tienda') ON CONFLICT DO NOTHING").run(h.user_id);
 }
 
 /** Elige quién defiende: activo, no en su primera semana y con menos de 3 defensas pendientes (4.4). */
@@ -1033,7 +1033,7 @@ function finishSide(a: AttackRow, side: "a" | "d", score: number, hits: number) 
     if (won && !own) {
       damage = damageOf(a);
       const max = maxDef(a.country, BY_ID.get(a.country)!.t, scaleNow());
-      db.prepare("INSERT INTO vm_progress (country, team, points) VALUES (?, ?, ?) ON CONFLICT(country, team) DO UPDATE SET points = points + excluded.points").run(
+      db.prepare("INSERT INTO vm_progress (country, team, points) VALUES (?, ?, ?) ON CONFLICT(country, team) DO UPDATE SET points = vm_progress.points + excluded.points").run(
         a.country,
         a.team,
         damage,
@@ -1124,7 +1124,7 @@ function applyReto(a: AttackRow, won: boolean, defenderUser: string | null) {
     const dp = defenderUser ? powersOf(defenderUser) : {};
     const wall = pv(dp, "muralla");
     const max = maxDef(a.country, BY_ID.get(a.country)!.t, scaleNow());
-    if (wall) db.prepare("UPDATE vm_countries SET defense = MIN(?, defense + ?) WHERE country = ?").run(max, wall, a.country);
+    if (wall) db.prepare("UPDATE vm_countries SET defense = LEAST(?, defense + ?) WHERE country = ?").run(max, wall, a.country);
     effect = wall ? `${what} resiste y ahora hacen falta ${wall === 1 ? "1 victoria más" : `${wall} victorias más`} para quitárselo` : `${what} resiste`;
     // Escudo: nadie puede retar el país durante unas horas
     const shield = pv(dp, "escudo");
@@ -1156,7 +1156,7 @@ function pique(a: AttackRow, powers: Powers, victim: string | null, what: string
   if (steal && victim && a.user_id) {
     const take = Math.min(steal, Math.max(0, balanceOf(victim)));
     if (take > 0) {
-      db.prepare("INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'mundo', ?, ?)").run(victim, -take, `robo:${a.id}`, `Te han robado en ${what}`.slice(0, 120));
+      db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'mundo', ?, ?) ON CONFLICT DO NOTHING").run(victim, -take, `robo:${a.id}`, `Te han robado en ${what}`.slice(0, 120));
       coins(a.user_id, take, `robado:${a.id}`, `Robo en ${what}`);
       notice(victim, `robo:${a.id}`, "🦹", `${name(a.user_id)} te ha robado ${take} monedas`, `Ha ganado el reto en ${what}. ¡Devuélvesela!`, "/juego");
       out += ` · 🦹 ${take} monedas robadas`;

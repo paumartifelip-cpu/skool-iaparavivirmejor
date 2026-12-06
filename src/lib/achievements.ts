@@ -137,7 +137,7 @@ export function statsOf(userId: string): Stats {
   const c = q<Record<string, number>>(
     `SELECT
       (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1) AS lessons,
-      (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1 AND date(completed_at) = date('now')) AS lessonsToday,
+      (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1 AND sqldate(completed_at) = sqldate('now')) AS lessonsToday,
       (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.course_id IS NOT NULL AND uc.earned_at IS NOT NULL) AS courses,
       (SELECT COUNT(*) FROM user_cards WHERE user_id = ?1) AS cards,
       (SELECT COUNT(*) FROM posts WHERE user_id = ?1) AS posts,
@@ -145,7 +145,7 @@ export function statsOf(userId: string): Stats {
       (SELECT COUNT(*) FROM likes WHERE author_id = ?1) AS likesReceived,
       (SELECT COUNT(*) FROM likes WHERE user_id = ?1) AS likesGiven,
       (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1
-         AND CAST(strftime('%H', completed_at, '+1 hour') AS INTEGER) < 5) AS nightOwl,
+         AND EXTRACT(HOUR FROM completed_at::timestamp + interval '1 hour')::int < 5) AS nightOwl,
       (SELECT (avatar IS NOT NULL AND length(trim(COALESCE(bio, ''))) > 0) FROM users WHERE id = ?1) AS profileDone,
       (SELECT lat IS NOT NULL FROM users WHERE id = ?1) AS onMap,
       (SELECT COUNT(*) FROM quiz_results WHERE user_id = ?1 AND xp >= 3) AS quizzesPassed,
@@ -154,8 +154,8 @@ export function statsOf(userId: string): Stats {
       (SELECT COUNT(*) FROM rewards WHERE user_id = ?1 AND kind = 'weekly') AS weeklyWins,
       (SELECT COUNT(*) FROM rewards WHERE user_id = ?1 AND kind = 'golden') AS goldens,
       (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1
-         AND CAST(strftime('%H', completed_at, '+1 hour') AS INTEGER) BETWEEN 5 AND 6) AS earlyBird,
-      (SELECT CAST(julianday('now') - julianday(created_at) AS INTEGER) FROM users WHERE id = ?1) AS daysMember`,
+         AND EXTRACT(HOUR FROM completed_at::timestamp + interval '1 hour')::int BETWEEN 5 AND 6) AS earlyBird,
+      (SELECT FLOOR(EXTRACT(EPOCH FROM (now() AT TIME ZONE 'UTC' - created_at::timestamp)) / 86400)::int FROM users WHERE id = ?1) AS daysMember`,
     userId
   );
   const s = streakOf(userId);
@@ -191,7 +191,7 @@ export function checkAchievements(userId: string) {
   );
   if (have.size === ACHIEVEMENTS.length) return;
   const s = statsOf(userId);
-  const ins = db.prepare("INSERT OR IGNORE INTO user_achievements (user_id, code, xp) VALUES (?, ?, ?)");
+  const ins = db.prepare("INSERT INTO user_achievements (user_id, code, xp) VALUES (?, ?, ?) ON CONFLICT DO NOTHING");
   for (const a of ACHIEVEMENTS) {
     if (have.has(a.code) || a.egg) continue;
     const [cur, goal] = a.progress(s);

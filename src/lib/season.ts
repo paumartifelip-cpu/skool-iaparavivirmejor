@@ -78,7 +78,7 @@ export function settleLastSeason() {
   if (now.n <= 1) return;
   const last = seasonAt(new Date(Date.parse(now.start) - 864e5));
   const ins = db.prepare(
-    "INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note, created_at) VALUES (?, ?, 'season_final', ?, ?, ?)",
+    "INSERT INTO coin_ledger (user_id, amount, kind, ref, note, created_at) VALUES (?, ?, 'season_final', ?, ?, ?) ON CONFLICT DO NOTHING",
   );
   seasonBoard(3, last).forEach((r, i) => ins.run(r.id, SEASON_PRIZES[i], String(last.n), `${i + 1}º de la temporada ${last.n}`, sqlDate(now.start)));
 }

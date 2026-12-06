@@ -26,7 +26,7 @@ async function openChestImpl() {
   // Cofre sorpresa: casi siempre 5–12 XP, a veces un premio gordo
   const roll = randomInt(100);
   const xp = roll < 5 ? 40 : roll < 20 ? 20 : 5 + randomInt(8);
-  db.prepare("INSERT OR IGNORE INTO rewards (user_id, kind, period, xp) VALUES (?, 'daily', ?, ?)").run(user.id, s.day, xp);
+  db.prepare("INSERT INTO rewards (user_id, kind, period, xp) VALUES (?, 'daily', ?, ?) ON CONFLICT DO NOTHING").run(user.id, s.day, xp);
   revalidatePath("/", "layout");
   return { xp, already: false };
 }
@@ -36,7 +36,7 @@ async function claimWeeklyImpl() {
   const s = weeklyState(user.id);
   if (s.claimedXp !== null) return { xp: s.claimedXp, already: true };
   if (s.quest.done < s.quest.goal) throw new UserError("El reto de esta semana aún no está completo.");
-  db.prepare("INSERT OR IGNORE INTO rewards (user_id, kind, period, xp) VALUES (?, 'weekly', ?, ?)").run(user.id, s.week, s.reward);
+  db.prepare("INSERT INTO rewards (user_id, kind, period, xp) VALUES (?, 'weekly', ?, ?) ON CONFLICT DO NOTHING").run(user.id, s.week, s.reward);
   revalidatePath("/", "layout");
   return { xp: s.reward, already: false };
 }
@@ -46,7 +46,7 @@ async function foundEggImpl(code: string) {
   const user = await player();
   if (typeof code !== "string" || !EGG_CODES.has(code)) return { isNew: false };
   const a = ACHIEVEMENTS.find((x) => x.code === code)!;
-  const r = db.prepare("INSERT OR IGNORE INTO user_achievements (user_id, code, xp) VALUES (?, ?, ?)").run(user.id, code, a.xp);
+  const r = db.prepare("INSERT INTO user_achievements (user_id, code, xp) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").run(user.id, code, a.xp);
   if (r.changes) revalidatePath("/", "layout");
   return { isNew: r.changes > 0 };
 }

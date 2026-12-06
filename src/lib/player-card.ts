@@ -51,7 +51,7 @@ type Raw = {
 };
 
 const RAW = `SELECT u.name, u.avatar, u.card_design, u.badge, u.name_color, u.card_seen,
-  (SELECT COUNT(*) FROM user_days d WHERE d.user_id = u.id AND d.day >= date('now', '-30 days')) AS days30,
+  (SELECT COUNT(*) FROM user_days d WHERE d.user_id = u.id AND d.day >= sqldate('now', '-30 days')) AS days30,
   (SELECT COUNT(*) FROM lesson_progress p WHERE p.user_id = u.id) AS lessons,
   (SELECT COUNT(*) FROM quiz_results q WHERE q.user_id = u.id AND q.xp >= 3) AS passed,
   (SELECT COUNT(*) FROM quiz_results q WHERE q.user_id = u.id AND q.best_score = q.total) AS perfect,

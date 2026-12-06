@@ -139,7 +139,7 @@ export function latestEpisodes(limit = 24): NewEpisode[] {
       `SELECT l.id, l.title, l.video_url, l.created_at, c.id AS course_id, c.title AS course_title, c.cover
          FROM lessons l JOIN courses c ON c.id = l.course_id JOIN modules m ON m.id = l.module_id
         WHERE l.published = 1 AND c.published = 1 AND l.created_at >= datetime('now', '-14 days')
-        ORDER BY date(l.created_at) DESC, c.position, m.position, l.position LIMIT ?`
+        ORDER BY sqldate(l.created_at) DESC, c.position, m.position, l.position LIMIT ?`
     )
     .all(limit) as NewEpisode[];
 }

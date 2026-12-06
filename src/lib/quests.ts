@@ -18,7 +18,7 @@ const C = {
   likesReceived: count("SELECT COUNT(*) AS n FROM likes WHERE author_id = ? AND created_at >= ?"),
   quizzes: count("SELECT COUNT(*) AS n FROM quiz_results WHERE user_id = ? AND xp >= 3 AND updated_at >= ?"),
   cards: count("SELECT COUNT(*) AS n FROM user_cards WHERE user_id = ? AND unlocked_at >= ?"),
-  activeDays: count("SELECT COUNT(*) AS n FROM user_days WHERE user_id = ? AND day >= date(?)"),
+  activeDays: count("SELECT COUNT(*) AS n FROM user_days WHERE user_id = ? AND day >= sqldate(?)"),
 };
 
 type Def = { code: string; emoji: string; text: (g: number) => string; goal: number; counter: Counter };

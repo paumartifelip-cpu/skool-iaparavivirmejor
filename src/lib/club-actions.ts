@@ -115,7 +115,7 @@ async function submitSbcImpl(sbcId: string, picks: Record<string, number>) {
       const ids = grantPack(user.id, r.pack);
       drops = packDropsFor(user.id, ids);
     } else {
-      db.prepare("INSERT OR IGNORE INTO user_items (user_id, item_id) VALUES (?, ?)").run(user.id, `design:${r.design}`);
+      db.prepare("INSERT INTO user_items (user_id, item_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, `design:${r.design}`);
       db.prepare("UPDATE users SET card_design = ? WHERE id = ?").run(r.design, user.id);
     }
   });
