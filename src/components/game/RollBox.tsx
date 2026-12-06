@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Coin from "@/components/coins/Coin";
 import Dice from "@/components/game/Dice";
-import { reroll as doReroll, seeRoll } from "@/lib/client-actions";
+import { seeRoll } from "@/lib/client-actions";
 import { burst, fireworks, haptic, sounds } from "@/lib/fx";
 import { fmtMult } from "@/lib/game-rules";
 
@@ -23,8 +23,6 @@ type Hit = {
   event?: number;
 };
 type Result = { d1: number; d2: number; sum: number; total: number; consolation?: number; hits: Hit[] };
-export type RerollInfo = { level: number; can: boolean; wait: number; usedToday: boolean; every: number };
-type Reroll = { d1: number; d2: number; sum: number; total: number; extra: number; before: number; hits: Hit[] };
 
 function useCountdown(serverNow: number, target: string) {
   const [now, setNow] = useState(serverNow);
@@ -61,11 +59,9 @@ export default function RollBox({
   numbers,
   recent,
   demo = false,
-  reroll,
   eventNote,
 }: {
   demo?: boolean;
-  reroll?: RerollInfo | null;
   eventNote?: string | null;
   serverNow: number;
   nextAt: string;
@@ -81,9 +77,6 @@ export default function RollBox({
   const [faces, setFaces] = useState<[number, number]>(today ? [today.d1, today.d2] : [3, 4]);
   const [result, setResult] = useState<Result | null>(seen ? today : null);
   const [error, setError] = useState("");
-  const [rr, setRr] = useState<Reroll | null>(null);
-  const [rrBusy, setRrBusy] = useState(false);
-  const [rrFaces, setRrFaces] = useState<[number, number]>([1, 1]);
   const boxRef = useRef<HTMLDivElement>(null);
   const refreshed = useRef(false);
 
@@ -139,35 +132,6 @@ export default function RollBox({
       clearInterval(spin);
       setPhase("ready");
       setError((e as Error).message);
-    }
-  }
-
-  /** Casino: tirada propia. Si sale mejor, cobra la diferencia. */
-  async function doRerollNow() {
-    setError("");
-    setRrBusy(true);
-    sounds.drumroll(1.6);
-    const started = Date.now();
-    const spin = setInterval(() => setRrFaces([1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)]), 90);
-    try {
-      const r = await doReroll();
-      await new Promise((ok) => setTimeout(ok, Math.max(0, 1600 - (Date.now() - started))));
-      clearInterval(spin);
-      setRrFaces([r.d1, r.d2]);
-      setRr(r);
-      sounds.impact();
-      if (r.extra > 0) {
-        setTimeout(() => {
-          sounds.coins();
-          if (boxRef.current) burst(boxRef.current, { emoji: ["coin"], count: Math.min(30, 8 + r.extra), spread: 160, size: 12 });
-        }, 300);
-      }
-      router.refresh();
-    } catch (e) {
-      clearInterval(spin);
-      setError((e as Error).message);
-    } finally {
-      setRrBusy(false);
     }
   }
 
@@ -250,7 +214,7 @@ export default function RollBox({
                           {h.level > 1 && ` · nivel ${h.level}`}
                           {h.holo && " · holo ×2"}
                           {h.mult > 1 && ` · familia ${fmtMult(h.mult)}`}
-                          {h.single && " · 🔭 en un dado"}
+                          
                           {(h.event ?? 1) > 1 && " · evento ×2"}
                         </div>
                       </div>
@@ -271,43 +235,6 @@ export default function RollBox({
               <p className="max-w-[440px] text-[16px] text-white/75">
                 Hoy no ha salido ninguno de tus números. ¡Mañana más! Cuantos más cromos tengas, más números cubres.
               </p>
-            )}
-            {!demo && reroll && reroll.level > 0 && (
-              <div className="w-full max-w-[480px] rounded-2xl border border-white/15 bg-white/[.06] p-3 text-[14px]">
-                {rr || rrBusy ? (
-                  <div className="flex items-center justify-center gap-3">
-                    <span className="text-white/70">🎰 Tu tirada:</span>
-                    <Dice value={rrFaces[0]} size={38} className={rrBusy ? "animate-[spin_.5s_linear_infinite]" : ""} />
-                    <Dice value={rrFaces[1]} size={38} className={rrBusy ? "animate-[spin_.6s_linear_infinite_reverse]" : ""} />
-                    {rr && !rrBusy && (
-                      <b className="text-left">
-                        = {rr.sum} ·{" "}
-                        {rr.extra > 0 ? (
-                          <>
-                            ¡Mejor! +{rr.extra} <Coin size={13} /> más
-                          </>
-                        ) : (
-                          "No mejora: te quedas con la de la escuela"
-                        )}
-                      </b>
-                    )}
-                  </div>
-                ) : reroll.can ? (
-                  <button onClick={doRerollNow} className="font-bold text-[#ffcd2e] hover:underline">
-                    🎰 Casino: repetir mi tirada (si sale mejor, cobras la diferencia)
-                  </button>
-                ) : (
-                  <span className="text-white/60">
-                    🎰 Casino:{" "}
-                    {reroll.usedToday
-                      ? "hoy ya has repetido tu tirada."
-                      : reroll.wait
-                        ? `podrás repetir dentro de ${reroll.wait} ${reroll.wait === 1 ? "día" : "días"}.`
-                        : "mira primero la tirada de hoy."}
-                  </span>
-                )}
-                {error && phase === "done" && <p className="mt-1 text-[#ffb4ab]">{error}</p>}
-              </div>
             )}
             {demo ? (
               <button

@@ -3,13 +3,11 @@
 import * as A from "./actions";
 import * as C from "./coin-actions";
 import * as K from "./club-actions";
-import * as W from "./world-actions";
 import { isActionFailure, type ActionFailure } from "./errors";
 import * as G from "./game-actions";
 import * as M from "./quest-actions";
 import * as Q from "./quiz-actions";
 import * as S from "./social-actions";
-import * as E from "./equipo-actions";
 
 function unwrap<Args extends unknown[], R>(fn: (...a: Args) => Promise<R>) {
   return async (...a: Args): Promise<Exclude<R, ActionFailure>> => {
@@ -81,8 +79,6 @@ export const seeRoll = unwrap(G.seeRoll);
 export const playPique = unwrap(G.playPique);
 export const tradeChoices = unwrap(G.tradeChoices);
 export const markPiquesSeen = unwrap(G.markPiquesSeen);
-export const reroll = unwrap(G.reroll);
-export const build = unwrap(G.build);
 export const claimTier = unwrap(G.claimTier);
 export const setFrame = unwrap(G.setFrame);
 export const createGang = unwrap(G.createGang);
@@ -96,11 +92,7 @@ export const equipItem = unwrap(K.equipItem);
 export const seeCard = unwrap(K.seeCard);
 export const submitSbc = unwrap(K.submitSbc);
 export const claimWeeklyReward = unwrap(K.claimWeeklyReward);
-export const donate = unwrap(W.donate);
-export const conquer = unwrap(W.conquer);
 
-export const saveEquipo = unwrap(E.saveEquipo);
-export const playDuel = unwrap(E.playDuel);
 
 import * as V from "./vm-actions";
 export const vmAttack = unwrap(V.vmAttack);

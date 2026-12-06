@@ -1,8 +1,6 @@
 import "server-only";
 import { db } from "./db";
 import { weekKey } from "./quests";
-import { buildingLevel } from "./city";
-import { PORT_HOURS } from "./game-rules";
 
 /** Monedas que llegan por el juego y no cuentan para la liga ni las clasificaciones (sí para el nivel). */
 export const NOT_RANKED = "('league', 'pique', 'season', 'season_final', 'pandilla', 'bienvenida', 'sbc', 'weekly_reward', 'totw', 'division', 'once', 'equipo', 'mundo')";
@@ -95,14 +93,14 @@ export const CHEST_ODDS = [
 ];
 
 /** Cuándo se puede abrir el siguiente cofre gratis (ISO). Si ya se puede, devuelve null. */
-export const chestHours = (userId: string) => PORT_HOURS[buildingLevel(userId, "puerto")];
+export const chestHours = () => CHEST_HOURS;
 
 export function chestReadyAt(userId: string): string | null {
   const last = db
     .prepare("SELECT created_at FROM coin_ledger WHERE user_id = ? AND kind = 'free_chest' ORDER BY created_at DESC LIMIT 1")
     .get(userId) as { created_at: string } | undefined;
   if (!last) return null;
-  const next = Date.parse(last.created_at.replace(" ", "T") + "Z") + chestHours(userId) * 36e5;
+  const next = Date.parse(last.created_at.replace(" ", "T") + "Z") + chestHours() * 36e5;
   return next > Date.now() ? new Date(next).toISOString() : null;
 }
 

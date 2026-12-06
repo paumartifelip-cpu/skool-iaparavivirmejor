@@ -4,7 +4,6 @@ export type GameNav = { href: string; name: string; emoji: string; bg: string };
 // Primero La vuelta al mundo (el juego principal) y después los juegos de antes, que siguen funcionando.
 export const GAME_NAV: GameNav[] = [
   { href: "/juego", name: "La vuelta al mundo", emoji: "🌍", bg: "radial-gradient(circle at 30% 30%,#2f6bff,#0b1640 55%,#06122e 90%)" },
-  { href: "/juego/equipo", name: "Tu Equipo", emoji: "🏆", bg: "linear-gradient(160deg,#5b2be0,#0a84ff)" },
   { href: "/juego/tirada", name: "La tirada", emoji: "🎲", bg: "radial-gradient(circle at 50% 30%,#2f7bff 0%,#0b2a6b 60%,#06122e 100%)" },
   { href: "/juego/familias", name: "Familias", emoji: "👨‍👩‍👧", bg: "linear-gradient(160deg,#5b2be0,#1c0b4f)" },
   { href: "/tienda", name: "Tienda", emoji: "🎁", bg: "linear-gradient(160deg,#ffcd2e,#c77700)" },
@@ -18,7 +17,6 @@ export const GAME_NAV: GameNav[] = [
   { href: "/juego/piques", name: "Piques", emoji: "⚡", bg: "linear-gradient(160deg,#ff3b6b,#5a0b4d)" },
   { href: "/juego/ciudad", name: "Ciudades", emoji: "🏙️", bg: "linear-gradient(160deg,#00c2a8,#04384a)" },
   { href: "/juego/pandillas", name: "Pandillas", emoji: "👥", bg: "linear-gradient(160deg,#34c759,#0b3d2a)" },
-  { href: "/juego/mundo", name: "El mundo", emoji: "🌍", bg: "radial-gradient(circle at 30% 30%,#1fa37a,#0b3d5a 50%,#06122e 90%)" },
 ];
 
 export const gameNavFor = (path: string) => GAME_NAV.find((g) => path === g.href || (g.href !== "/juego" && path.startsWith(g.href + "/")));

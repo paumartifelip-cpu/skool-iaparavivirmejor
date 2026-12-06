@@ -1,10 +1,9 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { db } from "./db";
-import { buildingLevel } from "./city";
 import { familyMultipliers, myGameCards } from "./game";
 import { weekEvent } from "./game-events";
-import { FACTORY_BONUS, PACK_SALE } from "./game-rules";
+import { PACK_SALE } from "./game-rules";
 
 /**
  * Sobres, niveles y producción de los cromos.
@@ -70,16 +69,15 @@ const iso = (sql: string) => Date.parse(sql.replace(" ", "T") + (sql.endsWith("Z
 export function mintState(userId: string) {
   const owned = ownedCards(userId);
   // Cada cromo produce según su rareza, su nivel, si es holográfico y su familia (cromos de la misma estantería).
-  // La fábrica de tu ciudad suma monedas por cromo; en la «Semana de la familia», esa familia produce el doble.
+  // En la «Semana de la familia», esa familia produce el doble.
   const fam = familyMultipliers(userId);
-  const bonus = FACTORY_BONUS[buildingLevel(userId, "fabrica")] ?? 0;
   const ev = weekEvent();
   const shelfOf = ev.code === "familia" && ev.shelf ? new Map(myGameCards(userId).map((c) => [c.id, c.shelf])) : null;
   const perDay =
     Math.round(
       owned.reduce((n, o) => {
         const x = shelfOf && shelfOf.get(o.card_id) === ev.shelf ? 2 : 1;
-        return n + (cardRate(o.rarity, o.level, !!o.holo_at) * (fam.get(o.card_id) ?? 1) + bonus) * x;
+        return n + (cardRate(o.rarity, o.level, !!o.holo_at) * (fam.get(o.card_id) ?? 1)) * x;
       }, 0) * 10,
     ) / 10;
   let since = (db.prepare("SELECT mint_at FROM users WHERE id = ?").get(userId) as { mint_at: string | null } | undefined)?.mint_at;

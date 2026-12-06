@@ -406,7 +406,7 @@ Como en los mejores juegos de móvil: el primer nivel tiene una sola cosa y cada
 
 ### 9.0 Tu camino: todo el juego se abre aprendiendo
 
-Como en los juegos de niveles (cada planta nueva llega al pasar de nivel): **no hay una sección de «más juegos»**. Todo el juego es **un solo camino** que se ve en la portada del juego, debajo del mapa, y cada parada se abre **acabando lecciones** (o terminando tu primer curso).
+Como en los juegos de niveles (cada planta nueva llega al pasar de nivel): **no hay una sección de «más juegos»**. Todo el juego es **un solo camino** de 16 paradas que se ve en la portada del juego, debajo del mapa, y cada parada se abre **acabando lecciones** (o terminando tu primer curso).
 
 | Parada | Se abre con |
 |---|---|
@@ -425,9 +425,7 @@ Como en los juegos de niveles (cada planta nueva llega al pasar de nivel): **no 
 | 🤝 Juega con tu equipo (regalar, racha compartida) | 35 lecciones |
 | ⚡ Cartas de pique | 40 lecciones |
 | 🌟 La temporada | 45 lecciones |
-| 🏅 Tu Equipo | 50 lecciones |
 | 👥 Las pandillas | 60 lecciones |
-| 🗺️ El mundo de las pandillas | 70 lecciones |
 
 - En el camino, lo abierto tiene color y se toca para entrar; **la siguiente parada brilla** y dice cuántas lecciones faltan, con un botón «Ir a aprender»; lo demás sale con candado y las lecciones que pide.
 - Si alguien entra en una pantalla que aún no tiene abierta, ve el candado, la barra de lo que le falta y «Ir a aprender».
@@ -435,6 +433,7 @@ Como en los juegos de niveles (cada planta nueva llega al pasar de nivel): **no 
 - Al abrirse una parada salta el aviso «🔓 ¡Nuevo en el juego!».
 - **Lo que se abre no se vuelve a cerrar.** Quien ya tenía algo abierto antes de este cambio lo conserva.
 - Los números se pueden ajustar (src/lib/game-path.ts).
+- Quitados (diciembre 2026): la competición «Tu Equipo» (antes «Mi Once»), el mapa del mundo de las pandillas, la antigua «Tu ciudad» con sus edificios (Observatorio, Fábrica, Puerto y Casino, que repetía la tirada) y la pantalla del Mercado.
 
 ### 9.1 Qué se abre y cuándo (antes del camino; ahora manda 9.0)
 

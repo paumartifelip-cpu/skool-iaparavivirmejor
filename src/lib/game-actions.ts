@@ -8,19 +8,13 @@ import { db, tx } from "./db";
 import { guard, UserError } from "./errors";
 import { limit } from "./rate-limit";
 import { grantPack, packDropsFor } from "./card-power";
-import { collectMint } from "./card-power";
-import { buildingLevel } from "./city";
-import { claimTodayRoll, rerollToday, shieldedToday, type Hit } from "./game";
+import { claimTodayRoll, shieldedToday, type Hit } from "./game";
 import {
-  BUILDING_COST,
-  BUILDINGS,
   FRAMES,
   GANG_EMOJIS,
   SEASON_FRAMES,
   GANG_MAX,
-  seasonAt,
   TIER_POINTS,
-  type BuildingId,
   type FrameId,
 } from "./game-rules";
 import { gangIdOf, gangRewardClaimed, getGang } from "./gangs";
@@ -72,39 +66,6 @@ const toHit = (h: Hit) => ({
   single: h.single,
   event: h.event,
 });
-
-/** Casino: repite tu tirada con tus dados. */
-async function rerollImpl() {
-  const user = await player();
-  requireFeature(user, "ciudad");
-  const r = rerollToday(user.id);
-  revalidatePath("/", "layout");
-  return { d1: r.d1, d2: r.d2, sum: r.sum, total: r.total, extra: r.extra, before: r.before, hits: r.hits.map(toHit) };
-}
-
-// ---------- Tu ciudad ----------
-
-async function buildImpl(building: string) {
-  const user = await player();
-  requireFeature(user, "ciudad");
-  // Object.hasOwn: que «toString», «constructor»… no cuenten como edificios
-  const b = typeof building === "string" && Object.hasOwn(BUILDINGS, building) ? BUILDINGS[building as BuildingId] : null;
-  if (!b) throw new UserError("Ese edificio no existe.");
-  const level = buildingLevel(user.id, building as BuildingId);
-  if (level >= BUILDING_COST.length) throw new UserError(`${b.name} ya está al nivel máximo.`);
-  const cost = BUILDING_COST[level];
-  if (balanceOf(user.id) < cost) throw new UserError(`Te faltan monedas: cuesta ${cost}.`);
-  const season = seasonAt().n;
-  tx(() => {
-    if (building === "fabrica") collectMint(user.id); // lo producido hasta ahora se cobra con la fábrica de antes
-    db.prepare(
-      "INSERT INTO city (user_id, season, building, level) VALUES (?, ?, ?, 1) ON CONFLICT (user_id, season, building) DO UPDATE SET level = level + 1",
-    ).run(user.id, season, building);
-    ledger.run(user.id, -cost, "build", `${season}:${building}:${level + 1}`, `${b.name} nivel ${level + 1}`);
-  });
-  revalidatePath("/", "layout");
-  return { level: level + 1, balance: balanceOf(user.id) };
-}
 
 // ---------- Pase de temporada ----------
 
@@ -358,12 +319,6 @@ export async function tradeChoices(...args: Parameters<typeof tradeChoicesImpl>)
 }
 export async function markPiquesSeen(...args: Parameters<typeof markPiquesSeenImpl>) {
   return guard(markPiquesSeenImpl, args);
-}
-export async function reroll(...args: Parameters<typeof rerollImpl>) {
-  return guard(rerollImpl, args);
-}
-export async function build(...args: Parameters<typeof buildImpl>) {
-  return guard(buildImpl, args);
 }
 export async function claimTier(...args: Parameters<typeof claimTierImpl>) {
   return guard(claimTierImpl, args);

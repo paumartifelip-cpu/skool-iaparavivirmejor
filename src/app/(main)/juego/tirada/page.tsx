@@ -4,7 +4,7 @@ import Locked from "@/components/game/Locked";
 import RollBox, { type NumberRow } from "@/components/game/RollBox";
 import { requireUser } from "@/lib/auth";
 import { serverTime } from "@/lib/coins";
-import { hitsFor, myGameCards, recentRolls, rerollState, settleMissedRolls, todayRoll, wonOn } from "@/lib/game";
+import { hitsFor, myGameCards, recentRolls, settleMissedRolls, todayRoll, wonOn } from "@/lib/game";
 import { weekEvent } from "@/lib/game-events";
 import { features } from "@/lib/game-features";
 import { chanceText, PAY, rollPay } from "@/lib/game-rules";
@@ -79,7 +79,6 @@ export default async function TiradaPage() {
         today={today}
         numbers={numbers}
         recent={recent.map((r) => ({ day: r.day, sum: r.sum, won: wonOn(user.id, r.day) }))}
-        reroll={F.ciudad.open ? rerollState(user.id) : null}
         eventNote={
           ev.code === "dados"
             ? "Esta semana, dados dobles: la tirada paga ×2"

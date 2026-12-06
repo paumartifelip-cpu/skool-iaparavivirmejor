@@ -1,17 +1,14 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { CARD_ORDER } from "./cards";
-import { buildingLevel } from "./city";
 import { db } from "./db";
 import { UserError } from "./errors";
 import { eventRollMult } from "./game-events";
 import {
-  CASINO_DAYS,
   CONSOLATION_AFTER,
   CONSOLATION_COINS,
   diceFor,
   familyMult,
-  OBSERVATORY_MULT,
   rollPay,
   ROLL_HOUR,
   ROLL_TZ,
@@ -153,20 +150,18 @@ export function myFamilies(userId: string): Family[] {
 
 // ---------- Cobrar la tirada ----------
 
-/** `single`: cobra por el Observatorio (su número salió en un solo dado). `event`: ×2 del evento de la semana. */
+/** `event`: ×2 del evento de la semana. */
 export type Hit = MyCard & { pay: number; single: boolean; event: number };
 
 /** Los cromos que cobran en una tirada (solo los que ya tenía antes de las 20:00 de ese día). */
 export function hitsFor(userId: string, roll: Roll, cutoff = rollAt(roll.day)): Hit[] {
   const before = sqlDate(cutoff);
-  const obs = OBSERVATORY_MULT[buildingLevel(userId, "observatorio")] ?? 0;
   const out: Hit[] = [];
   for (const c of myGameCards(userId)) {
     if (c.unlocked_at > before) continue;
     const event = eventRollMult(roll.day, c.shelf);
     const base = rollPay(c.dice, c.level, c.holo, c.mult);
     if (c.dice === roll.sum) out.push({ ...c, pay: base * event, single: false, event });
-    else if (obs && (c.dice === roll.d1 || c.dice === roll.d2)) out.push({ ...c, pay: Math.max(1, Math.round(base * obs)) * event, single: true, event });
   }
   return out;
 }
@@ -274,42 +269,3 @@ export function wonOn(userId: string, day: string) {
   return claimed(userId, day)?.amount ?? 0;
 }
 
-// ---------- El casino: repetir tu tirada ----------
-
-const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
-
-/** Si puede repetir hoy su tirada con el casino y cuándo podrá la próxima vez. */
-export function rerollState(userId: string) {
-  const level = buildingLevel(userId, "casino");
-  const { today, out } = rollClock();
-  const last = (db.prepare("SELECT MAX(ref) AS r FROM coin_ledger WHERE user_id = ? AND kind = 'reroll'").get(userId) as { r: string | null }).r;
-  const every = CASINO_DAYS[level] ?? 0;
-  const wait = last && every ? Math.max(0, every - daysBetween(last, today)) : 0;
-  const usedToday = last === today;
-  return { level, every, wait, usedToday, can: level > 0 && out && !!claimed(userId, today) && wait === 0 && !usedToday };
-}
-
-/** Repite la tirada con dados propios: si sale mejor que la de la escuela, cobra la diferencia. */
-export function rerollToday(userId: string) {
-  const st = rerollState(userId);
-  if (!st.level) throw new UserError("Primero construye el Casino en tu ciudad.");
-  const { today, out } = rollClock();
-  if (!out) throw new UserError("La tirada de hoy todavía no ha salido.");
-  const seen = claimed(userId, today);
-  if (!seen) throw new UserError("Primero mira la tirada de hoy.");
-  if (st.usedToday) throw new UserError("Hoy ya has repetido tu tirada.");
-  if (st.wait) throw new UserError(`Podrás repetir otra vez dentro de ${st.wait} ${st.wait === 1 ? "día" : "días"}.`);
-  const d1 = randomInt(1, 7);
-  const d2 = randomInt(1, 7);
-  const roll = { day: today, d1, d2, sum: d1 + d2 };
-  const hits = hitsFor(userId, roll, new Date());
-  const total = hits.reduce((n, h) => n + h.pay, 0);
-  const extra = Math.max(0, total - seen.amount);
-  db.prepare("INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'reroll', ?, ?)").run(
-    userId,
-    extra,
-    today,
-    `Salió el ${roll.sum}`,
-  );
-  return { ...roll, total, extra, before: seen.amount, hits };
-}

@@ -23,9 +23,7 @@ export type StepId =
   | "social"
   | "piques"
   | "temporada"
-  | "equipo"
-  | "pandillas"
-  | "mundo";
+  | "pandillas";
 
 type Step = { id: StepId; emoji: string; name: string; what: string; href: string; lessons?: number; courses?: number; color: string };
 
@@ -46,9 +44,7 @@ export const PATH: Step[] = [
   { id: "social", emoji: "🤝", name: "Juega con tu equipo", what: "Regala repetidos y haz racha con un compañero", href: "/juego/personajes", lessons: 35, color: "#34c759" },
   { id: "piques", emoji: "⚡", name: "Cartas de pique", what: "Cartas para picar a otros alumnos", href: "/juego/piques", lessons: 40, color: "#ff3b6b" },
   { id: "temporada", emoji: "🌟", name: "La temporada", what: "Premios por subir de nivel en la temporada", href: "/juego/temporada", lessons: 45, color: "#ff2d55" },
-  { id: "equipo", emoji: "🏅", name: "Tu Equipo", what: "La competición de equipos de la escuela", href: "/juego/equipo", lessons: 50, color: "#5b2be0" },
   { id: "pandillas", emoji: "👥", name: "Las pandillas", what: "Crea tu pandilla o únete a una", href: "/juego/pandillas", lessons: 60, color: "#34c759" },
-  { id: "mundo", emoji: "🗺️", name: "El mundo de las pandillas", what: "Las pandillas se reparten el mundo", href: "/juego/mundo", lessons: 70, color: "#1fa37a" },
 ];
 const BY_ID = new Map(PATH.map((s) => [s.id, s]));
 /** Estas ya tienen su propia celebración (la del mapa o la de «¡Nuevo!» de antes): no se avisan dos veces. */
@@ -76,10 +72,7 @@ function legacyOpen(userId: string): Set<StepId> {
   const codes = new Set((db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ?").all(userId) as { code: string }[]).map((r) => r.code));
   const map: Record<string, StepId> = { racha: "racha", tienda: "tienda", retos: "retos", personajes: "personajes", social: "social" };
   for (const [code, id] of Object.entries(map)) if (codes.has(code)) out.add(id);
-  if (db.prepare("SELECT 1 FROM gang_members WHERE user_id = ?").get(userId)) {
-    out.add("pandillas");
-    out.add("mundo");
-  }
+  if (db.prepare("SELECT 1 FROM gang_members WHERE user_id = ?").get(userId)) out.add("pandillas");
   return out;
 }
 

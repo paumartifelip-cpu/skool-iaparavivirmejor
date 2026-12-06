@@ -2,8 +2,6 @@ import "server-only";
 import { db } from "./db";
 import { cached } from "./memo";
 import { excerpt, firstThumb } from "./text";
-import { countryById } from "./world";
-import { gangColor } from "./world-rules";
 import { lastWeekStar } from "./weekly";
 
 /**
@@ -38,7 +36,6 @@ const BG = [
   "linear-gradient(150deg,#64d2ff,#5e5ce6)",
 ];
 const bgFor = (s: string) => BG[[...s].reduce((n, c) => n + c.charCodeAt(0), 0) % BG.length];
-const flag = (id: string) => String.fromCodePoint(...[...id].map((c) => 0x1f1a5 + c.charCodeAt(0)));
 
 function schoolNews(): Slide[] {
   const out: Slide[] = [];
@@ -54,28 +51,6 @@ function schoolNews(): Slide[] {
       href: `/members/${star.user_id}`,
       cta: "Ver su perfil",
       at: "", // siempre la primera
-    });
-  }
-
-  const conquests = db
-    .prepare(
-      `SELECT w.id, w.country, w.at, w.price, g.id AS gang_id, g.name, g.emoji, f.name AS from_name, f.emoji AS from_emoji
-       FROM world_log w JOIN gangs g ON g.id = w.gang_id LEFT JOIN gangs f ON f.id = w.from_gang
-       WHERE w.at >= datetime('now', ?) ORDER BY w.at DESC LIMIT 6`,
-    )
-    .all(`-${DAYS} days`) as { id: number; country: string; at: string; price: number; gang_id: string; name: string; emoji: string; from_name: string | null; from_emoji: string | null }[];
-  for (const c of conquests) {
-    const country = countryById(c.country)?.name ?? c.country;
-    out.push({
-      id: `world:${c.id}`,
-      kicker: c.from_name ? "⚔️ Conquista" : "🌍 Nuevo territorio",
-      title: `${c.emoji} ${c.name} ${c.from_name ? "le quita" : "conquista"} ${country}`,
-      text: c.from_name ? `Se lo quitan a ${c.from_emoji} ${c.from_name} por ${c.price} monedas. Tienen 48 h para vengarse.` : `Por ${c.price} monedas del tesoro de la pandilla.`,
-      emoji: flag(c.country),
-      bg: `radial-gradient(circle at 50% 35%,${gangColor(c.gang_id)},#06122e 80%)`,
-      href: "/juego/mundo",
-      cta: "Ver el mapa",
-      at: c.at,
     });
   }
 

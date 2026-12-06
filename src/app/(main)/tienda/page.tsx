@@ -163,7 +163,7 @@ export default async function TiendaPage({ searchParams }: PageProps<"/tienda">)
             serverNow={now}
             readyAt={chestReadyAt(user.id)}
             odds={CHEST_ODDS}
-            hours={chestHours(user.id)}
+            hours={chestHours()}
           />
 
           <MintBox
@@ -277,8 +277,7 @@ export default async function TiendaPage({ searchParams }: PageProps<"/tienda">)
                 <li className="flex items-center gap-3">
                   <span className="w-6 text-center">🎁</span>
                   <span className="flex-1">
-                    Cofre gratis cada {CHEST_HOURS} horas (menos con el Puerto
-                    de tu ciudad)
+                    Cofre gratis cada {CHEST_HOURS} horas
                   </span>
                   <b className="text-[#8a5a00]">
                     3–60 <Coin />

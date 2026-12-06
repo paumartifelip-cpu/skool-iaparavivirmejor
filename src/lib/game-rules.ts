@@ -179,41 +179,6 @@ export function tierReward(k: number): TierReward {
   return { kind: "coins", amount, label: `${amount} monedas`, emoji: "💰" };
 }
 
-// ---------- Tu ciudad ----------
-
-export type BuildingId = "observatorio" | "fabrica" | "puerto" | "casino";
-export const BUILDING_COST = [150, 400, 900]; // nivel 1, 2 y 3
-export const BUILDINGS: Record<BuildingId, { emoji: string; name: string; what: string; levels: string[] }> = {
-  observatorio: {
-    emoji: "🔭",
-    name: "Observatorio",
-    what: "Tus cromos del 2 al 6 también cobran si su número sale en uno solo de los dados.",
-    levels: ["Cobran la mitad", "Cobran lo normal", "Cobran el doble"],
-  },
-  fabrica: {
-    emoji: "🏭",
-    name: "Fábrica",
-    what: "Cada uno de tus cromos produce más monedas al día.",
-    levels: ["+1 al día por cromo", "+2 al día por cromo", "+3 al día por cromo"],
-  },
-  puerto: {
-    emoji: "⛵",
-    name: "Puerto",
-    what: "Tu cofre gratis se carga antes.",
-    levels: ["Cada 3 horas", "Cada 2 h 30 min", "Cada 2 horas"],
-  },
-  casino: {
-    emoji: "🎰",
-    name: "Casino",
-    what: "Repites tu tirada con tus propios dados. Si sale mejor, cobras la diferencia.",
-    levels: ["Una vez cada 3 días", "Una vez cada 2 días", "Una vez al día"],
-  },
-};
-export const OBSERVATORY_MULT = [0, 0.5, 1, 2];
-export const FACTORY_BONUS = [0, 1, 2, 3];
-export const PORT_HOURS = [4, 3, 2.5, 2];
-export const CASINO_DAYS = [0, 3, 2, 1];
-
 // ---------- Desbloquear poco a poco ----------
 
 export type FeatureId = "tirada" | "familias" | "piques" | "sobres" | "ciudad" | "pandillas";
