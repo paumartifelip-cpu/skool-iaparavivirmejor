@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useSyncExternalStore } from "react";
 
 export type PathNode = {
   id: string;
@@ -17,10 +17,14 @@ export type PathNode = {
   courses?: number;
 };
 
-// El camino sube y baja como en un juego de niveles
-const GAP = 132;
-const WAVE = [0, 46, 74, 46, 0, -46, -74, -46];
-const MID = 100;
+// El camino serpentea en filas, como un tablero: todo a la vista, sin cortes
+const W = 1000;
+const narrowQ = "(max-width: 640px)";
+const sub = (cb: () => void) => {
+  const m = window.matchMedia(narrowQ);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
 
 /**
  * Tu camino: todo el juego en un solo camino. Cada parada se abre aprendiendo (lecciones y cursos).
@@ -29,20 +33,36 @@ const MID = 100;
 export type RankInfo = { label: string; emoji: string; color: string; next: string; mult: number; xp: number; from: number; to: number; left: number; win: number };
 
 export default function PathMap({ steps, lessons, rank }: { steps: PathNode[]; lessons: number; rank: RankInfo }) {
-  const box = useRef<HTMLDivElement>(null);
+  const narrow = useSyncExternalStore(sub, () => window.matchMedia(narrowQ).matches, () => false);
+  const cols = narrow ? 3 : 4;
+  // En el móvil las paradas ocupan más en proporción: filas más altas
+  const ROW = narrow ? 470 : 210;
+  const TOP = narrow ? 150 : 95;
   const next = steps.find((s) => s.state === "next");
   const done = steps.filter((s) => s.state === "open").length;
 
-  // Que la siguiente parada quede a la vista
-  useEffect(() => {
-    const el = box.current?.querySelector<HTMLElement>("[data-next='true']");
-    if (box.current && el) box.current.scrollLeft = el.offsetLeft - box.current.clientWidth / 2 + 60;
-  }, []);
-
-  const pts = steps.map((_, i) => [GAP / 2 + i * GAP, MID + WAVE[i % WAVE.length]] as const);
-  const width = steps.length * GAP;
+  // Posición de cada parada: filas de izquierda a derecha y de derecha a izquierda (en zigzag)
+  const gap = W / cols;
+  const pts = steps.map((_, i) => {
+    const r = Math.floor(i / cols);
+    const c = i % cols;
+    return [gap / 2 + (r % 2 ? cols - 1 - c : c) * gap, TOP + r * ROW] as const;
+  });
+  const H = TOP + (Math.ceil(steps.length / cols) - 1) * ROW + (narrow ? 260 : 130);
+  const ry = ROW / 2;
+  const rx = Math.min(ry, gap / 2 - 25);
+  // La carretera: rectas en cada fila y una curva al final de cada fila
+  const road = (from: number, to: number) => {
+    let d = `M ${pts[from][0]} ${pts[from][1]}`;
+    for (let i = from + 1; i <= to; i++) {
+      const [x, y] = pts[i];
+      const [px, py] = pts[i - 1];
+      d += py === y ? ` L ${x} ${y}` : ` A ${rx} ${ry} 0 0 ${px > W / 2 ? 1 : 0} ${x} ${y}`;
+    }
+    return d;
+  };
   const lastOpen = steps.reduce((n, s, i) => (s.state === "open" ? i : n), 0);
-  const line = (a: number, b: number) => pts.slice(a, b + 1).map(([x, y]) => `${x},${y}`).join(" ");
+  const reach = Math.min(lastOpen + (next ? 1 : 0), steps.length - 1);
 
   return (
     <section id="camino" className="scroll-mt-28">
@@ -99,54 +119,59 @@ export default function PathMap({ steps, lessons, rank }: { steps: PathNode[]; l
         )}
       </div>
 
-      <div
-        ref={box}
-        className="-mx-4 mt-5 overflow-x-auto px-4 pb-2 [mask-image:linear-gradient(90deg,transparent,#000_3%,#000_97%,transparent)] [scrollbar-width:thin]"
-      >
-        <div className="relative" style={{ width, height: 260 }}>
-          <svg className="absolute inset-0" width={width} height={260} aria-hidden>
-            <polyline points={line(0, steps.length - 1)} fill="none" stroke="rgba(255,255,255,.14)" strokeWidth={6} strokeDasharray="2 14" strokeLinecap="round" />
-            <polyline points={line(0, Math.min(lastOpen + 1, steps.length - 1))} fill="none" stroke="#0a84ff" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.85} />
-          </svg>
-          {steps.map((s, i) => {
-            const [x, y] = pts[i];
-            const open = s.state === "open";
-            const isNext = s.state === "next";
-            const circle = (
-              <span
-                className={`ps-sel relative grid place-items-center rounded-full text-[34px] ring-1 ${
-                  open ? "h-[76px] w-[76px] ring-white/25" : isNext ? "h-[84px] w-[84px] ring-[3px] ring-white" : "h-[66px] w-[66px] bg-[#1a1d2b] text-[26px] ring-white/10"
-                }`}
-                style={open || isNext ? { background: `radial-gradient(circle at 30% 25%, ${s.color}, #0b1020 120%)` } : undefined}
-              >
-                {isNext && <span className="absolute inset-0 animate-ping rounded-full ring-2 ring-white/40" />}
-                <span className={open ? "drop-shadow-[0_4px_10px_rgba(0,0,0,.45)]" : isNext ? "opacity-90 grayscale-[.3]" : "opacity-60 grayscale"}>
-                  {open || isNext ? s.emoji : "🔒"}
-                </span>
+      <div className="relative mt-6 w-full" style={{ aspectRatio: `${W} / ${H}` }}>
+        <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${W} ${H}`} aria-hidden>
+          {/* La carretera entera (gris) y lo que ya has recorrido (azul) */}
+          <path d={road(0, steps.length - 1)} fill="none" stroke="rgba(255,255,255,.10)" strokeWidth={44} strokeLinecap="round" strokeLinejoin="round" />
+          <path d={road(0, steps.length - 1)} fill="none" stroke="#151a2e" strokeWidth={34} strokeLinecap="round" strokeLinejoin="round" />
+          {reach > 0 && (
+            <>
+              <path d={road(0, reach)} fill="none" stroke="#0a84ff" strokeWidth={34} strokeLinecap="round" strokeLinejoin="round" opacity={0.9} />
+              <path d={road(0, reach)} fill="none" stroke="rgba(255,255,255,.18)" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" />
+            </>
+          )}
+          <path d={road(0, steps.length - 1)} fill="none" stroke="rgba(255,255,255,.55)" strokeWidth={3} strokeDasharray="14 18" strokeLinecap="round" />
+        </svg>
+        {steps.map((s, i) => {
+          const [x, y] = pts[i];
+          const open = s.state === "open";
+          const isNext = s.state === "next";
+          const circle = (
+            <span
+              className={`ps-sel relative grid place-items-center rounded-full ring-1 ${
+                open
+                  ? "h-[64px] w-[64px] text-[30px] ring-white/30 sm:h-[84px] sm:w-[84px] sm:text-[38px]"
+                  : isNext
+                    ? "h-[70px] w-[70px] text-[32px] ring-[3px] ring-white sm:h-[92px] sm:w-[92px] sm:text-[40px]"
+                    : "h-[54px] w-[54px] bg-[#1a1f33] text-[22px] ring-white/15 sm:h-[70px] sm:w-[70px] sm:text-[28px]"
+              } shadow-[0_14px_30px_-10px_rgba(0,0,0,.8)]`}
+              style={open || isNext ? { background: `radial-gradient(circle at 30% 25%, ${s.color}, #0b1020 125%)` } : undefined}
+            >
+              {isNext && <span className="absolute inset-0 animate-ping rounded-full ring-2 ring-white/40" />}
+              <span className={open ? "drop-shadow-[0_4px_10px_rgba(0,0,0,.45)]" : isNext ? "opacity-90" : "opacity-70 grayscale"}>{open || isNext ? s.emoji : "🔒"}</span>
+              <span className="absolute -left-1 -top-1 grid h-6 w-6 place-items-center rounded-full vm-white text-[12px] font-bold shadow">{i + 1}</span>
+            </span>
+          );
+          return (
+            <div
+              key={s.id}
+              className="absolute flex w-[110px] -translate-x-1/2 -translate-y-[38px] flex-col items-center text-center sm:w-[150px] sm:-translate-y-[46px]"
+              style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }}
+            >
+              {open ? (
+                <Link href={s.href} title={s.what} className="ps-group flex flex-col items-center outline-none">
+                  {circle}
+                </Link>
+              ) : (
+                <span title={s.what}>{circle}</span>
+              )}
+              <span className={`mt-2 rounded-full px-2 py-0.5 text-[12px] font-semibold leading-tight sm:text-[14px] ${open || isNext ? "bg-[#0b1020]/80 text-white" : "text-white/45"}`}>{s.name}</span>
+              <span className={`mt-0.5 text-[11px] leading-tight sm:text-[12px] ${isNext ? "text-[#5eb0ff]" : "text-white/45"}`}>
+                {open ? (i === 0 ? "Empieza aquí" : "✓ Abierto") : isNext ? (s.courses ? "Acaba un curso" : `Faltan ${s.left}`) : s.need}
               </span>
-            );
-            return (
-              <div
-                key={s.id}
-                data-next={isNext}
-                className="absolute flex w-[124px] -translate-x-1/2 -translate-y-[42px] flex-col items-center text-center"
-                style={{ left: x, top: y }}
-              >
-                {open ? (
-                  <Link href={s.href} title={s.what} className="ps-group flex flex-col items-center outline-none">
-                    {circle}
-                  </Link>
-                ) : (
-                  <span title={s.what}>{circle}</span>
-                )}
-                <span className={`mt-2 text-[13px] font-semibold leading-tight ${open ? "text-white" : isNext ? "text-white" : "text-white/45"}`}>{s.name}</span>
-                <span className={`mt-0.5 text-[12px] leading-tight ${isNext ? "text-[#5eb0ff]" : "text-white/40"}`}>
-                  {open ? (i === 0 ? "Empieza aquí" : "✓ Abierto") : isNext ? (s.courses ? "Acaba un curso" : `Faltan ${s.left}`) : s.need}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
