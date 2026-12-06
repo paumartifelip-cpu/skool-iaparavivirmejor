@@ -50,7 +50,7 @@ export default function CardFields({
         <div className="grid min-w-0 flex-1 grid-cols-2 content-start gap-2">
           <input name="card_name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder={fallbackName || "Nombre del personaje"} aria-label="Nombre del personaje" className={`${field} col-span-2`} />
           {showAbility && (
-            <input name="card_ability" value={ability} maxLength={140} onChange={(e) => setAbility(e.target.value)} placeholder="Habilidad (se ve al volverse holográfico)" aria-label="Habilidad especial" className={`${field} col-span-2`} />
+            <input name="card_ability" value={ability} maxLength={140} onChange={(e) => setAbility(e.target.value)} placeholder="Habilidad (se ve al subir a Oro)" aria-label="Habilidad especial" className={`${field} col-span-2`} />
           )}
           <select name="card_rarity" value={rarity} onChange={(e) => setRarity(e.target.value)} aria-label="Rareza" className={field}>
             {Object.entries(RARITY).map(([k, r]) => (
@@ -134,7 +134,7 @@ export default function CardFields({
               className={inputCls}
             />
             <span className="text-xs font-normal text-mute">
-              Se descubre cuando el personaje se vuelve holográfico (curso terminado y todos
+              Se descubre cuando el personaje sube a Oro (curso terminado y todos
               sus tests aprobados).
             </span>
           </label>

@@ -356,6 +356,21 @@ async function addMemberImpl(name: string, email: string): Promise<string> {
   return temp;
 }
 
+/** Contraseña nueva para un miembro que la ha olvidado: se devuelve una sola vez y se cierran sus sesiones. */
+async function resetMemberPasswordImpl(userId: string): Promise<string> {
+  const me = await requireAdmin();
+  if (typeof userId !== "string") throw new UserError("Datos no válidos.");
+  if (userId === me.id) throw new UserError("Tu propia contraseña se cambia en Ajustes.");
+  const target = db.prepare("SELECT email, role FROM users WHERE id = ?").get(userId) as { email: string; role: string } | undefined;
+  if (!target) throw new UserError("Ese miembro ya no existe.");
+  if (target.role === "admin") throw new UserError("A otro administrador no se le cambia la contraseña desde aquí.");
+  const temp = randomBytes(9).toString("base64url"); // 12 caracteres al azar
+  db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(temp), userId);
+  db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+  await audit(me.id, "nueva-contraseña-miembro", target.email);
+  return temp;
+}
+
 async function setRoleImpl(userId: string, role: "admin" | "member") {
   const me = await requireAdmin();
   if (userId === me.id) throw new UserError("No puedes cambiar tu propio rol.");
@@ -439,6 +454,9 @@ export async function changePassword(...args: Parameters<typeof changePasswordIm
 }
 export async function addMember(...args: Parameters<typeof addMemberImpl>) {
   return guard(addMemberImpl, args);
+}
+export async function resetMemberPassword(...args: Parameters<typeof resetMemberPasswordImpl>) {
+  return guard(resetMemberPasswordImpl, args);
 }
 export async function setRole(...args: Parameters<typeof setRoleImpl>) {
   return guard(setRoleImpl, args);

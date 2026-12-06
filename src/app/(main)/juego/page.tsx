@@ -20,6 +20,7 @@ import {
   myDefenses,
   myRecent,
   teamMembers,
+  teamQuietDays,
   fiveOf,
   mondayOf,
   newUnlocks,
@@ -31,7 +32,7 @@ import {
 } from "@/lib/vm";
 import { applyProtectors, autoFive, pendingIntros, protectorsOf, unopenedPacks } from "@/lib/vm-cards";
 import { duoState } from "@/lib/vm-duo";
-import { QUESTIONS, stageLabel, TEAMS } from "@/lib/vm-rules";
+import { DECAY_AFTER_DAYS, QUESTIONS, stageLabel, TEAMS } from "@/lib/vm-rules";
 import { flag } from "@/lib/world-rules";
 import NextGoal from "@/components/game/NextGoal";
 import { GOALS } from "@/lib/game-path";
@@ -84,6 +85,8 @@ export default async function JuegoPage() {
   const intros = open.personajes ? pendingIntros(user) : [];
   // Lo primero que ves: qué hacer ahora (Primeros pasos)
   const goal = admin ? null : nextGoal(user.id);
+  // Desgaste: si nadie del equipo estudia en 3 días, vuestros países pierden defensa cada noche. Se avisa antes y mientras pasa.
+  const quiet = team ? teamQuietDays(team) : null;
 
   return (
     <div className="space-y-10">
@@ -127,6 +130,14 @@ export default async function JuegoPage() {
       </section>
 
       {goal && <NextGoal goal={goal} total={GOALS.length} big />}
+
+      {quiet !== null && quiet >= DECAY_AFTER_DAYS - 1 && (
+        <Link href="/classroom" className="block rounded-[22px] bg-[#ff9f0a]/15 p-5 text-[16px] text-white/85 ring-1 ring-[#ff9f0a]/40 hover:bg-[#ff9f0a]/20">
+          {quiet >= DECAY_AFTER_DAYS
+            ? `⚠️ Vuestros países pierden defensa cada noche: nadie del equipo ha hecho una lección en ${quiet} días. Haz una lección y se para. →`
+            : "⏳ Si nadie del equipo hace una lección hoy, esta noche vuestros países empiezan a perder defensa. Haz una y lo evitas. →"}
+        </Link>
+      )}
 
       <p className="-mt-4 flex flex-wrap gap-5 text-[15px] text-white/60">
         <Link href="/juego/como" className="hover:text-white">❓ Cómo se juega</Link>

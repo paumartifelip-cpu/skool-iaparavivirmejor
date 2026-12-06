@@ -389,6 +389,8 @@ function AbilityBox({ card, isMe }: { card: AlbumItem; isMe: boolean }) {
       </div>
     );
   }
+  // Si su curso no tiene tests, no se promete nada que hoy no se pueda conseguir.
+  if (card.tests === 0) return null;
   const who = isMe ? "Aprueba" : "Cuando apruebe";
   return (
     <div className="rounded-xl border border-dashed border-[#e2b54a] bg-[#fffbeb] p-4">
@@ -396,12 +398,8 @@ function AbilityBox({ card, isMe }: { card: AlbumItem; isMe: boolean }) {
         🔒 Habilidad especial oculta
       </p>
       <p className="mt-1 text-[15px] text-ink-2">
-        {card.tests === 0
-          ? "Este curso todavía no tiene test. Cuando lo tenga, aprobarlo hará el personaje holográfico y desbloqueará su habilidad."
-          : `${who} todos los tests del curso (${card.tests_passed} de ${card.tests}) y el personaje se vuelve holográfico, desbloquea la habilidad y da +15 monedas.`}
-        {!card.unlocked_id &&
-          card.tests > 0 &&
-          " Primero hay que terminar el curso."}
+        {`${who} todos los tests del curso (${card.tests_passed} de ${card.tests}) y el personaje sube a Oro, desbloquea la habilidad y da +15 monedas.`}
+        {!card.unlocked_id && " Primero hay que terminar el curso."}
       </p>
     </div>
   );

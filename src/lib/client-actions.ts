@@ -57,6 +57,7 @@ export const updateProfile = unwrap(S.updateProfile);
 export const changePassword = unwrap(S.changePassword);
 export const addMember = unwrap(S.addMember);
 export const setRole = unwrap(S.setRole);
+export const resetMemberPassword = unwrap(S.resetMemberPassword);
 export const removeMember = unwrap(S.removeMember);
 export const updateAbout = unwrap(S.updateAbout);
 export const ackCelebrations = unwrap(S.ackCelebrations);

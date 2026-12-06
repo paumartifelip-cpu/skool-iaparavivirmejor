@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { schoolDay } from "./today";
 import { levelFor } from "./levels";
 
 /** Lo que se cuenta para los logros de un usuario. */
@@ -115,7 +116,7 @@ export function streakOf(userId: string): { current: number; best: number; days:
   const days = (db.prepare("SELECT day FROM user_days WHERE user_id = ? ORDER BY day DESC LIMIT 400").all(userId) as { day: string }[]).map(
     (r) => r.day
   );
-  const today = new Date().toISOString().slice(0, 10);
+  const today = schoolDay();
   let current = 0;
   if (days.length && dayDiff(today, days[0]) <= 1) {
     current = 1;

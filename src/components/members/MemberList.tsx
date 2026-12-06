@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import Avatar from "@/components/Avatar";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
-import { addMember, removeMember, setRole } from "@/lib/client-actions";
+import { addMember, removeMember, resetMemberPassword, setRole } from "@/lib/client-actions";
 import { sounds } from "@/lib/fx";
 
 export type MemberView = {
@@ -192,6 +192,7 @@ function Showcase({ m, isMe, isAdmin }: { m: MemberView; isMe: boolean; isAdmin:
 
 function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: boolean; isAdmin: boolean; isMe: boolean; onHover: () => void }) {
   const [menu, setMenu] = useState(false);
+  const [newPass, setNewPass] = useState<string | null>(null);
   const [, start] = useTransition();
   const run = (fn: () => Promise<unknown>) =>
     start(async () => {
@@ -232,6 +233,17 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
               >
                 {m.role === "admin" ? "Quitar de admin" : "Hacer admin"}
               </button>
+              {m.role !== "admin" && (
+                <button
+                  className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
+                  onClick={() => {
+                    setMenu(false);
+                    if (confirm(`¿Poner una contraseña nueva a ${m.name}? La de ahora dejará de servir.`)) run(async () => setNewPass(await resetMemberPassword(m.id)));
+                  }}
+                >
+                  Nueva contraseña
+                </button>
+              )}
               <button
                 className="block w-full px-4 py-2 text-left text-[15px] text-badge hover:bg-page"
                 onClick={() => {
@@ -245,7 +257,31 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
           )}
         </div>
       )}
+      {newPass && <NewPassword name={m.name} email={m.email ?? ""} pass={newPass} onClose={() => setNewPass(null)} />}
     </li>
+  );
+}
+
+/** La contraseña nueva de un miembro: se ve una sola vez, para enviársela. */
+function NewPassword({ name, email, pass, onClose }: { name: string; email: string; pass: string; onClose: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const loginUrl = typeof window !== "undefined" ? `${window.location.origin}/login` : "/login";
+  const text = `Entra en ${loginUrl}\nEmail: ${email}\nContraseña: ${pass}\n(Puedes cambiarla en Ajustes.)`;
+  return (
+    <Modal title={`Contraseña nueva de ${name}`} onClose={onClose}>
+      <div className="space-y-4">
+        <p className="text-[15px]">Envíale estos datos (la contraseña solo se ve ahora; se han cerrado sus sesiones abiertas):</p>
+        <pre className="whitespace-pre-wrap rounded-lg bg-page p-4 text-sm">{text}</pre>
+        <div className="flex justify-end gap-2">
+          <button className={btnGhost} onClick={() => (navigator.clipboard.writeText(text), setCopied(true))}>
+            {copied ? "Copiado ✓" : "Copiar"}
+          </button>
+          <button className={btnPrimary} onClick={onClose}>
+            Hecho
+          </button>
+        </div>
+      </div>
+    </Modal>
   );
 }
 

@@ -26,6 +26,7 @@ function retoProgress(userId: string): [number, number] {
 /** Cuánto llevas de cada objetivo (have/need). */
 function progress(userId: string): Record<GoalId, [number, number]> {
   return {
+    primera: [n("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ?", userId), 1],
     pais: [n("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND status = 'terminado' AND won = 1", userId), 1],
     sobre: [n("SELECT COUNT(*) AS n FROM vm_packs WHERE user_id = ? AND opened_at IS NOT NULL", userId), 1],
     lecciones: [n("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ?", userId), 3],

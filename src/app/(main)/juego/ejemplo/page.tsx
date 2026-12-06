@@ -123,7 +123,7 @@ export default async function EjemploPage() {
                 <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: rn.color }} />
               </div>
               <p className="mt-1 text-[13px] text-white/55">
-                {xp.toLocaleString("es-ES")} XP · cada victoria le da {scaled(PRIZE.win, rank)} monedas (×{prizeMult(rank).toFixed(1)})
+                {xp.toLocaleString("es-ES")} puntos de rango · cada victoria le da {scaled(PRIZE.win, rank)} monedas (×{prizeMult(rank).toFixed(1)})
               </p>
             </div>
           </div>
@@ -162,7 +162,7 @@ export default async function EjemploPage() {
           <p className="text-[14px] text-white/60">Le falta «Comenta en la comunidad» para el cofre sorpresa.</p>
         </div>
         <div className="rounded-[22px] bg-white/[.05] p-5 ring-1 ring-white/10">
-          <p className="text-[13px] font-semibold uppercase tracking-[.18em] text-white/60">Reto de la semana</p>
+          <p className="text-[13px] font-semibold uppercase tracking-[.18em] text-white/60">Misión de la semana</p>
           <p className="mt-1 text-[20px] font-bold">Gana 8 partidas · 5/8</p>
           <p className="text-[14px] text-white/60">Premio: 30 monedas.</p>
         </div>

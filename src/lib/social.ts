@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { schoolDay } from "./today";
 import { xpOf, xpSql } from "./game-rank";
 import { levelFor } from "./levels";
 
@@ -39,7 +40,7 @@ export function levelOf(userId: string): number {
 
 /** Marca al usuario como conectado (como mucho una vez por minuto). */
 export function touchUser(userId: string) {
-  db.prepare("INSERT OR IGNORE INTO user_days (user_id, day) VALUES (?, date('now'))").run(userId);
+  db.prepare("INSERT OR IGNORE INTO user_days (user_id, day) VALUES (?, ?)").run(userId, schoolDay());
   db.prepare(
     "UPDATE users SET last_seen_at = datetime('now') WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < datetime('now', '-1 minute'))"
   ).run(userId);

@@ -33,7 +33,7 @@ export default async function RetosPage() {
       steps={[
         ["Elige un puzle", "Cada uno pide personajes repetidos de una forma distinta."],
         ["Pon tus repetidas", "O pulsa «Rellenar solo» y lo hace por ti."],
-        ["Llévate el premio", "Monedas, sobres o una carta especial."],
+        ["Llévate el premio", "Monedas, sobres o un personaje especial."],
       ]}
     >
       <SbcBoard sbcs={SBCS} done={done} copies={copies} />

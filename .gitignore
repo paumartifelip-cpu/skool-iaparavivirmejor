@@ -51,3 +51,7 @@ next-env.d.ts
 *.sqlite
 *.sqlite3
 /backups/
+
+# Restos de la prueba de Cloudflare (rama migracion-supabase)
+.open-next/
+.wrangler/

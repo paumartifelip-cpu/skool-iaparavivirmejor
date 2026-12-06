@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Modal from "@/components/Modal";
 import { ackNotices } from "@/lib/client-actions";
@@ -13,7 +14,10 @@ const noop = () => () => {};
 export default function GameNotices({ items }: { items: Notice[] }) {
   const [i, setI] = useState(0);
   const mounted = useSyncExternalStore(noop, () => true, () => false);
-  const current = items[i];
+  // Dentro de una lección no se interrumpe: los avisos esperan a que salga a otra página (no se marcan como vistos).
+  const path = usePathname();
+  const inLesson = path.startsWith("/classroom/") || path.startsWith("/ver/");
+  const current = inLesson ? undefined : items[i];
   useEffect(() => {
     if (!mounted || !current) return;
     const t = setTimeout(() => {

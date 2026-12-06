@@ -15,9 +15,9 @@ type Step = { id: StepId; emoji: string; name: string; what: string; href: strin
 
 export const PATH: Step[] = [
   { id: "mapa", emoji: "🌍", name: "Jugar", what: "Conquista países con tu equipo respondiendo preguntas de los cursos", href: "/juego", color: "#2f6bff" },
-  { id: "carta", emoji: "🪪", name: "Tu carta", what: "Tu carta de alumno, que mejora contigo", href: "/juego/carta", color: "#c8a24a" },
+  { id: "carta", emoji: "🪪", name: "Tu ficha", what: "Tu ficha de alumno, que mejora contigo", href: "/juego/carta", color: "#c8a24a" },
   { id: "racha", emoji: "🔥", name: "La racha", what: "Cada día que aprendes o juegas, tu racha sube", href: "/juego/objetivos", color: "#ff6b00" },
-  { id: "personajes", emoji: "🃏", name: "Mi equipo", what: "Lleva 5 personajes: sus habilidades te ayudan en el mapa", href: "/juego/personajes", color: "#bf5af2" },
+  { id: "personajes", emoji: "🃏", name: "Mis personajes", what: "Lleva 5 personajes: sus habilidades te ayudan en el mapa", href: "/juego/personajes", color: "#bf5af2" },
   { id: "tienda", emoji: "🛒", name: "La tienda", what: "Personajes, sobres, el cofre gratis y más con tus monedas", href: "/juego/tienda", color: "#ffb400" },
   { id: "retos", emoji: "⚔️", name: "Retar a otros equipos", what: "Ataca países de otros equipos y róbaselos", href: "/juego", color: "#ff453a" },
   { id: "puzles", emoji: "🧩", name: "Puzles", what: "Entrega copias repetidas a cambio de premios", href: "/juego/retos", color: "#0a84ff" },
@@ -27,19 +27,21 @@ export const PATH: Step[] = [
 ];
 const BY_ID = new Map(PATH.map((s) => [s.id, s]));
 
-export type GoalId = "pais" | "sobre" | "lecciones" | "reto" | "puzle" | "curso" | "partidas" | "nivel";
+export type GoalId = "primera" | "pais" | "sobre" | "lecciones" | "reto" | "puzle" | "curso" | "partidas" | "nivel";
 export type Reward = { coins?: number; packs?: number; card?: boolean };
 
 /** Los Primeros pasos, en orden. Cada uno enseña una sola cosa y abre la siguiente parte del juego. */
 export const GOALS: { id: GoalId; emoji: string; goal: string; how: string; href: string; go: string; reward: Reward; opens: StepId | null; need?: number }[] = [
+  // Lo primero es aprender: las preguntas del juego salen de las lecciones.
+  { id: "primera", emoji: "📘", goal: "Haz tu primera lección", how: "Las preguntas del juego salen de los cursos. Empieza por una lección (la de «Tu siguiente paso», en Cursos).", href: "/classroom", go: "Aprender", reward: { coins: 20 }, opens: null },
   { id: "pais", emoji: "⚔️", goal: "Gana tu primer país", how: "Toca un país libre del mapa y acierta las preguntas.", href: "/juego", go: "Jugar", reward: { card: true, packs: 1 }, opens: "personajes" },
-  { id: "sobre", emoji: "🎁", goal: "Abre tu sobre", how: "En Mi equipo, abre el sobre que te ha tocado.", href: "/juego/personajes", go: "Abrir", reward: { coins: 30 }, opens: "tienda" },
+  { id: "sobre", emoji: "🎁", goal: "Abre tu sobre", how: "En Mis personajes, abre el sobre que te ha tocado.", href: "/juego/personajes", go: "Abrir", reward: { coins: 30 }, opens: "tienda" },
   { id: "lecciones", emoji: "📘", goal: "Haz 3 lecciones", how: "Las preguntas del juego salen de los cursos: cuanto más aprendes, mejor juegas.", href: "/classroom", go: "Aprender", reward: { coins: 40 }, opens: "retos", need: 3 },
   { id: "reto", emoji: "🔥", goal: "Reta a otro equipo", how: "Ataca un país de otro equipo. Si ganas, es vuestro.", href: "/juego", go: "Jugar", reward: { packs: 1 }, opens: "puzles" },
   { id: "puzle", emoji: "🧩", goal: "Completa un Puzle", how: "Entrega las copias que te pide y llévate su premio.", href: "/juego/retos", go: "Puzles", reward: { coins: 60 }, opens: "ciudades" },
   { id: "curso", emoji: "🎓", goal: "Termina tu primer curso", how: "Acaba todas sus lecciones: te llevas su personaje y su certificado.", href: "/classroom", go: "Aprender", reward: { packs: 2 }, opens: "divisiones" },
   { id: "partidas", emoji: "🎮", goal: "Juega 10 partidas", how: "Ganes o pierdas, cada partida cuenta.", href: "/juego", go: "Jugar", reward: { coins: 80 }, opens: "social", need: 10 },
-  { id: "nivel", emoji: "⬆️", goal: "Sube un personaje de nivel", how: "Junta copias repetidas y súbelo en Mi equipo.", href: "/juego/personajes", go: "Mi equipo", reward: { packs: 3 }, opens: null },
+  { id: "nivel", emoji: "⬆️", goal: "Sube un personaje de nivel", how: "Junta copias repetidas y súbelo en Mis personajes.", href: "/juego/personajes", go: "Mis personajes", reward: { packs: 3 }, opens: null },
 ];
 
 export type PathStep = Step & { state: "open" | "next" | "locked"; goal: (typeof GOALS)[number] | null; goalIndex: number };

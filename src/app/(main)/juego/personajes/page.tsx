@@ -43,7 +43,7 @@ export default async function PersonajesPage() {
       <VmOverlays unlocks={[]} intros={pendingIntros(user)} />
       <div>
         <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">Personajes</p>
-        <h1 className="mt-2 text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px]">Tu equipo de personajes</h1>
+        <h1 className="mt-2 text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px]">Tus personajes</h1>
         <p className="mt-3 max-w-[620px] text-[17px] text-white/60">Las preguntas las ganas tú. Tus personajes deciden cuánto vale cada victoria y cuánto aguantan vuestros países.</p>
       </div>
       <VmCards

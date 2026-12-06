@@ -175,7 +175,7 @@ export function PackOpening({
         ) : (
           <Fragment key="cards">
             <p className="text-[22px] font-bold">
-              {done ? "¡Sobre abierto!" : "Toca cada carta para darle la vuelta"}
+              {done ? "¡Sobre abierto!" : "Toca cada personaje para darle la vuelta"}
             </p>
             <div className={`flex flex-wrap justify-center gap-4 ${many ? "max-w-[760px]" : ""}`}>
               {drops.map((d, i) => (

@@ -43,7 +43,7 @@ export default async function ObjetivosPage() {
             <div className="mt-1.5 h-1.5 w-40 overflow-hidden rounded-full bg-white/10">
               <span className="block h-full rounded-full" style={{ width: `${((rank.xp - rank.from) / (rank.to - rank.from)) * 100}%`, background: rank.color }} />
             </div>
-            <p className="mt-1 text-[13px] text-white/55">Premios del juego ×{rank.mult.toFixed(2)} · faltan {rank.left} XP</p>
+            <p className="mt-1 text-[13px] text-white/55">Cuanto más rango, más monedas · faltan {rank.left} puntos</p>
           </div>
         </div>
       </header>
