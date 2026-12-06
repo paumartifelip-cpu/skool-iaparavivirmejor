@@ -1,10 +1,7 @@
-import fs from "node:fs";
-import path from "node:path";
-import { Readable, Transform } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE, userFromToken } from "@/lib/auth";
-import { UPLOADS_DIR, newId } from "@/lib/db";
+import { newId } from "@/lib/db";
+import { deleteFile, PLATFORM_MAX_BYTES, saveFile } from "@/lib/files";
 import { allow, LIMITS } from "@/lib/rate-limit";
 
 const ALLOWED: Record<string, string[]> = {
@@ -18,9 +15,10 @@ const MAX_BYTES = 5 * 1024 ** 3; // 5 GB (admin)
 const MEMBER_MAX_BYTES = 10 * 1024 ** 2; // 10 MB: los miembros solo suben su foto de perfil
 
 /** Comprueba por los primeros bytes que una imagen es de verdad una imagen. */
-function looksLikeImage(head: Buffer, ext: string): boolean {
-  const hex = head.subarray(0, 12).toString("hex");
-  const ascii = head.subarray(0, 12).toString("latin1");
+function looksLikeImage(head: Uint8Array, ext: string): boolean {
+  const first = head.subarray(0, 12);
+  const hex = Array.from(first, (b) => b.toString(16).padStart(2, "0")).join("");
+  const ascii = String.fromCharCode(...first);
   if (ext === ".jpg" || ext === ".jpeg") return hex.startsWith("ffd8ff");
   if (ext === ".png") return hex.startsWith("89504e470d0a1a0a");
   if (ext === ".gif") return ascii.startsWith("GIF8");
@@ -47,47 +45,43 @@ function sameOrigin(req: NextRequest): boolean {
 
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return Response.json({ error: "Origen no permitido" }, { status: 403 });
-  const user = userFromToken(req.cookies.get(SESSION_COOKIE)?.value);
+  const user = await userFromToken(req.cookies.get(SESSION_COOKIE)?.value);
   if (!user) return Response.json({ error: "No autorizado" }, { status: 401 });
   const kind = req.nextUrl.searchParams.get("kind") ?? "";
   const isAdmin = user.role === "admin";
   if (!isAdmin && kind !== "public") return Response.json({ error: "No autorizado" }, { status: 403 });
   if (!allow(user, "upload")) return Response.json({ error: LIMITS.upload.message }, { status: 429 });
-  const limit = isAdmin ? MAX_BYTES : MEMBER_MAX_BYTES;
-  const original = decodeURIComponent(req.headers.get("x-filename") ?? "");
-  const ext = path.extname(original).toLowerCase();
+  const limit = Math.min(isAdmin ? MAX_BYTES : MEMBER_MAX_BYTES, PLATFORM_MAX_BYTES);
+  let original = "";
+  try {
+    original = decodeURIComponent(req.headers.get("x-filename") ?? "").slice(0, 200);
+  } catch {
+    return Response.json({ error: "Nombre de archivo no válido" }, { status: 400 });
+  }
+  const ext = (/\.[a-z0-9]{1,5}$/i.exec(original)?.[0] ?? "").toLowerCase();
   if (!Object.hasOwn(ALLOWED, kind) || !ALLOWED[kind].includes(ext)) {
     return Response.json({ error: `Tipo de archivo no permitido (${ext || "sin extensión"})` }, { status: 400 });
   }
   const size = Number(req.headers.get("content-length") ?? 0);
-  const tooBig = `El archivo es demasiado grande (máx. ${isAdmin ? "5 GB" : "10 MB"})`;
+  const tooBig = `El archivo es demasiado grande (máx. ${limit >= 1024 ** 3 ? `${Math.round(limit / 1024 ** 3)} GB` : `${Math.round(limit / 1024 ** 2)} MB`})`;
   if (size > limit) return Response.json({ error: tooBig }, { status: 413 });
   if (!req.body) return Response.json({ error: "Archivo vacío" }, { status: 400 });
 
-  const dir = path.join(UPLOADS_DIR, kind);
-  fs.mkdirSync(dir, { recursive: true });
   const name = `${newId()}${ext}`;
-  const dest = path.join(/*turbopackIgnore: true*/ dir, name);
-  // Contamos los bytes de verdad (la cabecera Content-Length puede mentir o faltar).
-  let received = 0;
-  let head = Buffer.alloc(0);
-  const counter = new Transform({
-    transform(chunk: Buffer, _enc, cb) {
-      received += chunk.length;
-      if (head.length < 16) head = Buffer.concat([head, chunk.subarray(0, 16)]);
-      if (received > limit) return cb(new Error("too-big"));
-      cb(null, chunk);
-    },
-  });
+  const key = `${kind}/${name}`;
+  // Se cuentan los bytes de verdad (la cabecera Content-Length puede mentir o faltar).
+  let saved: { size: number; head: Uint8Array };
   try {
-    await pipeline(Readable.fromWeb(req.body as import("node:stream/web").ReadableStream), counter, fs.createWriteStream(dest));
+    saved = await saveFile(key, req.body, limit, size);
   } catch (e) {
-    fs.rmSync(dest, { force: true });
-    if ((e as Error).message === "too-big") return Response.json({ error: tooBig }, { status: 413 });
+    await deleteFile(key).catch(() => {});
+    const msg = (e as Error).message;
+    if (msg === "too-big") return Response.json({ error: tooBig }, { status: 413 });
+    if (msg === "no-length") return Response.json({ error: "Falta el tamaño del archivo" }, { status: 411 });
     return Response.json({ error: "La subida se interrumpió" }, { status: 500 });
   }
-  if (received === 0 || ((kind === "image" || kind === "public") && !looksLikeImage(head, ext))) {
-    fs.rmSync(dest, { force: true });
+  if (saved.size === 0 || ((kind === "image" || kind === "public") && !looksLikeImage(saved.head, ext))) {
+    await deleteFile(key).catch(() => {});
     return Response.json({ error: "El archivo no es una imagen válida" }, { status: 400 });
   }
   return Response.json({ url: `/media/${kind}/${name}`, name: original });

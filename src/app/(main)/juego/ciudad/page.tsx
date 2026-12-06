@@ -10,10 +10,10 @@ export const metadata = { title: "Ciudades" };
 /** Ciudades: cuando tu equipo conquista un país, compras ciudades en él y te dan ventajas. */
 export default async function CiudadPage({ searchParams }: PageProps<"/juego/ciudad">) {
   const user = await requireUser();
-  const gate = pathGate(user, "ciudades");
+  const gate = await pathGate(user, "ciudades");
   if (gate) return <PathLocked step={gate} />;
-  const coins = balanceOf(user.id);
-  const view = cityView(user.id);
+  const coins = await balanceOf(user.id);
+  const view = await cityView(user.id);
   const pais = (await searchParams).pais;
   return (
     <div className="space-y-8">

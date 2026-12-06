@@ -32,7 +32,7 @@ const ledger = db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, 
 
 async function claimTierImpl(k: number) {
   const user = await player();
-  const st = seasonState(user.id);
+  const st = await seasonState(user.id);
   if (!Number.isInteger(Number(k))) throw new UserError("Ese escalón no existe.");
   const t = st.tiers.find((x) => x.k === Number(k));
   if (!t) throw new UserError("Ese escalón no existe.");
@@ -40,32 +40,32 @@ async function claimTierImpl(k: number) {
   if (t.claimed) throw new UserError("Este premio ya lo has recogido.");
   const r = t.reward;
   const ref = `${st.n}:${t.k}`;
-  let drops: ReturnType<typeof packDropsFor> = [];
+  let drops: Awaited<ReturnType<typeof packDropsFor>> = [];
   let text = "";
-  tx(() => {
-    db.prepare("INSERT INTO season_claims (user_id, season, tier) VALUES (?, ?, ?)").run(user.id, st.n, t.k);
-    if (r.kind === "coins") {
-      ledger.run(user.id, r.amount, "season", ref, `Escalón ${t.k}`);
-      text = `+${r.amount} monedas`;
-    } else if (r.kind === "pack") {
-      const ids = grantPack(user.id, r.pack);
-      if (ids.length) {
-        drops = packDropsFor(user.id, ids);
-        text = `${r.label}: ${ids.length} copias para tus personajes`;
-      } else {
-        ledger.run(user.id, 50, "season", ref, `Escalón ${t.k} (aún sin personajes)`);
-        text = "+50 monedas (aún no tienes personajes para el sobre)";
-      }
-    } else if (r.kind === "frame") {
-      db.prepare("UPDATE users SET frame = ? WHERE id = ?").run(r.frame, user.id);
-      text = `${FRAMES[r.frame].name} puesto en tu foto`;
-    } else {
-      db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").run(randomBytes(8).toString("hex"), user.id, st.card.id);
-      text = `¡Tienes el personaje «${st.card.name}»!`;
-    }
-  });
+  await tx(async () => {
+        await db.prepare("INSERT INTO season_claims (user_id, season, tier) VALUES (?, ?, ?)").run(user.id, st.n, t.k);
+        if (r.kind === "coins") {
+          await ledger.run(user.id, r.amount, "season", ref, `Escalón ${t.k}`);
+          text = `+${r.amount} monedas`;
+        } else if (r.kind === "pack") {
+          const ids = await grantPack(user.id, r.pack);
+          if (ids.length) {
+            drops = await packDropsFor(user.id, ids);
+            text = `${r.label}: ${ids.length} copias para tus personajes`;
+          } else {
+            await ledger.run(user.id, 50, "season", ref, `Escalón ${t.k} (aún sin personajes)`);
+            text = "+50 monedas (aún no tienes personajes para el sobre)";
+          }
+        } else if (r.kind === "frame") {
+          await db.prepare("UPDATE users SET frame = ? WHERE id = ?").run(r.frame, user.id);
+          text = `${FRAMES[r.frame].name} puesto en tu foto`;
+        } else {
+          await db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").run(randomBytes(8).toString("hex"), user.id, st.card.id);
+          text = `¡Tienes el personaje «${st.card.name}»!`;
+        }
+      });
   revalidatePath("/", "layout");
-  return { text, drops, balance: balanceOf(user.id) };
+  return { text, drops, balance: await balanceOf(user.id) };
 }
 
 async function setFrameImpl(frame: string | null) {
@@ -75,11 +75,11 @@ async function setFrameImpl(frame: string | null) {
     // Los de bronce, plata y oro se ganan en el pase de temporada; los demás se compran en el mercado.
     const k = SEASON_FRAMES[frame as FrameId];
     const has = k
-      ? db.prepare("SELECT 1 FROM season_claims WHERE user_id = ? AND tier = ?").get(user.id, k)
-      : db.prepare("SELECT 1 FROM user_items WHERE user_id = ? AND item_id = ?").get(user.id, `frame:${frame}`);
+      ? await db.prepare("SELECT 1 FROM season_claims WHERE user_id = ? AND tier = ?").get(user.id, k)
+      : await db.prepare("SELECT 1 FROM user_items WHERE user_id = ? AND item_id = ?").get(user.id, `frame:${frame}`);
     if (!has) throw new UserError("Aún no tienes ese marco.");
   }
-  db.prepare("UPDATE users SET frame = ? WHERE id = ?").run(frame, user.id);
+  await db.prepare("UPDATE users SET frame = ? WHERE id = ?").run(frame, user.id);
   revalidatePath("/", "layout");
   return true;
 }
@@ -88,14 +88,14 @@ async function setFrameImpl(frame: string | null) {
 
 async function ackNoticesImpl() {
   const user = await player();
-  db.prepare("UPDATE game_notices SET seen_at = datetime('now') WHERE user_id = ? AND seen_at IS NULL").run(user.id);
+  await db.prepare("UPDATE game_notices SET seen_at = datetime('now') WHERE user_id = ? AND seen_at IS NULL").run(user.id);
   return true;
 }
 
 /** Primeros pasos: reclamar el premio del objetivo que toca (y abrir lo que trae). */
 async function claimObjectiveImpl(goal: string) {
   const user = await player();
-  const r = claimGoal(user.id, goal);
+  const r = await claimGoal(user.id, goal);
   revalidatePath("/", "layout");
   return r;
 }

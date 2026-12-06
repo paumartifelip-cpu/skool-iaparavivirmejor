@@ -45,7 +45,7 @@ export default async function EjemploPage() {
   if (user.role !== "admin") notFound();
 
   const byId = new Map(WORLD.map((c) => [c.id, c]));
-  const countries = mapView(null).countries.map((c) => {
+  const countries = (await mapView(null)).countries.map((c) => {
     const w = byId.get(c.id)!;
     let roll = hash(c.id) % 100;
     let owner: TeamId | null = null;
@@ -69,12 +69,12 @@ export default async function EjemploPage() {
   const pct = ((xp - rankXp(rank)) / (rankXp(rank + 1) - rankXp(rank))) * 100;
 
   // Sus personajes: de verdad, pero elegidos al azar fijo (27 de todos)
-  const all = db
-    .prepare(
-      `SELECT k.id, k.name, COALESCE(k.image, c.cover) AS image, k.rarity, k.ability, c.shelf, k.course_id
+  const all = await db
+      .prepare(
+        `SELECT k.id, k.name, COALESCE(k.image, c.cover) AS image, k.rarity, k.ability, c.shelf, k.course_id
        FROM cards k LEFT JOIN courses c ON c.id = k.course_id WHERE k.active = 1 AND (k.course_id IS NULL OR c.published = 1)`,
-    )
-    .all() as { id: string; name: string; image: string | null; rarity: string; ability: string; shelf: string | null; course_id: string | null }[];
+      )
+      .all() as { id: string; name: string; image: string | null; rarity: string; ability: string; shelf: string | null; course_id: string | null }[];
   const owned = [...all].sort((a, b) => hash(a.id) - hash(b.id)).slice(0, 27).map((c, i) => {
     const level = i < 2 ? 5 : i < 6 ? 3 + (hash(c.id) % 2) : i < 14 ? 2 : 1;
     const version = i === 0 ? "Icono" : i < 4 ? "Oro" : "Normal";

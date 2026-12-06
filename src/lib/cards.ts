@@ -41,10 +41,10 @@ function numbered<T extends Omit<Card, "number">>(rows: T[]): (T & { number: num
 }
 
 /** Todos los cromos activos con el estado del usuario. */
-export function getAlbum(userId: string): AlbumCard[] {
-  const rows = db
-    .prepare(
-      `SELECT ${CARD_SELECT}, u.id AS unlocked_id, u.unlocked_at, u.earned_at, u.holo_at, u.level, u.copies,
+export async function getAlbum(userId: string): Promise<AlbumCard[]> {
+  const rows = await db
+      .prepare(
+        `SELECT ${CARD_SELECT}, u.id AS unlocked_id, u.unlocked_at, u.earned_at, u.holo_at, u.level, u.copies,
          (SELECT COUNT(*) FROM lessons l WHERE l.course_id = k.course_id AND l.published = 1) AS total,
          (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
             WHERE l.course_id = k.course_id AND l.published = 1 AND p.user_id = ?) AS done
@@ -53,20 +53,20 @@ export function getAlbum(userId: string): AlbumCard[] {
        LEFT JOIN user_cards u ON u.card_id = k.id AND u.user_id = ?
        WHERE k.active = 1 AND (k.course_id IS NULL OR c.published = 1)
        ${CARD_ORDER}`
-    )
-    .all(userId, userId) as Omit<AlbumCard, "number">[];
+      )
+      .all(userId, userId) as Omit<AlbumCard, "number">[];
   return numbered(rows);
 }
 
 /** Todos los cromos (también inactivos), para el administrador. */
-export function listAllCards(): Card[] {
+export async function listAllCards(): Promise<Card[]> {
   return numbered(
-    db.prepare(`SELECT ${CARD_SELECT} FROM cards k LEFT JOIN courses c ON c.id = k.course_id ${CARD_ORDER}`).all() as Omit<Card, "number">[]
+    await db.prepare(`SELECT ${CARD_SELECT} FROM cards k LEFT JOIN courses c ON c.id = k.course_id ${CARD_ORDER}`).all() as Omit<Card, "number">[]
   );
 }
 
-export function getCardByCourse(courseId: string): Card | undefined {
-  return listAllCards().find((c) => c.course_id === courseId);
+export async function getCardByCourse(courseId: string): Promise<Card | undefined> {
+  return (await listAllCards()).find((c) => c.course_id === courseId);
 }
 
 export type UnlockedCard = Card & {
@@ -80,36 +80,36 @@ export type UnlockedCard = Card & {
 };
 
 /** Un cromo conseguido (para la página pública de compartir y el certificado). */
-export function getUnlocked(unlockedId: string): UnlockedCard | undefined {
-  const row = db
-    .prepare(
-      `SELECT ${CARD_SELECT}, u.id AS unlocked_id, u.unlocked_at, u.earned_at, u.holo_at, us.id AS user_id, us.name AS user_name, us.avatar AS user_avatar
+export async function getUnlocked(unlockedId: string): Promise<UnlockedCard | undefined> {
+  const row = await db
+      .prepare(
+        `SELECT ${CARD_SELECT}, u.id AS unlocked_id, u.unlocked_at, u.earned_at, u.holo_at, us.id AS user_id, us.name AS user_name, us.avatar AS user_avatar
        FROM user_cards u
        JOIN cards k ON k.id = u.card_id
        LEFT JOIN courses c ON c.id = k.course_id
        JOIN users us ON us.id = u.user_id
        WHERE u.id = ?`
-    )
-    .get(unlockedId) as Omit<UnlockedCard, "number"> | undefined;
+      )
+      .get(unlockedId) as Omit<UnlockedCard, "number"> | undefined;
   if (!row) return undefined;
-  const number = listAllCards().find((c) => c.id === row.id)?.number ?? 0;
+  const number = (await listAllCards()).find((c) => c.id === row.id)?.number ?? 0;
   return { ...row, number };
 }
 
 /** Id del certificado (cromo conseguido) del usuario en un curso, si ya lo terminó. */
-export function getCertificateId(userId: string, courseId: string): string | null {
-  const r = db
-    .prepare("SELECT u.id FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.course_id = ? AND u.earned_at IS NOT NULL LIMIT 1")
-    .get(userId, courseId) as { id: string } | undefined;
+export async function getCertificateId(userId: string, courseId: string): Promise<string | null> {
+  const r = await db
+      .prepare("SELECT u.id FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.course_id = ? AND u.earned_at IS NOT NULL LIMIT 1")
+      .get(userId, courseId) as { id: string } | undefined;
   return r?.id ?? null;
 }
 
-export function countActiveCards(): number {
-  return (db.prepare("SELECT COUNT(*) AS n FROM cards WHERE active = 1").get() as { n: number }).n;
+export async function countActiveCards(): Promise<number> {
+  return (await db.prepare("SELECT COUNT(*) AS n FROM cards WHERE active = 1").get() as { n: number }).n;
 }
 
-export function getOwnerName(): string {
-  const r = db.prepare("SELECT name FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1").get() as
+export async function getOwnerName(): Promise<string> {
+  const r = await db.prepare("SELECT name FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1").get() as
     | { name: string }
     | undefined;
   return r?.name ?? "";

@@ -7,7 +7,7 @@ export default async function CalendarPage() {
   const user = await requireUser();
   return (
     <CalendarView
-      events={listEvents()}
+      events={await listEvents()}
       isAdmin={user.role === "admin"}
       // Para el botón «Clase del lunes» (solo lo ve el administrador)
       mondayClass={user.role === "admin" ? nextMondayClass().toISOString() : undefined}

@@ -8,8 +8,8 @@ import { isOnline, listMembers, memberEmails, timeAgo } from "@/lib/social";
 export default async function MembersPage() {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
-  const emails = isAdmin ? memberEmails() : null;
-  const members = listMembers().map((m) => ({
+  const emails = isAdmin ? await memberEmails() : null;
+  const members = (await listMembers()).map((m) => ({
     id: m.id,
     name: m.name,
     email: emails?.get(m.id) ?? null,

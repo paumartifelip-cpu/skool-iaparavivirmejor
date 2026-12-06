@@ -12,15 +12,15 @@ export const metadata = { title: "Ataque" };
 /** Un ataque: responder sus preguntas y, al acabar, ver cómo ha ido. */
 export default async function AtaquePage({ params }: PageProps<"/juego/ataque/[id]">) {
   const user = await requireUser();
-  vmTick();
-  const a = getAttack((await params).id);
+  await vmTick();
+  const a = await getAttack((await params).id);
   if (!a) notFound();
   const mine = a.user_id === user.id;
-  const team = teamOf(user.id);
+  const team = await teamOf(user.id);
   if (!mine && user.role !== "admin" && team !== a.team && team !== a.defender_team) notFound();
-  const s = attackSummary(a);
+  const s = await attackSummary(a);
   if (mine && a.status === "jugando") {
-    const resumed = !!db.prepare("SELECT 1 FROM vm_answers WHERE attack_id = ? AND side = 'a'").get(a.id);
+    const resumed = !!await db.prepare("SELECT 1 FROM vm_answers WHERE attack_id = ? AND side = 'a'").get(a.id);
     const sub = a.kind === "guiado" ? "Tu primer ataque · 3 preguntas" : a.kind === "reto" ? "Reto · 5 preguntas" : "País libre · 5 preguntas";
     return <VmRun attackId={a.id} side="a" title={`${flag(a.country)} ${s.countryName}`} subtitle={sub} resumed={resumed} />;
   }

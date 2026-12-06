@@ -13,22 +13,22 @@ import NavTabs, { BottomTabs } from "./NavTabs";
 import { SearchIcon } from "./icons";
 import UserMenu from "./UserMenu";
 
-export default function Header({
+export default async function Header({
   user,
   streak,
 }: {
   user: User;
   streak: number;
 }) {
-  const community = getCommunity();
-  const coins = balanceOf(user.id);
-  const chestReady = chestReadyAt(user.id) === null;
-  const season = seasonState(user.id);
+  const community = await getCommunity();
+  const coins = await balanceOf(user.id);
+  const chestReady = await chestReadyAt(user.id) === null;
+  const season = await seasonState(user.id);
   const prizes = season.tiers.some((t) => t.reached && !t.claimed);
   const gameNews = prizes;
   const frame =
     (
-      db.prepare("SELECT frame FROM users WHERE id = ?").get(user.id) as
+      await db.prepare("SELECT frame FROM users WHERE id = ?").get(user.id) as
         { frame: string | null } | undefined
     )?.frame ?? null;
   return (
@@ -97,7 +97,7 @@ export default function Header({
                 <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full border-2 border-white bg-[#ff3b30]" />
               )}
             </Link>
-            <NotificationBell unread={unreadNotifications(user.id)} />
+            <NotificationBell unread={await unreadNotifications(user.id)} />
             <UserMenu user={user} frame={frame} />
           </div>
         </div>

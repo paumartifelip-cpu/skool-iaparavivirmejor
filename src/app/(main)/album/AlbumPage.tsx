@@ -10,10 +10,10 @@ import { formatDate, siteUrl } from "@/lib/site";
 export default async function AlbumPage({ userId }: { userId?: string }) {
   const me = await requireUser();
   const ownerId = userId ?? me.id;
-  const owner = db.prepare("SELECT id, name FROM users WHERE id = ?").get(ownerId) as { id: string; name: string } | undefined;
+  const owner = await db.prepare("SELECT id, name FROM users WHERE id = ?").get(ownerId) as { id: string; name: string } | undefined;
   if (!owner) notFound();
-  const tests = allTestStatus(owner.id);
-  const cards = getAlbum(owner.id).map(({ unlocked_at, holo_at, earned_at, ...c }) => ({
+  const tests = await allTestStatus(owner.id);
+  const cards = (await getAlbum(owner.id)).map(({ unlocked_at, holo_at, earned_at, ...c }) => ({
     ...c,
     earned: !!earned_at,
     holo: !!holo_at,
@@ -27,7 +27,7 @@ export default async function AlbumPage({ userId }: { userId?: string }) {
       ownerName={owner.name}
       isMe={owner.id === me.id}
       isAdmin={me.role === "admin"}
-      balance={owner.id === me.id ? balanceOf(me.id) : 0}
+      balance={owner.id === me.id ? await balanceOf(me.id) : 0}
       baseUrl={await siteUrl()}
     />
   );

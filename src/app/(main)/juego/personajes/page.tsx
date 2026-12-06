@@ -13,12 +13,12 @@ export const metadata = { title: "Personajes" };
 /** Tus personajes: sobres, tus 5 y tu colección. Se abre al acabar el primer curso. */
 export default async function PersonajesPage() {
   const user = await requireUser();
-  const gate = pathGate(user, "personajes");
+  const gate = await pathGate(user, "personajes");
   if (gate) return <PathLocked step={gate} />;
-  const team = ensureMember(user);
-  const open = unlocksOf(user);
-  autoFive(user.id);
-  const cards = myCards(user.id).map((c) => ({
+  const team = await ensureMember(user);
+  const open = await unlocksOf(user);
+  await autoFive(user.id);
+  const cards = (await myCards(user.id)).map((c) => ({
     id: c.id,
     name: c.name,
     image: c.image,
@@ -30,17 +30,17 @@ export default async function PersonajesPage() {
     abilityName: c.ab ? ABILITIES[c.ab].name : null,
     kind: c.ab ? ABILITIES[c.ab].kind : null,
   }));
-  const locked = lockedCards(user.id).map((l) => ({
+  const locked = (await lockedCards(user.id)).map((l) => ({
     id: l.id,
     name: l.name,
     image: l.image,
     version: l.version,
     course: l.course_title,
   }));
-  const mates = team ? teamMembers(team).filter((m) => m.id !== user.id).map((m) => ({ id: m.id, name: m.name })) : [];
+  const mates = team ? (await teamMembers(team)).filter((m) => m.id !== user.id).map((m) => ({ id: m.id, name: m.name })) : [];
   return (
     <div className="space-y-10">
-      <VmOverlays unlocks={[]} intros={pendingIntros(user)} />
+      <VmOverlays unlocks={[]} intros={await pendingIntros(user)} />
       <div>
         <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">Personajes</p>
         <h1 className="mt-2 text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px]">Tu equipo de personajes</h1>
@@ -49,9 +49,9 @@ export default async function PersonajesPage() {
       <VmCards
         cards={cards}
         locked={locked}
-        five={fiveOf(user.id)}
-        packs={unopenedPacks(user.id)}
-        coins={balanceOf(user.id)}
+        five={await fiveOf(user.id)}
+        packs={await unopenedPacks(user.id)}
+        coins={await balanceOf(user.id)}
         shop={open.tienda}
         social={open.social}
         mates={mates}

@@ -21,13 +21,13 @@ const MORE: { id: StepId | "logros"; emoji: string; name: string; text: string; 
 export default async function ObjetivosPage() {
   const user = await requireUser();
   const admin = user.role === "admin";
-  const goals = goalsOf(user.id);
+  const goals = await goalsOf(user.id);
   const current = goals.find((g) => g.state === "reclamar" || g.state === "ahora");
   const doneCount = goals.filter((g) => g.state === "hecho").length;
-  const rank = rankView(user.id);
-  const streak = streakOf(user.id);
-  const open = new Map(pathOf(user).map((s) => [s.id as string, s]));
-  const chest = chestReadyAt(user.id);
+  const rank = await rankView(user.id);
+  const streak = await streakOf(user.id);
+  const open = new Map((await pathOf(user)).map((s) => [s.id as string, s]));
+  const chest = await chestReadyAt(user.id);
 
   return (
     <div className="space-y-12">

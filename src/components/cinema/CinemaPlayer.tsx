@@ -131,7 +131,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
       const saved = Number(localStorage.getItem(posKey));
       if (saved > 10 && saved < a.duration() - 20) a.seek(saved);
     } catch {}
-    a.play();
+    void a.play();
   }, [api, posKey]);
 
   // ---------- YouTube ----------
@@ -140,7 +140,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
     let cancelled = false;
     const el = document.createElement("div");
     mount.current.appendChild(el);
-    loadYouTube().then((YT) => {
+    void loadYouTube().then((YT) => {
       if (cancelled) return;
       yt.current = new YT.Player(el, {
         videoId: video.id,
@@ -216,7 +216,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
   const togglePlay = useCallback(() => {
     const a = api();
     if (playing) a.pause();
-    else a.play();
+    else void a.play();
   }, [api, playing]);
   const skip = useCallback(
     (s: number) => {

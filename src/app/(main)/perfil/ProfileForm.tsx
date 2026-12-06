@@ -84,7 +84,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
-                  search();
+                  void search();
                 }
               }}
               maxLength={120}

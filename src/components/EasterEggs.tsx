@@ -37,7 +37,7 @@ export default function EasterEggs() {
         sounds.secret();
         haptic([20, 40, 20, 40, 60]);
         rain(["🕹️", "👾", "⭐", "🍄", "💾", "🎮"], 60, 3200);
-        egg("konami");
+        void egg("konami");
       }
     };
 
@@ -62,7 +62,7 @@ export default function EasterEggs() {
         burst(logo, { emoji: ["✨", "🔍", "⭐"], count: 12, spread: 90, size: 9 });
         sounds.secret();
         haptic([15, 30, 15]);
-        egg("curioso");
+        void egg("curioso");
       }
     };
 
@@ -77,7 +77,7 @@ export default function EasterEggs() {
         localStorage.setItem(key, "1");
         sounds.secret();
         rain(["🌠", "✨", "⭐", "💫"], 40, 4000);
-        egg("once-once");
+        void egg("once-once");
       }
     };
     checkTime();

@@ -12,30 +12,30 @@ import { formatDate, siteUrl } from "@/lib/site";
 import { formalTitle } from "@/lib/text";
 
 /** Nombre limpio del curso para el certificado y LinkedIn (sin emojis ni numeración). */
-function certName(c: { course_id: string | null; course_title: string | null; name: string }) {
-  const course = c.course_id ? getCourse(c.course_id) : undefined;
+async function certName(c: { course_id: string | null; course_title: string | null; name: string }) {
+  const course = c.course_id ? await getCourse(c.course_id) : undefined;
   return course ? course.formal_title || formalTitle(course.title) : c.name;
 }
 
 export async function generateMetadata({ params }: PageProps<"/certificado/[id]">): Promise<Metadata> {
-  const c = getUnlocked((await params).id);
+  const c = await getUnlocked((await params).id);
   if (!c?.course_id || !c.earned_at) return {};
-  const title = `Certificado: ${certName(c)} — ${c.user_name}`;
-  const description = `${c.user_name} ha completado el curso «${certName(c)}» en ${getCommunity().name}.`;
+  const title = `Certificado: ${await certName(c)} — ${c.user_name}`;
+  const description = `${c.user_name} ha completado el curso «${await certName(c)}» en ${(await getCommunity()).name}.`;
   return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
 }
 
 export default async function CertificatePage({ params }: PageProps<"/certificado/[id]">) {
-  const c = getUnlocked((await params).id);
+  const c = await getUnlocked((await params).id);
   if (!c || !c.course_id || !c.earned_at) notFound();
   const me = await getCurrentUser();
   const isOwner = me?.id === c.user_id;
-  const community = getCommunity();
-  const owner = getOwnerName();
+  const community = await getCommunity();
+  const owner = await getOwnerName();
   const url = `${await siteUrl()}/certificado/${c.unlocked_id}`;
   const issued = new Date(c.earned_at.replace(" ", "T") + "Z");
-  const course = c.course_id ? getCourse(c.course_id) : undefined;
-  const courseName = certName(c);
+  const course = c.course_id ? await getCourse(c.course_id) : undefined;
+  const courseName = await certName(c);
 
   const linkedInAdd =
     "https://www.linkedin.com/profile/add?" +
@@ -49,7 +49,7 @@ export default async function CertificatePage({ params }: PageProps<"/certificad
       certId: c.unlocked_id.toUpperCase(),
     });
   const linkedInShare = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
-  const episodes = c.course_id ? getCourseTree(c.course_id, false).reduce((n, m) => n + m.lessons.length, 0) : 0;
+  const episodes = c.course_id ? (await getCourseTree(c.course_id, false)).reduce((n, m) => n + m.lessons.length, 0) : 0;
   const post = [
     `🎓 ¡Nuevo certificado! He completado «${courseName}» en ${community.name}${owner && !community.name.includes(owner) ? `, con ${owner}` : ""}.`,
     episodes > 1 ? `${episodes} episodios aprendiendo a usar la inteligencia artificial de forma práctica, para trabajar y vivir mejor.` : "Aprendiendo a usar la inteligencia artificial de forma práctica, para trabajar y vivir mejor.",

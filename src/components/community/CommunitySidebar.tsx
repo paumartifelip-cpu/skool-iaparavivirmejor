@@ -3,9 +3,9 @@ import { getCommunity } from "@/lib/queries";
 import { communityStats } from "@/lib/social";
 
 /** Tarjeta de la derecha (como en Skool): portada, nombre, descripción y números. */
-export default function CommunitySidebar({ isAdmin }: { isAdmin: boolean }) {
-  const c = getCommunity();
-  const s = communityStats();
+export default async function CommunitySidebar({ isAdmin }: { isAdmin: boolean }) {
+  const c = await getCommunity();
+  const s = await communityStats();
   return (
     <aside className="overflow-hidden rounded-[26px] bg-white/85 ring-1 ring-black/[.04] shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] backdrop-blur-xl">
       {c.about_media && !/youtu|vimeo|loom/.test(c.about_media) ? (

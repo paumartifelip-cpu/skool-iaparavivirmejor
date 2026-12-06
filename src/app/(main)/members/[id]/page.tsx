@@ -14,24 +14,24 @@ import { TIER } from "@/lib/tiers";
 export default async function MemberPage({ params }: PageProps<"/members/[id]">) {
   const { id } = await params;
   const me = await requireUser();
-  const m = getMember(id);
+  const m = await getMember(id);
   if (!m) notFound();
   const level = levelFor(m.points);
   const levelName = rankLabel(level);
-  const album = getAlbum(m.id);
+  const album = await getAlbum(m.id);
   const unlocked = album.filter((c) => c.unlocked_id);
-  const posts = db
-    .prepare("SELECT id, title, created_at FROM posts WHERE user_id = ? ORDER BY created_at DESC LIMIT 5")
-    .all(m.id) as { id: string; title: string; created_at: string }[];
-  const counts = db
-    .prepare(
-      `SELECT (SELECT COUNT(*) FROM posts WHERE user_id = ?) AS posts, (SELECT COUNT(*) FROM comments WHERE user_id = ?) AS comments`
-    )
-    .get(m.id, m.id) as { posts: number; comments: number };
+  const posts = await db
+      .prepare("SELECT id, title, created_at FROM posts WHERE user_id = ? ORDER BY created_at DESC LIMIT 5")
+      .all(m.id) as { id: string; title: string; created_at: string }[];
+  const counts = await db
+      .prepare(
+        `SELECT (SELECT COUNT(*) FROM posts WHERE user_id = ?) AS posts, (SELECT COUNT(*) FROM comments WHERE user_id = ?) AS comments`
+      )
+      .get(m.id, m.id) as { posts: number; comments: number };
   const online = isOnline(m.last_seen_at);
-  const earned = new Set(earnedAchievements(m.id).map((e) => e.code));
+  const earned = new Set((await earnedAchievements(m.id)).map((e) => e.code));
   const badges = ACHIEVEMENTS.filter((a) => earned.has(a.code));
-  const streak = streakOf(m.id).current;
+  const streak = (await streakOf(m.id)).current;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[300px_1fr]">

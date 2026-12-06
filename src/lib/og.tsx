@@ -1,9 +1,7 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { ImageResponse } from "next/og";
 import { formalTitle } from "./text";
-import { UPLOADS_DIR } from "./db";
+import { readBytes, readPublic, safeKey } from "./files";
 import type { UnlockedCard } from "./cards";
 import { getCommunity } from "./queries";
 
@@ -19,24 +17,22 @@ const LABEL: Record<string, string> = { comun: "Normal", plata: "Plata", oro: "O
 /** Lee una imagen local (portada o subida pública) como data URL para la imagen social. */
 async function dataUrl(src: string | null): Promise<string | null> {
   if (!src) return null;
-  let file: string | null = null;
-  if (src.startsWith("/seed/")) file = path.join(/*turbopackIgnore: true*/ process.cwd(), "public", src);
-  else if (src.startsWith("/media/public/")) file = path.join(UPLOADS_DIR, src.slice("/media/".length));
-  if (!file || !file.startsWith(process.cwd())) return null;
-  try {
-    const buf = await readFile(file);
-    const ext = path.extname(file).toLowerCase();
-    const type = ext === ".png" ? "image/png" : ext === ".gif" ? "image/gif" : "image/jpeg";
-    return `data:${type};base64,${buf.toString("base64")}`;
-  } catch {
-    return null;
+  let buf: Uint8Array | null = null;
+  if (src.startsWith("/seed/")) buf = await readPublic(src);
+  else if (src.startsWith("/media/public/")) {
+    const key = safeKey(src.slice("/media/".length).split("/"));
+    if (key) buf = await readBytes(key).catch(() => null);
   }
+  if (!buf) return null;
+  const ext = (/\.[a-z0-9]+$/i.exec(src)?.[0] ?? "").toLowerCase();
+  const type = ext === ".png" ? "image/png" : ext === ".gif" ? "image/gif" : "image/jpeg";
+  return `data:${type};base64,${Buffer.from(buf).toString("base64")}`;
 }
 
 /** Imagen 1200×630 con el cromo y un titular, para compartir en redes. */
 export async function cardOgImage(c: UnlockedCard, kind: "cromo" | "certificado") {
   const img = await dataUrl(c.image);
-  const community = getCommunity();
+  const community = await getCommunity();
   const headline =
     kind === "certificado" ? `${c.user_name} ha completado «${formalTitle(c.course_title ?? c.name)}»` : `${c.user_name} ha conseguido el personaje «${c.name}»`;
   return new ImageResponse(

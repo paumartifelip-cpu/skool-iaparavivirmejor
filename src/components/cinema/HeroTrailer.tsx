@@ -30,7 +30,7 @@ export default function HeroTrailer({ videoId }: { videoId: string }) {
     let cancelled = false;
     let stop: ReturnType<typeof setTimeout> | undefined;
     const start = setTimeout(() => {
-      loadYouTube().then((YT) => {
+      void loadYouTube().then((YT) => {
         if (cancelled) return;
         const el = document.createElement("div");
         host.appendChild(el);

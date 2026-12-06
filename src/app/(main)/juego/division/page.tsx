@@ -19,11 +19,11 @@ const ZONE = {
 
 export default async function DivisionPage() {
   const user = await requireUser();
-  const gate = pathGate(user, "divisiones");
+  const gate = await pathGate(user, "divisiones");
   if (gate) return <PathLocked step={gate} />;
-  settleDivisions();
-  const t = divisionTable(user.id);
-  const counts = divisionCounts();
+  await settleDivisions();
+  const t = await divisionTable(user.id);
+  const counts = await divisionCounts();
   const meIdx = t.rows.findIndex((r) => r.user_id === user.id);
   const me = t.rows[meIdx];
   const admin = user.role === "admin";

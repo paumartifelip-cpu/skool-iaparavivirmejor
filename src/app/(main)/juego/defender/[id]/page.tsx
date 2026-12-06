@@ -12,15 +12,15 @@ export const metadata = { title: "Defender" };
 /** Defender un país: las mismas 5 preguntas que respondió el atacante. Gana quien saque más puntos; si empatan, el defensor. */
 export default async function DefenderPage({ params }: PageProps<"/juego/defender/[id]">) {
   const user = await requireUser();
-  vmTick();
-  const a = getAttack((await params).id);
+  await vmTick();
+  const a = await getAttack((await params).id);
   if (!a) notFound();
-  const team = teamOf(user.id);
+  const team = await teamOf(user.id);
   if (user.role !== "admin" && team !== a.defender_team && a.user_id !== user.id) notFound();
-  const s = attackSummary(a);
-  const canDefend = a.status === "esperando" && myDefenses(user).some((d) => d.id === a.id);
+  const s = await attackSummary(a);
+  const canDefend = a.status === "esperando" && (await myDefenses(user)).some((d) => d.id === a.id);
   if (canDefend) {
-    const resumed = !!db.prepare("SELECT 1 FROM vm_answers WHERE attack_id = ? AND side = 'd'").get(a.id);
+    const resumed = !!await db.prepare("SELECT 1 FROM vm_answers WHERE attack_id = ? AND side = 'd'").get(a.id);
     return (
       <VmRun
         attackId={a.id}

@@ -16,11 +16,13 @@ import { getCourseView } from "@/lib/view";
 export default async function ClassroomPage({ searchParams }: PageProps<"/classroom">) {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
-  const all = listCourses(user.id, isAdmin);
+  const all = await listCourses(user.id, isAdmin);
   const visible = isAdmin ? all : all.filter((c) => c.access !== "private");
   const sp = await searchParams;
   const view = await getCourseView();
-  const isLocked = (c: (typeof visible)[number]): boolean => courseLocked(user, c);
+  const lockedIds = new Set<string>();
+  for (const c of visible) if (await courseLocked(user, c)) lockedIds.add(c.id);
+  const isLocked = (c: (typeof visible)[number]): boolean => lockedIds.has(c.id);
 
   // Modo edición (solo admin): todos los cursos a la vez, para ordenarlos y editarlos
   if (isAdmin && sp.editar === "1") {
@@ -59,7 +61,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
   }
 
   if (view === "cine") {
-    const extras = cinemaExtras(user.id);
+    const extras = await cinemaExtras(user.id);
     const none = { lastAt: null, popular: 0, newLessons: 0, nextLesson: null, nextTitle: null, nextVideo: null, firstVideo: null, inList: 0 };
     const series = visible.map((c) => ({ ...c, ...(extras[c.id] ?? none) }));
     const open = typeof sp.serie === "string" ? series.find((c) => c.id === sp.serie) : undefined;
@@ -78,7 +80,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
           lead={<NextStep dark />}
           footer={<Quests />}
           courses={series}
-          episodes={latestEpisodes().filter((e) => {
+          episodes={(await latestEpisodes()).filter((e) => {
             const c = series.find((x) => x.id === e.course_id);
             return c && !isLocked(c);
           })}
@@ -90,11 +92,11 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
           <SeriesModal
             key={open.id}
             course={open}
-            modules={getCourseTree(open.id, isAdmin)}
-            completed={new Set(getCompletedLessonIds(user.id, open.id))}
+            modules={await getCourseTree(open.id, isAdmin)}
+            completed={new Set(await getCompletedLessonIds(user.id, open.id))}
             locked={isLocked(open)}
             similar={similar}
-            certificate={getCertificateId(user.id, open.id)}
+            certificate={await getCertificateId(user.id, open.id)}
           />
         )}
       </>

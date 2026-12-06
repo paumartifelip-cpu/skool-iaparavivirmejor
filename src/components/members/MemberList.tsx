@@ -267,7 +267,7 @@ function AddMember({ onClose }: { onClose: () => void }) {
             <button
               className={btnGhost}
               onClick={() => {
-                navigator.clipboard.writeText(`Entra en ${loginUrl}\nEmail: ${done.email}\nContraseña: ${done.pass}`);
+                void navigator.clipboard.writeText(`Entra en ${loginUrl}\nEmail: ${done.email}\nContraseña: ${done.pass}`);
                 setCopied(true);
               }}
             >

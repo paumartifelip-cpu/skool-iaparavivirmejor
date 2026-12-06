@@ -32,17 +32,17 @@ async function buyItemImpl(itemId: string) {
   const user = await player();
   const item = typeof itemId === "string" ? ITEMS.find((i) => i.id === itemId) : undefined;
   if (!item) throw new UserError("Ese artículo no existe.");
-  if (ownedItems(user.id).has(item.id)) throw new UserError("Ya lo tienes.");
+  if ((await ownedItems(user.id)).has(item.id)) throw new UserError("Ya lo tienes.");
   const price = priceOf(item, today());
-  if (balanceOf(user.id) < price) throw new UserError(`Te faltan monedas: cuesta ${price}.`);
-  tx(() => {
-    db.prepare("INSERT INTO user_items (user_id, item_id) VALUES (?, ?)").run(user.id, item.id);
-    ledger.run(user.id, -price, "market", item.id, item.name);
-    // Lo que compras te lo pones al momento
-    db.prepare(`UPDATE users SET ${SLOT_COLUMN[item.slot]} = ? WHERE id = ?`).run(item.ref, user.id);
-  });
+  if (await balanceOf(user.id) < price) throw new UserError(`Te faltan monedas: cuesta ${price}.`);
+  await tx(async () => {
+        await db.prepare("INSERT INTO user_items (user_id, item_id) VALUES (?, ?)").run(user.id, item.id);
+        await ledger.run(user.id, -price, "market", item.id, item.name);
+        // Lo que compras te lo pones al momento
+        await db.prepare(`UPDATE users SET ${SLOT_COLUMN[item.slot]} = ? WHERE id = ?`).run(item.ref, user.id);
+      });
   revalidatePath("/", "layout");
-  return { balance: balanceOf(user.id) };
+  return { balance: await balanceOf(user.id) };
 }
 
 async function equipItemImpl(slot: Slot, ref: string | null) {
@@ -52,9 +52,9 @@ async function equipItemImpl(slot: Slot, ref: string | null) {
     if (typeof ref !== "string" || ref.length > 40) throw new UserError("Ese artículo no existe.");
     const id = `${slot}:${ref}`;
     // Los marcos de la temporada (bronce, plata, oro) se ponen desde la temporada
-    if (!ownedItems(user.id).has(id)) throw new UserError("Aún no lo tienes.");
+    if (!(await ownedItems(user.id)).has(id)) throw new UserError("Aún no lo tienes.");
   }
-  db.prepare(`UPDATE users SET ${SLOT_COLUMN[slot as Slot]} = ? WHERE id = ?`).run(ref, user.id);
+  await db.prepare(`UPDATE users SET ${SLOT_COLUMN[slot as Slot]} = ? WHERE id = ?`).run(ref, user.id);
   revalidatePath("/", "layout");
   return true;
 }
@@ -64,8 +64,8 @@ async function equipItemImpl(slot: Slot, ref: string | null) {
 /** Ya ha visto su media nueva (la celebración no se repite). */
 async function seeCardImpl() {
   const user = await requireUser();
-  const card = playerCard(user.id);
-  if (card) markCardSeen(user.id, card.media);
+  const card = await playerCard(user.id);
+  if (card) await markCardSeen(user.id, card.media);
   return true;
 }
 
@@ -80,47 +80,48 @@ async function submitSbcImpl(sbcId: string, picks: Record<string, number>) {
   if (entries.length === 0 || entries.length > 40) throw new UserError("Elige las copias que quieres entregar.");
 
   const period = sbc.repeat === "week" ? weekWindow().key : "siempre";
-  if (db.prepare("SELECT 1 FROM sbc_claims WHERE user_id = ? AND sbc_id = ? AND period = ?").get(user.id, sbc.id, period))
+  if (await db.prepare("SELECT 1 FROM sbc_claims WHERE user_id = ? AND sbc_id = ? AND period = ?").get(user.id, sbc.id, period))
     throw new UserError(sbc.repeat === "week" ? "Ya has hecho este reto esta semana. Vuelve el lunes." : "Ya has hecho este reto.");
 
   const info = db.prepare(
     `SELECT u.copies, k.rarity, COALESCE(NULLIF(c.shelf, ''), k.id) AS family FROM user_cards u
      JOIN cards k ON k.id = u.card_id LEFT JOIN courses c ON c.id = k.course_id WHERE u.user_id = ? AND u.card_id = ? AND k.active = 1`,
   );
-  const list: Pick[] = entries.map((cardId) => {
+  const list: Pick[] = [];
+  for (const cardId of entries) {
     const n = picks[cardId];
     if (!Number.isInteger(n) || n < 1 || n > 99) throw new UserError("Número de copias no válido.");
-    const r = info.get(user.id, cardId) as { copies: number; rarity: string; family: string } | undefined;
+    const r = await info.get(user.id, cardId) as { copies: number; rarity: string; family: string } | undefined;
     if (!r) throw new UserError("Ese personaje no es tuyo.");
     if (r.copies < n) throw new UserError("No tienes tantas copias de ese personaje.");
-    return { card_id: cardId, rarity: r.rarity, family: r.family, n };
-  });
+    list.push({ card_id: cardId, rarity: r.rarity, family: r.family, n });
+  }
   const failed = sbcChecks(sbc, list).find((c) => !c.ok);
   if (failed) throw new UserError(`Aún no cumples el reto: ${failed.text.toLowerCase()}.`);
 
   let drops: PackDrop[] = [];
   let coins = 0;
-  tx(() => {
-    db.prepare("INSERT INTO sbc_claims (user_id, sbc_id, period) VALUES (?, ?, ?)").run(user.id, sbc.id, period);
-    const take = db.prepare("UPDATE user_cards SET copies = copies - ? WHERE user_id = ? AND card_id = ? AND copies >= ?");
-    for (const p of list) {
-      if (!take.run(p.n, user.id, p.card_id, p.n).changes) throw new UserError("Tus copias han cambiado. Vuelve a intentarlo.");
-    }
-    const r = sbc.reward;
-    const ref = `${sbc.id}:${period}`;
-    if (r.kind === "coins") {
-      coins = r.amount;
-      ledger.run(user.id, r.amount, "sbc", ref, sbc.name);
-    } else if (r.kind === "pack") {
-      const ids = grantPack(user.id, r.pack);
-      drops = packDropsFor(user.id, ids);
-    } else {
-      db.prepare("INSERT INTO user_items (user_id, item_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, `design:${r.design}`);
-      db.prepare("UPDATE users SET card_design = ? WHERE id = ?").run(r.design, user.id);
-    }
-  });
+  await tx(async () => {
+        await db.prepare("INSERT INTO sbc_claims (user_id, sbc_id, period) VALUES (?, ?, ?)").run(user.id, sbc.id, period);
+        const take = db.prepare("UPDATE user_cards SET copies = copies - ? WHERE user_id = ? AND card_id = ? AND copies >= ?");
+        for (const p of list) {
+          if (!(await take.run(p.n, user.id, p.card_id, p.n)).changes) throw new UserError("Tus copias han cambiado. Vuelve a intentarlo.");
+        }
+        const r = sbc.reward;
+        const ref = `${sbc.id}:${period}`;
+        if (r.kind === "coins") {
+          coins = r.amount;
+          await ledger.run(user.id, r.amount, "sbc", ref, sbc.name);
+        } else if (r.kind === "pack") {
+          const ids = await grantPack(user.id, r.pack);
+          drops = await packDropsFor(user.id, ids);
+        } else {
+          await db.prepare("INSERT INTO user_items (user_id, item_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, `design:${r.design}`);
+          await db.prepare("UPDATE users SET card_design = ? WHERE id = ?").run(r.design, user.id);
+        }
+      });
   revalidatePath("/", "layout");
-  return { reward: sbc.reward, coins, drops, balance: balanceOf(user.id) };
+  return { reward: sbc.reward, coins, drops, balance: await balanceOf(user.id) };
 }
 
 // ---------- Recompensas de la semana ----------

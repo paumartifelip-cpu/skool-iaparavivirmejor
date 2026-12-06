@@ -26,17 +26,17 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 export async function createSession(userId: string) {
   const token = randomBytes(32).toString("hex");
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
-  db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(new Date().toISOString());
-  db.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)").run(
-    hashToken(token),
-    userId,
-    expires.toISOString()
-  );
+  await db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(new Date().toISOString());
+  await db.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)").run(
+        hashToken(token),
+        userId,
+        expires.toISOString()
+      );
   // Como mucho 10 dispositivos con la sesión abierta: si entra en uno más, se cierra el más antiguo.
-  db.prepare(
-    `DELETE FROM sessions WHERE user_id = ? AND token NOT IN
+  await db.prepare(
+        `DELETE FROM sessions WHERE user_id = ? AND token NOT IN
        (SELECT token FROM sessions WHERE user_id = ? ORDER BY expires_at DESC LIMIT ${MAX_SESSIONS})`
-  ).run(userId, userId);
+      ).run(userId, userId);
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -49,18 +49,18 @@ export async function createSession(userId: string) {
 export async function destroySession() {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
-  if (token) db.prepare("DELETE FROM sessions WHERE token = ?").run(hashToken(token));
+  if (token) await db.prepare("DELETE FROM sessions WHERE token = ?").run(hashToken(token));
   jar.delete(SESSION_COOKIE);
 }
 
-export function userFromToken(token: string | undefined): User | null {
+export async function userFromToken(token: string | undefined): Promise<User | null> {
   if (!token) return null;
-  const row = db
-    .prepare(
-      `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, s.expires_at
+  const row = await db
+      .prepare(
+        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, s.expires_at
        FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?`
-    )
-    .get(hashToken(token)) as (User & { expires_at: string }) | undefined;
+      )
+      .get(hashToken(token)) as (User & { expires_at: string }) | undefined;
   if (!row || new Date(row.expires_at) < new Date()) return null;
   const { expires_at: _e, ...user } = row;
   void _e;
@@ -70,7 +70,7 @@ export function userFromToken(token: string | undefined): User | null {
 /** Cierra todas las demás sesiones del usuario (p. ej. al cambiar la contraseña). */
 export async function revokeOtherSessions(userId: string) {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  db.prepare("DELETE FROM sessions WHERE user_id = ? AND token != ?").run(userId, token ? hashToken(token) : "");
+  await db.prepare("DELETE FROM sessions WHERE user_id = ? AND token != ?").run(userId, token ? hashToken(token) : "");
 }
 
 export const getCurrentUser = cache(async (): Promise<User | null> => {

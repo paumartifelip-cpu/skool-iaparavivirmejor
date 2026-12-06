@@ -19,12 +19,12 @@ export const metadata = { title: "Tienda" };
 /** La única tienda de la escuela: personajes, sobres y ventajas, el cofre gratis, el rescate de racha y lo de lucir. */
 export default async function TiendaJuegoPage() {
   const user = await requireUser();
-  const gate = pathGate(user, "tienda");
+  const gate = await pathGate(user, "tienda");
   if (gate) return <PathLocked step={gate} />;
-  const coins = balanceOf(user.id);
-  const rescue = rescueOffer(user.id);
+  const coins = await balanceOf(user.id);
+  const rescue = await rescueOffer(user.id);
   const day = new Date().toISOString().slice(0, 10);
-  const card = playerCard(user.id)!;
+  const card = (await playerCard(user.id))!;
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -32,21 +32,21 @@ export default async function TiendaJuegoPage() {
         <p className="text-[14px] text-white/50">Todo con monedas de la escuela, nunca con dinero real.</p>
       </div>
       <VmStore
-        chars={shopCatalog(user.id)}
+        chars={await shopCatalog(user.id)}
         coins={coins}
         prices={{
           pack: PACK_PRICE,
           big: BIG_PACK,
           gold: GOLD_PACK_PRICE,
-          extra: { price: EXTRA_ATTACK_PRICE, bought: extraToday(user.id).bought, max: MAX_EXTRA_BUY },
-          protector: { price: PROTECTOR_PRICE, have: protectorsOf(user.id), max: MAX_PROTECTORS },
+          extra: { price: EXTRA_ATTACK_PRICE, bought: (await extraToday(user.id)).bought, max: MAX_EXTRA_BUY },
+          protector: { price: PROTECTOR_PRICE, have: await protectorsOf(user.id), max: MAX_PROTECTORS },
           off: DEAL_OFF,
         }}
       />
 
       {/* Gratis y para tu racha */}
       <section id="gratis" className="grid scroll-mt-40 gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <FreeChest serverNow={serverTime()} readyAt={chestReadyAt(user.id)} odds={CHEST_ODDS} hours={chestHours()} />
+        <FreeChest serverNow={serverTime()} readyAt={await chestReadyAt(user.id)} odds={CHEST_ODDS} hours={chestHours()} />
         <div className="flex flex-col justify-between gap-4 rounded-[26px] bg-white/[.05] p-6 ring-1 ring-white/10">
           <div>
             <p className="text-[34px]">🛟</p>
@@ -68,8 +68,8 @@ export default async function TiendaJuegoPage() {
         <h2 className="text-[26px] font-semibold tracking-[-0.02em]">🛍️ Para lucir</h2>
         <MarketBoard
           items={ITEMS}
-          owned={[...ownedItems(user.id)]}
-          equipped={equipped(user.id)}
+          owned={[...await ownedItems(user.id)]}
+          equipped={await equipped(user.id)}
           balance={coins}
           deal={dealOf(day)}
           prices={Object.fromEntries(ITEMS.map((i) => [i.id, priceOf(i, day)]))}

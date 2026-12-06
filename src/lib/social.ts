@@ -17,14 +17,14 @@ export function timeAgo(sqlDate: string): string {
 }
 
 /** Puntos (me gusta recibidos) de un usuario. */
-export function pointsOf(userId: string): number {
-  return (db.prepare("SELECT COALESCE(SUM(xp), 0) AS n FROM xp_events WHERE user_id = ?").get(userId) as { n: number }).n;
+export async function pointsOf(userId: string): Promise<number> {
+  return (await db.prepare("SELECT COALESCE(SUM(xp), 0) AS n FROM xp_events WHERE user_id = ?").get(userId) as { n: number }).n;
 }
 
 /** XP desglosado por origen (para la página de logros). */
-export function xpBreakdown(userId: string): Record<"like" | "lesson" | "card" | "achievement" | "quiz" | "reward", number> {
+export async function xpBreakdown(userId: string): Promise<Record<"like" | "lesson" | "card" | "achievement" | "quiz" | "reward", number>> {
   const out = { like: 0, lesson: 0, card: 0, achievement: 0, quiz: 0, reward: 0 };
-  for (const r of db.prepare("SELECT source, SUM(xp) AS xp FROM xp_events WHERE user_id = ? GROUP BY source").all(userId) as {
+  for (const r of await db.prepare("SELECT source, SUM(xp) AS xp FROM xp_events WHERE user_id = ? GROUP BY source").all(userId) as {
     source: keyof typeof out;
     xp: number;
   }[])
@@ -33,24 +33,24 @@ export function xpBreakdown(userId: string): Record<"like" | "lesson" | "card" |
 }
 
 /** Tu rango como número (1, 2, 3…): el mismo del juego. */
-export function levelOf(userId: string): number {
-  return levelFor(xpOf(userId));
+export async function levelOf(userId: string): Promise<number> {
+  return levelFor(await xpOf(userId));
 }
 
 /** Marca al usuario como conectado (como mucho una vez por minuto). */
-export function touchUser(userId: string) {
-  db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, sqldate('now')) ON CONFLICT DO NOTHING").run(userId);
-  db.prepare(
-    "UPDATE users SET last_seen_at = datetime('now') WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < datetime('now', '-1 minute'))"
-  ).run(userId);
+export async function touchUser(userId: string) {
+  await db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, sqldate('now')) ON CONFLICT DO NOTHING").run(userId);
+  await db.prepare(
+        "UPDATE users SET last_seen_at = datetime('now') WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < datetime('now', '-1 minute'))"
+      ).run(userId);
 }
 
 // ---------- Comunidad ----------
 
 export type Category = { id: string; name: string; emoji: string; position: number; admins_only: number };
 
-export function listCategories(): Category[] {
-  return db.prepare("SELECT id, name, emoji, position, admins_only FROM categories ORDER BY position, rowid").all() as Category[];
+export async function listCategories(): Promise<Category[]> {
+  return await db.prepare("SELECT id, name, emoji, position, admins_only FROM categories ORDER BY position, id").all() as Category[];
 }
 
 export type PostRow = {
@@ -89,32 +89,32 @@ const POST_SELECT = `
 
 export const POSTS_PER_PAGE = 20;
 
-export function listPosts(viewerId: string, opts: { categoryId?: string; sort?: string; page?: number }) {
+export async function listPosts(viewerId: string, opts: { categoryId?: string; sort?: string; page?: number }) {
   const where = opts.categoryId ? "WHERE p.category_id = ?" : "";
   const order =
     opts.sort === "top"
       ? "likes DESC, p.created_at DESC"
       : opts.sort === "new"
         ? "p.created_at DESC"
-        : "COALESCE(last_comment_at, p.created_at) DESC"; // por defecto: actividad reciente
+        : "COALESCE((SELECT MAX(created_at) FROM comments m WHERE m.post_id = p.id), p.created_at) DESC"; // por defecto: actividad reciente
   const page = Math.max(1, opts.page ?? 1);
   const args: (string | number)[] = [viewerId];
   if (opts.categoryId) args.push(opts.categoryId);
-  const rows = db
-    .prepare(
-      `SELECT ${POST_SELECT} FROM posts p JOIN users u ON u.id = p.user_id LEFT JOIN categories c ON c.id = p.category_id
+  const rows = await db
+      .prepare(
+        `SELECT ${POST_SELECT} FROM posts p JOIN users u ON u.id = p.user_id LEFT JOIN categories c ON c.id = p.category_id
        ${where} ORDER BY p.pinned DESC, ${order} LIMIT ? OFFSET ?`
-    )
-    .all(...args, POSTS_PER_PAGE + 1, (page - 1) * POSTS_PER_PAGE) as PostRow[];
+      )
+      .all(...args, POSTS_PER_PAGE + 1, (page - 1) * POSTS_PER_PAGE) as PostRow[];
   return { posts: rows.slice(0, POSTS_PER_PAGE), hasMore: rows.length > POSTS_PER_PAGE };
 }
 
-export function getPost(viewerId: string, postId: string): PostRow | undefined {
-  return db
-    .prepare(
-      `SELECT ${POST_SELECT} FROM posts p JOIN users u ON u.id = p.user_id LEFT JOIN categories c ON c.id = p.category_id WHERE p.id = ?`
-    )
-    .get(viewerId, postId) as PostRow | undefined;
+export async function getPost(viewerId: string, postId: string): Promise<PostRow | undefined> {
+  return await db
+      .prepare(
+        `SELECT ${POST_SELECT} FROM posts p JOIN users u ON u.id = p.user_id LEFT JOIN categories c ON c.id = p.category_id WHERE p.id = ?`
+      )
+      .get(viewerId, postId) as PostRow | undefined;
 }
 
 export type CommentRow = {
@@ -133,27 +133,27 @@ export type CommentRow = {
   liked: number;
 };
 
-export function listComments(viewerId: string, postId: string): CommentRow[] {
-  return db
-    .prepare(
-      `SELECT m.id, m.parent_id, m.body, m.created_at, u.id AS user_id, u.name AS user_name, u.avatar AS user_avatar,
+export async function listComments(viewerId: string, postId: string): Promise<CommentRow[]> {
+  return await db
+      .prepare(
+        `SELECT m.id, m.parent_id, m.body, m.created_at, u.id AS user_id, u.name AS user_name, u.avatar AS user_avatar,
          u.name_color AS user_color, u.badge AS user_badge, u.frame AS user_frame,
          ${xpSql("u.id")} AS user_points,
          (SELECT COUNT(*) FROM likes l WHERE l.kind = 'comment' AND l.target_id = m.id) AS likes,
          (SELECT COUNT(*) FROM likes l WHERE l.kind = 'comment' AND l.target_id = m.id AND l.user_id = ?) AS liked
        FROM comments m JOIN users u ON u.id = m.user_id WHERE m.post_id = ? ORDER BY m.created_at LIMIT 1000`
-    )
-    .all(viewerId, postId) as CommentRow[];
+      )
+      .all(viewerId, postId) as CommentRow[];
 }
 
 /** Avatares de los últimos que comentaron cada publicación. */
-export function lastCommenters(postIds: string[]): Record<string, { name: string; avatar: string | null }[]> {
+export async function lastCommenters(postIds: string[]): Promise<Record<string, { name: string; avatar: string | null }[]>> {
   const out: Record<string, { name: string; avatar: string | null }[]> = {};
   const stmt = db.prepare(
     `SELECT u.name, u.avatar FROM comments m JOIN users u ON u.id = m.user_id
      WHERE m.post_id = ? GROUP BY u.id ORDER BY MAX(m.created_at) DESC LIMIT 5`
   );
-  for (const id of postIds) out[id] = stmt.all(id) as { name: string; avatar: string | null }[];
+  for (const id of postIds) out[id] = await stmt.all(id) as { name: string; avatar: string | null }[];
   return out;
 }
 
@@ -179,17 +179,17 @@ const MEMBER_SELECT = `u.id, u.name, u.role, u.avatar, u.bio, u.location, u.lat,
   ${xpSql("u.id")} AS points`;
 
 /** Emails de todos los miembros, solo para la pantalla de administración. */
-export function memberEmails(): Map<string, string> {
-  const rows = db.prepare("SELECT id, email FROM users").all() as { id: string; email: string }[];
+export async function memberEmails(): Promise<Map<string, string>> {
+  const rows = await db.prepare("SELECT id, email FROM users").all() as { id: string; email: string }[];
   return new Map(rows.map((r) => [r.id, r.email]));
 }
 
-export function listMembers(): Member[] {
-  return db.prepare(`SELECT ${MEMBER_SELECT} FROM users u ORDER BY u.role = 'admin' DESC, u.created_at`).all() as Member[];
+export async function listMembers(): Promise<Member[]> {
+  return await db.prepare(`SELECT ${MEMBER_SELECT} FROM users u ORDER BY u.role = 'admin' DESC, u.created_at`).all() as Member[];
 }
 
-export function getMember(id: string): Member | undefined {
-  return db.prepare(`SELECT ${MEMBER_SELECT} FROM users u WHERE u.id = ?`).get(id) as Member | undefined;
+export async function getMember(id: string): Promise<Member | undefined> {
+  return await db.prepare(`SELECT ${MEMBER_SELECT} FROM users u WHERE u.id = ?`).get(id) as Member | undefined;
 }
 
 export function isOnline(lastSeen: string | null): boolean {
@@ -197,11 +197,11 @@ export function isOnline(lastSeen: string | null): boolean {
   return Date.now() - new Date(lastSeen.replace(" ", "T") + "Z").getTime() < 5 * 60 * 1000;
 }
 
-export function communityStats() {
-  const members = (db.prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number }).n;
-  const admins = (db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'").get() as { n: number }).n;
+export async function communityStats() {
+  const members = (await db.prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number }).n;
+  const admins = (await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'").get() as { n: number }).n;
   const online = (
-    db.prepare("SELECT COUNT(*) AS n FROM users WHERE last_seen_at >= datetime('now', '-5 minutes')").get() as { n: number }
+    await db.prepare("SELECT COUNT(*) AS n FROM users WHERE last_seen_at >= datetime('now', '-5 minutes')").get() as { n: number }
   ).n;
   return { members, admins, online };
 }
@@ -211,16 +211,18 @@ export function communityStats() {
 export type LeaderRow = { id: string; name: string; avatar: string | null; points: number; total: number };
 
 /** Ranking por XP ganado en los últimos `days` días (null = desde siempre). */
-export function leaderboard(days: number | null, limit = 10): LeaderRow[] {
+export async function leaderboard(days: number | null, limit = 10): Promise<LeaderRow[]> {
   const since = days ? `AND x.at >= datetime('now', '-${Math.floor(days)} days')` : "";
-  return db
-    .prepare(
-      `SELECT u.id, u.name, u.avatar,
-         (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id ${since}) AS points,
-         (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id) AS total
-       FROM users u WHERE points > 0 ORDER BY points DESC, u.created_at LIMIT ?`
-    )
-    .all(limit) as LeaderRow[];
+  return await db
+      .prepare(
+        `SELECT id, name, avatar, points, total FROM (
+         SELECT u.id, u.name, u.avatar, u.created_at,
+           (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id ${since}) AS points,
+           (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id) AS total
+         FROM users u) t
+       WHERE points > 0 ORDER BY points DESC, created_at LIMIT ?`
+      )
+      .all(limit) as LeaderRow[];
 }
 
 // ---------- Calendario ----------
@@ -236,16 +238,16 @@ export type EventRow = {
   recurrence: "none" | "weekly";
 };
 
-export function listEvents(): EventRow[] {
-  return db
-    .prepare("SELECT id, title, description, starts_at, duration_min, link, cover, recurrence FROM events ORDER BY starts_at")
-    .all() as EventRow[];
+export async function listEvents(): Promise<EventRow[]> {
+  return await db
+      .prepare("SELECT id, title, description, starts_at, duration_min, link, cover, recurrence FROM events ORDER BY starts_at")
+      .all() as EventRow[];
 }
 
 // ---------- Notificaciones y búsqueda ----------
 
-export function unreadNotifications(userId: string): number {
-  return (db.prepare("SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND read_at IS NULL").get(userId) as { n: number }).n;
+export async function unreadNotifications(userId: string): Promise<number> {
+  return (await db.prepare("SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND read_at IS NULL").get(userId) as { n: number }).n;
 }
 
 export type SearchResults = {
@@ -256,34 +258,34 @@ export type SearchResults = {
 };
 
 /** Búsqueda sencilla (contiene el texto, sin distinguir mayúsculas). */
-export function search(q: string, isAdmin: boolean): SearchResults {
+export async function search(q: string, isAdmin: boolean): Promise<SearchResults> {
   const like = `%${q.replace(/[\\%_]/g, (m) => "\\" + m)}%`;
   const pub = isAdmin ? "" : "AND c.published = 1 AND c.access != 'private'";
   return {
-    posts: db
-      .prepare(
-        `SELECT p.id, p.title, p.body, u.name AS user_name, p.created_at FROM posts p JOIN users u ON u.id = p.user_id
-         WHERE p.title LIKE ?1 ESCAPE '\\' OR p.body LIKE ?1 ESCAPE '\\' ORDER BY p.created_at DESC LIMIT 20`
-      )
-      .all(like) as SearchResults["posts"],
-    courses: db
-      .prepare(
-        `SELECT c.id, c.title, c.description, c.cover FROM courses c
-         WHERE (c.title LIKE ?1 ESCAPE '\\' OR c.description LIKE ?1 ESCAPE '\\') ${pub} ORDER BY c.position LIMIT 12`
-      )
-      .all(like) as SearchResults["courses"],
-    lessons: db
-      .prepare(
-        `SELECT l.id, l.title, l.course_id, c.title AS course_title FROM lessons l JOIN courses c ON c.id = l.course_id
-         WHERE (l.title LIKE ?1 ESCAPE '\\' OR l.content LIKE ?1 ESCAPE '\\') ${isAdmin ? "" : "AND l.published = 1"} ${pub}
+    posts: await db
+            .prepare(
+              `SELECT p.id, p.title, p.body, u.name AS user_name, p.created_at FROM posts p JOIN users u ON u.id = p.user_id
+         WHERE p.title ILIKE ?1 ESCAPE '\\' OR p.body ILIKE ?1 ESCAPE '\\' ORDER BY p.created_at DESC LIMIT 20`
+            )
+            .all(like) as SearchResults["posts"],
+    courses: await db
+          .prepare(
+            `SELECT c.id, c.title, c.description, c.cover FROM courses c
+         WHERE (c.title ILIKE ?1 ESCAPE '\\' OR c.description ILIKE ?1 ESCAPE '\\') ${pub} ORDER BY c.position LIMIT 12`
+          )
+          .all(like) as SearchResults["courses"],
+    lessons: await db
+          .prepare(
+            `SELECT l.id, l.title, l.course_id, c.title AS course_title FROM lessons l JOIN courses c ON c.id = l.course_id
+         WHERE (l.title ILIKE ?1 ESCAPE '\\' OR l.content ILIKE ?1 ESCAPE '\\') ${isAdmin ? "" : "AND l.published = 1"} ${pub}
          ORDER BY c.position, l.position LIMIT 20`
-      )
-      .all(like) as SearchResults["lessons"],
-    members: db
-      .prepare(
-        `SELECT u.id, u.name, u.avatar, u.bio, ${xpSql("u.id")} AS points FROM users u
-         WHERE u.name LIKE ?1 ESCAPE '\\' OR u.bio LIKE ?1 ESCAPE '\\' OR u.location LIKE ?1 ESCAPE '\\' LIMIT 12`
-      )
-      .all(like) as SearchResults["members"],
+          )
+          .all(like) as SearchResults["lessons"],
+    members: await db
+          .prepare(
+            `SELECT u.id, u.name, u.avatar, u.bio, ${xpSql("u.id")} AS points FROM users u
+         WHERE u.name ILIKE ?1 ESCAPE '\\' OR u.bio ILIKE ?1 ESCAPE '\\' OR u.location ILIKE ?1 ESCAPE '\\' LIMIT 12`
+          )
+          .all(like) as SearchResults["members"],
   };
 }

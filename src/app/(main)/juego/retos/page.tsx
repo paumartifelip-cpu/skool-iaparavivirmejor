@@ -11,20 +11,20 @@ export const metadata = { title: "Puzles" };
 
 export default async function RetosPage() {
   const user = await requireUser();
-  const gate = pathGate(user, "puzles");
+  const gate = await pathGate(user, "puzles");
   if (gate) return <PathLocked step={gate} />;
   const week = weekWindow().key;
   const done = (
-    db.prepare("SELECT sbc_id FROM sbc_claims WHERE user_id = ? AND period IN (?, 'siempre')").all(user.id, week) as { sbc_id: string }[]
+    await db.prepare("SELECT sbc_id FROM sbc_claims WHERE user_id = ? AND period IN (?, 'siempre')").all(user.id, week) as { sbc_id: string }[]
   ).map((r) => r.sbc_id);
-  const copies = db
-    .prepare(
-      `SELECT u.card_id, k.name, COALESCE(k.image, c.cover) AS image, k.focus, k.rarity,
+  const copies = await db
+      .prepare(
+        `SELECT u.card_id, k.name, COALESCE(k.image, c.cover) AS image, k.focus, k.rarity,
          COALESCE(NULLIF(c.shelf, ''), k.name) AS family, u.copies
        FROM user_cards u JOIN cards k ON k.id = u.card_id LEFT JOIN courses c ON c.id = k.course_id
        WHERE u.user_id = ? AND u.copies > 0 AND k.active = 1 ORDER BY u.copies DESC`,
-    )
-    .all(user.id) as Copy[];
+      )
+      .all(user.id) as Copy[];
 
   return (
     <GameScreen

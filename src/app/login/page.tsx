@@ -7,7 +7,7 @@ import Clock from "./Clock";
 /** Entrada estilo consola: fondo oscuro con luces, tu perfil y la contraseña. */
 export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/classroom");
-  const community = getCommunity();
+  const community = await getCommunity();
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-[linear-gradient(180deg,#f7f9ff_0%,#eef2fb_100%)] text-[#0b1020]">
       {/* Luces del fondo */}

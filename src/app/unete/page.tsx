@@ -8,14 +8,14 @@ import { getCommunity } from "@/lib/queries";
 import { excerpt } from "@/lib/text";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const c = getCommunity();
+  const c = await getCommunity();
   const description = c.description || excerpt(c.about_html, 160);
   return { title: c.name, description, openGraph: { title: c.name, description, images: c.about_media?.startsWith("/media/public/") ? [c.about_media] : undefined } };
 }
 
 export default async function JoinPage() {
   if (await getCurrentUser()) redirect("/about");
-  const c = getCommunity();
+  const c = await getCommunity();
   return (
     <PublicShell>
       <div className="mx-auto max-w-3xl">

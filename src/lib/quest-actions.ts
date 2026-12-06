@@ -20,23 +20,23 @@ const player = async () => {
 /** Abre el cofre del día (si las 3 misiones están hechas). Devuelve el XP que tocaba. */
 async function openChestImpl() {
   const user = await player();
-  const s = dailyState(user.id);
+  const s = await dailyState(user.id);
   if (s.claimedXp !== null) return { xp: s.claimedXp, already: true };
   if (!s.complete) throw new UserError("Aún te faltan misiones de hoy.");
   // Cofre sorpresa: casi siempre 5–12 XP, a veces un premio gordo
   const roll = randomInt(100);
   const xp = roll < 5 ? 40 : roll < 20 ? 20 : 5 + randomInt(8);
-  db.prepare("INSERT INTO rewards (user_id, kind, period, xp) VALUES (?, 'daily', ?, ?) ON CONFLICT DO NOTHING").run(user.id, s.day, xp);
+  await db.prepare("INSERT INTO rewards (user_id, kind, period, xp) VALUES (?, 'daily', ?, ?) ON CONFLICT DO NOTHING").run(user.id, s.day, xp);
   revalidatePath("/", "layout");
   return { xp, already: false };
 }
 
 async function claimWeeklyImpl() {
   const user = await player();
-  const s = weeklyState(user.id);
+  const s = await weeklyState(user.id);
   if (s.claimedXp !== null) return { xp: s.claimedXp, already: true };
   if (s.quest.done < s.quest.goal) throw new UserError("El reto de esta semana aún no está completo.");
-  db.prepare("INSERT INTO rewards (user_id, kind, period, xp) VALUES (?, 'weekly', ?, ?) ON CONFLICT DO NOTHING").run(user.id, s.week, s.reward);
+  await db.prepare("INSERT INTO rewards (user_id, kind, period, xp) VALUES (?, 'weekly', ?, ?) ON CONFLICT DO NOTHING").run(user.id, s.week, s.reward);
   revalidatePath("/", "layout");
   return { xp: s.reward, already: false };
 }
@@ -46,7 +46,7 @@ async function foundEggImpl(code: string) {
   const user = await player();
   if (typeof code !== "string" || !EGG_CODES.has(code)) return { isNew: false };
   const a = ACHIEVEMENTS.find((x) => x.code === code)!;
-  const r = db.prepare("INSERT INTO user_achievements (user_id, code, xp) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").run(user.id, code, a.xp);
+  const r = await db.prepare("INSERT INTO user_achievements (user_id, code, xp) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").run(user.id, code, a.xp);
   if (r.changes) revalidatePath("/", "layout");
   return { isNew: r.changes > 0 };
 }

@@ -5,8 +5,8 @@ import { toEmbed } from "@/lib/video";
 import { getOwnerName } from "@/lib/cards";
 
 /** Contenido de «Acerca de»: lo ven los miembros y también los visitantes en /unete. */
-export default function AboutContent({ c, action }: { c: Community; action?: React.ReactNode }) {
-  const s = communityStats();
+export default async function AboutContent({ c, action }: { c: Community; action?: React.ReactNode }) {
+  const s = await communityStats();
   const isVideo = !!c.about_media && !c.about_media.match(/\.(png|jpe?g|webp|gif|avif)$/i) && !!toEmbed(c.about_media);
   return (
     <article className="rounded-2xl border border-line bg-white p-6">
@@ -22,7 +22,7 @@ export default function AboutContent({ c, action }: { c: Community; action?: Rea
         <span>🔒 Privada</span>
         <span>👥 {s.members} miembros</span>
         {c.price_text && <span>🏷️ {c.price_text}</span>}
-        <span>👤 Creada por {getOwnerName()}</span>
+        <span>👤 Creada por {await getOwnerName()}</span>
         {action && <span className="ml-auto">{action}</span>}
       </div>
       {c.description && <p className="mt-5 text-[17px] font-medium leading-snug">{c.description}</p>}

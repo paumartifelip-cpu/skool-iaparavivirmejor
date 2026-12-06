@@ -11,19 +11,19 @@ import { getCommunity } from "@/lib/queries";
 import { formatDate, siteUrl } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/cromo/[id]">): Promise<Metadata> {
-  const c = getUnlocked((await params).id);
+  const c = await getUnlocked((await params).id);
   if (!c) return {};
   const title = `${c.user_name} ha conseguido el personaje «${c.name}»`;
-  const description = `${RARITY[c.rarity]?.label ?? ""} · ${c.course_title ?? "Personaje especial"} · ${getCommunity().name}`;
+  const description = `${RARITY[c.rarity]?.label ?? ""} · ${c.course_title ?? "Personaje especial"} · ${(await getCommunity()).name}`;
   return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
 }
 
 export default async function CromoPage({ params }: PageProps<"/cromo/[id]">) {
-  const c = getUnlocked((await params).id);
+  const c = await getUnlocked((await params).id);
   if (!c) notFound();
   const me = await getCurrentUser();
   const isOwner = me?.id === c.user_id;
-  const community = getCommunity();
+  const community = await getCommunity();
   const r = RARITY[c.rarity] ?? RARITY.comun;
   const url = `${await siteUrl()}/cromo/${c.unlocked_id}`;
 

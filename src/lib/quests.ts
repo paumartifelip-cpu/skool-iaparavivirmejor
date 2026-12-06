@@ -7,8 +7,8 @@ export type Quest = { code: string; emoji: string; text: string; done: number; g
 export type DailyState = { day: string; quests: Quest[]; complete: boolean; claimedXp: number | null };
 export type WeeklyState = { week: string; quest: Quest; reward: number; endsIn: string; claimedXp: number | null };
 
-type Counter = (userId: string, since: string) => number;
-const count = (sql: string): Counter => (userId, since) => (db.prepare(sql).get(userId, since) as { n: number }).n;
+type Counter = (userId: string, since: string) => Promise<number>;
+const count = (sql: string): Counter => async (userId, since) => (await db.prepare(sql).get(userId, since) as { n: number }).n;
 
 const C = {
   lessons: count("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ? AND completed_at >= ?"),
@@ -66,19 +66,19 @@ export function weekKey(d = new Date()) {
   return { key: `${thursday.getUTCFullYear()}-W${String(week).padStart(2, "0")}`, monday };
 }
 
-function claimed(userId: string, kind: string, period: string) {
-  const r = db.prepare("SELECT xp FROM rewards WHERE user_id = ? AND kind = ? AND period = ?").get(userId, kind, period) as
+async function claimed(userId: string, kind: string, period: string) {
+  const r = await db.prepare("SELECT xp FROM rewards WHERE user_id = ? AND kind = ? AND period = ?").get(userId, kind, period) as
     | { xp: number }
     | undefined;
   return r?.xp ?? null;
 }
 
-const toQuest = (d: Def, userId: string, since: string): Quest => ({
+const toQuest = async (d: Def, userId: string, since: string): Promise<Quest> => ({
   code: d.code,
   emoji: d.emoji,
   text: d.text(d.goal),
   goal: d.goal,
-  done: Math.min(d.goal, d.counter(userId, since)),
+  done: Math.min(d.goal, await d.counter(userId, since)),
 });
 
 export function dailyDefs(day: string): Def[] {
@@ -89,18 +89,19 @@ export function dailyDefs(day: string): Def[] {
   return [DAILY_FIXED, first, rest[(h >>> 8) % rest.length]];
 }
 
-export function dailyState(userId: string): DailyState {
+export async function dailyState(userId: string): Promise<DailyState> {
   const day = todayKey();
   const since = `${day} 00:00:00`;
-  const quests = dailyDefs(day).map((d) => toQuest(d, userId, since));
-  return { day, quests, complete: quests.every((q) => q.done >= q.goal), claimedXp: claimed(userId, "daily", day) };
+  const quests: Quest[] = [];
+  for (const d of dailyDefs(day)) quests.push(await toQuest(d, userId, since));
+  return { day, quests, complete: quests.every((q) => q.done >= q.goal), claimedXp: await claimed(userId, "daily", day) };
 }
 
 export function weeklyDef(week: string): Def {
   return WEEKLY_POOL[hash(week) % WEEKLY_POOL.length];
 }
 
-export function weeklyState(userId: string): WeeklyState {
+export async function weeklyState(userId: string): Promise<WeeklyState> {
   const { key, monday } = weekKey();
   const since = monday.toISOString().slice(0, 10) + " 00:00:00";
   const left = monday.getTime() + 7 * 864e5 - Date.now();
@@ -108,14 +109,14 @@ export function weeklyState(userId: string): WeeklyState {
   const hours = Math.floor((left % 864e5) / 36e5);
   return {
     week: key,
-    quest: toQuest(weeklyDef(key), userId, since),
+    quest: await toQuest(weeklyDef(key), userId, since),
     reward: WEEKLY_REWARD,
     endsIn: days > 0 ? `${days} d ${hours} h` : `${hours} h`,
-    claimedXp: claimed(userId, "weekly", key),
+    claimedXp: await claimed(userId, "weekly", key),
   };
 }
 
 /** Cuántos retos semanales ha completado (para el logro). */
-export function weeklyWins(userId: string): number {
-  return (db.prepare("SELECT COUNT(*) AS n FROM rewards WHERE user_id = ? AND kind = 'weekly'").get(userId) as { n: number }).n;
+export async function weeklyWins(userId: string): Promise<number> {
+  return (await db.prepare("SELECT COUNT(*) AS n FROM rewards WHERE user_id = ? AND kind = 'weekly'").get(userId) as { n: number }).n;
 }

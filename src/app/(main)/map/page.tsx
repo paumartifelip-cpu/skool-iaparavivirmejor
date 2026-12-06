@@ -6,7 +6,7 @@ import { listMembers } from "@/lib/social";
 
 export default async function MapPage() {
   const user = await requireUser();
-  const members = listMembers();
+  const members = await listMembers();
   const pins = members
     .filter((m) => m.lat !== null && m.lng !== null)
     .map((m) => ({ id: m.id, name: m.name, avatar: m.avatar, location: m.location, lat: m.lat!, lng: m.lng!, me: m.id === user.id }));

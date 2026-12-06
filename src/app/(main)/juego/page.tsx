@@ -43,47 +43,47 @@ export const metadata = { title: "La vuelta al mundo" };
 export default async function JuegoPage() {
   const user = await requireUser();
   const admin = user.role === "admin";
-  vmTick();
+  await vmTick();
   const now = serverTime();
-  const team = ensureMember(user);
-  const open = unlocksOf(user);
-  if (open.personajes) autoFive(user.id);
-  const view = mapView(team);
+  const team = await ensureMember(user);
+  const open = await unlocksOf(user);
+  if (open.personajes) await autoFive(user.id);
+  const view = await mapView(team);
   const almost = team ? almostThere(team, view.countries) : [];
-  const done = attacksToday(user.id);
-  const max = attacksPerDay(user.id);
+  const done = await attacksToday(user.id);
+  const max = await attacksPerDay(user.id);
   const left = Math.max(0, max - done);
-  const enough = approvedCount() >= QUESTIONS;
-  const defenses = myDefenses(user);
+  const enough = await approvedCount() >= QUESTIONS;
+  const defenses = await myDefenses(user);
   const waiting = (
-    db.prepare("SELECT id, country, deadline FROM vm_attacks WHERE user_id = ? AND status = 'esperando' ORDER BY deadline").all(user.id) as {
+    await db.prepare("SELECT id, country, deadline FROM vm_attacks WHERE user_id = ? AND status = 'esperando' ORDER BY deadline").all(user.id) as {
       id: string;
       country: string;
       deadline: string;
     }[]
   ).map((r) => ({ ...r, hours: Math.max(0, Math.round((Date.parse(r.deadline.replace(" ", "T") + "Z") - now) / 36e5)) }));
-  const playing = db.prepare("SELECT id, country FROM vm_attacks WHERE user_id = ? AND status = 'jugando'").get(user.id) as { id: string; country: string } | undefined;
-  const news = worldNews(6);
-  const recent = myRecent(user.id, 4);
-  const powers = powersOf(user.id);
+  const playing = await db.prepare("SELECT id, country FROM vm_attacks WHERE user_id = ? AND status = 'jugando'").get(user.id) as { id: string; country: string } | undefined;
+  const news = await worldNews(6);
+  const recent = await myRecent(user.id, 4);
+  const powers = await powersOf(user.id);
   const vista = team && powers.vista ? weakest(team, powers.vista.value, view.countries) : [];
-  const five = open.personajes ? fiveOf(user.id) : [];
-  const mine = open.personajes ? myCards(user.id) : [];
+  const five = open.personajes ? await fiveOf(user.id) : [];
+  const mine = open.personajes ? await myCards(user.id) : [];
   // En el orden en que los has puesto
   const cards = five.map((id) => mine.find((c) => c.id === id)).filter((c) => !!c);
-  const packs = unopenedPacks(user.id);
-  if (open.racha && team) applyProtectors(user.id, mondayOf(new Date(now).toISOString().slice(0, 10)));
-  const streak = open.racha ? streakOf(user.id).current : 0;
-  const protectors = team ? protectorsOf(user.id) : 0;
+  const packs = await unopenedPacks(user.id);
+  if (open.racha && team) await applyProtectors(user.id, mondayOf(new Date(now).toISOString().slice(0, 10)));
+  const streak = open.racha ? (await streakOf(user.id)).current : 0;
+  const protectors = team ? await protectorsOf(user.id) : 0;
   const notices = (
-    db
-      .prepare("SELECT emoji, title, href, created_at FROM game_notices WHERE user_id = ? AND code LIKE 'vm:%' AND code NOT LIKE 'vm:win:%' AND code NOT LIKE 'vm:lost:%' AND created_at >= datetime('now', '-3 days') ORDER BY created_at DESC LIMIT 4")
-      .all(user.id) as { emoji: string; title: string; href: string | null; created_at: string }[]
+    await db
+            .prepare("SELECT emoji, title, href, created_at FROM game_notices WHERE user_id = ? AND code LIKE 'vm:%' AND code NOT LIKE 'vm:win:%' AND code NOT LIKE 'vm:lost:%' AND created_at >= datetime('now', '-3 days') ORDER BY created_at DESC LIMIT 4")
+            .all(user.id) as { emoji: string; title: string; href: string | null; created_at: string }[]
   );
-  const unlockScreens = newUnlocks(user);
-  const intros = open.personajes ? pendingIntros(user) : [];
+  const unlockScreens = await newUnlocks(user);
+  const intros = open.personajes ? await pendingIntros(user) : [];
   // Lo primero que ves: qué hacer ahora (Primeros pasos)
-  const goal = admin ? null : nextGoal(user.id);
+  const goal = admin ? null : await nextGoal(user.id);
 
   return (
     <div className="space-y-10">
@@ -265,7 +265,7 @@ export default async function JuegoPage() {
         </section>
       </div>
 
-      {open.social && team && <VmDuo state={duoState(user.id)} mates={teamMembers(team).filter((m) => m.id !== user.id).map((m) => ({ id: m.id, name: m.name }))} />}
+      {open.social && team && <VmDuo state={await duoState(user.id)} mates={(await teamMembers(team)).filter((m) => m.id !== user.id).map((m) => ({ id: m.id, name: m.name }))} />}
 
       {open.personajes && (
         <section>

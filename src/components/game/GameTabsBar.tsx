@@ -7,6 +7,6 @@ import GameTabs from "./GameTabs";
 /** La barra del juego con sus datos: equipo, monedas y si hay un premio de objetivo por reclamar. */
 export default async function GameTabsBar() {
   const user = await requireUser();
-  const team = ensureMember(user);
-  return <GameTabs team={team} coins={balanceOf(user.id)} claimable={user.role !== "admin" && nextGoal(user.id)?.state === "reclamar"} />;
+  const team = await ensureMember(user);
+  return <GameTabs team={team} coins={await balanceOf(user.id)} claimable={user.role !== "admin" && (await nextGoal(user.id))?.state === "reclamar"} />;
 }

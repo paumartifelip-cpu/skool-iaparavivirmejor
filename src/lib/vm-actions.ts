@@ -30,14 +30,14 @@ const side = (s: unknown): "a" | "d" => {
 
 async function vmAttackImpl(countryId: string) {
   const user = await player();
-  vmTick();
-  const id = startAttack(user, String(countryId));
+  await vmTick();
+  const id = await startAttack(user, String(countryId));
   return { id };
 }
 
 async function vmStepImpl(attackId: string, s: "a" | "d") {
   const user = await requireUser();
-  const step = currentStep(user, String(attackId), side(s));
+  const step = await currentStep(user, String(attackId), side(s));
   if (step.done) revalidatePath("/juego");
   return step;
 }
@@ -56,128 +56,128 @@ async function vmCutImpl(attackId: string, s: "a" | "d", idx: number) {
 
 async function vmOpenPackImpl() {
   const user = await player();
-  requireUnlock(user, "personajes");
-  const drop = openOnePack(user.id);
+  await requireUnlock(user, "personajes");
+  const drop = await openOnePack(user.id);
   revalidatePath("/juego");
-  return { drop, balance: balanceOf(user.id) };
+  return { drop, balance: await balanceOf(user.id) };
 }
 
 async function vmBuyPackImpl() {
   const user = await player();
-  requireUnlock(user, "tienda");
-  buyPack(user.id);
+  await requireUnlock(user, "tienda");
+  await buyPack(user.id);
   revalidatePath("/juego");
-  return { balance: balanceOf(user.id) };
+  return { balance: await balanceOf(user.id) };
 }
 
 async function vmBuyCharacterImpl(cardId: string) {
   const user = await player();
-  requireUnlock(user, "tienda");
-  const r = buyCharacter(user.id, cardId);
+  await requireUnlock(user, "tienda");
+  const r = await buyCharacter(user.id, cardId);
   revalidatePath("/juego");
-  return { ...r, balance: balanceOf(user.id) };
+  return { ...r, balance: await balanceOf(user.id) };
 }
 
 async function vmBuyBundleImpl(what: "lote" | "oro") {
   const user = await player();
-  requireUnlock(user, "tienda");
-  const n = buyBundle(user.id, what);
+  await requireUnlock(user, "tienda");
+  const n = await buyBundle(user.id, what);
   revalidatePath("/juego");
-  return { n, balance: balanceOf(user.id) };
+  return { n, balance: await balanceOf(user.id) };
 }
 
 async function vmBuyExtraImpl() {
   const user = await player();
-  requireUnlock(user, "tienda");
+  await requireUnlock(user, "tienda");
   if (user.role === "admin") throw new UserError("Los administradores no atacan: solo miran.");
-  buyExtraAttack(user.id);
+  await buyExtraAttack(user.id);
   revalidatePath("/juego");
-  return { balance: balanceOf(user.id) };
+  return { balance: await balanceOf(user.id) };
 }
 
 async function vmBuyCityImpl(country: string, city: string) {
   const user = await player();
   if (user.role === "admin") throw new UserError("Los administradores no juegan: solo miran.");
-  const r = buyCity(user.id, country, city);
+  const r = await buyCity(user.id, country, city);
   revalidatePath("/juego");
-  return { ...r, balance: balanceOf(user.id) };
+  return { ...r, balance: await balanceOf(user.id) };
 }
 
 async function vmClaimCitiesImpl() {
   const user = await player();
-  const r = claimCities(user.id);
+  const r = await claimCities(user.id);
   revalidatePath("/juego");
-  return { ...r, balance: balanceOf(user.id) };
+  return { ...r, balance: await balanceOf(user.id) };
 }
 
 async function vmBuyProtectorImpl() {
   const user = await player();
-  requireUnlock(user, "tienda");
-  buyProtector(user.id);
+  await requireUnlock(user, "tienda");
+  await buyProtector(user.id);
   revalidatePath("/juego");
-  return { balance: balanceOf(user.id) };
+  return { balance: await balanceOf(user.id) };
 }
 
 async function vmSellImpl(cardId: string) {
   const user = await player();
-  requireUnlock(user, "tienda");
-  const got = sellCopy(user.id, String(cardId));
+  await requireUnlock(user, "tienda");
+  const got = await sellCopy(user.id, String(cardId));
   revalidatePath("/juego");
-  return { got, balance: balanceOf(user.id) };
+  return { got, balance: await balanceOf(user.id) };
 }
 
 async function vmBuyCopyImpl(cardId: string) {
   const user = await player();
-  requireUnlock(user, "tienda");
-  const paid = buyCopy(user.id, String(cardId));
+  await requireUnlock(user, "tienda");
+  const paid = await buyCopy(user.id, String(cardId));
   revalidatePath("/juego");
-  return { paid, balance: balanceOf(user.id) };
+  return { paid, balance: await balanceOf(user.id) };
 }
 
 async function vmUpgradeImpl(cardId: string) {
   const user = await player();
-  requireUnlock(user, "personajes");
-  const level = upgrade(user.id, String(cardId));
+  await requireUnlock(user, "personajes");
+  const level = await upgrade(user.id, String(cardId));
   revalidatePath("/juego");
-  return { level, balance: balanceOf(user.id) };
+  return { level, balance: await balanceOf(user.id) };
 }
 
 async function vmGiftImpl(toId: string, cardId: string) {
   const user = await player();
-  requireUnlock(user, "social");
-  giftCopy(user.id, String(toId), String(cardId));
+  await requireUnlock(user, "social");
+  await giftCopy(user.id, String(toId), String(cardId));
   revalidatePath("/juego");
   return true;
 }
 
 async function vmSaveFiveImpl(ids: string[]) {
   const user = await player();
-  requireUnlock(user, "personajes");
-  ensureMember(user);
-  saveFive(user.id, ids);
+  await requireUnlock(user, "personajes");
+  await ensureMember(user);
+  await saveFive(user.id, ids);
   revalidatePath("/juego");
   return true;
 }
 
 async function vmDuoInviteImpl(toId: string) {
   const user = await player();
-  requireUnlock(user, "social");
-  duoInvite(user.id, String(toId));
+  await requireUnlock(user, "social");
+  await duoInvite(user.id, String(toId));
   revalidatePath("/juego");
   return true;
 }
 
 async function vmDuoAnswerImpl(id: number, accept: boolean) {
   const user = await player();
-  requireUnlock(user, "social");
-  duoAnswer(user.id, Number(id), !!accept);
+  await requireUnlock(user, "social");
+  await duoAnswer(user.id, Number(id), !!accept);
   revalidatePath("/juego");
   return true;
 }
 
 async function vmDuoLeaveImpl() {
   const user = await player();
-  duoLeave(user.id);
+  await duoLeave(user.id);
   revalidatePath("/juego");
   return true;
 }
@@ -186,9 +186,9 @@ async function vmSeenImpl(unlocks: string[], intros: string[]) {
   const user = await requireUser();
   if (Array.isArray(unlocks) && unlocks.length) {
     const upd = db.prepare("UPDATE vm_unlocks SET seen_at = datetime('now') WHERE user_id = ? AND code = ? AND seen_at IS NULL");
-    for (const c of unlocks.slice(0, 20)) if (typeof c === "string") upd.run(user.id, c);
+    for (const c of unlocks.slice(0, 20)) if (typeof c === "string") await upd.run(user.id, c);
   }
-  markIntros(user.id, intros);
+  await markIntros(user.id, intros);
   return true;
 }
 
@@ -197,7 +197,7 @@ async function vmSeenImpl(unlocks: string[], intros: string[]) {
 async function vmReviewQuestionImpl(id: string, status: "aprobada" | "rechazada" | "pendiente") {
   await requireAdmin();
   if (!["aprobada", "rechazada", "pendiente"].includes(status)) throw new UserError("Estado no válido.");
-  db.prepare("UPDATE game_questions SET status = ?, reviewed_at = datetime('now') WHERE id = ?").run(status, String(id));
+  await db.prepare("UPDATE game_questions SET status = ?, reviewed_at = datetime('now') WHERE id = ?").run(status, String(id));
   revalidatePath("/juego/admin");
   return true;
 }
@@ -207,7 +207,7 @@ async function vmReviewManyImpl(ids: string[], status: "aprobada" | "rechazada")
   if (!["aprobada", "rechazada"].includes(status) || !Array.isArray(ids)) throw new UserError("Datos no válidos.");
   const upd = db.prepare("UPDATE game_questions SET status = ?, reviewed_at = datetime('now') WHERE id = ? AND status = 'pendiente'");
   let n = 0;
-  for (const id of ids.slice(0, 200)) if (typeof id === "string") n += Number(upd.run(status, id).changes);
+  for (const id of ids.slice(0, 200)) if (typeof id === "string") n += Number((await upd.run(status, id)).changes);
   revalidatePath("/juego/admin");
   return n;
 }
@@ -221,13 +221,13 @@ async function vmEditQuestionImpl(id: string, question: string, options: string[
   if (opts.some((o) => !o || o.length > 90)) throw new UserError("Cada opción debe tener entre 1 y 90 caracteres.");
   if (new Set(opts).size !== 4) throw new UserError("Las 4 opciones deben ser distintas.");
   if (!Number.isInteger(correct) || correct < 0 || correct > 3) throw new UserError("Elige la respuesta correcta.");
-  db.prepare("UPDATE game_questions SET question = ?, options = ?, correct = ?, explanation = ? WHERE id = ?").run(
-    q,
-    JSON.stringify(opts),
-    correct,
-    String(explanation ?? "").trim().slice(0, 240),
-    String(id),
-  );
+  await db.prepare("UPDATE game_questions SET question = ?, options = ?, correct = ?, explanation = ? WHERE id = ?").run(
+        q,
+        JSON.stringify(opts),
+        correct,
+        String(explanation ?? "").trim().slice(0, 240),
+        String(id),
+      );
   revalidatePath("/juego/admin");
   return true;
 }
@@ -235,7 +235,7 @@ async function vmEditQuestionImpl(id: string, question: string, options: string[
 async function vmMoveMemberImpl(userId: string, team: string) {
   const admin = await requireAdmin();
   if (!isTeam(team)) throw new UserError("Ese equipo no existe.");
-  const r = db.prepare("UPDATE vm_members SET team = ? WHERE user_id = ?").run(team, String(userId));
+  const r = await db.prepare("UPDATE vm_members SET team = ? WHERE user_id = ?").run(team, String(userId));
   if (!r.changes) throw new UserError("Esa persona aún no tiene equipo.");
   await audit(admin.id, "admin:vmMoveMember", `${userId} → ${team}`);
   revalidatePath("/juego/admin");

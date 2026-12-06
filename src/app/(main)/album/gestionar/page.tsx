@@ -7,7 +7,7 @@ import SpecialCards from "./SpecialCards";
 export default async function ManageCardsPage() {
   const user = await requireUser();
   if (user.role !== "admin") redirect("/album");
-  const specials = listAllCards().filter((c) => !c.course_id);
+  const specials = (await listAllCards()).filter((c) => !c.course_id);
   return (
     <>
       <Link href="/album" className="mb-4 inline-block text-[15px] text-mute hover:text-ink">← Volver al álbum</Link>

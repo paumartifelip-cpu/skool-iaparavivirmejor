@@ -43,7 +43,7 @@ export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; d
     pending.current = { ...pending.current, ...patch };
     setStatus("saving");
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(flush, delay);
+    timer.current = setTimeout(() => void flush(), delay);
   }
 
   // Guardar lo pendiente si se cambia de lección o se cierra la pestaña
@@ -54,7 +54,7 @@ export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; d
     window.addEventListener("beforeunload", beforeUnload);
     return () => {
       window.removeEventListener("beforeunload", beforeUnload);
-      flush();
+      void flush();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -203,7 +203,7 @@ function VideoDrop({ onVideo }: { onVideo: (url: string) => void }) {
         e.preventDefault();
         setOver(false);
         const f = e.dataTransfer.files[0];
-        if (f) upload(f);
+        if (f) void upload(f);
         else tryLink(e.dataTransfer.getData("text/plain"));
       }}
       className={`flex aspect-video w-full flex-col items-center justify-center gap-4 rounded-[24px] border-2 border-dashed p-6 text-center transition ${
@@ -255,7 +255,7 @@ function VideoDrop({ onVideo }: { onVideo: (url: string) => void }) {
             onChange={(e) => {
               const f = e.target.files?.[0];
               e.target.value = "";
-              if (f) upload(f);
+              if (f) void upload(f);
             }}
           />
         </>

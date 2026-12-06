@@ -6,7 +6,7 @@ export const contentType = "image/png";
 export const alt = "Personaje de IA para Vivir Mejor";
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
-  const c = getUnlocked((await params).id);
+  const c = await getUnlocked((await params).id);
   if (!c) return new Response("No encontrado", { status: 404 });
   return cardOgImage(c, "cromo");
 }

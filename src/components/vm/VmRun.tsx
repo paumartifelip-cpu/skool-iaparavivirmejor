@@ -84,7 +84,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
       setLeft(l);
       if (l <= 0) {
         clearInterval(t);
-        answer(-1);
+        void answer(-1);
       }
     }, 100);
     return () => clearInterval(t);
@@ -100,7 +100,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
       setFb({ choice: choice >= 0 ? choice : null, right: r.right, correct: r.correct, points: r.points, late: r.late || choice < 0 });
       if (r.correct) sounds.correct();
       else sounds.wrong();
-      next.current = setTimeout(load, 1400);
+      next.current = setTimeout(() => void load(), 1400);
     } catch (e) {
       setError((e as Error).message);
     }

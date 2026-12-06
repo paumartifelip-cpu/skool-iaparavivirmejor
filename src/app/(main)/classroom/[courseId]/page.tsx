@@ -24,9 +24,9 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const isAdmin = user.role === "admin";
   const { courseId } = await params;
   const sp = await searchParams;
-  const course = getCourse(courseId);
+  const course = await getCourse(courseId);
   if (!course || (!isAdmin && (!course.published || course.access === "private"))) notFound();
-  if (courseLocked(user, course)) {
+  if (await courseLocked(user, course)) {
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-line bg-white p-8 text-center">
         <div className="mb-3 text-4xl">{course.access === "date" ? "🎬" : "🔒"}</div>
@@ -56,9 +56,9 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     );
   }
 
-  const modules = getCourseTree(courseId, isAdmin);
+  const modules = await getCourseTree(courseId, isAdmin);
   const lessons = modules.flatMap((m) => m.lessons);
-  const completed = getCompletedLessonIds(user.id, courseId);
+  const completed = await getCompletedLessonIds(user.id, courseId);
   const lesson = lessons.find((l) => l.id === sp.md) ?? lessons[0];
   // Lecciones en orden: no se abre una lección hasta acabar la anterior (los administradores lo ven todo)
   const doneSet = new Set(completed);
@@ -69,19 +69,21 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const idx = lesson ? lessons.indexOf(lesson) : -1;
   const publishedIds = new Set(lessons.filter((l) => l.published).map((l) => l.id));
   const doneCount = completed.filter((id) => publishedIds.has(id)).length;
-  const quizQuestions = lesson && !editing ? publicQuiz(lesson.id) : [];
+  const quizQuestions = lesson && !editing ? await publicQuiz(lesson.id) : [];
   const pct = publishedIds.size ? (doneCount / publishedIds.size) * 100 : 0;
 
   const title = courseTitle(course, await getCourseView());
   const nextLesson = lessons[idx + 1];
   // Si la lección es un paso de su ruta de la primera semana, «A continuación» lleva al siguiente paso (aunque sea de otro curso).
-  const route = routeFor(goalOf(user.id));
-  const steps = route && lesson ? routeSteps(user, route) : [];
+  const route = routeFor(await goalOf(user.id));
+  const steps = route && lesson ? await routeSteps(user, route) : [];
   const k = lesson ? steps.findIndex((s) => s.lessonId === lesson.id) : -1;
   const routeInfo =
     route && k >= 0
       ? { goal: route.goal, emoji: route.emoji, win: route.win, step: k + 1, total: steps.length, next: steps[k + 1] ? { href: `/classroom/${steps[k + 1].courseId}?md=${steps[k + 1].lessonId}`, title: steps[k + 1].title } : null }
       : undefined;
+  const fx = (await equipped(user.id)).fx;
+  const celebration = fx && Object.hasOwn(CELEBRATIONS, fx) ? CELEBRATIONS[fx] : null;
 
   return (
     // En pantallas medianas y grandes todo cabe sin bajar: índice y lección ocupan el alto de la ventana
@@ -94,8 +96,8 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-[15px] font-medium text-mute">{title}</h1>
         {isAdmin &&
-          (() => {
-            const all = listCourses(user.id, true);
+          (async () => {
+            const all = await listCourses(user.id, true);
             const full = all.find((c) => c.id === course.id);
             return full ? <EditCourseButton course={full} others={all.map((c) => ({ id: c.id, title: c.title }))} /> : null;
           })()}
@@ -143,7 +145,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
           ) : editing ? (
             <>
               <LessonInlineEditor key={lesson.id} lesson={lesson} done={completed.includes(lesson.id)} />
-              <QuizEditor key={`quiz-${lesson.id}`} lessonId={lesson.id} initial={getQuiz(lesson.id)} />
+              <QuizEditor key={`quiz-${lesson.id}`} lessonId={lesson.id} initial={await getQuiz(lesson.id)} />
             </>
           ) : (
             <LessonView
@@ -154,13 +156,10 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
               nextId={nextLesson?.id}
               nextTitle={nextLesson?.title}
               route={routeInfo}
-              celebration={(() => {
-                const fx = equipped(user.id).fx;
-                return fx && Object.hasOwn(CELEBRATIONS, fx) ? CELEBRATIONS[fx] : null;
-              })()}
+              celebration={celebration}
               quiz={
                 quizQuestions.length > 0 && (
-                  <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={getQuizResult(user.id, lesson.id)} />
+                  <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={await getQuizResult(user.id, lesson.id)} />
                 )
               }
             />

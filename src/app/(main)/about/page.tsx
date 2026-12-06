@@ -7,7 +7,7 @@ import { getCommunity } from "@/lib/queries";
 export default async function AboutPage() {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
-  const c = getCommunity();
+  const c = await getCommunity();
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
       <div className="min-w-0">

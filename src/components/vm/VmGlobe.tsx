@@ -151,7 +151,7 @@ export default function VmGlobe({
   useEffect(() => {
     if (!wantHD || hd) return;
     let alive = true;
-    loadHD().then((j) => alive && j && setHd(j));
+    void loadHD().then((j) => alive && j && setHd(j));
     return () => {
       alive = false;
     };

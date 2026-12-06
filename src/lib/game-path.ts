@@ -47,23 +47,23 @@ export type PathStep = Step & { state: "open" | "next" | "locked"; goal: (typeof
 type Who = { id: string; role: string };
 
 /** Objetivos ya reclamados. */
-export const claimedGoals = (userId: string) =>
-  new Set((db.prepare("SELECT goal FROM objective_claims WHERE user_id = ?").all(userId) as { goal: GoalId }[]).map((r) => r.goal));
+export const claimedGoals = async (userId: string) =>
+  new Set((await db.prepare("SELECT goal FROM objective_claims WHERE user_id = ?").all(userId) as { goal: GoalId }[]).map((r) => r.goal));
 
 /** Lo de antes que ya estaba abierto se queda abierto (nadie pierde lo que usaba). */
-function legacyOpen(userId: string): Set<StepId> {
-  const out = new Set<StepId>((db.prepare("SELECT step FROM path_open WHERE user_id = ?").all(userId) as { step: StepId }[]).map((r) => r.step));
-  const codes = new Set((db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ?").all(userId) as { code: string }[]).map((r) => r.code));
+async function legacyOpen(userId: string): Promise<Set<StepId>> {
+  const out = new Set<StepId>((await db.prepare("SELECT step FROM path_open WHERE user_id = ?").all(userId) as { step: StepId }[]).map((r) => r.step));
+  const codes = new Set((await db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ?").all(userId) as { code: string }[]).map((r) => r.code));
   const map: Record<string, StepId> = { tienda: "tienda", retos: "retos", personajes: "personajes", social: "social" };
   for (const [code, id] of Object.entries(map)) if (codes.has(code)) out.add(id);
   return out;
 }
 
 /** Qué partes del juego tiene abiertas un alumno y, de las cerradas, con qué objetivo se abren. */
-export function pathOf(user: Who): PathStep[] {
+export async function pathOf(user: Who): Promise<PathStep[]> {
   const admin = user.role === "admin";
-  const claimed = claimedGoals(user.id);
-  const legacy = legacyOpen(user.id);
+  const claimed = await claimedGoals(user.id);
+  const legacy = await legacyOpen(user.id);
   let nextGiven = false;
   return PATH.map((s) => {
     const gi = GOALS.findIndex((g) => g.opens === s.id);
@@ -74,11 +74,11 @@ export function pathOf(user: Who): PathStep[] {
   });
 }
 
-export const pathIsOpen = (user: Who, id: StepId) => pathOf(user).find((s) => s.id === id)!.state === "open";
+export const pathIsOpen = async (user: Who, id: StepId) => (await pathOf(user)).find((s) => s.id === id)!.state === "open";
 
 /** Si esa parte aún está cerrada, la devuelve (para enseñar el candado); si está abierta, null. */
-export function pathGate(user: Who, id: StepId): PathStep | null {
-  const s = pathOf(user).find((x) => x.id === id)!;
+export async function pathGate(user: Who, id: StepId): Promise<PathStep | null> {
+  const s = (await pathOf(user)).find((x) => x.id === id)!;
   return s.state === "open" ? null : s;
 }
 

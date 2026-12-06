@@ -5,7 +5,7 @@ import ProfileForm from "./ProfileForm";
 
 export default async function PerfilPage() {
   const user = await requireUser();
-  const m = getMember(user.id)!;
+  const m = (await getMember(user.id))!;
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-4 flex justify-end">

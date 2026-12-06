@@ -11,7 +11,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const user = await requireUser();
   const raw = (await searchParams).q;
   const q = (typeof raw === "string" ? raw : "").trim().slice(0, 100);
-  const r = q.length >= 2 ? search(q, user.role === "admin") : null;
+  const r = q.length >= 2 ? await search(q, user.role === "admin") : null;
   const total = r ? r.posts.length + r.courses.length + r.lessons.length + r.members.length : 0;
 
   return (

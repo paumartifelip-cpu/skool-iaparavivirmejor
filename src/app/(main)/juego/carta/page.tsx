@@ -21,11 +21,11 @@ const WHERE: Record<string, [string, string]> = {
 
 export default async function CartaPage() {
   const user = await requireUser();
-  const gate = pathGate(user, "carta");
+  const gate = await pathGate(user, "carta");
   if (gate) return <PathLocked step={gate} />;
-  const card = playerCard(user.id)!;
-  const designs = [...ownedItems(user.id)].filter((i) => i.startsWith("design:")).map((i) => i.slice(7));
-  const rank = rankView(user.id);
+  const card = (await playerCard(user.id))!;
+  const designs = [...await ownedItems(user.id)].filter((i) => i.startsWith("design:")).map((i) => i.slice(7));
+  const rank = await rankView(user.id);
 
   return (
     <GameScreen

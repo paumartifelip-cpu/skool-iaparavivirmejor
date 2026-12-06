@@ -8,16 +8,20 @@ import AperturaDemo, { type DemoCard } from "./AperturaDemo";
 export default async function AperturaPage() {
   const user = await requireUser();
   if (user.role !== "admin") redirect("/album");
-  const pick = (rarity: string) =>
-    db
-      .prepare(
-        `SELECT k.name, k.image, k.focus, k.rarity, c.title AS courseTitle
+  const pick = async (rarity: string) =>
+    await db
+            .prepare(
+              `SELECT k.name, k.image, k.focus, k.rarity, c.title AS courseTitle
          FROM cards k JOIN courses c ON c.id = k.course_id
          WHERE c.published = 1 AND k.rarity = ? AND k.image IS NOT NULL
          ORDER BY RANDOM() LIMIT 1`,
-      )
-      .get(rarity) as DemoCard | undefined;
-  const cards = ["comun", "plata", "oro"].map(pick).filter((c): c is DemoCard => !!c);
+            )
+            .get(rarity) as DemoCard | undefined;
+  const cards: DemoCard[] = [];
+  for (const r of ["comun", "plata", "oro"]) {
+    const c = await pick(r);
+    if (c) cards.push(c);
+  }
   return (
     <>
       <Link href="/album/gestionar" className="mb-4 inline-block text-[15px] text-mute hover:text-ink">← Volver</Link>

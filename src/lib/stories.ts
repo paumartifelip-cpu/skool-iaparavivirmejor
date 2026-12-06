@@ -36,16 +36,16 @@ const BG = [
 ];
 const bgFor = (s: string) => BG[[...s].reduce((n, c) => n + c.charCodeAt(0), 0) % BG.length];
 
-function schoolNews(): Slide[] {
+async function schoolNews(): Promise<Slide[]> {
   const out: Slide[] = [];
 
-  const ups = db
-    .prepare(
-      `SELECT l.user_id, l.week, l.to_div, u.name, u.avatar, dw.at FROM division_log l JOIN users u ON u.id = l.user_id
+  const ups = await db
+      .prepare(
+        `SELECT l.user_id, l.week, l.to_div, u.name, u.avatar, dw.at FROM division_log l JOIN users u ON u.id = l.user_id
        JOIN division_weeks dw ON dw.week = l.week
        WHERE l.to_div < l.from_div AND dw.at >= datetime('now', ?) ORDER BY l.to_div LIMIT 5`,
-    )
-    .all(`-${DAYS} days`) as { user_id: string; week: string; to_div: number; name: string; avatar: string | null; at: string }[];
+      )
+      .all(`-${DAYS} days`) as { user_id: string; week: string; to_div: number; name: string; avatar: string | null; at: string }[];
   for (const u of ups)
     out.push({
       id: `div:${u.week}:${u.user_id}`,
@@ -59,9 +59,9 @@ function schoolNews(): Slide[] {
       at: u.at,
     });
 
-  const fresh = db
-    .prepare("SELECT id, name, avatar, created_at FROM users WHERE role <> 'admin' AND created_at >= datetime('now', ?) ORDER BY created_at DESC LIMIT 5")
-    .all(`-${DAYS} days`) as { id: string; name: string; avatar: string | null; created_at: string }[];
+  const fresh = await db
+      .prepare("SELECT id, name, avatar, created_at FROM users WHERE role <> 'admin' AND created_at >= datetime('now', ?) ORDER BY created_at DESC LIMIT 5")
+      .all(`-${DAYS} days`) as { id: string; name: string; avatar: string | null; created_at: string }[];
   for (const u of fresh)
     out.push({
       id: `new:${u.id}`,
@@ -78,14 +78,14 @@ function schoolNews(): Slide[] {
   return out.sort((a, b) => a.at.localeCompare(b.at)); // de la más antigua a la más nueva, como en Instagram
 }
 
-function peopleStories(): Story[] {
-  const posts = db
-    .prepare(
-      `SELECT p.id, p.title, p.body, p.created_at, u.id AS user_id, u.name, u.avatar, c.name AS cat, c.emoji AS cat_emoji
+async function peopleStories(): Promise<Story[]> {
+  const posts = await db
+      .prepare(
+        `SELECT p.id, p.title, p.body, p.created_at, u.id AS user_id, u.name, u.avatar, c.name AS cat, c.emoji AS cat_emoji
        FROM posts p JOIN users u ON u.id = p.user_id LEFT JOIN categories c ON c.id = p.category_id
        WHERE p.created_at >= datetime('now', ?) ORDER BY p.created_at DESC LIMIT 60`,
-    )
-    .all(`-${DAYS} days`) as { id: string; title: string; body: string; created_at: string; user_id: string; name: string; avatar: string | null; cat: string | null; cat_emoji: string | null }[];
+      )
+      .all(`-${DAYS} days`) as { id: string; title: string; body: string; created_at: string; user_id: string; name: string; avatar: string | null; cat: string | null; cat_emoji: string | null }[];
   const by = new Map<string, Story>();
   for (const p of posts) {
     const s = by.get(p.user_id) ?? { id: `u:${p.user_id}`, name: p.name, avatar: p.avatar, slides: [] };
@@ -107,11 +107,11 @@ function peopleStories(): Story[] {
 }
 
 /** Todas las historias, la de la escuela primero. Se guarda unos segundos. */
-export function stories(): Story[] {
-  return cached("stories", 30_000, () => {
-    const news = schoolNews();
+export async function stories(): Promise<Story[]> {
+  return cached("stories", 30_000, async () => {
+    const news = await schoolNews();
     const list: Story[] = [];
     if (news.length) list.push({ id: "escuela", name: "La escuela", avatar: null, emoji: "📣", slides: news });
-    return [...list, ...peopleStories()];
+    return [...list, ...await peopleStories()];
   });
 }

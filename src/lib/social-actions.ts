@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import sanitizeHtml from "sanitize-html";
 import { guard, UserError } from "./errors";
 import { requireAdmin, requireUser, revokeOtherSessions } from "./auth";
-import { db, newId } from "./db";
+import { db, newId, tx } from "./db";
 import { levelFor } from "./levels";
 import { xpOf } from "./game-rank";
 import { limit } from "./rate-limit";
@@ -53,13 +53,13 @@ function cleanUrl(v: string): string | null {
 
 type NotifKind = "like_post" | "like_comment" | "comment" | "reply";
 
-function notify(userId: string, actorId: string, kind: NotifKind, postId: string, targetId: string | null) {
+async function notify(userId: string, actorId: string, kind: NotifKind, postId: string, targetId: string | null) {
   if (userId === actorId) return;
   // Un mismo «me gusta» quitado y vuelto a dar no genera avisos repetidos.
-  if (kind.startsWith("like_") && db.prepare("SELECT 1 FROM notifications WHERE user_id = ? AND actor_id = ? AND kind = ? AND target_id = ?").get(userId, actorId, kind, targetId)) return;
-  db.prepare("INSERT INTO notifications (id, user_id, actor_id, kind, post_id, target_id) VALUES (?, ?, ?, ?, ?, ?)").run(
-    newId(), userId, actorId, kind, postId, targetId
-  );
+  if (kind.startsWith("like_") && await db.prepare("SELECT 1 FROM notifications WHERE user_id = ? AND actor_id = ? AND kind = ? AND target_id = ?").get(userId, actorId, kind, targetId)) return;
+  await db.prepare("INSERT INTO notifications (id, user_id, actor_id, kind, post_id, target_id) VALUES (?, ?, ?, ?, ?, ?)").run(
+        newId(), userId, actorId, kind, postId, targetId
+      );
 }
 
 export type NotificationItem = {
@@ -76,15 +76,15 @@ export type NotificationItem = {
 /** Últimas notificaciones del usuario; las marca como leídas. */
 async function openNotificationsImpl(): Promise<NotificationItem[]> {
   const user = await requireUser();
-  const rows = db
-    .prepare(
-      `SELECT n.id, n.kind, n.post_id, p.title AS post_title, u.name AS actor_name, u.avatar AS actor_avatar, n.created_at,
+  const rows = await db
+      .prepare(
+        `SELECT n.id, n.kind, n.post_id, p.title AS post_title, u.name AS actor_name, u.avatar AS actor_avatar, n.created_at,
          n.read_at IS NOT NULL AS read
        FROM notifications n JOIN users u ON u.id = n.actor_id JOIN posts p ON p.id = n.post_id
        WHERE n.user_id = ? ORDER BY n.created_at DESC LIMIT 30`
-    )
-    .all(user.id) as (Omit<NotificationItem, "read"> & { read: number })[];
-  db.prepare("UPDATE notifications SET read_at = datetime('now') WHERE user_id = ? AND read_at IS NULL").run(user.id);
+      )
+      .all(user.id) as (Omit<NotificationItem, "read"> & { read: number })[];
+  await db.prepare("UPDATE notifications SET read_at = datetime('now') WHERE user_id = ? AND read_at IS NULL").run(user.id);
   return rows.map((r) => ({ ...r, read: !!r.read }));
 }
 
@@ -93,8 +93,8 @@ async function openNotificationsImpl(): Promise<NotificationItem[]> {
 /** Marca como vistas las celebraciones (logros y subida de nivel). */
 async function ackCelebrationsImpl() {
   const user = await requireUser();
-  db.prepare("UPDATE user_achievements SET seen_at = datetime('now') WHERE user_id = ? AND seen_at IS NULL").run(user.id);
-  db.prepare("UPDATE users SET last_rank = ? WHERE id = ?").run(levelFor(xpOf(user.id)), user.id);
+  await db.prepare("UPDATE user_achievements SET seen_at = datetime('now') WHERE user_id = ? AND seen_at IS NULL").run(user.id);
+  await db.prepare("UPDATE users SET last_rank = ? WHERE id = ?").run(levelFor(await xpOf(user.id)), user.id);
 }
 
 // ---------- Publicaciones ----------
@@ -107,35 +107,35 @@ async function savePostImpl(form: FormData) {
   if (!title) throw new UserError("Ponle un título a tu publicación.");
   const categoryId = str(form.get("category_id")) || null;
   if (categoryId) {
-    const cat = db.prepare("SELECT admins_only FROM categories WHERE id = ?").get(categoryId) as { admins_only: number } | undefined;
+    const cat = await db.prepare("SELECT admins_only FROM categories WHERE id = ?").get(categoryId) as { admins_only: number } | undefined;
     if (!cat) throw new UserError("Categoría no válida.");
     if (cat.admins_only && user.role !== "admin") throw new UserError("Solo los administradores pueden publicar en esa categoría.");
   }
   if (id) {
-    const post = db.prepare("SELECT user_id FROM posts WHERE id = ?").get(id) as { user_id: string } | undefined;
+    const post = await db.prepare("SELECT user_id FROM posts WHERE id = ?").get(id) as { user_id: string } | undefined;
     if (!post || (post.user_id !== user.id && user.role !== "admin")) throw new UserError("No puedes editar esta publicación.");
-    db.prepare("UPDATE posts SET title = ?, body = ?, category_id = ?, updated_at = datetime('now') WHERE id = ?").run(
-      title, body, categoryId, id
-    );
+    await db.prepare("UPDATE posts SET title = ?, body = ?, category_id = ?, updated_at = datetime('now') WHERE id = ?").run(
+            title, body, categoryId, id
+          );
     revalidatePath("/community", "layout");
     return id;
   }
   limit(user, "post");
   const newPostId = newId();
-  db.prepare("INSERT INTO posts (id, user_id, category_id, title, body) VALUES (?, ?, ?, ?, ?)").run(
-    newPostId, user.id, categoryId, title, body
-  );
+  await db.prepare("INSERT INTO posts (id, user_id, category_id, title, body) VALUES (?, ?, ?, ?, ?)").run(
+        newPostId, user.id, categoryId, title, body
+      );
   revalidatePath("/community", "layout");
   return newPostId;
 }
 
 async function deletePostImpl(id: string) {
   const user = await requireUser();
-  const post = db.prepare("SELECT user_id FROM posts WHERE id = ?").get(id) as { user_id: string } | undefined;
+  const post = await db.prepare("SELECT user_id FROM posts WHERE id = ?").get(id) as { user_id: string } | undefined;
   if (!post || (post.user_id !== user.id && user.role !== "admin")) throw new UserError("No puedes borrar esta publicación.");
-  db.prepare("DELETE FROM likes WHERE kind = 'comment' AND target_id IN (SELECT id FROM comments WHERE post_id = ?)").run(id);
-  db.prepare("DELETE FROM likes WHERE kind = 'post' AND target_id = ?").run(id);
-  db.prepare("DELETE FROM posts WHERE id = ?").run(id);
+  await db.prepare("DELETE FROM likes WHERE kind = 'comment' AND target_id IN (SELECT id FROM comments WHERE post_id = ?)").run(id);
+  await db.prepare("DELETE FROM likes WHERE kind = 'post' AND target_id = ?").run(id);
+  await db.prepare("DELETE FROM posts WHERE id = ?").run(id);
   if (post.user_id !== user.id) await audit(user.id, "borrar-publicacion-ajena", id);
   revalidatePath("/community", "layout");
   redirect("/community");
@@ -144,7 +144,7 @@ async function deletePostImpl(id: string) {
 async function togglePinImpl(id: string) {
   const admin = await requireAdmin();
   await audit(admin.id, "admin:togglePin", id);
-  db.prepare("UPDATE posts SET pinned = 1 - pinned WHERE id = ?").run(id);
+  await db.prepare("UPDATE posts SET pinned = 1 - pinned WHERE id = ?").run(id);
   revalidatePath("/community", "layout");
 }
 
@@ -153,16 +153,16 @@ async function toggleLikeImpl(kind: "post" | "comment", targetId: string) {
   if (kind !== "post" && kind !== "comment") throw new UserError("Acción no válida.");
   limit(user, "like");
   const table = kind === "post" ? "posts" : "comments";
-  const target = db
-    .prepare(`SELECT user_id, ${kind === "post" ? "id" : "post_id"} AS post_id FROM ${table} WHERE id = ?`)
-    .get(targetId) as { user_id: string; post_id: string } | undefined;
+  const target = await db
+      .prepare(`SELECT user_id, ${kind === "post" ? "id" : "post_id"} AS post_id FROM ${table} WHERE id = ?`)
+      .get(targetId) as { user_id: string; post_id: string } | undefined;
   if (!target) return;
   if (target.user_id === user.id) throw new UserError("No puedes darte «me gusta» a ti mismo 😉");
-  const exists = db.prepare("SELECT 1 FROM likes WHERE user_id = ? AND kind = ? AND target_id = ?").get(user.id, kind, targetId);
-  if (exists) db.prepare("DELETE FROM likes WHERE user_id = ? AND kind = ? AND target_id = ?").run(user.id, kind, targetId);
+  const exists = await db.prepare("SELECT 1 FROM likes WHERE user_id = ? AND kind = ? AND target_id = ?").get(user.id, kind, targetId);
+  if (exists) await db.prepare("DELETE FROM likes WHERE user_id = ? AND kind = ? AND target_id = ?").run(user.id, kind, targetId);
   else {
-    db.prepare("INSERT INTO likes (user_id, kind, target_id, author_id) VALUES (?, ?, ?, ?)").run(user.id, kind, targetId, target.user_id);
-    notify(target.user_id, user.id, kind === "post" ? "like_post" : "like_comment", target.post_id, targetId);
+    await db.prepare("INSERT INTO likes (user_id, kind, target_id, author_id) VALUES (?, ?, ?, ?)").run(user.id, kind, targetId, target.user_id);
+    await notify(target.user_id, user.id, kind === "post" ? "like_post" : "like_comment", target.post_id, targetId);
   }
   revalidatePath("/", "layout");
 }
@@ -172,28 +172,28 @@ async function addCommentImpl(postId: string, body: string, parentId?: string | 
   const text = String(body ?? "").trim().slice(0, 5000);
   if (!text) return;
   limit(user, "comment");
-  const post = db.prepare("SELECT user_id FROM posts WHERE id = ?").get(postId) as { user_id: string } | undefined;
+  const post = await db.prepare("SELECT user_id FROM posts WHERE id = ?").get(postId) as { user_id: string } | undefined;
   if (!post) throw new UserError("La publicación ya no existe.");
   const parent = parentId
-    ? (db.prepare("SELECT user_id FROM comments WHERE id = ? AND post_id = ?").get(parentId, postId) as { user_id: string } | undefined)
+    ? (await db.prepare("SELECT user_id FROM comments WHERE id = ? AND post_id = ?").get(parentId, postId) as { user_id: string } | undefined)
     : undefined;
   const commentId = newId();
-  db.prepare("INSERT INTO comments (id, post_id, user_id, parent_id, body) VALUES (?, ?, ?, ?, ?)").run(
-    commentId, postId, user.id, parent ? (parentId ?? null) : null, text
-  );
-  notify(post.user_id, user.id, "comment", postId, commentId);
-  if (parent && parent.user_id !== post.user_id) notify(parent.user_id, user.id, "reply", postId, commentId);
+  await db.prepare("INSERT INTO comments (id, post_id, user_id, parent_id, body) VALUES (?, ?, ?, ?, ?)").run(
+        commentId, postId, user.id, parent ? (parentId ?? null) : null, text
+      );
+  await notify(post.user_id, user.id, "comment", postId, commentId);
+  if (parent && parent.user_id !== post.user_id) await notify(parent.user_id, user.id, "reply", postId, commentId);
   revalidatePath("/community", "layout");
 }
 
 async function deleteCommentImpl(id: string) {
   const user = await requireUser();
-  const c = db.prepare("SELECT user_id FROM comments WHERE id = ?").get(id) as { user_id: string } | undefined;
+  const c = await db.prepare("SELECT user_id FROM comments WHERE id = ?").get(id) as { user_id: string } | undefined;
   if (!c || (c.user_id !== user.id && user.role !== "admin")) throw new UserError("No puedes borrar este comentario.");
-  db.prepare(
-    "DELETE FROM likes WHERE kind = 'comment' AND (target_id = ? OR target_id IN (SELECT id FROM comments WHERE parent_id = ?))"
-  ).run(id, id);
-  db.prepare("DELETE FROM comments WHERE id = ?").run(id);
+  await db.prepare(
+        "DELETE FROM likes WHERE kind = 'comment' AND (target_id = ? OR target_id IN (SELECT id FROM comments WHERE parent_id = ?))"
+      ).run(id, id);
+  await db.prepare("DELETE FROM comments WHERE id = ?").run(id);
   revalidatePath("/community", "layout");
 }
 
@@ -203,32 +203,27 @@ async function saveCategoriesImpl(cats: { id?: string; name: string; emoji: stri
   const admin = await requireAdmin();
   await audit(admin.id, "admin:saveCategories", "");
   const keep = new Set<string>();
-  db.exec("BEGIN");
-  try {
-    cats.forEach((c, i) => {
+  await tx(async () => {
+    for (const [i, c] of cats.entries()) {
       const name = c.name.trim().slice(0, 40);
-      if (!name) return;
+      if (!name) continue;
       const emoji = c.emoji.trim().slice(0, 8);
-      if (c.id && db.prepare("SELECT 1 FROM categories WHERE id = ?").get(c.id)) {
-        db.prepare("UPDATE categories SET name = ?, emoji = ?, admins_only = ?, position = ? WHERE id = ?").run(
-          name, emoji, c.admins_only ? 1 : 0, i, c.id
-        );
+      if (c.id && await db.prepare("SELECT 1 FROM categories WHERE id = ?").get(c.id)) {
+        await db.prepare("UPDATE categories SET name = ?, emoji = ?, admins_only = ?, position = ? WHERE id = ?").run(
+                    name, emoji, c.admins_only ? 1 : 0, i, c.id
+                  );
         keep.add(c.id);
       } else {
         const id = newId();
-        db.prepare("INSERT INTO categories (id, name, emoji, admins_only, position) VALUES (?, ?, ?, ?, ?)").run(
-          id, name, emoji, c.admins_only ? 1 : 0, i
-        );
+        await db.prepare("INSERT INTO categories (id, name, emoji, admins_only, position) VALUES (?, ?, ?, ?, ?)").run(
+                    id, name, emoji, c.admins_only ? 1 : 0, i
+                  );
         keep.add(id);
       }
-    });
-    const all = (db.prepare("SELECT id FROM categories").all() as { id: string }[]).map((r) => r.id);
-    for (const id of all) if (!keep.has(id)) db.prepare("DELETE FROM categories WHERE id = ?").run(id);
-    db.exec("COMMIT");
-  } catch (e) {
-    db.exec("ROLLBACK");
-    throw e;
-  }
+    }
+    const all = (await db.prepare("SELECT id FROM categories").all() as { id: string }[]).map((r) => r.id);
+    for (const id of all) if (!keep.has(id)) await db.prepare("DELETE FROM categories WHERE id = ?").run(id);
+  });
   revalidatePath("/community", "layout");
 }
 
@@ -252,13 +247,13 @@ async function saveEventImpl(form: FormData) {
     form.get("recurrence") === "weekly" ? "weekly" : "none",
   ];
   if (id) {
-    db.prepare(
-      "UPDATE events SET title = ?, description = ?, starts_at = ?, duration_min = ?, link = ?, cover = ?, recurrence = ? WHERE id = ?"
-    ).run(...values, id);
+    await db.prepare(
+            "UPDATE events SET title = ?, description = ?, starts_at = ?, duration_min = ?, link = ?, cover = ?, recurrence = ? WHERE id = ?"
+          ).run(...values, id);
   } else {
-    db.prepare(
-      "INSERT INTO events (title, description, starts_at, duration_min, link, cover, recurrence, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-    ).run(...values, newId());
+    await db.prepare(
+            "INSERT INTO events (title, description, starts_at, duration_min, link, cover, recurrence, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+          ).run(...values, newId());
   }
   revalidatePath("/calendar");
 }
@@ -269,7 +264,7 @@ async function saveEventImpl(form: FormData) {
 async function chooseGoalImpl(goal: string) {
   const user = await requireUser();
   if (goal !== "none" && !routeFor(goal)) throw new UserError("Ese objetivo no existe.");
-  db.prepare("UPDATE users SET goal = ? WHERE id = ?").run(goal, user.id);
+  await db.prepare("UPDATE users SET goal = ? WHERE id = ?").run(goal, user.id);
   revalidatePath("/classroom", "layout");
 }
 
@@ -281,15 +276,15 @@ async function scheduleMondayClassImpl(rawLink: string) {
   const link = cleanUrl(str(rawLink));
   if (!link) throw new UserError("Pega el enlace de Zoom (empieza por https://).");
   const startsAt = nextMondayClass().toISOString();
-  const existing = db.prepare("SELECT id FROM events WHERE starts_at = ?").get(startsAt) as { id: string } | undefined;
+  const existing = await db.prepare("SELECT id FROM events WHERE starts_at = ?").get(startsAt) as { id: string } | undefined;
   if (existing) {
-    db.prepare("UPDATE events SET link = ? WHERE id = ?").run(link, existing.id);
+    await db.prepare("UPDATE events SET link = ? WHERE id = ?").run(link, existing.id);
   } else {
     // Portada: la del curso «Lunes de Skool», si existe
-    const cover = (db.prepare("SELECT cover FROM courses WHERE title LIKE 'Lunes de Skool%' AND cover IS NOT NULL LIMIT 1").get() as { cover: string } | undefined)?.cover ?? null;
-    db.prepare(
-      "INSERT INTO events (title, description, starts_at, duration_min, link, cover, recurrence, id) VALUES (?, '', ?, ?, ?, ?, 'none', ?)"
-    ).run(MONDAY_CLASS.title, startsAt, MONDAY_CLASS.durationMin, link, cover, newId());
+    const cover = (await db.prepare("SELECT cover FROM courses WHERE title LIKE 'Lunes de Skool%' AND cover IS NOT NULL LIMIT 1").get() as { cover: string } | undefined)?.cover ?? null;
+    await db.prepare(
+            "INSERT INTO events (title, description, starts_at, duration_min, link, cover, recurrence, id) VALUES (?, '', ?, ?, ?, ?, 'none', ?)"
+          ).run(MONDAY_CLASS.title, startsAt, MONDAY_CLASS.durationMin, link, cover, newId());
   }
   revalidatePath("/calendar");
   return { startsAt, updated: !!existing };
@@ -298,7 +293,7 @@ async function scheduleMondayClassImpl(rawLink: string) {
 async function deleteEventImpl(id: string) {
   const admin = await requireAdmin();
   await audit(admin.id, "admin:deleteEvent", id);
-  db.prepare("DELETE FROM events WHERE id = ?").run(id);
+  await db.prepare("DELETE FROM events WHERE id = ?").run(id);
   revalidatePath("/calendar");
 }
 
@@ -312,15 +307,15 @@ async function updateProfileImpl(form: FormData) {
   const lat = Number(form.get("lat"));
   const lng = Number(form.get("lng"));
   const hasPos = String(form.get("lat") ?? "") !== "" && String(form.get("lng") ?? "") !== "" && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-  db.prepare("UPDATE users SET name = ?, bio = ?, avatar = ?, location = ?, lat = ?, lng = ? WHERE id = ?").run(
-    name,
-    str(form.get("bio"), 500),
-    ownImage(str(form.get("avatar"), 300)),
-    str(form.get("location"), 120) || null,
-    hasPos ? Math.round(lat * 100) / 100 : null,
-    hasPos ? Math.round(lng * 100) / 100 : null,
-    user.id
-  );
+  await db.prepare("UPDATE users SET name = ?, bio = ?, avatar = ?, location = ?, lat = ?, lng = ? WHERE id = ?").run(
+        name,
+        str(form.get("bio"), 500),
+        ownImage(str(form.get("avatar"), 300)),
+        str(form.get("location"), 120) || null,
+        hasPos ? Math.round(lat * 100) / 100 : null,
+        hasPos ? Math.round(lng * 100) / 100 : null,
+        user.id
+      );
   revalidatePath("/", "layout");
 }
 
@@ -332,9 +327,9 @@ async function changePasswordImpl(current: string, next: string) {
   const weak = passwordProblem(next, user.email);
   if (weak) throw new UserError(weak);
   if (next === current) throw new UserError("La nueva contraseña tiene que ser distinta de la actual.");
-  const row = db.prepare("SELECT password_hash FROM users WHERE id = ?").get(user.id) as { password_hash: string };
+  const row = await db.prepare("SELECT password_hash FROM users WHERE id = ?").get(user.id) as { password_hash: string };
   if (!verifyPassword(current, row.password_hash)) throw new UserError("La contraseña actual no es correcta.");
-  db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(next), user.id);
+  await db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(next), user.id);
   await revokeOtherSessions(user.id);
   await audit(user.id, "cambio-contraseña");
   return "Contraseña cambiada ✓ (se ha cerrado la sesión en los demás dispositivos)";
@@ -348,9 +343,9 @@ async function addMemberImpl(name: string, email: string): Promise<string> {
   const n = name.trim().slice(0, 80);
   const e = email.trim().toLowerCase().slice(0, 200);
   if (!n || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new UserError("Escribe un nombre y un email válidos.");
-  if (db.prepare("SELECT 1 FROM users WHERE email = ?").get(e)) throw new UserError("Ya hay un miembro con ese email.");
+  if (await db.prepare("SELECT 1 FROM users WHERE email = ?").get(e)) throw new UserError("Ya hay un miembro con ese email.");
   const temp = randomBytes(9).toString("base64url"); // 12 caracteres al azar
-  db.prepare("INSERT INTO users (id, email, name, password_hash, role) VALUES (?, ?, ?, ?, 'member')").run(newId(), e, n, hashPassword(temp));
+  await db.prepare("INSERT INTO users (id, email, name, password_hash, role) VALUES (?, ?, ?, ?, 'member')").run(newId(), e, n, hashPassword(temp));
   await audit((await requireAdmin()).id, "añadir-miembro", e);
   revalidatePath("/members");
   return temp;
@@ -359,11 +354,11 @@ async function addMemberImpl(name: string, email: string): Promise<string> {
 async function setRoleImpl(userId: string, role: "admin" | "member") {
   const me = await requireAdmin();
   if (userId === me.id) throw new UserError("No puedes cambiar tu propio rol.");
-  const target = db.prepare("SELECT email FROM users WHERE id = ?").get(userId) as { email: string } | undefined;
+  const target = await db.prepare("SELECT email FROM users WHERE id = ?").get(userId) as { email: string } | undefined;
   if (!target) throw new UserError("Ese miembro ya no existe.");
-  db.prepare("UPDATE users SET role = ? WHERE id = ?").run(role === "admin" ? "admin" : "member", userId);
+  await db.prepare("UPDATE users SET role = ? WHERE id = ?").run(role === "admin" ? "admin" : "member", userId);
   // Al quitar permisos, se cierran sus sesiones para que vuelva a entrar ya como miembro.
-  if (role !== "admin") db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+  if (role !== "admin") await db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
   if (target) await audit(me.id, role === "admin" ? "hacer-admin" : "quitar-admin", target.email);
   revalidatePath("/members");
 }
@@ -371,10 +366,10 @@ async function setRoleImpl(userId: string, role: "admin" | "member") {
 async function removeMemberImpl(userId: string) {
   const me = await requireAdmin();
   if (userId === me.id) throw new UserError("No puedes eliminarte a ti mismo.");
-  const target = db.prepare("SELECT email FROM users WHERE id = ?").get(userId) as { email: string } | undefined;
+  const target = await db.prepare("SELECT email FROM users WHERE id = ?").get(userId) as { email: string } | undefined;
   // Primero se cierran sus sesiones (por si acaso), después se borra la cuenta.
-  db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
-  db.prepare("DELETE FROM users WHERE id = ?").run(userId);
+  await db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+  await db.prepare("DELETE FROM users WHERE id = ?").run(userId);
   if (target) await audit(me.id, "eliminar-miembro", target.email);
   revalidatePath("/", "layout");
 }
@@ -384,12 +379,12 @@ async function removeMemberImpl(userId: string) {
 async function updateAboutImpl(form: FormData) {
   const admin = await requireAdmin();
   await audit(admin.id, "admin:updateAbout", "");
-  db.prepare("UPDATE community SET about_html = ?, about_media = ?, price_text = ?, description = ? WHERE id = 1").run(
-    cleanHtml(String(form.get("about_html") ?? "")),
-    cleanUrl(str(form.get("about_media"))),
-    str(form.get("price_text"), 120),
-    str(form.get("description"), 300)
-  );
+  await db.prepare("UPDATE community SET about_html = ?, about_media = ?, price_text = ?, description = ? WHERE id = 1").run(
+        cleanHtml(String(form.get("about_html") ?? "")),
+        cleanUrl(str(form.get("about_media"))),
+        str(form.get("price_text"), 120),
+        str(form.get("description"), 300)
+      );
   revalidatePath("/", "layout");
 }
 

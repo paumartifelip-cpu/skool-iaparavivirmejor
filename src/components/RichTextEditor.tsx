@@ -99,7 +99,7 @@ export default function RichTextEditor({
     const files = Array.from(e.clipboardData.files);
     if (files.some((f) => f.type.startsWith("image/"))) {
       e.preventDefault();
-      insertImages(files);
+      void insertImages(files);
       return;
     }
     const text = e.clipboardData.getData("text/plain").trim();
@@ -141,7 +141,7 @@ export default function RichTextEditor({
         multiple
         className="hidden"
         onChange={(e) => {
-          insertImages(Array.from(e.target.files ?? []));
+          void insertImages(Array.from(e.target.files ?? []));
           e.target.value = "";
         }}
       />
@@ -158,7 +158,7 @@ export default function RichTextEditor({
           const files = Array.from(e.dataTransfer.files);
           if (files.length) {
             e.preventDefault();
-            insertImages(files);
+            void insertImages(files);
           }
         }}
         className={`prose-lesson min-h-[200px] outline-none ${bare ? "rounded-lg px-1 py-4 hover:bg-page/60 focus:bg-transparent" : "p-4"}`}

@@ -107,19 +107,21 @@ const findLesson = () =>
   );
 
 /** Los pasos de la ruta que este alumno puede abrir, con los que ya ha hecho. */
-export function routeSteps(user: Pick<User, "id" | "role">, route: Route): Step[] {
+export async function routeSteps(user: Pick<User, "id" | "role">, route: Route): Promise<Step[]> {
   const find = findLesson();
   const done = db.prepare("SELECT 1 FROM lesson_progress WHERE user_id = ? AND lesson_id = ?");
-  return route.steps.flatMap(([course, title]) => {
-    const l = find.get(course, title) as { id: string; course_id: string } | undefined;
-    if (!l || !lessonCourseFor(user, l.id)) return [];
-    return [{ lessonId: l.id, courseId: l.course_id, course, title, done: !!done.get(user.id, l.id) }];
-  });
+  const out: Step[] = [];
+  for (const [course, title] of route.steps) {
+    const l = (await find.get(course, title)) as { id: string; course_id: string } | undefined;
+    if (!l || !(await lessonCourseFor(user, l.id))) continue;
+    out.push({ lessonId: l.id, courseId: l.course_id, course, title, done: !!(await done.get(user.id, l.id)) });
+  }
+  return out;
 }
 
 /** Objetivo elegido: una clave de ROUTES, «none» (no quiere ruta) o null (aún no ha elegido). */
-export function goalOf(userId: string): string | null {
-  return (db.prepare("SELECT goal FROM users WHERE id = ?").get(userId) as { goal: string | null } | undefined)?.goal ?? null;
+export async function goalOf(userId: string): Promise<string | null> {
+  return (await db.prepare("SELECT goal FROM users WHERE id = ?").get(userId) as { goal: string | null } | undefined)?.goal ?? null;
 }
 
 export type NextLesson = { lessonId: string; courseId: string; course: string; title: string; video: string | null; cover: string | null };
@@ -128,7 +130,7 @@ export type NextLesson = { lessonId: string; courseId: string; course: string; t
  * «Tu siguiente paso» cuando no hay ruta (o ya la acabó): la siguiente lección del último curso que
  * tocó; si no ha empezado ninguno, la primera que le queda del camino (los cursos por orden).
  */
-export function nextLessonFor(user: Pick<User, "id" | "role">): NextLesson | null {
+export async function nextLessonFor(user: Pick<User, "id" | "role">): Promise<NextLesson | null> {
   const isAdmin = user.role === "admin";
   const open = isAdmin ? "1" : "c.published = 1 AND c.access = 'open'";
   const pending = `SELECT l.id AS lessonId, c.id AS courseId, c.title AS course, l.title, l.video_url AS video, c.cover
@@ -136,17 +138,17 @@ export function nextLessonFor(user: Pick<User, "id" | "role">): NextLesson | nul
      WHERE l.course_id = ? AND l.published = 1
        AND NOT EXISTS (SELECT 1 FROM lesson_progress p WHERE p.lesson_id = l.id AND p.user_id = ?)
      ORDER BY m.position, l.position LIMIT 1`;
-  const recent = db
-    .prepare(
-      `SELECT l.course_id AS id FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id JOIN courses c ON c.id = l.course_id
+  const recent = await db
+      .prepare(
+        `SELECT l.course_id AS id FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id JOIN courses c ON c.id = l.course_id
         WHERE p.user_id = ? AND ${open} GROUP BY l.course_id ORDER BY MAX(p.completed_at) DESC LIMIT 5`
-    )
-    .all(user.id) as { id: string }[];
-  const path = db.prepare(`SELECT c.id FROM courses c WHERE ${open} ORDER BY c.position LIMIT 12`).all() as { id: string }[];
+      )
+      .all(user.id) as { id: string }[];
+  const path = await db.prepare(`SELECT c.id FROM courses c WHERE ${open} ORDER BY c.position LIMIT 12`).all() as { id: string }[];
   const q = db.prepare(pending);
   for (const { id } of [...recent, ...path]) {
-    const n = q.get(id, user.id) as NextLesson | undefined;
-    if (n && lessonCourseFor(user, n.lessonId)) return n;
+    const n = await q.get(id, user.id) as NextLesson | undefined;
+    if (n && await lessonCourseFor(user, n.lessonId)) return n;
   }
   return null;
 }

@@ -78,8 +78,8 @@ export function statValues(r: Pick<Raw, "days30" | "lessons" | "passed" | "perfe
 /** Color de la carta según el rango: 5 rangos por escalón (Bronce I–V, Plata I–V…). */
 const rankTier = (rank: number): Tier => (["bronce", "plata", "oro"] as const)[Math.floor((rank - 1) / 5)] ?? "elite";
 
-export function playerCard(userId: string): PlayerCard | null {
-  const r = db.prepare(RAW).get(userId) as Raw | undefined;
+export async function playerCard(userId: string): Promise<PlayerCard | null> {
+  const r = await db.prepare(RAW).get(userId) as Raw | undefined;
   if (!r) return null;
   const v = statValues(r);
   const media = levelFor(r.points); // tu rango (1, 2, 3…)
@@ -103,11 +103,11 @@ export function playerCard(userId: string): PlayerCard | null {
 }
 
 /** Media y categoría de varios alumnos a la vez (para la comunidad). Se guarda 60 s. */
-export function mediasOf(ids: string[]): Map<string, { media: number; tier: Tier }> {
+export async function mediasOf(ids: string[]): Promise<Map<string, { media: number; tier: Tier }>> {
   const out = new Map<string, { media: number; tier: Tier }>();
   for (const id of new Set(ids)) {
-    const m = cached(`media:${id}`, 60_000, () => {
-      const c = playerCard(id);
+    const m = await cached(`media:${id}`, 60_000, async () => {
+      const c = await playerCard(id);
       return c ? { media: c.media, tier: c.tier } : null;
     });
     if (m) out.set(id, m);
@@ -116,6 +116,6 @@ export function mediasOf(ids: string[]): Map<string, { media: number; tier: Tier
 }
 
 /** Apunta que ya ha visto su media actual (para no repetir la celebración). */
-export function markCardSeen(userId: string, media: number) {
-  db.prepare("UPDATE users SET card_seen = ? WHERE id = ? AND card_seen < ?").run(media, userId, media);
+export async function markCardSeen(userId: string, media: number) {
+  await db.prepare("UPDATE users SET card_seen = ? WHERE id = ? AND card_seen < ?").run(media, userId, media);
 }

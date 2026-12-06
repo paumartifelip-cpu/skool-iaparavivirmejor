@@ -111,8 +111,8 @@ function dayDiff(a: string, b: string) {
 }
 
 /** Racha actual (cuenta si hoy o ayer hubo actividad) y mejor racha histórica. */
-export function streakOf(userId: string): { current: number; best: number; days: string[] } {
-  const days = (db.prepare("SELECT day FROM user_days WHERE user_id = ? ORDER BY day DESC LIMIT 400").all(userId) as { day: string }[]).map(
+export async function streakOf(userId: string): Promise<{ current: number; best: number; days: string[] }> {
+  const days = (await db.prepare("SELECT day FROM user_days WHERE user_id = ? ORDER BY day DESC LIMIT 400").all(userId) as { day: string }[]).map(
     (r) => r.day
   );
   const today = new Date().toISOString().slice(0, 10);
@@ -132,10 +132,10 @@ export function streakOf(userId: string): { current: number; best: number; days:
 
 // ---------- Cálculo ----------
 
-export function statsOf(userId: string): Stats {
-  const q = <T>(sql: string, ...p: string[]) => db.prepare(sql).get(...p) as T;
-  const c = q<Record<string, number>>(
-    `SELECT
+export async function statsOf(userId: string): Promise<Stats> {
+  const q = async <T>(sql: string, ...p: string[]) => await db.prepare(sql).get(...p) as T;
+  const c = await q<Record<string, number>>(
+      `SELECT
       (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1) AS lessons,
       (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1 AND sqldate(completed_at) = sqldate('now')) AS lessonsToday,
       (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.course_id IS NOT NULL AND uc.earned_at IS NOT NULL) AS courses,
@@ -156,9 +156,9 @@ export function statsOf(userId: string): Stats {
       (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1
          AND EXTRACT(HOUR FROM completed_at::timestamp + interval '1 hour')::int BETWEEN 5 AND 6) AS earlyBird,
       (SELECT FLOOR(EXTRACT(EPOCH FROM (now() AT TIME ZONE 'UTC' - created_at::timestamp)) / 86400)::int FROM users WHERE id = ?1) AS daysMember`,
-    userId
-  );
-  const s = streakOf(userId);
+      userId
+    );
+  const s = await streakOf(userId);
   return {
     lessons: c.lessons,
     lessonsToday: c.lessonsToday,
@@ -185,22 +185,22 @@ export function statsOf(userId: string): Stats {
 }
 
 /** Guarda los logros recién conseguidos (con su XP). Se llama en cada visita: es barato. */
-export function checkAchievements(userId: string) {
+export async function checkAchievements(userId: string) {
   const have = new Set(
-    (db.prepare("SELECT code FROM user_achievements WHERE user_id = ?").all(userId) as { code: string }[]).map((r) => r.code)
+    (await db.prepare("SELECT code FROM user_achievements WHERE user_id = ?").all(userId) as { code: string }[]).map((r) => r.code)
   );
   if (have.size === ACHIEVEMENTS.length) return;
-  const s = statsOf(userId);
+  const s = await statsOf(userId);
   const ins = db.prepare("INSERT INTO user_achievements (user_id, code, xp) VALUES (?, ?, ?) ON CONFLICT DO NOTHING");
   for (const a of ACHIEVEMENTS) {
     if (have.has(a.code) || a.egg) continue;
     const [cur, goal] = a.progress(s);
-    if (cur >= goal) ins.run(userId, a.code, a.xp);
+    if (cur >= goal) await ins.run(userId, a.code, a.xp);
   }
 }
 
-export function earnedAchievements(userId: string): { code: string; earned_at: string }[] {
-  return db.prepare("SELECT code, earned_at FROM user_achievements WHERE user_id = ? ORDER BY earned_at").all(userId) as {
+export async function earnedAchievements(userId: string): Promise<{ code: string; earned_at: string }[]> {
+  return await db.prepare("SELECT code, earned_at FROM user_achievements WHERE user_id = ? ORDER BY earned_at").all(userId) as {
     code: string;
     earned_at: string;
   }[];
@@ -211,9 +211,9 @@ export type Celebration =
   | { type: "level"; level: number };
 
 /** Logros sin ver y subidas de nivel pendientes de celebrar. */
-export function pendingCelebrations(userId: string, points: number): Celebration[] {
+export async function pendingCelebrations(userId: string, points: number): Promise<Celebration[]> {
   const out: Celebration[] = [];
-  const unseen = db.prepare("SELECT code FROM user_achievements WHERE user_id = ? AND seen_at IS NULL ORDER BY earned_at").all(userId) as {
+  const unseen = await db.prepare("SELECT code FROM user_achievements WHERE user_id = ? AND seen_at IS NULL ORDER BY earned_at").all(userId) as {
     code: string;
   }[];
   for (const r of unseen) {
@@ -221,9 +221,9 @@ export function pendingCelebrations(userId: string, points: number): Celebration
     if (a) out.push({ type: "achievement", code: a.code, emoji: a.emoji, name: a.name, desc: a.desc, xp: a.xp, tier: a.tier, secret: !!a.secret });
   }
   // last_rank 0 = aún sin apuntar (al pasar del nivel viejo al rango único): se apunta sin celebrar
-  const last = (db.prepare("SELECT last_rank FROM users WHERE id = ?").get(userId) as { last_rank: number }).last_rank;
+  const last = (await db.prepare("SELECT last_rank FROM users WHERE id = ?").get(userId) as { last_rank: number }).last_rank;
   const lvl = levelFor(points);
   if (last && lvl > last) out.push({ type: "level", level: lvl });
-  else if (lvl !== last) db.prepare("UPDATE users SET last_rank = ? WHERE id = ?").run(lvl, userId);
+  else if (lvl !== last) await db.prepare("UPDATE users SET last_rank = ? WHERE id = ?").run(lvl, userId);
   return out;
 }

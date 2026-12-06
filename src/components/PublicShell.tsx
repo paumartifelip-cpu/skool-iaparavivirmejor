@@ -2,8 +2,8 @@ import Link from "next/link";
 import { getCommunity } from "@/lib/queries";
 
 /** Marco sencillo para las páginas públicas (sin iniciar sesión). */
-export default function PublicShell({ children }: { children: React.ReactNode }) {
-  const c = getCommunity();
+export default async function PublicShell({ children }: { children: React.ReactNode }) {
+  const c = await getCommunity();
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 border-b border-black/[.06] bg-white/75 backdrop-blur-xl print:hidden">

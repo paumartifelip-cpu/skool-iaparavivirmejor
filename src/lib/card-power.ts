@@ -21,29 +21,29 @@ export const PACKS = [
 export type PackId = (typeof PACKS)[number]["id"];
 
 /** Precio del sobre ahora mismo (la «Semana de rebajas» lo deja un 30 % más barato). */
-export function packPrice(pack: (typeof PACKS)[number]) {
-  return weekEvent().code === "rebajas" ? Math.round(pack.price * PACK_SALE) : pack.price;
+export async function packPrice(pack: (typeof PACKS)[number]) {
+  return (await weekEvent()).code === "rebajas" ? Math.round(pack.price * PACK_SALE) : pack.price;
 }
 
 /** Mete en el álbum las copias de un sobre (comprado o de premio). Devuelve los ids de los cromos que han salido. */
-export function grantPack(userId: string, packId: PackId): string[] {
-  const owned = ownedCards(userId);
+export async function grantPack(userId: string, packId: PackId): Promise<string[]> {
+  const owned = await ownedCards(userId);
   if (!owned.length) return [];
   const ids = drawPack(owned, PACKS.find((p) => p.id === packId)!);
   const up = db.prepare("UPDATE user_cards SET copies = copies + 1 WHERE user_id = ? AND card_id = ?");
-  for (const id of ids) up.run(userId, id);
+  for (const id of ids) await up.run(userId, id);
   return ids;
 }
 
 type Owned = { card_id: string; rarity: string; level: number; copies: number; holo_at: string | null };
 
-export function ownedCards(userId: string): Owned[] {
-  return db
-    .prepare(
-      `SELECT u.card_id, k.rarity, u.level, u.copies, u.holo_at FROM user_cards u JOIN cards k ON k.id = u.card_id
+export async function ownedCards(userId: string): Promise<Owned[]> {
+  return await db
+      .prepare(
+        `SELECT u.card_id, k.rarity, u.level, u.copies, u.holo_at FROM user_cards u JOIN cards k ON k.id = u.card_id
        WHERE u.user_id = ? AND k.active = 1`,
-    )
-    .all(userId) as Owned[];
+      )
+      .all(userId) as Owned[];
 }
 
 /** Elige las copias de un sobre entre los cromos que ya tiene el usuario. */
@@ -75,7 +75,7 @@ export type PackDrop = {
 };
 
 /** Cómo se enseñan las copias de un sobre (cada carta con las copias que tenía justo en ese momento). */
-export function packDropsFor(userId: string, ids: string[]): PackDrop[] {
+export async function packDropsFor(userId: string, ids: string[]): Promise<PackDrop[]> {
   const info = db.prepare(
     `SELECT k.id AS card_id, k.name, COALESCE(k.image, c.cover) AS image, k.focus, k.rarity, c.title AS course_title, u.level, u.copies
      FROM user_cards u JOIN cards k ON k.id = u.card_id LEFT JOIN courses c ON c.id = k.course_id
@@ -83,14 +83,15 @@ export function packDropsFor(userId: string, ids: string[]): PackDrop[] {
   );
   // Cada carta muestra cuántas copias tenía justo en ese momento del sobre
   const after = new Map<string, number>();
-  const drops: PackDrop[] = ids.map((id) => {
-    const r = info.get(userId, id) as Omit<PackDrop, "need">;
+  const drops: PackDrop[] = [];
+  for (const id of ids) {
+    const r = (await info.get(userId, id)) as Omit<PackDrop, "need">;
     const total = r.copies;
     const seen = (after.get(id) ?? 0) + 1;
     after.set(id, seen);
     const dupes = ids.filter((x) => x === id).length;
-    return { ...r, copies: total - dupes + seen, need: r.level >= MAX_LEVEL ? null : LEVEL_COST[r.level].copies };
-  });
+    drops.push({ ...r, copies: total - dupes + seen, need: r.level >= MAX_LEVEL ? null : LEVEL_COST[r.level].copies });
+  }
   return drops;
 }
 

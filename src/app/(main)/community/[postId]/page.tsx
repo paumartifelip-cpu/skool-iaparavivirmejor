@@ -13,9 +13,9 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
   const { postId } = await params;
   const user = await requireUser();
   const isAdmin = user.role === "admin";
-  const post = getPost(user.id, postId);
+  const post = await getPost(user.id, postId);
   if (!post) notFound();
-  const comments = listComments(user.id, postId).map(({ created_at, ...c }) => ({ ...c, when: timeAgo(created_at) }));
+  const comments = (await listComments(user.id, postId)).map(({ created_at, ...c }) => ({ ...c, when: timeAgo(created_at) }));
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
@@ -49,7 +49,7 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
               pinned={!!post.pinned}
               canEdit={post.user_id === user.id || isAdmin}
               isAdmin={isAdmin}
-              categories={listCategories()}
+              categories={await listCategories()}
             />
           </div>
           <h1 className="mt-4 text-2xl font-bold leading-tight">{post.title}</h1>

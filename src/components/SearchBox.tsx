@@ -21,7 +21,7 @@ export default function SearchBox() {
         if (/^(42|el sentido de la vida|sentido de la vida|cual es el sentido de la vida\??|cuál es el sentido de la vida\??)$/i.test(v)) {
           sounds.secret();
           rain(["🌌", "🪐", "✨", "🐬", "🧣"], 45, 3400);
-          egg("autoestopista");
+          void egg("autoestopista");
         }
         router.push(`/search?q=${encodeURIComponent(v)}`);
       }}

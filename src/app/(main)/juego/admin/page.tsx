@@ -16,30 +16,30 @@ const PER = 30;
 export default async function VmAdminPage({ searchParams }: PageProps<"/juego/admin">) {
   const admin = await requireUser();
   if (admin.role !== "admin") redirect("/juego");
-  vmTick();
+  await vmTick();
   const sp = await searchParams;
   const estado = ["pendiente", "aprobada", "rechazada"].includes(String(sp.estado)) ? String(sp.estado) : "pendiente";
   const page = Math.max(1, Number(sp.p) || 1);
-  const counts = new Map((db.prepare("SELECT status, COUNT(*) AS n FROM game_questions GROUP BY status").all() as { status: string; n: number }[]).map((r) => [r.status, r.n]));
+  const counts = new Map((await db.prepare("SELECT status, COUNT(*) AS n FROM game_questions GROUP BY status").all() as { status: string; n: number }[]).map((r) => [r.status, r.n]));
   const items = (
-    db
-      .prepare(
-        `SELECT q.id, q.question, q.options, q.correct, q.explanation, q.status, l.title AS lesson, c.title AS course
+    await db
+            .prepare(
+              `SELECT q.id, q.question, q.options, q.correct, q.explanation, q.status, l.title AS lesson, c.title AS course
          FROM game_questions q JOIN lessons l ON l.id = q.lesson_id JOIN courses c ON c.id = l.course_id
-         WHERE q.status = ? ORDER BY c.position, l.position, q.rowid LIMIT ? OFFSET ?`,
-      )
-      .all(estado, PER, (page - 1) * PER) as { id: string; question: string; options: string; correct: number; explanation: string; status: string; lesson: string; course: string }[]
+         WHERE q.status = ? ORDER BY c.position, l.position, q.id LIMIT ? OFFSET ?`,
+            )
+            .all(estado, PER, (page - 1) * PER) as { id: string; question: string; options: string; correct: number; explanation: string; status: string; lesson: string; course: string }[]
   ).map((q) => ({ ...q, options: JSON.parse(q.options) as string[] }));
   const total = counts.get(estado) ?? 0;
-  const view = mapView(null);
-  const conts = continentControl(view.countries);
-  const sheet = mondaySheet();
-  const open = db
-    .prepare(
-      `SELECT a.id, a.country, a.deadline, a.team, a.defender_team, u.name AS attacker, d.name AS defender FROM vm_attacks a
+  const view = await mapView(null);
+  const conts = await continentControl(view.countries);
+  const sheet = await mondaySheet();
+  const open = await db
+      .prepare(
+        `SELECT a.id, a.country, a.deadline, a.team, a.defender_team, u.name AS attacker, d.name AS defender FROM vm_attacks a
        LEFT JOIN users u ON u.id = a.user_id LEFT JOIN users d ON d.id = a.defender_id WHERE a.status = 'esperando' ORDER BY a.deadline`,
-    )
-    .all() as { id: string; country: string; deadline: string; team: string; defender_team: string; attacker: string | null; defender: string | null }[];
+      )
+      .all() as { id: string; country: string; deadline: string; team: string; defender_team: string; attacker: string | null; defender: string | null }[];
 
   return (
     <div className="space-y-12">
@@ -112,8 +112,8 @@ export default async function VmAdminPage({ searchParams }: PageProps<"/juego/ad
       <section>
         <h2 className="text-[22px] font-semibold">Equipos</h2>
         <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {TEAM_IDS.map((t) => {
-            const m = teamMembers(t);
+          {TEAM_IDS.map(async (t) => {
+            const m = await teamMembers(t);
             return (
               <div key={t}>
                 <p className="font-semibold" style={{ color: TEAMS[t].color }}>

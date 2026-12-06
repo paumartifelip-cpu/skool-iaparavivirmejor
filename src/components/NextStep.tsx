@@ -9,16 +9,16 @@ import NextStepCard, { type NextStepData } from "./NextStepCard";
  */
 export default async function NextStep({ dark = false }: { dark?: boolean }) {
   const user = await requireUser();
-  const goal = goalOf(user.id);
+  const goal = await goalOf(user.id);
   const route = routeFor(goal);
-  const steps = route ? routeSteps(user, route) : [];
+  const steps = route ? await routeSteps(user, route) : [];
   const routes = ROUTES.map(({ key, emoji, goal, win, bg }) => ({ key, emoji, goal, win, bg }));
   let data: NextStepData | null;
   if (goal === null) data = { mode: "pick" };
   else if (route && steps.some((s) => !s.done)) {
     data = { mode: "route", route: { key: route.key, emoji: route.emoji, goal: route.goal, win: route.win, bg: route.bg }, steps };
   } else {
-    const next = nextLessonFor(user);
+    const next = await nextLessonFor(user);
     const finished = route && steps.length > 0 ? { goal: route.goal, win: route.win, emoji: route.emoji } : null;
     data = next || finished ? { mode: "next", next, finished } : null;
   }

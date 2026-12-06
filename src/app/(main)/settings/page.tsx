@@ -22,12 +22,12 @@ const LABEL: Record<string, string> = {
 export default async function SettingsPage() {
   const user = await requireUser();
   if (user.role !== "admin") redirect("/classroom");
-  const log = recentAudit(60);
+  const log = await recentAudit(60);
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="rounded-2xl border border-line bg-white p-8">
         <h1 className="mb-6 text-2xl font-bold">Ajustes de la comunidad</h1>
-        <SettingsForm community={getCommunity()} />
+        <SettingsForm community={await getCommunity()} />
       </div>
 
       <section className="rounded-2xl border border-line bg-white p-8">

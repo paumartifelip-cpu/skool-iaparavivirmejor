@@ -64,21 +64,21 @@ const LABEL: Record<string, string> = {
 /** Hora del servidor al pintar la página (para que los contadores coincidan con el navegador). */
 export const serverTime = () => Date.now();
 
-const sum = (sql: string, ...p: (string | number)[]) => (db.prepare(sql).get(...p) as { n: number }).n;
+const sum = async (sql: string, ...p: (string | number)[]) => (await db.prepare(sql).get(...p) as { n: number }).n;
 
-export function balanceOf(userId: string): number {
+export async function balanceOf(userId: string): Promise<number> {
   return sum("SELECT COALESCE(SUM(coins), 0) AS n FROM coin_events WHERE user_id = ?", userId);
 }
 
-export function earnedOf(userId: string): number {
+export async function earnedOf(userId: string): Promise<number> {
   return sum("SELECT COALESCE(SUM(xp), 0) AS n FROM xp_events WHERE user_id = ?", userId);
 }
 
 export type CoinMove = { coins: number; at: string; label: string };
-export function historyOf(userId: string, limit = 15): CoinMove[] {
-  const rows = db
-    .prepare("SELECT coins, at, source FROM coin_events WHERE user_id = ? AND coins <> 0 ORDER BY at DESC LIMIT ?")
-    .all(userId, limit) as { coins: number; at: string; source: string }[];
+export async function historyOf(userId: string, limit = 15): Promise<CoinMove[]> {
+  const rows = await db
+      .prepare("SELECT coins, at, source FROM coin_events WHERE user_id = ? AND coins <> 0 ORDER BY at DESC LIMIT ?")
+      .all(userId, limit) as { coins: number; at: string; source: string }[];
   return rows.map((r) => ({ coins: r.coins, at: r.at, label: LABEL[r.source] ?? r.source }));
 }
 
@@ -96,10 +96,10 @@ export const CHEST_ODDS = [
 /** Cuándo se puede abrir el siguiente cofre gratis (ISO). Si ya se puede, devuelve null. */
 export const chestHours = () => CHEST_HOURS;
 
-export function chestReadyAt(userId: string): string | null {
-  const last = db
-    .prepare("SELECT created_at FROM coin_ledger WHERE user_id = ? AND kind = 'free_chest' ORDER BY created_at DESC LIMIT 1")
-    .get(userId) as { created_at: string } | undefined;
+export async function chestReadyAt(userId: string): Promise<string | null> {
+  const last = await db
+      .prepare("SELECT created_at FROM coin_ledger WHERE user_id = ? AND kind = 'free_chest' ORDER BY created_at DESC LIMIT 1")
+      .get(userId) as { created_at: string } | undefined;
   if (!last) return null;
   const next = Date.parse(last.created_at.replace(" ", "T") + "Z") + chestHours() * 36e5;
   return next > Date.now() ? new Date(next).toISOString() : null;
@@ -124,8 +124,8 @@ const day = (t: number) => new Date(t).toISOString().slice(0, 10);
  * Rescate de racha: si te saltaste UN día (ayer o el anterior), lo rellena y la racha vuelve a estar entera.
  * Devuelve el día que rellenaría y la racha que recuperas, o null si no hace falta.
  */
-export function rescueOffer(userId: string): { day: string; streak: number } | null {
-  const days = (db.prepare("SELECT day FROM user_days WHERE user_id = ? ORDER BY day DESC LIMIT 400").all(userId) as { day: string }[]).map(
+export async function rescueOffer(userId: string): Promise<{ day: string; streak: number } | null> {
+  const days = (await db.prepare("SELECT day FROM user_days WHERE user_id = ? ORDER BY day DESC LIMIT 400").all(userId) as { day: string }[]).map(
     (r) => r.day,
   );
   if (days.length < 2) return null;

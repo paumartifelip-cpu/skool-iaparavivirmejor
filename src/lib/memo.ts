@@ -7,11 +7,12 @@ import "server-only";
 const g = globalThis as unknown as { __memo?: Map<string, { at: number; value: unknown }> };
 const store = (g.__memo ??= new Map());
 
-export function cached<T>(key: string, ttlMs: number, fn: () => T): T {
+export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
   const now = Date.now();
   const hit = store.get(key);
   if (hit && now - hit.at < ttlMs) return hit.value as T;
-  const value = fn();
+  // Se guarda el resultado (no la espera): en Cloudflare no se comparten esperas entre peticiones.
+  const value = await fn();
   if (store.size > 500) store.clear();
   store.set(key, { at: now, value });
   return value;

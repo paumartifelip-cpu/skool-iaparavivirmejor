@@ -18,12 +18,12 @@ import { TIER } from "@/lib/tiers";
 
 export default async function LogrosPage() {
   const user = await requireUser();
-  const rank = rankView(user.id);
+  const rank = await rankView(user.id);
   const level = rank.rank + 1;
-  const stats = statsOf(user.id);
-  const streak = streakOf(user.id);
+  const stats = await statsOf(user.id);
+  const streak = await streakOf(user.id);
   const earned = new Map(
-    earnedAchievements(user.id).map((e) => [e.code, e.earned_at]),
+    (await earnedAchievements(user.id)).map((e) => [e.code, e.earned_at]),
   );
   const progress = ((rank.xp - rank.from) / (rank.to - rank.from)) * 100;
 

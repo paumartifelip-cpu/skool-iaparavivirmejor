@@ -16,26 +16,26 @@ export default async function WatchPage({ params }: PageProps<"/ver/[lessonId]">
   const isAdmin = user.role === "admin";
   const { lessonId } = await params;
 
-  const found = lessonCourse(lessonId);
+  const found = await lessonCourse(lessonId);
   if (!found) notFound();
-  const course = getCourse(found);
+  const course = await getCourse(found);
   if (!course || (!isAdmin && (!course.published || course.access === "private"))) notFound();
-  if (courseLocked(user, course)) notFound();
+  if (await courseLocked(user, course)) notFound();
 
-  const modules = getCourseTree(course.id, isAdmin).filter((m) => m.lessons.length > 0);
+  const modules = (await getCourseTree(course.id, isAdmin)).filter((m) => m.lessons.length > 0);
   const episodes = modules.flatMap((m, s) => m.lessons.map((l, e) => ({ ...l, season: s + 1, episode: e + 1, seasonTitle: m.title })));
   const idx = episodes.findIndex((l) => l.id === lessonId);
   if (idx < 0) notFound();
   const lesson = episodes[idx];
   const next = episodes[idx + 1] ?? null;
-  const completed = new Set(getCompletedLessonIds(user.id, course.id));
+  const completed = new Set(await getCompletedLessonIds(user.id, course.id));
   // Lecciones en orden: si aún no ha acabado la anterior, le llevamos a la que le toca
   if (course.sequential && !isAdmin) {
     const first = episodes.findIndex((l) => l.published && !completed.has(l.id));
     if (first >= 0 && idx > first) redirect(`/classroom/${course.id}?md=${episodes[first].id}`);
   }
-  const hasQuiz = publicQuiz(lesson.id).length > 0;
-  const quizPassed = hasQuiz && (getQuizResult(user.id, lesson.id)?.xp ?? 0) > 0;
+  const hasQuiz = (await publicQuiz(lesson.id)).length > 0;
+  const quizPassed = hasQuiz && ((await getQuizResult(user.id, lesson.id))?.xp ?? 0) > 0;
 
   return (
     <CinemaPlayer
@@ -63,7 +63,7 @@ export default async function WatchPage({ params }: PageProps<"/ver/[lessonId]">
   );
 }
 
-function lessonCourse(lessonId: string): string | null {
-  const row = db.prepare("SELECT course_id FROM lessons WHERE id = ?").get(lessonId) as { course_id: string } | undefined;
+async function lessonCourse(lessonId: string): Promise<string | null> {
+  const row = await db.prepare("SELECT course_id FROM lessons WHERE id = ?").get(lessonId) as { course_id: string } | undefined;
   return row?.course_id ?? null;
 }
