@@ -24,7 +24,7 @@ export default function CardStage({
   star: boolean;
 }) {
   const router = useRouter();
-  // Si tu media ha subido (o es la primera vez), sale con «la salida»
+  // Si has subido de rango (o es la primera vez), sale con «la salida»
   const [show, setShow] = useState(card.media > seen);
   const [pending, start] = useTransition();
 
@@ -54,7 +54,7 @@ export default function CardStage({
           { small: "Categoría", big: TIERS[card.tier].name },
         ]
       : [
-          { small: "Tu media ha subido", big: `${seen} → ${card.media}` },
+          { small: "Has subido de rango", big: `${seen} → ${card.media}` },
           { small: "Tu estilo", big: card.role },
           { small: "Categoría", big: TIERS[card.tier].name },
         ];

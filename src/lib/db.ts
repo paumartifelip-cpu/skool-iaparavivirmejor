@@ -656,6 +656,8 @@ function migrate(db: DatabaseSync) {
   db.exec(`DELETE FROM vm_countries WHERE defense IS NULL AND country IN ('IS', 'PA', 'TN', 'LK');`);
   // Escudo: hasta cuándo no se puede retar un país
   addColumn(db, "vm_countries", "shield_until", "TEXT");
+  // Descarte: las respuestas malas que se han quitado en esa pregunta (JSON)
+  addColumn(db, "vm_answers", "removed", "TEXT");
 
   // Rarezas: de común/rara/épica/legendaria a normal/plata/oro.
   db.exec("UPDATE cards SET rarity = 'plata' WHERE rarity IN ('rara', 'epica'); UPDATE cards SET rarity = 'oro' WHERE rarity = 'legendaria';");
@@ -686,6 +688,10 @@ function migrate(db: DatabaseSync) {
     const upd = db.prepare("UPDATE sessions SET token = ? WHERE token = ?");
     for (const r of rows) upd.run(createHash("sha256").update(r.token).digest("hex"), r.token);
     db.exec("PRAGMA user_version = 1");
+  }
+  if (version < 2) {
+    // v2: el número de la carta pasa de «media» a rango; se vuelve a empezar lo visto para no celebrar de más
+    db.exec("UPDATE users SET card_seen = 0; PRAGMA user_version = 2");
   }
 }
 

@@ -89,7 +89,7 @@ export default async function EjemploPage() {
     .filter((c) => citiesOf(c.id).length && [2, 3].includes(byId.get(c.id)!.t))
     .sort((a, b) => byId.get(b.id)!.t - byId.get(a.id)!.t || a.id.localeCompare(b.id))
     .slice(0, 4)
-    .map((c, i) => ({ country: c.id, name: citiesOf(c.id)[0], coins: cityCoins(byId.get(c.id)!.t, 0) + i }));
+    .map((c) => ({ country: c.id, name: citiesOf(c.id)[0], coins: cityCoins(byId.get(c.id)!.t, 0) }));
 
   const league = [
     ["Marta G.", 61],

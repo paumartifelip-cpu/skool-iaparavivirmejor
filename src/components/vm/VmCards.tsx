@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import { vmBuyCopy, vmGift, vmOpenPack, vmSaveFive, vmSell, vmUpgrade } from "@/lib/client-actions";
 import { sounds } from "@/lib/fx";
 import { LEVEL_COST, MAX_LEVEL } from "@/lib/card-levels";
-import { FIVE, KIND_COLOR, SELL_PRICE, type AbilityKind } from "@/lib/vm-rules";
+import { FIVE, KIND_COLOR, SELL_PRICE, STAGES, stageLabel, stageOf, type AbilityKind } from "@/lib/vm-rules";
 import VmPackReveal, { type Drop } from "./VmPackReveal";
 
 export type CardView = {
@@ -161,7 +161,7 @@ export default function VmCards({
         >
           <span>
             <span className="block text-[22px] font-semibold">🎁 Tienes {packs === 1 ? "1 sobre" : `${packs} sobres`}</span>
-            <span className="mt-1 block text-[15px] text-white/65">Puede salir un Oro o una Leyenda de cualquier personaje.</span>
+            <span className="mt-1 block text-[15px] text-white/65">Puede salir un Oro o, con mucha suerte, un Icono de cualquier personaje.</span>
           </span>
           <span className="rounded-full vm-white px-6 py-3 text-[16px] font-semibold">Abrir</span>
         </button>
@@ -206,7 +206,7 @@ export default function VmCards({
             {cards.map((c) => (
               <div key={c.id} className={`relative aspect-[3/4] ${sel === c.id ? "rounded-[18px] outline outline-2 outline-offset-4 outline-white" : ""}`}>
                 <Drag id={c.id} onTap={() => setSel(c.id === sel ? null : c.id)}>
-                  <Face c={c} sub={`Nv ${c.level}${c.copies > 0 ? ` · ${c.copies} rep.` : ""}`} dim={five.includes(c.id)} />
+                  <Face c={c} sub={`${stageLabel(c.level)}${c.copies > 0 ? ` · ${c.copies} rep.` : ""}`} dim={five.includes(c.id)} />
                   {five.includes(c.id) && <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full vm-white text-[12px] font-bold">✓</span>}
                 </Drag>
               </div>
@@ -238,14 +238,28 @@ export default function VmCards({
             <div>
               <h3 className="text-[22px] font-semibold">
                 {card.name}
-                {card.version !== "normal" && <span className="ml-2 text-[14px]">{card.version === "leyenda" ? "🌟 Leyenda" : "✨ Oro"}</span>}
+                {stageOf(card.level) > 0 && <span className="ml-2 text-[14px]">{stageLabel(card.level)}</span>}
               </h3>
               <p className="mt-1 text-[15px] text-white/70">
                 <span style={{ color: card.kind ? KIND[card.kind] : undefined }}>{card.abilityName}</span>
                 {card.text ? `: ${card.text}` : ""}
               </p>
-              <p className="mt-1 text-[14px] text-white/50">
-                Nivel {card.level} de {MAX_LEVEL} · {card.copies} {card.copies === 1 ? "copia repetida" : "copias repetidas"}
+              <div className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold">
+                {STAGES.map((st, i) => (
+                  <span key={st.name} className="flex items-center gap-1.5">
+                    {i > 0 && <span className="text-white/30">→</span>}
+                    <span
+                      className={`rounded-full px-2.5 py-1 ${i === stageOf(card.level) ? "text-black" : i < stageOf(card.level) ? "bg-white/15 text-white/70" : "bg-white/[.06] text-white/40"}`}
+                      style={i === stageOf(card.level) ? { background: st.color } : undefined}
+                    >
+                      {st.emoji} {st.name}
+                    </span>
+                  </span>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[14px] text-white/50">
+                {card.copies} {card.copies === 1 ? "copia repetida" : "copias repetidas"}
+                {stageOf(card.level) === 0 ? " · Si es de un curso, aprueba todos sus tests y sube a Oro" : ""}
               </p>
             </div>
             <button type="button" onClick={() => setSel(null)} className="grid h-8 w-8 place-items-center rounded-full bg-white/10" aria-label="Cerrar">
@@ -260,10 +274,10 @@ export default function VmCards({
               <button
                 type="button"
                 disabled={pending || card.copies < LEVEL_COST[card.level].copies || coins < LEVEL_COST[card.level].coins}
-                onClick={() => run(() => vmUpgrade(card.id), "¡Ha subido de nivel!")}
+                onClick={() => run(() => vmUpgrade(card.id), stageOf(card.level + 1) > stageOf(card.level) ? `¡Ya es ${STAGES[stageOf(card.level + 1)].name}!` : "¡Un paso más en su escalera!")}
                 className="rounded-full vm-white px-4 py-2.5 text-[14px] font-semibold disabled:bg-white/20 disabled:text-white/50"
               >
-                Subir a nivel {card.level + 1} · {LEVEL_COST[card.level].copies} copias + <Coin /> {LEVEL_COST[card.level].coins}
+                {stageOf(card.level + 1) > stageOf(card.level) ? `Subir a ${STAGES[stageOf(card.level + 1)].name}` : `Acercar a ${STAGES[stageOf(card.level) + 1].name}`} · {LEVEL_COST[card.level].copies} copias + <Coin /> {LEVEL_COST[card.level].coins}
               </button>
             )}
             {shop && card.copies > 0 && card.version !== "leyenda" && (

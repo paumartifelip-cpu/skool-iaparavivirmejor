@@ -13,7 +13,7 @@ export type Drop = {
 };
 
 const COLOR = { leyenda: "#bf5af2", oro: "#ffd60a", especial: "#64d2ff", copia: "#ffffff", monedas: "#ffd60a" } as const;
-const LABEL = { leyenda: "🌟 Leyenda", oro: "✨ Oro", especial: "Personaje especial", copia: "Copia", monedas: "Monedas" } as const;
+const LABEL = { leyenda: "👑 Icono", oro: "✨ Oro", especial: "Personaje especial", copia: "Copia", monedas: "Monedas" } as const;
 
 /**
  * Abrir un sobre a pantalla completa: la carta entra boca abajo, tiembla cogiendo el color de lo que trae,

@@ -37,11 +37,13 @@ export default function NextGoal({ goal, total, big = false }: { goal: GoalView;
       <div className="rounded-[28px] bg-[linear-gradient(135deg,#0a84ff,#5b2be0)] p-6 sm:p-8">
         <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-white/75">¡Premio reclamado!</p>
         <p className="mt-2 text-[26px] font-bold leading-tight">Te llevas {done.reward}</p>
-        <p className="mt-2 text-[17px] text-white/85">
-          {done.emoji} Se abre <b>{done.opens}</b>
-        </p>
+        {done.opens && (
+          <p className="mt-2 text-[17px] text-white/85">
+            {done.emoji} Se abre <b>{done.opens}</b>
+          </p>
+        )}
         <Link href={done.href} className="ps-sel mt-5 inline-block rounded-full vm-white px-6 py-3 text-[16px] font-semibold">
-          Ir a {done.opens} →
+          {done.opens ? `Ir a ${done.opens}` : "Seguir jugando"} →
         </Link>
       </div>
     );
@@ -57,7 +59,8 @@ export default function NextGoal({ goal, total, big = false }: { goal: GoalView;
         </p>
         <p className={`mt-1 font-bold leading-tight ${big ? "text-[28px]" : "text-[22px]"}`}>{goal.goal}</p>
         <p className="mt-1 text-[15px] text-white/65">
-          {ready ? "" : `${goal.how} `}Premio: <b className="text-white">{goal.rewardText}</b> · abre {goal.opensEmoji} {goal.opensName}
+          {ready ? "" : `${goal.how} `}Premio: <b className="text-white">{goal.rewardText}</b>
+          {goal.opensName ? ` · abre ${goal.opensEmoji} ${goal.opensName}` : ""}
         </p>
         {goal.needN > 1 && !ready && (
           <div className="mt-3 flex max-w-[320px] items-center gap-3">

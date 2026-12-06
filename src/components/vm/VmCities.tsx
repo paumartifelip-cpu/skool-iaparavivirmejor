@@ -102,7 +102,7 @@ export default function VmCities({ view, coins, focus, locked }: { view: View; c
                 {flag(c.id)} {c.name}
               </h3>
               <span className="text-[14px] text-white/55">
-                Defensa {c.defense} de {c.max}
+                Para quitároslo: {c.defense === 1 ? "1 victoria" : `${c.defense} victorias`}
               </span>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">

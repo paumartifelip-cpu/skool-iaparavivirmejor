@@ -349,7 +349,7 @@ Las Leyendas no se compran: solo salen en sobres.
 - Cada país tiene **sus ciudades reales: 1 o 2 como máximo** (por ejemplo, España: Madrid y Barcelona; Francia: París y Marsella; Andorra: Andorra la Vella). La lista está en src/lib/vm-city-names.ts.
 - En los países de tu equipo, cada jugador puede comprar esas ciudades. Son suyas (no del equipo).
 - **Cada ciudad da monedas cada día.** Se guardan hasta 3 días: hay que ir a recogerlas.
-- Precio según el tamaño del país: 60 / 120 / 250 / 500 / 1.000 monedas; la segunda ciudad cuesta un 30 % menos. Cada ciudad da al día lo que cuesta entre 25 (como mínimo 2): se paga sola en unos 25 días.
+- Precio según el tamaño del país: 60 / 120 / 250 / 500 / 1.000 monedas; la segunda ciudad cuesta un 30 % menos. Cada ciudad da al día lo que cuesta entre 100 (como mínimo 1; la más grande, 10): es un extra pequeño, jugar da más. Se paga sola en unos 100 días.
 - **Solo funcionan mientras el país sea de tu equipo.** Si os lo quitan, quedan **ocupadas** (no dan nada) hasta que lo recuperéis. No se devuelve el dinero.
 - Ya no hay tipos de ciudad (Mercado, Puerto, Fortaleza, Universidad): se quitaron en diciembre de 2026. La antigua «Tu ciudad» con edificios también se quitó.
 
@@ -409,7 +409,7 @@ El juego se ordena como los juegos de cartas de equipo: **una frase y cuatro sec
 | ⚔️ **Jugar** | El mapa: conquistar países libres, retar a otros equipos, defender los vuestros. «Cómo se juega» |
 | 🃏 **Mi equipo** | Tus 5, tus personajes, abrir sobres, subirlos de nivel, regalar. Tu carta |
 | 🛒 **Tienda** | Personajes, sobres, ofertas, cofre gratis, rescate de racha, cosas para lucir y ciudades |
-| 🎯 **Objetivos** | Primeros pasos, lo de hoy (racha, misiones, cofre), el reto de la semana, Puzles, la Liga (divisiones), la temporada y los logros |
+| 🎯 **Objetivos** | Primeros pasos, lo de hoy (racha, misiones, cofre), el reto de la semana, Puzles, la Liga y los logros |
 
 La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pasaporte ya no existe (el mapa enseña lo conquistado).
 
@@ -420,11 +420,11 @@ La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pa
 | 1 | ⚔️ Gana tu primer país | Un personaje común + 1 sobre | 🃏 Mi equipo |
 | 2 | 🎁 Abre tu sobre | 30 monedas | 🛒 La tienda |
 | 3 | 📘 Haz 3 lecciones | 40 monedas | ⚔️ Retar a otros equipos |
-| 4 | 🔥 Reta a otro equipo | 1 sobre | 🧩 Puzles |
+| 4 | 🔥 Reta a otro equipo (si ningún otro equipo tiene países: gana 3 partidas, para que nunca bloquee) | 1 sobre | 🧩 Puzles |
 | 5 | 🧩 Completa un Puzle | 60 monedas | 🏙️ Ciudades |
 | 6 | 🎓 Termina tu primer curso | 2 sobres | 🏆 La Liga |
-| 7 | 🎮 Juega 10 partidas | 80 monedas | 🌟 La temporada |
-| 8 | ⬆️ Sube un personaje de nivel | 3 sobres | 🤝 Juega con tu equipo |
+| 7 | 🎮 Juega 10 partidas | 80 monedas | 🤝 Juega con tu equipo |
+| 8 | ⬆️ Sube un personaje en su escalera | 3 sobres | — |
 
 - El mapa, tu carta y la racha están abiertos desde el principio.
 - Si alguien entra en algo cerrado, ve qué paso lo abre y «Ver mis objetivos».
@@ -432,6 +432,12 @@ La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pa
 - Los objetivos y premios están en src/lib/game-path.ts; comprobar y reclamar, en src/lib/objectives.ts.
 - Quitados (diciembre 2026): la competición «Tu Equipo» (antes «Mi Once»), el mapa del mundo de las pandillas, la antigua «Tu ciudad» con sus edificios, la pantalla del Mercado, la tirada, las familias, las cartas de pique (solo quedan las habilidades de los personajes), las pandillas, «Tu semana» y el alumno de la semana, la liga semanal, la tienda aparte de la escuela, los niveles viejos de los cromos y lo que «producían», el pasaporte y el camino de paradas por número de lecciones.
 - **Todo se llama «personajes»** y el álbum es **tu colección de personajes**.
+- **Solo tres cosas que mirar:** tu **rango** (tú), tus **monedas** (para gastar) y la **escalera de cada personaje** (Normal → Oro → Icono). Quitados: las cajas de «monedas ganadas» de Logros, la «media» de tu carta (el número de la carta ahora es tu rango), la temporada como barra aparte (/juego/temporada lleva a la Liga) y las palabras «nivel», «rareza» y «holográfico» en pantalla.
+- **La escalera de cada personaje:** va con su nivel por dentro (1-2 Normal, 3-4 Oro, 5 Icono). Aprobar todos los tests de su curso lo sube a Oro. Con copias también se sube. Icono: con copias o con mucha suerte en un sobre (lo que antes se llamaba Leyenda).
+- **Las preguntas salen de lo que has aprendido:** casi todas, de lecciones que ya has hecho; una, de la siguiente lección de un curso que llevas. Si aún has hecho pocas, el resto sale de la primera lección de cada curso. En la partida se ve de qué lección sale cada pregunta.
+- **Todo el mundo en juego, con poca o mucha gente:** las victorias que pide cada país se multiplican por (jugadores activos en 7 días ÷ 40), como poco ×0,1 y nunca menos de 1 victoria. Con 40 o más jugadores, lo de la tabla de 3.
+- **Textos de los países:** nunca «aguanta X de Y». Siempre en victorias: «Para quitárselo, tu equipo tiene que ganar aquí 3 victorias», «Tu equipo ya ha ganado aquí 2 de 6 veces: os faltan 4».
+- **Habilidades que se notan en la partida (5.2):** Descarte (quitar una respuesta mala, 1–3 por partida), Reloj (+5/+8/+10 segundos en cada pregunta) y Remate (la última, si la aciertas, cuenta doble o triple). Las llevan los personajes de «Novedades de la IA», «ChatGPT, Claude y compañía» y «Crea como un estudio entero».
 - **Un solo rango** (9.5): el del juego. Es el mismo que sale en tu foto, en la comunidad, en miembros y el que abre los cursos «por rango».
 
 ### 9.1 Qué se abre y cuándo (antes del camino; ahora manda 9.0)

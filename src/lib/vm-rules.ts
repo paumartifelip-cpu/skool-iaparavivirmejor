@@ -21,10 +21,17 @@ export const MAX_DEF = [0, 3, 6, 10, 16, 24];
 /** España y Latinoamérica (de donde son casi todos los alumnos): defensa ×3. */
 export const HOME = new Set(["ES", "MX", "GT", "BZ", "HN", "SV", "NI", "CR", "PA", "CU", "DO", "PR", "HT", "CO", "VE", "EC", "PE", "BO", "CL", "AR", "UY", "PY", "BR"]);
 export const HOME_X = 3;
-/** Defensa máxima de un país: según su tamaño, ×3 en España y Latinoamérica. */
-export const maxDef = (id: string, tier: number) => MAX_DEF[tier] * (HOME.has(id) ? HOME_X : 1);
+/**
+ * Todo el mundo está en juego, pero cuántas victorias pide cada país depende de cuánta gente juega.
+ * Con 40 o más jugadores activos (han jugado en los últimos 7 días), cada país pide lo de la tabla.
+ * Con menos, pide menos (como poco un 10 %, y nunca menos de 1 victoria): con pocos alumnos el mapa se llena igual.
+ */
+export const FULL_PLAYERS = 40;
+export const worldScale = (active: number) => Math.min(1, Math.max(0.1, active / FULL_PLAYERS));
+/** Victorias que pide un país: según su tamaño, ×3 en España y Latinoamérica, y según cuánta gente juega. */
+export const maxDef = (id: string, tier: number, scale = 1) => Math.max(1, Math.round(MAX_DEF[tier] * (HOME.has(id) ? HOME_X : 1) * scale));
 /** Al conquistar, el país empieza con la mitad (hacia arriba). */
-export const startDefense = (id: string, tier: number) => Math.ceil(maxDef(id, tier) / 2);
+export const startDefense = (id: string, tier: number, scale = 1) => Math.ceil(maxDef(id, tier, scale) / 2);
 
 export const ATTACKS_PER_DAY = 3;
 // ---------- Tienda ----------
@@ -58,12 +65,14 @@ export const MAX_EXTRA_BUY = 2;
  */
 const CITY_BASE = [0, 60, 120, 250, 500, 1000];
 export const cityPrice = (tier: number, index: number) => Math.round((CITY_BASE[tier] * (index ? 0.7 : 1)) / 10) * 10;
-/** Lo que da al día: se paga sola en unos 25 días. */
-export const cityCoins = (tier: number, index: number) => Math.max(2, Math.round(cityPrice(tier, index) / 25));
+/** Lo que da al día: un extra pequeño (la más grande, 10 al día; jugar da más). Se paga sola en unos 100 días. */
+export const cityCoins = (tier: number, index: number) => Math.max(1, Math.round(cityPrice(tier, index) / 100));
 export const CITY_MAX_DAYS = 3;
 export const MAX_OPEN_RETOS = 5;
 export const QUESTIONS = 5;
 export const QUESTION_MS = 20_000;
+/** Lo más que puede dar Reloj (para cerrar a tiempo las defensas a medias). */
+export const MAX_EXTRA_MS = 10_000;
 /** Margen por la red: lo que llegue hasta 1,5 s tarde aún cuenta. */
 export const GRACE_MS = 1_500;
 export const WIN_FREE = 4;
@@ -141,19 +150,26 @@ export type AbilityId =
   | "ladron"
   | "burla"
   | "contra"
-  | "escudo";
+  | "escudo"
+  | "quitar"
+  | "reloj"
+  | "remate";
 
-export type AbilityKind = "atacar" | "defender" | "premios" | "pique";
+export type AbilityKind = "partida" | "atacar" | "defender" | "premios" | "pique";
 type Ability = { name: string; kind: AbilityKind; values: [number, number, number]; text: (v: number) => string };
 
 export const ABILITIES: Record<AbilityId, Ability> = {
-  golpe: { name: "Golpe", kind: "atacar", values: [1, 1, 2], text: (v) => `tus victorias hacen +${v} de daño` },
-  doble: { name: "Doble", kind: "atacar", values: [1, 1, 2], text: (v) => `tu primera victoria del día hace +${v} de daño` },
-  revancha: { name: "Revancha", kind: "atacar", values: [1, 2, 2], text: (v) => `+${v} de daño contra un país que os quitaron hace poco` },
+  // En la partida: se notan mientras respondes (las que más se sienten)
+  quitar: { name: "Descarte", kind: "partida", values: [1, 2, 3], text: (v) => `en cada partida puedes quitar ${v === 1 ? "una respuesta mala" : `${v} respuestas malas`}` },
+  reloj: { name: "Reloj", kind: "partida", values: [5, 8, 10], text: (v) => `tienes ${v} segundos más en cada pregunta` },
+  remate: { name: "Remate", kind: "partida", values: [1, 1, 2], text: (v) => `si aciertas la última pregunta, cuenta ${v === 1 ? "doble" : "triple"}` },
+  golpe: { name: "Golpe", kind: "atacar", values: [1, 1, 2], text: (v) => `cada victoria tuya en el mapa cuenta como ${v + 1}` },
+  doble: { name: "Doble", kind: "atacar", values: [1, 1, 2], text: (v) => `tu primera victoria del día cuenta como ${v + 1}` },
+  revancha: { name: "Revancha", kind: "atacar", values: [1, 2, 2], text: (v) => `en un país que os quitaron hace poco, cada victoria cuenta como ${v + 1}` },
   vista: { name: "Vista", kind: "atacar", values: [3, 5, 10], text: (v) => `ves los ${v} países enemigos más débiles` },
   extra: { name: "Ataque extra", kind: "atacar", values: [1, 1, 2], text: (v) => `${v === 1 ? "un ataque más" : `${v} ataques más`} al día` },
-  muralla: { name: "Muralla", kind: "defender", values: [1, 2, 3], text: (v) => `si ganas una defensa, el país gana +${v} de defensa` },
-  estudio: { name: "Estudio", kind: "defender", values: [1, 2, 3], text: (v) => `cada lección tuya defiende +${v}` },
+  muralla: { name: "Muralla", kind: "defender", values: [1, 2, 3], text: (v) => `si ganas una defensa, para quitaros ese país harán falta ${(v === 1 ? "1 victoria más" : `${v} victorias más`)}` },
+  estudio: { name: "Estudio", kind: "defender", values: [1, 2, 3], text: (v) => `cada lección tuya hace que haga falta ${(v === 1 ? "1 victoria más" : `${v} victorias más`)} para quitaros un país` },
   tiempo: { name: "Tiempo", kind: "defender", values: [36, 48, 48], text: (v) => `tienes ${v} horas para defender en vez de 24` },
   vigia: { name: "Vigía", kind: "defender", values: [1, 1, 1], text: () => `puedes rescatar las defensas de tu equipo desde el principio` },
   salvavidas: { name: "Salvavidas", kind: "defender", values: [1, 1, 2], text: (v) => `${v === 1 ? "un protector" : `${v} protectores`} de racha cada semana` },
@@ -182,12 +198,12 @@ export const abilityText = (a: AbilityId, level: number) => ABILITIES[a].text(ab
 /** Habilidad de los personajes de curso: la pone la familia (estantería) del curso (5.3). */
 export const SHELF_ABILITY: Record<string, AbilityId> = {
   "Vender y cobrar": "golpe",
-  "Crea como un estudio entero": "doble",
-  "Novedades de la IA": "vista",
+  "Crea como un estudio entero": "remate",
+  "Novedades de la IA": "quitar",
   "Dinero, impuestos y libertad": "botin",
   "Automatiza tu negocio": "muralla",
   "El universo Google": "estudio",
-  "ChatGPT, Claude y compañía": "tiempo",
+  "ChatGPT, Claude y compañía": "reloj",
   "El camino": "salvavidas",
   "Vive mejor": "suerte",
   "En directo y en comunidad": "equipo",
@@ -196,8 +212,24 @@ export const SHELF_ABILITY: Record<string, AbilityId> = {
 export const FIVE = 5;
 
 /** Colores del tipo de habilidad. */
-export const KIND_COLOR = { atacar: "#30d158", defender: "#3b8bff", premios: "#ff9f0a", pique: "#ff375f" } as const;
-export const KIND_NAME = { atacar: "Atacar", defender: "Defender", premios: "Premios", pique: "Pique" } as const;
+export const KIND_COLOR = { partida: "#bf5af2", atacar: "#30d158", defender: "#3b8bff", premios: "#ff9f0a", pique: "#ff375f" } as const;
+export const KIND_NAME = { partida: "En la partida", atacar: "Atacar", defender: "Defender", premios: "Premios", pique: "Pique" } as const;
+
+// ---------- La escalera de cada personaje: Normal → Oro → Icono ----------
+/**
+ * Lo único que hay que mirar de un personaje. Va con su nivel (1-2 Normal, 3-4 Oro, 5 Icono).
+ * Sube a Oro aprobando todos los tests de su curso (o con copias); a Icono, con copias o con mucha suerte en un sobre.
+ */
+export const STAGES = [
+  { name: "Normal", emoji: "", color: "#ffffff" },
+  { name: "Oro", emoji: "✨", color: "#ffd60a" },
+  { name: "Icono", emoji: "👑", color: "#bf5af2" },
+] as const;
+export const stageOf = (level: number) => (level >= 5 ? 2 : level >= 3 ? 1 : 0);
+export const stageLabel = (level: number) => {
+  const s = STAGES[stageOf(level)];
+  return s.emoji ? `${s.emoji} ${s.name}` : s.name;
+};
 
 // ---------- Versiones de los personajes ----------
 

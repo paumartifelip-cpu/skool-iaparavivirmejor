@@ -3,7 +3,7 @@ import { balanceOf } from "./coins";
 import { db, tx } from "./db";
 import { UserError } from "./errors";
 import { dayKey } from "./game";
-import { countryName, countryOf, teamOf } from "./vm";
+import { countryName, countryOf, scaleNow, teamOf } from "./vm";
 import { citiesOf } from "./vm-city-names";
 import { CITY_MAX_DAYS, cityCoins, cityPrice, maxDef, type TeamId } from "./vm-rules";
 
@@ -50,7 +50,7 @@ export function cityView(userId: string) {
           id: r.country,
           name: countryName(r.country),
           defense: r.defense ?? 0,
-          max: maxDef(r.country, t),
+          max: maxDef(r.country, t, scaleNow()),
           cities: citiesOf(r.country).map((name, i) => ({ name, price: cityPrice(t, i), coins: cityCoins(t, i), have: have.has(`${r.country}:${name}`) })),
         };
       })

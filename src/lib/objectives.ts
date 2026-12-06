@@ -12,13 +12,24 @@ import { givePack } from "./vm";
 
 const n = (sql: string, ...args: string[]) => (db.prepare(sql).get(...args) as { n: number }).n;
 
+/** ¿Hay algún país de otro equipo que se pueda retar? Si no, el paso del reto no puede bloquear. */
+function enemyCountries(userId: string) {
+  return n("SELECT COUNT(*) AS n FROM vm_countries c WHERE c.defense IS NOT NULL AND c.team <> COALESCE((SELECT team FROM vm_members WHERE user_id = ?), '')", userId);
+}
+/** Retar a otro equipo; si ningún otro equipo tiene países, cuenta ganar 3 partidas en países libres. */
+function retoProgress(userId: string): [number, number] {
+  const retos = n("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND kind = 'reto'", userId);
+  if (retos > 0 || enemyCountries(userId) > 0) return [retos, 1];
+  return [n("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND status = 'terminado' AND won = 1 AND kind <> 'guiado'", userId), 3];
+}
+
 /** Cuánto llevas de cada objetivo (have/need). */
 function progress(userId: string): Record<GoalId, [number, number]> {
   return {
     pais: [n("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND status = 'terminado' AND won = 1", userId), 1],
     sobre: [n("SELECT COUNT(*) AS n FROM vm_packs WHERE user_id = ? AND opened_at IS NOT NULL", userId), 1],
     lecciones: [n("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ?", userId), 3],
-    reto: [n("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND kind = 'reto'", userId), 1],
+    reto: retoProgress(userId),
     puzle: [n("SELECT COUNT(*) AS n FROM sbc_claims WHERE user_id = ?", userId), 1],
     curso: [
       n("SELECT COUNT(*) AS n FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.course_id IS NOT NULL AND u.earned_at IS NOT NULL", userId),
@@ -55,8 +66,10 @@ export function goalsOf(userId: string): GoalView[] {
       current = true;
       state = have >= needN ? "reclamar" : "ahora";
     } else state = "luego";
-    const s = stepOf(g.opens);
-    return { ...g, n: i + 1, have: Math.min(have, needN), needN, state, opensName: s.name, opensEmoji: s.emoji, rewardText: rewardText(g.reward) };
+    const s = g.opens ? stepOf(g.opens) : null;
+    // Ningún otro equipo tiene países: el paso del reto se cambia por ganar 3 partidas (nunca se queda bloqueado)
+    const alt = g.id === "reto" && needN === 3 ? { goal: "Gana 3 partidas", how: "Ahora ningún otro equipo tiene países que retar: mientras tanto, cuenta ganar 3 partidas en países libres." } : {};
+    return { ...g, ...alt, n: i + 1, have: Math.min(have, needN), needN, state, opensName: s?.name ?? "", opensEmoji: s?.emoji ?? "", rewardText: rewardText(g.reward) };
   });
 }
 
@@ -90,7 +103,7 @@ export function claimGoal(userId: string, goalId: unknown) {
     for (let i = 1; i <= (g.reward.packs ?? 0); i++) givePack(userId, "objetivo", `${g.id}:${i}`);
     if (g.reward.coins)
       db.prepare("INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'objetivo', ?, ?)").run(userId, g.reward.coins, g.id, `Objetivo: ${g.goal}`);
-    db.prepare("INSERT OR IGNORE INTO path_open (user_id, step) VALUES (?, ?)").run(userId, g.opens);
-    return { reward: card ? g.rewardText.replace("un personaje", card) : g.rewardText, opens: g.opensName, emoji: g.opensEmoji, href: stepOf(g.opens).href };
+    if (g.opens) db.prepare("INSERT OR IGNORE INTO path_open (user_id, step) VALUES (?, ?)").run(userId, g.opens);
+    return { reward: card ? g.rewardText.replace("un personaje", card) : g.rewardText, opens: g.opensName, emoji: g.opensEmoji, href: g.opens ? stepOf(g.opens).href : "/juego" };
   });
 }

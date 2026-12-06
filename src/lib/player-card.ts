@@ -1,13 +1,14 @@
 import "server-only";
 import { db } from "./db";
 import { cached } from "./memo";
-import { STATS, tierFor, type StatKey, type Tier } from "./card-designs";
+import { STATS, type StatKey, type Tier } from "./card-designs";
 import { xpSql } from "./game-rank";
 import { levelFor } from "./levels";
 
 /**
  * Tu carta de alumno: 6 estadísticas (de 40 a 99) que salen de lo que haces de verdad en la escuela.
- * La media es la de las 6. Nunca baja por no entrar unos días, salvo la Constancia (los últimos 30 días).
+ * El número grande de la carta ya no es una «media» aparte: es tu rango del juego (un solo número que importa).
+ * El color de la carta va con el rango: Bronce, Plata, Oro y, de Platino para arriba, élite.
  */
 
 export type PlayerCard = {
@@ -74,11 +75,14 @@ export function statValues(r: Pick<Raw, "days30" | "lessons" | "passed" | "perfe
   } satisfies Record<StatKey, number>;
 }
 
+/** Color de la carta según el rango: 5 rangos por escalón (Bronce I–V, Plata I–V…). */
+const rankTier = (rank: number): Tier => (["bronce", "plata", "oro"] as const)[Math.floor((rank - 1) / 5)] ?? "elite";
+
 export function playerCard(userId: string): PlayerCard | null {
   const r = db.prepare(RAW).get(userId) as Raw | undefined;
   if (!r) return null;
   const v = statValues(r);
-  const media = Math.round(Object.values(v).reduce((a, b) => a + b, 0) / STATS.length);
+  const media = levelFor(r.points); // tu rango (1, 2, 3…)
   const top = STATS.reduce((best, s) => (v[s.key] > v[best.key] ? s : best), STATS[0]);
   const star = false;
   return {
@@ -86,8 +90,8 @@ export function playerCard(userId: string): PlayerCard | null {
     name: r.name,
     avatar: r.avatar,
     media,
-    tier: tierFor(media),
-    role: media <= 40 ? "Nuevo" : top.role,
+    tier: rankTier(media),
+    role: media <= 1 ? "Nuevo" : top.role,
     stats: STATS.map((s) => ({ ...s, value: v[s.key] })),
     design: star ? "semana" : r.card_design,
     star,

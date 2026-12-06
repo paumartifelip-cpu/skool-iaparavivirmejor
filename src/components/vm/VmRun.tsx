@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { vmAnswer, vmStep } from "@/lib/client-actions";
+import { vmAnswer, vmCut, vmStep } from "@/lib/client-actions";
 import { haptic, sounds } from "@/lib/fx";
 import { QUESTION_MS } from "@/lib/vm-rules";
 
@@ -19,7 +19,7 @@ async function retry<T>(fn: () => Promise<T>, tries = 3): Promise<T> {
   }
 }
 
-type Q = { idx: number; total: number; question: string; options: string[]; msLeft: number; score: number };
+type Q = { idx: number; total: number; question: string; options: string[]; msLeft: number; limit: number; score: number; cuts: number; removed: number[]; bonus: number; lesson: { title: string; done: boolean } | null };
 type Fb = { choice: number | null; right: number; correct: boolean; points: number; late: boolean };
 
 /**
@@ -34,6 +34,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
   const [left, setLeft] = useState(QUESTION_MS);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
+  const [hint, setHint] = useState("");
   const deadline = useRef(0);
   const sent = useRef(false);
   const next = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,6 +56,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
         return;
       }
       setFb(null);
+      setHint("");
       sent.current = false;
       deadline.current = performance.now() + s.msLeft;
       setLeft(s.msLeft);
@@ -104,6 +106,18 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
     }
   }
 
+  /** Descarte: quita una respuesta mala. */
+  async function cut() {
+    if (!q || fb || sent.current || q.cuts <= 0) return;
+    try {
+      const r = await vmCut(attackId, side, q.idx);
+      sounds.pop();
+      setQ((cur) => (cur && cur.idx === q.idx ? { ...cur, removed: r.removed, cuts: r.cuts } : cur));
+    } catch (e) {
+      setHint((e as Error).message);
+    }
+  }
+
   if (error)
     return (
       <div className="mx-auto max-w-[560px] py-16 text-center">
@@ -135,7 +149,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
         <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">{subtitle}</p>
         <h1 className="mt-3 text-[44px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[56px]">{title}</h1>
         <p className="mx-auto mt-5 max-w-[440px] text-[17px] leading-relaxed text-white/65">
-          Preguntas de los cursos, de una en una. Tienes 20 segundos para cada una: cuanto antes aciertes, más puntos.
+          Preguntas de los cursos, de una en una. Tienes 20 segundos para cada una: cuanto antes aciertes, más puntos. Las habilidades de tus personajes te ayudan mientras juegas.
         </p>
         <button
           type="button"
@@ -153,7 +167,8 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
 
   if (!q) return <p className="py-24 text-center text-white/50">{busy ? "Cargando…" : ""}</p>;
 
-  const pct = (left / QUESTION_MS) * 100;
+  const pct = (left / q.limit) * 100;
+  const extra = Math.round((q.limit - QUESTION_MS) / 1000);
   return (
     <div className="mx-auto max-w-[760px] py-6">
       <div className="flex items-center justify-between text-[14px] text-white/50">
@@ -167,26 +182,51 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
       <div className="mt-6 h-1 overflow-hidden rounded-full bg-white/10">
         <div className={`h-full rounded-full transition-[width] duration-100 ${pct < 25 ? "bg-[#ff453a]" : "bg-white/95"}`} style={{ width: `${fb ? 0 : pct}%` }} />
       </div>
-      <h2 key={q.idx} className="cr-rise mt-10 min-h-[96px] text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[34px]">
+      {(q.cuts > 0 || q.removed.length > 0 || extra > 0 || q.bonus > 0) && (
+        <div className="mt-5 flex flex-wrap items-center gap-2 text-[14px]">
+          {extra > 0 && <span className="rounded-full bg-[#bf5af2]/20 px-3 py-1.5 font-semibold text-[#e2b8ff] ring-1 ring-[#bf5af2]/40">⏱️ Reloj: +{extra} s</span>}
+          {q.bonus > 0 && (
+            <span className="rounded-full bg-[#ff9f0a]/20 px-3 py-1.5 font-semibold text-[#ffd08a] ring-1 ring-[#ff9f0a]/40">🔥 Remate: esta vale {q.bonus === 1 ? "doble" : "triple"}</span>
+          )}
+          {(q.cuts > 0 || q.removed.length > 0) && (
+            <button
+              type="button"
+              disabled={!!fb || q.cuts <= 0 || q.removed.length >= q.options.length - 2}
+              onClick={cut}
+              className="rounded-full bg-white/10 px-3 py-1.5 font-semibold ring-1 ring-white/20 transition hover:bg-white/20 disabled:opacity-40"
+            >
+              ✂️ Quitar una mala{q.cuts > 0 ? ` (te ${q.cuts === 1 ? "queda 1" : `quedan ${q.cuts}`})` : ""}
+            </button>
+          )}
+          {hint && <span className="text-white/60">{hint}</span>}
+        </div>
+      )}
+      {q.lesson && (
+        <p className="mt-6 text-[13px] text-white/50">
+          {q.lesson.done ? "📘 De tu lección" : "👀 De una lección que aún no has hecho"} · {q.lesson.title}
+        </p>
+      )}
+      <h2 key={q.idx} className="cr-rise mt-3 min-h-[96px] text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[34px]">
         {q.question}
       </h2>
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
         {q.options.map((o, i) => {
           const isRight = fb && i === fb.right;
           const isWrong = fb && fb.choice === i && !fb.correct;
+          const gone = q.removed.includes(i) && !isRight;
           return (
             <button
               key={i}
               type="button"
-              disabled={!!fb}
+              disabled={!!fb || gone}
               onClick={() => answer(i)}
               className={`min-h-[72px] rounded-[20px] px-5 py-4 text-left text-[17px] font-medium ring-1 transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
                 isRight
                   ? "bg-[#30d158] text-black ring-[#30d158]"
                   : isWrong
                     ? "bg-[#ff453a] text-white ring-[#ff453a]"
-                    : fb
-                      ? "bg-white/[.04] text-white/40 ring-white/5"
+                    : fb || gone
+                      ? `bg-white/[.04] text-white/40 ring-white/5 ${gone ? "line-through opacity-40" : ""}`
                       : "bg-white/[.07] ring-white/10 hover:scale-[1.015] hover:bg-white/[.12] hover:ring-white/60 hover:shadow-[0_0_30px_-6px_rgba(255,255,255,.35)]"
               }`}
             >

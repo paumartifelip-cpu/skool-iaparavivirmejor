@@ -86,6 +86,7 @@ import * as V from "./vm-actions";
 export const vmAttack = unwrap(V.vmAttack);
 export const vmStep = unwrap(V.vmStep);
 export const vmAnswer = unwrap(V.vmAnswer);
+export const vmCut = unwrap(V.vmCut);
 export const vmOpenPack = unwrap(V.vmOpenPack);
 export const vmBuyPack = unwrap(V.vmBuyPack);
 export const vmSell = unwrap(V.vmSell);

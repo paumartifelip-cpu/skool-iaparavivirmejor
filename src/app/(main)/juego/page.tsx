@@ -31,7 +31,7 @@ import {
 } from "@/lib/vm";
 import { applyProtectors, autoFive, pendingIntros, protectorsOf, unopenedPacks } from "@/lib/vm-cards";
 import { duoState } from "@/lib/vm-duo";
-import { QUESTIONS, TEAMS } from "@/lib/vm-rules";
+import { QUESTIONS, stageLabel, TEAMS } from "@/lib/vm-rules";
 import { flag } from "@/lib/world-rules";
 import NextGoal from "@/components/game/NextGoal";
 import { GOALS } from "@/lib/game-path";
@@ -188,7 +188,7 @@ export default async function JuegoPage() {
           <div className="mt-3 flex flex-wrap gap-2">
             {vista.map((v) => (
               <span key={v.id} className="rounded-full bg-white/[.06] px-4 py-2 text-[15px] ring-1 ring-white/10">
-                {flag(v.id)} {v.name} · {v.defense}/{v.max}
+                {flag(v.id)} {v.name} · cae con {v.defense === 1 ? "1 victoria" : `${v.defense} victorias`}
               </span>
             ))}
           </div>
@@ -234,7 +234,7 @@ export default async function JuegoPage() {
               <li key={i} className="text-white/75">
                 <span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: TEAMS[n.team]?.color ?? "#fff" }} />
                 {n.kind === "leyenda"
-                  ? `🌟 ${n.user_name ?? "Alguien"} ha sacado una Leyenda`
+                  ? `🌟 ${n.user_name ?? "Alguien"} ha sacado un Icono`
                   : n.kind === "defensa"
                     ? `🛡️ ${n.user_name ?? "Alguien"} ha defendido ${countryName(n.country)}`
                     : n.kind === "robo"
@@ -286,7 +286,7 @@ export default async function JuegoPage() {
                 {c && (
                   <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2 pt-8 text-[12px] leading-tight">
                     <b className="block truncate text-[13px]">{c.name}</b>
-                    <span className="text-white/65">Nv {c.level}</span>
+                    <span className="text-white/65">{stageLabel(c.level)}</span>
                   </span>
                 )}
                 {!c && <span className="absolute inset-0 grid place-items-center text-[28px] text-white/25">+</span>}

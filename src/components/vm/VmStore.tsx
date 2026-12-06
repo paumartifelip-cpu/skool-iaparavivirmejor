@@ -22,7 +22,6 @@ type Prices = {
 
 // Estanterías por precio: de los muy baratos a los carísimos
 const bandOf = (full: number) => PRICE_BANDS.find((b) => full < b.max)!.id;
-const RARITY: Record<string, string> = { comun: "Común", plata: "Plata", oro: "Oro" };
 const POS = "50% 12%"; // las caras están arriba: que no se corten las cabezas
 
 /** Precio con la moneda de oro de la escuela. */
@@ -136,7 +135,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
           art={<span className="text-[64px]">🎁</span>}
           bg="linear-gradient(150deg,#2a3d8f,#1a1450)"
           title="Sobre"
-          sub="Copias, monedas y, con suerte, un Oro o una Leyenda"
+          sub="Copias, monedas y, con suerte, un Oro o un Icono"
           price={prices.pack}
           coins={coins}
           pending={pending}
@@ -220,7 +219,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
                   ×
                 </button>
                 <p className="text-[13px] font-medium uppercase tracking-[.18em] text-white/45">
-                  Personaje · {RARITY[product.rarity] ?? product.rarity}
+                  Personaje
                 </p>
                 <h2 className="mt-2 text-[34px] font-semibold leading-[1.05] tracking-[-0.03em]">{product.name}</h2>
                 <div className="mt-5 rounded-[18px] bg-white/[.06] p-4 ring-1 ring-white/10">

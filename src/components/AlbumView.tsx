@@ -57,14 +57,9 @@ export default function AlbumView({
   const [open, setOpen] = useState<AlbumItem | null>(null);
   const owned = cards.filter((c) => c.unlocked_id);
   const pct = cards.length ? Math.round((owned.length / cards.length) * 100) : 0;
-  const shown = useMemo(
-    () =>
-      cards.filter((c) =>
-        filter === "tengo" ? c.unlocked_id : filter === "faltan" ? !c.unlocked_id : filter === "especiales" ? !c.course_id : true,
-      ),
-    [cards, filter],
+  const shown = cards.filter((c) =>
+    filter === "tengo" ? c.unlocked_id : filter === "faltan" ? !c.unlocked_id : filter === "especiales" ? !c.course_id : true,
   );
-  const byRarity = (r: string) => owned.filter((c) => c.rarity === r).length;
   const holos = owned.filter((c) => c.holo).length;
   // El cromo destacado arriba: al principio, tu mejor cromo (o el que tienes más cerca de conseguir)
   const best = useMemo(() => {
@@ -96,14 +91,13 @@ export default function AlbumView({
           <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">{isMe ? "Mi colección" : `Colección de ${ownerName}`}</h1>
           <div className="mt-3 flex flex-wrap gap-2">
             {[
-              { n: byRarity("plata"), label: "de plata", color: "#d7e0ea" },
-              { n: byRarity("oro"), label: "de oro", color: "#ffcd2e" },
-              { n: holos, label: "holográficos", color: "#c4a6ff", holo: true },
+              { n: owned.length, label: owned.length === 1 ? "personaje" : "personajes", color: "#ffffff" },
+              { n: holos, label: "en Oro (curso aprobado entero)", color: "#ffd60a" },
             ].map((x) => (
               <span key={x.label} className="inline-flex items-center gap-2 rounded-full bg-white/[.07] px-3.5 py-1.5 text-[13px] ring-1 ring-white/10">
                 <span
                   className="h-2.5 w-2.5 rounded-full"
-                  style={{ background: x.holo ? "conic-gradient(#ff7ad9,#7bdcff,#c4a6ff,#ffe27a,#ff7ad9)" : x.color, boxShadow: `0 0 10px ${x.color}` }}
+                  style={{ background: x.color, boxShadow: `0 0 10px ${x.color}` }}
                 />
                 <b className="tabular-nums" style={{ color: x.color }}>
                   {x.n}
@@ -199,7 +193,7 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
         <div key={card.id} className="cr-rise min-w-0 flex-1">
           <p className="text-[13px] font-semibold uppercase tracking-[.22em]" style={{ color }}>
             {"✦".repeat(r.gems)} {r.label}
-            {got && card.holo ? " · Holográfico" : ""}
+            {got && card.holo ? " · ✨ Oro" : ""}
             {card.number ? ` · Nº ${String(card.number).padStart(2, "0")}` : ""}
           </p>
           <h2 className="mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{got ? card.name : "Personaje por descubrir"}</h2>
@@ -387,7 +381,7 @@ function AbilityBox({ card, isMe }: { card: AlbumItem; isMe: boolean }) {
     return (
       <div className="rounded-xl bg-[linear-gradient(135deg,#ffe3f4,#fff6d6,#ddfff2,#e0efff,#f0e3ff)] p-4 text-[#3b2a55]">
         <p className="text-[13px] font-bold uppercase tracking-wider">
-          ✦ Personaje holográfico · Habilidad especial
+          ✨ Personaje Oro · Habilidad especial
         </p>
         <p className="mt-1 text-[16px] font-medium">
           {card.ability || "Este personaje aún no tiene habilidad."}

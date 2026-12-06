@@ -14,7 +14,6 @@ import {
 import { requireUser } from "@/lib/auth";
 import { rankView } from "@/lib/game-rank";
 import { formatDate } from "@/lib/site";
-import { xpBreakdown } from "@/lib/social";
 import { TIER } from "@/lib/tiers";
 
 export default async function LogrosPage() {
@@ -26,7 +25,6 @@ export default async function LogrosPage() {
   const earned = new Map(
     earnedAchievements(user.id).map((e) => [e.code, e.earned_at]),
   );
-  const xpBy = xpBreakdown(user.id);
   const progress = ((rank.xp - rank.from) / (rank.to - rank.from)) * 100;
 
   // Últimas 5 semanas de actividad (lunes a domingo)
@@ -126,44 +124,6 @@ export default async function LogrosPage() {
 
           <Quests />
 
-          <section className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-            <XpBox
-              emoji="📘"
-              label="Lecciones"
-              sub={`${stats.lessons} × 2 monedas`}
-              xp={xpBy.lesson}
-            />
-            <XpBox
-              emoji="🎴"
-              label="Personajes"
-              sub={`${stats.cards} × 10 monedas`}
-              xp={xpBy.card}
-            />
-            <XpBox
-              emoji="👍"
-              label="«Me gusta» recibidos"
-              sub={`${stats.likesReceived} × 1 moneda`}
-              xp={xpBy.like}
-            />
-            <XpBox
-              emoji="🏅"
-              label="Logros"
-              sub={`${earned.size} de ${ACHIEVEMENTS.length}`}
-              xp={xpBy.achievement}
-            />
-            <XpBox
-              emoji="🧠"
-              label="Tests"
-              sub={`${stats.quizzesPassed} aprobados`}
-              xp={xpBy.quiz}
-            />
-            <XpBox
-              emoji="🎁"
-              label="Cofres y retos"
-              sub={`${stats.chests} cofres · ${stats.weeklyWins} retos`}
-              xp={xpBy.reward}
-            />
-          </section>
 
           <section className="rounded-2xl border border-line bg-white p-6">
             <div className="mb-4 flex items-baseline justify-between">
@@ -259,28 +219,5 @@ export default async function LogrosPage() {
         </div>
       </GameScreen>
     </GameBackdrop>
-  );
-}
-
-function XpBox({
-  emoji,
-  label,
-  sub,
-  xp,
-}: {
-  emoji: string;
-  label: string;
-  sub: string;
-  xp: number;
-}) {
-  return (
-    <div className="rounded-2xl border border-line bg-white p-4">
-      <div className="text-2xl">{emoji}</div>
-      <div className="mt-1 text-[14px] font-bold">{label}</div>
-      <div className="text-[12px] text-mute">{sub}</div>
-      <div className="mt-1 text-lg font-bold text-[#8a5a00]">
-        +{xp} <Coin />
-      </div>
-    </div>
   );
 }

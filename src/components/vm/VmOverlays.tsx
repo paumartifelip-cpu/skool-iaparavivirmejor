@@ -50,7 +50,7 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
         ) : (
           <>
             <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/50">
-              {cur.c.version === "leyenda" ? "🌟 ¡Nuevo! · Leyenda" : cur.c.version === "oro" ? "✨ ¡Nuevo! · Oro" : "¡Nuevo!"}
+              {cur.c.version === "leyenda" ? "👑 ¡Nuevo! · Icono" : cur.c.version === "oro" ? "✨ ¡Nuevo! · Oro" : "¡Nuevo!"}
             </p>
             <div
               className={`relative mx-auto mt-6 aspect-[3/4] w-[240px] overflow-hidden rounded-[28px] ring-2 ${

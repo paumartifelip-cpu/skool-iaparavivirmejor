@@ -1,10 +1,10 @@
 import PathLocked from "@/components/game/PathLocked";
 import { pathGate } from "@/lib/game-path";
 import Link from "next/link";
+import { rankView } from "@/lib/game-rank";
 import CardStage from "@/components/club/CardStage";
 import GameScreen from "@/components/game/GameScreen";
 import { requireUser } from "@/lib/auth";
-import { TIERS } from "@/lib/card-designs";
 import { ownedItems } from "@/lib/market";
 import { playerCard } from "@/lib/player-card";
 
@@ -25,7 +25,7 @@ export default async function CartaPage() {
   if (gate) return <PathLocked step={gate} />;
   const card = playerCard(user.id)!;
   const designs = [...ownedItems(user.id)].filter((i) => i.startsWith("design:")).map((i) => i.slice(7));
-  const next = (Object.values(TIERS).find((t) => t.min > card.media) ?? null) as (typeof TIERS)[keyof typeof TIERS] | null;
+  const rank = rankView(user.id);
 
   return (
     <GameScreen
@@ -33,8 +33,8 @@ export default async function CartaPage() {
       title="Tu carta de alumno"
       steps={[
         ["Aprende y participa", "Cada cosa que haces sube una de tus 6 estadísticas."],
-        ["Sube tu media", "Bronce, plata, oro… y élite a partir de 85."],
-        ["Lúcela", "Tu media se ve junto a tu nombre en la comunidad."],
+        ["Sube de rango", "El número de tu carta es tu rango: sube aprendiendo y jugando."],
+        ["Lúcela", "Tu carta se ve junto a tu nombre en la comunidad."],
       ]}
     >
       <section className="grid items-center gap-10 rounded-[32px] bg-white/[.04] p-6 ring-1 ring-white/10 md:grid-cols-[auto_1fr] md:p-10">
@@ -45,10 +45,11 @@ export default async function CartaPage() {
           star={card.star}
         />
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-[#5eb0ff]">Media {card.media} · {TIERS[card.tier].name}</p>
-          <h2 className="mt-1 text-[30px] font-bold tracking-[-0.02em]">
-            {next ? `Te faltan ${next.min - card.media} para ${next.name}` : "Estás en lo más alto"}
-          </h2>
+          <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-[#5eb0ff]">
+            {rank.emoji} Rango {rank.label}
+          </p>
+          <h2 className="mt-1 text-[30px] font-bold tracking-[-0.02em]">Te faltan {rank.left} XP para el siguiente rango</h2>
+          <p className="mt-2 text-[15px] text-white/55">Tus 6 estadísticas dicen cómo eres como alumno. No cuentan para nada más.</p>
           <ul className="mt-6 space-y-3.5">
             {card.stats.map((s) => (
               <li key={s.key}>

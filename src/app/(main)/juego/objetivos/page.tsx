@@ -14,7 +14,6 @@ export const metadata = { title: "Objetivos" };
 const MORE: { id: StepId | "logros"; emoji: string; name: string; text: string; href: string }[] = [
   { id: "puzles", emoji: "🧩", name: "Puzles", text: "Entrega copias repetidas y llévate premios", href: "/juego/retos" },
   { id: "divisiones", emoji: "🏆", name: "La Liga", text: "Compite cada semana y sube de división", href: "/juego/division" },
-  { id: "temporada", emoji: "🌟", name: "La temporada", text: "El pase con premios de toda la temporada", href: "/juego/temporada" },
   { id: "logros", emoji: "🏅", name: "Logros", text: "Medallas por aprender, coleccionar y ayudar", href: "/logros" },
 ];
 
@@ -79,7 +78,11 @@ export default async function ObjetivosPage() {
                         {g.n}. {g.goal}
                       </span>
                       <span className="block truncate text-[13px] text-white/50">
-                        {g.state === "hecho" ? `Abierto: ${g.opensEmoji} ${g.opensName}` : `Premio: ${g.rewardText} · abre ${g.opensEmoji} ${g.opensName}`}
+                        {g.state === "hecho"
+                          ? g.opensName
+                            ? `Abierto: ${g.opensEmoji} ${g.opensName}`
+                            : "Hecho"
+                          : `Premio: ${g.rewardText}${g.opensName ? ` · abre ${g.opensEmoji} ${g.opensName}` : ""}`}
                       </span>
                     </span>
                     {g.state === "luego" && <span className="text-[16px] opacity-50">🔒</span>}
@@ -120,7 +123,7 @@ export default async function ObjetivosPage() {
       {/* El resto de retos del juego */}
       <section>
         <h2 className="text-[26px] font-bold tracking-[-0.02em]">Más retos</h2>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
           {MORE.map((m) => {
             const st = m.id === "logros" ? null : open.get(m.id);
             const locked = !!st && st.state !== "open";

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { rankView } from "@/lib/game-rank";
 import PlayerCardView from "@/components/club/PlayerCardView";
 import CategoryManager from "@/components/community/CategoryManager";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
@@ -9,7 +10,6 @@ import PostComposer from "@/components/community/PostComposer";
 import Stories from "@/components/community/Stories";
 import Quests from "@/components/Quests";
 import { requireUser } from "@/lib/auth";
-import { TIERS } from "@/lib/card-designs";
 import { db } from "@/lib/db";
 import { cached } from "@/lib/memo";
 import { mediasOf, playerCard } from "@/lib/player-card";
@@ -38,7 +38,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
   const commenters = lastCommenters(posts.map((x) => x.id));
   const medias = mediasOf(posts.map((x) => x.user_id));
   const me = playerCard(user.id)!;
-  const nextTier = Object.values(TIERS).find((t) => t.min > me.media);
+  const myRank = rankView(user.id);
 
   // Cuántas publicaciones tiene cada tema y quién ha entrado estos días (se guarda unos segundos)
   const counts = cached("cat-counts", 30_000, () =>
@@ -187,9 +187,9 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
             <div className="min-w-0">
               <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#0071e3]">Tu carta</p>
               <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.03em]">
-                {me.media} <span className="text-[15px] font-semibold text-mute">{TIERS[me.tier].name}</span>
+                {myRank.emoji} <span className="text-[22px]">Rango {myRank.label}</span>
               </p>
-              <p className="mt-1.5 text-[13px] text-ink-2">{nextTier ? `Te faltan ${nextTier.min - me.media} para ${nextTier.name}.` : "Estás en lo más alto."}</p>
+              <p className="mt-1.5 text-[13px] text-ink-2">Te faltan {myRank.left} XP para el siguiente rango.</p>
             </div>
           </Link>
 

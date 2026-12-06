@@ -24,6 +24,7 @@ import {
   isTeam,
   MAX_DAMAGE,
   maxDef,
+  worldScale,
   MAX_NOTICES_PER_DAY,
   MAX_OPEN_RETOS,
   MAX_PENDING_DEFENSES,
@@ -31,6 +32,7 @@ import {
   PRIZE,
   scaled,
   QUESTION_MS,
+  MAX_EXTRA_MS,
   QUESTIONS,
   questionPoints,
   RESCUE_HOURS,
@@ -310,17 +312,24 @@ export function approvedCount() {
   return (db.prepare("SELECT COUNT(*) AS n FROM game_questions WHERE status = 'aprobada'").get() as { n: number }).n;
 }
 
-/** Preguntas para un ataque: aprobadas, que no haya visto en 30 días; si no hay bastantes, las vistas hace más tiempo. */
+/**
+ * Preguntas para un ataque: salen de lo que has aprendido.
+ * Casi todas, de lecciones que ya has hecho; una, de la siguiente lección de un curso que llevas (para que te pique la curiosidad).
+ * Si aún has hecho pocas lecciones, el resto sale de la primera lección de cada curso (las más fáciles de empezar).
+ * Dentro de cada grupo, primero las que no ha visto en 30 días.
+ */
 function pickQuestions(userId: string, n: number): string[] {
   const rows = db
     .prepare(
-      `SELECT q.id, (SELECT MAX(a.shown_at) FROM vm_answers a WHERE a.question_id = q.id AND a.user_id = ?) AS seen
-       FROM game_questions q WHERE q.status = 'aprobada'`,
+      `SELECT q.id, q.lesson_id, l.course_id, m.position AS mp, l.position AS lp,
+              EXISTS (SELECT 1 FROM lesson_progress p WHERE p.user_id = ? AND p.lesson_id = q.lesson_id) AS done,
+              (SELECT MAX(a.shown_at) FROM vm_answers a WHERE a.question_id = q.id AND a.user_id = ?) AS seen
+       FROM game_questions q JOIN lessons l ON l.id = q.lesson_id JOIN modules m ON m.id = l.module_id
+       WHERE q.status = 'aprobada'`,
     )
-    .all(userId) as { id: string; seen: number | null }[];
+    .all(userId, userId) as { id: string; lesson_id: string; course_id: string; mp: number; lp: number; done: number; seen: number | null }[];
   if (rows.length < n) throw new UserError("Aún no hay bastantes preguntas para jugar. Vuelve pronto.");
   const cut = Date.now() - 30 * 864e5;
-  const fresh = rows.filter((r) => !r.seen || r.seen < cut);
   const shuffle = <T,>(a: T[]) => {
     for (let i = a.length - 1; i > 0; i--) {
       const j = randomInt(i + 1);
@@ -328,15 +337,62 @@ function pickQuestions(userId: string, n: number): string[] {
     }
     return a;
   };
-  const pick = shuffle(fresh).slice(0, n);
-  if (pick.length < n) {
-    const old = rows.filter((r) => r.seen && r.seen >= cut).sort((a, b) => (a.seen ?? 0) - (b.seen ?? 0));
-    pick.push(...old.slice(0, n - pick.length));
-  }
-  return pick.map((r) => r.id);
+  /** Las no vistas hace poco, al azar; detrás, las vistas (las más antiguas primero). */
+  const order = (list: typeof rows) => [
+    ...shuffle(list.filter((r) => !r.seen || r.seen < cut)),
+    ...list.filter((r) => r.seen && r.seen >= cut).sort((x, y) => (x.seen ?? 0) - (y.seen ?? 0)),
+  ];
+  const before = (x: (typeof rows)[number], y: (typeof rows)[number]) => x.mp - y.mp || x.lp - y.lp;
+  /** La primera lección (con preguntas) que cumple la condición, en cada curso. */
+  const firstLessons = (list: typeof rows) => {
+    const best = new Map<string, (typeof rows)[number]>();
+    for (const r of list) {
+      const cur = best.get(r.course_id);
+      if (!cur || before(r, cur) < 0) best.set(r.course_id, r);
+    }
+    return new Set([...best.values()].map((r) => r.lesson_id));
+  };
+  const learned = rows.filter((r) => r.done);
+  const started = new Set(learned.map((r) => r.course_id));
+  const nextIds = firstLessons(rows.filter((r) => !r.done && started.has(r.course_id)));
+  const introIds = firstLessons(rows.filter((r) => !r.done));
+  const next = rows.filter((r) => nextIds.has(r.lesson_id));
+  const intro = rows.filter((r) => introIds.has(r.lesson_id) && !nextIds.has(r.lesson_id));
+
+  const out: string[] = [];
+  const take = (list: typeof rows, k: number) => {
+    for (const r of order(list)) {
+      if (out.length >= n || k <= 0) break;
+      if (out.includes(r.id)) continue;
+      out.push(r.id);
+      k--;
+    }
+  };
+  take(learned, n - 1); // lo que ya sabes
+  take(next.length ? next : intro, 1); // una de la siguiente lección
+  take(next, n);
+  take(intro, n);
+  take(learned, n);
+  take(rows, n); // si aún faltan, cualquiera
+  return shuffle(out.slice(0, n));
 }
 
 // ---------- El mapa ----------
+
+/** Cuánta gente juega: alumnos (no administradores) que han jugado en los últimos 7 días. Se recalcula cada 10 minutos. */
+let scaleCache = { at: 0, v: 1 };
+export function activePlayers() {
+  return (
+    db
+      .prepare("SELECT COUNT(DISTINCT a.user_id) AS n FROM vm_attacks a JOIN users u ON u.id = a.user_id WHERE u.role <> 'admin' AND a.created_at >= datetime('now', '-7 days')")
+      .get() as { n: number }
+  ).n;
+}
+/** Lo que se multiplica la defensa de todos los países según cuánta gente juega (vm-rules, worldScale). */
+export function scaleNow() {
+  if (Date.now() - scaleCache.at > 10 * 60e3) scaleCache = { at: Date.now(), v: worldScale(activePlayers()) };
+  return scaleCache.v;
+}
 
 type Owner = { country: string; team: TeamId; defense: number | null; since: string; shield: number };
 
@@ -354,6 +410,7 @@ export type MapCountry = { id: string; owner: TeamId | null; capital: boolean; d
 /** Lo que necesita la pantalla del mapa, visto por un equipo (o por un administrador, sin equipo). */
 export function mapView(team: TeamId | null) {
   const own = owners();
+  const sc = scaleNow();
   const prog = team ? progressOf(team) : new Map<string, number>();
   const countries: MapCountry[] = WORLD.map((c) => {
     const o = own.get(c.id);
@@ -361,10 +418,11 @@ export function mapView(team: TeamId | null) {
       id: c.id,
       owner: o?.team ?? null,
       capital: CAPITALS.has(c.id),
-      defense: o ? (o.defense ?? 0) : 0,
-      max: maxDef(c.id, c.t),
+      defense: o ? Math.min(o.defense ?? 0, maxDef(c.id, c.t, sc)) : 0,
+      max: maxDef(c.id, c.t, sc),
       shield: !!o?.shield,
-      progress: o ? 0 : (prog.get(c.id) ?? 0),
+      // Si ahora pide menos victorias (hay menos gente), la siguiente victoria lo conquista
+      progress: o ? 0 : Math.min(prog.get(c.id) ?? 0, maxDef(c.id, c.t, sc) - 1),
     };
   });
   const teams = TEAM_IDS.map((t) => ({ id: t, countries: countries.filter((c) => c.owner === t).length }));
@@ -412,7 +470,7 @@ export function onLessonDone(userId: string, lessonId: string) {
   let left = Math.max(1, pv(powersOf(userId), "estudio"));
   while (left > 0) {
     const mine = (db.prepare("SELECT country, defense FROM vm_countries WHERE team = ? AND defense IS NOT NULL").all(team) as { country: string; defense: number }[])
-      .map((r) => ({ ...r, max: maxDef(r.country, BY_ID.get(r.country)?.t ?? 1), tier: BY_ID.get(r.country)?.t ?? 1 }))
+      .map((r) => ({ ...r, max: maxDef(r.country, BY_ID.get(r.country)?.t ?? 1, scaleNow()), tier: BY_ID.get(r.country)?.t ?? 1 }))
       .filter((r) => r.defense < r.max)
       .sort((a, b) => a.defense - b.defense || b.tier - a.tier);
     if (!mine.length) return;
@@ -438,7 +496,7 @@ function tick() {
   // Retos sin respuesta a tiempo: gana el atacante. Si el defensor ya está respondiendo, le damos el tiempo de sus preguntas.
   const due = db
     .prepare("SELECT id FROM vm_attacks WHERE status = 'esperando' AND deadline <= ?")
-    .all(sql(now - (QUESTIONS * (QUESTION_MS + GRACE_MS) + 60_000))) as { id: string }[];
+    .all(sql(now - (QUESTIONS * (QUESTION_MS + MAX_EXTRA_MS + GRACE_MS) + 60_000))) as { id: string }[];
   const dueNoOne = db.prepare("SELECT id FROM vm_attacks WHERE status = 'esperando' AND deadline <= ? AND def_by IS NULL").all(sql(now)) as { id: string }[];
   for (const r of [...dueNoOne, ...due]) {
     try {
@@ -694,8 +752,48 @@ function canPlay(a: AttackRow, side: "a" | "d", user: Who): boolean {
   return lateNow || pv(powersOf(user.id), "vigia") > 0 || !a.defender_id;
 }
 
+/** De qué lección sale una pregunta y si ese alumno ya la ha hecho. */
+function lessonOf(userId: string, lessonId: string) {
+  const l = db.prepare("SELECT l.title, EXISTS (SELECT 1 FROM lesson_progress p WHERE p.user_id = ? AND p.lesson_id = l.id) AS done FROM lessons l WHERE l.id = ?").get(userId, lessonId) as
+    | { title: string; done: number }
+    | undefined;
+  return l ? { title: l.title, done: !!l.done } : null;
+}
+
+/** Las habilidades de quien juega ese lado (el atacante, las que llevaba al empezar; el defensor, las de ahora). */
+function playPowers(a: AttackRow, side: "a" | "d", user: Who): Powers {
+  return side === "a" ? (JSON.parse(a.powers || "{}") as Powers) : powersOf(user.id);
+}
+/** Tiempo de cada pregunta: 20 s, más lo que dé Reloj. */
+const limitOf = (p: Powers) => QUESTION_MS + Math.min(MAX_EXTRA_MS, pv(p, "reloj") * 1000);
+const removedOf = (r: { removed: string | null } | undefined) => (r?.removed ? (JSON.parse(r.removed) as number[]) : []);
+/** Cuántas respuestas malas puede quitar aún en esta partida (Descarte). */
+function cutsLeft(a: AttackRow, side: "a" | "d", p: Powers) {
+  const used = (db.prepare("SELECT removed FROM vm_answers WHERE attack_id = ? AND side = ? AND removed IS NOT NULL").all(a.id, side) as { removed: string }[]).reduce(
+    (n, r) => n + removedOf(r).length,
+    0,
+  );
+  return Math.max(0, pv(p, "quitar") - used);
+}
+
 export type Step =
-  | { done: false; idx: number; total: number; question: string; options: string[]; msLeft: number; score: number }
+  | {
+      done: false;
+      idx: number;
+      total: number;
+      question: string;
+      options: string[];
+      msLeft: number;
+      limit: number;
+      score: number;
+      /** Descarte: cuántas puede quitar aún y cuáles ya se han quitado en esta pregunta. */
+      cuts: number;
+      removed: number[];
+      /** Remate: si es la última y vale más (1 = doble, 2 = triple). */
+      bonus: number;
+      /** De qué lección sale y si ya la has hecho. */
+      lesson: { title: string; done: boolean } | null;
+    }
   | { done: true; total: number; score: number; hits: number };
 
 /** La pregunta que toca ahora. Apunta la hora en que se enseña; si ya se pasó de tiempo, cuenta como fallo y pasa a la siguiente. */
@@ -713,6 +811,8 @@ export function currentStep(user: Who, attackId: string, side: "a" | "d"): Step 
     }
     const ids = JSON.parse(fresh.questions) as string[];
     const now = Date.now();
+    const p = playPowers(fresh, side, user);
+    const limit = limitOf(p);
     const rows = db.prepare("SELECT idx, shown_at, answered_at, points FROM vm_answers WHERE attack_id = ? AND side = ? ORDER BY idx").all(a.id, side) as {
       idx: number;
       shown_at: number;
@@ -721,9 +821,9 @@ export function currentStep(user: Who, attackId: string, side: "a" | "d"): Step 
     }[];
     // Las que se quedaron sin responder a tiempo cuentan como fallo
     for (const r of rows)
-      if (r.answered_at === null && now - r.shown_at > QUESTION_MS + GRACE_MS)
+      if (r.answered_at === null && now - r.shown_at > limit + GRACE_MS)
         db.prepare("UPDATE vm_answers SET answered_at = ?, choice = NULL, correct = 0, points = 0 WHERE attack_id = ? AND side = ? AND idx = ?").run(
-          r.shown_at + QUESTION_MS,
+          r.shown_at + limit,
           a.id,
           side,
           r.idx,
@@ -747,13 +847,29 @@ export function currentStep(user: Who, attackId: string, side: "a" | "d"): Step 
       shown = now;
       db.prepare("INSERT INTO vm_answers (attack_id, side, idx, user_id, question_id, shown_at) VALUES (?, ?, ?, ?, ?, ?)").run(a.id, side, idx, user.id, ids[idx], now);
     } else {
-      const hits = after.filter((r) => r.correct).length;
+      // Remate: la última, si la aciertas, cuenta doble (o triple)
+      const last = after[after.length - 1];
+      const hits = after.filter((r) => r.correct).length + (last?.correct ? pv(p, "remate") : 0);
       finishSide(fresh, side, score, hits);
       return { done: true, total: ids.length, score, hits };
     }
     const q = questionById(ids[idx]) ?? replaceQuestion(a.id, side, idx, ids);
     if (!q) throw new UserError("Falta una pregunta. Avísanos.");
-    return { done: false, idx, total: ids.length, question: q.question, options: q.options, msLeft: Math.max(0, QUESTION_MS - (now - shown)), score };
+    const row = db.prepare("SELECT removed FROM vm_answers WHERE attack_id = ? AND side = ? AND idx = ?").get(a.id, side, idx) as { removed: string | null } | undefined;
+    return {
+      done: false,
+      idx,
+      total: ids.length,
+      question: q.question,
+      options: q.options,
+      msLeft: Math.max(0, limit - (now - shown)),
+      limit,
+      score,
+      cuts: cutsLeft(fresh, side, p),
+      removed: removedOf(row),
+      bonus: idx === ids.length - 1 ? pv(p, "remate") : 0,
+      lesson: lessonOf(user.id, q.lesson_id),
+    };
   });
 }
 
@@ -779,9 +895,11 @@ export function answerStep(user: Who, attackId: string, side: "a" | "d", idx: nu
       return { correct: !!row.correct, right: q.correct, points: row.points ?? 0, explanation: q.explanation, late: row.choice === null };
     const now = Date.now();
     const ms = now - row.shown_at;
-    const late = ms > QUESTION_MS + GRACE_MS;
+    const p = playPowers(a, side, user);
+    const late = ms > limitOf(p) + GRACE_MS;
     const ok = !late && Number.isInteger(choice) && choice === q.correct;
-    const points = questionPoints(ok, Math.min(ms, QUESTION_MS));
+    const lastQ = idx === (JSON.parse(a.questions) as string[]).length - 1;
+    const points = questionPoints(ok, Math.min(ms, QUESTION_MS)) * (ok && lastQ ? 1 + pv(p, "remate") : 1);
     db.prepare("UPDATE vm_answers SET answered_at = ?, choice = ?, correct = ?, points = ? WHERE attack_id = ? AND side = ? AND idx = ?").run(
       now,
       late ? null : choice,
@@ -792,6 +910,29 @@ export function answerStep(user: Who, attackId: string, side: "a" | "d", idx: nu
       idx,
     );
     return { correct: ok, right: q.correct, points, explanation: q.explanation, late };
+  });
+}
+
+/** Descarte: quita una respuesta mala de la pregunta que toca. Devuelve las quitadas y cuántas quedan. */
+export function cutOption(user: Who, attackId: string, side: "a" | "d", idx: number) {
+  return tx(() => {
+    const a = getAttack(attackId);
+    if (!a || !canPlay(a, side, user)) throw new UserError("Esta partida ya no es tuya o ya ha terminado.");
+    const row = db.prepare("SELECT question_id, shown_at, answered_at, removed FROM vm_answers WHERE attack_id = ? AND side = ? AND idx = ?").get(a.id, side, idx) as
+      | { question_id: string; shown_at: number; answered_at: number | null; removed: string | null }
+      | undefined;
+    if (!row || row.answered_at !== null) throw new UserError("Esa pregunta ya está respondida.");
+    const p = playPowers(a, side, user);
+    if (Date.now() - row.shown_at > limitOf(p)) throw new UserError("Se acabó el tiempo.");
+    if (cutsLeft(a, side, p) <= 0) throw new UserError(pv(p, "quitar") ? "Ya has usado tus descartes de esta partida." : "Necesitas un personaje con Descarte.");
+    const q = questionById(row.question_id);
+    if (!q) throw new UserError("Esa pregunta ya no existe.");
+    const removed = removedOf(row);
+    const wrong = q.options.map((_, i) => i).filter((i) => i !== q.correct && !removed.includes(i));
+    if (wrong.length <= 1) throw new UserError("Ya solo quedan dos respuestas.");
+    removed.push(wrong[randomInt(wrong.length)]);
+    db.prepare("UPDATE vm_answers SET removed = ? WHERE attack_id = ? AND side = ? AND idx = ?").run(JSON.stringify(removed), a.id, side, idx);
+    return { removed, cuts: cutsLeft(a, side, p) };
   });
 }
 
@@ -841,7 +982,7 @@ function conquer(countryId: string, team: TeamId, from: TeamId | null, byUser: s
   const c = BY_ID.get(countryId)!;
   db.prepare(
     "INSERT INTO vm_countries (country, team, defense, since) VALUES (?, ?, ?, datetime('now')) ON CONFLICT(country) DO UPDATE SET team = excluded.team, defense = excluded.defense, since = excluded.since",
-  ).run(countryId, team, startDefense(countryId, c.t));
+  ).run(countryId, team, startDefense(countryId, c.t, scaleNow()));
   db.prepare("DELETE FROM vm_progress WHERE country = ?").run(countryId);
   db.prepare("INSERT INTO vm_log (kind, country, team, from_team, user_id) VALUES (?, ?, ?, ?, ?)").run(from ? "robo" : "conquista", countryId, team, from, byUser);
   if (byUser) coins(byUser, scaled(PRIZE.conquer, rankOf(byUser)), `final:${countryId}:${Date.now()}`, `Golpe final: ${c.name}`);
@@ -891,7 +1032,7 @@ function finishSide(a: AttackRow, side: "a" | "d", score: number, hits: number) 
     let damage = 0;
     if (won && !own) {
       damage = damageOf(a);
-      const max = maxDef(a.country, BY_ID.get(a.country)!.t);
+      const max = maxDef(a.country, BY_ID.get(a.country)!.t, scaleNow());
       db.prepare("INSERT INTO vm_progress (country, team, points) VALUES (?, ?, ?) ON CONFLICT(country, team) DO UPDATE SET points = points + excluded.points").run(
         a.country,
         a.team,
@@ -902,7 +1043,7 @@ function finishSide(a: AttackRow, side: "a" | "d", score: number, hits: number) 
       if (pts >= max) {
         conquer(a.country, a.team, null, a.user_id);
         effect = `¡${what} es vuestro!`;
-      } else effect = `${what}: ${pts} de ${max}`;
+      } else effect = `${what}: tu equipo lleva ${pts} de ${max} victorias. ${max - pts === 1 ? "Falta 1" : `Faltan ${max - pts}`} para que sea vuestro`;
     } else if (won && own) effect = "El país ya tenía dueño: no cambia nada en el mapa";
     db.prepare("UPDATE vm_attacks SET status = 'terminado', won = ?, damage = ?, effect = ?, finished_at = datetime('now') WHERE id = ?").run(
       won ? 1 : 0,
@@ -971,20 +1112,20 @@ function applyReto(a: AttackRow, won: boolean, defenderUser: string | null) {
   if (!own || own.team !== a.defender_team) effect = "El país cambió de dueño: no cambia nada en el mapa";
   else if (won) {
     damage = damageOf(a);
-    const left = (own.defense ?? 0) - damage;
+    const left = Math.min(own.defense ?? 0, maxDef(a.country, BY_ID.get(a.country)!.t, scaleNow())) - damage;
     if (left <= 0) {
       conquer(a.country, a.team, own.team, a.user_id);
       effect = `¡Habéis robado ${what}!`;
     } else {
       db.prepare("UPDATE vm_countries SET defense = ? WHERE country = ?").run(left, a.country);
-      effect = `${what} baja a ${left} de defensa`;
+      effect = `${what}: ahora ${left === 1 ? "falta 1 victoria" : `faltan ${left} victorias`} para quitárselo`;
     }
   } else {
     const dp = defenderUser ? powersOf(defenderUser) : {};
     const wall = pv(dp, "muralla");
-    const max = maxDef(a.country, BY_ID.get(a.country)!.t);
+    const max = maxDef(a.country, BY_ID.get(a.country)!.t, scaleNow());
     if (wall) db.prepare("UPDATE vm_countries SET defense = MIN(?, defense + ?) WHERE country = ?").run(max, wall, a.country);
-    effect = wall ? `${what} resiste y gana +${wall} de defensa` : `${what} resiste`;
+    effect = wall ? `${what} resiste y ahora hacen falta ${wall === 1 ? "1 victoria más" : `${wall} victorias más`} para quitárselo` : `${what} resiste`;
     // Escudo: nadie puede retar el país durante unas horas
     const shield = pv(dp, "escudo");
     if (shield) {

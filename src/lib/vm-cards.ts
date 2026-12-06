@@ -191,7 +191,7 @@ export function sellCopy(userId: string, cardId: string) {
       .prepare("SELECT uc.copies, uc.version, k.rarity, k.name FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ? AND uc.card_id = ?")
       .get(userId, cardId) as { copies: number; version: string; rarity: string; name: string } | undefined;
     if (!r) throw new UserError("Ese personaje no es tuyo.");
-    if (r.version === "leyenda") throw new UserError("Las Leyendas no se venden.");
+    if (r.version === "leyenda") throw new UserError("Los Iconos no se venden.");
     if (r.copies < 1) throw new UserError("No tienes copias repetidas de este personaje. Tu última copia no se vende.");
     const price = SELL_PRICE[r.rarity] ?? SELL_PRICE.comun;
     const upd = db.prepare("UPDATE user_cards SET copies = copies - 1 WHERE user_id = ? AND card_id = ? AND copies >= 1").run(userId, cardId);

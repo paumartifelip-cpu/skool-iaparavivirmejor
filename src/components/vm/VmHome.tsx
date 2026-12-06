@@ -88,16 +88,21 @@ export default function VmHome({
 
   let status = "";
   let action: "attack" | null = null;
+  const wins = (n: number) => (n === 1 ? "1 victoria" : `${n} victorias`);
   if (c) {
     if (c.capital) status = `Capital del equipo ${TEAMS[c.owner!].name}. No se puede atacar.`;
-    else if (c.owner && c.owner === myTeam) status = `Es de tu equipo · aguanta ${c.defense} de ${c.max}`;
+    else if (c.owner && c.owner === myTeam) status = `Es de tu equipo. Para quitároslo, otro equipo tendría que ganar aquí ${wins(c.defense)}. Cada lección que hacéis lo hace más difícil.`;
     else if (c.owner) {
-      status = `Del equipo ${TEAMS[c.owner].name} · aguanta ${c.defense} de ${c.max}`;
-      if (c.shield) status += " · 🛡️ Con escudo: ahora no se puede retar";
+      status = `Es del equipo ${TEAMS[c.owner].name}. Para quitárselo, tu equipo tiene que ganar aquí ${wins(c.defense)}.`;
+      if (c.shield) status += " 🛡️ Ahora tiene escudo: espera unas horas para retarlo.";
       else if (canReto) action = "attack";
-      else if (myTeam) status += ". Podrás retarlo cuando ganes 3 ataques.";
+      else if (myTeam) status += " Podrás retarlo cuando se abra en tus Primeros pasos.";
     } else {
-      status = myTeam ? (c.progress ? `Libre · tu equipo lleva ${c.progress} de ${c.max}` : `Libre · hacen falta ${c.max} victorias`) : `Libre · ${c.max} de defensa`;
+      status = !myTeam
+        ? `Nadie lo tiene todavía. Para conquistarlo hay que ganar aquí ${wins(c.max)}.`
+        : c.progress
+          ? `Nadie lo tiene todavía. Tu equipo ya ha ganado aquí ${c.progress} de ${c.max} veces: os ${c.max - c.progress === 1 ? "falta" : "faltan"} ${wins(c.max - c.progress)}.`
+          : `Nadie lo tiene todavía. Si tu equipo gana aquí ${wins(c.max)}, es vuestro.`;
       action = "attack";
     }
     if (!canAttack) action = null;
@@ -123,7 +128,7 @@ export default function VmHome({
                     {flag(a.id)} {a.name}
                   </span>
                   <span className="text-[15px] tabular-nums text-white/60">
-                    {a.done}/{a.max}
+                    {a.max - a.done === 1 ? "falta 1 victoria" : `faltan ${a.max - a.done}`}
                   </span>
                 </span>
                 <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-white/10">

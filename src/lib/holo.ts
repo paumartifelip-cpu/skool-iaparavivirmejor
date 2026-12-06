@@ -52,6 +52,9 @@ export function tryHoloCard(userId: string, courseId: string): HoloResult {
   if (!card || card.holo_at) return null;
   const t = courseTestStatus(userId, courseId);
   if (!t.tests || t.passed < t.tests) return null;
-  db.prepare("UPDATE user_cards SET holo_at = datetime('now') WHERE id = ? AND holo_at IS NULL").run(card.id);
+  // Escalera Normal → Oro → Icono: aprobar todos los tests del curso sube su personaje a Oro
+  db.prepare(
+    "UPDATE user_cards SET holo_at = datetime('now'), level = MAX(level, 3), version = CASE WHEN version = 'normal' THEN 'oro' ELSE version END WHERE id = ? AND holo_at IS NULL",
+  ).run(card.id);
   return { name: card.name, ability: card.ability };
 }

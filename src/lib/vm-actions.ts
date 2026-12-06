@@ -7,7 +7,7 @@ import { balanceOf } from "./coins";
 import { db } from "./db";
 import { guard, UserError } from "./errors";
 import { limit } from "./rate-limit";
-import { answerStep, currentStep, ensureMember, requireUnlock, startAttack, vmTick } from "./vm";
+import { answerStep, currentStep, cutOption, ensureMember, requireUnlock, startAttack, vmTick } from "./vm";
 import { buyBundle, buyCharacter, buyCopy, buyExtraAttack, buyPack, buyProtector, giftCopy, markIntros, openOnePack, saveFive, sellCopy, upgrade } from "./vm-cards";
 import { isTeam } from "./vm-rules";
 import { duoAnswer, duoInvite, duoLeave } from "./vm-duo";
@@ -46,6 +46,12 @@ async function vmAnswerImpl(attackId: string, s: "a" | "d", idx: number, choice:
   const user = await requireUser();
   if (!Number.isInteger(idx) || idx < 0 || idx > 9) throw new UserError("Pregunta no válida.");
   return answerStep(user, String(attackId), side(s), idx, Number.isInteger(choice) ? choice : -1);
+}
+
+async function vmCutImpl(attackId: string, s: "a" | "d", idx: number) {
+  const user = await requireUser();
+  if (!Number.isInteger(idx) || idx < 0 || idx > 9) throw new UserError("Pregunta no válida.");
+  return cutOption(user, String(attackId), side(s), idx);
 }
 
 async function vmOpenPackImpl() {
@@ -244,6 +250,9 @@ export async function vmStep(...a: Parameters<typeof vmStepImpl>) {
 }
 export async function vmAnswer(...a: Parameters<typeof vmAnswerImpl>) {
   return guard(vmAnswerImpl, a);
+}
+export async function vmCut(...a: Parameters<typeof vmCutImpl>) {
+  return guard(vmCutImpl, a);
 }
 export async function vmOpenPack(...a: Parameters<typeof vmOpenPackImpl>) {
   return guard(vmOpenPackImpl, a);
