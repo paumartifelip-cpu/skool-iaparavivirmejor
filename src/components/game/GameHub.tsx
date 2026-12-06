@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import GameIcon from "@/components/game/GameIcon";
-import { sounds } from "@/lib/fx";
+import { sounds } from "@/lib/core/fx";
 
 export type Tile = {
   id: string;

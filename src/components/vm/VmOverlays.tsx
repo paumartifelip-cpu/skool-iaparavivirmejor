@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { vmSeen } from "@/lib/client-actions";
-import { haptic, sounds } from "@/lib/fx";
+import { vmSeen } from "@/lib/core/client-actions";
+import { haptic, sounds } from "@/lib/core/fx";
 
 type Unlock = { code: string; emoji: string; title: string; text: string };
 type Intro = { id: string; name: string; image: string | null; text: string | null; version: string };

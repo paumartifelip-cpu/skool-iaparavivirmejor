@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCommunity } from "@/lib/queries";
+import { getCommunity } from "@/lib/courses/queries";
 
 /** Marco sencillo para las páginas públicas (sin iniciar sesión). */
 export default async function PublicShell({ children }: { children: React.ReactNode }) {

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { openNotifications } from "@/lib/client-actions";
-import { type NotificationItem } from "@/lib/social-actions";
+import { openNotifications } from "@/lib/core/client-actions";
+import { type NotificationItem } from "@/lib/community/social-actions";
 import Avatar from "./Avatar";
 import { BellIcon } from "./icons";
 

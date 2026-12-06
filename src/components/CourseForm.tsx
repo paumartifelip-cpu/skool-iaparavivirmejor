@@ -4,12 +4,12 @@ import Coin from "@/components/coins/Coin";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { saveCourse } from "@/lib/client-actions";
+import { saveCourse } from "@/lib/core/client-actions";
 import UploadButton from "./UploadButton";
 import CardFields from "./CardFields";
-import { DIFFICULTY, difficultyOf } from "@/lib/course-difficulty";
-import { BADGES, badgeOf } from "@/lib/course-badge";
-import { levelName } from "@/lib/levels";
+import { DIFFICULTY, difficultyOf } from "@/lib/courses/course-difficulty";
+import { BADGES, badgeOf } from "@/lib/courses/course-badge";
+import { levelName } from "@/lib/rewards/levels";
 
 export type CourseInput = {
   id?: string;

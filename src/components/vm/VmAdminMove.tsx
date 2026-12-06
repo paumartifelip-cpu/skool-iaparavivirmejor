@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { vmMoveMember } from "@/lib/client-actions";
-import { TEAMS, TEAM_IDS, type TeamId } from "@/lib/vm-rules";
+import { vmMoveMember } from "@/lib/core/client-actions";
+import { TEAMS, TEAM_IDS, type TeamId } from "@/lib/game/vm-rules";
 
 /** Cambiar a alguien de equipo (queda apuntado en el registro de actividad). */
 export default function VmAdminMove({ userId, team }: { userId: string; team: TeamId }) {

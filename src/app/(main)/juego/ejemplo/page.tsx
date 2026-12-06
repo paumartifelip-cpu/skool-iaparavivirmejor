@@ -2,13 +2,13 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import Coin from "@/components/coins/Coin";
 import VmHome from "@/components/vm/VmHome";
-import { requireUser } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { GOALS } from "@/lib/game-path";
-import { abilityOf, mapView, WORLD } from "@/lib/vm";
-import { citiesOf } from "@/lib/vm-city-names";
-import { abilityText, cityCoins, PRIZE, prizeMult, rankFor, rankName, rankXp, scaled, TEAM_IDS, TEAMS, XP, type TeamId } from "@/lib/vm-rules";
-import { flag } from "@/lib/world-rules";
+import { requireUser } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { GOALS } from "@/lib/game/game-path";
+import { abilityOf, mapView, WORLD } from "@/lib/game/vm";
+import { citiesOf } from "@/lib/game/vm-city-names";
+import { abilityText, cityCoins, PRIZE, prizeMult, rankFor, rankName, rankXp, scaled, TEAM_IDS, TEAMS, XP, type TeamId } from "@/lib/game/vm-rules";
+import { flag } from "@/lib/game/world-rules";
 
 export const metadata = { title: "Ejemplo: un alumno a los 6 meses" };
 

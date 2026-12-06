@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { PathStep } from "@/lib/game-path";
+import type { PathStep } from "@/lib/game/game-path";
 
 /** Una parte del juego que aún está cerrada: qué es y qué objetivo de los Primeros pasos la abre. */
 export default function PathLocked({ step }: { step: PathStep }) {

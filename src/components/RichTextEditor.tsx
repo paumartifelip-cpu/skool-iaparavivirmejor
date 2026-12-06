@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { embedHtml, toEmbed } from "@/lib/video";
+import { embedHtml, toEmbed } from "@/lib/courses/video";
 import { uploadFile } from "./UploadButton";
 
 type Cmd = { label: React.ReactNode; title: string; cmd: string; value?: string };

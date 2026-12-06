@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
 import RichTextEditor from "@/components/RichTextEditor";
 import UploadButton from "@/components/UploadButton";
-import type { Community } from "@/lib/queries";
-import { updateAbout } from "@/lib/client-actions";
+import type { Community } from "@/lib/courses/queries";
+import { updateAbout } from "@/lib/core/client-actions";
 
 export default function AboutEditor({ c }: { c: Community }) {
   const [open, setOpen] = useState(false);

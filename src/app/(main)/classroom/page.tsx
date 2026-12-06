@@ -1,18 +1,18 @@
 import Link from "next/link";
 import CourseConsole from "@/components/CourseConsole";
 import CourseGrid from "@/components/CourseGrid";
-import { requireUser } from "@/lib/auth";
-import { cinemaExtras, latestEpisodes, getCompletedLessonIds, getCourseTree, listCourses } from "@/lib/queries";
+import { requireUser } from "@/lib/auth/auth";
+import { cinemaExtras, latestEpisodes, getCompletedLessonIds, getCourseTree, listCourses } from "@/lib/courses/queries";
 import SeriesModal from "@/components/cinema/SeriesModal";
-import { getCertificateId } from "@/lib/cards";
+import { getCertificateId } from "@/lib/rewards/cards";
 import CourseCinema from "@/components/cinema/CourseCinema";
-import { courseLocked } from "@/lib/access";
+import { courseLocked } from "@/lib/auth/access";
 import CourseMosaic from "@/components/CourseMosaic";
 import NextStep from "@/components/NextStep";
 import Quests from "@/components/Quests";
 import ViewToggle from "@/components/ViewToggle";
-import { getCourseView } from "@/lib/view";
-import { db } from "@/lib/db";
+import { getCourseView } from "@/lib/courses/view";
+import { db } from "@/lib/core/db";
 
 const lessonsDone = async (userId: string) =>
   ((await db.prepare("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ?").get(userId)) as { n: number }).n;

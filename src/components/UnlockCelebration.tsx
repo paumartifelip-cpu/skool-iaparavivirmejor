@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { UnlockResult } from "@/lib/actions";
+import type { UnlockResult } from "@/lib/courses/actions";
 import Cromo from "./Cromo";
 import ShareButtons from "./ShareButtons";
-import { fireworks, haptic, rain, sounds } from "@/lib/fx";
+import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
 
 /**
  * Apertura de un cromo nuevo, como abrir un sobre:

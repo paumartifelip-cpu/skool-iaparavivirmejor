@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
-import { recentAudit } from "@/lib/audit";
-import { getCommunity } from "@/lib/queries";
+import { requireUser } from "@/lib/auth/auth";
+import { recentAudit } from "@/lib/auth/audit";
+import { getCommunity } from "@/lib/courses/queries";
 import SettingsForm from "./SettingsForm";
 
 const LABEL: Record<string, string> = {

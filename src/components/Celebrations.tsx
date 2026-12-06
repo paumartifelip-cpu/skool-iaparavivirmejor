@@ -3,12 +3,12 @@
 import Coin from "@/components/coins/Coin";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { fireworks, haptic, sounds } from "@/lib/fx";
-import type { Celebration } from "@/lib/achievements";
-import { ackCelebrations } from "@/lib/client-actions";
-import { TIER } from "@/lib/tiers";
+import { fireworks, haptic, sounds } from "@/lib/core/fx";
+import type { Celebration } from "@/lib/rewards/achievements";
+import { ackCelebrations } from "@/lib/core/client-actions";
+import { TIER } from "@/lib/rewards/tiers";
 import Modal from "./Modal";
-import { levelName } from "@/lib/levels";
+import { levelName } from "@/lib/rewards/levels";
 
 const noop = () => () => {};
 const COLORS = ["#f2b524", "#469c63", "#0071e3", "#9b3cf0", "#ff4d6d", "#ffd166"];

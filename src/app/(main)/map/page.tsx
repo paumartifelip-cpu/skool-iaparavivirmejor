@@ -1,8 +1,8 @@
 import Link from "next/link";
 import MembersSwitch from "@/components/members/MembersSwitch";
 import MapClient from "@/components/map/MapClient";
-import { requireUser } from "@/lib/auth";
-import { listMembers } from "@/lib/social";
+import { requireUser } from "@/lib/auth/auth";
+import { listMembers } from "@/lib/community/social";
 
 export default async function MapPage() {
   const user = await requireUser();

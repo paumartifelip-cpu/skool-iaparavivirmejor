@@ -1,13 +1,13 @@
 import PathLocked from "@/components/game/PathLocked";
-import { pathGate } from "@/lib/game-path";
+import { pathGate } from "@/lib/game/game-path";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import Coin from "@/components/coins/Coin";
 import GameScreen from "@/components/game/GameScreen";
 import { Countdown } from "@/components/game/GameHub";
-import { requireUser } from "@/lib/auth";
-import { serverTime } from "@/lib/coins";
-import { DIVISION_COLORS, divisionCounts, divisionTable, KEEP_MIN, promoPrize, PROMOTE_MIN, PROMOTE_PCT, settleDivisions, START_DIVISION, TOP_DIVISION } from "@/lib/divisions";
+import { requireUser } from "@/lib/auth/auth";
+import { serverTime } from "@/lib/rewards/coins";
+import { DIVISION_COLORS, divisionCounts, divisionTable, KEEP_MIN, promoPrize, PROMOTE_MIN, PROMOTE_PCT, settleDivisions, START_DIVISION, TOP_DIVISION } from "@/lib/rewards/divisions";
 
 export const metadata = { title: "Divisiones" };
 

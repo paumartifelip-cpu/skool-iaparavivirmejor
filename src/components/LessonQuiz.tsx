@@ -3,9 +3,9 @@
 import Coin from "@/components/coins/Coin";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { checkAnswer, submitQuiz } from "@/lib/client-actions";
-import type { PublicQuestion, QuizResult } from "@/lib/quiz";
-import { burst, fireworks, haptic, sounds } from "@/lib/fx";
+import { checkAnswer, submitQuiz } from "@/lib/core/client-actions";
+import type { PublicQuestion, QuizResult } from "@/lib/courses/quiz";
+import { burst, fireworks, haptic, sounds } from "@/lib/core/fx";
 
 type Feedback = { correct: boolean; correctIndex: number; explanation: string };
 type Final = {

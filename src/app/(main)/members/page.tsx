@@ -1,9 +1,9 @@
 import MembersSwitch from "@/components/members/MembersSwitch";
 import MemberList from "@/components/members/MemberList";
-import { requireUser } from "@/lib/auth";
-import { levelFor, levelName } from "@/lib/levels";
-import { formatDate } from "@/lib/site";
-import { isOnline, listMembers, memberEmails, timeAgo } from "@/lib/social";
+import { requireUser } from "@/lib/auth/auth";
+import { levelFor, levelName } from "@/lib/rewards/levels";
+import { formatDate } from "@/lib/core/site";
+import { isOnline, listMembers, memberEmails, timeAgo } from "@/lib/community/social";
 
 export default async function MembersPage() {
   const user = await requireUser();

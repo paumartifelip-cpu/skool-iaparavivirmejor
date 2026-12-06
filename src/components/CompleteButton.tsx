@@ -2,9 +2,9 @@
 
 import Coin from "@/components/coins/Coin";
 import { useOptimistic, useRef, useState, useTransition } from "react";
-import { toggleLessonComplete } from "@/lib/client-actions";
-import { type UnlockResult } from "@/lib/actions";
-import { burst, celebrate, haptic, rain, sounds } from "@/lib/fx";
+import { toggleLessonComplete } from "@/lib/core/client-actions";
+import { type UnlockResult } from "@/lib/courses/actions";
+import { burst, celebrate, haptic, rain, sounds } from "@/lib/core/fx";
 import { CheckCircleIcon } from "./icons";
 import UnlockCelebration from "./UnlockCelebration";
 

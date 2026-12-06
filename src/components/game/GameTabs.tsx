@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Coin from "@/components/coins/Coin";
-import { TEAMS, type TeamId } from "@/lib/vm-rules";
+import { TEAMS, type TeamId } from "@/lib/game/vm-rules";
 
 /** Las 4 secciones del juego. Cada pantalla vive dentro de una (docs/juego-vuelta-al-mundo.md, 9.0). */
 const TABS = [

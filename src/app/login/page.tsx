@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
-import { getCommunity } from "@/lib/queries";
+import { getCurrentUser } from "@/lib/auth/auth";
+import { getCommunity } from "@/lib/courses/queries";
 import LoginForm from "./LoginForm";
 import Clock from "./Clock";
 

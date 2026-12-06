@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { haptic, sounds } from "@/lib/fx";
-import WORLD_DATA from "@/lib/world-data.json";
-import type { Country } from "@/lib/world-rules";
-import { TEAMS, type TeamId } from "@/lib/vm-rules";
+import { haptic, sounds } from "@/lib/core/fx";
+import WORLD_DATA from "@/lib/game/world-data.json";
+import type { Country } from "@/lib/game/world-rules";
+import { TEAMS, type TeamId } from "@/lib/game/vm-rules";
 
 /** País tal y como lo pinta el mapa. */
 export type GlobeCountry = { id: string; owner: TeamId | null; capital: boolean; defense: number; max: number; progress: number; shield?: boolean };

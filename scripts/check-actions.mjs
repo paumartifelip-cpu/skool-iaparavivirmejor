@@ -15,8 +15,8 @@ const ADMIN_HINT = /^(create|update|delete|remove|add|reorder|move|publish|set(R
 let bad = 0;
 let total = 0;
 
-for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".ts"))) {
-  const src = fs.readFileSync(path.join(dir, f), "utf8");
+for (const f of fs.readdirSync(dir, { recursive: true }).filter((x) => String(x).endsWith(".ts"))) {
+  const src = fs.readFileSync(path.join(dir, String(f)), "utf8");
   if (!/^["']use server["']/.test(src.trimStart())) continue;
   // cuerpo de cada función (async function nombre(...) { ... } hasta la siguiente función de nivel superior)
   const bodies = {};

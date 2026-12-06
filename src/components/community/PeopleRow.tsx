@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { sounds } from "@/lib/fx";
-import { FRAMES, type FrameId } from "@/lib/game-rules";
+import { sounds } from "@/lib/core/fx";
+import { FRAMES, type FrameId } from "@/lib/game/game-rules";
 
 export type Person = { id: string; name: string; avatar: string | null; frame: string | null; online: boolean; media: number | null };
 

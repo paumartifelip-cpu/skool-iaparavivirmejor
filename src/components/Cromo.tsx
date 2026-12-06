@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { RARITY } from "@/lib/rarity";
+import { RARITY } from "@/lib/rewards/rarity";
 
 export { RARITY };
 

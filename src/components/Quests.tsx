@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { dailyState, weeklyState } from "@/lib/quests";
+import { requireUser } from "@/lib/auth/auth";
+import { dailyState, weeklyState } from "@/lib/rewards/quests";
 import QuestsPanel from "./QuestsPanel";
 
 /** Panel de misiones con los datos del usuario actual. */

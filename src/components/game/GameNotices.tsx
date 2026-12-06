@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Modal from "@/components/Modal";
-import { ackNotices } from "@/lib/client-actions";
-import { fireworks, haptic, sounds } from "@/lib/fx";
+import { ackNotices } from "@/lib/core/client-actions";
+import { fireworks, haptic, sounds } from "@/lib/core/fx";
 
 type Notice = { code: string; emoji: string; title: string; text: string; href: string | null };
 const noop = () => () => {};

@@ -1,8 +1,8 @@
 import VideoPlayer from "@/components/VideoPlayer";
-import type { Community } from "@/lib/queries";
-import { communityStats } from "@/lib/social";
-import { toEmbed } from "@/lib/video";
-import { getOwnerName } from "@/lib/cards";
+import type { Community } from "@/lib/courses/queries";
+import { communityStats } from "@/lib/community/social";
+import { toEmbed } from "@/lib/courses/video";
+import { getOwnerName } from "@/lib/rewards/cards";
 
 /** Contenido de «Acerca de»: lo ven los miembros y también los visitantes en /unete. */
 export default async function AboutContent({ c, action }: { c: Community; action?: React.ReactNode }) {

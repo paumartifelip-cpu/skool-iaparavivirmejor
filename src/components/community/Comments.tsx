@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import Avatar from "@/components/Avatar";
-import { levelFor } from "@/lib/levels";
-import { addComment, deleteComment } from "@/lib/client-actions";
+import { levelFor } from "@/lib/rewards/levels";
+import { addComment, deleteComment } from "@/lib/core/client-actions";
 import LikeButton from "./LikeButton";
 
 export type CommentView = {

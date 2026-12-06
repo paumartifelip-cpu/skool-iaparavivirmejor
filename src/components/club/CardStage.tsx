@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { DESIGNS, lookFor, TIERS } from "@/lib/card-designs";
-import { equipItem, seeCard } from "@/lib/client-actions";
-import { sounds } from "@/lib/fx";
+import { DESIGNS, lookFor, TIERS } from "@/lib/rewards/card-designs";
+import { equipItem, seeCard } from "@/lib/core/client-actions";
+import { sounds } from "@/lib/core/fx";
 import PlayerCardView, { type PlayerCardData } from "./PlayerCardView";
 import Walkout from "./Walkout";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { sounds } from "@/lib/fx";
+import { sounds } from "@/lib/core/fx";
 
 /** Compartir una publicación: el menú del móvil o, si no hay, copiar el enlace. */
 export default function ShareButton({ path, title }: { path: string; title: string }) {

@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { loginAction } from "@/lib/actions";
-import { sounds } from "@/lib/fx";
+import { loginAction } from "@/lib/courses/actions";
+import { sounds } from "@/lib/core/fx";
 import { PROFILES_KEY, type SavedProfile } from "@/components/ProfileSaver";
 
 // Los perfiles guardados en este dispositivo (en el servidor no hay: lista vacía)

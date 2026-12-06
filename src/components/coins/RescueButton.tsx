@@ -3,8 +3,8 @@
 import Coin from "@/components/coins/Coin";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { buyRescue } from "@/lib/client-actions";
-import { fireworks, haptic, sounds } from "@/lib/fx";
+import { buyRescue } from "@/lib/core/client-actions";
+import { fireworks, haptic, sounds } from "@/lib/core/fx";
 
 export default function RescueButton({
   price,

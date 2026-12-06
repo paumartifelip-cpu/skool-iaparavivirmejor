@@ -1,11 +1,11 @@
 import PathLocked from "@/components/game/PathLocked";
-import { pathGate } from "@/lib/game-path";
+import { pathGate } from "@/lib/game/game-path";
 import SbcBoard, { type Copy } from "@/components/club/SbcBoard";
 import GameScreen from "@/components/game/GameScreen";
-import { requireUser } from "@/lib/auth";
-import { weekWindow } from "@/lib/coins";
-import { db } from "@/lib/db";
-import { SBCS } from "@/lib/sbc-rules";
+import { requireUser } from "@/lib/auth/auth";
+import { weekWindow } from "@/lib/rewards/coins";
+import { db } from "@/lib/core/db";
+import { SBCS } from "@/lib/rewards/sbc-rules";
 
 export const metadata = { title: "Puzles" };
 

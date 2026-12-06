@@ -3,8 +3,8 @@
 import Coin from "@/components/coins/Coin";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { openFreeChest } from "@/lib/client-actions";
-import { fireworks, haptic, rain, sounds } from "@/lib/fx";
+import { openFreeChest } from "@/lib/core/client-actions";
+import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
 
 type Odds = {
   name: string;

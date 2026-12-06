@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { vmDuoAnswer, vmDuoInvite, vmDuoLeave } from "@/lib/client-actions";
-import { sounds } from "@/lib/fx";
+import { vmDuoAnswer, vmDuoInvite, vmDuoLeave } from "@/lib/core/client-actions";
+import { sounds } from "@/lib/core/fx";
 
 type State =
   | { kind: "activa"; with: string; days: number; me: boolean; them: boolean }

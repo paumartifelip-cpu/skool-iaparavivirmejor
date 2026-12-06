@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { flag } from "@/lib/world-rules";
-import { TEAMS } from "@/lib/vm-rules";
-import type { AttackSummary } from "@/lib/vm";
+import { flag } from "@/lib/game/world-rules";
+import { TEAMS } from "@/lib/game/vm-rules";
+import type { AttackSummary } from "@/lib/game/vm";
 
 /** Cómo ha ido una partida: lo que sacó cada uno y lo que ha pasado en el mapa. */
 export default function VmResult({ s, viewer, now }: { s: AttackSummary; viewer: "a" | "d" | "otro"; now: number }) {

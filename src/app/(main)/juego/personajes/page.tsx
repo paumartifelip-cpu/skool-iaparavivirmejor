@@ -1,12 +1,12 @@
 import PathLocked from "@/components/game/PathLocked";
-import { pathGate } from "@/lib/game-path";
+import { pathGate } from "@/lib/game/game-path";
 import VmCards from "@/components/vm/VmCards";
 import VmOverlays from "@/components/vm/VmOverlays";
-import { requireUser } from "@/lib/auth";
-import { balanceOf } from "@/lib/coins";
-import { ensureMember, fiveOf, lockedCards, myCards, teamMembers, unlocksOf } from "@/lib/vm";
-import { autoFive, BUY_PRICE, pendingIntros, unopenedPacks } from "@/lib/vm-cards";
-import { ABILITIES } from "@/lib/vm-rules";
+import { requireUser } from "@/lib/auth/auth";
+import { balanceOf } from "@/lib/rewards/coins";
+import { ensureMember, fiveOf, lockedCards, myCards, teamMembers, unlocksOf } from "@/lib/game/vm";
+import { autoFive, BUY_PRICE, pendingIntros, unopenedPacks } from "@/lib/game/vm-cards";
+import { ABILITIES } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Personajes" };
 

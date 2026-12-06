@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { deleteSpecialCard, saveSpecialCard } from "@/lib/client-actions";
+import { deleteSpecialCard, saveSpecialCard } from "@/lib/core/client-actions";
 import CardFields from "@/components/CardFields";
 import Cromo from "@/components/Cromo";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";

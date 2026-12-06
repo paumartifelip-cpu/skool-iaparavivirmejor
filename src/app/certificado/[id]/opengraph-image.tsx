@@ -1,5 +1,5 @@
-import { getUnlocked } from "@/lib/cards";
-import { OG_SIZE, cardOgImage } from "@/lib/og";
+import { getUnlocked } from "@/lib/rewards/cards";
+import { OG_SIZE, cardOgImage } from "@/lib/core/og";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";

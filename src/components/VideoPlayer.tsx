@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { toEmbed } from "@/lib/video";
+import { toEmbed } from "@/lib/courses/video";
 
 const ALLOW = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
 

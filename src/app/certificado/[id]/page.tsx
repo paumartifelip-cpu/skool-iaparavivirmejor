@@ -5,11 +5,11 @@ import CopyText from "@/components/CopyText";
 import Cromo from "@/components/Cromo";
 import PrintButton from "@/components/PrintButton";
 import PublicShell from "@/components/PublicShell";
-import { getCurrentUser } from "@/lib/auth";
-import { getOwnerName, getUnlocked } from "@/lib/cards";
-import { getCommunity, getCourse, getCourseTree } from "@/lib/queries";
-import { formatDate, siteUrl } from "@/lib/site";
-import { formalTitle } from "@/lib/text";
+import { getCurrentUser } from "@/lib/auth/auth";
+import { getOwnerName, getUnlocked } from "@/lib/rewards/cards";
+import { getCommunity, getCourse, getCourseTree } from "@/lib/courses/queries";
+import { formatDate, siteUrl } from "@/lib/core/site";
+import { formalTitle } from "@/lib/core/text";
 
 /** Nombre limpio del curso para el certificado y LinkedIn (sin emojis ni numeración). */
 async function certName(c: { course_id: string | null; course_title: string | null; name: string }) {

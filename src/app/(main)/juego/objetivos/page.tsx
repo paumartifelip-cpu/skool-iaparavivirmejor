@@ -1,12 +1,12 @@
 import Link from "next/link";
 import NextGoal from "@/components/game/NextGoal";
 import Quests from "@/components/Quests";
-import { streakOf } from "@/lib/achievements";
-import { requireUser } from "@/lib/auth";
-import { chestReadyAt } from "@/lib/coins";
-import { GOALS, pathOf, type StepId } from "@/lib/game-path";
-import { rankView } from "@/lib/game-rank";
-import { goalsOf } from "@/lib/objectives";
+import { streakOf } from "@/lib/rewards/achievements";
+import { requireUser } from "@/lib/auth/auth";
+import { chestReadyAt } from "@/lib/rewards/coins";
+import { GOALS, pathOf, type StepId } from "@/lib/game/game-path";
+import { rankView } from "@/lib/game/game-rank";
+import { goalsOf } from "@/lib/game/objectives";
 
 export const metadata = { title: "Objetivos" };
 

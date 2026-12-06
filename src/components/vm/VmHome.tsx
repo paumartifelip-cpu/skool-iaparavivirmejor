@@ -1,16 +1,16 @@
 "use client";
 
-import { citiesOf } from "@/lib/vm-city-names";
+import { citiesOf } from "@/lib/game/vm-city-names";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import VmGlobe, { type GlobeCountry } from "./VmGlobe";
-import { vmAttack } from "@/lib/client-actions";
-import { sounds } from "@/lib/fx";
-import WORLD_DATA from "@/lib/world-data.json";
-import { flag, type Country } from "@/lib/world-rules";
-import { HOME, HOME_X, TEAM_IDS, TEAMS, type TeamId } from "@/lib/vm-rules";
+import { vmAttack } from "@/lib/core/client-actions";
+import { sounds } from "@/lib/core/fx";
+import WORLD_DATA from "@/lib/game/world-data.json";
+import { flag, type Country } from "@/lib/game/world-rules";
+import { HOME, HOME_X, TEAM_IDS, TEAMS, type TeamId } from "@/lib/game/vm-rules";
 
 const NAMES = new Map((WORLD_DATA as Country[]).map((c) => [c.id, c.name]));
 const TIER = new Map((WORLD_DATA as Country[]).map((c) => [c.id, c.t]));

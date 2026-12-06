@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import Coin from "@/components/coins/Coin";
-import { vmBuyCity, vmClaimCities } from "@/lib/client-actions";
-import { sounds } from "@/lib/fx";
-import { flag } from "@/lib/world-rules";
-import { TEAMS, type TeamId } from "@/lib/vm-rules";
-import type { CityCountry } from "@/lib/vm-cities";
+import { vmBuyCity, vmClaimCities } from "@/lib/core/client-actions";
+import { sounds } from "@/lib/core/fx";
+import { flag } from "@/lib/game/world-rules";
+import { TEAMS, type TeamId } from "@/lib/game/vm-rules";
+import type { CityCountry } from "@/lib/game/vm-cities";
 
 type View = {
   team: TeamId | null;

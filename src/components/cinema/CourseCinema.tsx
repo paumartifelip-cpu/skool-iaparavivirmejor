@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { lockLabel } from "@/lib/course-lock";
+import { lockLabel } from "@/lib/courses/course-lock";
 import { Suspense } from "react";
-import type { CinemaExtra, CourseCard, NewEpisode } from "@/lib/queries";
+import type { CinemaExtra, CourseCard, NewEpisode } from "@/lib/courses/queries";
 import CourseBadge from "@/components/CourseBadge";
-import { videoThumb } from "@/lib/text";
-import { youTubeId } from "@/lib/video";
+import { videoThumb } from "@/lib/core/text";
+import { youTubeId } from "@/lib/courses/video";
 import CinemaRow from "./CinemaRow";
 import HeroTrailer from "./HeroTrailer";
 import PreviewCard, { type Preview } from "./PreviewCard";
 import WatchlistButton from "./WatchlistButton";
-import { levelName } from "@/lib/levels";
+import { levelName } from "@/lib/rewards/levels";
 
 type Course = CourseCard & CinemaExtra;
 

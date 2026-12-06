@@ -1,7 +1,7 @@
 "use client";
 
 import Modal from "@/components/Modal";
-import type { PackDrop } from "@/lib/coin-actions";
+import type { PackDrop } from "@/lib/rewards/coin-actions";
 
 /** Ventana de premio: el texto y, si era un sobre, las copias que han salido. */
 export default function RewardModal({ title, text, drops, onClose }: { title: string; text: string; drops: PackDrop[]; onClose: () => void }) {

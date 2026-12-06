@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { UnlockResult } from "@/lib/actions";
-import { toggleLessonComplete } from "@/lib/client-actions";
-import type { Embed } from "@/lib/video";
+import type { UnlockResult } from "@/lib/courses/actions";
+import { toggleLessonComplete } from "@/lib/core/client-actions";
+import type { Embed } from "@/lib/courses/video";
 import UnlockCelebration from "../UnlockCelebration";
-import { haptic, rain, sounds } from "@/lib/fx";
+import { haptic, rain, sounds } from "@/lib/core/fx";
 
 type Episode = { id: string; title: string; label: string; done: boolean; thumb: string | null };
 

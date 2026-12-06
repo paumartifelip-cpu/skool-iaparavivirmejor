@@ -1,11 +1,11 @@
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import UserName, { MediaChip } from "@/components/club/UserName";
-import type { Tier } from "@/lib/card-designs";
-import { levelFor } from "@/lib/levels";
-import type { PostRow } from "@/lib/social";
-import { timeAgo } from "@/lib/social";
-import { excerpt, firstThumb } from "@/lib/text";
+import type { Tier } from "@/lib/rewards/card-designs";
+import { levelFor } from "@/lib/rewards/levels";
+import type { PostRow } from "@/lib/community/social";
+import { timeAgo } from "@/lib/community/social";
+import { excerpt, firstThumb } from "@/lib/core/text";
 import LikeButton from "./LikeButton";
 import ShareButton from "./ShareButton";
 

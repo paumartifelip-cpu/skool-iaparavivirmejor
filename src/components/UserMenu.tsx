@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { logoutAction } from "@/lib/actions";
-import type { User } from "@/lib/auth";
-import { setSound, soundOn, sounds } from "@/lib/fx";
-import { FRAMES, type FrameId } from "@/lib/game-rules";
+import { logoutAction } from "@/lib/courses/actions";
+import type { User } from "@/lib/auth/auth";
+import { setSound, soundOn, sounds } from "@/lib/core/fx";
+import { FRAMES, type FrameId } from "@/lib/game/game-rules";
 
 export default function UserMenu({ user, frame }: { user: User; frame?: string | null }) {
   const ring = FRAMES[(frame ?? "") as FrameId]?.ring;

@@ -1,7 +1,7 @@
-import { requireUser } from "@/lib/auth";
-import { balanceOf } from "@/lib/coins";
-import { nextGoal } from "@/lib/objectives";
-import { ensureMember } from "@/lib/vm";
+import { requireUser } from "@/lib/auth/auth";
+import { balanceOf } from "@/lib/rewards/coins";
+import { nextGoal } from "@/lib/game/objectives";
+import { ensureMember } from "@/lib/game/vm";
 import GameTabs from "./GameTabs";
 
 /** La barra del juego con sus datos: equipo, monedas y si hay un premio de objetivo por reclamar. */

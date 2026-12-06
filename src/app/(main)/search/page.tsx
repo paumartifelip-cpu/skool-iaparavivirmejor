@@ -2,10 +2,10 @@ import { Suspense } from "react";
 import SearchBox from "@/components/SearchBox";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
-import { requireUser } from "@/lib/auth";
-import { levelFor } from "@/lib/levels";
-import { search, timeAgo } from "@/lib/social";
-import { excerpt } from "@/lib/text";
+import { requireUser } from "@/lib/auth/auth";
+import { levelFor } from "@/lib/rewards/levels";
+import { search, timeAgo } from "@/lib/community/social";
+import { excerpt } from "@/lib/core/text";
 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   const user = await requireUser();

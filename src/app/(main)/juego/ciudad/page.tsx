@@ -1,9 +1,9 @@
 import PathLocked from "@/components/game/PathLocked";
-import { pathGate } from "@/lib/game-path";
+import { pathGate } from "@/lib/game/game-path";
 import VmCities from "@/components/vm/VmCities";
-import { requireUser } from "@/lib/auth";
-import { balanceOf } from "@/lib/coins";
-import { cityView } from "@/lib/vm-cities";
+import { requireUser } from "@/lib/auth/auth";
+import { balanceOf } from "@/lib/rewards/coins";
+import { cityView } from "@/lib/game/vm-cities";
 
 export const metadata = { title: "Ciudades" };
 

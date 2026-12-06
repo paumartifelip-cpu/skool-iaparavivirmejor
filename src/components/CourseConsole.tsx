@@ -1,12 +1,12 @@
 "use client";
 
-import { lockLabel } from "@/lib/course-lock";
+import { lockLabel } from "@/lib/courses/course-lock";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { sounds } from "@/lib/fx";
-import type { CourseCard as Course } from "@/lib/queries";
+import { sounds } from "@/lib/core/fx";
+import type { CourseCard as Course } from "@/lib/courses/queries";
 import CourseBadge from "@/components/CourseBadge";
-import { formalTitle } from "@/lib/text";
+import { formalTitle } from "@/lib/core/text";
 import { EyeOffIcon, LockIcon } from "./icons";
 
 type Item = Course & { locked: boolean };

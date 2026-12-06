@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Cromo from "@/components/Cromo";
-import { RARITY } from "@/lib/rarity";
+import { RARITY } from "@/lib/rewards/rarity";
 import PublicShell from "@/components/PublicShell";
 import ShareButtons from "@/components/ShareButtons";
-import { getCurrentUser } from "@/lib/auth";
-import { getUnlocked } from "@/lib/cards";
-import { getCommunity } from "@/lib/queries";
-import { formatDate, siteUrl } from "@/lib/site";
+import { getCurrentUser } from "@/lib/auth/auth";
+import { getUnlocked } from "@/lib/rewards/cards";
+import { getCommunity } from "@/lib/courses/queries";
+import { formatDate, siteUrl } from "@/lib/core/site";
 
 export async function generateMetadata({ params }: PageProps<"/cromo/[id]">): Promise<Metadata> {
   const c = await getUnlocked((await params).id);

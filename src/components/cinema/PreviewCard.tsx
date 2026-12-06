@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import WatchlistButton from "./WatchlistButton";
-import { levelName } from "@/lib/levels";
+import { levelName } from "@/lib/rewards/levels";
 
 export type Preview = {
   courseId: string;

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { saveQuiz } from "@/lib/client-actions";
-import type { QuizQuestion } from "@/lib/quiz";
+import { saveQuiz } from "@/lib/core/client-actions";
+import type { QuizQuestion } from "@/lib/courses/quiz";
 import { inputCls } from "./Modal";
 
 type Draft = { question: string; options: string[]; correct: number; explanation: string };

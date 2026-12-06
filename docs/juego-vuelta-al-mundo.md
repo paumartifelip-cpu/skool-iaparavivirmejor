@@ -346,7 +346,7 @@ Las Leyendas no se compran: solo salen en sobres.
 
 **Se abre cuando tu equipo conquista su primer país.** Antes sale con candado.
 
-- Cada país tiene **sus ciudades reales: 1 o 2 como máximo** (por ejemplo, España: Madrid y Barcelona; Francia: París y Marsella; Andorra: Andorra la Vella). La lista está en src/lib/vm-city-names.ts.
+- Cada país tiene **sus ciudades reales: 1 o 2 como máximo** (por ejemplo, España: Madrid y Barcelona; Francia: París y Marsella; Andorra: Andorra la Vella). La lista está en src/lib/game/vm-city-names.ts.
 - En los países de tu equipo, cada jugador puede comprar esas ciudades. Son suyas (no del equipo).
 - **Cada ciudad da monedas cada día.** Se guardan hasta 3 días: hay que ir a recogerlas.
 - Precio según el tamaño del país: 60 / 120 / 250 / 500 / 1.000 monedas; la segunda ciudad cuesta un 30 % menos. Cada ciudad da al día lo que cuesta entre 100 (como mínimo 1; la más grande, 10): es un extra pequeño, jugar da más. Se paga sola en unos 100 días.
@@ -429,7 +429,7 @@ La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pa
 - El mapa, tu carta y la racha están abiertos desde el principio.
 - Si alguien entra en algo cerrado, ve qué paso lo abre y «Ver mis objetivos».
 - **Lo que se abre no se vuelve a cerrar.** Quien ya tenía algo abierto antes lo conserva. Los objetivos cuentan lo que ya habías hecho: quien llevaba tiempo puede reclamar sus premios seguidos.
-- Los objetivos y premios están en src/lib/game-path.ts; comprobar y reclamar, en src/lib/objectives.ts.
+- Los objetivos y premios están en src/lib/game/game-path.ts; comprobar y reclamar, en src/lib/game/objectives.ts.
 - Quitados (diciembre 2026): la competición «Tu Equipo» (antes «Mi Once»), el mapa del mundo de las pandillas, la antigua «Tu ciudad» con sus edificios, la pantalla del Mercado, la tirada, las familias, las cartas de pique (solo quedan las habilidades de los personajes), las pandillas, «Tu semana» y el alumno de la semana, la liga semanal, la tienda aparte de la escuela, los niveles viejos de los cromos y lo que «producían», el pasaporte y el camino de paradas por número de lecciones.
 - **Todo se llama «personajes»** y el álbum es **tu colección de personajes**.
 - **Solo tres cosas que mirar:** tu **rango** (tú), tus **monedas** (para gastar) y la **escalera de cada personaje** (Normal → Oro → Icono). Quitados: las cajas de «monedas ganadas» de Logros, la «media» de tu carta (el número de la carta ahora es tu rango), la temporada como barra aparte (/juego/temporada lleva a la Liga) y las palabras «nivel», «rareza» y «holográfico» en pantalla.
@@ -497,7 +497,7 @@ Los Primeros pasos (9.0) son el principio: se hacen en días o semanas. Después
 | Normal (4 lecciones/semana, 2 partidas/día) | Oro V · 38 | Diamante II · 57 | Maestro I · 62 (primer oro al año 5,5) | Maestro V · 66 |
 | Muy fiel (1 lección/día, 3 partidas/día) | Platino III · 46 | Diamante IV · 61 (primer oro al año 3,7) | Maestro II · 64 | Leyenda I · 67 (el de 100.000, al año 9) |
 
-Los números se ajustan en src/lib/vm-rules.ts.
+Los números se ajustan en src/lib/game/vm-rules.ts.
 
 ## 10. Calendario
 

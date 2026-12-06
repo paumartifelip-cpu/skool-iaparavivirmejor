@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { claimObjective } from "@/lib/client-actions";
-import { fireworks, sounds } from "@/lib/fx";
-import type { GoalView } from "@/lib/objectives";
+import { claimObjective } from "@/lib/core/client-actions";
+import { fireworks, sounds } from "@/lib/core/fx";
+import type { GoalView } from "@/lib/game/objectives";
 
 type Claimed = Awaited<ReturnType<typeof claimObjective>>;
 

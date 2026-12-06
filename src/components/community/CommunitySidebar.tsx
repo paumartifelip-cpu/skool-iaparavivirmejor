@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { getCommunity } from "@/lib/queries";
-import { communityStats } from "@/lib/social";
+import { getCommunity } from "@/lib/courses/queries";
+import { communityStats } from "@/lib/community/social";
 
 /** Tarjeta de la derecha (como en Skool): portada, nombre, descripción y números. */
 export default async function CommunitySidebar({ isAdmin }: { isAdmin: boolean }) {

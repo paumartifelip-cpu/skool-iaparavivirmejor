@@ -6,8 +6,8 @@ import { createPortal } from "react-dom";
 import AlbumLogo from "@/components/AlbumLogo";
 import Coin from "@/components/coins/Coin";
 import Cromo from "@/components/Cromo";
-import type { PackDrop } from "@/lib/coin-actions";
-import { fireworks, haptic, rain, sounds } from "@/lib/fx";
+import type { PackDrop } from "@/lib/rewards/coin-actions";
+import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
 import Walkout from "@/components/club/Walkout";
 
 export type Pack = { id: string; name: string; emoji: string; price: number; was?: number; cards: number; odds: Record<string, number> };

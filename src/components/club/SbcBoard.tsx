@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import Coin from "@/components/coins/Coin";
 import { PackOpening } from "@/components/coins/PackShop";
-import type { PackDrop } from "@/lib/card-power";
-import { DESIGNS } from "@/lib/card-designs";
-import { submitSbc } from "@/lib/client-actions";
-import { sounds } from "@/lib/fx";
-import { fitsSbc, sbcChecks, type Sbc } from "@/lib/sbc-rules";
+import type { PackDrop } from "@/lib/rewards/card-power";
+import { DESIGNS } from "@/lib/rewards/card-designs";
+import { submitSbc } from "@/lib/core/client-actions";
+import { sounds } from "@/lib/core/fx";
+import { fitsSbc, sbcChecks, type Sbc } from "@/lib/rewards/sbc-rules";
 import Walkout from "./Walkout";
 
 export type Copy = {

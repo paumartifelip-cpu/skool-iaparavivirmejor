@@ -3,11 +3,11 @@ import EasterEggs from "@/components/EasterEggs";
 import Header from "@/components/Header";
 import ProfileSaver from "@/components/ProfileSaver";
 import GameNotices from "@/components/game/GameNotices";
-import { checkAchievements, pendingCelebrations, streakOf } from "@/lib/achievements";
-import { requireUser } from "@/lib/auth";
-import { touchUser } from "@/lib/social";
-import { xpOf } from "@/lib/game-rank";
-import { pendingNotices, syncUnlocks, welcomeBack } from "@/lib/unlocks";
+import { checkAchievements, pendingCelebrations, streakOf } from "@/lib/rewards/achievements";
+import { requireUser } from "@/lib/auth/auth";
+import { touchUser } from "@/lib/community/social";
+import { xpOf } from "@/lib/game/game-rank";
+import { pendingNotices, syncUnlocks, welcomeBack } from "@/lib/game/unlocks";
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();

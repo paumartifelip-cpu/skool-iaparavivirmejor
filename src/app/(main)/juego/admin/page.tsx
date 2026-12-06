@@ -2,11 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import VmAdminMove from "@/components/vm/VmAdminMove";
 import VmAdminQuestions from "@/components/vm/VmAdminQuestions";
-import { requireUser } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { continentControl, countryName, mapView, mondaySheet, teamMembers, vmTick } from "@/lib/vm";
-import { TEAMS, TEAM_IDS } from "@/lib/vm-rules";
-import { CONTINENTS, type ContinentId } from "@/lib/world-rules";
+import { requireUser } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { continentControl, countryName, mapView, mondaySheet, teamMembers, vmTick } from "@/lib/game/vm";
+import { TEAMS, TEAM_IDS } from "@/lib/game/vm-rules";
+import { CONTINENTS, type ContinentId } from "@/lib/game/world-rules";
 
 export const metadata = { title: "Panel del juego" };
 

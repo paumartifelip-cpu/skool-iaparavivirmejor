@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { rankView } from "@/lib/game-rank";
+import { rankView } from "@/lib/game/game-rank";
 import PlayerCardView from "@/components/club/PlayerCardView";
 import CategoryManager from "@/components/community/CategoryManager";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
@@ -9,14 +9,14 @@ import PostCard, { bgFor } from "@/components/community/PostCard";
 import PostComposer from "@/components/community/PostComposer";
 import Stories from "@/components/community/Stories";
 import Quests from "@/components/Quests";
-import { requireUser } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { cached } from "@/lib/memo";
-import { mediasOf, playerCard } from "@/lib/player-card";
-import { levelFor } from "@/lib/levels";
-import { isOnline, lastCommenters, listCategories, listPosts, timeAgo } from "@/lib/social";
-import { excerpt, firstThumb } from "@/lib/text";
-import { stories } from "@/lib/stories";
+import { requireUser } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { cached } from "@/lib/core/memo";
+import { mediasOf, playerCard } from "@/lib/rewards/player-card";
+import { levelFor } from "@/lib/rewards/levels";
+import { isOnline, lastCommenters, listCategories, listPosts, timeAgo } from "@/lib/community/social";
+import { excerpt, firstThumb } from "@/lib/core/text";
+import { stories } from "@/lib/community/stories";
 
 const SORTS = [
   { key: "", label: "Actividad" },

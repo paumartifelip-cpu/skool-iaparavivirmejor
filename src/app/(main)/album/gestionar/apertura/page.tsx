@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { requireUser } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
 import AperturaDemo, { type DemoCard } from "./AperturaDemo";
 
 /** Solo admin: prueba la animación de abrir un cromo sin desbloquear nada de verdad. */

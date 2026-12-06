@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
 import RichTextEditor from "@/components/RichTextEditor";
-import { savePost } from "@/lib/client-actions";
-import type { Category } from "@/lib/social";
+import { savePost } from "@/lib/core/client-actions";
+import type { Category } from "@/lib/community/social";
 
 export type EditablePost = { id: string; title: string; body: string; category_id: string | null };
 

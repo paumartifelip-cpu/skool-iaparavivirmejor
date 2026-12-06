@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { sounds } from "@/lib/fx";
-import type { Slide, Story } from "@/lib/stories";
+import { sounds } from "@/lib/core/fx";
+import type { Slide, Story } from "@/lib/community/stories";
 
 const KEY = "historias-vistas";
 const DURATION = 6000;

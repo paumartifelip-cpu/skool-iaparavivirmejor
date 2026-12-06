@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
-import { saveCategories } from "@/lib/client-actions";
-import type { Category } from "@/lib/social";
+import { saveCategories } from "@/lib/core/client-actions";
+import type { Category } from "@/lib/community/social";
 
 type Row = { id?: string; name: string; emoji: string; admins_only: boolean };
 

@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { vmAnswer, vmCut, vmStep } from "@/lib/client-actions";
-import { haptic, sounds } from "@/lib/fx";
-import { QUESTION_MS } from "@/lib/vm-rules";
+import { vmAnswer, vmCut, vmStep } from "@/lib/core/client-actions";
+import { haptic, sounds } from "@/lib/core/fx";
+import { QUESTION_MS } from "@/lib/game/vm-rules";
 
 /** Reintenta si se corta la conexión. El servidor ignora la segunda vez la misma respuesta, así que es seguro. */
 async function retry<T>(fn: () => Promise<T>, tries = 3): Promise<T> {

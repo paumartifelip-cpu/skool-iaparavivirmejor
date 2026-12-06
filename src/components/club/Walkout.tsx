@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { fireworks, haptic, sounds } from "@/lib/fx";
+import { fireworks, haptic, sounds } from "@/lib/core/fx";
 
 export type Clue = { small: string; big: string };
 

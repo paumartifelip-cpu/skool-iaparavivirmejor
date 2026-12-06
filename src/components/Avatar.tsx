@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { FRAMES, type FrameId } from "@/lib/game-rules";
-import { levelName } from "@/lib/levels";
+import { FRAMES, type FrameId } from "@/lib/game/game-rules";
+import { levelName } from "@/lib/rewards/levels";
 
 /** Foto de perfil redonda con el nivel en una insignia (como en Skool). */
 export default function Avatar({

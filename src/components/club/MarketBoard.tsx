@@ -3,11 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import Coin from "@/components/coins/Coin";
-import { badgeLook, CELEBRATIONS, NAME_COLORS } from "@/lib/card-designs";
-import { buyItem, equipItem } from "@/lib/client-actions";
-import { celebrate, fireworks, haptic, sounds } from "@/lib/fx";
-import { FRAMES, type FrameId } from "@/lib/game-rules";
-import { DEAL_OFF, shelfOf, SHELVES, type Item, type Slot } from "@/lib/market-items";
+import { badgeLook, CELEBRATIONS, NAME_COLORS } from "@/lib/rewards/card-designs";
+import { buyItem, equipItem } from "@/lib/core/client-actions";
+import { celebrate, fireworks, haptic, sounds } from "@/lib/core/fx";
+import { FRAMES, type FrameId } from "@/lib/game/game-rules";
+import { DEAL_OFF, shelfOf, SHELVES, type Item, type Slot } from "@/lib/rewards/market-items";
 import PlayerCardView, { type PlayerCardData } from "./PlayerCardView";
 
 type Me = { name: string; avatar: string | null; card: PlayerCardData };

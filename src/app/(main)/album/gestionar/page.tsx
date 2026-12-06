@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
-import { listAllCards } from "@/lib/cards";
+import { requireUser } from "@/lib/auth/auth";
+import { listAllCards } from "@/lib/rewards/cards";
 import SpecialCards from "./SpecialCards";
 
 export default async function ManageCardsPage() {

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { deletePost, togglePin } from "@/lib/client-actions";
-import type { Category } from "@/lib/social";
+import { deletePost, togglePin } from "@/lib/core/client-actions";
+import type { Category } from "@/lib/community/social";
 import PostComposer, { type EditablePost } from "./PostComposer";
 
 export default function PostActions({

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { awardCard } from "@/lib/client-actions";
-import { sounds } from "@/lib/fx";
+import { awardCard } from "@/lib/core/client-actions";
+import { sounds } from "@/lib/core/fx";
 import AlbumLogo from "./AlbumLogo";
 import Cromo, { RARITY } from "./Cromo";
 import Modal, { btnPrimary, inputCls } from "./Modal";

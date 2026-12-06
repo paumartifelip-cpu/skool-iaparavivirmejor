@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
-import { LOCKDOWN_SQL, SCHEMA_SQL } from "../src/lib/db-schema.ts";
+import { LOCKDOWN_SQL, SCHEMA_SQL } from "../src/lib/core/db-schema.ts";
 import { connect, loadAll } from "./pg-tools.mjs";
 
 const dir = path.join(process.cwd(), "storage", "backups");

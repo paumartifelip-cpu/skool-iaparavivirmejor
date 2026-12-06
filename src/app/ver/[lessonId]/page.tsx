@@ -1,12 +1,12 @@
 import { notFound, redirect } from "next/navigation";
-import { courseLocked } from "@/lib/access";
+import { courseLocked } from "@/lib/auth/access";
 import CinemaPlayer from "@/components/cinema/CinemaPlayer";
-import { requireUser } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { getCompletedLessonIds, getCourse, getCourseTree } from "@/lib/queries";
-import { getQuizResult, publicQuiz } from "@/lib/quiz";
-import { videoThumb } from "@/lib/text";
-import { toEmbed } from "@/lib/video";
+import { requireUser } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { getCompletedLessonIds, getCourse, getCourseTree } from "@/lib/courses/queries";
+import { getQuizResult, publicQuiz } from "@/lib/courses/quiz";
+import { videoThumb } from "@/lib/core/text";
+import { toEmbed } from "@/lib/courses/video";
 
 export const metadata = { title: "Viendo · IA para Vivir Mejor" };
 

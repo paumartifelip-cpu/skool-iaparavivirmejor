@@ -1,4 +1,4 @@
-import { COIN_SVG } from "@/lib/coin-svg";
+import { COIN_SVG } from "@/lib/rewards/coin-svg";
 
 /** Moneda de oro. Se alinea con el texto; `size` en píxeles (por defecto, el tamaño de la letra). */
 export default function Coin({

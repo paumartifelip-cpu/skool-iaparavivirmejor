@@ -17,8 +17,8 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { addLesson, addModule, deleteModule, renameModule, reorderCourseTree } from "@/lib/client-actions";
-import type { Lesson, Module } from "@/lib/queries";
+import { addLesson, addModule, deleteModule, renameModule, reorderCourseTree } from "@/lib/core/client-actions";
+import type { Lesson, Module } from "@/lib/courses/queries";
 import { ChevronIcon, EyeOffIcon, GripIcon, LockIcon, PencilIcon, PlusIcon, TrashIcon } from "./icons";
 
 type Props = {

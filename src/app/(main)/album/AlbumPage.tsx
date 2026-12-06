@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import AlbumView from "@/components/AlbumView";
-import { requireUser } from "@/lib/auth";
-import { getAlbum } from "@/lib/cards";
-import { db } from "@/lib/db";
-import { allTestStatus } from "@/lib/holo";
-import { balanceOf } from "@/lib/coins";
-import { formatDate, siteUrl } from "@/lib/site";
+import { requireUser } from "@/lib/auth/auth";
+import { getAlbum } from "@/lib/rewards/cards";
+import { db } from "@/lib/core/db";
+import { allTestStatus } from "@/lib/rewards/holo";
+import { balanceOf } from "@/lib/rewards/coins";
+import { formatDate, siteUrl } from "@/lib/core/site";
 
 export default async function AlbumPage({ userId }: { userId?: string }) {
   const me = await requireUser();

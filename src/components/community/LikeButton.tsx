@@ -1,8 +1,8 @@
 "use client";
 
 import { useOptimistic, useTransition } from "react";
-import { toggleLike } from "@/lib/client-actions";
-import { burst, haptic, sounds } from "@/lib/fx";
+import { toggleLike } from "@/lib/core/client-actions";
+import { burst, haptic, sounds } from "@/lib/core/fx";
 
 export default function LikeButton({
   kind,

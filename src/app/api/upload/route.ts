@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
-import { SESSION_COOKIE, userFromToken } from "@/lib/auth";
-import { newId } from "@/lib/db";
-import { deleteFile, PLATFORM_MAX_BYTES, saveFile } from "@/lib/files";
-import { allow, LIMITS } from "@/lib/rate-limit";
+import { SESSION_COOKIE, userFromToken } from "@/lib/auth/auth";
+import { newId } from "@/lib/core/db";
+import { deleteFile, PLATFORM_MAX_BYTES, saveFile } from "@/lib/core/files";
+import { allow, LIMITS } from "@/lib/auth/rate-limit";
 
 const ALLOWED: Record<string, string[]> = {
   image: [".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"],

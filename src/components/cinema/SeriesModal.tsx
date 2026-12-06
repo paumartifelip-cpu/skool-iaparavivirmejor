@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { lockLabel } from "@/lib/course-lock";
-import type { CinemaExtra, CourseCard, Module } from "@/lib/queries";
-import { excerpt, firstThumb, videoThumb } from "@/lib/text";
+import { lockLabel } from "@/lib/courses/course-lock";
+import type { CinemaExtra, CourseCard, Module } from "@/lib/courses/queries";
+import { excerpt, firstThumb, videoThumb } from "@/lib/core/text";
 import SeasonPicker from "./SeasonPicker";
 import SeriesModalShell from "./SeriesModalShell";
 import WatchlistButton from "./WatchlistButton";
-import { levelName } from "@/lib/levels";
+import { levelName } from "@/lib/rewards/levels";
 
 type Course = CourseCard & CinemaExtra;
 

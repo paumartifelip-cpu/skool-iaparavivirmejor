@@ -1,8 +1,8 @@
 import AboutContent from "@/components/about/AboutContent";
 import AboutEditor from "@/components/about/AboutEditor";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
-import { requireUser } from "@/lib/auth";
-import { getCommunity } from "@/lib/queries";
+import { requireUser } from "@/lib/auth/auth";
+import { getCommunity } from "@/lib/courses/queries";
 
 export default async function AboutPage() {
   const user = await requireUser();

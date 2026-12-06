@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { foundEgg } from "@/lib/client-actions";
-import { burst, haptic, rain, sounds } from "@/lib/fx";
+import { foundEgg } from "@/lib/core/client-actions";
+import { burst, haptic, rain, sounds } from "@/lib/core/fx";
 
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
 

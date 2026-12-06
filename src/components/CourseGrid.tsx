@@ -16,10 +16,10 @@ import {
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import Link from "next/link";
-import { deleteCourse, reorderCourses } from "@/lib/client-actions";
-import type { CourseCard as Course } from "@/lib/queries";
-import { lockLabel } from "@/lib/course-lock";
-import { difficultyOf } from "@/lib/course-difficulty";
+import { deleteCourse, reorderCourses } from "@/lib/core/client-actions";
+import type { CourseCard as Course } from "@/lib/courses/queries";
+import { lockLabel } from "@/lib/courses/course-lock";
+import { difficultyOf } from "@/lib/courses/course-difficulty";
 import CourseForm from "./CourseForm";
 import { PlusIcon } from "./icons";
 import CourseBadge from "./CourseBadge";

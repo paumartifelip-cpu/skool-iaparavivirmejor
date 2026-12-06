@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { chooseGoal } from "@/lib/client-actions";
-import { sounds } from "@/lib/fx";
+import { chooseGoal } from "@/lib/core/client-actions";
+import { sounds } from "@/lib/core/fx";
 
 type RouteInfo = { key: string; emoji: string; goal: string; win: string; bg: string };
 type Step = { lessonId: string; courseId: string; course: string; title: string; done: boolean };

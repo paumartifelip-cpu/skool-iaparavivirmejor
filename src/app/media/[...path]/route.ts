@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
-import { SESSION_COOKIE, userFromToken, type User } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { fileSize, readFile, safeKey } from "@/lib/files";
-import { lessonCourseFor } from "@/lib/access";
+import { SESSION_COOKIE, userFromToken, type User } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { fileSize, readFile, safeKey } from "@/lib/core/files";
+import { lessonCourseFor } from "@/lib/auth/access";
 
 const TYPES: Record<string, string> = {
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",

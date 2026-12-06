@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { deleteLesson, patchLesson } from "@/lib/client-actions";
-import type { Lesson } from "@/lib/queries";
-import { toEmbed } from "@/lib/video";
+import { deleteLesson, patchLesson } from "@/lib/core/client-actions";
+import type { Lesson } from "@/lib/courses/queries";
+import { toEmbed } from "@/lib/courses/video";
 import CompleteButton from "./CompleteButton";
 import RichTextEditor from "./RichTextEditor";
 import { uploadFile } from "./UploadButton";

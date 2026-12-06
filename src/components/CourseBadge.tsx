@@ -1,4 +1,4 @@
-import { badgeOf } from "@/lib/course-badge";
+import { badgeOf } from "@/lib/courses/course-badge";
 
 /** Etiqueta del curso encima de su portada (Nuevo, Popular…). Si no tiene, no pinta nada. */
 export default function CourseBadge({ badge, className = "left-2 top-2" }: { badge: string | null | undefined; className?: string }) {

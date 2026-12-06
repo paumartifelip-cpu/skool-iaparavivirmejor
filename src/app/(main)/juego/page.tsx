@@ -3,11 +3,11 @@ import Link from "next/link";
 import VmHome from "@/components/vm/VmHome";
 import VmDuo from "@/components/vm/VmDuo";
 import VmOverlays from "@/components/vm/VmOverlays";
-import { streakOf } from "@/lib/achievements";
-import { requireUser } from "@/lib/auth";
-import { serverTime } from "@/lib/coins";
-import { db } from "@/lib/db";
-import { timeAgo } from "@/lib/social";
+import { streakOf } from "@/lib/rewards/achievements";
+import { requireUser } from "@/lib/auth/auth";
+import { serverTime } from "@/lib/rewards/coins";
+import { db } from "@/lib/core/db";
+import { timeAgo } from "@/lib/community/social";
 import {
   almostThere,
   approvedCount,
@@ -29,14 +29,14 @@ import {
   vmTick,
   weakest,
   worldNews,
-} from "@/lib/vm";
-import { applyProtectors, autoFive, pendingIntros, protectorsOf, unopenedPacks } from "@/lib/vm-cards";
-import { duoState } from "@/lib/vm-duo";
-import { DECAY_AFTER_DAYS, QUESTIONS, stageLabel, TEAMS } from "@/lib/vm-rules";
-import { flag } from "@/lib/world-rules";
+} from "@/lib/game/vm";
+import { applyProtectors, autoFive, pendingIntros, protectorsOf, unopenedPacks } from "@/lib/game/vm-cards";
+import { duoState } from "@/lib/game/vm-duo";
+import { DECAY_AFTER_DAYS, QUESTIONS, stageLabel, TEAMS } from "@/lib/game/vm-rules";
+import { flag } from "@/lib/game/world-rules";
 import NextGoal from "@/components/game/NextGoal";
-import { GOALS } from "@/lib/game-path";
-import { nextGoal } from "@/lib/objectives";
+import { GOALS } from "@/lib/game/game-path";
+import { nextGoal } from "@/lib/game/objectives";
 
 export const metadata = { title: "La vuelta al mundo" };
 

@@ -1,0 +1,117 @@
+import "server-only";
+import { db } from "@/lib/core/db";
+import { cached } from "@/lib/core/memo";
+import { excerpt, firstThumb } from "@/lib/core/text";
+
+/**
+ * Historias de la comunidad (como en Instagram): círculos arriba que se abren a pantalla completa.
+ * - «La escuela»: noticias automáticas (alumno de la semana, conquistas, ascensos, gente nueva).
+ * - Una por persona que ha publicado estos días, con sus publicaciones.
+ * Solo dura lo de los últimos días: así siempre hay algo nuevo que mirar.
+ */
+
+export type Slide = {
+  id: string; // para recordar si ya la has visto
+  kicker: string; // texto pequeño de arriba
+  title: string;
+  text?: string;
+  image?: string | null;
+  emoji?: string;
+  bg: string; // fondo cuando no hay imagen
+  href?: string;
+  cta?: string;
+  at: string;
+};
+
+export type Story = { id: string; name: string; avatar: string | null; emoji?: string; slides: Slide[] };
+
+const DAYS = 3;
+const BG = [
+  "linear-gradient(150deg,#0a84ff,#5e2bff)",
+  "linear-gradient(150deg,#ff2d95,#ff9f0a)",
+  "linear-gradient(150deg,#30d158,#0a84ff)",
+  "linear-gradient(150deg,#bf5af2,#ff375f)",
+  "linear-gradient(150deg,#ff9f0a,#ff375f)",
+  "linear-gradient(150deg,#64d2ff,#5e5ce6)",
+];
+const bgFor = (s: string) => BG[[...s].reduce((n, c) => n + c.charCodeAt(0), 0) % BG.length];
+
+async function schoolNews(): Promise<Slide[]> {
+  const out: Slide[] = [];
+
+  const ups = await db
+      .prepare(
+        `SELECT l.user_id, l.week, l.to_div, u.name, u.avatar, dw.at FROM division_log l JOIN users u ON u.id = l.user_id
+       JOIN division_weeks dw ON dw.week = l.week
+       WHERE l.to_div < l.from_div AND dw.at >= datetime('now', ?) ORDER BY l.to_div LIMIT 5`,
+      )
+      .all(`-${DAYS} days`) as { user_id: string; week: string; to_div: number; name: string; avatar: string | null; at: string }[];
+  for (const u of ups)
+    out.push({
+      id: `div:${u.week}:${u.user_id}`,
+      kicker: "⬆️ Ascenso",
+      title: `${u.name} sube a la División ${u.to_div}`,
+      text: "Fue de lo mejor de su división la semana pasada.",
+      image: u.avatar,
+      bg: "linear-gradient(150deg,#34c759,#0b3d2a)",
+      href: "/juego/division",
+      cta: "Ver divisiones",
+      at: u.at,
+    });
+
+  const fresh = await db
+      .prepare("SELECT id, name, avatar, created_at FROM users WHERE role <> 'admin' AND created_at >= datetime('now', ?) ORDER BY created_at DESC LIMIT 5")
+      .all(`-${DAYS} days`) as { id: string; name: string; avatar: string | null; created_at: string }[];
+  for (const u of fresh)
+    out.push({
+      id: `new:${u.id}`,
+      kicker: "👋 Nuevo en la escuela",
+      title: `Bienvenido, ${u.name.split(" ")[0]}`,
+      text: "Pásate por su perfil y dale la bienvenida.",
+      image: u.avatar,
+      bg: bgFor(u.id),
+      href: `/members/${u.id}`,
+      cta: "Saludar",
+      at: u.created_at,
+    });
+
+  return out.sort((a, b) => a.at.localeCompare(b.at)); // de la más antigua a la más nueva, como en Instagram
+}
+
+async function peopleStories(): Promise<Story[]> {
+  const posts = await db
+      .prepare(
+        `SELECT p.id, p.title, p.body, p.created_at, u.id AS user_id, u.name, u.avatar, c.name AS cat, c.emoji AS cat_emoji
+       FROM posts p JOIN users u ON u.id = p.user_id LEFT JOIN categories c ON c.id = p.category_id
+       WHERE p.created_at >= datetime('now', ?) ORDER BY p.created_at DESC LIMIT 60`,
+      )
+      .all(`-${DAYS} days`) as { id: string; title: string; body: string; created_at: string; user_id: string; name: string; avatar: string | null; cat: string | null; cat_emoji: string | null }[];
+  const by = new Map<string, Story>();
+  for (const p of posts) {
+    const s = by.get(p.user_id) ?? { id: `u:${p.user_id}`, name: p.name, avatar: p.avatar, slides: [] };
+    if (s.slides.length < 5)
+      s.slides.unshift({
+        id: `post:${p.id}`,
+        kicker: p.cat ? `${p.cat_emoji ?? "💬"} ${p.cat}` : "💬 Publicación",
+        title: p.title,
+        text: excerpt(p.body, 160) || undefined,
+        image: firstThumb(p.body),
+        bg: bgFor(p.id),
+        href: `/community/${p.id}`,
+        cta: "Leer y comentar",
+        at: p.created_at,
+      });
+    by.set(p.user_id, s);
+  }
+  return [...by.values()];
+}
+
+/** Todas las historias, la de la escuela primero. Se guarda unos segundos. */
+export async function stories(): Promise<Story[]> {
+  return cached("stories", 30_000, async () => {
+    const news = await schoolNews();
+    const list: Story[] = [];
+    if (news.length) list.push({ id: "escuela", name: "La escuela", avatar: null, emoji: "📣", slides: news });
+    return [...list, ...await peopleStories()];
+  });
+}

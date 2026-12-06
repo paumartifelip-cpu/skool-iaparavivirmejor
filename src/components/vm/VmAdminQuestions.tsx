@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { vmEditQuestion, vmReviewMany, vmReviewQuestion } from "@/lib/client-actions";
+import { vmEditQuestion, vmReviewMany, vmReviewQuestion } from "@/lib/core/client-actions";
 
 type Q = { id: string; question: string; options: string[]; correct: number; explanation: string; lesson: string; course: string; status: string };
 

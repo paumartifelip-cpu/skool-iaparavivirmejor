@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { setCourseView } from "@/lib/view-actions";
+import { setCourseView } from "@/lib/courses/view-actions";
 
 const OPTIONS = [
   { key: "cine", label: "Cine", icon: "▶", title: "Portada destacada y filas de series para deslizar" },

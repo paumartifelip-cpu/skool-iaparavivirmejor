@@ -10,14 +10,14 @@ import {
   earnedAchievements,
   statsOf,
   streakOf,
-} from "@/lib/achievements";
-import { requireUser } from "@/lib/auth";
-import { rankView } from "@/lib/game-rank";
-import { schoolDay } from "@/lib/today";
-import { balanceOf, RESCUE_PRICE, rescueOffer } from "@/lib/coins";
+} from "@/lib/rewards/achievements";
+import { requireUser } from "@/lib/auth/auth";
+import { rankView } from "@/lib/game/game-rank";
+import { schoolDay } from "@/lib/core/today";
+import { balanceOf, RESCUE_PRICE, rescueOffer } from "@/lib/rewards/coins";
 import RescueButton from "@/components/coins/RescueButton";
-import { formatDate } from "@/lib/site";
-import { TIER } from "@/lib/tiers";
+import { formatDate } from "@/lib/core/site";
+import { TIER } from "@/lib/rewards/tiers";
 
 export default async function LogrosPage() {
   const user = await requireUser();

@@ -5,9 +5,9 @@ import Comments from "@/components/community/Comments";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
 import LikeButton from "@/components/community/LikeButton";
 import PostActions from "@/components/community/PostActions";
-import { requireUser } from "@/lib/auth";
-import { levelFor } from "@/lib/levels";
-import { getPost, listCategories, listComments, timeAgo } from "@/lib/social";
+import { requireUser } from "@/lib/auth/auth";
+import { levelFor } from "@/lib/rewards/levels";
+import { getPost, listCategories, listComments, timeAgo } from "@/lib/community/social";
 
 export default async function PostPage({ params }: PageProps<"/community/[postId]">) {
   const { postId } = await params;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Lesson } from "@/lib/queries";
+import type { Lesson } from "@/lib/courses/queries";
 import CompleteButton from "./CompleteButton";
 import VideoPlayer from "./VideoPlayer";
 import { EyeOffIcon, PencilIcon } from "./icons";

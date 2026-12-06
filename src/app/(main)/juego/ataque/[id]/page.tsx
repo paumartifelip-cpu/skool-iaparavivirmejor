@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import VmResult from "@/components/vm/VmResult";
 import VmRun from "@/components/vm/VmRun";
-import { requireUser } from "@/lib/auth";
-import { serverTime } from "@/lib/coins";
-import { db } from "@/lib/db";
-import { attackSummary, getAttack, teamOf, vmTick } from "@/lib/vm";
-import { flag } from "@/lib/world-rules";
+import { requireUser } from "@/lib/auth/auth";
+import { serverTime } from "@/lib/rewards/coins";
+import { db } from "@/lib/core/db";
+import { attackSummary, getAttack, teamOf, vmTick } from "@/lib/game/vm";
+import { flag } from "@/lib/game/world-rules";
 
 export const metadata = { title: "Ataque" };
 

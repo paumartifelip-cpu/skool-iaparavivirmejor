@@ -2,9 +2,9 @@
 
 import Coin from "@/components/coins/Coin";
 import { useState, useTransition } from "react";
-import { claimWeekly, openChest } from "@/lib/client-actions";
-import { fireworks, haptic, rain, sounds } from "@/lib/fx";
-import type { DailyState, WeeklyState } from "@/lib/quests";
+import { claimWeekly, openChest } from "@/lib/core/client-actions";
+import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
+import type { DailyState, WeeklyState } from "@/lib/rewards/quests";
 
 const COLORS = ["#f2b524", "#469c63", "#0071e3", "#9b3cf0", "#ff4d6d", "#ffd166"];
 

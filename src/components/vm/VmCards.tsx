@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { DndContext, DragOverlay, pointerWithin, MouseSensor, TouchSensor, KeyboardSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { createPortal } from "react-dom";
-import { vmBuyCopy, vmGift, vmOpenPack, vmSaveFive, vmSell, vmUpgrade } from "@/lib/client-actions";
-import { sounds } from "@/lib/fx";
-import { LEVEL_COST, MAX_LEVEL } from "@/lib/card-levels";
-import { FIVE, KIND_COLOR, SELL_PRICE, STAGES, stageLabel, stageOf, type AbilityKind } from "@/lib/vm-rules";
+import { vmBuyCopy, vmGift, vmOpenPack, vmSaveFive, vmSell, vmUpgrade } from "@/lib/core/client-actions";
+import { sounds } from "@/lib/core/fx";
+import { LEVEL_COST, MAX_LEVEL } from "@/lib/rewards/card-levels";
+import { FIVE, KIND_COLOR, SELL_PRICE, STAGES, stageLabel, stageOf, type AbilityKind } from "@/lib/game/vm-rules";
 import VmPackReveal, { type Drop } from "./VmPackReveal";
 
 export type CardView = {

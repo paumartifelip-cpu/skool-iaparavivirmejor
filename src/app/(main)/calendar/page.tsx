@@ -1,7 +1,7 @@
 import CalendarView from "@/components/calendar/CalendarView";
-import { requireUser } from "@/lib/auth";
-import { nextMondayClass } from "@/lib/monday-class";
-import { listEvents } from "@/lib/social";
+import { requireUser } from "@/lib/auth/auth";
+import { nextMondayClass } from "@/lib/courses/monday-class";
+import { listEvents } from "@/lib/community/social";
 
 export default async function CalendarPage() {
   const user = await requireUser();

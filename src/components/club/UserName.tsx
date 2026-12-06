@@ -1,4 +1,4 @@
-import { badgeLook, NAME_COLORS, TIERS, type Tier } from "@/lib/card-designs";
+import { badgeLook, NAME_COLORS, TIERS, type Tier } from "@/lib/rewards/card-designs";
 
 /** Nombre con su color e insignia del mercado (si los tiene). */
 export default function UserName({ name, color, badge, className = "" }: { name: string; color?: string | null; badge?: string | null; className?: string }) {

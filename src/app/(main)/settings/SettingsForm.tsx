@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { updateCommunity } from "@/lib/client-actions";
-import type { Community } from "@/lib/queries";
+import { updateCommunity } from "@/lib/core/client-actions";
+import type { Community } from "@/lib/courses/queries";
 import { btnPrimary, inputCls } from "@/components/Modal";
 import UploadButton from "@/components/UploadButton";
 

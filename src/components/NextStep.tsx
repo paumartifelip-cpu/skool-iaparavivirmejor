@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { goalOf, nextLessonFor, routeFor, routeSteps, ROUTES } from "@/lib/first-route";
+import { requireUser } from "@/lib/auth/auth";
+import { goalOf, nextLessonFor, routeFor, routeSteps, ROUTES } from "@/lib/courses/first-route";
 import NextStepCard, { type NextStepData } from "./NextStepCard";
 
 /**

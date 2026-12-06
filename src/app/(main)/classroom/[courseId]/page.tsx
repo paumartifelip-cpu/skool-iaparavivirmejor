@@ -7,17 +7,17 @@ import LessonInlineEditor from "@/components/LessonInlineEditor";
 import LessonQuiz from "@/components/LessonQuiz";
 import LessonView from "@/components/LessonView";
 import QuizEditor from "@/components/QuizEditor";
-import { getQuiz, getQuizResult, publicQuiz } from "@/lib/quiz";
-import { goalOf, routeFor, routeSteps } from "@/lib/first-route";
-import { CELEBRATIONS } from "@/lib/card-designs";
-import { equipped } from "@/lib/market";
+import { getQuiz, getQuizResult, publicQuiz } from "@/lib/courses/quiz";
+import { goalOf, routeFor, routeSteps } from "@/lib/courses/first-route";
+import { CELEBRATIONS } from "@/lib/rewards/card-designs";
+import { equipped } from "@/lib/rewards/market";
 import { ArrowLeftIcon } from "@/components/icons";
-import { requireUser } from "@/lib/auth";
-import { getCompletedLessonIds, getCourse, getCourseTree, listCourses } from "@/lib/queries";
-import { courseLocked } from "@/lib/access";
-import { lockLabel } from "@/lib/course-lock";
-import { courseTitle, getCourseView } from "@/lib/view";
-import { levelName } from "@/lib/levels";
+import { requireUser } from "@/lib/auth/auth";
+import { getCompletedLessonIds, getCourse, getCourseTree, listCourses } from "@/lib/courses/queries";
+import { courseLocked } from "@/lib/auth/access";
+import { lockLabel } from "@/lib/courses/course-lock";
+import { courseTitle, getCourseView } from "@/lib/courses/view";
+import { levelName } from "@/lib/rewards/levels";
 
 export default async function CoursePage({ params, searchParams }: PageProps<"/classroom/[courseId]">) {
   const user = await requireUser();

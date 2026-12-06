@@ -1,4 +1,4 @@
-import { db, tx } from "@/lib/db";
+import { db, tx } from "@/lib/core/db";
 
 // Para monitorizar que la web y la base de datos responden (p. ej. con UptimeRobot cada 5 minutos).
 // Comprueba que se puede leer y que se puede abrir una escritura (sin escribir nada).

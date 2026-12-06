@@ -3,9 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import AboutContent from "@/components/about/AboutContent";
 import PublicShell from "@/components/PublicShell";
-import { getCurrentUser } from "@/lib/auth";
-import { getCommunity } from "@/lib/queries";
-import { excerpt } from "@/lib/text";
+import { getCurrentUser } from "@/lib/auth/auth";
+import { getCommunity } from "@/lib/courses/queries";
+import { excerpt } from "@/lib/core/text";
 
 export async function generateMetadata(): Promise<Metadata> {
   const c = await getCommunity();

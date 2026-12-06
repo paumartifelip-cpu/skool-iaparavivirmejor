@@ -11,7 +11,7 @@ import { DatabaseSync } from "node:sqlite";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { LOCKDOWN_SQL, SCHEMA_SQL, SCHEMA_VERSION } from "../src/lib/db-schema.ts";
+import { LOCKDOWN_SQL, SCHEMA_SQL, SCHEMA_VERSION } from "../src/lib/core/db-schema.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(path.join(root, "package.json"));

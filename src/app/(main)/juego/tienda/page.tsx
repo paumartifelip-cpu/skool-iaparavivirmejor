@@ -1,18 +1,18 @@
 import PathLocked from "@/components/game/PathLocked";
-import { pathGate } from "@/lib/game-path";
+import { pathGate } from "@/lib/game/game-path";
 import VmStore from "@/components/vm/VmStore";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import Coin from "@/components/coins/Coin";
 import FreeChest from "@/components/coins/FreeChest";
 import RescueButton from "@/components/coins/RescueButton";
 import MarketBoard from "@/components/club/MarketBoard";
-import { balanceOf, CHEST_ODDS, chestHours, chestReadyAt, RESCUE_PRICE, rescueOffer, serverTime } from "@/lib/coins";
-import { equipped, ownedItems } from "@/lib/market";
-import { dealOf, ITEMS, priceOf } from "@/lib/market-items";
-import { playerCard } from "@/lib/player-card";
-import { extraToday } from "@/lib/vm";
-import { MAX_PROTECTORS, PACK_PRICE, PROTECTOR_PRICE, protectorsOf, shopCatalog } from "@/lib/vm-cards";
-import { BIG_PACK, DEAL_OFF, EXTRA_ATTACK_PRICE, GOLD_PACK_PRICE, MAX_EXTRA_BUY, SELL_PRICE } from "@/lib/vm-rules";
+import { balanceOf, CHEST_ODDS, chestHours, chestReadyAt, RESCUE_PRICE, rescueOffer, serverTime } from "@/lib/rewards/coins";
+import { equipped, ownedItems } from "@/lib/rewards/market";
+import { dealOf, ITEMS, priceOf } from "@/lib/rewards/market-items";
+import { playerCard } from "@/lib/rewards/player-card";
+import { extraToday } from "@/lib/game/vm";
+import { MAX_PROTECTORS, PACK_PRICE, PROTECTOR_PRICE, protectorsOf, shopCatalog } from "@/lib/game/vm-cards";
+import { BIG_PACK, DEAL_OFF, EXTRA_ATTACK_PRICE, GOLD_PACK_PRICE, MAX_EXTRA_BUY, SELL_PRICE } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Tienda" };
 

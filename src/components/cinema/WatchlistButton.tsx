@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { toggleWatchlist } from "@/lib/client-actions";
+import { toggleWatchlist } from "@/lib/core/client-actions";
 
 /** Añade o quita la serie de «Mi lista». */
 export default function WatchlistButton({ courseId, inList, variant }: { courseId: string; inList: boolean; variant: "wide" | "round" }) {

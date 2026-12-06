@@ -2,14 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Avatar from "@/components/Avatar";
 import Cromo from "@/components/Cromo";
-import { requireUser } from "@/lib/auth";
-import { getAlbum } from "@/lib/cards";
-import { db } from "@/lib/db";
-import { levelFor, levelName as rankLabel } from "@/lib/levels";
-import { formatDate } from "@/lib/site";
-import { getMember, isOnline, timeAgo } from "@/lib/social";
-import { ACHIEVEMENTS, earnedAchievements, streakOf } from "@/lib/achievements";
-import { TIER } from "@/lib/tiers";
+import { requireUser } from "@/lib/auth/auth";
+import { getAlbum } from "@/lib/rewards/cards";
+import { db } from "@/lib/core/db";
+import { levelFor, levelName as rankLabel } from "@/lib/rewards/levels";
+import { formatDate } from "@/lib/core/site";
+import { getMember, isOnline, timeAgo } from "@/lib/community/social";
+import { ACHIEVEMENTS, earnedAchievements, streakOf } from "@/lib/rewards/achievements";
+import { TIER } from "@/lib/rewards/tiers";
 
 export default async function MemberPage({ params }: PageProps<"/members/[id]">) {
   const { id } = await params;

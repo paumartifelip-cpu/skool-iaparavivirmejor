@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { sounds } from "@/lib/fx";
+import { sounds } from "@/lib/core/fx";
 
 /** «Pop» de consola cada vez que pasas a otra cosa seleccionable del juego (lo que lleva ps-sel o ps-group). */
 export default function PsSounds() {

@@ -43,7 +43,7 @@ await rule("Cada compra del mercado se pagó una vez", q(`SELECT i.user_id, i.it
 await rule("Un solo alumno de la semana por semana y nunca un admin", q(`SELECT s.week FROM student_of_week s JOIN users u ON u.id = s.user_id WHERE u.role = 'admin'`));
 const has = async (t) => (await q(`SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = ?`, t)).length > 0;
 if (await has("world_owners")) {
-  const ids = new Set(JSON.parse(readFileSync(path.join(process.cwd(), "src", "lib", "world-data.json"), "utf8")).map((c) => c.id));
+  const ids = new Set(JSON.parse(readFileSync(path.join(process.cwd(), "src", "lib", "game", "world-data.json"), "utf8")).map((c) => c.id));
   await rule("El tesoro de ninguna pandilla está en negativo", q(`SELECT gang_id, SUM(amount) AS tesoro FROM gang_ledger GROUP BY gang_id HAVING SUM(amount) < 0`));
   await rule("Solo se conquistan países que existen", (await q(`SELECT country FROM world_owners`)).filter((r) => !ids.has(r.country)));
   await rule("Ninguna pandilla pasa de su máximo de países", q(`SELECT o.gang_id, COUNT(*) n, (SELECT COUNT(*) FROM gang_members m WHERE m.gang_id = o.gang_id) m FROM world_owners o GROUP BY o.gang_id HAVING COUNT(*) > 3 + 3 * (SELECT COUNT(*) FROM gang_members m WHERE m.gang_id = o.gang_id)`));
@@ -53,9 +53,9 @@ if (await has("user_division")) {
   await rule("Divisiones entre 1 y 10 (y la mejor nunca peor que la actual)", q(`SELECT user_id, division, best FROM user_division WHERE division < 1 OR division > 10 OR best > division`));
   await rule("Ningún admin compite en divisiones con cambios", q(`SELECT l.user_id FROM division_log l JOIN users u ON u.id = l.user_id WHERE u.role = 'admin'`));
 }
-// Rutas de la primera semana (src/lib/first-route.ts): cada paso es una lección publicada que existe.
+// Rutas de la primera semana (src/lib/courses/first-route.ts): cada paso es una lección publicada que existe.
 {
-  const src = readFileSync(path.join(process.cwd(), "src", "lib", "first-route.ts"), "utf8");
+  const src = readFileSync(path.join(process.cwd(), "src", "lib", "courses", "first-route.ts"), "utf8");
   const steps = [...src.matchAll(/^\s*\["([^"]+)", "([^"]+)"\],?$/gm)].map((m) => ({ curso: m[1], leccion: m[2] }));
   const missing = [];
   for (const st of steps)
@@ -71,7 +71,7 @@ await rule("Roles válidos", q(`SELECT id, role FROM users WHERE role NOT IN ('a
 
 if (await has("vm_countries")) {
   // La vuelta al mundo (docs/juego-vuelta-al-mundo.md, sección 14)
-  const world = JSON.parse(readFileSync(path.join(process.cwd(), "src", "lib", "world-data.json"), "utf8"));
+  const world = JSON.parse(readFileSync(path.join(process.cwd(), "src", "lib", "game", "world-data.json"), "utf8"));
   const tier = new Map(world.map((c) => [c.id, c.t]));
   const MAX = [0, 3, 6, 10, 16, 24];
   const HOME = new Set(["ES", "MX", "GT", "BZ", "HN", "SV", "NI", "CR", "PA", "CU", "DO", "PR", "HT", "CO", "VE", "EC", "PE", "BO", "CL", "AR", "UY", "PY", "BR"]);

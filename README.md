@@ -19,6 +19,29 @@ ADMIN_PASSWORD=...
 ADMIN_NAME=Pau
 ```
 
+## Cómo está ordenado el código
+
+```
+src/
+  app/                 Las páginas (una carpeta por dirección: /classroom, /community, /juego…)
+    (main)/            Todo lo que necesita sesión iniciada
+    api/, media/       Subidas, comprobación de salud y archivos protegidos
+  components/          Piezas de pantalla, agrupadas por sección (calendar, community, game, vm…)
+  lib/                 La lógica del servidor, por temas:
+    core/              Base de datos y su esquema, errores, utilidades, efectos
+    auth/              Sesiones, contraseñas, quién puede ver qué, límites de uso, registro de seguridad
+    courses/           Cursos, lecciones, tests, rutas de la primera semana, clase de los lunes
+    community/         Publicaciones, comentarios, «me gusta», avisos, historias
+    game/              «La vuelta al mundo»: mapa, ataques, Primeros pasos, desbloqueos
+    rewards/           Monedas, logros, misiones, temporada, tienda, personajes y cromos
+scripts/               Copias de seguridad, pasar datos a Supabase y comprobaciones (npm run …)
+docs/                  Guías: despliegue, estructura de los cursos (fuente de verdad) y reglas del juego
+public/seed/           Portadas e imágenes iniciales
+```
+
+Los archivos `*-actions.ts` son las acciones que se llaman desde el navegador: cada una comprueba
+quién la pide (lo vigila `npm run check:actions`).
+
 ## Qué hay hecho
 
 - **Cursos** (`/classroom`): tarjetas con portada, descripción y progreso; 30 por página.
@@ -64,12 +87,12 @@ ADMIN_NAME=Pau
   rankings de 7 días, 30 días y siempre. Los cursos «por nivel» se desbloquean con estos niveles.
 - **Gamificación**: XP (2 por lección, 10 por cromo, 1 por «me gusta» recibido y extra por logros) que sube los
   9 niveles; racha de días seguidos (🔥 arriba); 28 logros de bronce, plata, oro y diamante (catálogo en
-  `src/lib/achievements.ts`, basta con añadir uno ahí) con celebración al conseguirlos y al subir de nivel;
+  `src/lib/rewards/achievements.ts`, basta con añadir uno ahí) con celebración al conseguirlos y al subir de nivel;
   página **Mis logros** (`/logros`) y logros en el perfil de cada miembro.
-- **Misiones diarias y reto semanal** (`src/lib/quests.ts`): cada día 3 misiones (una fija y dos que rotan); al
+- **Misiones diarias y reto semanal** (`src/lib/rewards/quests.ts`): cada día 3 misiones (una fija y dos que rotan); al
   completarlas se abre un **cofre sorpresa** (5–40 XP al azar). Cada semana, un reto (+30 XP) que cambia el lunes.
   Se ven en Classroom, en la barra lateral de Comunidad y en Mis logros. Al completar una lección sale «+2 XP».
-- **Efectos «satisfactorios»** (`src/lib/fx.ts`): partículas, sonidos cortos sintetizados y vibración en el móvil al
+- **Efectos «satisfactorios»** (`src/lib/core/fx.ts`): partículas, sonidos cortos sintetizados y vibración en el móvil al
   dar «me gusta», completar lecciones, acertar en los tests, abrir cofres, subir de nivel y terminar un curso (fuegos
   artificiales). Cada uno puede quitar los sonidos en su menú de perfil. Respetan «reducir movimiento».
 - **Huevos de pascua** (logros secretos, salen como «???» en Mis logros): lección dorada (1 de cada 20, fija por
@@ -92,17 +115,17 @@ Pendiente: registro abierto y pagos.
 - Subidas: los miembros solo pueden subir su foto (imagen real, máx. 10 MB); el admin, imágenes, vídeos y archivos.
   Se comprueban la extensión, los bytes reales y que una imagen sea de verdad una imagen.
 - Cabeceras: Content-Security-Policy, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy y HSTS (producción).
-- Los errores esperados (validaciones, permisos) llegan con su mensaje también en producción (`src/lib/errors.ts`).
-- Acceso a lecciones centralizado (`src/lib/access.ts`): completar lecciones, responder tests y «Mi lista» solo
+- Los errores esperados (validaciones, permisos) llegan con su mensaje también en producción (`src/lib/core/errors.ts`).
+- Acceso a lecciones centralizado (`src/lib/auth/access.ts`): completar lecciones, responder tests y «Mi lista» solo
   funcionan con contenido que el miembro puede ver (publicado, no privado y de su nivel). Así nadie consigue el
   certificado de un curso cerrado.
-- Límites de uso por persona (`src/lib/rate-limit.ts`): publicaciones, comentarios, «me gusta», tests, subidas,
+- Límites de uso por persona (`src/lib/auth/rate-limit.ts`): publicaciones, comentarios, «me gusta», tests, subidas,
   cambios de perfil y de contraseña. Los admins no tienen límite. Van en memoria: con un solo servidor basta.
 - Login: la IP se toma de la última entrada de `X-Forwarded-For` (la que pone nuestro proxy; con varios proxies,
   `TRUSTED_PROXIES=n`). Si llueven fallos de muchas IPs a la vez, el login se ralentiza para todos. Contraseñas débiles
   (las más usadas, solo números cortos, que contengan el email) se rechazan al cambiarla.
 - En producción la cookie de sesión es `__Host-session` (solo HTTPS y solo este dominio exacto).
-- **Registro de seguridad** (`src/lib/audit.ts`, visible en Ajustes): inicios de sesión, bloqueos, cambios de
+- **Registro de seguridad** (`src/lib/auth/audit.ts`, visible en Ajustes): inicios de sesión, bloqueos, cambios de
   contraseña y acciones de admin (borrar cursos, módulos o lecciones, miembros, roles…), con fecha e IP, 180 días.
 - `npm run check`: tipos + lint + vulnerabilidades de dependencias + `npm run smoke` (15 comprobaciones contra la web
   arrancada: accesos sin sesión, cookies falsas, archivos privados, `../`, subidas, cabeceras, secretos). Pásalo antes

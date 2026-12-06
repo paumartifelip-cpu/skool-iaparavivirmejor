@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
-import { schoolHasTests } from "@/lib/holo";
-import { ATTACKS_PER_DAY, DECAY_AFTER_DAYS, DEFEND_HOURS, QUESTIONS, WIN_FREE, WIN_FREE_NEW } from "@/lib/vm-rules";
+import { requireUser } from "@/lib/auth/auth";
+import { schoolHasTests } from "@/lib/rewards/holo";
+import { ATTACKS_PER_DAY, DECAY_AFTER_DAYS, DEFEND_HOURS, QUESTIONS, WIN_FREE, WIN_FREE_NEW } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Cómo se juega" };
 

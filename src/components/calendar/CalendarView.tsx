@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { sounds } from "@/lib/fx";
+import { sounds } from "@/lib/core/fx";
 import Modal from "@/components/Modal";
-import type { EventRow } from "@/lib/social";
+import type { EventRow } from "@/lib/community/social";
 import EventForm from "./EventForm";
 import MondayClassButton from "./MondayClassButton";
 

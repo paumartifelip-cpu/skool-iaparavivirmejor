@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
-import { getMember } from "@/lib/social";
+import { requireUser } from "@/lib/auth/auth";
+import { getMember } from "@/lib/community/social";
 import ProfileForm from "./ProfileForm";
 
 export default async function PerfilPage() {

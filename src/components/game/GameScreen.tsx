@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { gameNavFor } from "@/lib/game-nav";
+import { gameNavFor } from "@/lib/game/game-nav";
 
 /**
  * Cada pantalla del juego, como un juego en la consola:

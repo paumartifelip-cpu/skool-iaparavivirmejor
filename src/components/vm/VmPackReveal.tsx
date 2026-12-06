@@ -4,7 +4,7 @@ import Coin from "@/components/coins/Coin";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { fireworks, haptic, sounds } from "@/lib/fx";
+import { fireworks, haptic, sounds } from "@/lib/core/fx";
 
 export type Drop = {
   kind: "copia" | "monedas" | "oro" | "leyenda" | "especial";

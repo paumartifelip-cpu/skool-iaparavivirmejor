@@ -5,7 +5,7 @@ import Avatar from "@/components/Avatar";
 import MapClient from "@/components/map/MapClient";
 import { btnPrimary, inputCls } from "@/components/Modal";
 import UploadButton from "@/components/UploadButton";
-import { changePassword, updateProfile } from "@/lib/client-actions";
+import { changePassword, updateProfile } from "@/lib/core/client-actions";
 
 type Profile = { name: string; bio: string | null; avatar: string | null; location: string | null; lat: number | null; lng: number | null };
 

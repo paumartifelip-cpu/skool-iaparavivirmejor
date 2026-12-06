@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { rain, sounds } from "@/lib/fx";
+import { rain, sounds } from "@/lib/core/fx";
 import { useEgg } from "./EasterEggs";
 import { SearchIcon } from "./icons";
 

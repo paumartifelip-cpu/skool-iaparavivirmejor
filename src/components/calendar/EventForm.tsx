@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
 import RichTextEditor from "@/components/RichTextEditor";
 import UploadButton from "@/components/UploadButton";
-import { deleteEvent, saveEvent } from "@/lib/client-actions";
-import type { EventRow } from "@/lib/social";
+import { deleteEvent, saveEvent } from "@/lib/core/client-actions";
+import type { EventRow } from "@/lib/community/social";
 
 /** "2026-12-02T18:00" en hora local a partir de un ISO. */
 function toLocalInput(iso: string) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { lookFor, TIERS, type Tier, badgeLook } from "@/lib/card-designs";
+import { lookFor, TIERS, type Tier, badgeLook } from "@/lib/rewards/card-designs";
 
 export type PlayerCardData = {
   name: string;
