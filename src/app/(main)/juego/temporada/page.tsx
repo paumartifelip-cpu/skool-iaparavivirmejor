@@ -1,3 +1,5 @@
+import PathLocked from "@/components/game/PathLocked";
+import { learnedOf, pathGate } from "@/lib/game-path";
 import { cached } from "@/lib/memo";
 import GameScreen from "@/components/game/GameScreen";
 import SeasonPass from "@/components/game/SeasonPass";
@@ -11,6 +13,8 @@ export const metadata = { title: "Temporada" };
 
 export default async function TemporadaPage() {
   const user = await requireUser();
+  const gate = pathGate(user, "temporada");
+  if (gate) return <PathLocked step={gate} lessons={learnedOf(user.id).lessons} />;
   settleLastSeason();
   const season = seasonState(user.id);
   const me = db.prepare("SELECT frame FROM users WHERE id = ?").get(user.id) as { frame: string | null };

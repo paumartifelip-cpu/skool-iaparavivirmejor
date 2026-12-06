@@ -1,3 +1,5 @@
+import PathLocked from "@/components/game/PathLocked";
+import { learnedOf, pathGate } from "@/lib/game-path";
 import GameScreen from "@/components/game/GameScreen";
 import WorldMap from "@/components/world/WorldMap";
 import { requireUser } from "@/lib/auth";
@@ -27,6 +29,8 @@ export const metadata = { title: "El mundo" };
 
 export default async function MundoPage() {
   const user = await requireUser();
+  const gate = pathGate(user, "mundo");
+  if (gate) return <PathLocked step={gate} lessons={learnedOf(user.id).lessons} />;
   const gang = gangIdOf(user.id);
   // Lo que han dado vuestros países entra en la hucha al abrir el mapa
   if (gang) tx(() => collectTribute(gang));

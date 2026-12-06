@@ -571,6 +571,8 @@ function migrate(db: DatabaseSync) {
     -- Ciudades que compra cada jugador en los países de su equipo, y cuándo recogió por última vez
     CREATE TABLE IF NOT EXISTS vm_cities (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, country TEXT NOT NULL, kind TEXT NOT NULL, bought_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (user_id, country, kind));
     CREATE TABLE IF NOT EXISTS vm_city_claim (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL);
+    -- El camino del juego: paradas que ya tiene abiertas cada alumno (no se vuelven a cerrar)
+    CREATE TABLE IF NOT EXISTS path_open (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, step TEXT NOT NULL, at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (user_id, step));
     CREATE TABLE IF NOT EXISTS vm_unlocks (
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       code TEXT NOT NULL,

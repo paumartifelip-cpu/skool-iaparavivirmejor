@@ -2,8 +2,7 @@ import "server-only";
 import { db } from "./db";
 import { UserError } from "./errors";
 import { FEATURES, WELCOME_COINS, WELCOME_DAYS, type FeatureId } from "./game-rules";
-import { LEVEL_POINTS, levelFor } from "./levels";
-import { pointsOf } from "./social";
+import { pathOf, type StepId } from "./game-path";
 
 /**
  * Desbloquear poco a poco: el juego no se enseña entero el primer día.
@@ -14,43 +13,16 @@ import { pointsOf } from "./social";
 type Who = { id: string; role: string };
 export type FeatureState = { id: FeatureId; emoji: string; name: string; when: string; news: string; open: boolean; left: string; href: string };
 
-const n = (sql: string, ...p: string[]) => (db.prepare(sql).get(...p) as { n: number }).n;
-
-function daysIn(userId: string) {
-  const r = db.prepare("SELECT created_at FROM users WHERE id = ?").get(userId) as { created_at: string } | undefined;
-  return r ? Math.floor((Date.now() - Date.parse(r.created_at.replace(" ", "T") + "Z")) / 864e5) : 0;
-}
-
-const plural = (x: number, one: string, many: string) => `${x} ${x === 1 ? one : many}`;
-
 export function unlockState(user: Who): FeatureState[] {
-  const id = user.id;
   const admin = user.role === "admin";
-  const cards = n("SELECT COUNT(*) AS n FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.active = 1", id);
-  const bestFamily = n(
-    `SELECT COALESCE(MAX(c), 0) AS n FROM (SELECT COUNT(*) AS c FROM user_cards u JOIN cards k ON k.id = u.card_id
-       JOIN courses co ON co.id = k.course_id WHERE u.user_id = ? AND co.shelf IS NOT NULL AND co.shelf <> '' GROUP BY co.shelf)`,
-    id,
-  );
-  const points = pointsOf(id);
-  const level = levelFor(points);
-  const days = daysIn(id);
-  const usedPacks = n("SELECT COUNT(*) AS n FROM coin_ledger WHERE user_id = ? AND kind IN ('buy_pack', 'upgrade')", id) > 0;
-  const inGang = n("SELECT COUNT(*) AS n FROM gang_members WHERE user_id = ?", id) > 0;
-  const toLevel = (l: number) => `Te faltan ${LEVEL_POINTS[l - 1] - points} monedas ganadas para el nivel ${l}`;
-
-  const rules: Record<FeatureId, [boolean, string]> = {
-    tirada: [cards >= 1, "Termina tu primer curso para conseguir tu primer cromo"],
-    familias: [bestFamily >= 2, bestFamily === 1 ? "Te falta 1 cromo más de la misma familia" : "Consigue 2 cromos de la misma familia"],
-    piques: [level >= 3, toLevel(3)],
-    sobres: [days >= 7 || usedPacks, `Llega en ${plural(7 - days, "día", "días")}`],
-    ciudad: [
-      !!db.prepare("SELECT 1 FROM vm_countries c JOIN vm_members m ON m.team = c.team WHERE m.user_id = ? LIMIT 1").get(user.id),
-      "Cuando tu equipo conquiste su primer país",
-    ],
-    pandillas: [days >= 30 || inGang, `Llega en ${plural(30 - days, "día", "días")}`],
-  };
-  return FEATURES.map((f) => ({ ...f, open: admin || rules[f.id][0], left: rules[f.id][1] }));
+  // Se abre con el camino del juego (aprendiendo); el texto de lo que falta, también
+  const path = new Map(pathOf(user).map((x) => [x.id, x]));
+  const STEP: Record<FeatureId, StepId> = { tirada: "tirada", familias: "familias", piques: "piques", sobres: "tienda", ciudad: "ciudades", pandillas: "pandillas" };
+  return FEATURES.map((f) => {
+    const st = path.get(STEP[f.id])!;
+    const left = st.courses ? "Termina tu primer curso" : `Te ${st.left === 1 ? "falta 1 lección" : `faltan ${st.left} lecciones`}`;
+    return { ...f, when: st.need === "Desde el principio" ? f.when : `Con ${st.need.toLowerCase()}`, open: admin || st.state === "open", left };
+  });
 }
 
 export const isOpen = (user: Who, f: FeatureId) => unlockState(user).find((x) => x.id === f)!.open;

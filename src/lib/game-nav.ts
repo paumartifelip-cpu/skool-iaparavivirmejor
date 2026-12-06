@@ -23,5 +23,3 @@ export const GAME_NAV: GameNav[] = [
 
 export const gameNavFor = (path: string) => GAME_NAV.find((g) => path === g.href || (g.href !== "/juego" && path.startsWith(g.href + "/")));
 
-/** Los juegos de antes (todo menos La vuelta al mundo, la clasificación y los logros), para la sección «Más juegos». */
-export const OLD_GAMES = GAME_NAV.filter((g) => !["/juego", "/leaderboards", "/logros"].includes(g.href));

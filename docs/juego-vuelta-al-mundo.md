@@ -402,7 +402,39 @@ Dentro de la escuela, en la campana y en la portada del juego:
 
 Como en los mejores juegos de móvil: el primer nivel tiene una sola cosa y cada paso añade otra. **Nadie ve todo de golpe y nadie tiene que leer instrucciones.** Vale para todos, también para los que ya están cuando se abre el juego.
 
-### 9.1 Qué se abre y cuándo
+### 9.0 Tu camino: todo el juego se abre aprendiendo
+
+Como en los juegos de niveles (cada planta nueva llega al pasar de nivel): **no hay una sección de «más juegos»**. Todo el juego es **un solo camino** que se ve en la portada del juego, debajo del mapa, y cada parada se abre **acabando lecciones** (o terminando tu primer curso).
+
+| Parada | Se abre con |
+|---|---|
+| 🌍 La vuelta al mundo | Desde el principio |
+| 🪪 Tu carta | 1 lección |
+| 🔥 La racha | 3 lecciones |
+| 🃏 Personajes y «tus 5» | Tu primer curso terminado |
+| 🛒 La tienda | 6 lecciones |
+| 🎲 La tirada | 9 lecciones |
+| ⚔️ Retar a otros equipos | 12 lecciones |
+| 🧩 Retos | 15 lecciones |
+| 👨‍👩‍👧 Las familias | 18 lecciones |
+| 🏙️ Ciudades (y además tu equipo tiene que conquistar un país) | 21 lecciones |
+| ⭐ Tu semana | 25 lecciones |
+| 🏆 Divisiones | 30 lecciones |
+| 🤝 Juega con tu equipo (regalar, racha compartida) | 35 lecciones |
+| ⚡ Cartas de pique | 40 lecciones |
+| 🌟 La temporada | 45 lecciones |
+| 🏅 Tu Equipo | 50 lecciones |
+| 👥 Las pandillas | 60 lecciones |
+| 🗺️ El mundo de las pandillas | 70 lecciones |
+
+- En el camino, lo abierto tiene color y se toca para entrar; **la siguiente parada brilla** y dice cuántas lecciones faltan, con un botón «Ir a aprender»; lo demás sale con candado y las lecciones que pide.
+- Si alguien entra en una pantalla que aún no tiene abierta, ve el candado, la barra de lo que le falta y «Ir a aprender».
+- Cada pantalla del juego tiene arriba «‹ Tu camino» para volver.
+- Al abrirse una parada salta el aviso «🔓 ¡Nuevo en el juego!».
+- **Lo que se abre no se vuelve a cerrar.** Quien ya tenía algo abierto antes de este cambio lo conserva.
+- Los números se pueden ajustar (src/lib/game-path.ts).
+
+### 9.1 Qué se abre y cuándo (antes del camino; ahora manda 9.0)
 
 | Cuándo | Qué se abre |
 |---|---|

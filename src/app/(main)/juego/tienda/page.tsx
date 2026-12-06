@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import PathLocked from "@/components/game/PathLocked";
+import { learnedOf, pathGate } from "@/lib/game-path";
 import VmNav from "@/components/vm/VmNav";
 import VmStore from "@/components/vm/VmStore";
 import { requireUser } from "@/lib/auth";
@@ -12,9 +13,10 @@ export const metadata = { title: "Tienda" };
 /** La tienda del juego: ofertas del día, sobres, ventajas y todos los personajes. Se abre cuando cae tu primer país. */
 export default async function TiendaJuegoPage() {
   const user = await requireUser();
+  const gate = pathGate(user, "tienda");
+  if (gate) return <PathLocked step={gate} lessons={learnedOf(user.id).lessons} />;
   const team = ensureMember(user);
   const open = unlocksOf(user);
-  if (!open.tienda) redirect("/juego");
   const coins = balanceOf(user.id);
   return (
     <div className="space-y-8">

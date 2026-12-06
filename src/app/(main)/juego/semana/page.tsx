@@ -1,3 +1,5 @@
+import PathLocked from "@/components/game/PathLocked";
+import { learnedOf, pathGate } from "@/lib/game-path";
 import Avatar from "@/components/Avatar";
 import PlayerCardView from "@/components/club/PlayerCardView";
 import WeeklyReward from "@/components/club/WeeklyReward";
@@ -11,6 +13,8 @@ export const metadata = { title: "Tu semana" };
 
 export default async function SemanaPage() {
   const user = await requireUser();
+  const gate = pathGate(user, "semana");
+  if (gate) return <PathLocked step={gate} lessons={learnedOf(user.id).lessons} />;
   settleStar();
   const st = weeklyRewardState(user.id);
   const star = lastWeekStar();

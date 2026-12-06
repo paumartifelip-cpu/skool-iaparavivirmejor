@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { sounds } from "@/lib/fx";
 import { GAME_NAV, gameNavFor } from "@/lib/game-nav";
 
 /**
@@ -85,44 +83,19 @@ export default function GameScreen({
   );
 }
 
-/** Fila de juegos de arriba: volver al inicio del juego y saltar a cualquier otro. */
+/** Arriba de cada pantalla del juego: volver a tu camino (todo está en un solo camino que se abre aprendiendo). */
 function GameSwitcher({ current }: { current?: string }) {
-  const row = useRef<HTMLDivElement>(null);
-  // Que el juego que estás viendo quede a la vista en la fila
-  useEffect(() => {
-    // (sin scrollIntoView: movería también la página entera hacia un lado)
-    const box = row.current;
-    const el = box?.querySelector<HTMLElement>("[data-on='true']");
-    if (box && el) box.scrollLeft = el.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2;
-  }, [current]);
+  const me = GAME_NAV.find((g) => g.href === current);
   return (
-    <nav className="flex items-center gap-3" aria-label="Juegos">
-      <Link href="/juego" className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white/85 hover:bg-white/20">
-        <span className="text-[18px] leading-none">‹</span> Juego
+    <nav className="flex items-center gap-3" aria-label="Juego">
+      <Link href="/juego#camino" className="ps-sel flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white/85 hover:bg-white/20">
+        <span className="text-[18px] leading-none">‹</span> Tu camino
       </Link>
-      <div ref={row} className="-mb-7 -mt-3 min-w-0 flex-1 overflow-x-auto pb-7 pt-3 [mask-image:linear-gradient(90deg,#000_92%,transparent)] [scrollbar-width:none]">
-        <div className="flex w-max items-center gap-2.5 px-1">
-          {GAME_NAV.map((g) => {
-            const on = g.href === current;
-            return (
-              <Link
-                key={g.href}
-                href={g.href}
-                title={g.name}
-                data-on={on}
-                onMouseEnter={() => !on && sounds.pop()}
-                className={`group relative grid shrink-0 place-items-center rounded-[16px] transition duration-300 ${
-                  on ? "h-[54px] w-[54px] text-[28px] outline outline-[3px] outline-offset-[3px] outline-white" : "h-[46px] w-[46px] text-[22px] opacity-75 hover:scale-110 hover:opacity-100"
-                }`}
-                style={{ background: g.bg }}
-              >
-                <span className="drop-shadow-[0_3px_6px_rgba(0,0,0,.4)]">{g.emoji}</span>
-                <span className="pointer-events-none absolute -bottom-6 left-1/2 hidden -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold text-white/80 group-hover:block">{g.name}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
+      {me && (
+        <span className="flex items-center gap-2 text-[14px] text-white/55">
+          <span className="text-[18px]">{me.emoji}</span> {me.name}
+        </span>
+      )}
     </nav>
   );
 }

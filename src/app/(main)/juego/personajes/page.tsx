@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import PathLocked from "@/components/game/PathLocked";
+import { learnedOf, pathGate } from "@/lib/game-path";
 import VmCards from "@/components/vm/VmCards";
 import VmNav from "@/components/vm/VmNav";
 import VmOverlays from "@/components/vm/VmOverlays";
@@ -13,9 +14,10 @@ export const metadata = { title: "Personajes" };
 /** Tus personajes: sobres, tus 5 y tu colección. Se abre al acabar el primer curso. */
 export default async function PersonajesPage() {
   const user = await requireUser();
+  const gate = pathGate(user, "personajes");
+  if (gate) return <PathLocked step={gate} lessons={learnedOf(user.id).lessons} />;
   const team = ensureMember(user);
   const open = unlocksOf(user);
-  if (!open.personajes) redirect("/juego");
   autoFive(user.id);
   const cards = myCards(user.id).map((c) => ({
     id: c.id,

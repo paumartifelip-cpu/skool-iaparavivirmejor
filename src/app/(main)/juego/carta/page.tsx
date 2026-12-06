@@ -1,3 +1,5 @@
+import PathLocked from "@/components/game/PathLocked";
+import { learnedOf, pathGate } from "@/lib/game-path";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import CardStage from "@/components/club/CardStage";
@@ -21,6 +23,8 @@ const WHERE: Record<string, [string, string]> = {
 
 export default async function CartaPage() {
   const user = await requireUser();
+  const gate = pathGate(user, "carta");
+  if (gate) return <PathLocked step={gate} lessons={learnedOf(user.id).lessons} />;
   settleStar();
   const card = playerCard(user.id)!;
   const designs = [...ownedItems(user.id)].filter((i) => i.startsWith("design:")).map((i) => i.slice(7));

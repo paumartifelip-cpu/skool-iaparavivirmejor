@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
 import { balanceOf } from "./coins";
+import { pathOf } from "./game-path";
 import { db, tx } from "./db";
 import { UserError } from "./errors";
 import { dayKey } from "./game";
@@ -239,17 +240,16 @@ export function unlocksOf(user: Who): UnlockState {
   const have = new Set((db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ?").all(user.id) as { code: string }[]).map((r) => r.code));
   const m = db.prepare("SELECT joined_at FROM vm_members WHERE user_id = ?").get(user.id) as { joined_at: string } | undefined;
   if (!m) return Object.fromEntries(all.map((k) => [k, false])) as UnlockState;
-  const joinedDay = dayKey(new Date(parseSql(m.joined_at)));
-  const days = Math.round((Date.parse(dayKey()) - Date.parse(joinedDay)) / 864e5);
-  const wins = (db.prepare("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND won = 1 AND kind <> 'guiado'").get(user.id) as { n: number }).n;
   const cards = (db.prepare("SELECT COUNT(*) AS n FROM user_cards WHERE user_id = ?").get(user.id) as { n: number }).n;
+  // Todo sale del camino del juego (se abre aprendiendo); los personajes, además, necesitan tener alguno
+  const path = new Map(pathOf(user).map((x) => [x.id, x.state === "open"]));
   const now: Record<UnlockId, boolean> = {
     libres: true,
-    racha: days >= 1,
-    tienda: have.has("tienda"),
-    retos: wins >= 3,
-    personajes: cards > 0,
-    social: days >= 7,
+    racha: !!path.get("racha"),
+    tienda: !!path.get("tienda"),
+    retos: !!path.get("retos"),
+    personajes: !!path.get("personajes") && cards > 0,
+    social: !!path.get("social"),
   };
   const add = db.prepare("INSERT OR IGNORE INTO vm_unlocks (user_id, code) VALUES (?, ?)");
   for (const k of all) if (now[k] && !have.has(k)) add.run(user.id, k);

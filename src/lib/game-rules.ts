@@ -222,7 +222,7 @@ export const FEATURES: { id: FeatureId; emoji: string; name: string; when: strin
   { id: "familias", emoji: "👨‍👩‍👧", name: "Las familias", when: "Con 2 cromos de la misma familia", news: "Tus cromos de la misma familia ya pagan más.", href: "/juego/familias" },
   { id: "piques", emoji: "⚡", name: "Cartas de pique", when: "Al llegar al nivel 3", news: "Ya puedes usar cartas de pique.", href: "/juego/piques" },
   { id: "sobres", emoji: "🎴", name: "Sobres y subir de nivel", when: "En tu 2.ª semana", news: "Ya puedes comprar sobres y subir tus cromos de nivel.", href: "/tienda" },
-  { id: "ciudad", emoji: "🏙️", name: "Ciudades", when: "Cuando tu equipo conquiste un país", news: "Tu equipo ha conquistado un país: ya puedes comprar ciudades que te dan ventajas.", href: "/juego/ciudad" },
+  { id: "ciudad", emoji: "🏙️", name: "Ciudades", when: "Cuando tu equipo conquiste un país", news: "En cada país que conquiste tu equipo podrás comprar ciudades que te dan ventajas.", href: "/juego/ciudad" },
   { id: "pandillas", emoji: "👥", name: "Las pandillas", when: "En tu primer mes", news: "Ya puedes crear o unirte a una pandilla.", href: "/juego/pandillas" },
 ];
 
