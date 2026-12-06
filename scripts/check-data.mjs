@@ -77,11 +77,13 @@ if (has("vm_countries")) {
   rule("Nadie tiene dos ataques a medias", q(`SELECT user_id, COUNT(*) n FROM vm_attacks WHERE status = 'jugando' GROUP BY user_id HAVING n > 1`));
   rule("Ninguna pregunta de un ataque ha dejado de existir", q(`SELECT a.attack_id, a.question_id FROM vm_answers a WHERE NOT EXISTS (SELECT 1 FROM game_questions g WHERE g.id = a.question_id)`));
   rule("Nadie tiene un personaje con candado que ya tiene despierto", q(`SELECT l.user_id, l.card_id FROM vm_locked l JOIN user_cards u ON u.user_id = l.user_id AND u.card_id = l.card_id`));
-  rule("Nadie tiene despierto un personaje de curso sin haber acabado el curso", q(`SELECT uc.user_id, k.name FROM user_cards uc JOIN cards k ON k.id = uc.card_id
-    WHERE k.course_id IS NOT NULL AND EXISTS (SELECT 1 FROM lessons l WHERE l.course_id = k.course_id AND l.published = 1
-      AND NOT EXISTS (SELECT 1 FROM lesson_progress p WHERE p.lesson_id = l.id AND p.user_id = uc.user_id))
-      AND NOT EXISTS (SELECT 1 FROM vm_gifts g WHERE g.to_id = uc.user_id AND g.card_id = uc.card_id)`));
-  rule("Nadie ha retado sin tener 3 victorias", q(`SELECT a.id FROM vm_attacks a WHERE a.kind = 'reto' AND (SELECT COUNT(*) FROM vm_attacks b WHERE b.user_id = a.user_id AND b.won = 1 AND b.kind <> 'guiado' AND b.created_at < a.created_at) < 3`));
+  // Comprar un personaje de curso está permitido; el certificado (earned_at) solo se da al acabar el curso o si lo regala el admin
+  rule("Nadie tiene el certificado de un curso del que no ha hecho ninguna lección", q(`SELECT uc.user_id, k.name FROM user_cards uc JOIN cards k ON k.id = uc.card_id
+    WHERE k.course_id IS NOT NULL AND uc.earned_at IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id WHERE l.course_id = k.course_id AND p.user_id = uc.user_id)
+      AND NOT EXISTS (SELECT 1 FROM audit_log a WHERE a.action = 'regalar-cromo' AND a.detail LIKE k.id || ' %')`));
+  rule("Nadie ha retado sin tener los retos abiertos", q(`SELECT a.id FROM vm_attacks a WHERE a.kind = 'reto' AND a.user_id NOT IN (SELECT id FROM users WHERE role = 'admin')
+    AND NOT EXISTS (SELECT 1 FROM vm_unlocks u WHERE u.user_id = a.user_id AND u.code = 'retos') AND NOT EXISTS (SELECT 1 FROM path_open p WHERE p.user_id = a.user_id AND p.step = 'retos')`));
   rule("Nadie ha comprado en la tienda del juego sin tenerla abierta", q(`SELECT l.user_id FROM coin_ledger l WHERE l.kind = 'mundo_tienda' AND l.user_id NOT IN (SELECT id FROM users WHERE role = 'admin') AND NOT EXISTS (SELECT 1 FROM vm_unlocks u WHERE u.user_id = l.user_id AND u.code = 'tienda')`));
   rule("Las preguntas tienen 4 opciones y una correcta válida", q(`SELECT id FROM game_questions WHERE json_array_length(options) <> 4 OR correct < 0 OR correct > 3`));
 }

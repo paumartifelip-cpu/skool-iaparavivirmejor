@@ -587,7 +587,7 @@ Se añaden a `npm run check:data`:
 - Nadie tiene el **certificado** de un curso sin haberlo acabado (el personaje sí se puede tener, comprado o de un sobre).
 - Nadie con saldo negativo (ya existe).
 - Ninguna pregunta de un reto deja de existir.
-- Nadie tiene usado algo que aún no se le ha abierto (9.1): ni retos sin 3 victorias, ni compras sin tienda abierta.
+- Nadie tiene usado algo que aún no se le ha abierto (9.1): ni retos sin tenerlos abiertos, ni compras sin tienda abierta.
 
 ---
 
