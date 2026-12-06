@@ -57,8 +57,6 @@ export type Lesson = {
 
 export type Module = { id: string; course_id: string; title: string; position: number; lessons: Lesson[] };
 
-export const COURSES_PER_PAGE = 30;
-
 export async function getCommunity(): Promise<Community> {
   return await db
       .prepare("SELECT name, avatar, description, about_html, about_media, price_text, level_names FROM community WHERE id = 1")

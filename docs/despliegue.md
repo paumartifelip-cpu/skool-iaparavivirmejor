@@ -20,85 +20,75 @@ Lo que pagas al mes (aprox.):
 
 ---
 
-## Paso 1 · Crear la base de datos en Supabase
+## Paso 1 · La base de datos en Supabase ✅ (hecho)
 
-1. Entra en supabase.com → **New project**.
-   - Nombre: `escuela`. Región: **Central EU (Frankfurt)**.
-   - Contraseña de la base de datos: genera una larga y **guárdala en tu gestor de contraseñas**.
-2. Cuando esté lista, pulsa **Connect** (arriba) → pestaña **Connection string** → **Session pooler**.
-   Copia la dirección (empieza por `postgresql://postgres.xxxx:[YOUR-PASSWORD]@aws-…pooler.supabase.com:5432/postgres`)
-   y cambia `[YOUR-PASSWORD]` por tu contraseña. Esa es tu **DATABASE_URL**.
-   - Usa siempre la del puerto **5432**. La del 6543 («Transaction pooler») no sirve para esta web.
-3. Ponla en tu `.env.local` (este archivo nunca se sube a GitHub):
-   ```
-   DATABASE_URL=postgresql://postgres.xxxx:TU-CONTRASEÑA@aws-…pooler.supabase.com:5432/postgres
-   ```
+Proyecto «ia-para-vivir-mejor.» en Irlanda (eu-west-1), con los datos ya copiados. La dirección de la base de datos
+(**DATABASE_URL**, la del «Session pooler», puerto **5432**) está en tu `.env.local`, que nunca se sube a GitHub.
+La vas a necesitar una vez más, en el paso 4: búscala en Supabase → **Connect** → **Session pooler**.
 
-## Paso 2 · Pasar los datos (alumnos, progreso, juego…)
+## Paso 2 · Pasar los datos ✅ (hecho)
 
-Desde la carpeta del proyecto, en la terminal:
-
-```bash
-npm run db:migrate -- --dry-run   # prueba: lo comprueba todo y no guarda nada
-npm run db:migrate                # ahora sí: copia todo
-```
-
-- Lee la base antigua (`storage/app.db`) y lo copia todo en una sola operación: si algo falla, no queda nada a medias.
-- Al final compara cuántas filas hay en cada tabla. Tiene que decir **✅ Datos copiados**.
-- Si la base de Supabase ya tiene alumnos, se niega a escribir encima (para no pisar nada).
-- La copia también deja la base cerrada a internet: Supabase trae una «API» pública que esta web no usa; las tablas quedan bloqueadas para ella.
-
-> Si los alumnos siguen usando la web antigua mientras tanto, haz este paso justo antes de cambiar el dominio, para no perder lo último.
+Ya están en Supabase. Si algún día hay que repetirlo: `npm run db:migrate -- --dry-run` y luego `npm run db:migrate`.
 
 ## Paso 3 · Cuenta de Cloudflare
 
 1. Crea la cuenta en cloudflare.com.
 2. **Workers & Pages → Plans** → activa **Workers Paid** (5 $/mes).
-3. **R2** → actívalo (pide una tarjeta, pero hasta 10 GB es gratis).
-4. En la terminal, conecta tu ordenador con tu cuenta (se abre el navegador para que entres tú):
-   ```bash
-   npx wrangler login
-   ```
+3. **R2** (menú de la izquierda) → actívalo (pide una tarjeta, pero hasta 10 GB es gratis).
 
-## Paso 4 · Preparar Cloudflare (solo la primera vez)
+## Paso 4 · Preparar Cloudflare (solo la primera vez, todo desde el panel)
 
-```bash
-# El almacén para fotos y archivos
-npx wrangler r2 bucket create escuela-uploads
+**El almacén de fotos y archivos:**
+R2 → **Create bucket** → nombre exacto `escuela-uploads` → ubicación **Western Europe** → Create.
 
-# La conexión rápida con Supabase (pon tu DATABASE_URL entre las comillas)
-npx wrangler hyperdrive create escuela-db --connection-string="postgresql://postgres.xxxx:TU-CONTRASEÑA@aws-…pooler.supabase.com:5432/postgres"
-```
+**La conexión rápida con Supabase (Hyperdrive):**
+Menú **Storage & Databases → Hyperdrive → Create configuration**:
+- Nombre: `escuela-db`
+- **Connection string**: pega tu DATABASE_URL (la del Session pooler, puerto 5432, con tu contraseña puesta).
+- Create. Arriba sale su **ID** (letras y números). **Pásaselo a Claude**: lo pone en `wrangler.jsonc` y lo sube
+  a GitHub. (El ID no es secreto: sin tu contraseña no sirve para nada.)
 
-El último comando responde con un **id** (letras y números). Ábrelo en `wrangler.jsonc` y cámbialo aquí:
+> Hasta que el ID esté en `wrangler.jsonc`, la primera subida del paso 5 falla. Por eso este paso va antes.
 
-```jsonc
-"id": "PON_AQUI_EL_ID_DE_HYPERDRIVE",   →   "id": "el-id-que-te-ha-dado",
-```
+## Paso 5 · Conectar GitHub y subir la web
 
-El administrador (solo se usa si la base no tiene ninguno; con los datos ya pasados no hace falta, pero no molesta):
+Ojo: **no elijas «Pages»**. Esta web necesita **Workers** (Pages no sirve para la versión de Next.js que usamos).
+En el panel los dos están en el mismo sitio, «Workers & Pages».
 
-```bash
-npx wrangler secret put ADMIN_EMAIL      # te pregunta el valor
-npx wrangler secret put ADMIN_PASSWORD   # 12 caracteres o más
-```
+1. **Workers & Pages → Create → Workers → Import a repository**.
+2. Conecta tu cuenta de GitHub (te pide permiso en GitHub: dale acceso solo a este repositorio) y elige el repositorio
+   de la escuela.
+3. Rellena así:
 
-En `.env.local` pon también la dirección pública (se usa al construir la web):
+   | Campo | Qué poner |
+   |---|---|
+   | Project name | `escuela` (tiene que coincidir con `name` en `wrangler.jsonc`) |
+   | Production branch | `main` |
+   | Build command | `npm run cf:build` |
+   | Deploy command | `npx opennextjs-cloudflare deploy` |
+   | Non-production branch deploy command | `npx opennextjs-cloudflare upload` |
+   | Root directory | (vacío) |
 
-```
-NEXT_PUBLIC_SITE_URL=https://tu-dominio.com
-```
+4. En **Advanced settings → Build variables** añade:
 
-## Paso 5 · Subir la web
+   | Nombre | Valor |
+   |---|---|
+   | `NEXT_PUBLIC_SITE_URL` | `https://tu-dominio.com` (de momento, la dirección `…workers.dev` que te dé) |
 
-```bash
-npm run cf:deploy
-```
+5. **Deploy**. Tarda 3–5 minutos. Al acabar te da una dirección tipo `https://escuela.tu-usuario.workers.dev`.
+   Ábrela y entra con tu cuenta.
 
-Tarda 1–2 minutos. Al acabar te da una dirección tipo `https://escuela.tu-usuario.workers.dev`. Ábrela y entra con tu cuenta.
+Desde ahora **cada vez que se sube algo a GitHub (rama main), Cloudflare lo publica solo**. Si una versión sale mal:
+Workers & Pages → escuela → **Deployments** → vuelve a la anterior con un clic.
 
-Cada vez que cambies algo de la web, vuelve a ejecutar `npm run cf:deploy`. Si una subida sale mal,
-en Cloudflare → Workers → escuela → **Deployments** puedes volver a la anterior con un clic.
+**Variables de la web** (Workers & Pages → escuela → **Settings → Variables and Secrets**), opcionales:
+
+| Nombre | Tipo | Para qué |
+|---|---|---|
+| `CONTACT_URL` | Text | Enlace de «¿Has olvidado tu contraseña?» (tu WhatsApp, Instagram… tiene que empezar por https://) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Secret | Solo si la base estuviera vacía (crea el primer administrador). Con los datos ya pasados no hace falta. |
+
+No hace falta poner `DATABASE_URL` en Cloudflare: la web usa Hyperdrive.
 
 ## Paso 6 · El dominio
 
@@ -182,7 +172,7 @@ npm run cf:preview     # construye y abre la web en http://localhost:8787
 |---|---|
 | La web no carga | Cloudflare → Workers → escuela → **Logs** (salen los errores). Si acabas de subir algo: **Deployments** → vuelve a la anterior. |
 | `/api/health` dice que falla la base de datos | Mira en Supabase si el proyecto está en pausa (plan gratis) o si hay un aviso. |
-| Alguien dice que le han quitado monedas | En la tienda se ve su historial; los piques quedan registrados con quién y cuándo. |
+| Alguien dice que le han quitado monedas | `npm run check:data` comprueba que todo cuadra; cada movimiento está en la tabla `coin_ledger` (Supabase → Table Editor). |
 | Sospechas que alguien ha entrado en tu cuenta | Cambia la contraseña en Ajustes: cierra la sesión en todos los demás dispositivos. El registro de actividad muestra entradas, IPs y cada cambio de admin. |
 | Un alumno ya no debe tener acceso | Elimínalo en Miembros: sus sesiones se cierran al momento. |
 | Has roto algo al editar un curso | `npm run restore` a la copia de anoche (perderías lo de hoy) o mira el registro de actividad, que dice qué se cambió. |

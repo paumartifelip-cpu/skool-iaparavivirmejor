@@ -301,11 +301,6 @@ export async function markIntros(userId: string, ids: unknown) {
   for (const id of ids.slice(0, 100)) if (typeof id === "string") await ins.run(userId, id);
 }
 
-/** Al entrar por primera vez: los personajes que ya tenía no se presentan uno a uno. */
-export async function seedIntros(userId: string) {
-  await db.prepare("INSERT INTO vm_intro (user_id, card_id, seen_at) SELECT user_id, card_id, datetime('now') FROM user_cards WHERE user_id = ? ON CONFLICT DO NOTHING").run(userId);
-}
-
 // ---------- Protectores de racha (7) ----------
 
 export const PROTECTOR_PRICE = 50;

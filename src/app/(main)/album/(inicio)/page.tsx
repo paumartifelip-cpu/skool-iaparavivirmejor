@@ -1,4 +1,4 @@
-import AlbumPage from "./AlbumPage";
+import AlbumPage from "../AlbumPage";
 
 export default async function Page() {
   return <AlbumPage />;

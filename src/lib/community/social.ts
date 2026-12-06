@@ -17,22 +17,6 @@ export function timeAgo(sqlDate: string): string {
   return d.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Madrid" });
 }
 
-/** Puntos (me gusta recibidos) de un usuario. */
-export async function pointsOf(userId: string): Promise<number> {
-  return (await db.prepare("SELECT COALESCE(SUM(xp), 0) AS n FROM xp_events WHERE user_id = ?").get(userId) as { n: number }).n;
-}
-
-/** XP desglosado por origen (para la página de logros). */
-export async function xpBreakdown(userId: string): Promise<Record<"like" | "lesson" | "card" | "achievement" | "quiz" | "reward", number>> {
-  const out = { like: 0, lesson: 0, card: 0, achievement: 0, quiz: 0, reward: 0 };
-  for (const r of await db.prepare("SELECT source, SUM(xp) AS xp FROM xp_events WHERE user_id = ? GROUP BY source").all(userId) as {
-    source: keyof typeof out;
-    xp: number;
-  }[])
-    out[r.source] = r.xp;
-  return out;
-}
-
 /** Tu rango como número (1, 2, 3…): el mismo del juego. */
 export async function levelOf(userId: string): Promise<number> {
   return levelFor(await xpOf(userId));
@@ -218,25 +202,6 @@ export async function communityStats() {
     await db.prepare("SELECT COUNT(*) AS n FROM users WHERE last_seen_at >= datetime('now', '-5 minutes')").get() as { n: number }
   ).n;
   return { members, admins, online };
-}
-
-// ---------- Clasificación ----------
-
-export type LeaderRow = { id: string; name: string; avatar: string | null; points: number; total: number };
-
-/** Ranking por XP ganado en los últimos `days` días (null = desde siempre). */
-export async function leaderboard(days: number | null, limit = 10): Promise<LeaderRow[]> {
-  const since = days ? `AND x.at >= datetime('now', '-${Math.floor(days)} days')` : "";
-  return await db
-      .prepare(
-        `SELECT id, name, avatar, points, total FROM (
-         SELECT u.id, u.name, u.avatar, u.created_at,
-           (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id ${since}) AS points,
-           (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id) AS total
-         FROM users u) t
-       WHERE points > 0 ORDER BY points DESC, created_at LIMIT ?`
-      )
-      .all(limit) as LeaderRow[];
 }
 
 // ---------- Calendario ----------

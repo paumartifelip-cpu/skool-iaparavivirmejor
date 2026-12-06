@@ -1,8 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { db } from "@/lib/core/db";
-import { weekEvent } from "@/lib/game/game-events";
-import { PACK_SALE } from "@/lib/game/game-rules";
 
 /**
  * Sobres, niveles y producción de los cromos.
@@ -19,11 +17,6 @@ export const PACKS = [
   { id: "grande", name: "Sobre grande", emoji: "🎁", price: 250, cards: 8, odds: { comun: 60, plata: 30, oro: 10 } },
 ] as const;
 export type PackId = (typeof PACKS)[number]["id"];
-
-/** Precio del sobre ahora mismo (la «Semana de rebajas» lo deja un 30 % más barato). */
-export async function packPrice(pack: (typeof PACKS)[number]) {
-  return (await weekEvent()).code === "rebajas" ? Math.round(pack.price * PACK_SALE) : pack.price;
-}
 
 /** Mete en el álbum las copias de un sobre (comprado o de premio). Devuelve los ids de los cromos que han salido. */
 export async function grantPack(userId: string, packId: PackId): Promise<string[]> {

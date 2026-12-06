@@ -1,4 +1,5 @@
 // Configuración de Cloudflare Workers (cómo se sube la web). Guía paso a paso: docs/despliegue.md
+// Cloudflare lo lee solo cada vez que subes algo a GitHub (rama main).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "escuela",
@@ -20,5 +21,7 @@
   ],
   // Fotos de perfil, portadas y archivos subidos (sustituye a la carpeta storage/uploads)
   "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "escuela-uploads" }],
+  // Las variables que pongas en el panel de Cloudflare (CONTACT_URL…) no se borran al subir una versión nueva.
+  "keep_vars": true,
   "observability": { "enabled": true }
 }

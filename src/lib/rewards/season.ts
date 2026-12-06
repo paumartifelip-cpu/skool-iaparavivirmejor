@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { NOT_RANKED } from "@/lib/rewards/coins";
 import { db } from "@/lib/core/db";
-import { SEASON_PRIZES, seasonAt, TIER_POINTS, TIERS, tierReward } from "@/lib/game/game-rules";
+import { seasonAt, TIER_POINTS, TIERS, tierReward } from "@/lib/game/game-rules";
 import { getCommunity } from "@/lib/courses/queries";
 
 /**
@@ -58,30 +58,4 @@ export async function seasonState(userId: string) {
     return { k, reward: tierReward(k), reached: k <= tier, claimed: claimed.has(k) };
   });
   return { ...s, points, tier, toNext: tier >= TIERS ? 0 : (tier + 1) * TIER_POINTS - points, tiers, card: await seasonCard(s.n) };
-}
-
-export type SeasonRow = { id: string; name: string; avatar: string | null; frame: string | null; points: number };
-
-export async function seasonBoard(limit = 10, s = seasonAt()): Promise<SeasonRow[]> {
-  return await db
-      .prepare(
-        `SELECT id, name, avatar, frame, points FROM (
-         SELECT u.id, u.name, u.avatar, u.frame, u.created_at,
-           (SELECT COALESCE(SUM(e.xp), 0) FROM xp_events e WHERE e.user_id = u.id AND e.at >= ? AND e.at < ? AND e.source NOT IN ${NOT_RANKED}) AS points
-         FROM users u) t
-       WHERE points > 0 ORDER BY points DESC, created_at LIMIT ?`,
-      )
-      .all(sqlDate(s.start), sqlDate(s.end), limit) as SeasonRow[];
-}
-
-/** Premio final de la temporada pasada (1º, 2º y 3º). Se puede llamar siempre: cada premio se apunta una sola vez. */
-export async function settleLastSeason() {
-  const now = seasonAt();
-  if (now.n <= 1) return;
-  const last = seasonAt(new Date(Date.parse(now.start) - 864e5));
-  const ins = db.prepare(
-    "INSERT INTO coin_ledger (user_id, amount, kind, ref, note, created_at) VALUES (?, ?, 'season_final', ?, ?, ?) ON CONFLICT DO NOTHING",
-  );
-  for (const [i, r] of (await seasonBoard(3, last)).entries())
-    await ins.run(r.id, SEASON_PRIZES[i], String(last.n), `${i + 1}º de la temporada ${last.n}`, sqlDate(now.start));
 }

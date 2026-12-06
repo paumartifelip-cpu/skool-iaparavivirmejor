@@ -25,6 +25,7 @@ ADMIN_NAME=Pau
 src/
   app/                 Las páginas (una carpeta por dirección: /classroom, /community, /juego…)
     (main)/            Todo lo que necesita sesión iniciada
+      */(inicio)/      La página principal de cada pestaña con su pantalla de carga (los paréntesis no salen en la dirección)
     api/, media/       Subidas, comprobación de salud y archivos protegidos
   components/          Piezas de pantalla, agrupadas por sección (calendar, community, game, vm…)
   lib/                 La lógica del servidor, por temas:
@@ -83,8 +84,6 @@ quién la pide (lo vigila `npm run check:actions`).
   (genera una contraseña temporal), hacer admin y eliminar.
 - **Mi perfil** (`/perfil`): foto, nombre, «sobre mí», ubicación en el mapa y cambio de contraseña.
 - **Mapa** (`/map`): miembros sobre OpenStreetMap con su foto (ubicación aproximada, la que cada uno elige).
-- **Clasificación** (`/leaderboards`): 1 «me gusta» recibido = 1 punto; 9 niveles (los nombres los edita el admin),
-  rankings de 7 días, 30 días y siempre. Los cursos «por nivel» se desbloquean con estos niveles.
 - **Gamificación**: XP (2 por lección, 10 por cromo, 1 por «me gusta» recibido y extra por logros) que sube los
   9 niveles; racha de días seguidos (🔥 arriba); 28 logros de bronce, plata, oro y diamante (catálogo en
   `src/lib/rewards/achievements.ts`, basta con añadir uno ahí) con celebración al conseguirlos y al subir de nivel;
@@ -133,6 +132,10 @@ Pendiente: registro abierto y pagos.
 - Páginas amables de error y de «no encontrado» (con botón de reintentar), en vez de pantallas en blanco.
 
 ## Rendimiento con muchos miembros
+
+- Cada página pide a la vez lo que no depende de otra cosa, y lo que se repite en una misma página se pide una vez
+  (`src/lib/core/db.ts`). Para medir: `DB_PROFILE=1 npm run dev` escribe cada consulta y lo que tarda.
+- Al pulsar una pestaña sale al momento su pantalla de carga; volver a una vista hace menos de 30 s es instantáneo.
 
 - Postgres (Supabase) con conexión reutilizada desde Cloudflare (Hyperdrive). Índices en todas las búsquedas
   frecuentes (progreso, sesiones, publicaciones, avisos…).

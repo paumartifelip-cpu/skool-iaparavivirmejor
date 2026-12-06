@@ -1,7 +1,6 @@
 import "server-only";
 import { db } from "@/lib/core/db";
 import { schoolDay } from "@/lib/core/today";
-import { UserError } from "@/lib/core/errors";
 import { FEATURES, WELCOME_COINS, WELCOME_DAYS, type FeatureId } from "@/lib/game/game-rules";
 import { pathOf, type StepId } from "@/lib/game/game-path";
 
@@ -24,13 +23,6 @@ export async function unlockState(user: Who): Promise<FeatureState[]> {
     const left = st.goal ? `Objetivo: ${st.goal.goal.toLowerCase()}` : "";
     return { ...f, when: st.goal ? `con el paso ${st.goalIndex + 1} de los Primeros pasos` : f.when, open: admin || st.state === "open", left };
   });
-}
-
-export const isOpen = async (user: Who, f: FeatureId) => (await unlockState(user)).find((x) => x.id === f)!.open;
-
-export async function requireFeature(user: Who, f: FeatureId) {
-  const st = (await unlockState(user)).find((x) => x.id === f)!;
-  if (!st.open) throw new UserError(`${st.emoji} ${st.name} se desbloquea ${st.when.toLowerCase()}. ${st.left}.`);
 }
 
 // ---------- Avisos (desbloqueos y bienvenida) ----------

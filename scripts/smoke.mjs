@@ -31,14 +31,22 @@ await check("La página de entrar carga", async () => {
 });
 
 for (const path of [
-  "/community", "/classroom", "/members", "/settings", "/perfil", "/logros", "/about", "/calendar", "/album", "/tienda",
-  "/juego", "/juego/temporada", "/juego/ciudad", "/juego/carta", "/juego/retos", "/juego/tienda", "/juego/personajes", "/juego/objetivos",
-  "/leaderboards", "/map", "/search", "/ver/x", "/classroom/x", "/community/x", "/members/x", "/album/gestionar", "/juego/division",
-  "/juego/pasaporte", "/juego/como", "/juego/personajes", "/juego/tienda", "/juego/admin", "/juego/ataque/x", "/juego/defender/x",
+  "/community", "/classroom", "/members", "/settings", "/perfil", "/logros", "/about", "/calendar", "/album",
+  "/juego", "/juego/ciudad", "/juego/carta", "/juego/retos", "/juego/tienda", "/juego/personajes", "/juego/objetivos",
+  "/map", "/search", "/ver/x", "/classroom/x", "/community/x", "/members/x", "/album/gestionar", "/juego/division",
+  "/juego/como", "/juego/admin", "/juego/ataque/x", "/juego/defender/x",
 ]) {
   await check(`Sin sesión, ${path} manda a /login`, async () => {
     const r = await get(path);
     expect([303, 307, 308].includes(r.status) && (r.headers.get("location") ?? "").includes("/login"), `status ${r.status}`);
+  });
+}
+
+// Direcciones antiguas: mandan a su sitio nuevo (que a su vez pide entrar).
+for (const [from, to] of [["/tienda", "/juego/tienda"], ["/leaderboards", "/juego/division"], ["/juego/temporada", "/juego/division"], ["/juego/pasaporte", "/juego"]]) {
+  await check(`${from} manda a ${to}`, async () => {
+    const r = await get(from);
+    expect([307, 308].includes(r.status) && new URL(r.headers.get("location") ?? "", BASE).pathname === to, `status ${r.status}`);
   });
 }
 

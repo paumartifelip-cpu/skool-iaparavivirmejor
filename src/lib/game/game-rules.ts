@@ -1,113 +1,7 @@
-/**
- * Reglas del juego de la escuela (las usan el servidor y el navegador).
- *
- * 1. LA TIRADA: cada día a las 20:00 (hora de España) la escuela tira 2 dados.
- *    Cada cromo tiene un número del 2 al 12. Si sale el número de tu cromo, cobras.
- *    Los números raros pagan más; el 7, que sale mucho, paga poco.
- * 2. FAMILIAS: los cromos de la misma estantería son una familia. Cuantos más tengas de una familia,
- *    más produce cada uno (en la tirada y en lo que producen cada día).
- * 3. PIQUES: cartas de un solo uso para sacarle monedas a otro miembro. Solo tocan el monedero
- *    (nunca las monedas ganadas, ni la clasificación ni el nivel), y quien ha aprendido hoy está protegido.
- */
 
-export const ROLL_HOUR = 20; // 20:00, hora de España
-export const ROLL_TZ = "Europe/Madrid";
-
-/** El número de dado de un cromo sale de su número en el álbum: #01 → 2, #02 → 3 … #11 → 12, #12 → 2… */
-export function diceFor(albumNumber: number) {
-  return 2 + ((albumNumber - 1) % 11);
-}
-
-/** De cuántas formas sale cada suma con 2 dados (de 36). */
-export const WAYS: Record<number, number> = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1 };
-
-/** Monedas que paga un cromo (nivel 1, sin familia) cuando sale su número. */
-export const PAY: Record<number, number> = { 2: 12, 3: 6, 4: 4, 5: 3, 6: 2, 7: 2, 8: 2, 9: 3, 10: 4, 11: 6, 12: 12 };
-
-/** Probabilidad en palabras, para que se entienda sin matemáticas. */
-export function chanceText(n: number) {
-  const w = WAYS[n] ?? 0;
-  if (w >= 5) return "sale mucho";
-  if (w >= 3) return "sale a menudo";
-  if (w === 2) return "sale poco";
-  return "sale muy poco";
-}
-
-/** Multiplicador de familia según cuántos cromos de la misma estantería tienes. */
-export function familyMult(owned: number) {
-  if (owned >= 4) return 3;
-  if (owned === 3) return 2;
-  if (owned === 2) return 1.5;
-  return 1;
-}
-export const FAMILY_STEPS = [
-  { owned: 1, mult: 1 },
-  { owned: 2, mult: 1.5 },
-  { owned: 3, mult: 2 },
-  { owned: 4, mult: 3 },
-];
-export const fmtMult = (m: number) => `×${String(m).replace(".", ",")}`;
-
-/** Lo que paga un cromo en la tirada: número × nivel × holográfico × familia. */
-export function rollPay(dice: number, level: number, holo: boolean, mult: number) {
-  return Math.round((PAY[dice] ?? 0) * level * (holo ? 2 : 1) * mult);
-}
-
-// ---------- Cartas de pique ----------
-
-export type PiqueKind = "foco" | "inspeccion" | "trato";
-
-export const PIQUES: Record<
-  PiqueKind,
-  { emoji: string; name: string; price: number; short: string; how: string }
-> = {
-  foco: {
-    emoji: "📺",
-    name: "Foco mediático",
-    price: 5,
-    short: "Eliges a un miembro y te paga 10 monedas.",
-    how: "Pagas 5, eliges a quien quieras y te da 10 de su monedero. Le llega un aviso para que te la devuelva.",
-  },
-  inspeccion: {
-    emoji: "🏛️",
-    name: "Inspección",
-    price: 10,
-    short: "El más rico de tu liga paga un 10 % y se reparte entre los demás.",
-    how: "Pagas 10. Quien tenga más monedas guardadas en tu liga paga el 10 % de su monedero, y se reparte a partes iguales entre los demás de la liga (tú incluido).",
-  },
-  trato: {
-    emoji: "🤝",
-    name: "Trato",
-    price: 5,
-    short: "Cambias una copia repetida por la copia que te falta de otro miembro.",
-    how: "Pagas 5. Das una copia que te sobra y te llevas una copia del personaje que quieres subir de nivel. Los dos acabáis con una copia que os sirve.",
-  },
-};
-
-export const FOCO_TAKE = 10;
-export const INSPECTION_PCT = 10;
-export const PIQUES_PER_WEEK = 1;
-
-// ---------- Consuelo y bienvenida (que nadie se queme) ----------
-
-/** Si llevas 5 tiradas seguidas sin cobrar, la siguiente te da algo seguro. */
-export const CONSOLATION_AFTER = 5;
-export const CONSOLATION_COINS = 8;
 /** Si vuelves tras 3 días o más sin entrar, regalo de bienvenida. */
 export const WELCOME_DAYS = 3;
 export const WELCOME_COINS = 25;
-
-// ---------- Eventos de la semana (van rotando) ----------
-
-export type EventCode = "dados" | "familia" | "rebajas" | "caos" | "paz";
-export const EVENTS: { code: EventCode; emoji: string; name: string; text: string }[] = [
-  { code: "dados", emoji: "🎲", name: "Semana de dados dobles", text: "Toda la semana, la tirada de las 20:00 paga el doble." },
-  { code: "familia", emoji: "👨‍👩‍👧", name: "Semana de la familia", text: "Los personajes de una familia producen y cobran el doble." },
-  { code: "rebajas", emoji: "🎁", name: "Semana de rebajas", text: "Los sobres de la tienda cuestan un 30 % menos." },
-  { code: "caos", emoji: "😈", name: "Semana del caos", text: "Tienes 2 cartas de pique esta semana en vez de 1." },
-  { code: "paz", emoji: "🕊️", name: "Semana de la paz", text: "No hay piques: todo el mundo está protegido." },
-];
-export const PACK_SALE = 0.7;
 
 /** Lunes (UTC) de la semana de una fecha. */
 export function mondayOf(d: Date) {
@@ -117,7 +11,6 @@ export function mondayOf(d: Date) {
 const FIRST_MONDAY = Date.UTC(2026, 10, 30); // semana en que empezó el juego
 export const weekIndex = (d = new Date()) => Math.round((mondayOf(d) - FIRST_MONDAY) / (7 * 864e5));
 const mod = (a: number, n: number) => ((a % n) + n) % n;
-export const eventAt = (d = new Date()) => EVENTS[mod(weekIndex(d), EVENTS.length)];
 
 // ---------- Temporadas ----------
 
@@ -134,7 +27,6 @@ export function seasonAt(d = new Date()) {
 /** Pase de temporada gratis: 30 escalones que se suben con las monedas que ganas aprendiendo y jugando. */
 export const TIERS = 30;
 export const TIER_POINTS = 40;
-export const SEASON_PRIZES = [300, 200, 100];
 
 export type TierReward =
   | { kind: "coins"; amount: number; label: string; emoji: string }

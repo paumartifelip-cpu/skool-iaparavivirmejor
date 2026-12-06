@@ -53,13 +53,6 @@ export const TIERS: Record<Tier, { name: string; min: number; bg: string; ink: s
   },
 };
 
-export function tierFor(media: number): Tier {
-  if (media >= TIERS.elite.min) return "elite";
-  if (media >= TIERS.oro.min) return "oro";
-  if (media >= TIERS.plata.min) return "plata";
-  return "bronce";
-}
-
 /** Diseños especiales: se compran en el mercado, se ganan en retos o siendo alumno de la semana. */
 export type DesignId =
   | "aurora" | "neon" | "hielo" | "lava" | "galaxia" | "oronegro" | "coleccionista" | "semana"

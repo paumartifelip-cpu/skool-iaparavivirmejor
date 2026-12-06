@@ -65,10 +65,6 @@ export async function listAllCards(): Promise<Card[]> {
   );
 }
 
-export async function getCardByCourse(courseId: string): Promise<Card | undefined> {
-  return (await listAllCards()).find((c) => c.course_id === courseId);
-}
-
 export type UnlockedCard = Card & {
   unlocked_id: string;
   unlocked_at: string;
@@ -102,10 +98,6 @@ export async function getCertificateId(userId: string, courseId: string): Promis
       .prepare("SELECT u.id FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.course_id = ? AND u.earned_at IS NOT NULL LIMIT 1")
       .get(userId, courseId) as { id: string } | undefined;
   return r?.id ?? null;
-}
-
-export async function countActiveCards(): Promise<number> {
-  return (await db.prepare("SELECT COUNT(*) AS n FROM cards WHERE active = 1").get() as { n: number }).n;
 }
 
 export async function getOwnerName(): Promise<string> {

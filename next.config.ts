@@ -42,6 +42,18 @@ const nextConfig: NextConfig = {
     mcpServer: false,
     // Lo máximo que puede enviar una acción (texto de una publicación, test…). Los archivos grandes van por /api/upload.
     serverActions: { bodySizeLimit: "1mb" },
+    // Volver a una pestaña vista hace menos de 30 s es instantáneo. Lo que cambia una acción (completar,
+    // comprar, publicar…) se actualiza igual al momento, porque las acciones borran esta memoria.
+    staleTimes: { dynamic: 30 },
+  },
+  // Direcciones antiguas: se mandan a su sitio nuevo sin cargar ninguna página.
+  async redirects() {
+    return [
+      { source: "/tienda", destination: "/juego/tienda", permanent: false },
+      { source: "/leaderboards", destination: "/juego/division", permanent: false },
+      { source: "/juego/temporada", destination: "/juego/division", permanent: false },
+      { source: "/juego/pasaporte", destination: "/juego", permanent: false },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
