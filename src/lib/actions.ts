@@ -12,24 +12,14 @@ import { guard, UserError } from "./errors";
 import { courseVisibleTo, lessonCourseFor } from "./access";
 import { limit } from "./rate-limit";
 import { audit } from "./audit";
+import { clientIp } from "./client-ip";
 import { tryHoloCard } from "./holo";
 import { createSession, destroySession, requireAdmin, requireUser } from "./auth";
-import { hashPassword, verifyPassword } from "./password";
+import { hashPassword, needsRehash, verifyPassword } from "./password";
 
 const DUMMY_HASH = hashPassword("contraseña-que-nadie-usa");
 
 // ---------- Acceso ----------
-
-/**
- * IP real del visitante. Detrás de un proxy (nginx, Caddy…) la última IP de X-Forwarded-For es la que añade
- * nuestro proxy; las anteriores las puede escribir cualquiera, así que no sirven para limitar intentos.
- * Con TRUSTED_PROXIES=n se toma la n-ésima empezando por el final (por si hay varios proxies, p. ej. Cloudflare).
- */
-function clientIp(h: Headers): string {
-  const list = (h.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  const hops = Math.max(1, Number(process.env.TRUSTED_PROXIES) || 1);
-  return (list.length ? list[Math.max(0, list.length - hops)] : h.get("x-real-ip")) || "local";
-}
 
 export async function loginAction(_prev: string | null, form: FormData): Promise<string | null> {
   const email = String(form.get("email") || "").trim().toLowerCase().slice(0, 200);
@@ -44,7 +34,10 @@ export async function loginAction(_prev: string | null, form: FormData): Promise
   // Freno global: si llueven fallos de todas partes (ataque con muchas IPs), se ralentiza a todo el mundo.
   const total = (await db.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE key LIKE 'email:%'").get() as { n: number }).n;
   if (total > 300) await new Promise((r) => setTimeout(r, 2000));
-  if (await fails(keys[0]) >= 5 || await fails(keys[1]) >= 30) {
+  // El intento se apunta ANTES de comprobar la contraseña: aunque lleguen muchos a la vez, no se cuelan más de 5.
+  const ins = db.prepare("INSERT INTO login_attempts (key) VALUES (?)");
+  for (const k of keys) await ins.run(k);
+  if ((await fails(keys[0])) > 5 || (await fails(keys[1])) > 30) {
     return "Demasiados intentos. Espera 15 minutos y vuelve a probar.";
   }
 
@@ -55,11 +48,14 @@ export async function loginAction(_prev: string | null, form: FormData): Promise
   // y no se puede averiguar quién es miembro midiendo el tiempo.
   const ok = verifyPassword(password, user?.password_hash ?? DUMMY_HASH) && !!user;
   if (!ok) {
-    const ins = db.prepare("INSERT INTO login_attempts (key) VALUES (?)");
-    for (const k of keys) await ins.run(k);
-    if (user && await fails(keys[0]) === 5) await audit(user.id, "login-bloqueado", "5 contraseñas incorrectas seguidas");
+    if (user && (await fails(keys[0])) === 5) await audit(user.id, "login-bloqueado", "5 contraseñas incorrectas seguidas");
     return "Email o contraseña incorrectos.";
   }
+  // Contraseña buena: los intentos de este email (y el que acabamos de apuntar para la IP) no cuentan
+  await db
+    .prepare("DELETE FROM login_attempts WHERE ctid = (SELECT ctid FROM login_attempts WHERE key = ? ORDER BY at DESC LIMIT 1)")
+    .run(keys[1]);
+  if (needsRehash(user.password_hash)) await db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(password), user.id);
   await db.prepare("DELETE FROM login_attempts WHERE key = ?").run(keys[0]);
   await createSession(user.id);
   await audit(user.id, "login");
@@ -368,7 +364,7 @@ export type UnlockResult = {
 async function toggleWatchlistImpl(courseId: string): Promise<boolean> {
   const user = await requireUser();
   if (!await courseVisibleTo(user, courseId)) return false;
-  limit(user, "watchlist");
+  await limit(user, "watchlist");
   const del = await db.prepare("DELETE FROM watchlist WHERE user_id = ? AND course_id = ?").run(user.id, courseId);
   if (!del.changes) await db.prepare("INSERT INTO watchlist (user_id, course_id) VALUES (?, ?)").run(user.id, courseId);
   revalidatePath("/classroom");
@@ -380,7 +376,7 @@ async function toggleLessonCompleteImpl(lessonId: string): Promise<CompleteResul
   // Solo lecciones que el usuario puede abrir: si no, se podría conseguir el certificado de un curso cerrado.
   const courseId = await lessonCourseFor(user, lessonId);
   if (!courseId) throw new UserError("Esta lección no está disponible.");
-  limit(user, "lesson");
+  await limit(user, "lesson");
   const done = await db.prepare("SELECT 1 FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").get(user.id, lessonId);
   if (done) await db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").run(user.id, lessonId);
   else await db.prepare("INSERT INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").run(user.id, lessonId);

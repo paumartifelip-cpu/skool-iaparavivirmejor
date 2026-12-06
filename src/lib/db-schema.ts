@@ -2,7 +2,7 @@
 // Se aplica solo al arrancar si la versión guardada es más vieja (db.ts → ready()).
 // Las fechas se guardan como texto UTC «AAAA-MM-DD HH:MM:SS» (como siempre): datetime() y sqldate() lo mantienen.
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -176,6 +176,10 @@ CREATE TABLE IF NOT EXISTS notifications (
   target_id TEXT,
   created_at TEXT NOT NULL DEFAULT datetime('now'),
   read_at TEXT
+);
+CREATE TABLE IF NOT EXISTS rate_hits (
+  key TEXT NOT NULL,
+  at TEXT NOT NULL DEFAULT datetime('now')
 );
 CREATE TABLE IF NOT EXISTS login_attempts (
   key TEXT NOT NULL,
@@ -567,6 +571,7 @@ CREATE INDEX IF NOT EXISTS idx_likes_author ON likes(author_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_likes_target ON likes(kind, target_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_login_attempts ON login_attempts(key, at);
+CREATE INDEX IF NOT EXISTS idx_rate_hits ON rate_hits(key, at);
 CREATE INDEX IF NOT EXISTS idx_quiz_lesson ON quiz_questions(lesson_id, position);
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);

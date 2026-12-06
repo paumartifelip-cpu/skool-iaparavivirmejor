@@ -12,7 +12,7 @@ import { ACHIEVEMENTS, EGG_CODES } from "./achievements";
 /** Quien juega: con sesión y sin pasarse de velocidad (frena scripts que pulsan mil veces). */
 const player = async () => {
   const u = await requireUser();
-  limit(u, "game");
+  await limit(u, "game");
   return u;
 };
 

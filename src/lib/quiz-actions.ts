@@ -42,7 +42,7 @@ async function checkAnswerImpl(questionId: string, choice: number) {
   const q = await db.prepare("SELECT correct, explanation, lesson_id FROM quiz_questions WHERE id = ?").get(questionId) as
     | { correct: number; explanation: string; lesson_id: string }
     | undefined;
-  limit(user, "quiz");
+  await limit(user, "quiz");
   if (!q || !await lessonCourseFor(user, q.lesson_id)) throw new UserError("Esta pregunta ya no existe. Recarga la página.");
   return { correct: q.correct === choice, correctIndex: q.correct, explanation: q.explanation };
 }
@@ -52,7 +52,7 @@ async function submitQuizImpl(lessonId: string, answers: Record<string, number>)
   const user = await requireUser();
   const courseId = await lessonCourseFor(user, lessonId);
   if (!courseId) throw new UserError("Esta lección no está disponible.");
-  limit(user, "quiz");
+  await limit(user, "quiz");
   const quiz = await getQuiz(lessonId);
   if (!quiz.length) throw new UserError("Esta lección no tiene test.");
   const score = quiz.filter((q) => answers[q.id] === q.correct).length;

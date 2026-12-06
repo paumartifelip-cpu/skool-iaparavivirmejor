@@ -19,7 +19,7 @@ import { SBCS, sbcChecks, type Pick } from "./sbc-rules";
 
 const player = async () => {
   const u = await requireUser();
-  limit(u, "game");
+  await limit(u, "game");
   return u;
 };
 

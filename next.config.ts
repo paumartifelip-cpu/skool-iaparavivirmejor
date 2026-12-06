@@ -30,6 +30,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["sanitize-html"],
+  // En Cloudflare las imágenes se sirven tal cual (ya se suben optimizadas); así no hace falta pagar Cloudflare Images.
+  images: { unoptimized: process.env.CLOUDFLARE === "1" },
   poweredByHeader: false,
   // Reenviar la consola del navegador escribe en .next/dev/logs y, con varias pestañas abiertas,
   // provocaba recargas en bucle en desarrollo.

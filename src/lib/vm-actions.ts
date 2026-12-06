@@ -20,7 +20,7 @@ import { buyCity, claimCities } from "./vm-cities";
 
 const player = async () => {
   const u = await requireUser();
-  limit(u, "game");
+  await limit(u, "game");
   return u;
 };
 const side = (s: unknown): "a" | "d" => {

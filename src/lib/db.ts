@@ -28,14 +28,16 @@ type Stmt = {
 
 const onWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 
-function connect(url: string, max: number): Sql {
+function connect(url: string, max: number, hyperdrive = false): Sql {
   const local = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(url);
   return postgres(url, {
     max,
+    // Hyperdrive ya cifra el camino hasta Supabase y conoce los tipos: no hace falta preguntarlos al conectar.
+    fetch_types: !hyperdrive,
     // El «pooler» de Supabase (puerto 6543) y Hyperdrive no siempre guardan sentencias preparadas.
     prepare: false,
     // Fuera de tu ordenador, siempre cifrado.
-    ssl: local ? false : "require",
+    ssl: local || hyperdrive ? false : "require",
     idle_timeout: 20,
     connect_timeout: 10,
     connection: { TimeZone: "UTC", application_name: "escuela" },
@@ -63,7 +65,7 @@ async function client(): Promise<Sql> {
       const e = env as unknown as { HYPERDRIVE?: { connectionString: string }; DATABASE_URL?: string };
       const url = e.HYPERDRIVE?.connectionString ?? e.DATABASE_URL ?? process.env.DATABASE_URL;
       if (!url) throw new Error("Falta DATABASE_URL (o el enlace HYPERDRIVE) en Cloudflare.");
-      c = connect(url, 5);
+      c = connect(url, 5, !!e.HYPERDRIVE);
       perRequest.set(key, c);
     }
     return c;
@@ -148,6 +150,8 @@ export async function tx<T>(fn: () => Promise<T>): Promise<T> {
   await ready();
   const c = await client();
   return (await c.begin(async (t) => {
+    // Nadie se queda esperando para siempre: si algo se atasca, se cancela y el alumno ve «vuelve a intentarlo».
+    await t.unsafe("SET LOCAL lock_timeout = '10s'; SET LOCAL statement_timeout = '15s'; SET LOCAL idle_in_transaction_session_timeout = '20s'");
     await t.unsafe("SELECT pg_advisory_xact_lock(7071)");
     return current.run(t as unknown as Sql, fn);
   })) as T;

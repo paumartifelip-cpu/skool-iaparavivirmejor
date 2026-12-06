@@ -51,3 +51,8 @@ next-env.d.ts
 *.sqlite
 *.sqlite3
 /backups/
+
+# Cloudflare
+/.open-next/
+/.wrangler/
+.dev.vars

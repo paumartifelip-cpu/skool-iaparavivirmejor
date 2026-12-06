@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import { clientIp } from "./client-ip";
 import { db, newId } from "./db";
 
 /**
@@ -9,9 +10,7 @@ import { db, newId } from "./db";
 export async function audit(userId: string | null, action: string, detail = "") {
   let ip = "";
   try {
-    const h = await headers();
-    const list = (h.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-    ip = list[list.length - 1] ?? h.get("x-real-ip") ?? "";
+    ip = clientIp(await headers());
   } catch {
     /* fuera de una petición */
   }

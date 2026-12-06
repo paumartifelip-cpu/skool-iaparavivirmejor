@@ -1,4 +1,6 @@
 // Ordena cursos, módulos (bloques) y lecciones exactamente como dice docs/estructura-skool.md.
+// OJO: trabaja sobre la base ANTIGUA (storage/app.db, SQLite). Úsalo antes de pasar los datos a Supabase
+// (npm run db:migrate). Con la web ya en Postgres, los cambios de estructura se hacen desde el panel de admin.
 // - Conserva las lecciones que ya existen (vídeo, texto, progreso, tests) cuando se sabe a cuál del documento corresponden.
 // - Crea las que faltan (vacías) con su título exacto.
 // - Lo que no encaja con seguridad va al curso borrador «Vídeos por colocar»; los cursos que no están en el documento pasan a borrador.

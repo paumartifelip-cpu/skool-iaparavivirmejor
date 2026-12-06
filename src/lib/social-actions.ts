@@ -120,7 +120,7 @@ async function savePostImpl(form: FormData) {
     revalidatePath("/community", "layout");
     return id;
   }
-  limit(user, "post");
+  await limit(user, "post");
   const newPostId = newId();
   await db.prepare("INSERT INTO posts (id, user_id, category_id, title, body) VALUES (?, ?, ?, ?, ?)").run(
         newPostId, user.id, categoryId, title, body
@@ -151,7 +151,7 @@ async function togglePinImpl(id: string) {
 async function toggleLikeImpl(kind: "post" | "comment", targetId: string) {
   const user = await requireUser();
   if (kind !== "post" && kind !== "comment") throw new UserError("Acción no válida.");
-  limit(user, "like");
+  await limit(user, "like");
   const table = kind === "post" ? "posts" : "comments";
   const target = await db
       .prepare(`SELECT user_id, ${kind === "post" ? "id" : "post_id"} AS post_id FROM ${table} WHERE id = ?`)
@@ -171,7 +171,7 @@ async function addCommentImpl(postId: string, body: string, parentId?: string | 
   const user = await requireUser();
   const text = String(body ?? "").trim().slice(0, 5000);
   if (!text) return;
-  limit(user, "comment");
+  await limit(user, "comment");
   const post = await db.prepare("SELECT user_id FROM posts WHERE id = ?").get(postId) as { user_id: string } | undefined;
   if (!post) throw new UserError("La publicación ya no existe.");
   const parent = parentId
@@ -301,7 +301,7 @@ async function deleteEventImpl(id: string) {
 
 async function updateProfileImpl(form: FormData) {
   const user = await requireUser();
-  limit(user, "profile");
+  await limit(user, "profile");
   const name = str(form.get("name"), 80);
   if (!name) throw new UserError("Tu nombre no puede estar vacío.");
   const lat = Number(form.get("lat"));
@@ -322,7 +322,7 @@ async function updateProfileImpl(form: FormData) {
 async function changePasswordImpl(current: string, next: string) {
   const user = await requireUser();
   // Frena a quien intente adivinar la contraseña actual con una sesión robada.
-  limit(user, "password");
+  await limit(user, "password");
   if (typeof current !== "string" || typeof next !== "string") throw new UserError("Datos no válidos.");
   const weak = passwordProblem(next, user.email);
   if (weak) throw new UserError(weak);

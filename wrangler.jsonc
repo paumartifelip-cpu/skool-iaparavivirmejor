@@ -1,0 +1,24 @@
+// Configuración de Cloudflare Workers (cómo se sube la web). Guía paso a paso: docs/despliegue.md
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "escuela",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // La web se ejecuta cerca de la base de datos (Supabase), no cerca de cada alumno: cada página hace
+  // varias consultas y así cada una tarda 1–2 ms en vez de 20–50 ms.
+  "placement": { "mode": "smart" },
+  // Conexión rápida y reutilizada con Supabase. Crea el Hyperdrive y pon aquí su id (docs/despliegue.md, paso 4).
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "PON_AQUI_EL_ID_DE_HYPERDRIVE",
+      // Solo para probar en tu ordenador (wrangler dev / npm run cf:preview)
+      "localConnectionString": "postgres://postgres:local@localhost:5544/escuela"
+    }
+  ],
+  // Fotos de perfil, portadas y archivos subidos (sustituye a la carpeta storage/uploads)
+  "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "escuela-uploads" }],
+  "observability": { "enabled": true }
+}

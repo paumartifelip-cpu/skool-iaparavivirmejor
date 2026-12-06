@@ -1,8 +1,9 @@
 import "server-only";
+import { db } from "./db";
 import { UserError } from "./errors";
 
 /**
- * Límite de uso por persona y acción (ventana deslizante en memoria del servidor).
+ * Límite de uso por persona y acción (ventana deslizante guardada en la base de datos).
  * Frena el spam y los abusos (miles de comentarios, subidas o intentos) sin molestar al uso normal.
  * Los administradores no tienen límite.
  */
@@ -21,32 +22,27 @@ export const LIMITS = {
   upload: { max: 15, windowMs: 60 * 60_000, message: "Has subido muchas imágenes. Inténtalo dentro de un rato." },
 } satisfies Record<string, Rule>;
 
-const g = globalThis as unknown as { __rate?: Map<string, number[]> };
-const hits = (g.__rate ??= new Map());
-let lastSweep = Date.now();
-
-/** Devuelve false si se ha pasado del límite (y no cuenta el intento). */
-export function allow(user: { id: string; role: string }, action: keyof typeof LIMITS): boolean {
+/**
+ * Devuelve false si se ha pasado del límite (y no cuenta el intento).
+ * Se guarda en la base de datos: en Cloudflare cada petición puede ir a un servidor distinto,
+ * así que la memoria no sirve para contar.
+ */
+export async function allow(user: { id: string; role: string }, action: keyof typeof LIMITS): Promise<boolean> {
   if (user.role === "admin") return true;
   const { max, windowMs } = LIMITS[action];
-  const now = Date.now();
-  // De vez en cuando se limpian las entradas viejas para que la memoria no crezca.
-  if (now - lastSweep > 10 * 60_000) {
-    lastSweep = now;
-    for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > 60 * 60_000) hits.delete(k);
-  }
   const key = `${action}:${user.id}`;
-  const recent = (hits.get(key) ?? []).filter((t: number) => now - t < windowMs);
-  if (recent.length >= max) {
-    hits.set(key, recent);
-    return false;
-  }
-  recent.push(now);
-  hits.set(key, recent);
-  return true;
+  const since = `-${Math.round(windowMs / 1000)} seconds`;
+  // De vez en cuando se quitan los registros viejos para que la tabla no crezca.
+  if (Math.random() < 0.02) await db.prepare("DELETE FROM rate_hits WHERE at < datetime('now', '-2 hours')").run();
+  // Primero se apunta y luego se cuenta: así, aunque lleguen muchas peticiones a la vez, no se cuela ninguna de más.
+  await db.prepare("INSERT INTO rate_hits (key) VALUES (?)").run(key);
+  const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM rate_hits WHERE key = ? AND at >= datetime('now', ?)").get(key, since)) as { n: number };
+  if (n <= max) return true;
+  await db.prepare("DELETE FROM rate_hits WHERE ctid = (SELECT ctid FROM rate_hits WHERE key = ? ORDER BY at DESC LIMIT 1)").run(key);
+  return false;
 }
 
 /** Igual que allow, pero lanza un error legible para el usuario. */
-export function limit(user: { id: string; role: string }, action: keyof typeof LIMITS) {
-  if (!allow(user, action)) throw new UserError(LIMITS[action].message);
+export async function limit(user: { id: string; role: string }, action: keyof typeof LIMITS) {
+  if (!(await allow(user, action))) throw new UserError(LIMITS[action].message);
 }

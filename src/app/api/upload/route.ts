@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
   const kind = req.nextUrl.searchParams.get("kind") ?? "";
   const isAdmin = user.role === "admin";
   if (!isAdmin && kind !== "public") return Response.json({ error: "No autorizado" }, { status: 403 });
-  if (!allow(user, "upload")) return Response.json({ error: LIMITS.upload.message }, { status: 429 });
+  if (!(await allow(user, "upload"))) return Response.json({ error: LIMITS.upload.message }, { status: 429 });
   const limit = Math.min(isAdmin ? MAX_BYTES : MEMBER_MAX_BYTES, PLATFORM_MAX_BYTES);
   let original = "";
   try {

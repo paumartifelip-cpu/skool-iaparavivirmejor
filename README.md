@@ -9,10 +9,11 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-La primera vez se crea `storage/app.db` (SQLite) con los cursos iniciales y un administrador
-tomado de `.env.local`:
+Necesita una base de datos Postgres (en producción, Supabase). Pon su dirección en `.env.local`;
+la primera vez se crean solas las tablas, los cursos iniciales y un administrador tomado de `.env.local`:
 
 ```
+DATABASE_URL=postgres://...
 ADMIN_EMAIL=...
 ADMIN_PASSWORD=...
 ADMIN_NAME=Pau
@@ -110,20 +111,19 @@ Pendiente: registro abierto y pagos.
 
 ## Rendimiento con muchos miembros
 
-- SQLite en modo WAL (se lee y escribe a la vez), `synchronous=NORMAL` y espera de hasta 10 s si hay escrituras
-  simultáneas. Índices en todas las búsquedas frecuentes (progreso, sesiones, publicaciones, avisos…).
-- Aguanta sin problema miles de miembros en un solo servidor. Si algún día hicieran falta varios servidores,
-  habría que pasar la base de datos a Postgres y los límites de uso a Redis.
+- Postgres (Supabase) con conexión reutilizada desde Cloudflare (Hyperdrive). Índices en todas las búsquedas
+  frecuentes (progreso, sesiones, publicaciones, avisos…).
+- Las operaciones que cambian monedas, cromos o el juego van una detrás de otra (nunca se pisan) y se cancelan
+  solas si tardan más de 15 s. Los límites de uso se guardan en la base de datos, así que valen con muchos servidores.
 
 ## Copias de seguridad y monitorización
 
-- `npm run backup` → copia de la base de datos en `storage/backups/` (comprueba su integridad y guarda las 30 últimas).
-  En el servidor, programarla cada noche con cron. Con `BACKUP_DIR=/otra/ruta` guarda además la copia y una réplica
-  de los archivos subidos (`storage/uploads`, solo los nuevos) fuera del disco del servidor.
+- `npm run backup` → copia de la base de datos en `storage/backups/` (comprueba que se puede leer y guarda las 30 últimas);
+  `npm run restore` vuelve a una. Con Supabase Pro hay además copias diarias automáticas. Guía: `docs/despliegue.md`.
 - `GET /api/health` → `{ "ok": true }` si la web y la base de datos responden (para avisos de caída).
 
 ## Dónde se guardan las cosas
 
-- Base de datos: `storage/app.db` (no se sube a git).
-- Archivos subidos: `storage/uploads/` — se sirven en `/media/...` solo a usuarios con sesión.
+- Base de datos: Postgres (Supabase), la de `DATABASE_URL`. La antigua `storage/app.db` (SQLite) solo sirve para pasar los datos (`npm run db:migrate`).
+- Archivos subidos: en Cloudflare R2 (en tu ordenador, `storage/uploads/`) — se sirven en `/media/...` solo a usuarios con sesión.
 - Portadas iniciales: `public/seed/covers/`.
