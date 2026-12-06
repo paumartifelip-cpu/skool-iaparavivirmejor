@@ -11,6 +11,7 @@ import { answerStep, currentStep, ensureMember, requireUnlock, startAttack, vmTi
 import { buyBundle, buyCharacter, buyCopy, buyExtraAttack, buyPack, buyProtector, giftCopy, markIntros, openOnePack, saveFive, sellCopy, upgrade } from "./vm-cards";
 import { isTeam } from "./vm-rules";
 import { duoAnswer, duoInvite, duoLeave } from "./vm-duo";
+import { buyCity, claimCities } from "./vm-cities";
 
 /**
  * Acciones de «La vuelta al mundo». Cada una comprueba quién llama y si tiene abierto lo que intenta usar.
@@ -86,6 +87,21 @@ async function vmBuyExtraImpl() {
   buyExtraAttack(user.id);
   revalidatePath("/juego");
   return { balance: balanceOf(user.id) };
+}
+
+async function vmBuyCityImpl(country: string, kind: string) {
+  const user = await player();
+  if (user.role === "admin") throw new UserError("Los administradores no juegan: solo miran.");
+  const r = buyCity(user.id, country, kind);
+  revalidatePath("/juego");
+  return { ...r, balance: balanceOf(user.id) };
+}
+
+async function vmClaimCitiesImpl() {
+  const user = await player();
+  const r = claimCities(user.id);
+  revalidatePath("/juego");
+  return { ...r, balance: balanceOf(user.id) };
 }
 
 async function vmBuyProtectorImpl() {
@@ -243,6 +259,12 @@ export async function vmBuyBundle(...a: Parameters<typeof vmBuyBundleImpl>) {
 }
 export async function vmBuyExtra(...a: Parameters<typeof vmBuyExtraImpl>) {
   return guard(vmBuyExtraImpl, a);
+}
+export async function vmBuyCity(...a: Parameters<typeof vmBuyCityImpl>) {
+  return guard(vmBuyCityImpl, a);
+}
+export async function vmClaimCities(...a: Parameters<typeof vmClaimCitiesImpl>) {
+  return guard(vmClaimCitiesImpl, a);
 }
 export async function vmBuyProtector(...a: Parameters<typeof vmBuyProtectorImpl>) {
   return guard(vmBuyProtectorImpl, a);

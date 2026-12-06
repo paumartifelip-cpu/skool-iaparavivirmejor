@@ -10,7 +10,7 @@ export default function VmNav({
   shop,
   cards,
 }: {
-  current: "mapa" | "personajes" | "tienda" | "pasaporte" | "como" | "admin";
+  current: "mapa" | "personajes" | "tienda" | "ciudades" | "pasaporte" | "como" | "admin";
   team: TeamId | null;
   coins: number;
   shop: boolean;
@@ -19,6 +19,7 @@ export default function VmNav({
   const items: [string, string, string][] = [["mapa", "Mapa", "/juego"]];
   if (cards) items.push(["personajes", "Personajes", "/juego/personajes"]);
   if (shop) items.push(["tienda", "Tienda", "/juego/tienda"]);
+  items.push(["ciudades", "Ciudades", "/juego/ciudad"]);
   items.push(["pasaporte", "Pasaporte", "/juego/pasaporte"]);
   items.push(["como", "Cómo se juega", "/juego/como"]);
   if (current === "admin") items.push(["admin", "Panel", "/juego/admin"]);

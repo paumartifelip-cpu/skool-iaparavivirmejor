@@ -16,7 +16,7 @@ export const GAME_NAV: GameNav[] = [
   { href: "/leaderboards", name: "Clasificación", emoji: "📊", bg: "linear-gradient(160deg,#64d2ff,#1b3a8a)" },
   { href: "/logros", name: "Logros", emoji: "🏅", bg: "linear-gradient(160deg,#bf5af2,#3a0b5a)" },
   { href: "/juego/piques", name: "Piques", emoji: "⚡", bg: "linear-gradient(160deg,#ff3b6b,#5a0b4d)" },
-  { href: "/juego/ciudad", name: "Tu ciudad", emoji: "🏙️", bg: "linear-gradient(160deg,#00c2a8,#04384a)" },
+  { href: "/juego/ciudad", name: "Ciudades", emoji: "🏙️", bg: "linear-gradient(160deg,#00c2a8,#04384a)" },
   { href: "/juego/pandillas", name: "Pandillas", emoji: "👥", bg: "linear-gradient(160deg,#34c759,#0b3d2a)" },
   { href: "/juego/mundo", name: "El mundo", emoji: "🌍", bg: "radial-gradient(circle at 30% 30%,#1fa37a,#0b3d5a 50%,#06122e 90%)" },
 ];

@@ -568,6 +568,9 @@ function migrate(db: DatabaseSync) {
     CREATE TABLE IF NOT EXISTS vm_five_solo (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, five TEXT NOT NULL DEFAULT '[]');
     -- Ataques de más de un día: comprados en la tienda o ganados con Contraataque
     CREATE TABLE IF NOT EXISTS vm_extra (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, bought INTEGER NOT NULL DEFAULT 0, won INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day));
+    -- Ciudades que compra cada jugador en los países de su equipo, y cuándo recogió por última vez
+    CREATE TABLE IF NOT EXISTS vm_cities (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, country TEXT NOT NULL, kind TEXT NOT NULL, bought_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (user_id, country, kind));
+    CREATE TABLE IF NOT EXISTS vm_city_claim (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS vm_unlocks (
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       code TEXT NOT NULL,

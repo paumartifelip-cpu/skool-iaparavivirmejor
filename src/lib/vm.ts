@@ -14,6 +14,7 @@ import {
   ATTACKS_PER_DAY,
   CAPITALS,
   CARD_ABILITY,
+  MAX_PORT_ATTACKS,
   DECAY_AFTER_DAYS,
   DEFEND_HOURS,
   FIVE,
@@ -603,7 +604,13 @@ export function addExtra(userId: string, col: "bought" | "won", n: number) {
 }
 export const attacksPerDay = (userId: string) => {
   const x = extraToday(userId);
-  return ATTACKS_PER_DAY + pv(powersOf(userId), "extra") + x.bought + x.won;
+  // Puertos: +1 ataque por cada uno en un país que siga siendo de tu equipo (como mucho 2)
+  const ports = (
+    db
+      .prepare("SELECT COUNT(*) AS n FROM vm_cities ci JOIN vm_members m ON m.user_id = ci.user_id JOIN vm_countries co ON co.country = ci.country AND co.team = m.team WHERE ci.user_id = ? AND ci.kind = 'puerto'")
+      .get(userId) as { n: number }
+  ).n;
+  return ATTACKS_PER_DAY + pv(powersOf(userId), "extra") + x.bought + x.won + Math.min(MAX_PORT_ATTACKS, ports);
 };
 /** Hasta cuándo tiene escudo un país (o null). */
 export function shieldOf(country: string): string | null {

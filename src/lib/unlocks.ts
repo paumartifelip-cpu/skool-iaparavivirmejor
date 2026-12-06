@@ -44,7 +44,10 @@ export function unlockState(user: Who): FeatureState[] {
     familias: [bestFamily >= 2, bestFamily === 1 ? "Te falta 1 cromo más de la misma familia" : "Consigue 2 cromos de la misma familia"],
     piques: [level >= 3, toLevel(3)],
     sobres: [days >= 7 || usedPacks, `Llega en ${plural(7 - days, "día", "días")}`],
-    ciudad: [level >= 5, toLevel(5)],
+    ciudad: [
+      !!db.prepare("SELECT 1 FROM vm_countries c JOIN vm_members m ON m.team = c.team WHERE m.user_id = ? LIMIT 1").get(user.id),
+      "Cuando tu equipo conquiste su primer país",
+    ],
     pandillas: [days >= 30 || inGang, `Llega en ${plural(30 - days, "día", "días")}`],
   };
   return FEATURES.map((f) => ({ ...f, open: admin || rules[f.id][0], left: rules[f.id][1] }));
