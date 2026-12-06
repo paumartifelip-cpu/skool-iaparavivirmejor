@@ -762,9 +762,17 @@ function open(): DatabaseSync {
   const db = new DatabaseSync(path.join(STORAGE_DIR, "app.db"), { timeout: 10000 });
   // WAL: lecturas y escrituras a la vez; synchronous NORMAL es seguro con WAL y mucho más rápido.
   db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA temp_store = MEMORY; PRAGMA cache_size = -32000;");
-  db.exec(SCHEMA);
-  migrate(db);
-  seed(db);
+  // Todo de una vez y reservando la escritura: si dos procesos arrancan a la vez (el build usa varios), el segundo espera
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.exec(SCHEMA);
+    migrate(db);
+    seed(db);
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
   return db;
 }
 
