@@ -32,10 +32,11 @@ import {
 } from "@/lib/vm";
 import { applyProtectors, autoFive, pendingIntros, protectorsOf, unopenedPacks } from "@/lib/vm-cards";
 import { duoState } from "@/lib/vm-duo";
-import { QUESTIONS, TEAMS } from "@/lib/vm-rules";
+import { PRIZE, QUESTIONS, scaled, TEAMS } from "@/lib/vm-rules";
 import { flag } from "@/lib/world-rules";
 import PathMap from "@/components/game/PathMap";
 import { learnedOf, pathOf } from "@/lib/game-path";
+import { rankOf, rankView } from "@/lib/game-rank";
 
 export const metadata = { title: "La vuelta al mundo" };
 
@@ -174,7 +175,7 @@ export default async function JuegoPage() {
         admin={admin}
       />
 
-      <PathMap steps={pathOf(user)} lessons={learnedOf(user.id).lessons} />
+      <PathMap steps={pathOf(user)} lessons={learnedOf(user.id).lessons} rank={{ ...rankView(user.id), win: scaled(PRIZE.win, rankOf(user.id)) }} />
 
       {vista.length > 0 && (
         <section>

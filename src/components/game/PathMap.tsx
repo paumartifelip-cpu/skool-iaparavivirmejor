@@ -26,7 +26,9 @@ const MID = 100;
  * Tu camino: todo el juego en un solo camino. Cada parada se abre aprendiendo (lecciones y cursos).
  * Lo abierto tiene color y se puede tocar; la siguiente parada brilla y dice lo que falta; lo demás, con candado.
  */
-export default function PathMap({ steps, lessons }: { steps: PathNode[]; lessons: number }) {
+export type RankInfo = { label: string; emoji: string; color: string; next: string; mult: number; xp: number; from: number; to: number; left: number; win: number };
+
+export default function PathMap({ steps, lessons, rank }: { steps: PathNode[]; lessons: number; rank: RankInfo }) {
   const box = useRef<HTMLDivElement>(null);
   const next = steps.find((s) => s.state === "next");
   const done = steps.filter((s) => s.state === "open").length;
@@ -44,6 +46,27 @@ export default function PathMap({ steps, lessons }: { steps: PathNode[]; lessons
 
   return (
     <section id="camino" className="scroll-mt-28">
+      {/* Tu rango: sube toda la vida y multiplica tus premios */}
+      <div className="mb-8 flex flex-wrap items-center gap-5 rounded-[26px] p-5 ring-1 ring-white/10" style={{ background: `linear-gradient(120deg, ${rank.color}33, rgba(255,255,255,.04))` }}>
+        <span className="grid h-[68px] w-[68px] shrink-0 place-items-center rounded-full text-[38px] ring-2 ring-white/20" style={{ background: `radial-gradient(circle at 30% 25%, ${rank.color}, #0b1020 130%)` }}>
+          {rank.emoji}
+        </span>
+        <div className="min-w-[220px] flex-1">
+          <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/50">Tu rango</p>
+          <p className="text-[24px] font-semibold leading-tight">{rank.label}</p>
+          <div className="mt-2 h-2 max-w-[420px] overflow-hidden rounded-full bg-white/10">
+            <span className="block h-full rounded-full" style={{ width: `${Math.round(((rank.xp - rank.from) / (rank.to - rank.from)) * 100)}%`, background: rank.color }} />
+          </div>
+          <p className="mt-1 text-[13px] text-white/55">
+            Te faltan {rank.left} de experiencia para {rank.next} · cada lección da 10
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-[13px] text-white/55">Tus premios</p>
+          <p className="text-[30px] font-bold leading-none tabular-nums">×{rank.mult.toLocaleString("es-ES", { maximumFractionDigits: 1 })}</p>
+          <p className="mt-1 text-[13px] text-white/55">Cada victoria: {rank.win} monedas</p>
+        </div>
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">Tu camino · {done} de {steps.length} abiertos</p>

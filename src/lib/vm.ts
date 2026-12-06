@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
 import { balanceOf } from "./coins";
 import { pathOf } from "./game-path";
+import { rankOf } from "./game-rank";
 import { db, tx } from "./db";
 import { UserError } from "./errors";
 import { dayKey } from "./game";
@@ -29,6 +30,7 @@ import {
   MAX_PENDING_DEFENSES,
   NEW_DAYS,
   PRIZE,
+  scaled,
   QUESTION_MS,
   QUESTIONS,
   questionPoints,
@@ -819,9 +821,10 @@ function damageOf(a: AttackRow): number {
 /** Premios personales de una victoria o una derrota (4.6). */
 function prize(userId: string | null, won: boolean, ref: string, powers: Powers, what: string) {
   if (!userId) return;
-  if (!won) return coins(userId, PRIZE.lose, `lose:${ref}`, `Has participado: ${what}`);
+  const rank = rankOf(userId);
+  if (!won) return coins(userId, scaled(PRIZE.lose, rank), `lose:${ref}`, `Has participado: ${what}`);
   givePack(userId, "victoria", ref);
-  coins(userId, PRIZE.win + pv(powers, "botin"), `win:${ref}`, `Victoria: ${what}`);
+  coins(userId, scaled(PRIZE.win, rank) + pv(powers, "botin"), `win:${ref}`, `Victoria: ${what}`);
   // Equipo: cada compañero que ha jugado hoy recibe monedas (como mucho 20 al día por persona)
   const eq = pv(powers, "equipo");
   const team = teamOf(userId);
@@ -848,7 +851,7 @@ function conquer(countryId: string, team: TeamId, from: TeamId | null, byUser: s
   ).run(countryId, team, startDefense(countryId, c.t));
   db.prepare("DELETE FROM vm_progress WHERE country = ?").run(countryId);
   db.prepare("INSERT INTO vm_log (kind, country, team, from_team, user_id) VALUES (?, ?, ?, ?, ?)").run(from ? "robo" : "conquista", countryId, team, from, byUser);
-  if (byUser) coins(byUser, PRIZE.conquer, `final:${countryId}:${Date.now()}`, `Golpe final: ${c.name}`);
+  if (byUser) coins(byUser, scaled(PRIZE.conquer, rankOf(byUser)), `final:${countryId}:${Date.now()}`, `Golpe final: ${c.name}`);
   noticeTeam(team, `win:${countryId}:${Date.now()}`, "🎉", `Habéis conquistado ${c.name}`);
   if (from) noticeTeam(from, `lost:${countryId}:${Date.now()}`, "🔴", `El equipo ${TEAMS[team].name.toLowerCase()} os ha quitado ${c.name}`);
   // Se abre la tienda a quien ganó algún ataque en este país

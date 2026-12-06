@@ -28,8 +28,20 @@ export const startDefense = (id: string, tier: number) => Math.ceil(maxDef(id, t
 
 export const ATTACKS_PER_DAY = 3;
 // ---------- Tienda ----------
-/** Comprar un personaje que no tienes (los de curso llegan con candado hasta que acabas el curso). */
-export const CHAR_PRICE: Record<string, number> = { comun: 150, plata: 350, oro: 800 };
+/**
+ * Comprar un personaje que no tienes (los de curso llegan con candado hasta que acabas el curso).
+ * Precios en escalera: de muy baratos (15) a carísimos (100.000); cada escalón vale más del doble.
+ * Los comunes van de 15 a 500, los de plata de 250 a 6.000 y los de oro de 15.000 a 100.000.
+ */
+export const PRICE_LADDER = [15, 30, 60, 120, 250, 500, 1000, 2500, 6000, 15000, 40000, 100000];
+export const LADDER_BY_RARITY: Record<string, [number, number]> = { comun: [0, 5], plata: [4, 8], oro: [9, 11] };
+/** Las estanterías de la tienda, por precio. */
+export const PRICE_BANDS = [
+  { id: "baratos", title: "🌱 Para empezar", max: 100 },
+  { id: "medios", title: "⭐ Para cuando ya ganas más", max: 1000 },
+  { id: "caros", title: "💎 Caros", max: 10000 },
+  { id: "carisimos", title: "👑 Carísimos", max: Infinity },
+] as const;
 /** Ofertas del día: 3 personajes con descuento, iguales para todos. */
 export const DEALS = 3;
 export const DEAL_OFF = 0.4;
@@ -82,7 +94,40 @@ export function questionPoints(correct: boolean, ms: number) {
 }
 
 /** Premios de cada partida (4.6). */
-export const PRIZE = { win: 5, lose: 1, conquer: 10 };
+/** Premios base del juego. Se multiplican por tu camino (prizeMult): al principio poquitas monedas, luego cada vez más. */
+export const PRIZE = { win: 2, lose: 1, conquer: 5 };
+
+// ---------- Tu rango: sube toda la vida (docs/juego-vuelta-al-mundo.md, 9.5) ----------
+/** Experiencia: 10 por lección, 3 por victoria, 1 por partida jugada y 2 por cada día que entras. */
+export const XP = { lesson: 10, win: 3, played: 1, day: 2 };
+/** Cada rango pide un 15 % más que el anterior: al principio subes cada pocos días; con los años, un par de veces al año. */
+export const RANK_BASE = 100;
+export const RANK_STEP = 1.15;
+export const rankXp = (r: number) => Math.round((RANK_BASE * (Math.pow(RANK_STEP, r) - 1)) / (RANK_STEP - 1));
+export function rankFor(xp: number) {
+  let r = 0;
+  while (rankXp(r + 1) <= xp) r++;
+  return r;
+}
+/** Cada rango multiplica tus premios del juego por 1,11 (rango 10: ×2,8; rango 20: ×8; rango 30: ×23). */
+export const RANK_GROWTH = 1.11;
+export const prizeMult = (rank: number) => Math.pow(RANK_GROWTH, Math.max(0, rank));
+export const scaled = (base: number, rank: number) => Math.max(1, Math.round(base * prizeMult(rank)));
+/** Nombres: 7 escalones de 5 (Bronce I … Leyenda V); después, Leyenda 36, 37… */
+export const RANK_TIERS = [
+  { name: "Bronce", emoji: "🥉", color: "#c47a3a" },
+  { name: "Plata", emoji: "🥈", color: "#aeb6c2" },
+  { name: "Oro", emoji: "🥇", color: "#e3b13b" },
+  { name: "Platino", emoji: "💠", color: "#4fd1c5" },
+  { name: "Diamante", emoji: "💎", color: "#5eb0ff" },
+  { name: "Maestro", emoji: "🎓", color: "#bf5af2" },
+  { name: "Leyenda", emoji: "👑", color: "#ff375f" },
+];
+const ROMAN = ["I", "II", "III", "IV", "V"];
+export function rankName(r: number) {
+  const t = RANK_TIERS[Math.min(RANK_TIERS.length - 1, Math.floor(r / 5))];
+  return { ...t, label: r < RANK_TIERS.length * 5 ? `${t.name} ${ROMAN[r % 5]}` : `${t.name} ${r + 1}` };
+}
 
 // ---------- Habilidades (5.2) ----------
 

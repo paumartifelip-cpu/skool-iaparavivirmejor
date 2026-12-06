@@ -166,10 +166,12 @@ máximo: 4
 
 | Qué | Premio *(ajustable)* |
 |---|---|
-| Ganar un ataque | 1 sobre de victoria y 5 monedas |
-| Ganar una defensa, también si es un rescate | 1 sobre de victoria y 5 monedas |
-| Perder | 1 moneda, por participar |
-| Tu equipo conquista un país | +10 monedas para quien dio el golpe final |
+| Ganar un ataque | 1 sobre de victoria y 2 monedas × tu rango |
+| Ganar una defensa, también si es un rescate | 1 sobre de victoria y 2 monedas × tu rango |
+| Perder | 1 moneda × tu rango, por participar |
+| Tu equipo conquista un país | 5 monedas × tu rango para quien dio el golpe final |
+
+Las monedas se multiplican por tu rango (9.5): al principio ganas muy poquitas y cada vez más.
 
 ---
 
@@ -329,7 +331,7 @@ Todo con monedas de la escuela, **nunca con dinero real**:
 
 | Qué | Precio *(ajustable)* | Qué hace |
 |---|---|---|
-| **Los cromos de los cursos** | común 150 · plata 350 · oro 800 | Compras la versión normal de un cromo de curso que no tengas. **Llega con candado 🔒** y se despierta cuando acabas el curso (así sigue mandando aprender). Los personajes especiales, de momento, no se venden |
+| **Los cromos de los cursos** | De 15 a 100.000 (escalera de precios, 9.5): comunes de 15 a 500, plata de 250 a 6.000, oro de 15.000 a 100.000 | Compras la versión normal de un cromo de curso que no tengas. **Llega con candado 🔒** y se despierta cuando acabas el curso (así sigue mandando aprender). Los personajes especiales, de momento, no se venden |
 | **Ofertas de hoy** | −40 % | 3 cromos de curso al azar cada día, los mismos para todos. Cambian a medianoche |
 | **Copias** | común 20 · plata 60 · oro 160 | De personajes que ya tienes, para subirlos de nivel |
 | **Sobre** | 60 | Como siempre |
@@ -472,6 +474,26 @@ Cuando consigues un personaje que no tenías (por un curso, un sobre o un regalo
 - Si llega mientras estás respondiendo un ataque, espera a que acabes.
 
 ---
+
+### 9.5 Tu rango y la curva para años
+
+El camino (9.0) es el principio: se recorre en semanas o meses. Después, **el rango sigue subiendo toda la vida**, para que el juego dure 5–10 años y siempre se mejore.
+
+- **Experiencia:** 10 por lección acabada, 3 por victoria, 1 por partida jugada y 2 por cada día que entras. Nunca baja.
+- **Rangos:** Bronce I–V, Plata, Oro, Platino, Diamante, Maestro y Leyenda (35 rangos; después, Leyenda 36, 37…). Cada rango pide un 15 % más de experiencia que el anterior: al principio subes cada pocos días; con los años, un par de veces al año.
+- **Premios:** cada rango multiplica las monedas del juego por 1,11 (rango 10: ×2,8 · rango 20: ×8 · rango 30: ×23). Al principio una victoria da 2 monedas; años después, más de 40.
+- **Precios fijos en escalera:** 15 · 30 · 60 · 120 · 250 · 500 · 1.000 · 2.500 · 6.000 · 15.000 · 40.000 · 100.000. Como lo que ganas crece y los precios no, cada vez puedes comprar personajes más caros.
+- En la tienda, los personajes están en estanterías por precio: «Para empezar», «Para cuando ya ganas más», «Caros» y «Carísimos».
+
+**La curva simulada** (comprando siempre lo más barato que falte):
+
+| Alumno | 1 año | 3 años | 5 años | 10 años |
+|---|---|---|---|---|
+| Ocasional (2 lecciones/semana, 1 partida/día) | Oro II · 30 de 68 personajes | Platino III · 49 | Diamante II · 56 | Maestro II · 63 (sin oro) |
+| Normal (4 lecciones/semana, 2 partidas/día) | Oro V · 38 | Diamante II · 57 | Maestro I · 62 (primer oro al año 5,5) | Maestro V · 66 |
+| Muy fiel (1 lección/día, 3 partidas/día) | Platino III · 46 | Diamante IV · 61 (primer oro al año 3,7) | Maestro II · 64 | Leyenda I · 67 (el de 100.000, al año 9) |
+
+Los números se ajustan en src/lib/vm-rules.ts.
 
 ## 10. Calendario
 

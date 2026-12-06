@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import Coin from "@/components/coins/Coin";
 import { vmBuyBundle, vmBuyCharacter, vmBuyCopy, vmBuyExtra, vmBuyPack, vmBuyProtector } from "@/lib/client-actions";
 import { sounds } from "@/lib/fx";
-import { KIND_COLOR, KIND_NAME, type AbilityKind } from "@/lib/vm-rules";
+import { KIND_COLOR, KIND_NAME, PRICE_BANDS } from "@/lib/vm-rules";
 import type { ShopChar } from "@/lib/vm-cards";
 
 type Prices = {
@@ -20,12 +20,8 @@ type Prices = {
   off: number;
 };
 
-const ROWS: { kind: AbilityKind; title: string }[] = [
-  { kind: "pique", title: "😜 Para picar al otro equipo" },
-  { kind: "atacar", title: "⚔️ Para atacar" },
-  { kind: "defender", title: "🛡️ Para defender" },
-  { kind: "premios", title: "💰 Para ganar más premios" },
-];
+// Estanterías por precio: de los muy baratos a los carísimos
+const bandOf = (full: number) => PRICE_BANDS.find((b) => full < b.max)!.id;
 const RARITY: Record<string, string> = { comun: "Común", plata: "Plata", oro: "Oro" };
 const POS = "50% 12%"; // las caras están arriba: que no se corten las cabezas
 
@@ -34,7 +30,7 @@ function Price({ n, size = 15, className = "" }: { n: number; size?: number; cla
   return (
     <span className={`inline-flex items-center gap-1 font-semibold tabular-nums ${className}`} style={{ fontSize: size }}>
       <Coin size={size + 1} />
-      {n}
+      {n.toLocaleString("es-ES")}
     </span>
   );
 }
@@ -46,7 +42,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const deals = chars.filter((c) => c.deal);
-  const hero = deals[0];
+  const hero = [...deals].sort((a, b) => b.full - a.full)[0];
   const product = open ? chars.find((c) => c.id === open) : null;
 
   function buy(fn: () => Promise<unknown>, ok: string) {
@@ -75,7 +71,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
           {[
             ["#destacado", "Destacado"],
             ["#sobres", "Sobres y ventajas"],
-            ...ROWS.map((r) => [`#${r.kind}`, KIND_NAME[r.kind]]),
+            ...PRICE_BANDS.filter((b) => chars.some((c) => bandOf(c.full) === b.id)).map((b) => [`#${b.id}`, b.title.slice(b.title.indexOf(" ") + 1)]),
           ].map(([href, label]) => (
             <a key={href} href={href} className="shrink-0 rounded-full px-4 py-2 text-[14px] font-medium text-white/70 transition hover:bg-white/10 hover:text-white">
               {label}
@@ -111,7 +107,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
             </span>
           </button>
           <div className="grid gap-4">
-            {deals.slice(1).map((c) => (
+            {deals.filter((c) => c !== hero).map((c) => (
               <button
                 key={c.id}
                 type="button"
@@ -194,11 +190,11 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
       </Shelf>
 
       {/* Cromos de los cursos, por tipo */}
-      {ROWS.map((r) => {
-        const list = chars.filter((c) => c.kind === r.kind);
+      {PRICE_BANDS.map((r) => {
+        const list = chars.filter((c) => bandOf(c.full) === r.id);
         if (!list.length) return null;
         return (
-          <Shelf key={r.kind} id={r.kind} title={r.title} count={list.length}>
+          <Shelf key={r.id} id={r.id} title={r.title} count={list.length}>
             {list.map((c) => (
               <CharTile key={c.id} c={c} off={prices.off} onOpen={() => setOpen(c.id)} />
             ))}

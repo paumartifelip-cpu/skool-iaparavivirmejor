@@ -16,7 +16,8 @@ import {
   VERSION_LEVEL,
   ABILITIES,
   BIG_PACK,
-  CHAR_PRICE,
+  LADDER_BY_RARITY,
+  PRICE_LADDER,
   DEAL_OFF,
   DEALS,
   EXTRA_ATTACK_PRICE,
@@ -369,7 +370,22 @@ function dealIds(day = dayKey()): Set<string> {
       .map((c) => c.id),
   );
 }
-const charPrice = (rarity: string, deal: boolean) => Math.round((CHAR_PRICE[rarity] ?? CHAR_PRICE.comun) * (deal ? 1 - DEAL_OFF : 1));
+/** Precio de cada personaje: su escalón en la escalera de precios (fijo, igual para todos). */
+const fnv = (x: string) => {
+  let n = 2166136261;
+  for (const ch of x) n = Math.imul(n ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return n;
+};
+function basePrices(): Map<string, number> {
+  const out = new Map<string, number>();
+  const pool = shopPool();
+  for (const [rarity, [lo, hi]] of Object.entries(LADDER_BY_RARITY)) {
+    const list = pool.filter((c) => (c.rarity in LADDER_BY_RARITY ? c.rarity : "comun") === rarity).sort((a, b) => fnv(a.id) - fnv(b.id));
+    list.forEach((c, i) => out.set(c.id, PRICE_LADDER[lo + Math.floor((i * (hi - lo + 1)) / list.length)]));
+  }
+  return out;
+}
+const charPrice = (id: string, deal: boolean, prices = basePrices()) => Math.round((prices.get(id) ?? PRICE_LADDER[0]) * (deal ? 1 - DEAL_OFF : 1));
 
 export type ShopChar = {
   id: string;
@@ -393,6 +409,7 @@ export function shopCatalog(userId: string): ShopChar[] {
   const mine = new Set(myCards(userId).map((c) => c.id));
   const locked = new Set((db.prepare("SELECT card_id FROM vm_locked WHERE user_id = ?").all(userId) as { card_id: string }[]).map((r) => r.card_id));
   const deals = dealIds();
+  const prices = basePrices();
   const titles = new Map((db.prepare("SELECT id, title FROM courses").all() as { id: string; title: string }[]).map((r) => [r.id, r.title]));
   return shopPool()
     .map((c) => {
@@ -409,13 +426,13 @@ export function shopCatalog(userId: string): ShopChar[] {
         text: abilityText(ab, 1),
         course: c.course_id ? (titles.get(c.course_id) ?? null) : null,
         state: mine.has(c.id) ? ("tienes" as const) : locked.has(c.id) ? ("candado" as const) : ("libre" as const),
-        price: charPrice(c.rarity, deal),
-        full: charPrice(c.rarity, false),
+        price: charPrice(c.id, deal, prices),
+        full: charPrice(c.id, false, prices),
         deal,
         copyPrice: BUY_PRICE[c.rarity] ?? BUY_PRICE.comun,
       };
     })
-    .sort((a, b) => Number(b.deal) - Number(a.deal) || a.name.localeCompare(b.name, "es"));
+    .sort((a, b) => a.full - b.full || a.name.localeCompare(b.name, "es"));
 }
 
 /** Comprar un personaje que no tienes. Los de curso llegan con candado: se despiertan al acabar su curso. */
@@ -426,7 +443,7 @@ export function buyCharacter(userId: string, cardId: unknown) {
     if (!c) throw new UserError("Ese personaje no está en la tienda.");
     if (db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, cardId)) throw new UserError("Ya lo tienes: compra copias para subirlo de nivel.");
     if (db.prepare("SELECT 1 FROM vm_locked WHERE user_id = ? AND card_id = ?").get(userId, cardId)) throw new UserError("Ya lo tienes con candado: acaba su curso para despertarlo.");
-    const price = charPrice(c.rarity, dealIds().has(c.id));
+    const price = charPrice(c.id, dealIds().has(c.id));
     if (balanceOf(userId) < price) throw new UserError(`Te faltan monedas: cuesta ${price}.`);
     coins(userId, -price, "mundo_tienda", `char:${cardId}:${Date.now()}`, `Tienda: ${c.name}`);
     if (c.course_id) {

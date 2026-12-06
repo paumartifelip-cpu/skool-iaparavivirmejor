@@ -4,8 +4,9 @@ import { db, tx } from "./db";
 import { UserError } from "./errors";
 import { dayKey } from "./game";
 import { weekKey } from "./quests";
+import { rankOf } from "./game-rank";
 import { countryName, countryOf, givePack, teamOf } from "./vm";
-import { CITIES, CITY_KINDS, cityPrice, FORT_DEFENSE, MARKET_COINS, MARKET_MAX_DAYS, MAX_UNI_PACKS, maxDef, type CityKind, type TeamId } from "./vm-rules";
+import { CITIES, CITY_KINDS, cityPrice, FORT_DEFENSE, MARKET_COINS, MARKET_MAX_DAYS, MAX_UNI_PACKS, maxDef, scaled, type CityKind, type TeamId } from "./vm-rules";
 
 /**
  * Ciudades (docs/juego-vuelta-al-mundo.md, 6.4): cuando tu equipo conquista un país, compras ciudades en él.
@@ -28,7 +29,7 @@ function pending(userId: string, team: TeamId | null) {
   const days = Math.min(MARKET_MAX_DAYS, Math.max(0, daysBetween(last, dayKey())));
   const week = weekKey();
   const packsGot = (db.prepare("SELECT COUNT(*) AS n FROM vm_packs WHERE user_id = ? AND source = 'ciudad' AND ref LIKE ?").get(userId, `uni:${week}:%`) as { n: number }).n;
-  return { coins: markets * MARKET_COINS * days, packs: Math.max(0, Math.min(unis, MAX_UNI_PACKS) - packsGot), week, packsGot };
+  return { coins: scaled(markets * MARKET_COINS * days, rankOf(userId)) * Number(markets * days > 0), packs: Math.max(0, Math.min(unis, MAX_UNI_PACKS) - packsGot), week, packsGot };
 }
 
 export type CityCountry = {
