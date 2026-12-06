@@ -487,3 +487,9 @@ body:has([data-cine]) header [class~="bg-white"] {
   .vm-enter, .vm-charge, .vm-rays, .vm-flash, .vm-ring, .vm-up { animation: none; }
   .vm-card3d { transition: none; }
 }
+
+/* Entrada estilo consola: las luces del fondo se mueven despacio */
+@keyframes login-drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6%, 4%) scale(1.08); } }
+.login-glow { animation: login-drift 18s ease-in-out infinite; }
+.login-glow2 { animation: login-drift 22s ease-in-out infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .login-glow, .login-glow2 { animation: none; } }

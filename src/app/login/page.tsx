@@ -2,23 +2,33 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { getCommunity } from "@/lib/queries";
 import LoginForm from "./LoginForm";
+import Clock from "./Clock";
 
+/** Entrada estilo consola: fondo oscuro con luces, tu perfil y la contraseña. */
 export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/classroom");
   const community = getCommunity();
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-[420px] rounded-xl border border-line bg-white p-8 shadow-sm">
-        <div className="mb-6 flex flex-col items-center gap-3 text-center">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#050b1e] text-white">
+      {/* Luces del fondo */}
+      <span aria-hidden className="login-glow pointer-events-none absolute -left-[20%] top-[-30%] h-[80vh] w-[80vw] rounded-full bg-[radial-gradient(closest-side,rgba(10,132,255,.45),transparent)] blur-2xl" />
+      <span aria-hidden className="login-glow2 pointer-events-none absolute -right-[25%] bottom-[-35%] h-[85vh] w-[85vw] rounded-full bg-[radial-gradient(closest-side,rgba(91,43,224,.4),transparent)] blur-2xl" />
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[45vh] bg-[radial-gradient(120%_70%_at_50%_100%,rgba(10,132,255,.18),transparent)]" />
+
+      <header className="relative flex items-center justify-between px-8 py-6">
+        <div className="flex items-center gap-3">
           {community.avatar && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={community.avatar} alt="" className="h-16 w-16 rounded-xl object-cover" />
+            <img src={community.avatar} alt="" className="h-10 w-10 rounded-xl object-cover" />
           )}
-          <h1 className="text-2xl font-bold">{community.name}</h1>
-          <p className="text-mute">Inicia sesión para continuar</p>
+          <span className="text-[16px] font-semibold text-white/85">{community.name}</span>
         </div>
+        <Clock />
+      </header>
+
+      <main className="relative flex flex-1 items-center justify-center px-5 pb-20">
         <LoginForm />
-      </div>
+      </main>
     </div>
   );
 }

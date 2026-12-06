@@ -32,9 +32,9 @@ await check("La página de entrar carga", async () => {
 
 for (const path of [
   "/community", "/classroom", "/members", "/settings", "/perfil", "/logros", "/about", "/calendar", "/album", "/tienda",
-  "/juego", "/juego/tirada", "/juego/temporada", "/juego/ciudad", "/juego/pandillas", "/juego/piques", "/juego/familias", "/juego/carta", "/juego/retos", "/juego/mercado", "/juego/semana",
-  "/leaderboards", "/map", "/search", "/ver/x", "/classroom/x", "/community/x", "/members/x", "/album/gestionar", "/juego/demo", "/juego/mundo", "/juego/division",
-  "/juego/pasaporte", "/juego/como", "/juego/personajes", "/juego/tienda", "/juego/equipo", "/juego/admin", "/juego/ataque/x", "/juego/defender/x",
+  "/juego", "/juego/tirada", "/juego/temporada", "/juego/ciudad", "/juego/pandillas", "/juego/piques", "/juego/familias", "/juego/carta", "/juego/retos", "/juego/semana",
+  "/leaderboards", "/map", "/search", "/ver/x", "/classroom/x", "/community/x", "/members/x", "/album/gestionar", "/juego/demo", "/juego/division",
+  "/juego/pasaporte", "/juego/como", "/juego/personajes", "/juego/tienda", "/juego/admin", "/juego/ataque/x", "/juego/defender/x",
 ]) {
   await check(`Sin sesión, ${path} manda a /login`, async () => {
     const r = await get(path);

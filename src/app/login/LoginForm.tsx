@@ -1,19 +1,146 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { loginAction } from "@/lib/actions";
-import { btnPrimary, inputCls } from "@/components/Modal";
+import { sounds } from "@/lib/fx";
+import { PROFILES_KEY, type SavedProfile } from "@/components/ProfileSaver";
 
+// Los perfiles guardados en este dispositivo (en el servidor no hay: lista vacía)
+const subscribe = (cb: () => void) => {
+  window.addEventListener("storage", cb);
+  return () => window.removeEventListener("storage", cb);
+};
+const readProfiles = () => localStorage.getItem(PROFILES_KEY) || "[]";
+
+const field =
+  "w-full rounded-2xl bg-white/10 px-5 py-4 text-[17px] text-white placeholder-white/45 outline-none ring-1 ring-white/15 transition focus:bg-white/15 focus:ring-2 focus:ring-[#0a84ff]";
+
+function Avatar({ p, size }: { p: { name: string; avatar: string | null }; size: number }) {
+  return p.avatar ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={p.avatar} alt="" className="rounded-full object-cover" style={{ width: size, height: size }} />
+  ) : (
+    <span
+      className="grid place-items-center rounded-full bg-[linear-gradient(160deg,#0a84ff,#5b2be0)] font-semibold text-white"
+      style={{ width: size, height: size, fontSize: size * 0.4 }}
+    >
+      {p.name.trim().charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
+/** Entrada estilo consola: eliges tu perfil (guardado en este dispositivo) y pones la contraseña. */
 export default function LoginForm() {
+  const raw = useSyncExternalStore(subscribe, readProfiles, () => "[]");
+  let profiles: SavedProfile[] = [];
+  try {
+    profiles = JSON.parse(raw);
+  } catch {}
   const [error, action, pending] = useActionState(loginAction, null);
+  // null: elegir perfil · "nuevo": email y contraseña · un email: contraseña de ese perfil
+  const [pick, setPick] = useState<string | null>(null);
+  const step = pick ?? (profiles.length ? null : "nuevo");
+  const me = profiles.find((p) => p.email === step);
+  const pass = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (error) sounds.wrong();
+  }, [error]);
+
+  function choose(email: string) {
+    sounds.done();
+    setPick(email);
+    setTimeout(() => pass.current?.focus(), 50);
+  }
+  function forget(email: string) {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles.filter((p) => p.email !== email)));
+    window.dispatchEvent(new Event("storage"));
+    setPick(null);
+  }
+
+  if (step === null)
+    return (
+      <div className="flex flex-col items-center">
+        <h1 className="text-[34px] font-semibold tracking-[-0.02em] sm:text-[44px]">¿Quién va a aprender hoy?</h1>
+        <div className="mt-14 flex flex-wrap items-start justify-center gap-10">
+          {profiles.map((p, i) => (
+            <button
+              key={p.email}
+              type="button"
+              autoFocus={i === 0}
+              onClick={() => choose(p.email)}
+              onMouseEnter={() => sounds.pop()}
+              onFocus={() => sounds.pop()}
+              className="ps-group flex w-[150px] flex-col items-center gap-4 outline-none"
+            >
+              <span className="ps-sel rounded-full">
+                <Avatar p={p} size={132} />
+              </span>
+              <span className="text-[18px] font-medium leading-tight">{p.name}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => choose("nuevo")}
+            onMouseEnter={() => sounds.pop()}
+            onFocus={() => sounds.pop()}
+            className="ps-group flex w-[150px] flex-col items-center gap-4 outline-none"
+          >
+            <span className="ps-sel grid h-[132px] w-[132px] place-items-center rounded-full bg-white/10 text-[56px] font-light text-white/80 ring-1 ring-white/20">+</span>
+            <span className="text-[18px] font-medium leading-tight text-white/75">Otro usuario</span>
+          </button>
+        </div>
+      </div>
+    );
+
   return (
-    <form action={action} className="flex flex-col gap-3">
-      <input name="email" type="email" required placeholder="Email" autoComplete="email" className={inputCls} />
-      <input name="password" type="password" required placeholder="Contraseña" autoComplete="current-password" className={inputCls} />
-      {error && <p className="text-sm text-badge">{error}</p>}
-      <button disabled={pending} className={`${btnPrimary} mt-2 w-full`}>
-        {pending ? "Entrando…" : "Iniciar sesión"}
+    <form action={action} className="mx-auto flex w-full max-w-[400px] flex-col items-center">
+      {me ? (
+        <>
+          <span className="rounded-full ring-[3px] ring-[#0a84ff] ring-offset-4 ring-offset-[#050b1e]">
+            <Avatar p={me} size={120} />
+          </span>
+          <h1 className="mt-5 text-[30px] font-semibold tracking-[-0.02em]">{me.name}</h1>
+          <p className="mt-1 text-[15px] text-white/55">{me.email}</p>
+          <input type="hidden" name="email" value={me.email} />
+        </>
+      ) : (
+        <>
+          <h1 className="text-[32px] font-semibold tracking-[-0.02em]">Entra en la escuela</h1>
+          <p className="mt-1 text-[16px] text-white/55">Con tu email y tu contraseña</p>
+          <input name="email" type="email" required placeholder="Email" autoComplete="email" autoFocus className={`${field} mt-8`} />
+        </>
+      )}
+      <input
+        ref={pass}
+        name="password"
+        type="password"
+        required
+        placeholder="Contraseña"
+        autoComplete="current-password"
+        autoFocus={!!me}
+        className={`${field} ${me ? "mt-8" : "mt-3"}`}
+      />
+      {error && <p className="mt-3 text-[15px] text-[#ff8a80]">{error}</p>}
+      <button
+        disabled={pending}
+        onMouseEnter={() => sounds.pop()}
+        className="ps-sel ps-big mt-6 w-full rounded-full bg-[#0a72ef] py-4 text-[17px] font-semibold text-white transition hover:bg-[#1f84ff] disabled:opacity-60"
+      >
+        {pending ? "Entrando…" : "Entrar"}
       </button>
+      <div className="mt-6 flex gap-6 text-[14px] text-white/55">
+        {profiles.length > 0 && (
+          <button type="button" onClick={() => setPick(null)} className="hover:text-white">
+            ‹ Cambiar de usuario
+          </button>
+        )}
+        {me && (
+          <button type="button" onClick={() => forget(me.email)} className="hover:text-white">
+            Quitar de este dispositivo
+          </button>
+        )}
+      </div>
     </form>
   );
 }
