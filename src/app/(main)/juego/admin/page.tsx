@@ -2,9 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import VmAdminMove from "@/components/vm/VmAdminMove";
 import VmAdminQuestions from "@/components/vm/VmAdminQuestions";
-import VmNav from "@/components/vm/VmNav";
 import { requireUser } from "@/lib/auth";
-import { balanceOf } from "@/lib/coins";
 import { db } from "@/lib/db";
 import { continentControl, countryName, mapView, mondaySheet, teamMembers, vmTick } from "@/lib/vm";
 import { TEAMS, TEAM_IDS } from "@/lib/vm-rules";
@@ -45,7 +43,6 @@ export default async function VmAdminPage({ searchParams }: PageProps<"/juego/ad
 
   return (
     <div className="space-y-12">
-      <VmNav current="admin" team={null} coins={balanceOf(admin.id)} shop cards />
       <div>
         <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">Administración</p>
         <h1 className="mt-2 text-[44px] font-semibold tracking-[-0.04em]">Panel del juego</h1>

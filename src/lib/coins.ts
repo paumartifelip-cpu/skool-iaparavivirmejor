@@ -33,6 +33,7 @@ const LABEL: Record<string, string> = {
   achievement: "Logro",
   reward: "Cofre o lección dorada",
   free_chest: "Cofre gratis",
+  objetivo: "Premio de los Primeros pasos",
   league: "Premio de liga",
   buy_rescue: "Tienda: rescate de racha",
   buy_pack: "Tienda: sobre de personajes",

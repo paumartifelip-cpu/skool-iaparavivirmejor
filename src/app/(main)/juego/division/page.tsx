@@ -1,5 +1,5 @@
 import PathLocked from "@/components/game/PathLocked";
-import { learnedOf, pathGate } from "@/lib/game-path";
+import { pathGate } from "@/lib/game-path";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import Coin from "@/components/coins/Coin";
@@ -20,7 +20,7 @@ const ZONE = {
 export default async function DivisionPage() {
   const user = await requireUser();
   const gate = pathGate(user, "divisiones");
-  if (gate) return <PathLocked step={gate} lessons={learnedOf(user.id).lessons} />;
+  if (gate) return <PathLocked step={gate} />;
   settleDivisions();
   const t = divisionTable(user.id);
   const counts = divisionCounts();

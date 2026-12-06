@@ -1,7 +1,6 @@
 import PathLocked from "@/components/game/PathLocked";
-import { learnedOf, pathGate } from "@/lib/game-path";
+import { pathGate } from "@/lib/game-path";
 import VmCards from "@/components/vm/VmCards";
-import VmNav from "@/components/vm/VmNav";
 import VmOverlays from "@/components/vm/VmOverlays";
 import { requireUser } from "@/lib/auth";
 import { balanceOf } from "@/lib/coins";
@@ -15,7 +14,7 @@ export const metadata = { title: "Personajes" };
 export default async function PersonajesPage() {
   const user = await requireUser();
   const gate = pathGate(user, "personajes");
-  if (gate) return <PathLocked step={gate} lessons={learnedOf(user.id).lessons} />;
+  if (gate) return <PathLocked step={gate} />;
   const team = ensureMember(user);
   const open = unlocksOf(user);
   autoFive(user.id);
@@ -42,7 +41,6 @@ export default async function PersonajesPage() {
   return (
     <div className="space-y-10">
       <VmOverlays unlocks={[]} intros={pendingIntros(user)} />
-      <VmNav current="personajes" team={team} coins={balanceOf(user.id)} shop={open.tienda} cards />
       <div>
         <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">Personajes</p>
         <h1 className="mt-2 text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px]">Tu equipo de personajes</h1>

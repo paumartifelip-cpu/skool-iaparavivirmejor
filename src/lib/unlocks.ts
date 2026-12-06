@@ -15,13 +15,13 @@ export type FeatureState = { id: FeatureId; emoji: string; name: string; when: s
 
 export function unlockState(user: Who): FeatureState[] {
   const admin = user.role === "admin";
-  // Se abre con el camino del juego (aprendiendo); el texto de lo que falta, también
+  // Se abre con los Primeros pasos (objetivos en orden)
   const path = new Map(pathOf(user).map((x) => [x.id, x]));
   const STEP: Record<FeatureId, StepId> = { ciudad: "ciudades" };
   return FEATURES.map((f) => {
     const st = path.get(STEP[f.id])!;
-    const left = st.courses ? "Termina tu primer curso" : `Te ${st.left === 1 ? "falta 1 lección" : `faltan ${st.left} lecciones`}`;
-    return { ...f, when: st.need === "Desde el principio" ? f.when : `Con ${st.need.toLowerCase()}`, open: admin || st.state === "open", left };
+    const left = st.goal ? `Objetivo: ${st.goal.goal.toLowerCase()}` : "";
+    return { ...f, when: st.goal ? `con el paso ${st.goalIndex + 1} de los Primeros pasos` : f.when, open: admin || st.state === "open", left };
   });
 }
 

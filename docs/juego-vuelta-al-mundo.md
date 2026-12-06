@@ -398,33 +398,41 @@ Dentro de la escuela, en la campana y en la portada del juego:
 
 Como en los mejores juegos de móvil: el primer nivel tiene una sola cosa y cada paso añade otra. **Nadie ve todo de golpe y nadie tiene que leer instrucciones.** Vale para todos, también para los que ya están cuando se abre el juego.
 
-### 9.0 Tu camino: todo el juego se abre aprendiendo
+### 9.0 Las 4 secciones y los Primeros pasos
 
-Como en los juegos de niveles (cada planta nueva llega al pasar de nivel): **no hay una sección de «más juegos»**. Todo el juego es **un solo camino** de 11 paradas que se ve en la portada del juego, debajo del mapa, y cada parada se abre **acabando lecciones** (o terminando tu primer curso).
+El juego se ordena como los juegos de cartas de equipo: **una frase y cuatro secciones**.
 
-| Parada | Se abre con |
+> Juega por tu equipo conquistando países → ganas monedas y sobres → mejoras tus 5 personajes → conquistas más.
+
+| Sección | Qué hay dentro |
 |---|---|
-| 🌍 La vuelta al mundo | Desde el principio |
-| 🪪 Tu carta | 1 lección |
-| 🔥 La racha | 3 lecciones |
-| 🃏 Personajes y «tus 5» | Tu primer curso terminado |
-| 🛒 La tienda (una sola: personajes, sobres, cofre gratis y cosas para lucir) | 6 lecciones |
-| ⚔️ Retar a otros equipos | 10 lecciones |
-| 🧩 Puzles (pequeños desafíos con premio) | 15 lecciones |
-| 🏙️ Ciudades | 20 lecciones |
-| 🏆 Divisiones | 25 lecciones |
-| 🤝 Juega con tu equipo (regalar, racha compartida) | 30 lecciones |
-| 🌟 La temporada | 40 lecciones |
+| ⚔️ **Jugar** | El mapa: conquistar países libres, retar a otros equipos, defender los vuestros. «Cómo se juega» |
+| 🃏 **Mi equipo** | Tus 5, tus personajes, abrir sobres, subirlos de nivel, regalar. Tu carta |
+| 🛒 **Tienda** | Personajes, sobres, ofertas, cofre gratis, rescate de racha, cosas para lucir y ciudades |
+| 🎯 **Objetivos** | Primeros pasos, lo de hoy (racha, misiones, cofre), el reto de la semana, Puzles, la Liga (divisiones), la temporada y los logros |
 
-- En el camino, lo abierto tiene color y se toca para entrar; **la siguiente parada brilla** y dice cuántas lecciones faltan, con un botón «Ir a aprender»; lo demás sale con candado y las lecciones que pide.
-- Si alguien entra en una pantalla que aún no tiene abierta, ve el candado, la barra de lo que le falta y «Ir a aprender».
-- Cada pantalla del juego tiene arriba «‹ Tu camino» para volver.
-- Al abrirse una parada salta el aviso «🔓 ¡Nuevo en el juego!».
-- **Lo que se abre no se vuelve a cerrar.** Quien ya tenía algo abierto antes de este cambio lo conserva.
-- Los números se pueden ajustar (src/lib/game-path.ts).
-- Quitados (diciembre 2026): la competición «Tu Equipo» (antes «Mi Once»), el mapa del mundo de las pandillas, la antigua «Tu ciudad» con sus edificios (Observatorio, Fábrica, Puerto y Casino, que repetía la tirada) y la pantalla del Mercado. Después, también: la tirada, las familias, las cartas de pique (solo quedan las habilidades de los personajes), las pandillas, «Tu semana» y el alumno de la semana, la liga semanal, la tienda aparte de la escuela (todo está en una sola tienda), los niveles viejos de los cromos y lo que «producían».
+La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pasaporte ya no existe (el mapa enseña lo conquistado).
+
+**Primeros pasos (el paso a paso).** Una lista de objetivos en orden. Cada uno enseña una sola cosa, da un premio y, al reclamarlo, abre una parte del juego. En la portada de Jugar sale siempre el objetivo que toca, con su botón («Jugar →» o «Reclamar premio»), y en Objetivos un punto rojo avisa de que hay premio.
+
+| Paso | Objetivo | Premio | Abre |
+|---|---|---|---|
+| 1 | ⚔️ Gana tu primer país | Un personaje común + 1 sobre | 🃏 Mi equipo |
+| 2 | 🎁 Abre tu sobre | 30 monedas | 🛒 La tienda |
+| 3 | 📘 Haz 3 lecciones | 40 monedas | ⚔️ Retar a otros equipos |
+| 4 | 🔥 Reta a otro equipo | 1 sobre | 🧩 Puzles |
+| 5 | 🧩 Completa un Puzle | 60 monedas | 🏙️ Ciudades |
+| 6 | 🎓 Termina tu primer curso | 2 sobres | 🏆 La Liga |
+| 7 | 🎮 Juega 10 partidas | 80 monedas | 🌟 La temporada |
+| 8 | ⬆️ Sube un personaje de nivel | 3 sobres | 🤝 Juega con tu equipo |
+
+- El mapa, tu carta y la racha están abiertos desde el principio.
+- Si alguien entra en algo cerrado, ve qué paso lo abre y «Ver mis objetivos».
+- **Lo que se abre no se vuelve a cerrar.** Quien ya tenía algo abierto antes lo conserva. Los objetivos cuentan lo que ya habías hecho: quien llevaba tiempo puede reclamar sus premios seguidos.
+- Los objetivos y premios están en src/lib/game-path.ts; comprobar y reclamar, en src/lib/objectives.ts.
+- Quitados (diciembre 2026): la competición «Tu Equipo» (antes «Mi Once»), el mapa del mundo de las pandillas, la antigua «Tu ciudad» con sus edificios, la pantalla del Mercado, la tirada, las familias, las cartas de pique (solo quedan las habilidades de los personajes), las pandillas, «Tu semana» y el alumno de la semana, la liga semanal, la tienda aparte de la escuela, los niveles viejos de los cromos y lo que «producían», el pasaporte y el camino de paradas por número de lecciones.
 - **Todo se llama «personajes»** y el álbum es **tu colección de personajes**.
-- **Un solo rango** (9.5): el del juego. Es el mismo que sale en tu foto, en la comunidad, en miembros y el que abre los cursos «por rango». Ya no hay niveles aparte de la escuela.
+- **Un solo rango** (9.5): el del juego. Es el mismo que sale en tu foto, en la comunidad, en miembros y el que abre los cursos «por rango».
 
 ### 9.1 Qué se abre y cuándo (antes del camino; ahora manda 9.0)
 
@@ -467,7 +475,7 @@ Cuando consigues un personaje que no tenías (por un curso, un sobre o un regalo
 
 ### 9.5 Tu rango y la curva para años
 
-El camino (9.0) es el principio: se recorre en semanas o meses. Después, **el rango sigue subiendo toda la vida** (es el único rango: sale también en tu foto, en la comunidad y en miembros, y abre los cursos «por rango»), para que el juego dure 5–10 años y siempre se mejore.
+Los Primeros pasos (9.0) son el principio: se hacen en días o semanas. Después, **el rango sigue subiendo toda la vida** (es el único rango: sale también en tu foto, en la comunidad y en miembros, y abre los cursos «por rango»), para que el juego dure 5–10 años y siempre se mejore.
 
 - **Experiencia:** 10 por lección acabada, 3 por victoria, 1 por partida jugada y 2 por cada día que entras. Nunca baja.
 - **Rangos:** Bronce I–V, Plata, Oro, Platino, Diamante, Maestro y Leyenda (35 rangos; después, Leyenda 36, 37…). Cada rango pide un 15 % más de experiencia que el anterior: al principio subes cada pocos días; con los años, un par de veces al año.

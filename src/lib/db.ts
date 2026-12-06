@@ -579,6 +579,8 @@ function migrate(db: DatabaseSync) {
     CREATE TABLE IF NOT EXISTS vm_city_claim (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL);
     -- El camino del juego: paradas que ya tiene abiertas cada alumno (no se vuelven a cerrar)
     CREATE TABLE IF NOT EXISTS path_open (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, step TEXT NOT NULL, at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (user_id, step));
+    -- Primeros pasos reclamados (objectives.ts)
+    CREATE TABLE IF NOT EXISTS objective_claims (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, goal TEXT NOT NULL, at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (user_id, goal));
     CREATE TABLE IF NOT EXISTS vm_unlocks (
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       code TEXT NOT NULL,

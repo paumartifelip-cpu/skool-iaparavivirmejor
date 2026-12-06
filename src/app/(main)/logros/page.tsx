@@ -1,5 +1,6 @@
 import GameBackdrop from "@/components/game/GameBackdrop";
 import GameScreen from "@/components/game/GameScreen";
+import GameTabsBar from "@/components/game/GameTabsBar";
 import Coin from "@/components/coins/Coin";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
@@ -49,6 +50,7 @@ export default async function LogrosPage() {
 
   return (
     <GameBackdrop>
+      <GameTabsBar />
       <GameScreen
         eyebrow="Tus logros"
         title="Logros"

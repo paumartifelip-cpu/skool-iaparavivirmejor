@@ -1,5 +1,5 @@
 import PathLocked from "@/components/game/PathLocked";
-import { learnedOf, pathGate } from "@/lib/game-path";
+import { pathGate } from "@/lib/game-path";
 import SbcBoard, { type Copy } from "@/components/club/SbcBoard";
 import GameScreen from "@/components/game/GameScreen";
 import { requireUser } from "@/lib/auth";
@@ -12,7 +12,7 @@ export const metadata = { title: "Puzles" };
 export default async function RetosPage() {
   const user = await requireUser();
   const gate = pathGate(user, "puzles");
-  if (gate) return <PathLocked step={gate} lessons={learnedOf(user.id).lessons} />;
+  if (gate) return <PathLocked step={gate} />;
   const week = weekWindow().key;
   const done = (
     db.prepare("SELECT sbc_id FROM sbc_claims WHERE user_id = ? AND period IN (?, 'siempre')").all(user.id, week) as { sbc_id: string }[]

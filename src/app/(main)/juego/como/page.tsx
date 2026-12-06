@@ -1,8 +1,6 @@
 import Link from "next/link";
-import VmNav from "@/components/vm/VmNav";
 import { requireUser } from "@/lib/auth";
-import { balanceOf } from "@/lib/coins";
-import { ensureMember, unlocksOf } from "@/lib/vm";
+import { unlocksOf } from "@/lib/vm";
 import { ATTACKS_PER_DAY, DEFEND_HOURS, QUESTIONS, WIN_FREE, WIN_FREE_NEW } from "@/lib/vm-rules";
 
 export const metadata = { title: "Cómo se juega" };
@@ -10,7 +8,6 @@ export const metadata = { title: "Cómo se juega" };
 /** Las reglas de La vuelta al mundo en una página, con frases cortas. */
 export default async function ComoPage() {
   const user = await requireUser();
-  const team = ensureMember(user);
   const open = unlocksOf(user);
   const steps: [string, string, string[]][] = [
     ["🌍", "El objetivo", ["Hay 4 equipos. Cada uno quiere pintar el mundo de su color.", "Cada mes gana el equipo que más países ha conquistado ese mes."]],
@@ -74,7 +71,6 @@ export default async function ComoPage() {
   ];
   return (
     <div className="space-y-14">
-      <VmNav current="como" team={team} coins={balanceOf(user.id)} shop={open.tienda} cards={open.personajes} />
       <div>
         <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">Cómo se juega</p>
         <h1 className="mt-2 text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px]">La vuelta al mundo</h1>

@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import VmHome from "@/components/vm/VmHome";
-import VmNav from "@/components/vm/VmNav";
 import VmDuo from "@/components/vm/VmDuo";
 import VmOverlays from "@/components/vm/VmOverlays";
 import { streakOf } from "@/lib/achievements";
 import { requireUser } from "@/lib/auth";
-import { balanceOf, serverTime } from "@/lib/coins";
+import { serverTime } from "@/lib/coins";
 import { db } from "@/lib/db";
 import { timeAgo } from "@/lib/social";
 import {
@@ -32,11 +31,11 @@ import {
 } from "@/lib/vm";
 import { applyProtectors, autoFive, pendingIntros, protectorsOf, unopenedPacks } from "@/lib/vm-cards";
 import { duoState } from "@/lib/vm-duo";
-import { PRIZE, QUESTIONS, scaled, TEAMS } from "@/lib/vm-rules";
+import { QUESTIONS, TEAMS } from "@/lib/vm-rules";
 import { flag } from "@/lib/world-rules";
-import PathMap from "@/components/game/PathMap";
-import { learnedOf, pathOf } from "@/lib/game-path";
-import { rankOf, rankView } from "@/lib/game-rank";
+import NextGoal from "@/components/game/NextGoal";
+import { GOALS } from "@/lib/game-path";
+import { nextGoal } from "@/lib/objectives";
 
 export const metadata = { title: "La vuelta al mundo" };
 
@@ -83,11 +82,12 @@ export default async function JuegoPage() {
   );
   const unlockScreens = newUnlocks(user);
   const intros = open.personajes ? pendingIntros(user) : [];
+  // Lo primero que ves: qué hacer ahora (Primeros pasos)
+  const goal = admin ? null : nextGoal(user.id);
 
   return (
     <div className="space-y-10">
       <VmOverlays unlocks={unlockScreens} intros={intros} />
-      <VmNav current="mapa" team={team} coins={balanceOf(user.id)} shop={open.tienda} cards={open.personajes} />
 
       <section className="flex flex-wrap items-end justify-between gap-6">
         <div>
@@ -125,6 +125,13 @@ export default async function JuegoPage() {
           </div>
         )}
       </section>
+
+      {goal && <NextGoal goal={goal} total={GOALS.length} big />}
+
+      <p className="-mt-4 flex flex-wrap gap-5 text-[15px] text-white/60">
+        <Link href="/juego/como" className="hover:text-white">❓ Cómo se juega</Link>
+        {admin && <Link href="/juego/admin" className="hover:text-white">🛠️ Panel del juego</Link>}
+      </p>
 
       {!enough && (
         <p className="rounded-[22px] bg-white/[.06] p-5 text-[16px] text-white/75 ring-1 ring-white/10">
@@ -174,8 +181,6 @@ export default async function JuegoPage() {
         attacksLeft={left}
         admin={admin}
       />
-
-      <PathMap steps={pathOf(user)} lessons={learnedOf(user.id).lessons} rank={{ ...rankView(user.id), win: scaled(PRIZE.win, rankOf(user.id)) }} />
 
       {vista.length > 0 && (
         <section>

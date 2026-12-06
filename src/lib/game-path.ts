@@ -2,88 +2,82 @@ import "server-only";
 import { db } from "./db";
 
 /**
- * El camino del juego (docs/juego-vuelta-al-mundo.md, 9.0): todo el juego en un solo camino, como un juego de niveles.
- * Cada parada se abre aprendiendo (lecciones acabadas o cursos terminados). Lo que se abre no se vuelve a cerrar.
+ * Primeros pasos (docs/juego-vuelta-al-mundo.md, 9.0): el juego se aprende con una lista de objetivos en orden.
+ * Cada objetivo tiene su premio y, al reclamarlo, abre una parte del juego. Lo que se abre no se vuelve a cerrar.
+ * Aquí solo están los datos y qué está abierto; comprobar y reclamar está en objectives.ts.
  * El administrador lo ve todo abierto.
  */
 
 export type StepId = "mapa" | "carta" | "racha" | "personajes" | "tienda" | "retos" | "puzles" | "ciudades" | "divisiones" | "social" | "temporada";
 
-type Step = { id: StepId; emoji: string; name: string; what: string; href: string; lessons?: number; courses?: number; color: string };
+/** Las partes del juego. Las que no tienen objetivo están abiertas desde el principio. */
+type Step = { id: StepId; emoji: string; name: string; what: string; href: string; color: string };
 
-/** El orden manda: es el camino. Los números se pueden ajustar. */
 export const PATH: Step[] = [
-  { id: "mapa", emoji: "🌍", name: "La vuelta al mundo", what: "Ataca países respondiendo preguntas de los cursos", href: "/juego", color: "#2f6bff" },
-  { id: "carta", emoji: "🪪", name: "Tu carta", what: "Tu carta de alumno, que mejora contigo", href: "/juego/carta", lessons: 1, color: "#c8a24a" },
-  { id: "racha", emoji: "🔥", name: "La racha", what: "Cada día que aprendes o juegas, tu racha sube", href: "/juego", lessons: 3, color: "#ff6b00" },
-  { id: "personajes", emoji: "🃏", name: "Personajes", what: "Lleva 5 personajes: sus habilidades te ayudan en el mapa", href: "/juego/personajes", courses: 1, color: "#bf5af2" },
-  { id: "tienda", emoji: "🛒", name: "La tienda", what: "Personajes, sobres, el cofre gratis y más con tus monedas", href: "/juego/tienda", lessons: 6, color: "#ffb400" },
-  { id: "retos", emoji: "⚔️", name: "Retar a otros equipos", what: "Ataca países de otros equipos y róbaselos", href: "/juego", lessons: 10, color: "#ff453a" },
-  { id: "puzles", emoji: "🧩", name: "Puzles", what: "Pequeños desafíos con tus personajes para ganar premios", href: "/juego/retos", lessons: 15, color: "#0a84ff" },
-  { id: "ciudades", emoji: "🏙️", name: "Ciudades", what: "Compra ciudades en los países de tu equipo", href: "/juego/ciudad", lessons: 20, color: "#00c2a8" },
-  { id: "divisiones", emoji: "🏆", name: "Divisiones", what: "Sube de división compitiendo cada semana", href: "/juego/division", lessons: 25, color: "#ff9f0a" },
-  { id: "social", emoji: "🤝", name: "Juega con tu equipo", what: "Regala repetidos y haz racha con un compañero", href: "/juego/personajes", lessons: 30, color: "#34c759" },
-  { id: "temporada", emoji: "🌟", name: "La temporada", what: "Premios por subir de nivel en la temporada", href: "/juego/temporada", lessons: 40, color: "#ff2d55" },
+  { id: "mapa", emoji: "🌍", name: "Jugar", what: "Conquista países con tu equipo respondiendo preguntas de los cursos", href: "/juego", color: "#2f6bff" },
+  { id: "carta", emoji: "🪪", name: "Tu carta", what: "Tu carta de alumno, que mejora contigo", href: "/juego/carta", color: "#c8a24a" },
+  { id: "racha", emoji: "🔥", name: "La racha", what: "Cada día que aprendes o juegas, tu racha sube", href: "/juego/objetivos", color: "#ff6b00" },
+  { id: "personajes", emoji: "🃏", name: "Mi equipo", what: "Lleva 5 personajes: sus habilidades te ayudan en el mapa", href: "/juego/personajes", color: "#bf5af2" },
+  { id: "tienda", emoji: "🛒", name: "La tienda", what: "Personajes, sobres, el cofre gratis y más con tus monedas", href: "/juego/tienda", color: "#ffb400" },
+  { id: "retos", emoji: "⚔️", name: "Retar a otros equipos", what: "Ataca países de otros equipos y róbaselos", href: "/juego", color: "#ff453a" },
+  { id: "puzles", emoji: "🧩", name: "Puzles", what: "Entrega copias repetidas a cambio de premios", href: "/juego/retos", color: "#0a84ff" },
+  { id: "ciudades", emoji: "🏙️", name: "Ciudades", what: "Compra ciudades en los países de tu equipo: dan monedas cada día", href: "/juego/ciudad", color: "#00c2a8" },
+  { id: "divisiones", emoji: "🏆", name: "La Liga", what: "Compite cada semana y sube de división", href: "/juego/division", color: "#ff9f0a" },
+  { id: "temporada", emoji: "🌟", name: "La temporada", what: "Premios por subir en el pase de la temporada", href: "/juego/temporada", color: "#ff2d55" },
+  { id: "social", emoji: "🤝", name: "Juega con tu equipo", what: "Regala repetidos y haz racha con un compañero", href: "/juego/personajes", color: "#34c759" },
 ];
 const BY_ID = new Map(PATH.map((s) => [s.id, s]));
-/** Estas ya tienen su propia celebración (la del mapa o la de «¡Nuevo!» de antes): no se avisan dos veces. */
-const VM_STEPS = new Set<StepId>(["racha", "tienda", "retos", "personajes", "social", "ciudades"]);
 
-export type PathStep = Step & { state: "open" | "next" | "locked"; need: string; left: number; total: number };
+export type GoalId = "pais" | "sobre" | "lecciones" | "reto" | "puzle" | "curso" | "partidas" | "nivel";
+export type Reward = { coins?: number; packs?: number; card?: boolean };
+
+/** Los Primeros pasos, en orden. Cada uno enseña una sola cosa y abre la siguiente parte del juego. */
+export const GOALS: { id: GoalId; emoji: string; goal: string; how: string; href: string; go: string; reward: Reward; opens: StepId; need?: number }[] = [
+  { id: "pais", emoji: "⚔️", goal: "Gana tu primer país", how: "Toca un país libre del mapa y acierta las preguntas.", href: "/juego", go: "Jugar", reward: { card: true, packs: 1 }, opens: "personajes" },
+  { id: "sobre", emoji: "🎁", goal: "Abre tu sobre", how: "En Mi equipo, abre el sobre que te ha tocado.", href: "/juego/personajes", go: "Abrir", reward: { coins: 30 }, opens: "tienda" },
+  { id: "lecciones", emoji: "📘", goal: "Haz 3 lecciones", how: "Las preguntas del juego salen de los cursos: cuanto más aprendes, mejor juegas.", href: "/classroom", go: "Aprender", reward: { coins: 40 }, opens: "retos", need: 3 },
+  { id: "reto", emoji: "🔥", goal: "Reta a otro equipo", how: "Ataca un país de otro equipo. Si ganas, es vuestro.", href: "/juego", go: "Jugar", reward: { packs: 1 }, opens: "puzles" },
+  { id: "puzle", emoji: "🧩", goal: "Completa un Puzle", how: "Entrega las copias que te pide y llévate su premio.", href: "/juego/retos", go: "Puzles", reward: { coins: 60 }, opens: "ciudades" },
+  { id: "curso", emoji: "🎓", goal: "Termina tu primer curso", how: "Acaba todas sus lecciones: te llevas su personaje y su certificado.", href: "/classroom", go: "Aprender", reward: { packs: 2 }, opens: "divisiones" },
+  { id: "partidas", emoji: "🎮", goal: "Juega 10 partidas", how: "Ganes o pierdas, cada partida cuenta.", href: "/juego", go: "Jugar", reward: { coins: 80 }, opens: "temporada", need: 10 },
+  { id: "nivel", emoji: "⬆️", goal: "Sube un personaje de nivel", how: "Junta copias repetidas y súbelo en Mi equipo.", href: "/juego/personajes", go: "Mi equipo", reward: { packs: 3 }, opens: "social" },
+];
+
+export type PathStep = Step & { state: "open" | "next" | "locked"; goal: (typeof GOALS)[number] | null; goalIndex: number };
 
 type Who = { id: string; role: string };
 
-/** Lo que llevas aprendido: lecciones acabadas y cursos terminados (cada curso terminado da su cromo). */
-export function learnedOf(userId: string) {
-  const lessons = (db.prepare("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ?").get(userId) as { n: number }).n;
-  const courses = (
-    db.prepare("SELECT COUNT(*) AS n FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.course_id IS NOT NULL AND u.earned_at IS NOT NULL").get(userId) as { n: number }
-  ).n;
-  // Un personaje comprado también abre «Personajes» (funciona desde el primer momento)
-  const cards = (db.prepare("SELECT COUNT(*) AS n FROM user_cards WHERE user_id = ?").get(userId) as { n: number }).n;
-  return { lessons, courses: Math.max(courses, cards ? 1 : 0) };
-}
-
-const needText = (s: Step) =>
-  s.courses ? (s.courses === 1 ? "Termina tu primer curso o compra un personaje" : `Termina ${s.courses} cursos`) : s.lessons ? `${s.lessons} ${s.lessons === 1 ? "lección" : "lecciones"}` : "Desde el principio";
+/** Objetivos ya reclamados. */
+export const claimedGoals = (userId: string) =>
+  new Set((db.prepare("SELECT goal FROM objective_claims WHERE user_id = ?").all(userId) as { goal: GoalId }[]).map((r) => r.goal));
 
 /** Lo de antes que ya estaba abierto se queda abierto (nadie pierde lo que usaba). */
 function legacyOpen(userId: string): Set<StepId> {
-  const out = new Set<StepId>();
+  const out = new Set<StepId>((db.prepare("SELECT step FROM path_open WHERE user_id = ?").all(userId) as { step: StepId }[]).map((r) => r.step));
   const codes = new Set((db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ?").all(userId) as { code: string }[]).map((r) => r.code));
-  const map: Record<string, StepId> = { racha: "racha", tienda: "tienda", retos: "retos", personajes: "personajes", social: "social" };
+  const map: Record<string, StepId> = { tienda: "tienda", retos: "retos", personajes: "personajes", social: "social" };
   for (const [code, id] of Object.entries(map)) if (codes.has(code)) out.add(id);
   return out;
 }
 
-/** El camino de un alumno, con lo abierto, la siguiente parada y lo que falta. */
+/** Qué partes del juego tiene abiertas un alumno y, de las cerradas, con qué objetivo se abren. */
 export function pathOf(user: Who): PathStep[] {
   const admin = user.role === "admin";
-  const { lessons, courses } = learnedOf(user.id);
-  const saved = new Set((db.prepare("SELECT step FROM path_open WHERE user_id = ?").all(user.id) as { step: StepId }[]).map((r) => r.step));
-  const first = saved.size === 0;
-  const legacy = first ? legacyOpen(user.id) : new Set<StepId>();
-  const add = db.prepare("INSERT OR IGNORE INTO path_open (user_id, step) VALUES (?, ?)");
-  const notify = db.prepare("INSERT OR IGNORE INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, ?, ?, ?, ?)");
+  const claimed = claimedGoals(user.id);
+  const legacy = legacyOpen(user.id);
   let nextGiven = false;
   return PATH.map((s) => {
-    const reached = s.courses ? courses >= s.courses : lessons >= (s.lessons ?? 0);
-    const open = admin || saved.has(s.id) || reached || legacy.has(s.id);
-    if (open && !admin && !saved.has(s.id)) {
-      add.run(user.id, s.id);
-      // Aviso de lo nuevo (no la primera vez, para no llenar de avisos a quien ya llevaba tiempo)
-      if (!first && !VM_STEPS.has(s.id)) notify.run(user.id, `path:${s.id}`, s.emoji, `🔓 ¡Nuevo en el juego! ${s.name}`, s.what, s.href);
-    }
-    const total = s.courses ?? s.lessons ?? 0;
-    const have = s.courses ? courses : lessons;
+    const gi = GOALS.findIndex((g) => g.opens === s.id);
+    const goal = gi >= 0 ? GOALS[gi] : null;
+    const open = admin || !goal || claimed.has(goal.id) || legacy.has(s.id);
     const state = open ? "open" : !nextGiven ? ((nextGiven = true), "next") : "locked";
-    return { ...s, state, need: needText(s), left: Math.max(0, total - have), total } as PathStep;
+    return { ...s, state, goal, goalIndex: gi } as PathStep;
   });
 }
 
 export const pathIsOpen = (user: Who, id: StepId) => pathOf(user).find((s) => s.id === id)!.state === "open";
 
-/** Si esa parada aún está cerrada, la devuelve (para enseñar el candado); si está abierta, null. */
+/** Si esa parte aún está cerrada, la devuelve (para enseñar el candado); si está abierta, null. */
 export function pathGate(user: Who, id: StepId): PathStep | null {
   const s = pathOf(user).find((x) => x.id === id)!;
   return s.state === "open" ? null : s;

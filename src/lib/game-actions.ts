@@ -15,6 +15,7 @@ import {
   type FrameId,
 } from "./game-rules";
 import { seasonState } from "./season";
+import { claimGoal } from "./objectives";
 
 /** Quien juega: con sesión y sin pasarse de velocidad (frena scripts que pulsan mil veces). */
 const player = async () => {
@@ -91,6 +92,17 @@ async function ackNoticesImpl() {
   return true;
 }
 
+/** Primeros pasos: reclamar el premio del objetivo que toca (y abrir lo que trae). */
+async function claimObjectiveImpl(goal: string) {
+  const user = await player();
+  const r = claimGoal(user.id, goal);
+  revalidatePath("/", "layout");
+  return r;
+}
+
+export async function claimObjective(...args: Parameters<typeof claimObjectiveImpl>) {
+  return guard(claimObjectiveImpl, args);
+}
 export async function claimTier(...args: Parameters<typeof claimTierImpl>) {
   return guard(claimTierImpl, args);
 }

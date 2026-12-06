@@ -74,6 +74,7 @@ export const foundEgg = unwrap(M.foundEgg);
 export const claimTier = unwrap(G.claimTier);
 export const setFrame = unwrap(G.setFrame);
 export const ackNotices = unwrap(G.ackNotices);
+export const claimObjective = unwrap(G.claimObjective);
 
 export const buyItem = unwrap(K.buyItem);
 export const equipItem = unwrap(K.equipItem);

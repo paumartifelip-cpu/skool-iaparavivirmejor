@@ -32,7 +32,7 @@ await check("La página de entrar carga", async () => {
 
 for (const path of [
   "/community", "/classroom", "/members", "/settings", "/perfil", "/logros", "/about", "/calendar", "/album", "/tienda",
-  "/juego", "/juego/temporada", "/juego/ciudad", "/juego/carta", "/juego/retos", "/juego/tienda", "/juego/personajes",
+  "/juego", "/juego/temporada", "/juego/ciudad", "/juego/carta", "/juego/retos", "/juego/tienda", "/juego/personajes", "/juego/objetivos",
   "/leaderboards", "/map", "/search", "/ver/x", "/classroom/x", "/community/x", "/members/x", "/album/gestionar", "/juego/division",
   "/juego/pasaporte", "/juego/como", "/juego/personajes", "/juego/tienda", "/juego/admin", "/juego/ataque/x", "/juego/defender/x",
 ]) {

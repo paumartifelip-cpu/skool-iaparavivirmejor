@@ -1,5 +1,5 @@
 import PathLocked from "@/components/game/PathLocked";
-import { learnedOf, pathGate } from "@/lib/game-path";
+import { pathGate } from "@/lib/game-path";
 import Link from "next/link";
 import CardStage from "@/components/club/CardStage";
 import GameScreen from "@/components/game/GameScreen";
@@ -22,7 +22,7 @@ const WHERE: Record<string, [string, string]> = {
 export default async function CartaPage() {
   const user = await requireUser();
   const gate = pathGate(user, "carta");
-  if (gate) return <PathLocked step={gate} lessons={learnedOf(user.id).lessons} />;
+  if (gate) return <PathLocked step={gate} />;
   const card = playerCard(user.id)!;
   const designs = [...ownedItems(user.id)].filter((i) => i.startsWith("design:")).map((i) => i.slice(7));
   const next = (Object.values(TIERS).find((t) => t.min > card.media) ?? null) as (typeof TIERS)[keyof typeof TIERS] | null;

@@ -1,0 +1,96 @@
+import "server-only";
+import { randomBytes } from "node:crypto";
+import { db, tx } from "./db";
+import { UserError } from "./errors";
+import { claimedGoals, GOALS, stepOf, type GoalId, type Reward } from "./game-path";
+import { givePack } from "./vm";
+
+/**
+ * Primeros pasos: comprobar cada objetivo y entregar su premio (docs/juego-vuelta-al-mundo.md, 9.0).
+ * Van en orden: solo se puede reclamar el siguiente. Al reclamarlo se abre la parte del juego que trae.
+ */
+
+const n = (sql: string, ...args: string[]) => (db.prepare(sql).get(...args) as { n: number }).n;
+
+/** Cuánto llevas de cada objetivo (have/need). */
+function progress(userId: string): Record<GoalId, [number, number]> {
+  return {
+    pais: [n("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND status = 'terminado' AND won = 1", userId), 1],
+    sobre: [n("SELECT COUNT(*) AS n FROM vm_packs WHERE user_id = ? AND opened_at IS NOT NULL", userId), 1],
+    lecciones: [n("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ?", userId), 3],
+    reto: [n("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND kind = 'reto'", userId), 1],
+    puzle: [n("SELECT COUNT(*) AS n FROM sbc_claims WHERE user_id = ?", userId), 1],
+    curso: [
+      n("SELECT COUNT(*) AS n FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.course_id IS NOT NULL AND u.earned_at IS NOT NULL", userId),
+      1,
+    ],
+    partidas: [n("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND status IN ('terminado', 'esperando')", userId), 10],
+    nivel: [n("SELECT COUNT(*) AS n FROM user_cards WHERE user_id = ? AND level > 1", userId), 1],
+  };
+}
+
+export type GoalView = (typeof GOALS)[number] & {
+  n: number;
+  have: number;
+  needN: number;
+  state: "hecho" | "reclamar" | "ahora" | "luego";
+  opensName: string;
+  opensEmoji: string;
+  rewardText: string;
+};
+
+export const rewardText = (r: Reward) =>
+  [r.card ? "un personaje" : "", r.packs ? (r.packs === 1 ? "1 sobre" : `${r.packs} sobres`) : "", r.coins ? `${r.coins} monedas` : ""].filter(Boolean).join(" + ");
+
+/** Los Primeros pasos de un alumno: hechos, el que toca (o listo para reclamar) y los que vienen. */
+export function goalsOf(userId: string): GoalView[] {
+  const claimed = claimedGoals(userId);
+  const p = progress(userId);
+  let current = false;
+  return GOALS.map((g, i) => {
+    const [have, needN] = p[g.id];
+    let state: GoalView["state"];
+    if (claimed.has(g.id)) state = "hecho";
+    else if (!current) {
+      current = true;
+      state = have >= needN ? "reclamar" : "ahora";
+    } else state = "luego";
+    const s = stepOf(g.opens);
+    return { ...g, n: i + 1, have: Math.min(have, needN), needN, state, opensName: s.name, opensEmoji: s.emoji, rewardText: rewardText(g.reward) };
+  });
+}
+
+/** El objetivo que toca ahora (o null si ya los ha hecho todos). */
+export const nextGoal = (userId: string) => goalsOf(userId).find((g) => g.state === "reclamar" || g.state === "ahora") ?? null;
+
+/** Un personaje común al azar que aún no tienes (el premio del primer objetivo). */
+function giftCard(userId: string) {
+  const c = db
+    .prepare(
+      `SELECT k.id, k.name FROM cards k LEFT JOIN courses c ON c.id = k.course_id
+       WHERE k.active = 1 AND k.rarity = 'comun' AND (k.course_id IS NULL OR c.published = 1)
+         AND k.id NOT IN (SELECT card_id FROM user_cards WHERE user_id = ?)
+       ORDER BY RANDOM() LIMIT 1`,
+    )
+    .get(userId) as { id: string; name: string } | undefined;
+  if (!c) return null;
+  db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(randomBytes(8).toString("hex"), userId, c.id);
+  return c.name;
+}
+
+/** Reclama el premio del objetivo que toca. Devuelve qué te ha dado y qué se ha abierto. */
+export function claimGoal(userId: string, goalId: unknown) {
+  return tx(() => {
+    const g = goalsOf(userId).find((x) => x.id === goalId);
+    if (!g) throw new UserError("Ese objetivo no existe.");
+    if (g.state === "hecho") throw new UserError("Ya tienes este premio.");
+    if (g.state !== "reclamar") throw new UserError(g.state === "luego" ? "Primero el objetivo anterior." : `Aún te falta: ${g.goal.toLowerCase()}.`);
+    db.prepare("INSERT INTO objective_claims (user_id, goal) VALUES (?, ?)").run(userId, g.id);
+    const card = g.reward.card ? giftCard(userId) : null;
+    for (let i = 1; i <= (g.reward.packs ?? 0); i++) givePack(userId, "objetivo", `${g.id}:${i}`);
+    if (g.reward.coins)
+      db.prepare("INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'objetivo', ?, ?)").run(userId, g.reward.coins, g.id, `Objetivo: ${g.goal}`);
+    db.prepare("INSERT OR IGNORE INTO path_open (user_id, step) VALUES (?, ?)").run(userId, g.opens);
+    return { reward: card ? g.rewardText.replace("un personaje", card) : g.rewardText, opens: g.opensName, emoji: g.opensEmoji, href: stepOf(g.opens).href };
+  });
+}

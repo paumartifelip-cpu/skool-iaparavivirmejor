@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GAME_NAV, gameNavFor } from "@/lib/game-nav";
+import { gameNavFor } from "@/lib/game-nav";
 
 /**
  * Cada pantalla del juego, como un juego en la consola:
@@ -34,7 +33,6 @@ export default function GameScreen({
   const me = gameNavFor(path);
   return (
     <div className="space-y-8">
-      <GameSwitcher current={me?.href} />
       {bare ? null : compact ? (
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -80,22 +78,5 @@ export default function GameScreen({
       )}
       {children}
     </div>
-  );
-}
-
-/** Arriba de cada pantalla del juego: volver a tu camino (todo está en un solo camino que se abre aprendiendo). */
-function GameSwitcher({ current }: { current?: string }) {
-  const me = GAME_NAV.find((g) => g.href === current);
-  return (
-    <nav className="flex items-center gap-3" aria-label="Juego">
-      <Link href="/juego#camino" className="ps-sel flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white/85 hover:bg-white/20">
-        <span className="text-[18px] leading-none">‹</span> Tu camino
-      </Link>
-      {me && (
-        <span className="flex items-center gap-2 text-[14px] text-white/55">
-          <span className="text-[18px]">{me.emoji}</span> {me.name}
-        </span>
-      )}
-    </nav>
   );
 }
