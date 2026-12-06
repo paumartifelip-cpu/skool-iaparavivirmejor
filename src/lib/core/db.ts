@@ -2,6 +2,7 @@ import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
+import { cache as perRequestCache } from "react";
 import { LOCKDOWN_SQL, SCHEMA_SQL, SCHEMA_VERSION } from "@/lib/core/db-schema";
 import { hashPassword } from "@/lib/auth/password";
 import { SEED_CARD_FOCUS, SEED_CARD_RARITY, SEED_COURSES } from "@/lib/core/seed-data";
@@ -116,9 +117,73 @@ async function conn(): Promise<Sql> {
   return client();
 }
 
+// Para medir: DB_PROFILE=1 escribe en la consola cada consulta y lo que tarda (nunca los valores).
+const profile = !!process.env.DB_PROFILE;
+
+/**
+ * Un viaje en vez de dos: si cada valor lleva su tipo (texto o número), Postgres no tiene que «describir» la
+ * consulta antes de ejecutarla. Con la base de datos lejos (40 ms por viaje) es la mitad del tiempo.
+ * Si una consulta no acepta los tipos (p. ej. un texto donde la columna es un número), se repite sin tipos
+ * y se recuerda para la próxima. Dentro de una transacción no se prueba (un error la anularía entera).
+ */
+const untyped = new Set<string>();
+const TYPE_ERRORS = new Set(["42883", "42804", "42725", "42P18"]);
+const typed = (c: Sql, params: Param[]) =>
+  params.map((p) => (typeof p === "string" ? c.typed(p, 25) : typeof p === "number" ? c.typed(p, Number.isInteger(p) ? 20 : 701) : p));
+
+async function run(c: Sql, sql: string, params: Param[], inTx: boolean) {
+  const text = toPg(sql);
+  if (inTx || !params.length || untyped.has(sql)) return c.unsafe(text, params as never[]);
+  try {
+    return await c.unsafe(text, typed(c, params) as never[]);
+  } catch (e) {
+    if (!TYPE_ERRORS.has((e as { code?: string }).code ?? "")) throw e;
+    untyped.add(sql);
+    return c.unsafe(text, params as never[]);
+  }
+}
+
+/**
+ * Memoria de cada petición: si una página pide lo mismo dos veces (la cabecera y la página, por ejemplo),
+ * la segunda vez no se va a la base de datos. Cualquier escritura la invalida (también las de otras peticiones),
+ * así que nunca se lee algo viejo después de cambiarlo. Dentro de una transacción siempre se pregunta.
+ */
+const READ = /^\s*select\b/i;
+let writes = 0;
+const requestReads = perRequestCache(() => new Map<string, { gen: number; rows: Promise<postgres.RowList<postgres.Row[]>> }>());
+
 async function query(sql: string, params: Param[]) {
+  if (current.getStore() || !READ.test(sql)) {
+    let changed = true;
+    try {
+      const r = await send(sql, params);
+      // Un «inserta si no existe» que ya existía no cambia nada: la memoria sigue valiendo.
+      changed = READ.test(sql) || r.count !== 0;
+      return r;
+    } finally {
+      if (changed && !READ.test(sql)) writes++;
+    }
+  }
+  const reads = requestReads();
+  const key = `${sql}\u0000${JSON.stringify(params)}`;
+  const hit = reads.get(key);
+  if (hit && hit.gen === writes) return hit.rows;
+  const rows = send(sql, params);
+  reads.set(key, { gen: writes, rows });
+  rows.catch(() => reads.delete(key));
+  return rows;
+}
+
+async function send(sql: string, params: Param[]) {
+  const inTx = !!current.getStore();
   const c = await conn();
-  return c.unsafe(toPg(sql), params as never[]);
+  if (!profile) return run(c, sql, params, inTx);
+  const t0 = performance.now();
+  try {
+    return await run(c, sql, params, inTx);
+  } finally {
+    console.log(`[db] ${(performance.now() - t0).toFixed(1)}ms ${sql.replace(/\s+/g, " ").trim().slice(0, 140)}`);
+  }
 }
 
 export const db = {
@@ -149,12 +214,14 @@ export async function tx<T>(fn: () => Promise<T>): Promise<T> {
   if (current.getStore()) return fn();
   await ready();
   const c = await client();
+  const before = writes;
   return (await c.begin(async (t) => {
     // Nadie se queda esperando para siempre: si algo se atasca, se cancela y el alumno ve «vuelve a intentarlo».
     await t.unsafe("SET LOCAL lock_timeout = '10s'; SET LOCAL statement_timeout = '15s'; SET LOCAL idle_in_transaction_session_timeout = '20s'");
     await t.unsafe("SELECT pg_advisory_xact_lock(7071)");
     return current.run(t as unknown as Sql, fn);
-  })) as T;
+    // Al terminar (o deshacerse) se vuelve a invalidar, por si alguien leyó entre medias. Si no cambió nada, no hace falta.
+  }).finally(() => writes !== before && writes++)) as T;
 }
 
 /** Prepara la base de datos la primera vez (estructura, protección y datos iniciales). Solo hace algo si hace falta. */

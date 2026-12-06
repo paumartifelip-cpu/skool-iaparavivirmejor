@@ -11,15 +11,17 @@ import { pendingNotices, syncUnlocks, welcomeBack } from "@/lib/game/unlocks";
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  await touchUser(user.id);
-  await welcomeBack(user.id);
-  await checkAchievements(user.id);
-  await syncUnlocks(user);
-  const notices = await pendingNotices(user.id);
-  const celebrations = await pendingCelebrations(user.id, await xpOf(user.id));
+  // Primero lo que apunta cosas (día, regalos, logros, desbloqueos); luego se lee todo a la vez.
+  if (await touchUser(user.id)) await welcomeBack(user.id);
+  await Promise.all([checkAchievements(user.id), syncUnlocks(user)]);
+  const [notices, celebrations, streak] = await Promise.all([
+    pendingNotices(user.id),
+    xpOf(user.id).then((xp) => pendingCelebrations(user.id, xp)),
+    streakOf(user.id),
+  ]);
   return (
     <>
-      <Header user={user} streak={(await streakOf(user.id)).current} />
+      <Header user={user} streak={streak.current} />
       <main className="mx-auto max-w-[1120px] px-5 pb-28 pt-8 md:py-10">{children}</main>
       <EasterEggs />
       <ProfileSaver email={user.email} name={user.name} avatar={user.avatar} />

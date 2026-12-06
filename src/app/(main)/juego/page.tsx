@@ -48,45 +48,50 @@ export default async function JuegoPage() {
   const now = serverTime();
   const team = await ensureMember(user);
   const open = await unlocksOf(user);
-  if (open.personajes) await autoFive(user.id);
-  const view = await mapView(team);
+  // Primero lo que apunta cosas; luego todo lo que se lee va a la vez (cada consulta no espera a la anterior).
+  await Promise.all([
+    open.personajes ? autoFive(user.id) : null,
+    open.racha && team ? applyProtectors(user.id, mondayOf(new Date(now).toISOString().slice(0, 10))) : null,
+  ]);
+  const [view, done, max, approved, defenses, waitingRows, playing, news, recent, powers, five, mine, packs, streakInfo, protectors, notices, unlockScreens, intros, goal, quiet] =
+    await Promise.all([
+      mapView(team),
+      attacksToday(user.id),
+      attacksPerDay(user.id),
+      approvedCount(),
+      myDefenses(user),
+      db.prepare("SELECT id, country, deadline FROM vm_attacks WHERE user_id = ? AND status = 'esperando' ORDER BY deadline").all(user.id) as Promise<
+        { id: string; country: string; deadline: string }[]
+      >,
+      db.prepare("SELECT id, country FROM vm_attacks WHERE user_id = ? AND status = 'jugando'").get(user.id) as Promise<
+        { id: string; country: string } | undefined
+      >,
+      worldNews(6),
+      myRecent(user.id, 4),
+      powersOf(user.id),
+      open.personajes ? fiveOf(user.id) : ([] as string[]),
+      open.personajes ? myCards(user.id) : ([] as Awaited<ReturnType<typeof myCards>>),
+      unopenedPacks(user.id),
+      open.racha ? streakOf(user.id) : null,
+      team ? protectorsOf(user.id) : 0,
+      db
+        .prepare("SELECT emoji, title, href, created_at FROM game_notices WHERE user_id = ? AND code LIKE 'vm:%' AND code NOT LIKE 'vm:win:%' AND code NOT LIKE 'vm:lost:%' AND created_at >= datetime('now', '-3 days') ORDER BY created_at DESC LIMIT 4")
+        .all(user.id) as Promise<{ emoji: string; title: string; href: string | null; created_at: string }[]>,
+      newUnlocks(user),
+      open.personajes ? pendingIntros(user) : [],
+      // Lo primero que ves: qué hacer ahora (Primeros pasos)
+      admin ? null : nextGoal(user.id),
+      // Desgaste: si nadie del equipo estudia en 3 días, vuestros países pierden defensa cada noche. Se avisa antes y mientras pasa.
+      team ? teamQuietDays(team) : null,
+    ]);
   const almost = team ? almostThere(team, view.countries) : [];
-  const done = await attacksToday(user.id);
-  const max = await attacksPerDay(user.id);
   const left = Math.max(0, max - done);
-  const enough = await approvedCount() >= QUESTIONS;
-  const defenses = await myDefenses(user);
-  const waiting = (
-    await db.prepare("SELECT id, country, deadline FROM vm_attacks WHERE user_id = ? AND status = 'esperando' ORDER BY deadline").all(user.id) as {
-      id: string;
-      country: string;
-      deadline: string;
-    }[]
-  ).map((r) => ({ ...r, hours: Math.max(0, Math.round((Date.parse(r.deadline.replace(" ", "T") + "Z") - now) / 36e5)) }));
-  const playing = await db.prepare("SELECT id, country FROM vm_attacks WHERE user_id = ? AND status = 'jugando'").get(user.id) as { id: string; country: string } | undefined;
-  const news = await worldNews(6);
-  const recent = await myRecent(user.id, 4);
-  const powers = await powersOf(user.id);
+  const enough = approved >= QUESTIONS;
+  const waiting = waitingRows.map((r) => ({ ...r, hours: Math.max(0, Math.round((Date.parse(r.deadline.replace(" ", "T") + "Z") - now) / 36e5)) }));
   const vista = team && powers.vista ? weakest(team, powers.vista.value, view.countries) : [];
-  const five = open.personajes ? await fiveOf(user.id) : [];
-  const mine = open.personajes ? await myCards(user.id) : [];
   // En el orden en que los has puesto
   const cards = five.map((id) => mine.find((c) => c.id === id)).filter((c) => !!c);
-  const packs = await unopenedPacks(user.id);
-  if (open.racha && team) await applyProtectors(user.id, mondayOf(new Date(now).toISOString().slice(0, 10)));
-  const streak = open.racha ? (await streakOf(user.id)).current : 0;
-  const protectors = team ? await protectorsOf(user.id) : 0;
-  const notices = (
-    await db
-            .prepare("SELECT emoji, title, href, created_at FROM game_notices WHERE user_id = ? AND code LIKE 'vm:%' AND code NOT LIKE 'vm:win:%' AND code NOT LIKE 'vm:lost:%' AND created_at >= datetime('now', '-3 days') ORDER BY created_at DESC LIMIT 4")
-            .all(user.id) as { emoji: string; title: string; href: string | null; created_at: string }[]
-  );
-  const unlockScreens = await newUnlocks(user);
-  const intros = open.personajes ? await pendingIntros(user) : [];
-  // Lo primero que ves: qué hacer ahora (Primeros pasos)
-  const goal = admin ? null : await nextGoal(user.id);
-  // Desgaste: si nadie del equipo estudia en 3 días, vuestros países pierden defensa cada noche. Se avisa antes y mientras pasa.
-  const quiet = team ? await teamQuietDays(team) : null;
+  const streak = streakInfo?.current ?? 0;
 
   return (
     <div className="space-y-10">

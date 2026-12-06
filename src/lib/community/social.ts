@@ -39,11 +39,24 @@ export async function levelOf(userId: string): Promise<number> {
 }
 
 /** Marca al usuario como conectado (como mucho una vez por minuto). */
-export async function touchUser(userId: string) {
-  await db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, schoolDay());
-  await db.prepare(
-        "UPDATE users SET last_seen_at = datetime('now') WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < datetime('now', '-1 minute'))"
-      ).run(userId);
+// Lo que ya se apuntó en esta copia de la web (cada página no tiene que volver a escribirlo).
+const touched = new Map<string, { day: string; at: number }>();
+
+/** Apunta el día (para la racha) y la última visita, como mucho una vez por minuto. Devuelve si es la primera visita del día aquí. */
+export async function touchUser(userId: string): Promise<boolean> {
+  const day = schoolDay();
+  const now = Date.now();
+  const last = touched.get(userId);
+  if (last && last.day === day && now - last.at < 60_000) return false;
+  if (touched.size > 5000) touched.clear();
+  touched.set(userId, { day, at: now });
+  await Promise.all([
+    last?.day === day ? null : db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, day),
+    db.prepare(
+      "UPDATE users SET last_seen_at = datetime('now') WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < datetime('now', '-1 minute'))"
+    ).run(userId),
+  ]);
+  return last?.day !== day;
 }
 
 // ---------- Comunidad ----------

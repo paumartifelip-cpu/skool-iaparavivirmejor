@@ -166,12 +166,20 @@ export async function cinemaExtras(userId: string): Promise<Record<string, Cinem
        FROM courses c`
       )
       .all(userId, userId, userId) as ({ id: string; firstVideoLesson: string | null } & Omit<CinemaExtra, "nextTitle" | "nextVideo" | "firstVideo">)[];
-  const lesson = db.prepare("SELECT title, video_url FROM lessons WHERE id = ?");
-  const get = async (id: string | null) => (id ? (await lesson.get(id) as { title: string; video_url: string | null } | undefined) : undefined);
+  // Títulos y vídeos de todas esas lecciones en UNA consulta (antes era una por lección: 80 viajes a la base de datos).
+  const ids = [...new Set(rows.flatMap((r) => [r.nextLesson, r.firstVideoLesson]).filter((x): x is string => !!x))];
+  const info = new Map<string, { title: string; video_url: string | null }>();
+  if (ids.length) {
+    const found = (await db
+      .prepare(`SELECT id, title, video_url FROM lessons WHERE id IN (${ids.map(() => "?").join(",")})`)
+      .all(...ids)) as { id: string; title: string; video_url: string | null }[];
+    for (const l of found) info.set(l.id, l);
+  }
+  const get = (id: string | null) => (id ? info.get(id) : undefined);
   const out: [string, CinemaExtra][] = [];
   for (const { id, firstVideoLesson, ...rest } of rows) {
-    const next = await get(rest.nextLesson);
-    out.push([id, { ...rest, nextTitle: next?.title ?? null, nextVideo: next?.video_url ?? null, firstVideo: (await get(firstVideoLesson))?.video_url ?? null }]);
+    const next = get(rest.nextLesson);
+    out.push([id, { ...rest, nextTitle: next?.title ?? null, nextVideo: next?.video_url ?? null, firstVideo: get(firstVideoLesson)?.video_url ?? null }]);
   }
   return Object.fromEntries(out);
 }

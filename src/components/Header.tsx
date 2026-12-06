@@ -21,18 +21,19 @@ export default async function Header({
   user: User;
   streak: number;
 }) {
-  const community = await getCommunity();
-  const coins = await balanceOf(user.id);
-  // El punto rojo del cofre solo si la tienda ya está abierta (si no, llevaría a un candado).
-  const chestReady = (await pathIsOpen(user, "tienda")) && (await chestReadyAt(user.id)) === null;
-  const season = await seasonState(user.id);
+  // Todo a la vez: cada consulta no espera a la anterior.
+  const [community, coins, chestReady, season, frameRow, unread] = await Promise.all([
+    getCommunity(),
+    balanceOf(user.id),
+    // El punto rojo del cofre solo si la tienda ya está abierta (si no, llevaría a un candado).
+    Promise.all([pathIsOpen(user, "tienda"), chestReadyAt(user.id)]).then(([open, at]) => open && at === null),
+    seasonState(user.id),
+    db.prepare("SELECT frame FROM users WHERE id = ?").get(user.id) as Promise<{ frame: string | null } | undefined>,
+    unreadNotifications(user.id),
+  ]);
   const prizes = season.tiers.some((t) => t.reached && !t.claimed);
   const gameNews = prizes;
-  const frame =
-    (
-      await db.prepare("SELECT frame FROM users WHERE id = ?").get(user.id) as
-        { frame: string | null } | undefined
-    )?.frame ?? null;
+  const frame = frameRow?.frame ?? null;
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-black/[.06] bg-white/75 backdrop-blur-xl backdrop-saturate-150">
@@ -99,7 +100,7 @@ export default async function Header({
                 <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full border-2 border-white bg-[#ff3b30]" />
               )}
             </Link>
-            <NotificationBell unread={await unreadNotifications(user.id)} />
+            <NotificationBell unread={unread} />
             <UserMenu user={user} frame={frame} />
           </div>
         </div>
