@@ -9,11 +9,11 @@ export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/classroom");
   const community = getCommunity();
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#050b1e] text-white">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[linear-gradient(180deg,#f7f9ff_0%,#eef2fb_100%)] text-[#0b1020]">
       {/* Luces del fondo */}
-      <span aria-hidden className="login-glow pointer-events-none absolute -left-[20%] top-[-30%] h-[80vh] w-[80vw] rounded-full bg-[radial-gradient(closest-side,rgba(10,132,255,.45),transparent)] blur-2xl" />
-      <span aria-hidden className="login-glow2 pointer-events-none absolute -right-[25%] bottom-[-35%] h-[85vh] w-[85vw] rounded-full bg-[radial-gradient(closest-side,rgba(91,43,224,.4),transparent)] blur-2xl" />
-      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[45vh] bg-[radial-gradient(120%_70%_at_50%_100%,rgba(10,132,255,.18),transparent)]" />
+      <span aria-hidden className="login-glow pointer-events-none absolute -left-[20%] top-[-30%] h-[80vh] w-[80vw] rounded-full bg-[radial-gradient(closest-side,rgba(10,132,255,.22),transparent)] blur-2xl" />
+      <span aria-hidden className="login-glow2 pointer-events-none absolute -right-[25%] bottom-[-35%] h-[85vh] w-[85vw] rounded-full bg-[radial-gradient(closest-side,rgba(140,110,255,.22),transparent)] blur-2xl" />
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[45vh] bg-[radial-gradient(120%_70%_at_50%_100%,rgba(10,132,255,.10),transparent)]" />
 
       <header className="relative flex items-center justify-between px-8 py-6">
         <div className="flex items-center gap-3">
@@ -21,7 +21,7 @@ export default async function LoginPage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={community.avatar} alt="" className="h-10 w-10 rounded-xl object-cover" />
           )}
-          <span className="text-[16px] font-semibold text-white/85">{community.name}</span>
+          <span className="text-[16px] font-semibold text-[#0b1020]/80">{community.name}</span>
         </div>
         <Clock />
       </header>
