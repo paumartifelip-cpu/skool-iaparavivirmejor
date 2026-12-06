@@ -51,23 +51,16 @@ export const EXTRA_ATTACK_PRICE = 40;
 export const MAX_EXTRA_BUY = 2;
 
 // ---------- Ciudades ----------
-/** Cuando tu equipo conquista un país, cada jugador puede comprar ciudades en él. Funcionan mientras el país sea de tu equipo. */
-export type CityKind = "mercado" | "puerto" | "fortaleza" | "universidad";
-export const CITIES: Record<CityKind, { emoji: string; name: string; text: string; factor: number; bg: string }> = {
-  mercado: { emoji: "🏪", name: "Mercado", text: "+3 monedas cada día. Se guardan hasta 3 días: ven a recogerlas", factor: 1, bg: "linear-gradient(150deg,#b86e00,#3a2300)" },
-  puerto: { emoji: "⚓", name: "Puerto", text: "+1 ataque al día (como mucho +2 con todos tus puertos)", factor: 1.5, bg: "linear-gradient(150deg,#0a5fb4,#071c3a)" },
-  fortaleza: { emoji: "🏰", name: "Fortaleza", text: "Al comprarla, el país gana +4 de defensa al momento", factor: 1, bg: "linear-gradient(150deg,#5b5f6b,#1b1d24)" },
-  universidad: { emoji: "🎓", name: "Universidad", text: "1 sobre gratis cada semana (como mucho 2 a la semana)", factor: 1.5, bg: "linear-gradient(150deg,#6b2fd1,#1d0d45)" },
-};
-export const CITY_KINDS = Object.keys(CITIES) as CityKind[];
-/** Precio según el tamaño del país (1 pequeño … 5 enorme). */
-const CITY_BASE = [0, 80, 120, 180, 250, 350];
-export const cityPrice = (kind: CityKind, tier: number) => Math.round((CITY_BASE[tier] * CITIES[kind].factor) / 10) * 10;
-export const MARKET_COINS = 3;
-export const MARKET_MAX_DAYS = 3;
-export const MAX_PORT_ATTACKS = 2;
-export const FORT_DEFENSE = 4;
-export const MAX_UNI_PACKS = 2;
+/**
+ * Cuando tu equipo conquista un país, puedes comprar sus ciudades (1 o 2 por país, vm-city-names.ts).
+ * Cada ciudad te da monedas cada día mientras el país sea de tu equipo. Se guardan hasta 3 días: ven a recogerlas.
+ * Precio según el tamaño del país (1 pequeño … 5 enorme); la segunda ciudad cuesta y da un 30 % menos.
+ */
+const CITY_BASE = [0, 60, 120, 250, 500, 1000];
+export const cityPrice = (tier: number, index: number) => Math.round((CITY_BASE[tier] * (index ? 0.7 : 1)) / 10) * 10;
+/** Lo que da al día: se paga sola en unos 25 días. */
+export const cityCoins = (tier: number, index: number) => Math.max(2, Math.round(cityPrice(tier, index) / 25));
+export const CITY_MAX_DAYS = 3;
 export const MAX_OPEN_RETOS = 5;
 export const QUESTIONS = 5;
 export const QUESTION_MS = 20_000;

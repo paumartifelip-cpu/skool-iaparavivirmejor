@@ -89,10 +89,10 @@ async function vmBuyExtraImpl() {
   return { balance: balanceOf(user.id) };
 }
 
-async function vmBuyCityImpl(country: string, kind: string) {
+async function vmBuyCityImpl(country: string, city: string) {
   const user = await player();
   if (user.role === "admin") throw new UserError("Los administradores no juegan: solo miran.");
-  const r = buyCity(user.id, country, kind);
+  const r = buyCity(user.id, country, city);
   revalidatePath("/juego");
   return { ...r, balance: balanceOf(user.id) };
 }

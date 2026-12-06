@@ -346,18 +346,12 @@ Las Leyendas no se compran: solo salen en sobres.
 
 **Se abre cuando tu equipo conquista su primer país.** Antes sale con candado.
 
-- En cada país de tu equipo, cada jugador puede comprar **4 ciudades**, una de cada tipo. Son suyas (no del equipo).
-- Precio según el tamaño del país: 80 / 120 / 180 / 250 / 350 monedas *(ajustable)*; Puerto y Universidad cuestan ×1,5.
+- Cada país tiene **sus ciudades reales: 1 o 2 como máximo** (por ejemplo, España: Madrid y Barcelona; Francia: París y Marsella; Andorra: Andorra la Vella). La lista está en src/lib/vm-city-names.ts.
+- En los países de tu equipo, cada jugador puede comprar esas ciudades. Son suyas (no del equipo).
+- **Cada ciudad da monedas cada día.** Se guardan hasta 3 días: hay que ir a recogerlas.
+- Precio según el tamaño del país: 60 / 120 / 250 / 500 / 1.000 monedas; la segunda ciudad cuesta un 30 % menos. Cada ciudad da al día lo que cuesta entre 25 (como mínimo 2): se paga sola en unos 25 días.
 - **Solo funcionan mientras el país sea de tu equipo.** Si os lo quitan, quedan **ocupadas** (no dan nada) hasta que lo recuperéis. No se devuelve el dinero.
-
-| Ciudad | Ventaja |
-|---|---|
-| 🏪 **Mercado** | +3 monedas al día. Se guardan hasta 3 días: hay que ir a recogerlas |
-| ⚓ **Puerto** | +1 ataque al día (como mucho +2 con todos tus puertos) |
-| 🏰 **Fortaleza** | Al comprarla, el país gana +4 de defensa al momento (sin pasar del máximo) |
-| 🎓 **Universidad** | 1 sobre gratis cada semana (como mucho 2 a la semana) |
-
-La antigua «Tu ciudad» (edificios del juego de la tirada) desaparece: los niveles que ya tenía cada uno siguen contando en la tirada.
+- Ya no hay tipos de ciudad (Mercado, Puerto, Fortaleza, Universidad): se quitaron en diciembre de 2026. La antigua «Tu ciudad» con edificios también se quitó.
 
 ### 6.3 Vender en la tienda
 

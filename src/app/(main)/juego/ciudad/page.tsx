@@ -25,7 +25,7 @@ export default async function CiudadPage({ searchParams }: PageProps<"/juego/ciu
       <div>
         <h1 className="text-[40px] font-semibold leading-none tracking-[-0.04em] sm:text-[48px]">Ciudades</h1>
         <p className="mt-3 max-w-[680px] text-[17px] text-white/65">
-          Cuando conquistáis un país, ya puedes comprar diferentes ciudades de ese país, y cada una te da una ventaja. Funcionan mientras el país sea de tu equipo: si os lo quitan, quedan ocupadas hasta que lo recuperéis.
+          Cuando tu equipo conquista un país, puedes comprar sus ciudades. Cada ciudad te da monedas todos los días mientras el país sea vuestro: si os lo quitan, queda ocupada hasta que lo recuperéis.
         </p>
       </div>
       <VmCities view={view} coins={coins} focus={typeof pais === "string" ? pais : undefined} locked={!view.countries.length && !view.occupied.length} />
