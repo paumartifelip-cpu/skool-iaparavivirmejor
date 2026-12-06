@@ -41,7 +41,7 @@ yarn-error.log*
 next-env.d.ts
 
 # datos locales (base de datos y archivos subidos)
-/storage/
+/storage
 !.env.example
 
 # bases de datos y copias: nunca a GitHub
