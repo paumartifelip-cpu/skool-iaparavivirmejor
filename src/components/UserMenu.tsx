@@ -44,7 +44,7 @@ export default function UserMenu({ user, frame }: { user: User; frame?: string |
             Mis logros y racha
           </Link>
           <Link href="/album" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
-            Mi álbum de cromos
+            Mi colección de personajes
           </Link>
           <Link href="/about" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
             Acerca de la escuela

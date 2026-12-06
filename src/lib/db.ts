@@ -292,6 +292,11 @@ function addColumn(db: DatabaseSync, table: string, column: string, def: string)
 }
 
 function migrate(db: DatabaseSync) {
+  // Personajes de curso: comprarlos ya no es acabar el curso. earned_at = cuándo lo acabó (es su certificado).
+  if (!(db.prepare("PRAGMA table_info(user_cards)").all() as { name: string }[]).some((c) => c.name === "earned_at")) {
+    db.exec("ALTER TABLE user_cards ADD COLUMN earned_at TEXT");
+    db.exec("UPDATE user_cards SET earned_at = unlocked_at WHERE card_id IN (SELECT id FROM cards WHERE course_id IS NOT NULL)");
+  }
   addColumn(db, "users", "location", "TEXT");
   addColumn(db, "users", "lat", "REAL");
   addColumn(db, "users", "lng", "REAL");
@@ -301,6 +306,7 @@ function migrate(db: DatabaseSync) {
   addColumn(db, "community", "price_text", "TEXT NOT NULL DEFAULT ''");
   addColumn(db, "community", "level_names", "TEXT");
   addColumn(db, "users", "last_level", "INTEGER NOT NULL DEFAULT 1");
+  addColumn(db, "users", "last_rank", "INTEGER NOT NULL DEFAULT 0"); // rango único (levels.ts): el último celebrado
   addColumn(db, "courses", "formal_title", "TEXT");
   addColumn(db, "courses", "shelf", "TEXT");
   // Desbloqueo por tiempo (días desde que entró) y lecciones en orden

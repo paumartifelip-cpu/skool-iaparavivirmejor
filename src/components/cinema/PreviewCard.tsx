@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import WatchlistButton from "./WatchlistButton";
+import { levelName } from "@/lib/levels";
 
 export type Preview = {
   courseId: string;
@@ -123,7 +124,7 @@ export default function PreviewCard({ preview, className, children }: { preview:
                 {preview.pct > 0 && <span className="font-bold text-[#46d369]">{preview.pct === 100 ? "Completada" : `${preview.pct} % visto`}</span>}
                 <span className="rounded border border-white/40 px-1.5 text-[11px]">HD</span>
                 <span>{preview.episodes === 0 ? "Próximamente" : `${preview.episodes} ${preview.episodes === 1 ? "episodio" : "episodios"}`}</span>
-                {preview.level && <span className="rounded bg-[#f97316] px-1.5 text-[11px] font-bold text-white">Nivel {preview.level}+</span>}
+                {preview.level && <span className="rounded bg-[#f97316] px-1.5 text-[11px] font-bold text-white">{levelName(preview.level)}+</span>}
               </div>
               {preview.pct > 0 && preview.pct < 100 && (
                 <div className="h-1 overflow-hidden rounded-full bg-white/25">

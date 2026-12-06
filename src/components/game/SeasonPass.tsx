@@ -14,7 +14,7 @@ type Tier = { k: number; reward: TierReward; reached: boolean; claimed: boolean 
 type Row = { id: string; name: string; avatar: string | null; frame: string | null; points: number };
 
 const ICON: Record<TierReward["kind"], IconName> = { coins: "coins", pack: "pack", frame: "frame", card: "star" };
-const SHORT = (r: TierReward) => (r.kind === "coins" ? `${r.amount}` : r.kind === "pack" ? (r.pack === "grande" ? "Sobre grande" : "Sobre") : r.kind === "frame" ? "Marco" : "Cromo");
+const SHORT = (r: TierReward) => (r.kind === "coins" ? `${r.amount}` : r.kind === "pack" ? (r.pack === "grande" ? "Sobre grande" : "Sobre") : r.kind === "frame" ? "Marco" : "Personaje");
 const fmt = (n: number) => n.toLocaleString("es-ES");
 
 /** Anillo de progreso (como los de Actividad del Apple Watch). */
@@ -213,13 +213,13 @@ export default function SeasonPass({
           <GameIcon name="coins" size={14} /> Monedas
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <GameIcon name="pack" size={14} /> Sobre de cromos
+          <GameIcon name="pack" size={14} /> Sobre de personajes
         </span>
         <span className="inline-flex items-center gap-1.5">
           <GameIcon name="frame" size={14} /> Marco para tu foto
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <GameIcon name="star" size={14} /> Cromo de la temporada
+          <GameIcon name="star" size={14} /> Personaje de la temporada
         </span>
       </p>
 
@@ -289,7 +289,7 @@ export default function SeasonPass({
         <p className="flex items-start gap-2">
           <GameIcon name="clock" size={18} className="mt-px shrink-0" />
           <span>
-            Al acabar la temporada, <b className="font-medium text-ink-2">tus cromos y tu nivel se quedan</b>. La ciudad y la clasificación empiezan
+            Al acabar la temporada, <b className="font-medium text-ink-2">tus personajes y tu nivel se quedan</b>. La ciudad y la clasificación empiezan
             de cero, para que cualquiera pueda ganar la siguiente.
           </span>
         </p>

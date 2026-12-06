@@ -195,7 +195,7 @@ export default function UnlockCelebration({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Nuevo cromo"
+      aria-label="Nuevo personaje"
       className="cr-fade fixed inset-0 z-[70] overflow-y-auto overflow-x-hidden text-white"
       style={{
         background:
@@ -251,7 +251,7 @@ export default function UnlockCelebration({
                   Has ganado
                 </p>
                 <p className="mt-2 text-[26px] font-bold sm:text-[30px]">
-                  Un cromo nuevo
+                  Un personaje nuevo
                 </p>
               </div>
             )}
@@ -287,10 +287,10 @@ export default function UnlockCelebration({
                   }
                 >
                   {oro
-                    ? "★ ¡Cromo de oro! ★"
+                    ? "★ ¡Personaje de oro! ★"
                     : plata
-                      ? "✦ ¡Cromo de plata! ✦"
-                      : "✦ ¡Cromo nuevo! ✦"}
+                      ? "✦ ¡Personaje de plata! ✦"
+                      : "✦ ¡Personaje nuevo! ✦"}
                 </span>
               </div>
             )}
@@ -396,7 +396,7 @@ export default function UnlockCelebration({
               onClick={open}
               className="cr-pulse rounded-full bg-white px-6 py-3 text-[15px] font-bold text-[#151726] shadow-[0_0_30px_rgba(123,108,255,.6)]"
             >
-              👆 Toca el cromo para descubrirlo
+              👆 Toca el personaje para descubrirlo
             </button>
           )}
         </div>
@@ -417,12 +417,12 @@ export default function UnlockCelebration({
               ¡Ya es tuyo para siempre!
               {oro && (
                 <span className="mt-1 block font-semibold text-[#ffd34d]">
-                  Es de los cromos más raros del álbum.
+                  Es de los personajes más raros de la colección.
                 </span>
               )}
               {plata && (
                 <span className="mt-1 block font-semibold text-[#e4ecf7]">
-                  Es uno de los pocos cromos de plata.
+                  Es uno de los pocos personajes de plata.
                 </span>
               )}
             </p>
@@ -471,7 +471,7 @@ export default function UnlockCelebration({
                 href="/album"
                 className="rounded-full border border-white/25 px-4 py-2.5 text-sm font-bold hover:bg-white/10"
               >
-                Ver mi álbum
+                Ver mi colección
               </Link>
             </div>
             {origin && (
@@ -481,7 +481,7 @@ export default function UnlockCelebration({
               >
                 <ShareButtons
                   url={`${origin}/cromo/${unlockedId}`}
-                  text={`¡He conseguido el cromo «${card.name}»! 🎴`}
+                  text={`¡He conseguido el personaje «${card.name}»! 🎴`}
                 />
               </div>
             )}

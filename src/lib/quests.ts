@@ -39,7 +39,7 @@ const WEEKLY_POOL: Def[] = [
   { code: "w-comentarios", emoji: "💬", text: (g) => `Escribe ${g} comentarios útiles`, goal: 5, counter: C.comments },
   { code: "w-dias", emoji: "🔥", text: (g) => `Entra ${g} días distintos`, goal: 5, counter: C.activeDays },
   { code: "w-tests", emoji: "🧠", text: (g) => `Aprueba ${g} tests`, goal: 3, counter: C.quizzes },
-  { code: "w-cromo", emoji: "🎴", text: () => "Consigue un cromo nuevo (termina un curso)", goal: 1, counter: C.cards },
+  { code: "w-cromo", emoji: "🎴", text: () => "Consigue un personaje nuevo (termina un curso)", goal: 1, counter: C.cards },
   { code: "w-ayuda", emoji: "🌟", text: (g) => `Recibe ${g} «me gusta» ayudando a otros`, goal: 5, counter: C.likesReceived },
 ];
 export const WEEKLY_REWARD = 30;

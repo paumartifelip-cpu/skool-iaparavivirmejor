@@ -157,8 +157,7 @@ function Showcase({ m, isMe, isAdmin }: { m: MemberView; isMe: boolean; isAdmin:
           </h2>
           <div className="mt-4 flex flex-wrap gap-2 text-[14px]">
             <span className="rounded-full bg-[#0a84ff] px-3 py-1 font-semibold text-white">
-              Nivel {m.level}
-              {m.levelName ? ` · ${m.levelName}` : ""}
+              Rango {m.levelName ?? m.level}
             </span>
             {m.role === "admin" && <span className="rounded-full bg-[#0a84ff]/10 px-3 py-1 font-semibold text-[#0060c7]">Admin</span>}
             {m.location && <span className="rounded-full bg-black/[.05] px-3 py-1">📍 {m.location}</span>}
@@ -214,7 +213,7 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
         </b>
         <span className="block truncate text-[13px] text-mute">
           {m.role === "admin" ? "Admin · " : ""}
-          {m.levelName ?? `Nivel ${m.level}`}
+          {m.levelName ?? `Rango ${m.level}`}
         </span>
         <span className="mt-1 block truncate text-[12px] text-mute">
           {m.online ? <span className="text-[#16a34a]">● En línea</span> : m.location ? `📍 ${m.location}` : m.seen ? `Activo ${m.seen}` : `Desde el ${m.joined}`}

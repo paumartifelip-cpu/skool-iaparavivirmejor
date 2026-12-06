@@ -17,7 +17,7 @@ export function unlockState(user: Who): FeatureState[] {
   const admin = user.role === "admin";
   // Se abre con el camino del juego (aprendiendo); el texto de lo que falta, también
   const path = new Map(pathOf(user).map((x) => [x.id, x]));
-  const STEP: Record<FeatureId, StepId> = { tirada: "tirada", familias: "familias", piques: "piques", sobres: "tienda", ciudad: "ciudades", pandillas: "pandillas" };
+  const STEP: Record<FeatureId, StepId> = { ciudad: "ciudades" };
   return FEATURES.map((f) => {
     const st = path.get(STEP[f.id])!;
     const left = st.courses ? "Termina tu primer curso" : `Te ${st.left === 1 ? "falta 1 lección" : `faltan ${st.left} lecciones`}`;

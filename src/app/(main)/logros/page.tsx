@@ -11,35 +11,22 @@ import {
   streakOf,
 } from "@/lib/achievements";
 import { requireUser } from "@/lib/auth";
-import {
-  LEVEL_POINTS,
-  levelFor,
-  parseLevelNames,
-  pointsToNext,
-} from "@/lib/levels";
-import { getCommunity } from "@/lib/queries";
+import { rankView } from "@/lib/game-rank";
 import { formatDate } from "@/lib/site";
-import { pointsOf, xpBreakdown } from "@/lib/social";
+import { xpBreakdown } from "@/lib/social";
 import { TIER } from "@/lib/tiers";
 
 export default async function LogrosPage() {
   const user = await requireUser();
-  const xp = pointsOf(user.id);
-  const level = levelFor(xp);
-  const toNext = pointsToNext(xp);
-  const names = parseLevelNames(getCommunity().level_names);
+  const rank = rankView(user.id);
+  const level = rank.rank + 1;
   const stats = statsOf(user.id);
   const streak = streakOf(user.id);
   const earned = new Map(
     earnedAchievements(user.id).map((e) => [e.code, e.earned_at]),
   );
   const xpBy = xpBreakdown(user.id);
-  const progress =
-    toNext === null
-      ? 100
-      : ((xp - LEVEL_POINTS[level - 1]) /
-          (LEVEL_POINTS[level] - LEVEL_POINTS[level - 1])) *
-        100;
+  const progress = ((rank.xp - rank.from) / (rank.to - rank.from)) * 100;
 
   // Últimas 5 semanas de actividad (lunes a domingo)
   const active = new Set(streak.days);
@@ -83,10 +70,10 @@ export default async function LogrosPage() {
               <Avatar user={user} size={72} level={level} link={false} />
               <div className="min-w-0 flex-1">
                 <div className="text-lg font-bold">
-                  Nivel {level} · {names[level - 1]}
+                  {rank.emoji} Rango {rank.label}
                 </div>
                 <div className="text-[14px] text-mute">
-                  <Coin /> {xp} monedas ganadas en total
+                  {rank.xp} XP · tus premios del juego ×{rank.mult.toFixed(2)}
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#ececf0]">
                   <div
@@ -95,9 +82,7 @@ export default async function LogrosPage() {
                   />
                 </div>
                 <div className="mt-1 text-[12px] text-mute">
-                  {toNext === null
-                    ? "Nivel máximo 🏆"
-                    : `Te faltan ${toNext} monedas para el nivel ${level + 1}`}
+                  Te faltan {rank.left} XP para {rank.next}
                 </div>
               </div>
             </div>
@@ -148,7 +133,7 @@ export default async function LogrosPage() {
             />
             <XpBox
               emoji="🎴"
-              label="Cromos"
+              label="Personajes"
               sub={`${stats.cards} × 10 monedas`}
               xp={xpBy.card}
             />

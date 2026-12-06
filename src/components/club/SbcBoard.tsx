@@ -27,7 +27,7 @@ const PACK_INFO = {
   grande: { id: "grande", name: "Sobre grande", emoji: "🎁", price: 0, cards: 8, odds: {} },
 };
 
-/** Retos de plantilla: eliges un reto, pones las copias que te sobran y te llevas el premio. */
+/** Puzles: eliges uno, pones las copias que te sobran y te llevas el premio. */
 export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: string[]; copies: Copy[] }) {
   const router = useRouter();
   const [on, setOn] = useState<string | null>(null);
@@ -108,7 +108,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
   return (
     <section className="space-y-6">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-[22px] font-bold tracking-[-0.01em]">Retos</h2>
+        <h2 className="text-[22px] font-bold tracking-[-0.01em]">Puzles</h2>
         <p className="text-[14px] text-white/55">Tienes {totalCopies} copias repetidas</p>
       </div>
       <div className="-mx-5 overflow-x-auto px-5 pb-6 pt-3 [scrollbar-width:none]">

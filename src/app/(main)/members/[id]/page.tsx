@@ -5,8 +5,7 @@ import Cromo from "@/components/Cromo";
 import { requireUser } from "@/lib/auth";
 import { getAlbum } from "@/lib/cards";
 import { db } from "@/lib/db";
-import { levelFor, parseLevelNames } from "@/lib/levels";
-import { getCommunity } from "@/lib/queries";
+import { levelFor, levelName as rankLabel } from "@/lib/levels";
 import { formatDate } from "@/lib/site";
 import { getMember, isOnline, timeAgo } from "@/lib/social";
 import { ACHIEVEMENTS, earnedAchievements, streakOf } from "@/lib/achievements";
@@ -18,7 +17,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
   const m = getMember(id);
   if (!m) notFound();
   const level = levelFor(m.points);
-  const levelName = parseLevelNames(getCommunity().level_names)[level - 1];
+  const levelName = rankLabel(level);
   const album = getAlbum(m.id);
   const unlocked = album.filter((c) => c.unlocked_id);
   const posts = db
@@ -42,7 +41,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
         </div>
         <h1 className="mt-4 text-2xl font-bold">{m.name}</h1>
         <div className="mt-1 text-[15px] text-[#0071e3]">
-          Nivel {level} · {levelName}
+          Rango {levelName}
         </div>
         {m.bio && <p className="mt-3 whitespace-pre-wrap text-[15px] text-ink-2">{m.bio}</p>}
         <div className="mt-4 space-y-1 text-[14px] text-mute">
@@ -52,9 +51,9 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
           {streak > 0 && <div className="font-medium text-[#e8590c]">🔥 Racha de {streak} {streak === 1 ? "día" : "días"}</div>}
         </div>
         <div className="mt-5 grid grid-cols-3 border-t border-line pt-4">
-          <Stat n={m.points} label="Monedas" />
+          <Stat n={m.points} label="XP" />
           <Stat n={counts.posts} label="Publicaciones" />
-          <Stat n={unlocked.length} label="Cromos" />
+          <Stat n={unlocked.length} label="Personajes" />
         </div>
         {m.id === me.id && (
           <Link href="/perfil" className="mt-5 block rounded-full border border-line py-2.5 text-[15px] font-medium hover:bg-page">
@@ -99,17 +98,17 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
         <section className="rounded-2xl border border-line bg-white p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-bold">
-              Álbum de cromos{" "}
+              Colección de personajes{" "}
               <span className="font-normal text-mute">
                 {unlocked.length}/{album.length}
               </span>
             </h2>
             <Link href={m.id === me.id ? "/album" : `/album/${m.id}`} className="text-[15px] font-medium text-[#0071e3] hover:underline">
-              Ver álbum completo ›
+              Ver colección completa ›
             </Link>
           </div>
           {unlocked.length === 0 ? (
-            <p className="text-[15px] text-mute">Todavía no ha desbloqueado ningún cromo. Se consiguen al terminar cursos.</p>
+            <p className="text-[15px] text-mute">Todavía no ha desbloqueado ningún personaje. Se consiguen al terminar cursos.</p>
           ) : (
             <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-5">
               {unlocked.slice(-10).reverse().map((c) => (

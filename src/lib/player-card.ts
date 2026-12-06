@@ -2,8 +2,8 @@ import "server-only";
 import { db } from "./db";
 import { cached } from "./memo";
 import { STATS, tierFor, type StatKey, type Tier } from "./card-designs";
+import { xpSql } from "./game-rank";
 import { levelFor } from "./levels";
-import { lastWeekStar } from "./weekly";
 
 /**
  * Tu carta de alumno: 6 estadísticas (de 40 a 99) que salen de lo que haces de verdad en la escuela.
@@ -60,7 +60,7 @@ const RAW = `SELECT u.name, u.avatar, u.card_design, u.badge, u.name_color, u.ca
   (SELECT COUNT(*) FROM user_cards c WHERE c.user_id = u.id) AS cards,
   (SELECT COALESCE(SUM(c.level - 1), 0) FROM user_cards c WHERE c.user_id = u.id) AS levels,
   (SELECT COUNT(*) FROM user_cards c WHERE c.user_id = u.id AND c.holo_at IS NOT NULL) AS holos,
-  (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id) AS points
+  ${xpSql("u.id")} AS points
   FROM users u WHERE u.id = ?`;
 
 export function statValues(r: Pick<Raw, "days30" | "lessons" | "passed" | "perfect" | "posts" | "comments" | "likes" | "cards" | "levels" | "holos">) {
@@ -80,7 +80,7 @@ export function playerCard(userId: string): PlayerCard | null {
   const v = statValues(r);
   const media = Math.round(Object.values(v).reduce((a, b) => a + b, 0) / STATS.length);
   const top = STATS.reduce((best, s) => (v[s.key] > v[best.key] ? s : best), STATS[0]);
-  const star = lastWeekStar()?.user_id === userId;
+  const star = false;
   return {
     userId,
     name: r.name,

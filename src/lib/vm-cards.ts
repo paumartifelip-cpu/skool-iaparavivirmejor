@@ -56,7 +56,7 @@ export type Drop = {
   card?: { id: string; name: string; image: string | null; focus: number; rarity: string; text: string | null; locked: boolean; course?: string | null };
 };
 
-/** Pone una versión (Oro o Leyenda) a un personaje. Si es de un curso que no ha hecho, queda con candado. */
+/** Pone una versión (Oro o Leyenda) a un personaje. */
 function applyVersion(userId: string, card: CardInfo, version: "oro" | "leyenda"): Drop {
   const owned = db.prepare("SELECT level, version FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, card.id) as
     | { level: number; version: string }
@@ -73,19 +73,7 @@ function applyVersion(userId: string, card: CardInfo, version: "oro" | "leyenda"
     db.prepare("UPDATE user_cards SET level = ?, version = ? WHERE user_id = ? AND card_id = ?").run(level, v, userId, card.id);
     return { kind: version, card: { ...base, text: ab ? abilityText(ab, level) : null, locked: false } };
   }
-  if (card.course_id) {
-    // Personaje de curso sin hacer el curso: es tuyo, pero con candado hasta que lo acabes
-    const cur = db.prepare("SELECT version FROM vm_locked WHERE user_id = ? AND card_id = ?").get(userId, card.id) as { version: string } | undefined;
-    if (cur && cur.version === "leyenda" && version === "leyenda") {
-      coins(userId, LEYENDA_REPEAT_COINS, "mundo", `leyrep:${card.id}:${Date.now()}`, `Leyenda repetida: ${card.name}`);
-      return { kind: "monedas", coins: LEYENDA_REPEAT_COINS, card: { ...base, text: null, locked: true } };
-    }
-    if (!cur) db.prepare("INSERT INTO vm_locked (user_id, card_id, version) VALUES (?, ?, ?)").run(userId, card.id, version);
-    else if (RANK[version] > RANK[cur.version]) db.prepare("UPDATE vm_locked SET version = ? WHERE user_id = ? AND card_id = ?").run(version, userId, card.id);
-    const course = (db.prepare("SELECT title FROM courses WHERE id = ?").get(card.course_id) as { title: string } | undefined)?.title ?? null;
-    return { kind: version, card: { ...base, text: ab ? abilityText(ab, VERSION_LEVEL[version]) : null, locked: true, course } };
-  }
-  // Especial que no tenía: suyo ya, con esa versión
+  // Que no tenía: suyo ya, con esa versión (también los de curso: funcionan desde el primer momento)
   db.prepare("INSERT INTO user_cards (id, user_id, card_id, level, version) VALUES (?, ?, ?, ?, ?)").run(newId(), userId, card.id, VERSION_LEVEL[version], version);
   return { kind: version, card: { ...base, text: ab ? abilityText(ab, VERSION_LEVEL[version]) : null, locked: false } };
 }
@@ -435,21 +423,16 @@ export function shopCatalog(userId: string): ShopChar[] {
     .sort((a, b) => a.full - b.full || a.name.localeCompare(b.name, "es"));
 }
 
-/** Comprar un personaje que no tienes. Los de curso llegan con candado: se despiertan al acabar su curso. */
+/** Comprar un personaje que no tienes: es tuyo y funciona desde el primer momento. */
 export function buyCharacter(userId: string, cardId: unknown) {
   if (typeof cardId !== "string") throw new UserError("Ese personaje no existe.");
   return tx(() => {
     const c = shopPool().find((x) => x.id === cardId);
     if (!c) throw new UserError("Ese personaje no está en la tienda.");
     if (db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, cardId)) throw new UserError("Ya lo tienes: compra copias para subirlo de nivel.");
-    if (db.prepare("SELECT 1 FROM vm_locked WHERE user_id = ? AND card_id = ?").get(userId, cardId)) throw new UserError("Ya lo tienes con candado: acaba su curso para despertarlo.");
     const price = charPrice(c.id, dealIds().has(c.id));
     if (balanceOf(userId) < price) throw new UserError(`Te faltan monedas: cuesta ${price}.`);
     coins(userId, -price, "mundo_tienda", `char:${cardId}:${Date.now()}`, `Tienda: ${c.name}`);
-    if (c.course_id) {
-      db.prepare("INSERT INTO vm_locked (user_id, card_id, version) VALUES (?, ?, 'normal')").run(userId, cardId);
-      return { locked: true, name: c.name };
-    }
     db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(newId(), userId, cardId);
     return { locked: false, name: c.name };
   });

@@ -2,7 +2,6 @@ import "server-only";
 import { db } from "./db";
 import { cached } from "./memo";
 import { excerpt, firstThumb } from "./text";
-import { lastWeekStar } from "./weekly";
 
 /**
  * Historias de la comunidad (como en Instagram): círculos arriba que se abren a pantalla completa.
@@ -39,20 +38,6 @@ const bgFor = (s: string) => BG[[...s].reduce((n, c) => n + c.charCodeAt(0), 0) 
 
 function schoolNews(): Slide[] {
   const out: Slide[] = [];
-  const star = lastWeekStar();
-  if (star) {
-    out.push({
-      id: `star:${star.week}`,
-      kicker: "⭐ Alumno de la semana",
-      title: star.name,
-      text: `Fue quien más aprendió la semana pasada: ${star.coins} monedas. Lleva la carta especial toda esta semana.`,
-      image: star.avatar,
-      bg: "radial-gradient(circle at 50% 30%,#5a4a1a,#0d0d0d 75%)",
-      href: `/members/${star.user_id}`,
-      cta: "Ver su perfil",
-      at: "", // siempre la primera
-    });
-  }
 
   const ups = db
     .prepare(

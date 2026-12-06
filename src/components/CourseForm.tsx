@@ -9,6 +9,7 @@ import UploadButton from "./UploadButton";
 import CardFields from "./CardFields";
 import { DIFFICULTY, difficultyOf } from "@/lib/course-difficulty";
 import { BADGES, badgeOf } from "@/lib/course-badge";
+import { levelName } from "@/lib/levels";
 
 export type CourseInput = {
   id?: string;
@@ -38,7 +39,7 @@ export type CourseInput = {
 
 const ACCESS = [
   { v: "open", icon: "🌍", t: "Abierto", d: "Todos entran" },
-  { v: "level", icon: "⭐", t: "Por nivel", d: "Nivel mínimo" },
+  { v: "level", icon: "⭐", t: "Por rango", d: "Rango mínimo" },
   { v: "time", icon: "⏳", t: "Por tiempo", d: "A los X días" },
   { v: "after", icon: "🔗", t: "Tras otro", d: "Otro curso antes" },
   { v: "date", icon: "📅", t: "Estreno", d: "En una fecha" },
@@ -218,7 +219,7 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
             </div>
 
             <div className="rounded-[22px] bg-white p-4">
-              <p className={label}>🎴 Cromo del curso</p>
+              <p className={label}>🎴 Personaje del curso</p>
               <CardFields
                 compact
                 initial={{
@@ -289,10 +290,10 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
               <div className="mt-1.5 flex min-h-[38px] flex-wrap items-center gap-2 text-[14px]">
                 {access === "level" && (
                   <>
-                    <span className="text-mute">Se abre en el nivel</span>
-                    {[2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-                      <button key={n} type="button" onClick={() => setLevel(n)} className={`h-9 w-9 rounded-full font-semibold transition ${level === n ? "bg-ink text-white" : "bg-white hover:ring-1 hover:ring-black/15"}`}>
-                        {n}
+                    <span className="text-mute">Se abre en el rango</span>
+                    {[2, 3, 4, 6, 11, 16, 21, 26].map((n) => (
+                      <button key={n} type="button" onClick={() => setLevel(n)} className={`h-9 rounded-full px-3 font-semibold transition ${level === n ? "bg-ink text-white" : "bg-white hover:ring-1 hover:ring-black/15"}`}>
+                        {levelName(n)}
                       </button>
                     ))}
                   </>
@@ -373,7 +374,7 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[14px] font-semibold">Dificultad</span>
                     <span className="text-[12px] text-mute">
-                      Al acabarlo: cromo + 🎁 {reward.packs}
+                      Al acabarlo: personaje + 🎁 {reward.packs}
                       {bonus ? <> + <Coin /> {bonus}</> : ""}
                     </span>
                   </div>

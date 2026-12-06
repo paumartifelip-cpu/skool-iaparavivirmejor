@@ -38,7 +38,7 @@ export function seasonCard(n = seasonAt().n) {
   ).run(
     id,
     `Temporada ${n}: ${s.name}`,
-    `Cromo de la temporada ${n}. Solo se consigue llegando al último escalón del pase de esa temporada.`,
+    `Personaje de la temporada ${n}. Solo se consigue llegando al último escalón del pase de esa temporada.`,
     1000 + n,
     n,
     image,

@@ -202,7 +202,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
         );
       })}
 
-      <p className="text-center text-[14px] text-white/45">Los cromos comprados llegan con candado 🔒: se despiertan al acabar su curso. Así aprender sigue siendo lo primero.</p>
+      <p className="text-center text-[14px] text-white/45">El personaje que compras juega contigo desde el primer momento. Acaba su curso y además te llevas su certificado 🎓.</p>
 
       {/* Ficha del producto */}
       {product &&
@@ -220,7 +220,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
                   ×
                 </button>
                 <p className="text-[13px] font-medium uppercase tracking-[.18em] text-white/45">
-                  Cromo · {RARITY[product.rarity] ?? product.rarity}
+                  Personaje · {RARITY[product.rarity] ?? product.rarity}
                 </p>
                 <h2 className="mt-2 text-[34px] font-semibold leading-[1.05] tracking-[-0.03em]">{product.name}</h2>
                 <div className="mt-5 rounded-[18px] bg-white/[.06] p-4 ring-1 ring-white/10">
@@ -231,7 +231,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
                   <p className="mt-2 text-[13px] text-white/45">Sube con el nivel del personaje.</p>
                 </div>
                 <p className="mt-4 text-[14px] text-white/60">
-                  Del curso «{product.course}». {product.state === "libre" ? "Llega con candado 🔒 y se despierta al acabar el curso." : ""}
+                  Del curso «{product.course}». {product.state === "libre" ? "Juega contigo desde que lo compras." : ""}
                 </p>
                 <div className="mt-auto pt-6">
                   {product.state === "libre" && (

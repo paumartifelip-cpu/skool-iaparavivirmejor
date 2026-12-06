@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Fragment, useEffect, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import AlbumLogo from "@/components/AlbumLogo";
 import Coin from "@/components/coins/Coin";
 import Cromo from "@/components/Cromo";
-import { buyPack } from "@/lib/client-actions";
 import type { PackDrop } from "@/lib/coin-actions";
 import { fireworks, haptic, rain, sounds } from "@/lib/fx";
 import Walkout from "@/components/club/Walkout";
@@ -18,80 +16,6 @@ const GLOW: Record<string, string> = { comun: "transparent", plata: "#e4ecf7", o
 const LABEL: Record<string, string> = { comun: "Normal", plata: "Plata", oro: "Oro" };
 
 /** Sobres de la tienda: comprar, abrir el sobre y descubrir las cartas una a una. */
-export default function PackShop({ packs, balance, owned }: { packs: Pack[]; balance: number; owned: number }) {
-  const router = useRouter();
-  const [opening, setOpening] = useState<{ pack: Pack; drops: PackDrop[] } | null>(null);
-  const [pending, start] = useTransition();
-  // Saldo tras la última compra, mientras el sobre está abierto (al cerrarlo manda el del servidor)
-  const [last, setLast] = useState<number | null>(null);
-  const wallet = last ?? balance;
-
-  function buy(pack: Pack) {
-    start(async () => {
-      try {
-        const r = await buyPack(pack.id);
-        setLast(r.balance);
-        setOpening({ pack, drops: r.drops });
-      } catch (e) {
-        alert((e as Error).message);
-      }
-    });
-  }
-
-  return (
-    <>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {packs.map((p) => {
-          const can = owned > 0 && wallet >= p.price;
-          return (
-            <div key={p.id} className="flex flex-col gap-3 rounded-xl border border-[#d9ccff] bg-[linear-gradient(135deg,#f4efff,#fff7e0)] p-4">
-              <div className="flex items-start gap-3">
-                <PackArt name={p.name} small />
-                <div className="min-w-0">
-                  <h3 className="font-bold">{p.name}</h3>
-                  <p className="text-[14px] text-ink-2">
-                    {p.cards} copias de tus cromos para subirlos de nivel.
-                  </p>
-                  <p className="mt-1 text-[12px] text-mute">
-                    Normal {p.odds.comun} % · Plata {p.odds.plata} % · Oro {p.odds.oro} %
-                  </p>
-                </div>
-              </div>
-              <button
-                disabled={!can || pending}
-                onClick={() => buy(p)}
-                className="self-start rounded-full bg-[#6d4aff] px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {pending ? "Abriendo…" : owned === 0 ? "Primero consigue un cromo" : can ? "Comprar · " : "Te faltan monedas · "}
-                {!pending && owned > 0 && (
-                  <>
-                    {p.was && <s className="mr-1 opacity-60">{p.was}</s>}
-                    {p.price} <Coin />
-                  </>
-                )}
-              </button>
-            </div>
-          );
-        })}
-      </div>
-      {opening && (
-        <PackOpening
-          key={opening.drops.map((d) => d.card_id).join()}
-          pack={opening.pack}
-          drops={opening.drops}
-          canAgain={wallet >= opening.pack.price}
-          onAgain={() => buy(opening.pack)}
-          onClose={() => {
-            setOpening(null);
-            setLast(null);
-            router.refresh();
-          }}
-        />
-      )}
-    </>
-  );
-}
-
 function PackArt({ name, small = false }: { name: string; small?: boolean }) {
   return (
     <div
@@ -305,7 +229,7 @@ export function PackOpening({
               ) : (
                 <>
                   <Link href="/album" className="rounded-full px-5 py-2.5 text-sm font-bold" style={{ background: "#fff", color: "#1b1240" }}>
-                    ⬆️ Subir de nivel en el álbum
+                    ⬆️ Subir de nivel en tu colección
                   </Link>
                   {canAgain && onAgain && (
                     <button onClick={onAgain} className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-bold hover:bg-white/10">

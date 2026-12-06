@@ -7,8 +7,8 @@ import sanitizeHtml from "sanitize-html";
 import { guard, UserError } from "./errors";
 import { requireAdmin, requireUser, revokeOtherSessions } from "./auth";
 import { db, newId } from "./db";
-import { LEVEL_POINTS, levelFor } from "./levels";
-import { pointsOf } from "./social";
+import { levelFor } from "./levels";
+import { xpOf } from "./game-rank";
 import { limit } from "./rate-limit";
 import { audit } from "./audit";
 import { hashPassword, passwordProblem, verifyPassword } from "./password";
@@ -94,7 +94,7 @@ async function openNotificationsImpl(): Promise<NotificationItem[]> {
 async function ackCelebrationsImpl() {
   const user = await requireUser();
   db.prepare("UPDATE user_achievements SET seen_at = datetime('now') WHERE user_id = ? AND seen_at IS NULL").run(user.id);
-  db.prepare("UPDATE users SET last_level = ? WHERE id = ?").run(levelFor(pointsOf(user.id)), user.id);
+  db.prepare("UPDATE users SET last_rank = ? WHERE id = ?").run(levelFor(xpOf(user.id)), user.id);
 }
 
 // ---------- Publicaciones ----------
@@ -393,16 +393,6 @@ async function updateAboutImpl(form: FormData) {
   revalidatePath("/", "layout");
 }
 
-async function saveLevelNamesImpl(names: string[]) {
-  const admin = await requireAdmin();
-  await audit(admin.id, "admin:saveLevelNames", String(names.length));
-  if (names.length !== LEVEL_POINTS.length) throw new UserError("Faltan niveles.");
-  db.prepare("UPDATE community SET level_names = ? WHERE id = 1").run(
-    JSON.stringify(names.map((n, i) => n.trim().slice(0, 40) || `Nivel ${i + 1}`))
-  );
-  revalidatePath("/leaderboards");
-}
-
 // ---------- Acciones públicas (los errores esperados vuelven como valor, ver errors.ts) ----------
 
 export async function openNotifications(...args: Parameters<typeof openNotificationsImpl>) {
@@ -458,9 +448,6 @@ export async function removeMember(...args: Parameters<typeof removeMemberImpl>)
 }
 export async function updateAbout(...args: Parameters<typeof updateAboutImpl>) {
   return guard(updateAboutImpl, args);
-}
-export async function saveLevelNames(...args: Parameters<typeof saveLevelNamesImpl>) {
-  return guard(saveLevelNamesImpl, args);
 }
 export async function ackCelebrations(...args: Parameters<typeof ackCelebrationsImpl>) {
   return guard(ackCelebrationsImpl, args);

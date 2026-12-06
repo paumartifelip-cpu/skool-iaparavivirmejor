@@ -179,7 +179,7 @@ Las monedas se multiplican por tu rango (9.5): al principio ganas muy poquitas y
 
 ### 5.1 De dónde salen
 
-- **Personajes de curso:** cada curso publicado tiene el suyo. Son los cromos que ya existen. Lo consigues **solo acabando el curso**, igual que ahora.
+- **Personajes de curso:** cada curso publicado tiene el suyo. Lo consigues **acabando el curso** (y entonces además es tu certificado 🎓) o **comprándolo en la tienda**: comprado juega contigo desde el primer momento, pero el certificado solo llega al acabar el curso.
 - **Personajes especiales:** no van ligados a un curso. Se consiguen con:
   - los sobres de victoria (raros);
   - la tienda del día;
@@ -187,7 +187,7 @@ Las monedas se multiplican por tu rango (9.5): al principio ganas muy poquitas y
   - los premios de continente.
 
   Los 13 primeros son Robin Bolsillos, Paco Raza, Leo Mucho, Ramiro Todo, Tere Vancha, Salva Dora, Paco Ciencia, Lola Pista, Otto Vez, Duplicata, Pepe Seta, Fortu Nata y Juan Todos.
-- **Personajes de curso en sobres:** un sobre puede darte la versión **Oro** o **Leyenda** de cualquier personaje, también de un curso que aún no has hecho. En ese caso es tuyo pero sale **con candado 🔒**: «Acaba el curso X para despertarlo». Hasta que acabas el curso no cuenta en tus 5 ni se puede regalar ni vender.
+- **Personajes de curso en sobres:** un sobre puede darte la versión **Oro** o **Leyenda** de cualquier personaje, también de un curso que aún no has hecho. Es tuyo y **funciona desde el primer momento** (ya no hay candados).
 
 ### Las tres versiones de cada personaje
 
@@ -331,8 +331,8 @@ Todo con monedas de la escuela, **nunca con dinero real**:
 
 | Qué | Precio *(ajustable)* | Qué hace |
 |---|---|---|
-| **Los cromos de los cursos** | De 15 a 100.000 (escalera de precios, 9.5): comunes de 15 a 500, plata de 250 a 6.000, oro de 15.000 a 100.000 | Compras la versión normal de un cromo de curso que no tengas. **Llega con candado 🔒** y se despierta cuando acabas el curso (así sigue mandando aprender). Los personajes especiales, de momento, no se venden |
-| **Ofertas de hoy** | −40 % | 3 cromos de curso al azar cada día, los mismos para todos. Cambian a medianoche |
+| **Los personajes de los cursos** | De 15 a 100.000 (escalera de precios, 9.5): comunes de 15 a 500, plata de 250 a 6.000, oro de 15.000 a 100.000 | Compras la versión normal de un personaje de curso que no tengas. **Juega contigo desde el primer momento**; el certificado del curso solo llega al acabarlo. Los personajes especiales, de momento, no se venden |
+| **Ofertas de hoy** | −40 % | 3 personajes de curso al azar cada día, los mismos para todos. Cambian a medianoche |
 | **Copias** | común 20 · plata 60 · oro 160 | De personajes que ya tienes, para subirlos de nivel |
 | **Sobre** | 60 | Como siempre |
 | **Lote de 5 sobres** | 250 | Te ahorras 50 |
@@ -356,7 +356,7 @@ Las Leyendas no se compran: solo salen en sobres.
 ### 6.3 Vender en la tienda
 
 - Vendes a la tienda **copias repetidas**: común 5, plata 15, oro 40 monedas *(ajustable)*.
-- **Tu última copia no se puede vender.** Las Leyendas y los personajes con candado tampoco.
+- **Tu última copia no se puede vender.** Las Leyendas tampoco.
 - **No hay venta entre alumnos.** Con unos 40 activos casi nunca coincidiría quien vende con quien compra, y sería fácil pasarse monedas con una segunda cuenta. Para dar personajes está regalar (5.5).
 
 ---
@@ -400,7 +400,7 @@ Como en los mejores juegos de móvil: el primer nivel tiene una sola cosa y cada
 
 ### 9.0 Tu camino: todo el juego se abre aprendiendo
 
-Como en los juegos de niveles (cada planta nueva llega al pasar de nivel): **no hay una sección de «más juegos»**. Todo el juego es **un solo camino** de 16 paradas que se ve en la portada del juego, debajo del mapa, y cada parada se abre **acabando lecciones** (o terminando tu primer curso).
+Como en los juegos de niveles (cada planta nueva llega al pasar de nivel): **no hay una sección de «más juegos»**. Todo el juego es **un solo camino** de 11 paradas que se ve en la portada del juego, debajo del mapa, y cada parada se abre **acabando lecciones** (o terminando tu primer curso).
 
 | Parada | Se abre con |
 |---|---|
@@ -408,18 +408,13 @@ Como en los juegos de niveles (cada planta nueva llega al pasar de nivel): **no 
 | 🪪 Tu carta | 1 lección |
 | 🔥 La racha | 3 lecciones |
 | 🃏 Personajes y «tus 5» | Tu primer curso terminado |
-| 🛒 La tienda | 6 lecciones |
-| 🎲 La tirada | 9 lecciones |
-| ⚔️ Retar a otros equipos | 12 lecciones |
-| 🧩 Retos | 15 lecciones |
-| 👨‍👩‍👧 Las familias | 18 lecciones |
-| 🏙️ Ciudades (y además tu equipo tiene que conquistar un país) | 21 lecciones |
-| ⭐ Tu semana | 25 lecciones |
-| 🏆 Divisiones | 30 lecciones |
-| 🤝 Juega con tu equipo (regalar, racha compartida) | 35 lecciones |
-| ⚡ Cartas de pique | 40 lecciones |
-| 🌟 La temporada | 45 lecciones |
-| 👥 Las pandillas | 60 lecciones |
+| 🛒 La tienda (una sola: personajes, sobres, cofre gratis y cosas para lucir) | 6 lecciones |
+| ⚔️ Retar a otros equipos | 10 lecciones |
+| 🧩 Puzles (pequeños desafíos con premio) | 15 lecciones |
+| 🏙️ Ciudades | 20 lecciones |
+| 🏆 Divisiones | 25 lecciones |
+| 🤝 Juega con tu equipo (regalar, racha compartida) | 30 lecciones |
+| 🌟 La temporada | 40 lecciones |
 
 - En el camino, lo abierto tiene color y se toca para entrar; **la siguiente parada brilla** y dice cuántas lecciones faltan, con un botón «Ir a aprender»; lo demás sale con candado y las lecciones que pide.
 - Si alguien entra en una pantalla que aún no tiene abierta, ve el candado, la barra de lo que le falta y «Ir a aprender».
@@ -427,7 +422,9 @@ Como en los juegos de niveles (cada planta nueva llega al pasar de nivel): **no 
 - Al abrirse una parada salta el aviso «🔓 ¡Nuevo en el juego!».
 - **Lo que se abre no se vuelve a cerrar.** Quien ya tenía algo abierto antes de este cambio lo conserva.
 - Los números se pueden ajustar (src/lib/game-path.ts).
-- Quitados (diciembre 2026): la competición «Tu Equipo» (antes «Mi Once»), el mapa del mundo de las pandillas, la antigua «Tu ciudad» con sus edificios (Observatorio, Fábrica, Puerto y Casino, que repetía la tirada) y la pantalla del Mercado.
+- Quitados (diciembre 2026): la competición «Tu Equipo» (antes «Mi Once»), el mapa del mundo de las pandillas, la antigua «Tu ciudad» con sus edificios (Observatorio, Fábrica, Puerto y Casino, que repetía la tirada) y la pantalla del Mercado. Después, también: la tirada, las familias, las cartas de pique (solo quedan las habilidades de los personajes), las pandillas, «Tu semana» y el alumno de la semana, la liga semanal, la tienda aparte de la escuela (todo está en una sola tienda), los niveles viejos de los cromos y lo que «producían».
+- **Todo se llama «personajes»** y el álbum es **tu colección de personajes**.
+- **Un solo rango** (9.5): el del juego. Es el mismo que sale en tu foto, en la comunidad, en miembros y el que abre los cursos «por rango». Ya no hay niveles aparte de la escuela.
 
 ### 9.1 Qué se abre y cuándo (antes del camino; ahora manda 9.0)
 
@@ -470,7 +467,7 @@ Cuando consigues un personaje que no tenías (por un curso, un sobre o un regalo
 
 ### 9.5 Tu rango y la curva para años
 
-El camino (9.0) es el principio: se recorre en semanas o meses. Después, **el rango sigue subiendo toda la vida**, para que el juego dure 5–10 años y siempre se mejore.
+El camino (9.0) es el principio: se recorre en semanas o meses. Después, **el rango sigue subiendo toda la vida** (es el único rango: sale también en tu foto, en la comunidad y en miembros, y abre los cursos «por rango»), para que el juego dure 5–10 años y siempre se mejore.
 
 - **Experiencia:** 10 por lección acabada, 3 por victoria, 1 por partida jugada y 2 por cada día que entras. Nunca baja.
 - **Rangos:** Bronce I–V, Plata, Oro, Platino, Diamante, Maestro y Leyenda (35 rangos; después, Leyenda 36, 37…). Cada rango pide un 15 % más de experiencia que el anterior: al principio subes cada pocos días; con los años, un par de veces al año.
@@ -564,7 +561,7 @@ Los números se ajustan en src/lib/vm-rules.ts.
 | Regalar a alguien de otro equipo | El servidor lo rechaza |
 | Usar algo que aún no se ha abierto (9.1) | El servidor lo rechaza |
 | Ganas un premio de algo que aún no tienes abierto | Se guarda y se entrega al abrirlo |
-| Vender tu última copia, una Leyenda o un personaje con candado | El servidor lo rechaza |
+| Vender tu última copia o una Leyenda | El servidor lo rechaza |
 | Te sale el Oro de un personaje que ya tienes en nivel 4 | Se queda en nivel 4 y gana el marco dorado |
 
 ---
@@ -579,7 +576,7 @@ Se añaden a `npm run check:data`:
 - Ningún reto está abierto más allá de su plazo y un margen de 1 hora.
 - Nadie tiene más de 5 retos abiertos ni más ataques de los permitidos en un día.
 - Ningún personaje con copias negativas o nivel imposible (ya existe).
-- Nadie tiene **despierto** un personaje de curso sin haber acabado el curso. Con candado sí puede tenerlo.
+- Nadie tiene el **certificado** de un curso sin haberlo acabado (el personaje sí se puede tener, comprado o de un sobre).
 - Nadie con saldo negativo (ya existe).
 - Ninguna pregunta de un reto deja de existir.
 - Nadie tiene usado algo que aún no se le ha abierto (9.1): ni retos sin 3 victorias, ni compras sin tienda abierta.

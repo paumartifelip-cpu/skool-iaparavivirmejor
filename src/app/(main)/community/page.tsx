@@ -2,7 +2,6 @@ import Link from "next/link";
 import PlayerCardView from "@/components/club/PlayerCardView";
 import CategoryManager from "@/components/community/CategoryManager";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
-import MiniLeaderboard from "@/components/community/MiniLeaderboard";
 import PeopleRow from "@/components/community/PeopleRow";
 import FeaturedPosts, { type Featured } from "@/components/community/FeaturedPosts";
 import PostCard, { bgFor } from "@/components/community/PostCard";
@@ -18,7 +17,6 @@ import { levelFor } from "@/lib/levels";
 import { isOnline, lastCommenters, listCategories, listPosts, timeAgo } from "@/lib/social";
 import { excerpt, firstThumb } from "@/lib/text";
 import { stories } from "@/lib/stories";
-import { lastWeekStar, settleStar, weeklyRewardState } from "@/lib/weekly";
 
 const SORTS = [
   { key: "", label: "Actividad" },
@@ -35,15 +33,11 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
   const c = typeof sp.c === "string" ? sp.c : "";
   const s = typeof sp.s === "string" ? sp.s : "";
   const p = Math.max(1, Number(sp.p) || 1);
-  settleStar();
   const categories = listCategories();
   const { posts, hasMore } = listPosts(user.id, { categoryId: c || undefined, sort: s, page: p });
   const commenters = lastCommenters(posts.map((x) => x.id));
   const medias = mediasOf(posts.map((x) => x.user_id));
-  const star = lastWeekStar();
-  const starCard = star ? playerCard(star.user_id) : null;
   const me = playerCard(user.id)!;
-  const weekly = weeklyRewardState(user.id);
   const nextTier = Object.values(TIERS).find((t) => t.min > me.media);
 
   // Cuántas publicaciones tiene cada tema y quién ha entrado estos días (se guarda unos segundos)
@@ -196,25 +190,8 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
                 {me.media} <span className="text-[15px] font-semibold text-mute">{TIERS[me.tier].name}</span>
               </p>
               <p className="mt-1.5 text-[13px] text-ink-2">{nextTier ? `Te faltan ${nextTier.min - me.media} para ${nextTier.name}.` : "Estás en lo más alto."}</p>
-              {weekly.available && <span className="mt-2 inline-flex rounded-full bg-[#ff9f0a] px-2.5 py-0.5 text-[12px] font-semibold text-white">🎁 Recompensas</span>}
             </div>
           </Link>
-
-          {star && starCard && (
-            <Link
-              href={`/members/${star.user_id}`}
-              className="group relative flex items-center gap-4 overflow-hidden rounded-[26px] bg-[radial-gradient(circle_at_80%_20%,rgba(255,215,106,.35),transparent_60%),linear-gradient(160deg,#1c1c1e,#000)] p-5 text-white shadow-[0_20px_40px_-15px_rgba(0,0,0,.4)]"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#ffd76a]">⭐ Alumno de la semana</p>
-                <p className="mt-1.5 truncate text-[20px] font-bold">{star.name}</p>
-                <p className="text-[13px] text-white/60">{star.coins} monedas la semana pasada</p>
-              </div>
-              <div className="shrink-0 rotate-[6deg] transition duration-500 group-hover:rotate-0">
-                <PlayerCardView card={starCard} size="xs" interactive={false} />
-              </div>
-            </Link>
-          )}
 
           {recent.length > 0 && (
             <div className="rounded-[26px] bg-white/85 p-5 shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] ring-1 ring-black/[.04] backdrop-blur-xl">
@@ -227,7 +204,6 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
           )}
 
           <Quests compact />
-          <MiniLeaderboard />
           <CommunitySidebar isAdmin={isAdmin} />
         </aside>
       </div>

@@ -19,7 +19,7 @@ function certName(c: { course_id: string | null; course_title: string | null; na
 
 export async function generateMetadata({ params }: PageProps<"/certificado/[id]">): Promise<Metadata> {
   const c = getUnlocked((await params).id);
-  if (!c?.course_id) return {};
+  if (!c?.course_id || !c.earned_at) return {};
   const title = `Certificado: ${certName(c)} — ${c.user_name}`;
   const description = `${c.user_name} ha completado el curso «${certName(c)}» en ${getCommunity().name}.`;
   return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
@@ -27,13 +27,13 @@ export async function generateMetadata({ params }: PageProps<"/certificado/[id]"
 
 export default async function CertificatePage({ params }: PageProps<"/certificado/[id]">) {
   const c = getUnlocked((await params).id);
-  if (!c || !c.course_id) notFound();
+  if (!c || !c.course_id || !c.earned_at) notFound();
   const me = await getCurrentUser();
   const isOwner = me?.id === c.user_id;
   const community = getCommunity();
   const owner = getOwnerName();
   const url = `${await siteUrl()}/certificado/${c.unlocked_id}`;
-  const issued = new Date(c.unlocked_at.replace(" ", "T") + "Z");
+  const issued = new Date(c.earned_at.replace(" ", "T") + "Z");
   const course = c.course_id ? getCourse(c.course_id) : undefined;
   const courseName = certName(c);
 
@@ -106,7 +106,7 @@ export default async function CertificatePage({ params }: PageProps<"/certificad
                 </div>
               </div>
               <div className="text-right text-[clamp(9px,1.1vw,12px)] text-mute">
-                <div>Emitido el {formatDate(c.unlocked_at)}</div>
+                <div>Emitido el {formatDate(c.earned_at)}</div>
                 <div>ID de verificación: {c.unlocked_id.toUpperCase()}</div>
               </div>
             </div>

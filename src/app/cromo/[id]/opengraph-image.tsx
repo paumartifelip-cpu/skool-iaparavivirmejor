@@ -3,7 +3,7 @@ import { OG_SIZE, cardOgImage } from "@/lib/og";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const alt = "Cromo de IA para Vivir Mejor";
+export const alt = "Personaje de IA para Vivir Mejor";
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const c = getUnlocked((await params).id);

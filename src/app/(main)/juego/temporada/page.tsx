@@ -27,7 +27,7 @@ export default async function TemporadaPage() {
       steps={[
         ["Gana monedas", "Aprendiendo y jugando, como siempre. No hay que pagar nada."],
         ["Sube escalones", `Cada ${TIER_POINTS} monedas, un escalón. Cada escalón trae un regalo.`],
-        ["Llega al 30", "El cromo de la temporada solo se consigue ahora. Después, no vuelve."],
+        ["Llega al 30", "El personaje de la temporada solo se consigue ahora. Después, no vuelve."],
       ]}
     >
       <SeasonPass serverNow={serverTime()} season={season} board={cached(`season:${season.n}`, 30_000, () => seasonBoard(10))} myId={user.id} frame={me.frame} frames={frames} />

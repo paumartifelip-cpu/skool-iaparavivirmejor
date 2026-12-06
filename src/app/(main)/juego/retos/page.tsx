@@ -7,7 +7,7 @@ import { weekWindow } from "@/lib/coins";
 import { db } from "@/lib/db";
 import { SBCS } from "@/lib/sbc-rules";
 
-export const metadata = { title: "Retos de plantilla" };
+export const metadata = { title: "Puzles" };
 
 export default async function RetosPage() {
   const user = await requireUser();
@@ -28,17 +28,17 @@ export default async function RetosPage() {
 
   return (
     <GameScreen
-      eyebrow="Retos de plantilla"
+      eyebrow="Puzles"
       title="Cambia tus repetidas por premios"
       steps={[
-        ["Elige un reto", "Cada uno pide copias de una forma distinta."],
+        ["Elige un puzle", "Cada uno pide personajes repetidos de una forma distinta."],
         ["Pon tus repetidas", "O pulsa «Rellenar solo» y lo hace por ti."],
         ["Llévate el premio", "Monedas, sobres o una carta especial."],
       ]}
     >
       <SbcBoard sbcs={SBCS} done={done} copies={copies} />
       <p className="text-[14px] text-white/50">
-        Ojo: las copias que entregas desaparecen. También sirven para subir tus cromos de nivel en el álbum, así que elige bien.
+        Ojo: los repetidos que entregas desaparecen, así que elige bien.
       </p>
     </GameScreen>
   );

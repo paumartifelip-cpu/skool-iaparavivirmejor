@@ -16,8 +16,8 @@ export const EARN = [
   { emoji: "✨", text: "Lección dorada (1 de cada 20)", coins: "5" },
   { emoji: "✅", text: "Aprobar un test (pleno: el doble)", coins: "3–6" },
   { emoji: "👍", text: "Cada «me gusta» que recibes", coins: "1" },
-  { emoji: "🎴", text: "Terminar un curso y ganar su cromo", coins: "10" },
-  { emoji: "🌈", text: "Cromo holográfico (todos sus tests aprobados)", coins: "15" },
+  { emoji: "🎴", text: "Terminar un curso y ganar su personaje", coins: "10" },
+  { emoji: "🌈", text: "Personaje holográfico (todos sus tests aprobados)", coins: "15" },
   { emoji: "🎁", text: "Cofre de las misiones del día", coins: "5–40" },
   { emoji: "🏁", text: "Reto de la semana", coins: "30" },
   { emoji: "🏅", text: "Logros", coins: "5–200" },
@@ -26,18 +26,18 @@ export const EARN = [
 const LABEL: Record<string, string> = {
   lesson: "Lección completada",
   like: "«Me gusta» recibido",
-  card: "Cromo conseguido",
+  card: "Personaje conseguido",
   curso: "Premio por terminar un curso",
-  holo: "Cromo holográfico",
+  holo: "Personaje holográfico",
   quiz: "Test aprobado",
   achievement: "Logro",
   reward: "Cofre o lección dorada",
   free_chest: "Cofre gratis",
   league: "Premio de liga",
   buy_rescue: "Tienda: rescate de racha",
-  buy_pack: "Tienda: sobre de cromos",
-  upgrade: "Subir un cromo de nivel",
-  mint: "Lo que han producido tus cromos",
+  buy_pack: "Tienda: sobre de personajes",
+  upgrade: "Subir un personaje de nivel",
+  mint: "Lo que han producido tus personajes",
   tirada: "La tirada de la escuela",
   consuelo: "Premio de consuelo de la tirada",
   reroll: "Casino: tirada repetida",
@@ -106,21 +106,6 @@ export function chestReadyAt(userId: string): string | null {
 
 // ---------- Liga semanal ----------
 
-export const LEAGUES = [
-  { name: "Bronce", emoji: "🥉", min: 0, color: "#b87333" },
-  { name: "Plata", emoji: "🥈", min: 60, color: "#8e9aab" },
-  { name: "Oro", emoji: "🥇", min: 160, color: "#d4a017" },
-  { name: "Diamante", emoji: "💎", min: 300, color: "#3fa7d6" },
-  { name: "Leyenda", emoji: "👑", min: 600, color: "#9b3cf0" },
-];
-export const LEAGUE_PRIZES = [100, 60, 30];
-
-export function leagueFor(weekCoins: number) {
-  let l = LEAGUES[0];
-  for (const x of LEAGUES) if (weekCoins >= x.min) l = x;
-  return l;
-}
-
 const sqlDate = (d: Date) => d.toISOString().slice(0, 19).replace("T", " ");
 
 /** Inicio de la semana (lunes, UTC) y cuánto falta para que se reinicie la liga. */
@@ -129,58 +114,6 @@ export function weekWindow(d = new Date()) {
   const end = monday.getTime() + 7 * 864e5;
   return { key, since: sqlDate(monday), endsAt: new Date(end).toISOString() };
 }
-
-export type CoinRow = { id: string; name: string; avatar: string | null; coins: number };
-
-/** Clasificación por monedas ganadas desde `since` (sin fecha = desde siempre). */
-export function coinBoard(since: string | null, limit = 10, until?: string): CoinRow[] {
-  const range = since ? "AND e.at >= ?" + (until ? " AND e.at < ?" : "") : "";
-  const args = since ? (until ? [since, until] : [since]) : [];
-  return db
-    .prepare(
-      `SELECT u.id, u.name, u.avatar,
-         (SELECT COALESCE(SUM(e.coins), 0) FROM coin_events e WHERE e.user_id = u.id AND e.coins > 0 AND e.source NOT IN ${NOT_RANKED} ${range}) AS coins
-       FROM users u WHERE coins > 0 ORDER BY coins DESC, u.created_at LIMIT ?`,
-    )
-    .all(...args, limit) as CoinRow[];
-}
-
-export function monthSince(d = new Date()) {
-  return sqlDate(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)));
-}
-
-/**
- * Reparte los premios de la liga de la semana pasada (1º, 2º y 3º). Se puede llamar las veces que haga falta:
- * cada premio se apunta una sola vez gracias a UNIQUE(user_id, kind, ref).
- */
-export function settleLastWeek() {
-  const now = weekWindow();
-  const last = weekWindow(new Date(Date.parse(now.since.replace(" ", "T") + "Z") - 864e5));
-  const top = coinBoard(last.since, 3, now.since);
-  const ins = db.prepare(
-    "INSERT OR IGNORE INTO coin_ledger (user_id, amount, kind, ref, note, created_at) VALUES (?, ?, 'league', ?, ?, ?)",
-  );
-  top.forEach((r, i) => ins.run(r.id, LEAGUE_PRIZES[i], last.key, `${i + 1}º puesto`, now.since));
-}
-
-/** Puesto en la liga de esta semana (1 = primero) y monedas ganadas. */
-export function weekStanding(userId: string) {
-  const { since } = weekWindow();
-  const coins = sum(
-    `SELECT COALESCE(SUM(coins), 0) AS n FROM coin_events WHERE user_id = ? AND coins > 0 AND source NOT IN ${NOT_RANKED} AND at >= ?`,
-    userId,
-    since,
-  );
-  const ahead = sum(
-    `SELECT COUNT(*) AS n FROM (SELECT user_id, SUM(coins) AS c FROM coin_events
-       WHERE coins > 0 AND source NOT IN ${NOT_RANKED} AND at >= ? GROUP BY user_id) WHERE c > ?`,
-    since,
-    coins,
-  );
-  return { coins, rank: ahead + 1, league: leagueFor(coins) };
-}
-
-// ---------- Tienda ----------
 
 export const RESCUE_PRICE = 100;
 

@@ -8,12 +8,13 @@ import type { Celebration } from "@/lib/achievements";
 import { ackCelebrations } from "@/lib/client-actions";
 import { TIER } from "@/lib/tiers";
 import Modal from "./Modal";
+import { levelName } from "@/lib/levels";
 
 const noop = () => () => {};
 const COLORS = ["#f2b524", "#469c63", "#0071e3", "#9b3cf0", "#ff4d6d", "#ffd166"];
 
-/** Celebra los logros nuevos y las subidas de nivel, uno detrás de otro. */
-export default function Celebrations({ items, levelNames }: { items: Celebration[]; levelNames: string[] }) {
+/** Celebra los logros nuevos y las subidas de rango, uno detrás de otro. */
+export default function Celebrations({ items }: { items: Celebration[] }) {
   const [i, setI] = useState(0);
   // Solo en el navegador (la ventana se pinta sobre document.body).
   const mounted = useSyncExternalStore(noop, () => true, () => false);
@@ -41,7 +42,7 @@ export default function Celebrations({ items, levelNames }: { items: Celebration
   }
   return (
     <Modal
-      title={c.type === "level" ? "¡Has subido de nivel! 🎉" : c.secret ? "🤫 ¡Has descubierto un secreto!" : "¡Logro desbloqueado! 🏅"}
+      title={c.type === "level" ? "¡Has subido de rango! 🎉" : c.secret ? "🤫 ¡Has descubierto un secreto!" : "¡Logro desbloqueado! 🏅"}
       onClose={next}
     >
       <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
@@ -79,8 +80,8 @@ export default function Celebrations({ items, levelNames }: { items: Celebration
             <div className="badge-pop grid h-28 w-28 place-items-center rounded-full bg-[#0071e3] text-6xl font-bold text-white shadow-lg ring-8 ring-[#cfe0fd]">
               {c.level}
             </div>
-            <div className="mt-5 text-2xl font-bold">Nivel {c.level}: {levelNames[c.level - 1]}</div>
-            <p className="mt-1 text-[15px] text-ink-2">Sigue aprendiendo y ayudando: cada nivel desbloquea cosas nuevas.</p>
+            <div className="mt-5 text-2xl font-bold">Rango {levelName(c.level)}</div>
+            <p className="mt-1 text-[15px] text-ink-2">Sigue aprendiendo y jugando: cuanto más alto, más monedas ganas en cada partida.</p>
           </>
         )}
         <div className="mt-6 flex gap-2">

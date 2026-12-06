@@ -13,7 +13,7 @@ export const STATS: { key: StatKey; code: string; name: string; how: string; rol
   { key: "tes", code: "TES", name: "Tests", how: "Tests aprobados (los plenos cuentan doble)", role: "Cerebro" },
   { key: "com", code: "COM", name: "Comunidad", how: "Publicaciones y comentarios", role: "Social" },
   { key: "ayu", code: "AYU", name: "Ayuda", how: "«Me gusta» que te dan los demás", role: "Mentor" },
-  { key: "col", code: "COL", name: "Colección", how: "Cromos, sus niveles y los holográficos", role: "Coleccionista" },
+  { key: "col", code: "COL", name: "Colección", how: "Personajes, sus niveles y los holográficos", role: "Coleccionista" },
 ];
 
 export type Tier = "bronce" | "plata" | "oro" | "elite";

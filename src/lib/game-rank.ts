@@ -8,16 +8,15 @@ import { prizeMult, rankFor, rankName, rankXp, XP } from "./vm-rules";
  * Se calcula al momento (no se guarda): nunca baja.
  */
 export function xpOf(userId: string) {
-  const r = db
-    .prepare(
-      `SELECT (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?) AS lessons,
-              (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ? AND status = 'terminado') AS played,
-              (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ? AND status = 'terminado' AND won = 1) AS wins,
-              (SELECT COUNT(*) FROM user_days WHERE user_id = ?) AS days`,
-    )
-    .get(userId, userId, userId, userId) as { lessons: number; played: number; wins: number; days: number };
-  return r.lessons * XP.lesson + r.wins * XP.win + r.played * XP.played + r.days * XP.day;
+  return (db.prepare(`SELECT ${xpSql("?1")} AS xp`).get(userId) as { xp: number }).xp;
 }
+
+/** La XP del rango como expresión SQL, para listas (comunidad, miembros…): `who` es la columna o el parámetro con el id. */
+export const xpSql = (who: string) => `(
+  (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ${who}) * ${XP.lesson}
+  + (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ${who} AND status = 'terminado' AND won = 1) * ${XP.win}
+  + (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ${who} AND status = 'terminado') * ${XP.played}
+  + (SELECT COUNT(*) FROM user_days WHERE user_id = ${who}) * ${XP.day})`;
 
 export const rankOf = (userId: string) => rankFor(xpOf(userId));
 

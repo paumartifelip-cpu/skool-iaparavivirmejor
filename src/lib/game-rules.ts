@@ -80,7 +80,7 @@ export const PIQUES: Record<
     name: "Trato",
     price: 5,
     short: "Cambias una copia repetida por la copia que te falta de otro miembro.",
-    how: "Pagas 5. Das una copia que te sobra y te llevas una copia del cromo que quieres subir de nivel. Los dos acabáis con una copia que os sirve.",
+    how: "Pagas 5. Das una copia que te sobra y te llevas una copia del personaje que quieres subir de nivel. Los dos acabáis con una copia que os sirve.",
   },
 };
 
@@ -102,7 +102,7 @@ export const WELCOME_COINS = 25;
 export type EventCode = "dados" | "familia" | "rebajas" | "caos" | "paz";
 export const EVENTS: { code: EventCode; emoji: string; name: string; text: string }[] = [
   { code: "dados", emoji: "🎲", name: "Semana de dados dobles", text: "Toda la semana, la tirada de las 20:00 paga el doble." },
-  { code: "familia", emoji: "👨‍👩‍👧", name: "Semana de la familia", text: "Los cromos de una familia producen y cobran el doble." },
+  { code: "familia", emoji: "👨‍👩‍👧", name: "Semana de la familia", text: "Los personajes de una familia producen y cobran el doble." },
   { code: "rebajas", emoji: "🎁", name: "Semana de rebajas", text: "Los sobres de la tienda cuestan un 30 % menos." },
   { code: "caos", emoji: "😈", name: "Semana del caos", text: "Tienes 2 cartas de pique esta semana en vez de 1." },
   { code: "paz", emoji: "🕊️", name: "Semana de la paz", text: "No hay piques: todo el mundo está protegido." },
@@ -170,7 +170,7 @@ export const FRAMES: Record<FrameId, { name: string; ring: string }> = {
 export const SEASON_FRAMES: Partial<Record<FrameId, number>> = { bronce: 8, plata: 16, oro: 24 };
 
 export function tierReward(k: number): TierReward {
-  if (k === TIERS) return { kind: "card", label: "Cromo de la temporada", emoji: "🌟" };
+  if (k === TIERS) return { kind: "card", label: "Personaje de la temporada", emoji: "🌟" };
   if (k === 8) return { kind: "frame", frame: "bronce", label: FRAMES.bronce.name, emoji: "🖼️" };
   if (k === 16) return { kind: "frame", frame: "plata", label: FRAMES.plata.name, emoji: "🖼️" };
   if (k === 24) return { kind: "frame", frame: "oro", label: FRAMES.oro.name, emoji: "🖼️" };
@@ -181,21 +181,8 @@ export function tierReward(k: number): TierReward {
 
 // ---------- Desbloquear poco a poco ----------
 
-export type FeatureId = "tirada" | "familias" | "piques" | "sobres" | "ciudad" | "pandillas";
+export type FeatureId = "ciudad";
 export const FEATURES: { id: FeatureId; emoji: string; name: string; when: string; news: string; href: string }[] = [
-  { id: "tirada", emoji: "🎲", name: "La tirada", when: "Con tu primer cromo", news: "Tus cromos ya juegan en la tirada de las 20:00.", href: "/juego/tirada" },
-  { id: "familias", emoji: "👨‍👩‍👧", name: "Las familias", when: "Con 2 cromos de la misma familia", news: "Tus cromos de la misma familia ya pagan más.", href: "/juego/familias" },
-  { id: "piques", emoji: "⚡", name: "Cartas de pique", when: "Al llegar al nivel 3", news: "Ya puedes usar cartas de pique.", href: "/juego/piques" },
-  { id: "sobres", emoji: "🎴", name: "Sobres y subir de nivel", when: "En tu 2.ª semana", news: "Ya puedes comprar sobres y subir tus cromos de nivel.", href: "/tienda" },
-  { id: "ciudad", emoji: "🏙️", name: "Ciudades", when: "Cuando tu equipo conquiste un país", news: "En cada país que conquiste tu equipo podrás comprar ciudades que te dan ventajas.", href: "/juego/ciudad" },
-  { id: "pandillas", emoji: "👥", name: "Las pandillas", when: "En tu primer mes", news: "Ya puedes crear o unirte a una pandilla.", href: "/juego/pandillas" },
+  { id: "ciudad", emoji: "🏙️", name: "Ciudades", when: "Cuando tu equipo conquiste un país", news: "En cada país que conquiste tu equipo podrás comprar sus ciudades: te dan monedas cada día.", href: "/juego/ciudad" },
 ];
 
-// ---------- Pandillas ----------
-
-export const GANG_MAX = 10;
-export const GANG_GOAL_PER_MEMBER = 10; // lecciones por miembro en la semana
-export const GANG_GOAL_MIN = 20;
-export const GANG_WEEK_PRIZE = 40; // monedas para cada miembro de la pandilla ganadora
-export const GANG_EMOJIS = ["🦊", "🐺", "🦁", "🐉", "🦅", "🐙", "🚀", "⚡", "🔥", "🌵", "🍕", "👾"];
-export const gangGoal = (members: number) => Math.max(GANG_GOAL_MIN, members * GANG_GOAL_PER_MEMBER);

@@ -7,23 +7,7 @@ import { db } from "./db";
  * El administrador lo ve todo abierto.
  */
 
-export type StepId =
-  | "mapa"
-  | "carta"
-  | "racha"
-  | "personajes"
-  | "tienda"
-  | "tirada"
-  | "retos"
-  | "puzles"
-  | "familias"
-  | "ciudades"
-  | "semana"
-  | "divisiones"
-  | "social"
-  | "piques"
-  | "temporada"
-  | "pandillas";
+export type StepId = "mapa" | "carta" | "racha" | "personajes" | "tienda" | "retos" | "puzles" | "ciudades" | "divisiones" | "social" | "temporada";
 
 type Step = { id: StepId; emoji: string; name: string; what: string; href: string; lessons?: number; courses?: number; color: string };
 
@@ -33,22 +17,17 @@ export const PATH: Step[] = [
   { id: "carta", emoji: "🪪", name: "Tu carta", what: "Tu carta de alumno, que mejora contigo", href: "/juego/carta", lessons: 1, color: "#c8a24a" },
   { id: "racha", emoji: "🔥", name: "La racha", what: "Cada día que aprendes o juegas, tu racha sube", href: "/juego", lessons: 3, color: "#ff6b00" },
   { id: "personajes", emoji: "🃏", name: "Personajes", what: "Lleva 5 personajes: sus habilidades te ayudan en el mapa", href: "/juego/personajes", courses: 1, color: "#bf5af2" },
-  { id: "tienda", emoji: "🛒", name: "La tienda", what: "Cromos, sobres y ventajas con tus monedas", href: "/juego/tienda", lessons: 6, color: "#ffb400" },
-  { id: "tirada", emoji: "🎲", name: "La tirada", what: "Tus cromos juegan cada día a las 20:00", href: "/juego/tirada", lessons: 9, color: "#2f7bff" },
-  { id: "retos", emoji: "⚔️", name: "Retar a otros equipos", what: "Ataca países de otros equipos y róbaselos", href: "/juego", lessons: 12, color: "#ff453a" },
-  { id: "puzles", emoji: "🧩", name: "Retos", what: "Pequeños retos para ganar premios", href: "/juego/retos", lessons: 15, color: "#0a84ff" },
-  { id: "familias", emoji: "👨‍👩‍👧", name: "Las familias", what: "Tus cromos de la misma familia pagan más", href: "/juego/familias", lessons: 18, color: "#5b2be0" },
-  { id: "ciudades", emoji: "🏙️", name: "Ciudades", what: "Compra ciudades en los países de tu equipo", href: "/juego/ciudad", lessons: 21, color: "#00c2a8" },
-  { id: "semana", emoji: "⭐", name: "Tu semana", what: "Tu mejor once de la semana", href: "/juego/semana", lessons: 25, color: "#c9a227" },
-  { id: "divisiones", emoji: "🏆", name: "Divisiones", what: "Sube de división compitiendo cada semana", href: "/juego/division", lessons: 30, color: "#ff9f0a" },
-  { id: "social", emoji: "🤝", name: "Juega con tu equipo", what: "Regala repetidos y haz racha con un compañero", href: "/juego/personajes", lessons: 35, color: "#34c759" },
-  { id: "piques", emoji: "⚡", name: "Cartas de pique", what: "Cartas para picar a otros alumnos", href: "/juego/piques", lessons: 40, color: "#ff3b6b" },
-  { id: "temporada", emoji: "🌟", name: "La temporada", what: "Premios por subir de nivel en la temporada", href: "/juego/temporada", lessons: 45, color: "#ff2d55" },
-  { id: "pandillas", emoji: "👥", name: "Las pandillas", what: "Crea tu pandilla o únete a una", href: "/juego/pandillas", lessons: 60, color: "#34c759" },
+  { id: "tienda", emoji: "🛒", name: "La tienda", what: "Personajes, sobres, el cofre gratis y más con tus monedas", href: "/juego/tienda", lessons: 6, color: "#ffb400" },
+  { id: "retos", emoji: "⚔️", name: "Retar a otros equipos", what: "Ataca países de otros equipos y róbaselos", href: "/juego", lessons: 10, color: "#ff453a" },
+  { id: "puzles", emoji: "🧩", name: "Puzles", what: "Pequeños desafíos con tus personajes para ganar premios", href: "/juego/retos", lessons: 15, color: "#0a84ff" },
+  { id: "ciudades", emoji: "🏙️", name: "Ciudades", what: "Compra ciudades en los países de tu equipo", href: "/juego/ciudad", lessons: 20, color: "#00c2a8" },
+  { id: "divisiones", emoji: "🏆", name: "Divisiones", what: "Sube de división compitiendo cada semana", href: "/juego/division", lessons: 25, color: "#ff9f0a" },
+  { id: "social", emoji: "🤝", name: "Juega con tu equipo", what: "Regala repetidos y haz racha con un compañero", href: "/juego/personajes", lessons: 30, color: "#34c759" },
+  { id: "temporada", emoji: "🌟", name: "La temporada", what: "Premios por subir de nivel en la temporada", href: "/juego/temporada", lessons: 40, color: "#ff2d55" },
 ];
 const BY_ID = new Map(PATH.map((s) => [s.id, s]));
 /** Estas ya tienen su propia celebración (la del mapa o la de «¡Nuevo!» de antes): no se avisan dos veces. */
-const VM_STEPS = new Set<StepId>(["racha", "tienda", "retos", "personajes", "social", "tirada", "familias", "piques", "ciudades", "pandillas"]);
+const VM_STEPS = new Set<StepId>(["racha", "tienda", "retos", "personajes", "social", "ciudades"]);
 
 export type PathStep = Step & { state: "open" | "next" | "locked"; need: string; left: number; total: number };
 
@@ -58,13 +37,15 @@ type Who = { id: string; role: string };
 export function learnedOf(userId: string) {
   const lessons = (db.prepare("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ?").get(userId) as { n: number }).n;
   const courses = (
-    db.prepare("SELECT COUNT(*) AS n FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.course_id IS NOT NULL").get(userId) as { n: number }
+    db.prepare("SELECT COUNT(*) AS n FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.course_id IS NOT NULL AND u.earned_at IS NOT NULL").get(userId) as { n: number }
   ).n;
-  return { lessons, courses };
+  // Un personaje comprado también abre «Personajes» (funciona desde el primer momento)
+  const cards = (db.prepare("SELECT COUNT(*) AS n FROM user_cards WHERE user_id = ?").get(userId) as { n: number }).n;
+  return { lessons, courses: Math.max(courses, cards ? 1 : 0) };
 }
 
 const needText = (s: Step) =>
-  s.courses ? (s.courses === 1 ? "Termina tu primer curso" : `Termina ${s.courses} cursos`) : s.lessons ? `${s.lessons} ${s.lessons === 1 ? "lección" : "lecciones"}` : "Desde el principio";
+  s.courses ? (s.courses === 1 ? "Termina tu primer curso o compra un personaje" : `Termina ${s.courses} cursos`) : s.lessons ? `${s.lessons} ${s.lessons === 1 ? "lección" : "lecciones"}` : "Desde el principio";
 
 /** Lo de antes que ya estaba abierto se queda abierto (nadie pierde lo que usaba). */
 function legacyOpen(userId: string): Set<StepId> {
@@ -72,7 +53,6 @@ function legacyOpen(userId: string): Set<StepId> {
   const codes = new Set((db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ?").all(userId) as { code: string }[]).map((r) => r.code));
   const map: Record<string, StepId> = { racha: "racha", tienda: "tienda", retos: "retos", personajes: "personajes", social: "social" };
   for (const [code, id] of Object.entries(map)) if (codes.has(code)) out.add(id);
-  if (db.prepare("SELECT 1 FROM gang_members WHERE user_id = ?").get(userId)) out.add("pandillas");
   return out;
 }
 

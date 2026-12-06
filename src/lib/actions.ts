@@ -443,9 +443,14 @@ function unlockCourseCard(userId: string, courseId: string): UnlockResult {
     )
     .get(courseId) as { id: string; name: string; image: string | null; focus: number; rarity: string; courseTitle: string } | undefined;
   if (!card) return null;
-  if (db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, card.id)) return null;
-  const unlockedId = newId();
-  db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(unlockedId, userId, card.id);
+  // Si ya lo tenía (comprado o de un sobre), ahora además es su certificado: acabar el curso es lo que cuenta
+  const had = db.prepare("SELECT id, earned_at FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, card.id) as
+    | { id: string; earned_at: string | null }
+    | undefined;
+  if (had?.earned_at) return null;
+  const unlockedId = had?.id ?? newId();
+  if (had) db.prepare("UPDATE user_cards SET earned_at = datetime('now') WHERE id = ?").run(unlockedId);
+  else db.prepare("INSERT INTO user_cards (id, user_id, card_id, earned_at) VALUES (?, ?, ?, datetime('now'))").run(unlockedId, userId, card.id);
   // Si le salió en un sobre (Oro o Leyenda) con candado, se despierta con esa versión
   awakenLocked(userId, card.id);
   // Si ya había aprobado todos los tests del curso, sale holográfico desde el principio.
@@ -531,7 +536,7 @@ async function saveSpecialCardImpl(form: FormData) {
   await audit(admin.id, "admin:saveSpecialCard", "");
   const id = str(form.get("id"));
   const name = str(form.get("card_name"), 80);
-  if (!name) throw new UserError("El cromo necesita un nombre.");
+  if (!name) throw new UserError("El personaje necesita un nombre.");
   const f = cardFields(form, name);
   const description = str(form.get("description"), 300);
   if (id) {
@@ -561,13 +566,16 @@ async function awardCardImpl(cardId: string, email: string): Promise<string> {
     | { id: string; name: string }
     | undefined;
   if (!user) throw new UserError("No hay ningún miembro con ese email.");
-  if (!db.prepare("SELECT 1 FROM cards WHERE id = ?").get(cardId)) throw new UserError("Cromo no encontrado.");
+  if (!db.prepare("SELECT 1 FROM cards WHERE id = ?").get(cardId)) throw new UserError("Personaje no encontrado.");
   if (db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(user.id, cardId)) {
-    return `${user.name} ya tenía este cromo.`;
+    return `${user.name} ya tenía este personaje.`;
   }
-  db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(newId(), user.id, cardId);
+  // Un personaje de curso regalado por el admin cuenta como curso hecho (su certificado)
+  db.prepare(
+    "INSERT INTO user_cards (id, user_id, card_id, earned_at) VALUES (?, ?, ?, CASE WHEN (SELECT course_id FROM cards WHERE id = ?) IS NOT NULL THEN datetime('now') END)"
+  ).run(newId(), user.id, cardId, cardId);
   revalidatePath("/album", "layout");
-  return `¡Cromo entregado a ${user.name}!`;
+  return `¡Personaje entregado a ${user.name}!`;
 }
 
 // ---------- Acciones públicas (los errores esperados vuelven como valor, ver errors.ts) ----------

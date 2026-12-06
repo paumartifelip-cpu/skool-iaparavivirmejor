@@ -6,8 +6,6 @@ import { Suspense } from "react";
 import { unreadNotifications } from "@/lib/social";
 import { balanceOf, chestReadyAt } from "@/lib/coins";
 import { db } from "@/lib/db";
-import { rollWaiting } from "@/lib/game";
-import { unseenPiques } from "@/lib/pique";
 import { seasonState } from "@/lib/season";
 import NotificationBell from "./NotificationBell";
 import SearchBox from "./SearchBox";
@@ -27,7 +25,7 @@ export default function Header({
   const chestReady = chestReadyAt(user.id) === null;
   const season = seasonState(user.id);
   const prizes = season.tiers.some((t) => t.reached && !t.claimed);
-  const gameNews = rollWaiting(user.id) || unseenPiques(user.id) > 0 || prizes;
+  const gameNews = prizes;
   const frame =
     (
       db.prepare("SELECT frame FROM users WHERE id = ?").get(user.id) as
@@ -85,7 +83,7 @@ export default function Header({
               {streak}
             </Link>
             <Link
-              href="/tienda"
+              href="/juego/tienda"
               title={
                 chestReady
                   ? "¡Tu cofre gratis está listo!"

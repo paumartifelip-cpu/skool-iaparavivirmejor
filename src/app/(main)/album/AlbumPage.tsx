@@ -13,8 +13,9 @@ export default async function AlbumPage({ userId }: { userId?: string }) {
   const owner = db.prepare("SELECT id, name FROM users WHERE id = ?").get(ownerId) as { id: string; name: string } | undefined;
   if (!owner) notFound();
   const tests = allTestStatus(owner.id);
-  const cards = getAlbum(owner.id).map(({ unlocked_at, holo_at, ...c }) => ({
+  const cards = getAlbum(owner.id).map(({ unlocked_at, holo_at, earned_at, ...c }) => ({
     ...c,
+    earned: !!earned_at,
     holo: !!holo_at,
     tests: c.course_id ? tests[c.course_id]?.tests ?? 0 : 0,
     tests_passed: c.course_id ? tests[c.course_id]?.passed ?? 0 : 0,

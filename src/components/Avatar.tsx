@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FRAMES, type FrameId } from "@/lib/game-rules";
+import { levelName } from "@/lib/levels";
 
 /** Foto de perfil redonda con el nivel en una insignia (como en Skool). */
 export default function Avatar({
@@ -40,7 +41,7 @@ export default function Avatar({
         <span
           className="absolute -bottom-1 -right-1 grid place-items-center rounded-full border-2 border-white bg-[#0071e3] font-bold text-white"
           style={{ width: Math.max(18, size * 0.45), height: Math.max(18, size * 0.45), fontSize: Math.max(10, size * 0.25) }}
-          title={`Nivel ${level}`}
+          title={`Rango ${levelName(level)}`}
         >
           {level}
         </span>

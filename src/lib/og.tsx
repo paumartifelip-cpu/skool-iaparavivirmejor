@@ -38,7 +38,7 @@ export async function cardOgImage(c: UnlockedCard, kind: "cromo" | "certificado"
   const img = await dataUrl(c.image);
   const community = getCommunity();
   const headline =
-    kind === "certificado" ? `${c.user_name} ha completado «${formalTitle(c.course_title ?? c.name)}»` : `${c.user_name} ha conseguido el cromo «${c.name}»`;
+    kind === "certificado" ? `${c.user_name} ha completado «${formalTitle(c.course_title ?? c.name)}»` : `${c.user_name} ha conseguido el personaje «${c.name}»`;
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", background: "linear-gradient(120deg,#fff7da,#ffffff 50%,#f1e9ff)", padding: 60, gap: 60 }}>

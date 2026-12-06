@@ -17,6 +17,7 @@ import { getCompletedLessonIds, getCourse, getCourseTree, listCourses } from "@/
 import { courseLocked } from "@/lib/access";
 import { lockLabel } from "@/lib/course-lock";
 import { courseTitle, getCourseView } from "@/lib/view";
+import { levelName } from "@/lib/levels";
 
 export default async function CoursePage({ params, searchParams }: PageProps<"/classroom/[courseId]">) {
   const user = await requireUser();
@@ -32,7 +33,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         <h1 className="text-xl font-bold">{course.title}</h1>
         <p className="mt-2 text-[15px] text-ink-2">
           {course.access === "level"
-            ? `Este curso se desbloquea en el nivel ${course.min_level}. Sube de nivel ganando monedas: completando lecciones, consiguiendo cromos, logros y «me gusta» en la comunidad.`
+            ? `Este curso se desbloquea en el rango ${levelName(course.min_level)}. Tu rango sube aprendiendo, entrando cada día y jugando.`
             : course.access === "time"
               ? `${lockLabel(course)} en la comunidad. Mientras tanto, sigue con los demás cursos.`
               : `${lockLabel(course)}. Mientras tanto, sigue con los demás cursos.`}

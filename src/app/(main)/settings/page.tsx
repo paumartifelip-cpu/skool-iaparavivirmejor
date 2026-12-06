@@ -16,7 +16,7 @@ const LABEL: Record<string, string> = {
   "eliminar-miembro": "❌ Eliminó al miembro",
   "hacer-admin": "🛡️ Hizo admin a",
   "quitar-admin": "↩️ Quitó de admin a",
-  "regalar-cromo": "🎴 Regaló un cromo",
+  "regalar-cromo": "🎴 Regaló un personaje",
 };
 
 export default async function SettingsPage() {

@@ -11,7 +11,6 @@ import { ownedItems, SLOT_COLUMN } from "./market";
 import { markCardSeen, playerCard } from "./player-card";
 import { limit } from "./rate-limit";
 import { SBCS, sbcChecks, type Pick } from "./sbc-rules";
-import { weeklyRewardState } from "./weekly";
 
 /**
  * Acciones de «tu carta», el mercado, los retos de plantilla y las recompensas de la semana.
@@ -92,8 +91,8 @@ async function submitSbcImpl(sbcId: string, picks: Record<string, number>) {
     const n = picks[cardId];
     if (!Number.isInteger(n) || n < 1 || n > 99) throw new UserError("Número de copias no válido.");
     const r = info.get(user.id, cardId) as { copies: number; rarity: string; family: string } | undefined;
-    if (!r) throw new UserError("Ese cromo no es tuyo.");
-    if (r.copies < n) throw new UserError("No tienes tantas copias de ese cromo.");
+    if (!r) throw new UserError("Ese personaje no es tuyo.");
+    if (r.copies < n) throw new UserError("No tienes tantas copias de ese personaje.");
     return { card_id: cardId, rarity: r.rarity, family: r.family, n };
   });
   const failed = sbcChecks(sbc, list).find((c) => !c.ok);
@@ -126,26 +125,6 @@ async function submitSbcImpl(sbcId: string, picks: Record<string, number>) {
 
 // ---------- Recompensas de la semana ----------
 
-async function claimWeeklyRewardImpl() {
-  const user = await player();
-  const st = weeklyRewardState(user.id);
-  if (st.claimed) throw new UserError("Ya has recogido las recompensas de esta semana.");
-  if (!st.available) throw new UserError("La semana pasada no ganaste monedas aprendiendo. ¡Esta semana sí!");
-  let drops: PackDrop[] = [];
-  let coins = st.reward.coins;
-  tx(() => {
-    if (st.reward.pack) {
-      const ids = grantPack(user.id, st.reward.pack);
-      // Si aún no tiene cromos, el sobre se cambia por monedas
-      if (ids.length) drops = packDropsFor(user.id, ids);
-      else coins += st.reward.pack === "grande" ? 100 : 40;
-    }
-    ledger.run(user.id, coins, "weekly_reward", st.week, `Liga ${st.league.name}`);
-  });
-  revalidatePath("/", "layout");
-  return { coins, league: st.league, pack: st.reward.pack, drops, balance: balanceOf(user.id) };
-}
-
 export async function buyItem(...args: Parameters<typeof buyItemImpl>) {
   return guard(buyItemImpl, args);
 }
@@ -157,7 +136,4 @@ export async function seeCard(...args: Parameters<typeof seeCardImpl>) {
 }
 export async function submitSbc(...args: Parameters<typeof submitSbcImpl>) {
   return guard(submitSbcImpl, args);
-}
-export async function claimWeeklyReward(...args: Parameters<typeof claimWeeklyRewardImpl>) {
-  return guard(claimWeeklyRewardImpl, args);
 }

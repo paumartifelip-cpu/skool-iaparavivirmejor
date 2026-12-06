@@ -1,7 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { db } from "./db";
-import { familyMultipliers, myGameCards } from "./game";
 import { weekEvent } from "./game-events";
 import { PACK_SALE } from "./game-rules";
 
@@ -12,7 +11,6 @@ import { PACK_SALE } from "./game-rules";
  * - Cada cromo produce monedas al día según su rareza, su nivel y si es holográfico. El almacén se llena en 24 h.
  */
 
-import { cardRate, MINT_CAP_HOURS } from "./card-levels";
 import { LEVEL_COST, MAX_LEVEL } from "./card-levels";
 export { BASE_RATE, cardRate, LEVEL_COST, MAX_LEVEL, MINT_CAP_HOURS } from "./card-levels";
 
@@ -63,43 +61,6 @@ export function drawPack(owned: Owned[], pack: (typeof PACKS)[number]): string[]
 }
 
 // ---------- Producción ----------
-
-const iso = (sql: string) => Date.parse(sql.replace(" ", "T") + (sql.endsWith("Z") ? "" : "Z"));
-
-export function mintState(userId: string) {
-  const owned = ownedCards(userId);
-  // Cada cromo produce según su rareza, su nivel, si es holográfico y su familia (cromos de la misma estantería).
-  // En la «Semana de la familia», esa familia produce el doble.
-  const fam = familyMultipliers(userId);
-  const ev = weekEvent();
-  const shelfOf = ev.code === "familia" && ev.shelf ? new Map(myGameCards(userId).map((c) => [c.id, c.shelf])) : null;
-  const perDay =
-    Math.round(
-      owned.reduce((n, o) => {
-        const x = shelfOf && shelfOf.get(o.card_id) === ev.shelf ? 2 : 1;
-        return n + (cardRate(o.rarity, o.level, !!o.holo_at) * (fam.get(o.card_id) ?? 1)) * x;
-      }, 0) * 10,
-    ) / 10;
-  let since = (db.prepare("SELECT mint_at FROM users WHERE id = ?").get(userId) as { mint_at: string | null } | undefined)?.mint_at;
-  if (!since) {
-    // Empieza a contar desde la primera vez que lo ve (no regalamos días pasados)
-    since = new Date().toISOString();
-    db.prepare("UPDATE users SET mint_at = ? WHERE id = ?").run(since, userId);
-  }
-  const hours = Math.min(MINT_CAP_HOURS, Math.max(0, (Date.now() - iso(since)) / 36e5));
-  return { perDay, since: new Date(iso(since)).toISOString(), pending: Math.floor((perDay * hours) / 24), cards: owned.length };
-}
-
-/** Apunta lo producido y reinicia el almacén. Devuelve cuántas monedas ha recogido. */
-export function collectMint(userId: string): number {
-  const { pending } = mintState(userId);
-  const now = new Date().toISOString();
-  if (pending > 0) {
-    db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'mint', ?, '')").run(userId, pending, now);
-  }
-  db.prepare("UPDATE users SET mint_at = ? WHERE id = ?").run(now, userId);
-  return pending;
-}
 
 export type PackDrop = {
   card_id: string;

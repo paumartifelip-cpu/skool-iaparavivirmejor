@@ -5,7 +5,7 @@ import UnlockCelebration from "@/components/UnlockCelebration";
 
 export type DemoCard = { name: string; image: string | null; focus: number; rarity: string; courseTitle: string };
 
-const LABEL: Record<string, string> = { comun: "Cromo normal", plata: "Cromo de plata", oro: "Cromo de oro" };
+const LABEL: Record<string, string> = { comun: "Personaje normal", plata: "Personaje de plata", oro: "Personaje de oro" };
 
 export default function AperturaDemo({ cards }: { cards: DemoCard[] }) {
   const [open, setOpen] = useState<DemoCard | null>(null);

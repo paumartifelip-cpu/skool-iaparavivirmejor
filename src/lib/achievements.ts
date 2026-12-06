@@ -62,8 +62,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { code: "reto-1", emoji: "🏁", name: "Retador", desc: "Completa un reto semanal", xp: 10, tier: "plata", progress: n((s) => s.weeklyWins, 1) },
   { code: "reto-10", emoji: "🏆", name: "Campeón de retos", desc: "Completa 10 retos semanales", xp: 100, tier: "diamante", progress: n((s) => s.weeklyWins, 10) },
   // Coleccionar
-  { code: "coleccionista", emoji: "🎴", name: "Coleccionista", desc: "Consigue 5 cromos", xp: 25, tier: "plata", progress: n((s) => s.cards, 5) },
-  { code: "album-lleno", emoji: "🏆", name: "Medio álbum", desc: "Consigue 25 cromos", xp: 100, tier: "diamante", progress: n((s) => s.cards, 25) },
+  { code: "coleccionista", emoji: "🎴", name: "Coleccionista", desc: "Consigue 5 personajes", xp: 25, tier: "plata", progress: n((s) => s.cards, 5) },
+  { code: "album-lleno", emoji: "🏆", name: "Media colección", desc: "Consigue 25 personajes", xp: 100, tier: "diamante", progress: n((s) => s.cards, 25) },
   // Constancia
   { code: "racha-3", emoji: "🔥", name: "En llamas", desc: "Entra 3 días seguidos", xp: 5, tier: "bronce", progress: n((s) => s.bestStreak, 3) },
   { code: "racha-7", emoji: "⚡", name: "Semana perfecta", desc: "Entra 7 días seguidos", xp: 15, tier: "plata", progress: n((s) => s.bestStreak, 7) },
@@ -138,7 +138,7 @@ export function statsOf(userId: string): Stats {
     `SELECT
       (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1) AS lessons,
       (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1 AND date(completed_at) = date('now')) AS lessonsToday,
-      (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.course_id IS NOT NULL) AS courses,
+      (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.course_id IS NOT NULL AND uc.earned_at IS NOT NULL) AS courses,
       (SELECT COUNT(*) FROM user_cards WHERE user_id = ?1) AS cards,
       (SELECT COUNT(*) FROM posts WHERE user_id = ?1) AS posts,
       (SELECT COUNT(*) FROM comments WHERE user_id = ?1) AS comments,
@@ -220,9 +220,10 @@ export function pendingCelebrations(userId: string, points: number): Celebration
     const a = ACHIEVEMENTS.find((x) => x.code === r.code);
     if (a) out.push({ type: "achievement", code: a.code, emoji: a.emoji, name: a.name, desc: a.desc, xp: a.xp, tier: a.tier, secret: !!a.secret });
   }
-  const last = (db.prepare("SELECT last_level FROM users WHERE id = ?").get(userId) as { last_level: number }).last_level;
+  // last_rank 0 = aún sin apuntar (al pasar del nivel viejo al rango único): se apunta sin celebrar
+  const last = (db.prepare("SELECT last_rank FROM users WHERE id = ?").get(userId) as { last_rank: number }).last_rank;
   const lvl = levelFor(points);
-  if (lvl > last) out.push({ type: "level", level: lvl });
-  else if (lvl < last) db.prepare("UPDATE users SET last_level = ? WHERE id = ?").run(lvl, userId);
+  if (last && lvl > last) out.push({ type: "level", level: lvl });
+  else if (lvl !== last) db.prepare("UPDATE users SET last_rank = ? WHERE id = ?").run(lvl, userId);
   return out;
 }

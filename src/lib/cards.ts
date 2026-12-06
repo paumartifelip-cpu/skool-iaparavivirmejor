@@ -22,6 +22,7 @@ export type Card = {
 export type AlbumCard = Card & {
   unlocked_id: string | null; // id del cromo conseguido (sirve para compartir y para el certificado)
   unlocked_at: string | null;
+  earned_at: string | null; // cuándo acabó el curso (su certificado); null si lo compró sin acabarlo
   holo_at: string | null; // cromo holográfico: terminó el curso y aprobó todos sus tests
   level: number | null; // nivel del cromo (1–5) si lo tiene
   copies: number | null; // copias guardadas para subirlo de nivel
@@ -43,7 +44,7 @@ function numbered<T extends Omit<Card, "number">>(rows: T[]): (T & { number: num
 export function getAlbum(userId: string): AlbumCard[] {
   const rows = db
     .prepare(
-      `SELECT ${CARD_SELECT}, u.id AS unlocked_id, u.unlocked_at, u.holo_at, u.level, u.copies,
+      `SELECT ${CARD_SELECT}, u.id AS unlocked_id, u.unlocked_at, u.earned_at, u.holo_at, u.level, u.copies,
          (SELECT COUNT(*) FROM lessons l WHERE l.course_id = k.course_id AND l.published = 1) AS total,
          (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
             WHERE l.course_id = k.course_id AND l.published = 1 AND p.user_id = ?) AS done
@@ -71,6 +72,7 @@ export function getCardByCourse(courseId: string): Card | undefined {
 export type UnlockedCard = Card & {
   unlocked_id: string;
   unlocked_at: string;
+  earned_at: string | null;
   holo_at: string | null;
   user_id: string;
   user_name: string;
@@ -81,7 +83,7 @@ export type UnlockedCard = Card & {
 export function getUnlocked(unlockedId: string): UnlockedCard | undefined {
   const row = db
     .prepare(
-      `SELECT ${CARD_SELECT}, u.id AS unlocked_id, u.unlocked_at, u.holo_at, us.id AS user_id, us.name AS user_name, us.avatar AS user_avatar
+      `SELECT ${CARD_SELECT}, u.id AS unlocked_id, u.unlocked_at, u.earned_at, u.holo_at, us.id AS user_id, us.name AS user_name, us.avatar AS user_avatar
        FROM user_cards u
        JOIN cards k ON k.id = u.card_id
        LEFT JOIN courses c ON c.id = k.course_id
@@ -97,7 +99,7 @@ export function getUnlocked(unlockedId: string): UnlockedCard | undefined {
 /** Id del certificado (cromo conseguido) del usuario en un curso, si ya lo terminó. */
 export function getCertificateId(userId: string, courseId: string): string | null {
   const r = db
-    .prepare("SELECT u.id FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.course_id = ? LIMIT 1")
+    .prepare("SELECT u.id FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.course_id = ? AND u.earned_at IS NOT NULL LIMIT 1")
     .get(userId, courseId) as { id: string } | undefined;
   return r?.id ?? null;
 }

@@ -59,7 +59,6 @@ export const addMember = unwrap(S.addMember);
 export const setRole = unwrap(S.setRole);
 export const removeMember = unwrap(S.removeMember);
 export const updateAbout = unwrap(S.updateAbout);
-export const saveLevelNames = unwrap(S.saveLevelNames);
 export const ackCelebrations = unwrap(S.ackCelebrations);
 
 export const saveQuiz = unwrap(Q.saveQuiz);
@@ -69,29 +68,17 @@ export const submitQuiz = unwrap(Q.submitQuiz);
 export const openChest = unwrap(M.openChest);
 export const openFreeChest = unwrap(C.openFreeChest);
 export const buyRescue = unwrap(C.buyRescue);
-export const buyPack = unwrap(C.buyPack);
-export const upgradeCard = unwrap(C.upgradeCard);
-export const collectCoins = unwrap(C.collectCoins);
 export const claimWeekly = unwrap(M.claimWeekly);
 export const foundEgg = unwrap(M.foundEgg);
 
-export const seeRoll = unwrap(G.seeRoll);
-export const playPique = unwrap(G.playPique);
-export const tradeChoices = unwrap(G.tradeChoices);
-export const markPiquesSeen = unwrap(G.markPiquesSeen);
 export const claimTier = unwrap(G.claimTier);
 export const setFrame = unwrap(G.setFrame);
-export const createGang = unwrap(G.createGang);
-export const joinGang = unwrap(G.joinGang);
-export const leaveGang = unwrap(G.leaveGang);
-export const claimGangReward = unwrap(G.claimGangReward);
 export const ackNotices = unwrap(G.ackNotices);
 
 export const buyItem = unwrap(K.buyItem);
 export const equipItem = unwrap(K.equipItem);
 export const seeCard = unwrap(K.seeCard);
 export const submitSbc = unwrap(K.submitSbc);
-export const claimWeeklyReward = unwrap(K.claimWeeklyReward);
 
 
 import * as V from "./vm-actions";

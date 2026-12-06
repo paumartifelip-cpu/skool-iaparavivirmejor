@@ -29,7 +29,7 @@ export const startDefense = (id: string, tier: number) => Math.ceil(maxDef(id, t
 export const ATTACKS_PER_DAY = 3;
 // ---------- Tienda ----------
 /**
- * Comprar un personaje que no tienes (los de curso llegan con candado hasta que acabas el curso).
+ * Comprar un personaje que no tienes: funciona desde el primer momento.
  * Precios en escalera: de muy baratos (15) a carísimos (100.000); cada escalón vale más del doble.
  * Los comunes van de 15 a 500, los de plata de 250 a 6.000 y los de oro de 15.000 a 100.000.
  */

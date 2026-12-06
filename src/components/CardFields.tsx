@@ -67,7 +67,7 @@ export default function CardFields({
             {showActive && (
               <label className="flex cursor-pointer items-center gap-2 font-medium">
                 <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="accent-[#34c759]" />
-                Da un cromo al terminarlo
+                Da un personaje al terminarlo
               </label>
             )}
             <UploadButton kind="public" label={image ? "Otra imagen" : "Imagen propia"} onUploaded={(u) => setImage(u)} className="text-[13px] font-medium text-mute underline-offset-2 hover:text-ink hover:underline" />
@@ -108,7 +108,7 @@ export default function CardFields({
               checked={active}
               onChange={(e) => setActive(e.target.checked)}
             />
-            Este curso da un cromo al terminarlo
+            Este curso da un personaje al terminarlo
           </label>
         )}
         <label className="flex flex-col gap-1 font-medium">
@@ -134,7 +134,7 @@ export default function CardFields({
               className={inputCls}
             />
             <span className="text-xs font-normal text-mute">
-              Se descubre cuando el cromo se vuelve holográfico (curso terminado y todos
+              Se descubre cuando el personaje se vuelve holográfico (curso terminado y todos
               sus tests aprobados).
             </span>
           </label>
@@ -171,7 +171,7 @@ export default function CardFields({
         <div className="flex flex-wrap items-center gap-2">
           <UploadButton
             kind="public"
-            label={image ? "Cambiar imagen del cromo" : "Usar otra imagen"}
+            label={image ? "Cambiar imagen del personaje" : "Usar otra imagen"}
             onUploaded={(u) => setImage(u)}
           />
           {image && (

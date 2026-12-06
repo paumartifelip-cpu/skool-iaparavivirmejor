@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { xpOf, xpSql } from "./game-rank";
 import { levelFor } from "./levels";
 
 // ---------- Utilidades ----------
@@ -31,8 +32,9 @@ export function xpBreakdown(userId: string): Record<"like" | "lesson" | "card" |
   return out;
 }
 
+/** Tu rango como número (1, 2, 3…): el mismo del juego. */
 export function levelOf(userId: string): number {
-  return levelFor(pointsOf(userId));
+  return levelFor(xpOf(userId));
 }
 
 /** Marca al usuario como conectado (como mucho una vez por minuto). */
@@ -79,7 +81,7 @@ const POST_SELECT = `
   c.name AS category_name, c.emoji AS category_emoji,
   u.id AS user_id, u.name AS user_name, u.avatar AS user_avatar,
   u.name_color AS user_color, u.badge AS user_badge, u.frame AS user_frame,
-  (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id) AS user_points,
+  ${xpSql("u.id")} AS user_points,
   (SELECT COUNT(*) FROM likes l WHERE l.kind = 'post' AND l.target_id = p.id) AS likes,
   (SELECT COUNT(*) FROM likes l WHERE l.kind = 'post' AND l.target_id = p.id AND l.user_id = ?) AS liked,
   (SELECT COUNT(*) FROM comments m WHERE m.post_id = p.id) AS comments,
@@ -136,7 +138,7 @@ export function listComments(viewerId: string, postId: string): CommentRow[] {
     .prepare(
       `SELECT m.id, m.parent_id, m.body, m.created_at, u.id AS user_id, u.name AS user_name, u.avatar AS user_avatar,
          u.name_color AS user_color, u.badge AS user_badge, u.frame AS user_frame,
-         (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id) AS user_points,
+         ${xpSql("u.id")} AS user_points,
          (SELECT COUNT(*) FROM likes l WHERE l.kind = 'comment' AND l.target_id = m.id) AS likes,
          (SELECT COUNT(*) FROM likes l WHERE l.kind = 'comment' AND l.target_id = m.id AND l.user_id = ?) AS liked
        FROM comments m JOIN users u ON u.id = m.user_id WHERE m.post_id = ? ORDER BY m.created_at LIMIT 1000`
@@ -174,7 +176,7 @@ export type Member = {
 
 // Sin email a propósito: los datos de miembros se enseñan a otros miembros. El email solo con memberEmails() (admin).
 const MEMBER_SELECT = `u.id, u.name, u.role, u.avatar, u.bio, u.location, u.lat, u.lng, u.created_at, u.last_seen_at, u.frame,
-  (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id) AS points`;
+  ${xpSql("u.id")} AS points`;
 
 /** Emails de todos los miembros, solo para la pantalla de administración. */
 export function memberEmails(): Map<string, string> {
@@ -279,7 +281,7 @@ export function search(q: string, isAdmin: boolean): SearchResults {
       .all(like) as SearchResults["lessons"],
     members: db
       .prepare(
-        `SELECT u.id, u.name, u.avatar, u.bio, (SELECT COALESCE(SUM(x.xp), 0) FROM xp_events x WHERE x.user_id = u.id) AS points FROM users u
+        `SELECT u.id, u.name, u.avatar, u.bio, ${xpSql("u.id")} AS points FROM users u
          WHERE u.name LIKE ?1 ESCAPE '\\' OR u.bio LIKE ?1 ESCAPE '\\' OR u.location LIKE ?1 ESCAPE '\\' LIMIT 12`
       )
       .all(like) as SearchResults["members"],

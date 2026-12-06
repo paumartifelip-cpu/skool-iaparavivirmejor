@@ -5,6 +5,7 @@ import { excerpt, firstThumb, videoThumb } from "@/lib/text";
 import SeasonPicker from "./SeasonPicker";
 import SeriesModalShell from "./SeriesModalShell";
 import WatchlistButton from "./WatchlistButton";
+import { levelName } from "@/lib/levels";
 
 type Course = CourseCard & CinemaExtra;
 
@@ -79,7 +80,7 @@ export default function SeriesModal({
                 <span className="rounded border border-white/40 px-1.5 text-[12px]">HD</span>
                 {course.newLessons > 0 && <span className="rounded bg-[#e11d48] px-1.5 py-0.5 text-[12px] font-bold text-white">Episodios nuevos</span>}
                 {course.access === "level" && (
-                  <span className="rounded bg-[#f97316] px-1.5 py-0.5 text-[12px] font-bold text-white">Nivel {course.min_level}+</span>
+                  <span className="rounded bg-[#f97316] px-1.5 py-0.5 text-[12px] font-bold text-white">{levelName(course.min_level)}+</span>
                 )}
               </div>
               {course.done > 0 && (

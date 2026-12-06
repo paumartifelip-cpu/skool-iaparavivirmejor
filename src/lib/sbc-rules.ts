@@ -27,7 +27,7 @@ export const SBCS: Sbc[] = [
     id: "repes",
     emoji: "🧹",
     name: "Limpieza de repes",
-    text: "Entrega 5 copias que te sobren, de cualquier cromo.",
+    text: "Entrega 5 copias que te sobren, de cualquier personaje.",
     copies: 5,
     reward: { kind: "coins", amount: 60, label: "60 monedas" },
     repeat: "week",
@@ -37,7 +37,7 @@ export const SBCS: Sbc[] = [
     id: "familias",
     emoji: "🧩",
     name: "Mezcla de familias",
-    text: "Entrega 4 copias de cromos de al menos 3 familias distintas.",
+    text: "Entrega 4 copias de personajes de al menos 3 familias distintas.",
     copies: 4,
     families: 3,
     reward: { kind: "coins", amount: 100, label: "100 monedas" },
@@ -48,7 +48,7 @@ export const SBCS: Sbc[] = [
     id: "plata",
     emoji: "🥈",
     name: "Plata pura",
-    text: "Entrega 3 copias de cromos de plata o de oro.",
+    text: "Entrega 3 copias de personajes de plata o de oro.",
     copies: 3,
     rarity: "plata",
     reward: { kind: "pack", pack: "normal", label: "Sobre normal" },
@@ -59,7 +59,7 @@ export const SBCS: Sbc[] = [
     id: "oro",
     emoji: "🥇",
     name: "Toque de oro",
-    text: "Entrega 2 copias de cromos de oro.",
+    text: "Entrega 2 copias de personajes de oro.",
     copies: 2,
     rarity: "oro",
     reward: { kind: "pack", pack: "grande", label: "Sobre grande" },
@@ -70,7 +70,7 @@ export const SBCS: Sbc[] = [
     id: "coleccionista",
     emoji: "🏆",
     name: "El gran coleccionista",
-    text: "Entrega 10 copias de al menos 5 cromos distintos. Solo una vez: es para siempre.",
+    text: "Entrega 10 copias de al menos 5 personajes distintos. Solo una vez: es para siempre.",
     copies: 10,
     distinct: 5,
     reward: { kind: "design", design: "coleccionista", label: "Carta «Coleccionista»" },
@@ -98,7 +98,7 @@ export function sbcChecks(s: Sbc, picks: Pick[]) {
   }
   if (s.distinct) {
     const n = used.length;
-    out.push({ text: `De ${s.distinct} cromos distintos (llevas ${n})`, ok: n >= s.distinct });
+    out.push({ text: `De ${s.distinct} personajes distintos (llevas ${n})`, ok: n >= s.distinct });
   }
   return out;
 }

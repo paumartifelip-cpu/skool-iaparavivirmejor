@@ -9,6 +9,7 @@ import CinemaRow from "./CinemaRow";
 import HeroTrailer from "./HeroTrailer";
 import PreviewCard, { type Preview } from "./PreviewCard";
 import WatchlistButton from "./WatchlistButton";
+import { levelName } from "@/lib/levels";
 
 type Course = CourseCard & CinemaExtra;
 
@@ -225,7 +226,7 @@ function Hero({ course, pct }: { course: Course; pct: number }) {
             </>
           )}
           {course.access === "level" && (
-            <span className="ml-1 rounded bg-[#f97316] px-1.5 py-0.5 text-[13px] font-bold">Nivel {course.min_level}+</span>
+            <span className="ml-1 rounded bg-[#f97316] px-1.5 py-0.5 text-[13px] font-bold">{levelName(course.min_level)}+</span>
           )}
         </div>
         {course.description && <p className="line-clamp-3 text-[16px] leading-relaxed text-white/90 md:line-clamp-2 lg:line-clamp-3 lg:text-[17px]">{course.description}</p>}
@@ -304,7 +305,7 @@ function Poster({ course, pct, showProgress, locked }: { course: Course; pct: nu
   );
   return (
     <PreviewCard className={CARD} preview={locked ? null : preview(course, pct)}>
-      <Link href={info(course)} scroll={false} className="group block" title={locked ? "Sube de nivel para desbloquearla" : course.description || course.title}>
+      <Link href={info(course)} scroll={false} className="group block" title={locked ? "Sube de rango para desbloquearla" : course.description || course.title}>
         {inner}
       </Link>
     </PreviewCard>
