@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import AlbumView from "@/components/AlbumView";
+import AlbumView from "@/components/rewards/AlbumView";
 import { requireUser } from "@/lib/auth/auth";
 import { getAlbum } from "@/lib/rewards/cards";
 import { db } from "@/lib/core/db";

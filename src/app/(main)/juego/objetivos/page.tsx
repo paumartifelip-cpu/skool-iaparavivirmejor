@@ -1,6 +1,6 @@
 import Link from "next/link";
 import NextGoal from "@/components/game/NextGoal";
-import Quests from "@/components/Quests";
+import Quests from "@/components/rewards/Quests";
 import { streakOf } from "@/lib/rewards/achievements";
 import { requireUser } from "@/lib/auth/auth";
 import { chestReadyAt } from "@/lib/rewards/coins";

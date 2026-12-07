@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
+import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
 import { scheduleMondayClass } from "@/lib/core/client-actions";
 
 const madrid = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString("es-ES", { timeZone: "Europe/Madrid", ...o });

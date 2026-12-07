@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Cromo from "@/components/Cromo";
+import Cromo from "@/components/rewards/Cromo";
 import { RARITY } from "@/lib/rewards/rarity";
-import PublicShell from "@/components/PublicShell";
-import ShareButtons from "@/components/ShareButtons";
+import PublicShell from "@/components/layout/PublicShell";
+import ShareButtons from "@/components/ui/ShareButtons";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { getUnlocked } from "@/lib/rewards/cards";
 import { getCommunity } from "@/lib/courses/queries";

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import CopyText from "@/components/CopyText";
-import Cromo from "@/components/Cromo";
-import PrintButton from "@/components/PrintButton";
-import PublicShell from "@/components/PublicShell";
+import CopyText from "@/components/ui/CopyText";
+import Cromo from "@/components/rewards/Cromo";
+import PrintButton from "@/components/ui/PrintButton";
+import PublicShell from "@/components/layout/PublicShell";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { getOwnerName, getUnlocked } from "@/lib/rewards/cards";
 import { getCommunity, getCourse, getCourseTree } from "@/lib/courses/queries";

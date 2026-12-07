@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Avatar from "@/components/Avatar";
-import Cromo from "@/components/Cromo";
+import Avatar from "@/components/ui/Avatar";
+import Cromo from "@/components/rewards/Cromo";
 import { requireUser } from "@/lib/auth/auth";
 import { getAlbum } from "@/lib/rewards/cards";
 import { db } from "@/lib/core/db";

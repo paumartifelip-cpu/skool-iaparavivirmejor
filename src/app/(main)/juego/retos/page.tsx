@@ -1,6 +1,6 @@
 import PathLocked from "@/components/game/PathLocked";
 import { pathGate } from "@/lib/game/game-path";
-import SbcBoard, { type Copy } from "@/components/club/SbcBoard";
+import SbcBoard, { type Copy } from "@/components/rewards/club/SbcBoard";
 import GameScreen from "@/components/game/GameScreen";
 import { requireUser } from "@/lib/auth/auth";
 import { weekWindow } from "@/lib/rewards/coins";

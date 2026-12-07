@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { courseLocked } from "@/lib/auth/access";
-import CinemaPlayer from "@/components/cinema/CinemaPlayer";
+import CinemaPlayer from "@/components/courses/cinema/CinemaPlayer";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { getCompletedLessonIds, getCourse, getCourseTree } from "@/lib/courses/queries";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import Coin from "@/components/coins/Coin";
+import Coin from "@/components/rewards/coins/Coin";
 import { vmBuyCity, vmClaimCities } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { flag } from "@/lib/game/world-rules";

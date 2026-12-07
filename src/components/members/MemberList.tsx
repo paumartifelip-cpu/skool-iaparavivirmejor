@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import Avatar from "@/components/Avatar";
-import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
+import Avatar from "@/components/ui/Avatar";
+import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
 import { addMember, removeMember, resetMemberPassword, setRole } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 

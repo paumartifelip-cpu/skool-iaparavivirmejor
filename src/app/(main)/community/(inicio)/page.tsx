@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { rankView } from "@/lib/game/game-rank";
-import PlayerCardView from "@/components/club/PlayerCardView";
+import PlayerCardView from "@/components/rewards/club/PlayerCardView";
 import CategoryManager from "@/components/community/CategoryManager";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
 import PeopleRow from "@/components/community/PeopleRow";
@@ -8,7 +8,7 @@ import FeaturedPosts, { type Featured } from "@/components/community/FeaturedPos
 import PostCard, { bgFor } from "@/components/community/PostCard";
 import PostComposer from "@/components/community/PostComposer";
 import Stories from "@/components/community/Stories";
-import Quests from "@/components/Quests";
+import Quests from "@/components/rewards/Quests";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { cached } from "@/lib/core/memo";

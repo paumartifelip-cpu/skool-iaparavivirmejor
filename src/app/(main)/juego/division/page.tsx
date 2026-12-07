@@ -1,8 +1,8 @@
 import PathLocked from "@/components/game/PathLocked";
 import { pathGate } from "@/lib/game/game-path";
 import Link from "next/link";
-import Avatar from "@/components/Avatar";
-import Coin from "@/components/coins/Coin";
+import Avatar from "@/components/ui/Avatar";
+import Coin from "@/components/rewards/coins/Coin";
 import GameScreen from "@/components/game/GameScreen";
 import { Countdown } from "@/components/game/GameHub";
 import { requireUser } from "@/lib/auth/auth";

@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { loginAction } from "@/lib/courses/actions";
 import { sounds } from "@/lib/core/fx";
-import { PROFILES_KEY, type SavedProfile } from "@/components/ProfileSaver";
+import { PROFILES_KEY, type SavedProfile } from "@/components/layout/ProfileSaver";
 
 // Los perfiles guardados en este dispositivo (en el servidor no hay: lista vacía)
 const subscribe = (cb: () => void) => {

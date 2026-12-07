@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
+import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
 import { saveCategories } from "@/lib/core/client-actions";
 import type { Category } from "@/lib/community/social";
 

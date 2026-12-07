@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import Coin from "@/components/coins/Coin";
+import Coin from "@/components/rewards/coins/Coin";
 import VmHome from "@/components/vm/VmHome";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";

@@ -1,6 +1,6 @@
 "use client";
 
-import Coin from "@/components/coins/Coin";
+import Coin from "@/components/rewards/coins/Coin";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";

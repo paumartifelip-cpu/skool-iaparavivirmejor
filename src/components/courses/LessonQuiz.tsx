@@ -1,0 +1,291 @@
+"use client";
+
+import Coin from "@/components/rewards/coins/Coin";
+import Link from "next/link";
+import { useState, useTransition } from "react";
+import { checkAnswer, submitQuiz } from "@/lib/core/client-actions";
+import type { PublicQuestion, QuizResult } from "@/lib/courses/quiz";
+import { burst, fireworks, haptic, sounds } from "@/lib/core/fx";
+
+type Feedback = { correct: boolean; correctIndex: number; explanation: string };
+type Final = {
+  score: number;
+  total: number;
+  passed: boolean;
+  perfect: boolean;
+  gained: number;
+  holo: { name: string; ability: string } | null;
+};
+
+const COLORS = [
+  "#f2b524",
+  "#469c63",
+  "#0071e3",
+  "#9b3cf0",
+  "#ff4d6d",
+  "#ffd166",
+];
+
+export default function LessonQuiz({
+  lessonId,
+  questions,
+  previous,
+}: {
+  lessonId: string;
+  questions: PublicQuestion[];
+  previous: QuizResult | null;
+}) {
+  const [started, setStarted] = useState(false);
+  const [i, setI] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [final, setFinal] = useState<Final | null>(null);
+  const [pending, start] = useTransition();
+  const q = questions[i];
+
+  function choose(k: number, el?: HTMLElement) {
+    if (feedback || pending) return;
+    setAnswers((a) => ({ ...a, [q.id]: k }));
+    start(async () => {
+      try {
+        const f = await checkAnswer(q.id, k);
+        setFeedback(f);
+        if (f.correct) {
+          sounds.correct();
+          haptic(12);
+          if (el)
+            burst(el, {
+              colors: ["#34c759", "#30d158", "#ffd60a"],
+              count: 12,
+              spread: 50,
+            });
+        } else {
+          sounds.wrong();
+          haptic([30, 40, 30]);
+          el?.animate(
+            [
+              { transform: "translateX(0)" },
+              { transform: "translateX(-6px)" },
+              { transform: "translateX(6px)" },
+              { transform: "translateX(0)" },
+            ],
+            { duration: 260 },
+          );
+        }
+      } catch (e) {
+        alert((e as Error).message);
+      }
+    });
+  }
+
+  function next() {
+    setFeedback(null);
+    if (i < questions.length - 1) return setI(i + 1);
+    start(async () => {
+      try {
+        const f = await submitQuiz(lessonId, answers);
+        setFinal(f);
+        if (f.perfect || f.holo) {
+          sounds.fanfare();
+          fireworks(4);
+        } else if (f.passed) sounds.done();
+      } catch (e) {
+        alert((e as Error).message);
+      }
+    });
+  }
+
+  function restart() {
+    setI(0);
+    setAnswers({});
+    setFeedback(null);
+    setFinal(null);
+    setStarted(true);
+  }
+
+  const box =
+    "mt-10 rounded-2xl border border-line bg-gradient-to-br from-[#f7f5ff] to-[#fff8e8] p-6";
+
+  if (!started) {
+    const best = previous ? `${previous.best_score}/${previous.total}` : null;
+    return (
+      <section id="test" className={`${box} scroll-mt-24`}>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="text-4xl">🧠</div>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-lg font-bold">
+              Pon a prueba lo que has aprendido
+            </h3>
+            <p className="text-[14px] text-ink-2">
+              {questions.length}{" "}
+              {questions.length === 1 ? "pregunta" : "preguntas"} · Aprueba con
+              el 70 % y gana +3 <Coin /> · Pleno +6 <Coin />
+              {best && (
+                <span className="ml-1 font-medium">
+                  · Tu mejor nota: {best}
+                  {previous!.best_score === previous!.total ? " 🎯" : ""}
+                </span>
+              )}
+            </p>
+          </div>
+          <button
+            onClick={restart}
+            className="rounded-lg bg-[#0071e3] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110"
+          >
+            {previous ? "Repetir test" : "Empezar test"}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (final) {
+    const pct = Math.round((final.score / final.total) * 100);
+    return (
+      <section
+        id="test"
+        className={`${box} relative scroll-mt-24 overflow-hidden text-center`}
+      >
+        {final.perfect && (
+          <div className="pointer-events-none absolute inset-0">
+            {Array.from({ length: 36 }, (_, k) => (
+              <span
+                key={k}
+                className="confetti absolute top-[-20px] block h-3 w-2 rounded-sm"
+                style={{
+                  left: `${(k * 29) % 100}%`,
+                  background: COLORS[k % 6],
+                  animationDelay: `${(k % 9) * 0.07}s`,
+                  animationDuration: `${1.8 + (k % 4) * 0.3}s`,
+                }}
+              />
+            ))}
+          </div>
+        )}
+        <div className="badge-pop text-6xl">
+          {final.perfect ? "🎯" : final.passed ? "✅" : "💪"}
+        </div>
+        <div className="mt-3 text-3xl font-bold">
+          {final.score}/{final.total}{" "}
+          <span className="text-lg font-medium text-mute">({pct} %)</span>
+        </div>
+        <p className="mt-1 text-[15px] text-ink-2">
+          {final.perfect
+            ? "¡Pleno! Lo dominas."
+            : final.passed
+              ? "¡Aprobado! Muy bien."
+              : "Casi… repasa la lección y vuelve a intentarlo."}
+        </p>
+        {final.gained > 0 && (
+          <div className="mx-auto mt-3 w-fit rounded-full bg-[#e8f1fc] px-4 py-1.5 font-bold text-[#8a5a00]">
+            +{final.gained} <Coin />
+          </div>
+        )}
+        {final.holo && (
+          <div className="badge-pop mx-auto mt-5 max-w-md rounded-2xl bg-[linear-gradient(135deg,#ffd6ef,#fff4c2,#d2ffee,#d6ebff,#ecd9ff)] p-4 text-left text-[#3b2a55] shadow-[0_8px_30px_rgba(160,130,255,0.4)]">
+            <div className="text-[13px] font-bold uppercase tracking-wider">
+              ✦ ¡Tu personaje ha subido a Oro! · +15 <Coin />
+            </div>
+            <div className="mt-1 text-lg font-bold">{final.holo.name}</div>
+            {final.holo.ability && (
+              <p className="mt-1 text-[15px]">
+                <b>Habilidad desbloqueada:</b> {final.holo.ability}
+              </p>
+            )}
+            <Link
+              href="/album"
+              className="mt-2 inline-block text-[14px] font-semibold underline"
+            >
+              Verlo en tu colección →
+            </Link>
+          </div>
+        )}
+        <button
+          onClick={restart}
+          className="mt-5 rounded-full border border-line bg-white px-5 py-2.5 text-[15px] hover:bg-page"
+        >
+          Repetir
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <section id="test" className={`${box} scroll-mt-24`}>
+      <div className="mb-4 flex items-center gap-1.5">
+        {questions.map((x, k) => (
+          <span
+            key={x.id}
+            className={`h-1.5 flex-1 rounded-full ${k < i ? "bg-[#0071e3]" : k === i ? "bg-[#0071e3]/50" : "bg-[#e3e0f5]"}`}
+          />
+        ))}
+      </div>
+      <div className="text-[13px] font-bold uppercase tracking-wide text-mute">
+        Pregunta {i + 1} de {questions.length}
+      </div>
+      <h3 className="mt-1 text-xl font-bold leading-snug">{q.question}</h3>
+      <div className="mt-4 grid gap-2.5">
+        {q.options.map((o, k) => {
+          const picked = answers[q.id] === k;
+          const state = !feedback
+            ? ""
+            : k === feedback.correctIndex
+              ? "right"
+              : picked
+                ? "wrong"
+                : "dim";
+          return (
+            <button
+              key={k}
+              onClick={(e) => choose(k, e.currentTarget)}
+              disabled={!!feedback}
+              className={`flex items-center gap-3 rounded-xl border-2 bg-white px-4 py-3 text-left text-[15px] transition ${
+                state === "right"
+                  ? "border-[#16a34a] bg-[#effaf2]"
+                  : state === "wrong"
+                    ? "shake border-badge bg-[#fdf0ee]"
+                    : state === "dim"
+                      ? "border-line opacity-60"
+                      : picked
+                        ? "border-[#0071e3]"
+                        : "border-line hover:border-[#0071e3] hover:shadow-sm"
+              }`}
+            >
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-page text-sm font-bold">
+                {state === "right"
+                  ? "✓"
+                  : state === "wrong"
+                    ? "✗"
+                    : String.fromCharCode(65 + k)}
+              </span>
+              {o}
+            </button>
+          );
+        })}
+      </div>
+      {feedback && (
+        <div
+          className={`mt-4 rounded-xl px-4 py-3 text-[15px] ${feedback.correct ? "bg-[#effaf2] text-[#166534]" : "bg-[#fdf0ee] text-[#9a2b1f]"}`}
+        >
+          <b>{feedback.correct ? "¡Correcto! 🎉" : "No es esa 🙈"}</b>
+          {feedback.explanation && (
+            <span className="ml-1">{feedback.explanation}</span>
+          )}
+        </div>
+      )}
+      <div className="mt-5 flex justify-end">
+        <button
+          onClick={next}
+          disabled={!feedback || pending}
+          className="rounded-lg bg-[#0071e3] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-40"
+        >
+          {i < questions.length - 1
+            ? "Siguiente ›"
+            : pending
+              ? "Corrigiendo…"
+              : "Ver resultado"}
+        </button>
+      </div>
+    </section>
+  );
+}

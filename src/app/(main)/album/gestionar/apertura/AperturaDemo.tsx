@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import UnlockCelebration from "@/components/UnlockCelebration";
+import UnlockCelebration from "@/components/layout/UnlockCelebration";
 
 export type DemoCard = { name: string; image: string | null; focus: number; rarity: string; courseTitle: string };
 

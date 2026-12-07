@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import Avatar from "@/components/Avatar";
+import Avatar from "@/components/ui/Avatar";
 import { sounds } from "@/lib/core/fx";
 
 export type Featured = {

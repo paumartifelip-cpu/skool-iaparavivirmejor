@@ -1,4 +1,4 @@
-import Coin from "@/components/coins/Coin";
+import Coin from "@/components/rewards/coins/Coin";
 /** Iconos de línea (estilo SF Symbols) para el juego: limpios y del color del texto. */
 export type IconName = "coins" | "pack" | "frame" | "star" | "check" | "lock" | "gift" | "trophy" | "clock" | "sparkle";
 

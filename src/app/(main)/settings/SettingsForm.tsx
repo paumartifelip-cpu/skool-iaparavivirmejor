@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { updateCommunity } from "@/lib/core/client-actions";
 import type { Community } from "@/lib/courses/queries";
-import { btnPrimary, inputCls } from "@/components/Modal";
-import UploadButton from "@/components/UploadButton";
+import { btnPrimary, inputCls } from "@/components/ui/Modal";
+import UploadButton from "@/components/ui/UploadButton";
 
 export default function SettingsForm({ community }: { community: Community }) {
   const [avatar, setAvatar] = useState(community.avatar ?? "");

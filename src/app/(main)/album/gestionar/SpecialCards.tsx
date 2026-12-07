@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { deleteSpecialCard, saveSpecialCard } from "@/lib/core/client-actions";
-import CardFields from "@/components/CardFields";
-import Cromo from "@/components/Cromo";
-import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
-import { PlusIcon } from "@/components/icons";
+import CardFields from "@/components/rewards/CardFields";
+import Cromo from "@/components/rewards/Cromo";
+import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
+import { PlusIcon } from "@/components/ui/icons";
 
 type Special = { id: string; name: string; description: string; image: string | null; focus: number; rarity: string; active: number };
 

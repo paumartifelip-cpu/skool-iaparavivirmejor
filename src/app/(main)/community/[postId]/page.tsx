@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Avatar from "@/components/Avatar";
+import Avatar from "@/components/ui/Avatar";
 import Comments from "@/components/community/Comments";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
 import LikeButton from "@/components/community/LikeButton";

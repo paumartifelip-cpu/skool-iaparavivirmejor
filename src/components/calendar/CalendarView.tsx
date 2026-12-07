@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { sounds } from "@/lib/core/fx";
-import Modal from "@/components/Modal";
+import Modal from "@/components/ui/Modal";
 import type { EventRow } from "@/lib/community/social";
 import EventForm from "./EventForm";
 import MondayClassButton from "./MondayClassButton";

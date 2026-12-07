@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import SearchBox from "@/components/SearchBox";
+import SearchBox from "@/components/layout/SearchBox";
 import Link from "next/link";
-import Avatar from "@/components/Avatar";
+import Avatar from "@/components/ui/Avatar";
 import { requireUser } from "@/lib/auth/auth";
 import { levelFor } from "@/lib/rewards/levels";
 import { search, timeAgo } from "@/lib/community/social";

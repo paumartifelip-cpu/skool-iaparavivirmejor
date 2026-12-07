@@ -1,16 +1,16 @@
 import Link from "next/link";
-import CourseConsole from "@/components/CourseConsole";
-import CourseGrid from "@/components/CourseGrid";
+import CourseConsole from "@/components/courses/CourseConsole";
+import CourseGrid from "@/components/courses/CourseGrid";
 import { requireUser } from "@/lib/auth/auth";
 import { cinemaExtras, latestEpisodes, getCompletedLessonIds, getCourseTree, listCourses } from "@/lib/courses/queries";
-import SeriesModal from "@/components/cinema/SeriesModal";
+import SeriesModal from "@/components/courses/cinema/SeriesModal";
 import { getCertificateId } from "@/lib/rewards/cards";
-import CourseCinema from "@/components/cinema/CourseCinema";
+import CourseCinema from "@/components/courses/cinema/CourseCinema";
 import { courseLocked } from "@/lib/auth/access";
-import CourseMosaic from "@/components/CourseMosaic";
-import NextStep from "@/components/NextStep";
-import Quests from "@/components/Quests";
-import ViewToggle from "@/components/ViewToggle";
+import CourseMosaic from "@/components/courses/CourseMosaic";
+import NextStep from "@/components/courses/NextStep";
+import Quests from "@/components/rewards/Quests";
+import ViewToggle from "@/components/courses/ViewToggle";
 import { getCourseView } from "@/lib/courses/view";
 import { db } from "@/lib/core/db";
 

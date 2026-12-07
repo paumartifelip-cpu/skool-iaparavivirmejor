@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Avatar from "@/components/Avatar";
-import UserName, { MediaChip } from "@/components/club/UserName";
+import Avatar from "@/components/ui/Avatar";
+import UserName, { MediaChip } from "@/components/rewards/club/UserName";
 import type { Tier } from "@/lib/rewards/card-designs";
 import { levelFor } from "@/lib/rewards/levels";
 import type { PostRow } from "@/lib/community/social";

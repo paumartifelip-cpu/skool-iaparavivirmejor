@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Coin from "@/components/coins/Coin";
+import Coin from "@/components/rewards/coins/Coin";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { DndContext, DragOverlay, pointerWithin, MouseSensor, TouchSensor, KeyboardSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";

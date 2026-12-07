@@ -2,7 +2,7 @@ import PathLocked from "@/components/game/PathLocked";
 import { pathGate } from "@/lib/game/game-path";
 import Link from "next/link";
 import { rankView } from "@/lib/game/game-rank";
-import CardStage from "@/components/club/CardStage";
+import CardStage from "@/components/rewards/club/CardStage";
 import GameScreen from "@/components/game/GameScreen";
 import { requireUser } from "@/lib/auth/auth";
 import { ownedItems } from "@/lib/rewards/market";

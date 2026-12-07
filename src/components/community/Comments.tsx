@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
-import Avatar from "@/components/Avatar";
+import Avatar from "@/components/ui/Avatar";
 import { levelFor } from "@/lib/rewards/levels";
 import { addComment, deleteComment } from "@/lib/core/client-actions";
 import LikeButton from "./LikeButton";

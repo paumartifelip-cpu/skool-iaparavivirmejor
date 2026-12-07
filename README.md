@@ -27,7 +27,13 @@ src/
     (main)/            Todo lo que necesita sesión iniciada
       */(inicio)/      La página principal de cada pestaña con su pantalla de carga (los paréntesis no salen en la dirección)
     api/, media/       Subidas, comprobación de salud y archivos protegidos
-  components/          Piezas de pantalla, agrupadas por sección (calendar, community, game, vm…)
+  components/          Piezas de pantalla, por temas:
+    layout/            Cabecera, pestañas, menú, buscador, celebraciones (lo que rodea a cada página)
+    ui/                Piezas sueltas: ventanas, botones de subir y compartir, iconos, editor de texto
+    courses/           Cursos y lecciones (cinema/: la vista «Cine»)
+    community/, members/, calendar/, map/, about/   Cada sección con lo suyo
+    rewards/           Logros, misiones, cromos (coins/: monedas y tienda; club/: personajes y mercado)
+    game/, vm/         El juego (vm/ = «La vuelta al mundo»)
   lib/                 La lógica del servidor, por temas:
     core/              Base de datos y su esquema, errores, utilidades, efectos
     auth/              Sesiones, contraseñas, quién puede ver qué, límites de uso, registro de seguridad

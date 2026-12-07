@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import Modal from "@/components/Modal";
+import Modal from "@/components/ui/Modal";
 import { ackNotices } from "@/lib/core/client-actions";
 import { fireworks, haptic, sounds } from "@/lib/core/fx";
 

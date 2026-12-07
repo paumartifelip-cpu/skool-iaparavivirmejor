@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
-import RichTextEditor from "@/components/RichTextEditor";
+import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
+import RichTextEditor from "@/components/ui/RichTextEditor";
 import { savePost } from "@/lib/core/client-actions";
 import type { Category } from "@/lib/community/social";
 

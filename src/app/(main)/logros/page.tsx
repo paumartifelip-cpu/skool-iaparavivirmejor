@@ -1,10 +1,10 @@
 import GameBackdrop from "@/components/game/GameBackdrop";
 import GameScreen from "@/components/game/GameScreen";
 import GameTabsBar from "@/components/game/GameTabsBar";
-import Coin from "@/components/coins/Coin";
+import Coin from "@/components/rewards/coins/Coin";
 import Link from "next/link";
-import Avatar from "@/components/Avatar";
-import Quests from "@/components/Quests";
+import Avatar from "@/components/ui/Avatar";
+import Quests from "@/components/rewards/Quests";
 import {
   ACHIEVEMENTS,
   earnedAchievements,
@@ -15,7 +15,7 @@ import { requireUser } from "@/lib/auth/auth";
 import { rankView } from "@/lib/game/game-rank";
 import { schoolDay } from "@/lib/core/today";
 import { balanceOf, RESCUE_PRICE, rescueOffer } from "@/lib/rewards/coins";
-import RescueButton from "@/components/coins/RescueButton";
+import RescueButton from "@/components/rewards/coins/RescueButton";
 import { formatDate } from "@/lib/core/site";
 import { TIER } from "@/lib/rewards/tiers";
 

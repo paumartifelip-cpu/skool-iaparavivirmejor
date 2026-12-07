@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import AboutContent from "@/components/about/AboutContent";
-import PublicShell from "@/components/PublicShell";
+import PublicShell from "@/components/layout/PublicShell";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { getCommunity } from "@/lib/courses/queries";
 import { excerpt } from "@/lib/core/text";

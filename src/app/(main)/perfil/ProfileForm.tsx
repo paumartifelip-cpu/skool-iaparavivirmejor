@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Avatar from "@/components/Avatar";
+import Avatar from "@/components/ui/Avatar";
 import MapClient from "@/components/map/MapClient";
-import { btnPrimary, inputCls } from "@/components/Modal";
-import UploadButton from "@/components/UploadButton";
+import { btnPrimary, inputCls } from "@/components/ui/Modal";
+import UploadButton from "@/components/ui/UploadButton";
 import { changePassword, updateProfile } from "@/lib/core/client-actions";
 
 type Profile = { name: string; bio: string | null; avatar: string | null; location: string | null; lat: number | null; lng: number | null };

@@ -1,4 +1,4 @@
-import VideoPlayer from "@/components/VideoPlayer";
+import VideoPlayer from "@/components/courses/VideoPlayer";
 import type { Community } from "@/lib/courses/queries";
 import { communityStats } from "@/lib/community/social";
 import { toEmbed } from "@/lib/courses/video";

@@ -1,7 +1,7 @@
-import Celebrations from "@/components/Celebrations";
-import EasterEggs from "@/components/EasterEggs";
-import Header from "@/components/Header";
-import ProfileSaver from "@/components/ProfileSaver";
+import Celebrations from "@/components/layout/Celebrations";
+import EasterEggs from "@/components/layout/EasterEggs";
+import Header from "@/components/layout/Header";
+import ProfileSaver from "@/components/layout/ProfileSaver";
 import GameNotices from "@/components/game/GameNotices";
 import { checkAchievements, pendingCelebrations, streakOf } from "@/lib/rewards/achievements";
 import { requireUser } from "@/lib/auth/auth";

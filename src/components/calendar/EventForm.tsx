@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/Modal";
-import RichTextEditor from "@/components/RichTextEditor";
-import UploadButton from "@/components/UploadButton";
+import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
+import RichTextEditor from "@/components/ui/RichTextEditor";
+import UploadButton from "@/components/ui/UploadButton";
 import { deleteEvent, saveEvent } from "@/lib/core/client-actions";
 import type { EventRow } from "@/lib/community/social";
 

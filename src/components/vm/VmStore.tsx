@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import Coin from "@/components/coins/Coin";
+import Coin from "@/components/rewards/coins/Coin";
 import { vmBuyBundle, vmBuyCharacter, vmBuyCopy, vmBuyExtra, vmBuyPack, vmBuyProtector } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { KIND_COLOR, KIND_NAME, PRICE_BANDS } from "@/lib/game/vm-rules";
