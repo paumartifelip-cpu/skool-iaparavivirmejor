@@ -10,7 +10,37 @@ const ACCEPT: Record<Kind, string> = {
   file: ".pdf,.zip,.docx,.xlsx,.pptx,.txt,.csv,.md",
 };
 
-export function uploadFile(file: File, kind: Kind, onProgress?: (pct: number) => void): Promise<string> {
+const MAX_SIDE = 1600;
+
+/**
+ * Antes de subir una foto, el navegador la reduce (máx. 1600 px) y la pasa a WebP: una foto del móvil de 4 MB
+ * se queda en ~200 KB y la ven igual de bien todos los que entran. Los GIF (pueden ser animados) se suben tal cual.
+ * Si algo falla, o el resultado no es más pequeño, se sube la original.
+ */
+async function shrinkImage(file: File): Promise<File> {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+    if (scale === 1 && file.size < 400 * 1024) return file;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const toBlob = (type: string, q: number) => new Promise<Blob | null>((r) => canvas.toBlob(r, type, q));
+    let blob = await toBlob("image/webp", 0.82);
+    // Safari no sabe crear WebP: entonces JPG (salvo PNG, que puede tener transparencia).
+    if (blob?.type !== "image/webp") blob = file.type === "image/png" ? null : await toBlob("image/jpeg", 0.85);
+    if (!blob || blob.size >= file.size) return file;
+    const ext = blob.type === "image/webp" ? ".webp" : ".jpg";
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ext, { type: blob.type });
+  } catch {
+    return file;
+  }
+}
+
+export async function uploadFile(original: File, kind: Kind, onProgress?: (pct: number) => void): Promise<string> {
+  const file = kind === "image" || kind === "public" ? await shrinkImage(original) : original;
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `/api/upload?kind=${kind}`);
