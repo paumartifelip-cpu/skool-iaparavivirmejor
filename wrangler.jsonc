@@ -10,11 +10,11 @@
   // La web se ejecuta cerca de la base de datos (Supabase), no cerca de cada alumno: cada página hace
   // varias consultas y así cada una tarda 1–2 ms en vez de 20–50 ms.
   "placement": { "mode": "smart" },
-  // Conexión rápida y reutilizada con Supabase. Crea el Hyperdrive y pon aquí su id (docs/despliegue.md, paso 4).
+  // Conexión rápida y reutilizada con Supabase (Hyperdrive «escuela-db», creado en el panel de Cloudflare).
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "PON_AQUI_EL_ID_DE_HYPERDRIVE",
+      "id": "c2b98690075e48b4992a2f82e0d5cec1",
       // Solo para probar en tu ordenador (wrangler dev / npm run cf:preview)
       "localConnectionString": "postgres://postgres:local@localhost:5544/escuela"
     }
