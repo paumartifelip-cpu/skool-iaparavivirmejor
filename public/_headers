@@ -1,0 +1,9 @@
+# El navegador guarda el código (su nombre cambia con cada versión) y las fotos fijas, en vez de pedirlos en cada página.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/seed/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/covers/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

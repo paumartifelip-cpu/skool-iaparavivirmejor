@@ -146,7 +146,7 @@ export default function CourseConsole({
                 <div className="relative aspect-[16/9] overflow-hidden rounded-[18px] bg-black/[.04]">
                   {c.cover && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.cover} alt="" draggable={false} className="h-full w-full object-cover" />
+                    <img src={c.cover} alt="" draggable={false} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   )}
                   {c.published && !c.locked && <CourseBadge badge={c.badge} className="left-3 top-3" />}
                   {c.locked && (
