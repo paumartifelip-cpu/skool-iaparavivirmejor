@@ -39,7 +39,7 @@ export default function FeaturedPosts({ posts }: { posts: Featured[] }) {
       <section className="relative min-h-[360px] overflow-hidden rounded-[32px] bg-white shadow-[0_20px_60px_-30px_rgba(0,40,120,.35)] ring-1 ring-black/5">
         {focus.thumb ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={focus.id} src={focus.thumb} alt="" className="album-bg absolute inset-0 h-full w-full scale-110 object-cover" style={{ filter: "blur(40px) saturate(1.4)" }} />
+          <img loading="lazy" decoding="async" key={focus.id} src={focus.thumb} alt="" className="album-bg absolute inset-0 h-full w-full scale-110 object-cover" style={{ filter: "blur(40px) saturate(1.4)" }} />
         ) : (
           <span key={focus.id} className="album-bg absolute inset-0 opacity-30 blur-3xl" style={{ background: focus.bg }} />
         )}
@@ -72,7 +72,7 @@ export default function FeaturedPosts({ posts }: { posts: Featured[] }) {
           >
             {focus.thumb ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={focus.thumb} alt="" className="aspect-[4/3] w-full object-cover" />
+              <img loading="lazy" decoding="async" src={focus.thumb} alt="" className="aspect-[4/3] w-full object-cover" />
             ) : (
               <span className="relative grid aspect-[4/3] place-items-center p-8 text-center text-white" style={{ background: focus.bg }}>
                 <span className="absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(255,255,255,.3),transparent_45%)]" />
@@ -98,7 +98,7 @@ export default function FeaturedPosts({ posts }: { posts: Featured[] }) {
               >
                 {p.thumb ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.thumb} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  <img loading="lazy" decoding="async" src={p.thumb} alt="" className="absolute inset-0 h-full w-full object-cover" />
                 ) : (
                   <span className="absolute inset-0" style={{ background: p.bg }} />
                 )}

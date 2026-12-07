@@ -100,7 +100,7 @@ export default function Cromo({
         <div className="relative h-full w-full overflow-hidden rounded-[13px] bg-[#111]">
           {card.image && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <img loading="lazy" decoding="async"
               src={card.image}
               alt=""
               draggable={false}

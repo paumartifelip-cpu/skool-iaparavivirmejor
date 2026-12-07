@@ -15,7 +15,7 @@ export default function PeopleRow({ people, compact = false }: { people: Person[
           <Link key={p.id} href={`/members/${p.id}`} title={p.name} className="relative transition hover:scale-110">
             {p.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.avatar} alt={p.name} className="h-10 w-10 rounded-full object-cover" />
+              <img loading="lazy" decoding="async" src={p.avatar} alt={p.name} className="h-10 w-10 rounded-full object-cover" />
             ) : (
               <span className="grid h-10 w-10 place-items-center rounded-full bg-[#e8e8ed] font-bold text-ink-2">{p.name.trim()[0]?.toUpperCase()}</span>
             )}
@@ -42,7 +42,7 @@ export default function PeopleRow({ people, compact = false }: { people: Person[
               >
                 {p.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.avatar} alt="" className="h-full w-full rounded-full object-cover ring-2 ring-white" />
+                  <img loading="lazy" decoding="async" src={p.avatar} alt="" className="h-full w-full rounded-full object-cover ring-2 ring-white" />
                 ) : (
                   <span className="grid h-full w-full place-items-center rounded-full bg-[#e8e8ed] text-[24px] font-bold text-ink-2 ring-2 ring-white">
                     {p.name.trim()[0]?.toUpperCase()}

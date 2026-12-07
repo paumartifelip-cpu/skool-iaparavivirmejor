@@ -22,13 +22,17 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
   const isAdmin = user.role === "admin";
   const all = await listCourses(user.id, isAdmin);
   const visible = isAdmin ? all : all.filter((c) => c.access !== "private");
-  const sp = await searchParams;
-  const view = await getCourseView();
-  const lockedIds = new Set<string>();
-  for (const c of visible) if (await courseLocked(user, c)) lockedIds.add(c.id);
+  // Todo a la vez: nada de esto depende de lo demás.
+  const [sp, view, lockedList, done] = await Promise.all([
+    searchParams,
+    getCourseView(),
+    Promise.all(visible.map(async (c) => ((await courseLocked(user, c)) ? c.id : null))),
+    isAdmin ? 3 : lessonsDone(user.id),
+  ]);
+  const lockedIds = new Set(lockedList.filter(Boolean));
   const isLocked = (c: (typeof visible)[number]): boolean => lockedIds.has(c.id);
   // Al principio, una sola lista: «Tu siguiente paso». Las misiones del día salen a partir de 3 lecciones.
-  const showQuests = isAdmin || (await lessonsDone(user.id)) >= 3;
+  const showQuests = done >= 3;
 
   // Modo edición (solo admin): todos los cursos a la vez, para ordenarlos y editarlos
   if (isAdmin && sp.editar === "1") {
@@ -67,7 +71,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
   }
 
   if (view === "cine") {
-    const extras = await cinemaExtras(user.id);
+    const [extras, latest] = await Promise.all([cinemaExtras(user.id), latestEpisodes()]);
     const none = { lastAt: null, popular: 0, newLessons: 0, nextLesson: null, nextTitle: null, nextVideo: null, firstVideo: null, inList: 0 };
     const series = visible.map((c) => ({ ...c, ...(extras[c.id] ?? none) }));
     const open = typeof sp.serie === "string" ? series.find((c) => c.id === sp.serie) : undefined;
@@ -79,6 +83,11 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
           .filter((c) => !isLocked(c))
           .slice(0, 6)
       : [];
+    const openData = open
+      ? await Promise.all([getCourseTree(open.id, isAdmin), getCompletedLessonIds(user.id, open.id), getCertificateId(user.id, open.id)]).then(
+          ([modules, completed, certificate]) => ({ modules, completed, certificate }),
+        )
+      : null;
     return (
       <>
         <CourseCinema
@@ -86,7 +95,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
           lead={<NextStep dark />}
           footer={showQuests ? <Quests /> : null}
           courses={series}
-          episodes={(await latestEpisodes()).filter((e) => {
+          episodes={latest.filter((e) => {
             const c = series.find((x) => x.id === e.course_id);
             return c && !isLocked(c);
           })}
@@ -98,11 +107,11 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
           <SeriesModal
             key={open.id}
             course={open}
-            modules={await getCourseTree(open.id, isAdmin)}
-            completed={new Set(await getCompletedLessonIds(user.id, open.id))}
+            modules={openData!.modules}
+            completed={new Set(openData!.completed)}
             locked={isLocked(open)}
             similar={similar}
-            certificate={await getCertificateId(user.id, open.id)}
+            certificate={openData!.certificate}
           />
         )}
       </>

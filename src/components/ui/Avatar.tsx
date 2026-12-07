@@ -28,7 +28,7 @@ export default function Avatar({
     >
       {user.avatar ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={user.avatar} alt="" className="h-full w-full rounded-full object-cover" />
+        <img loading="lazy" decoding="async" src={user.avatar} alt="" className="h-full w-full rounded-full object-cover" />
       ) : (
         <span
           className="grid h-full w-full place-items-center rounded-full bg-[#ececf0] font-bold text-ink-2"

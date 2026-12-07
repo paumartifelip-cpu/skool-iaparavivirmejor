@@ -86,7 +86,7 @@ export default function PlayerCardView({
           <div className="absolute right-[6%] top-[9%] h-[48%] w-[64%]">
             {card.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <img loading="lazy" decoding="async"
                 src={card.avatar}
                 alt=""
                 draggable={false}

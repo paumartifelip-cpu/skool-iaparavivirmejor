@@ -34,7 +34,7 @@ function Circle({ story, seen, onOpen }: { story: Story; seen: boolean; onOpen: 
         <span className="block rounded-full bg-white p-[3px]">
           {story.avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={story.avatar} alt="" className="h-[66px] w-[66px] rounded-full object-cover" />
+            <img loading="lazy" decoding="async" src={story.avatar} alt="" className="h-[66px] w-[66px] rounded-full object-cover" />
           ) : (
             <span className="grid h-[66px] w-[66px] place-items-center rounded-full bg-[linear-gradient(150deg,#0a84ff,#5e2bff)] text-[30px]">
               {story.emoji ?? story.name.trim()[0]?.toUpperCase()}
@@ -73,7 +73,7 @@ export default function Stories({ stories, me }: { stories: Story[]; me: { name:
               <span className="block rounded-full bg-white p-[3px]">
                 {me.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={me.avatar} alt="" className="h-[66px] w-[66px] rounded-full object-cover" />
+                  <img loading="lazy" decoding="async" src={me.avatar} alt="" className="h-[66px] w-[66px] rounded-full object-cover" />
                 ) : (
                   <span className="grid h-[66px] w-[66px] place-items-center rounded-full bg-[#e8e8ed] text-[26px] font-bold text-ink-2">{me.name.trim()[0]?.toUpperCase()}</span>
                 )}
@@ -174,7 +174,7 @@ function Viewer({ stories, start, onClose }: { stories: Story[]; start: number; 
         <div className="absolute inset-x-4 top-7 z-20 flex items-center gap-2.5">
           {story.avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={story.avatar} alt="" className="h-9 w-9 rounded-full object-cover ring-2 ring-white/70" />
+            <img loading="lazy" decoding="async" src={story.avatar} alt="" className="h-9 w-9 rounded-full object-cover ring-2 ring-white/70" />
           ) : (
             <span className="grid h-9 w-9 place-items-center rounded-full bg-white/20 text-[18px]">{story.emoji}</span>
           )}
@@ -217,7 +217,7 @@ function SlideView({ slide }: { slide: Slide }) {
       {slide.image && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={slide.image} alt="" className="story-zoom absolute inset-0 h-full w-full object-cover" />
+          <img loading="lazy" decoding="async" src={slide.image} alt="" className="story-zoom absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45)_0%,transparent_22%,transparent_38%,rgba(0,0,0,.92)_82%)]" />
         </>
       )}

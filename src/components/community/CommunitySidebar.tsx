@@ -10,10 +10,10 @@ export default async function CommunitySidebar({ isAdmin }: { isAdmin: boolean }
     <aside className="overflow-hidden rounded-[26px] bg-white/85 ring-1 ring-black/[.04] shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] backdrop-blur-xl">
       {c.about_media && !/youtu|vimeo|loom/.test(c.about_media) ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={c.about_media} alt="" className="aspect-[16/9] w-full object-cover" />
+        <img loading="lazy" decoding="async" src={c.about_media} alt="" className="aspect-[16/9] w-full object-cover" />
       ) : c.avatar ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={c.avatar} alt="" className="aspect-[16/9] w-full bg-gradient-to-br from-[#eef3fb] to-[#f5f0fa] object-contain p-6" />
+        <img loading="lazy" decoding="async" src={c.avatar} alt="" className="aspect-[16/9] w-full bg-gradient-to-br from-[#eef3fb] to-[#f5f0fa] object-contain p-6" />
       ) : null}
       <div className="p-5">
         <h2 className="text-lg font-bold">{c.name}</h2>

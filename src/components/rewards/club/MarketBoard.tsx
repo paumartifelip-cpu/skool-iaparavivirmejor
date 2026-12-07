@@ -46,7 +46,7 @@ function Preview({ item, me, big = false }: { item: Item; me: Me; big?: boolean 
     <span className="inline-block rounded-full" style={{ width: size, height: size, padding: size * 0.07, background: FRAMES[item.ref as FrameId]?.ring }}>
       {me.avatar ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={me.avatar} alt="" className="h-full w-full rounded-full object-cover" />
+        <img loading="lazy" decoding="async" src={me.avatar} alt="" className="h-full w-full rounded-full object-cover" />
       ) : (
         <span className="grid h-full w-full place-items-center rounded-full bg-[#1b1f33] text-[32px] font-bold">{me.name[0]}</span>
       )}

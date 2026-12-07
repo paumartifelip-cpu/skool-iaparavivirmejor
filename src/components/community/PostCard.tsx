@@ -65,7 +65,7 @@ export default function PostCard({
       <Link href={link} className="group block overflow-hidden" aria-label={post.title}>
         {thumb ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt="" className="max-h-[520px] w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
+          <img loading="lazy" decoding="async" src={thumb} alt="" className="max-h-[520px] w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
         ) : (
           <div className="relative grid min-h-[220px] place-items-center px-8 py-10 text-center text-white" style={{ background: bgFor(post.id) }}>
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(255,255,255,.3),transparent_45%)]" />

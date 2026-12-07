@@ -179,7 +179,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
                       <div className="relative aspect-[4/3]">
                         {c.image && (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={c.image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: `${c.focus}% 35%` }} />
+                          <img loading="lazy" decoding="async" src={c.image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: `${c.focus}% 35%` }} />
                         )}
                         <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-bold" style={{ color: RARITY_COLOR[c.rarity] }}>
                           {c.rarity === "comun" ? "Normal" : c.rarity === "plata" ? "Plata" : "Oro"}
