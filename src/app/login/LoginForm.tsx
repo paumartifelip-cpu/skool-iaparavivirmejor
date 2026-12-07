@@ -13,7 +13,7 @@ const subscribe = (cb: () => void) => {
 const readProfiles = () => localStorage.getItem(PROFILES_KEY) || "[]";
 
 const field =
-  "w-full rounded-2xl bg-white px-5 py-4 text-[17px] text-[#0b1020] placeholder-[#0b1020]/40 shadow-[0_8px_30px_-12px_rgba(20,40,90,.25)] outline-none ring-1 ring-[#0b1020]/10 transition focus:ring-2 focus:ring-[#0a84ff]";
+  "w-full rounded-2xl bg-white/[.07] px-5 py-4 text-[17px] text-white placeholder-white/40 shadow-[0_8px_30px_-12px_rgba(0,0,0,.6)] outline-none ring-1 ring-white/15 backdrop-blur transition focus:ring-2 focus:ring-[#0a84ff]";
 
 function Avatar({ p, size }: { p: { name: string; avatar: string | null }; size: number }) {
   return p.avatar ? (
@@ -74,7 +74,7 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
               onFocus={() => sounds.pop()}
               className="ps-group flex w-[150px] flex-col items-center gap-4 outline-none"
             >
-              <span className="ps-sel rounded-full shadow-[0_14px_40px_-14px_rgba(20,40,90,.45)]">
+              <span className="ps-sel rounded-full shadow-[0_14px_40px_-14px_rgba(0,0,0,.7)]">
                 <Avatar p={p} size={132} />
               </span>
               <span className="text-[18px] font-medium leading-tight">{p.name}</span>
@@ -87,8 +87,8 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
             onFocus={() => sounds.pop()}
             className="ps-group flex w-[150px] flex-col items-center gap-4 outline-none"
           >
-            <span className="ps-sel grid h-[132px] w-[132px] place-items-center rounded-full bg-white text-[56px] font-light text-[#0b1020]/60 shadow-[0_12px_40px_-14px_rgba(20,40,90,.35)] ring-1 ring-[#0b1020]/10">+</span>
-            <span className="text-[18px] font-medium leading-tight text-[#0b1020]/60">Otro usuario</span>
+            <span className="ps-sel grid h-[132px] w-[132px] place-items-center rounded-full bg-white/[.07] text-[56px] font-light text-white/60 shadow-[0_12px_40px_-14px_rgba(0,0,0,.7)] ring-1 ring-white/15">+</span>
+            <span className="text-[18px] font-medium leading-tight text-white/60">Otro usuario</span>
           </button>
         </div>
       </div>
@@ -98,17 +98,17 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
     <form action={action} className="mx-auto flex w-full max-w-[400px] flex-col items-center">
       {me ? (
         <>
-          <span className="rounded-full ring-[3px] ring-[#0a84ff] ring-offset-4 ring-offset-[#f3f6fd]">
+          <span className="rounded-full ring-[3px] ring-[#0a84ff] ring-offset-4 ring-offset-[#070a17]">
             <Avatar p={me} size={120} />
           </span>
           <h1 className="mt-5 text-[30px] font-semibold tracking-[-0.02em]">{me.name}</h1>
-          <p className="mt-1 text-[15px] text-[#0b1020]/55">{me.email}</p>
+          <p className="mt-1 text-[15px] text-white/55">{me.email}</p>
           <input type="hidden" name="email" value={me.email} />
         </>
       ) : (
         <>
           <h1 className="text-[32px] font-semibold tracking-[-0.02em]">Entra en la escuela</h1>
-          <p className="mt-1 text-[16px] text-[#0b1020]/55">Con tu email y tu contraseña</p>
+          <p className="mt-1 text-[16px] text-white/55">Con tu email y tu contraseña</p>
           <input name="email" type="email" required placeholder="Email" autoComplete="email" autoFocus className={`${field} mt-8`} />
         </>
       )}
@@ -122,7 +122,7 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
         autoFocus={!!me}
         className={`${field} ${me ? "mt-8" : "mt-3"}`}
       />
-      {error && <p className="mt-3 text-[15px] text-[#d70015]">{error}</p>}
+      {error && <p className="mt-3 text-[15px] text-[#ff6961]">{error}</p>}
       <button
         disabled={pending}
         onMouseEnter={() => sounds.pop()}
@@ -131,16 +131,16 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
         {pending ? "Entrando…" : "Entrar"}
       </button>
       {/* Sin correo automático: quien la olvida pide una nueva al administrador (Miembros → ⋯ → Nueva contraseña). */}
-      <button type="button" onClick={() => setForgot((x) => !x)} className="mt-4 text-[14px] text-[#0a72ef] hover:underline">
+      <button type="button" onClick={() => setForgot((x) => !x)} className="mt-4 text-[14px] text-[#64b5ff] hover:underline">
         ¿Has olvidado tu contraseña?
       </button>
       {forgot && (
-        <p className="mt-2 rounded-2xl bg-white/70 px-4 py-3 text-center text-[14px] leading-snug text-[#0b1020]/70 ring-1 ring-black/5">
+        <p className="mt-2 rounded-2xl bg-white/[.07] px-4 py-3 text-center text-[14px] leading-snug text-white/75 ring-1 ring-white/10">
           Escribe a Pau por donde habláis siempre
           {contactUrl && (
             <>
               {" "}(o{" "}
-              <a href={contactUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#0a72ef] hover:underline">
+              <a href={contactUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#64b5ff] hover:underline">
                 aquí
               </a>
               )
@@ -149,14 +149,14 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
           y te pone una contraseña nueva al momento.
         </p>
       )}
-      <div className="mt-6 flex gap-6 text-[14px] text-[#0b1020]/55">
+      <div className="mt-6 flex gap-6 text-[14px] text-white/55">
         {profiles.length > 0 && (
-          <button type="button" onClick={() => setPick(null)} className="hover:text-[#0b1020]">
+          <button type="button" onClick={() => setPick(null)} className="hover:text-white">
             ‹ Cambiar de usuario
           </button>
         )}
         {me && (
-          <button type="button" onClick={() => forget(me.email)} className="hover:text-[#0b1020]">
+          <button type="button" onClick={() => forget(me.email)} className="hover:text-white">
             Quitar de este dispositivo
           </button>
         )}

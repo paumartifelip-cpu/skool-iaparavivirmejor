@@ -14,5 +14,5 @@ export default function Clock() {
       clearInterval(id);
     };
   }, []);
-  return <span className="text-[18px] font-medium tabular-nums text-[#0b1020]/70">{now ? now.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : ""}</span>;
+  return <span className="text-[18px] font-medium tabular-nums text-white/70">{now ? now.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : ""}</span>;
 }
