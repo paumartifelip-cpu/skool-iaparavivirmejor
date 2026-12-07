@@ -1,6 +1,7 @@
 import Celebrations from "@/components/layout/Celebrations";
 import EasterEggs from "@/components/layout/EasterEggs";
 import Header from "@/components/layout/Header";
+import LightBackdrop from "@/components/layout/LightBackdrop";
 import ProfileSaver from "@/components/layout/ProfileSaver";
 import GameNotices from "@/components/game/GameNotices";
 import { checkAchievements, pendingCelebrations, streakOf } from "@/lib/rewards/achievements";
@@ -21,6 +22,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   ]);
   return (
     <>
+      <LightBackdrop />
       <Header user={user} streak={streak.current} />
       <main className="mx-auto max-w-[1120px] px-5 pb-28 pt-8 md:py-10">{children}</main>
       <EasterEggs />

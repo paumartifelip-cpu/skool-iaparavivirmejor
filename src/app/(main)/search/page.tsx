@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth/auth";
 import { levelFor } from "@/lib/rewards/levels";
 import { search, timeAgo } from "@/lib/community/social";
 import { excerpt } from "@/lib/core/text";
+import PageTitle from "@/components/layout/PageTitle";
 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   const user = await requireUser();
@@ -21,15 +22,18 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           <SearchBox />
         </Suspense>
       </div>
-      <h1 className="text-xl font-bold">
-        {q ? (
-          <>
-            Resultados para «{q}» <span className="font-normal text-mute">({total})</span>
-          </>
-        ) : (
-          "Buscar"
-        )}
-      </h1>
+      <PageTitle
+        eyebrow="Buscar"
+        title={
+          q ? (
+            <>
+              Resultados para «{q}» <span className="font-normal text-mute">({total})</span>
+            </>
+          ) : (
+            "¿Qué buscas?"
+          )
+        }
+      />
       {/^(42|(cu[aá]l es )?el sentido de la vida\??|sentido de la vida)$/i.test(q) && (
         <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b1026] via-[#1b1f4b] to-[#3a1c5c] p-8 text-center text-white shadow-[0_20px_60px_rgba(27,31,75,.35)]">
           <div className="text-6xl font-black tracking-tight">42</div>

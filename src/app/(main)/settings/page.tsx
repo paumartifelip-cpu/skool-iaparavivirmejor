@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth/auth";
 import { recentAudit } from "@/lib/auth/audit";
 import { getCommunity } from "@/lib/courses/queries";
 import SettingsForm from "./SettingsForm";
+import PageTitle from "@/components/layout/PageTitle";
 
 const LABEL: Record<string, string> = {
   login: "🔑 Inicio de sesión",
@@ -25,8 +26,8 @@ export default async function SettingsPage() {
   const log = await recentAudit(60);
   return (
     <div className="mx-auto max-w-2xl space-y-6">
+      <PageTitle eyebrow="Administración" title="Ajustes de la comunidad" />
       <div className="rounded-2xl border border-line bg-white p-8">
-        <h1 className="mb-6 text-2xl font-bold">Ajustes de la comunidad</h1>
         <SettingsForm community={await getCommunity()} />
       </div>
 

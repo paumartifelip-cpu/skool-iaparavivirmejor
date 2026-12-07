@@ -50,7 +50,6 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
   return (
     <div className="space-y-6">
       <form action={submit} className="space-y-5 rounded-2xl border border-line bg-white p-6">
-        <h2 className="text-lg font-bold">Mi perfil</h2>
         <input type="hidden" name="avatar" value={avatar} />
         <input type="hidden" name="lat" value={pos?.lat ?? ""} />
         <input type="hidden" name="lng" value={pos?.lng ?? ""} />

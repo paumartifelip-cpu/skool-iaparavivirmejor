@@ -9,8 +9,7 @@ export default async function AboutContent({ c, action }: { c: Community; action
   const s = await communityStats();
   const isVideo = !!c.about_media && !c.about_media.match(/\.(png|jpe?g|webp|gif|avif)$/i) && !!toEmbed(c.about_media);
   return (
-    <article className="rounded-2xl border border-line bg-white p-6">
-      <h1 className="mb-4 text-[26px] font-bold leading-tight">{c.name}</h1>
+    <article className="rounded-3xl bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,.04),0_12px_40px_rgba(0,0,0,.05)] ring-1 ring-black/5">
       {c.about_media &&
         (isVideo ? (
           <VideoPlayer url={c.about_media} />

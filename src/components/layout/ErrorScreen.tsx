@@ -14,7 +14,7 @@ export default function ErrorScreen({ error, retry }: { error: unknown; retry: (
       <div className="text-5xl" aria-hidden>
         🛠️
       </div>
-      <h1 className="text-2xl font-bold">Algo no ha ido bien</h1>
+      <h1 className="text-[32px] font-bold tracking-[-0.03em]">Algo no ha ido bien</h1>
       <p className="text-ink-2">Ha sido un fallo puntual de nuestra parte. Vuelve a intentarlo; si sigue pasando, avísanos en la comunidad.</p>
       <div className="flex flex-wrap justify-center gap-2">
         <button type="button" onClick={() => retry()} className="rounded-full bg-ink text-white px-5 py-2.5 text-sm font-semibold">
