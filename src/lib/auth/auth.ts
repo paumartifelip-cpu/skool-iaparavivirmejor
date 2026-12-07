@@ -5,6 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { cache } from "react";
 import { db } from "@/lib/core/db";
 import { UserError } from "@/lib/core/errors";
+import { noteAction } from "@/lib/core/progress-check";
 
 // En producción, el prefijo __Host- obliga a HTTPS y a que la cookie sea solo de este dominio exacto:
 // nadie puede plantar una cookie de sesión desde otro subdominio.
@@ -19,6 +20,8 @@ export type User = {
   role: "admin" | "member";
   avatar: string | null;
   bio: string | null;
+  /** Marco del avatar (tienda del juego). Viene con la sesión para no preguntarlo otra vez en la cabecera. */
+  frame?: string | null;
 };
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -57,7 +60,7 @@ export async function userFromToken(token: string | undefined): Promise<User | n
   if (!token) return null;
   const row = await db
       .prepare(
-        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, s.expires_at
+        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, u.frame, s.expires_at
        FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?`
       )
       .get(hashToken(token)) as (User & { expires_at: string }) | undefined;
@@ -80,6 +83,7 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
 export async function requireUser(): Promise<User> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  await noteAction(user.id);
   return user;
 }
 

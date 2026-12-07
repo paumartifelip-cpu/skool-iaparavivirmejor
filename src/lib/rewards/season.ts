@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { NOT_RANKED } from "@/lib/rewards/coins";
 import { db } from "@/lib/core/db";
+import { cached } from "@/lib/core/memo";
 import { seasonAt, TIER_POINTS, TIERS, tierReward } from "@/lib/game/game-rules";
 import { getCommunity } from "@/lib/courses/queries";
 
@@ -25,9 +26,10 @@ export async function seasonPoints(userId: string, s = seasonAt()) {
 
 /** El cromo especial de una temporada (se crea la primera vez que hace falta). Va al final del álbum. */
 export async function seasonCard(n = seasonAt().n) {
-  const found = await db.prepare("SELECT id, name, image, focus FROM cards WHERE season = ?").get(n) as
-    | { id: string; name: string; image: string | null; focus: number }
-    | undefined;
+  type Card = { id: string; name: string; image: string | null; focus: number };
+  const read = async () => (await db.prepare("SELECT id, name, image, focus FROM cards WHERE season = ?").get(n)) as Card | undefined;
+  // Sale en la cabecera de todas las páginas: una vez creado se guarda 60 s.
+  const found = await cached(`season-card:${n}`, 60_000, read, ["cards"]);
   if (found) return found;
   const s = seasonAt();
   const id = randomBytes(8).toString("hex");

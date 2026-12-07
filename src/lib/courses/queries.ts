@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/core/db";
+import { cached } from "@/lib/core/memo";
 
 export type Community = {
   name: string;
@@ -57,10 +58,18 @@ export type Lesson = {
 
 export type Module = { id: string; course_id: string; title: string; position: number; lessons: Lesson[] };
 
+/** Sale en todas las páginas y casi nunca cambia: se guarda 30 s (al editarla se olvida al momento). */
 export async function getCommunity(): Promise<Community> {
-  return await db
-      .prepare("SELECT name, avatar, description, about_html, about_media, price_text, level_names FROM community WHERE id = 1")
-      .get() as Community;
+  const c = await cached(
+    "community",
+    30_000,
+    async () =>
+      (await db
+        .prepare("SELECT name, avatar, description, about_html, about_media, price_text, level_names FROM community WHERE id = 1")
+        .get()) as Community,
+    ["community"],
+  );
+  return { ...c };
 }
 
 export async function listCourses(userId: string, isAdmin: boolean): Promise<CourseCard[]> {

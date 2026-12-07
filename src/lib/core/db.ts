@@ -5,6 +5,7 @@ import postgres from "postgres";
 import { cache as perRequestCache } from "react";
 import { LOCKDOWN_SQL, SCHEMA_SQL, SCHEMA_VERSION } from "@/lib/core/db-schema";
 import { hashPassword } from "@/lib/auth/password";
+import { forgetWritten } from "@/lib/core/memo";
 import { SEED_CARD_FOCUS, SEED_CARD_RARITY, SEED_COURSES } from "@/lib/core/seed-data";
 
 /**
@@ -145,12 +146,13 @@ async function run(c: Sql, sql: string, params: Param[], inTx: boolean) {
 
 /**
  * Memoria de cada petición: si una página pide lo mismo dos veces (la cabecera y la página, por ejemplo),
- * la segunda vez no se va a la base de datos. Cualquier escritura la invalida (también las de otras peticiones),
- * así que nunca se lee algo viejo después de cambiarlo. Dentro de una transacción siempre se pregunta.
+ * la segunda vez no se va a la base de datos. Lo que escribe la propia petición la invalida, así que nunca se lee
+ * algo viejo después de cambiarlo. Lo que escriben a la vez otras personas no la borra: dentro de una misma página
+ * (unos cientos de milisegundos) da igual, y así con mucha gente la memoria sigue sirviendo.
+ * Dentro de una transacción siempre se pregunta.
  */
 const READ = /^\s*select\b/i;
-let writes = 0;
-const requestReads = perRequestCache(() => new Map<string, { gen: number; rows: Promise<postgres.RowList<postgres.Row[]>> }>());
+const requestState = perRequestCache(() => ({ gen: 0, reads: new Map<string, { gen: number; rows: Promise<postgres.RowList<postgres.Row[]>> }>() }));
 
 async function query(sql: string, params: Param[]) {
   if (current.getStore() || !READ.test(sql)) {
@@ -161,16 +163,19 @@ async function query(sql: string, params: Param[]) {
       changed = READ.test(sql) || r.count !== 0;
       return r;
     } finally {
-      if (changed && !READ.test(sql)) writes++;
+      if (changed && !READ.test(sql)) {
+        requestState().gen++;
+        forgetWritten(sql);
+      }
     }
   }
-  const reads = requestReads();
+  const state = requestState();
   const key = `${sql}\u0000${JSON.stringify(params)}`;
-  const hit = reads.get(key);
-  if (hit && hit.gen === writes) return hit.rows;
+  const hit = state.reads.get(key);
+  if (hit && hit.gen === state.gen) return hit.rows;
   const rows = send(sql, params);
-  reads.set(key, { gen: writes, rows });
-  rows.catch(() => reads.delete(key));
+  state.reads.set(key, { gen: state.gen, rows });
+  rows.catch(() => state.reads.delete(key));
   return rows;
 }
 
@@ -214,14 +219,15 @@ export async function tx<T>(fn: () => Promise<T>): Promise<T> {
   if (current.getStore()) return fn();
   await ready();
   const c = await client();
-  const before = writes;
+  const state = requestState();
+  const before = state.gen;
   return (await c.begin(async (t) => {
     // Nadie se queda esperando para siempre: si algo se atasca, se cancela y el alumno ve «vuelve a intentarlo».
     await t.unsafe("SET LOCAL lock_timeout = '10s'; SET LOCAL statement_timeout = '15s'; SET LOCAL idle_in_transaction_session_timeout = '20s'");
     await t.unsafe("SELECT pg_advisory_xact_lock(7071)");
     return current.run(t as unknown as Sql, fn);
-    // Al terminar (o deshacerse) se vuelve a invalidar, por si alguien leyó entre medias. Si no cambió nada, no hace falta.
-  }).finally(() => writes !== before && writes++)) as T;
+    // Al terminar (o deshacerse) se vuelve a invalidar, por si esta petición leyó algo entre medias. Si no cambió nada, no hace falta.
+  }).finally(() => state.gen !== before && state.gen++)) as T;
 }
 
 /** Prepara la base de datos la primera vez (estructura, protección y datos iniciales). Solo hace algo si hace falta. */

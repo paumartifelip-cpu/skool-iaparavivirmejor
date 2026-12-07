@@ -33,34 +33,49 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
   const c = typeof sp.c === "string" ? sp.c : "";
   const s = typeof sp.s === "string" ? sp.s : "";
   const p = Math.max(1, Number(sp.p) || 1);
-  const categories = await listCategories();
-  const { posts, hasMore } = await listPosts(user.id, { categoryId: c || undefined, sort: s, page: p });
-  const commenters = await lastCommenters(posts.map((x) => x.id));
-  const medias = await mediasOf(posts.map((x) => x.user_id));
-  const me = (await playerCard(user.id))!;
-  const myRank = await rankView(user.id);
-
-  // Cuántas publicaciones tiene cada tema y quién ha entrado estos días (se guarda unos segundos)
-  const counts = await cached("cat-counts", 30_000, async () =>
+  // Todo lo que no depende de nada va a la vez (cada consulta no espera a la anterior).
+  const [categories, { posts, hasMore }, me, myRank, counts, recent, storyList, top] = await Promise.all([
+    listCategories(),
+    listPosts(user.id, { categoryId: c || undefined, sort: s, page: p }),
+    playerCard(user.id).then((x) => x!),
+    rankView(user.id),
+    // Cuántas publicaciones tiene cada tema y quién ha entrado estos días (se guarda unos segundos)
+    cached("cat-counts", 30_000, async () =>
       Object.fromEntries(
-        (await db.prepare("SELECT COALESCE(category_id, '') AS id, COUNT(*) AS n FROM posts GROUP BY category_id").all() as { id: string; n: number }[]).map((r) => [r.id, r.n]),
+        (
+          (await db.prepare("SELECT COALESCE(category_id, '') AS id, COUNT(*) AS n FROM posts GROUP BY category_id").all()) as {
+            id: string;
+            n: number;
+          }[]
+        ).map((r) => [r.id, r.n]),
       ),
-    );
+    ),
+    cached(
+      "recent-people",
+      30_000,
+      async () =>
+        (await db
+          .prepare(
+            "SELECT id, name, avatar, frame, last_seen_at FROM users WHERE last_seen_at >= datetime('now', '-3 days') ORDER BY last_seen_at DESC LIMIT 24",
+          )
+          .all()) as Recent[],
+    ),
+    stories(),
+    p === 1 && !c ? listPosts(user.id, { sort: "top" }) : null,
+  ]);
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  const recent = await cached("recent-people", 30_000, async () =>
-      await db
-              .prepare("SELECT id, name, avatar, frame, last_seen_at FROM users WHERE last_seen_at >= datetime('now', '-3 days') ORDER BY last_seen_at DESC LIMIT 24")
-              .all() as Recent[],
-    );
-  const recentMedias = await mediasOf(recent.map((r) => r.id));
-  const storyList = await stories();
+  const [commenters, medias, recentMedias] = await Promise.all([
+    lastCommenters(posts.map((x) => x.id)),
+    mediasOf(posts.map((x) => x.user_id)),
+    mediasOf(recent.map((r) => r.id)),
+  ]);
   const online = recent.filter((r) => isOnline(r.last_seen_at)).length;
 
   // Lo destacado (solo en la portada): primero lo fijado, luego lo que más gusta
   const featured: Featured[] =
-    p === 1 && !c
-      ? (await listPosts(user.id, { sort: "top" }))
-          .posts.sort((a, b) => b.pinned - a.pinned)
+    top
+      ? top.posts
+          .sort((a, b) => b.pinned - a.pinned)
           .slice(0, 8)
           .map((x) => ({
             id: x.id,

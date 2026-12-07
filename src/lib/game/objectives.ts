@@ -10,34 +10,37 @@ import { givePack } from "@/lib/game/vm";
  * Van en orden: solo se puede reclamar el siguiente. Al reclamarlo se abre la parte del juego que trae.
  */
 
-const n = async (sql: string, ...args: string[]) => (await db.prepare(sql).get(...args) as { n: number }).n;
-
-/** ¿Hay algún país de otro equipo que se pueda retar? Si no, el paso del reto no puede bloquear. */
-function enemyCountries(userId: string) {
-  return n("SELECT COUNT(*) AS n FROM vm_countries c WHERE c.defense IS NOT NULL AND c.team <> COALESCE((SELECT team FROM vm_members WHERE user_id = ?), '')", userId);
-}
-/** Retar a otro equipo; si ningún otro equipo tiene países, cuenta ganar 3 partidas en países libres. */
-async function retoProgress(userId: string): Promise<[number, number]> {
-  const retos = await n("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND kind = 'reto'", userId);
-  if (retos > 0 || (await enemyCountries(userId)) > 0) return [retos, 1];
-  return [await n("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND status = 'terminado' AND won = 1 AND kind <> 'guiado'", userId), 3];
-}
-
-/** Cuánto llevas de cada objetivo (have/need). */
+/** Cuánto llevas de cada objetivo (have/need). Todo en una sola consulta: antes eran diez, una detrás de otra. */
 async function progress(userId: string): Promise<Record<GoalId, [number, number]>> {
+  const r = (await db
+    .prepare(
+      `SELECT
+         (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1) AS lessons,
+         (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ?1 AND status = 'terminado' AND won = 1) AS won,
+         (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ?1 AND status = 'terminado' AND won = 1 AND kind <> 'guiado') AS "wonFree",
+         (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ?1 AND kind = 'reto') AS retos,
+         (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ?1 AND status IN ('terminado', 'esperando')) AS played,
+         (SELECT COUNT(*) FROM vm_packs WHERE user_id = ?1 AND opened_at IS NOT NULL) AS packs,
+         (SELECT COUNT(*) FROM sbc_claims WHERE user_id = ?1) AS puzzles,
+         (SELECT COUNT(*) FROM user_cards u JOIN cards k ON k.id = u.card_id
+            WHERE u.user_id = ?1 AND k.course_id IS NOT NULL AND u.earned_at IS NOT NULL) AS courses,
+         (SELECT COUNT(*) FROM user_cards WHERE user_id = ?1 AND level > 1) AS leveled,
+         -- ¿Hay algún país de otro equipo que se pueda retar? Si no, el paso del reto no puede bloquear.
+         (SELECT COUNT(*) FROM vm_countries c WHERE c.defense IS NOT NULL
+            AND c.team <> COALESCE((SELECT team FROM vm_members WHERE user_id = ?1), '')) AS enemies`,
+    )
+    .get(userId)) as Record<"lessons" | "won" | "wonFree" | "retos" | "played" | "packs" | "puzzles" | "courses" | "leveled" | "enemies", number>;
   return {
-    primera: [await n("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ?", userId), 1],
-    pais: [await n("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND status = 'terminado' AND won = 1", userId), 1],
-    sobre: [await n("SELECT COUNT(*) AS n FROM vm_packs WHERE user_id = ? AND opened_at IS NOT NULL", userId), 1],
-    lecciones: [await n("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ?", userId), 3],
-    reto: await retoProgress(userId),
-    puzle: [await n("SELECT COUNT(*) AS n FROM sbc_claims WHERE user_id = ?", userId), 1],
-    curso: [
-      await n("SELECT COUNT(*) AS n FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.course_id IS NOT NULL AND u.earned_at IS NOT NULL", userId),
-      1,
-    ],
-    partidas: [await n("SELECT COUNT(*) AS n FROM vm_attacks WHERE user_id = ? AND status IN ('terminado', 'esperando')", userId), 10],
-    nivel: [await n("SELECT COUNT(*) AS n FROM user_cards WHERE user_id = ? AND level > 1", userId), 1],
+    primera: [r.lessons, 1],
+    pais: [r.won, 1],
+    sobre: [r.packs, 1],
+    lecciones: [r.lessons, 3],
+    // Retar a otro equipo; si ningún otro equipo tiene países, cuenta ganar 3 partidas en países libres.
+    reto: r.retos > 0 || r.enemies > 0 ? [r.retos, 1] : [r.wonFree, 3],
+    puzle: [r.puzzles, 1],
+    curso: [r.courses, 1],
+    partidas: [r.played, 10],
+    nivel: [r.leveled, 1],
   };
 }
 

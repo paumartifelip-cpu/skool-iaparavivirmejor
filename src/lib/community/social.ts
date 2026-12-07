@@ -144,14 +144,22 @@ export async function listComments(viewerId: string, postId: string): Promise<Co
       .all(viewerId, postId) as CommentRow[];
 }
 
-/** Avatares de los últimos que comentaron cada publicación. */
+/** Avatares de los últimos que comentaron cada publicación (hasta 5 por publicación). Una sola consulta para todas. */
 export async function lastCommenters(postIds: string[]): Promise<Record<string, { name: string; avatar: string | null }[]>> {
-  const out: Record<string, { name: string; avatar: string | null }[]> = {};
-  const stmt = db.prepare(
-    `SELECT u.name, u.avatar FROM comments m JOIN users u ON u.id = m.user_id
-     WHERE m.post_id = ? GROUP BY u.id ORDER BY MAX(m.created_at) DESC LIMIT 5`
-  );
-  for (const id of postIds) out[id] = await stmt.all(id) as { name: string; avatar: string | null }[];
+  const out: Record<string, { name: string; avatar: string | null }[]> = Object.fromEntries(postIds.map((id) => [id, []]));
+  if (!postIds.length) return out;
+  const rows = (await db
+    .prepare(
+      `SELECT post_id, name, avatar FROM (
+         SELECT m.post_id, u.name, u.avatar,
+                ROW_NUMBER() OVER (PARTITION BY m.post_id ORDER BY MAX(m.created_at) DESC) AS k
+         FROM comments m JOIN users u ON u.id = m.user_id
+         WHERE m.post_id IN (${postIds.map(() => "?").join(", ")})
+         GROUP BY m.post_id, u.id
+       ) t WHERE k <= 5 ORDER BY post_id, k`,
+    )
+    .all(...postIds)) as { post_id: string; name: string; avatar: string | null }[];
+  for (const r of rows) out[r.post_id].push({ name: r.name, avatar: r.avatar });
   return out;
 }
 

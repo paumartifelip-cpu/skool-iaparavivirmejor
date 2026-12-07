@@ -9,12 +9,13 @@ import { requireUser } from "@/lib/auth/auth";
 import { touchUser } from "@/lib/community/social";
 import { xpOf } from "@/lib/game/game-rank";
 import { pendingNotices, syncUnlocks, welcomeBack } from "@/lib/game/unlocks";
+import { shouldCheckProgress } from "@/lib/core/progress-check";
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   // Primero lo que apunta cosas (día, regalos, logros, desbloqueos); luego se lee todo a la vez.
   if (await touchUser(user.id)) await welcomeBack(user.id);
-  await Promise.all([checkAchievements(user.id), syncUnlocks(user)]);
+  if (await shouldCheckProgress(user.id)) await Promise.all([checkAchievements(user.id), syncUnlocks(user)]);
   const [notices, celebrations, streak] = await Promise.all([
     pendingNotices(user.id),
     xpOf(user.id).then((xp) => pendingCelebrations(user.id, xp)),
