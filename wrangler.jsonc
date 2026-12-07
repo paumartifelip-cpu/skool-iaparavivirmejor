@@ -9,7 +9,7 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   // La web se ejecuta cerca de la base de datos (Supabase), no cerca de cada alumno: cada página hace
   // varias consultas y así cada una tarda 1–2 ms en vez de 20–50 ms.
-  "placement": { "mode": "smart" },
+  "placement": { "region": "aws:eu-west-1" },
   // Conexión rápida y reutilizada con Supabase (Hyperdrive «escuela-db», creado en el panel de Cloudflare).
   "hyperdrive": [
     {
