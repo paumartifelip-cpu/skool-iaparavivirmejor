@@ -33,23 +33,11 @@ export default async function LogrosPage() {
   );
   const progress = ((rank.xp - rank.from) / (rank.to - rank.from)) * 100;
 
-  // Últimas 5 semanas de actividad (lunes a domingo)
+  // Últimas 5 semanas de actividad, de lunes a domingo: la última fila es la semana de hoy
   const active = new Set(streak.days);
   const today = new Date(schoolDay() + "T00:00:00Z"); // hoy en hora de España
-  const start = new Date(
-    Date.UTC(
-      today.getUTCFullYear(),
-      today.getUTCMonth(),
-      today.getUTCDate() - 34 - ((today.getUTCDay() + 6) % 7),
-    ),
-  );
-  const cells = Array.from(
-    { length: 35 + ((today.getUTCDay() + 6) % 7) + 1 },
-    (_, i) => {
-      const d = new Date(start.getTime() + i * 864e5);
-      return d.toISOString().slice(0, 10);
-    },
-  ).slice(-35);
+  const monday = today.getTime() - ((today.getUTCDay() + 6) % 7) * 864e5;
+  const cells = Array.from({ length: 35 }, (_, i) => new Date(monday - 28 * 864e5 + i * 864e5).toISOString().slice(0, 10));
   const todayKey = today.toISOString().slice(0, 10);
 
   return (
@@ -122,14 +110,41 @@ export default async function LogrosPage() {
               <div className="mb-1.5 text-[12px] font-bold uppercase tracking-wide text-mute">
                 Últimas 5 semanas
               </div>
-              <div className="grid w-fit grid-cols-7 gap-1">
-                {cells.map((d) => (
-                  <span
-                    key={d}
-                    title={d}
-                    className={`h-4 w-4 rounded-[4px] ${active.has(d) ? "bg-[#f76707]" : "bg-[#efeff3]"} ${d === todayKey ? "ring-2 ring-ink/40" : ""}`}
-                  />
+              {/* Colores con style: el modo oscuro del juego apaga los fondos claros (#f…) y el naranja dejaba de verse */}
+              <div className="grid w-fit grid-cols-7 gap-1.5">
+                {["L", "M", "X", "J", "V", "S", "D"].map((w) => (
+                  <span key={w} className="w-8 text-center text-[11px] font-semibold text-mute">
+                    {w}
+                  </span>
                 ))}
+                {cells.map((d) => {
+                  const on = active.has(d);
+                  const isToday = d === todayKey;
+                  const future = d > todayKey;
+                  return (
+                    <span
+                      key={d}
+                      title={`${Number(d.slice(8))}/${Number(d.slice(5, 7))}${on ? " · día de racha 🔥" : ""}`}
+                      className={`grid h-8 w-8 place-items-center rounded-lg text-[12px] tabular-nums ${on ? "font-bold" : "text-mute"} ${future ? "opacity-30" : ""}`}
+                      style={{
+                        ...(on
+                          ? { background: "linear-gradient(135deg, #ffb020, #ff5a00)", color: "#fff", boxShadow: "0 0 12px rgba(255,120,0,.55)" }
+                          : { background: "rgba(255,255,255,.06)" }),
+                        ...(isToday ? { outline: "2px solid #fff", outlineOffset: 2 } : {}),
+                      }}
+                    >
+                      {Number(d.slice(8))}
+                    </span>
+                  );
+                })}
+              </div>
+              <div className="mt-2 flex items-center gap-3 text-[11px] text-mute">
+                <span className="flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-sm" style={{ background: "linear-gradient(135deg, #ffb020, #ff5a00)" }} /> Día con racha
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-sm ring-1 ring-[rgb(255,255,255)]" /> Hoy
+                </span>
               </div>
             </div>
           </section>
