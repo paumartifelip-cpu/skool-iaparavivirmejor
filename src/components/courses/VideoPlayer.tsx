@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { preconnect } from "react-dom";
 import { toEmbed } from "@/lib/courses/video";
 
 const ALLOW = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
@@ -8,6 +9,11 @@ const ALLOW = "accelerometer; autoplay; clipboard-write; encrypted-media; gyrosc
 export default function VideoPlayer({ url }: { url: string }) {
   const v = toEmbed(url);
   const [playing, setPlaying] = useState(false);
+  // Abre por adelantado la conexión con YouTube: la portada sale antes y, al pulsar Play, el vídeo arranca antes.
+  if (v?.type === "youtube") {
+    preconnect("https://i.ytimg.com");
+    preconnect("https://www.youtube-nocookie.com");
+  }
   const [thumb, setThumb] = useState(v?.type === "youtube" ? v.thumb : "");
 
   if (!v) {
