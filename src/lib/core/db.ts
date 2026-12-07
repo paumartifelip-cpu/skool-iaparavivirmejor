@@ -306,7 +306,7 @@ async function seed() {
       const id = newId();
       await db
         .prepare("INSERT INTO courses (id, title, description, cover, position) VALUES (?, ?, ?, ?, ?)")
-        .run(id, c.title, c.description, `/seed/covers/${String(i + 1).padStart(2, "0")}.jpg`, i);
+        .run(id, c.title, c.description, `/seed/covers/${String(i + 1).padStart(2, "0")}.webp`, i);
       await db.prepare("INSERT INTO modules (id, course_id, title, position) VALUES (?, ?, 'Módulo 1', 0)").run(newId(), id);
     }
   }
@@ -329,7 +329,7 @@ async function seed() {
       .prepare(
         "INSERT INTO cards (id, course_id, name, description, image, rarity, ability, active, position) VALUES (?, NULL, ?, 'Personaje especial de La vuelta al mundo', ?, 'plata', ?, 1, ?) ON CONFLICT DO NOTHING",
       )
-      .run(`esp-${slug}`, name, `/seed/personajes/${slug}.jpg`, ab, 900 + i);
+      .run(`esp-${slug}`, name, `/seed/personajes/${slug}.webp`, ab, 900 + i);
 
   // Un cromo por cada curso que todavía no lo tenga (los de «próximamente», sin activar)
   const missing = (await db

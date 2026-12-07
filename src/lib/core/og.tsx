@@ -18,6 +18,8 @@ const LABEL: Record<string, string> = { comun: "Normal", plata: "Plata", oro: "O
 async function dataUrl(src: string | null): Promise<string | null> {
   if (!src) return null;
   let buf: Uint8Array | null = null;
+  // Las fotos de la web van en WebP (pesan la mitad), pero la imagen para redes no lo admite: se usa el JPG gemelo.
+  if (src.startsWith("/seed/")) src = src.replace(/\.webp$/i, ".jpg");
   if (src.startsWith("/seed/")) buf = await readPublic(src);
   else if (src.startsWith("/media/public/")) {
     const key = safeKey(src.slice("/media/".length).split("/"));

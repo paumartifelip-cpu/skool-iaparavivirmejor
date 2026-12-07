@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 /** Seis pestañas. Lo demás vive dentro de ellas (y la pestaña se ilumina igual). */
@@ -14,10 +14,26 @@ export const TABS = [
   { href: "/members", label: "Miembros", also: ["/map"] },
 ];
 
+/**
+ * Al pasar el ratón (o poner el dedo) sobre una pestaña, la web empieza a cargarla entera: al hacer clic ya está casi lista.
+ * Solo la pestaña que vas a tocar, no todas, para no cargar la base de datos con páginas que no vas a ver.
+ */
+function useIntent() {
+  const [intent, setIntent] = useState<string | null>(null);
+  const on = (href: string) => ({
+    prefetch: intent === href ? true : null,
+    onMouseEnter: () => setIntent(href),
+    onTouchStart: () => setIntent(href),
+    onFocus: () => setIntent(href),
+  });
+  return on;
+}
+
 const isActive = (t: (typeof TABS)[number], pathname: string) => [t.href, ...t.also].some((h) => pathname === h || pathname.startsWith(h + "/"));
 
 export default function NavTabs({ dots = [] }: { dots?: string[] }) {
   const pathname = usePathname();
+  const intent = useIntent();
   return (
     <nav className="mx-auto hidden max-w-[1120px] gap-1 md:flex overflow-x-auto px-4 pb-2.5 text-[14px] [scrollbar-width:none]">
       {TABS.map((t) => {
@@ -26,6 +42,7 @@ export default function NavTabs({ dots = [] }: { dots?: string[] }) {
           <Link
             key={t.href}
             href={t.href}
+            {...intent(t.href)}
             aria-current={active ? "page" : undefined}
             className={`whitespace-nowrap rounded-full px-3.5 py-1.5 font-medium ${
               active ? "bg-ink text-white" : "text-ink-2 hover:bg-black/[.05] hover:text-ink"
@@ -59,6 +76,7 @@ const ICONS: Record<string, ReactNode> = {
 /** En el móvil: las pestañas en una barra fija abajo, como en una app, siempre a mano con el pulgar. */
 export function BottomTabs({ dots = [] }: { dots?: string[] }) {
   const pathname = usePathname();
+  const intent = useIntent();
   return (
     <nav
       aria-label="Secciones"
@@ -71,6 +89,7 @@ export function BottomTabs({ dots = [] }: { dots?: string[] }) {
             <Link
               key={t.href}
               href={t.href}
+              {...intent(t.href)}
               aria-current={active ? "page" : undefined}
               className={`relative flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[10.5px] font-medium ${active ? "text-[#0a84ff]" : "text-ink-2"}`}
             >
