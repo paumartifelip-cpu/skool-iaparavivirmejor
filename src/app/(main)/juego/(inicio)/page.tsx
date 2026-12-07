@@ -44,7 +44,7 @@ export const metadata = { title: "La vuelta al mundo" };
 export default async function JuegoPage() {
   const user = await requireUser();
   const admin = user.role === "admin";
-  await vmTick();
+  await vmTick(15_000);
   const now = serverTime();
   const team = await ensureMember(user);
   const open = await unlocksOf(user);

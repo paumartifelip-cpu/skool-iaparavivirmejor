@@ -482,8 +482,15 @@ export async function onLessonDone(userId: string, lessonId: string) {
 
 // ---------- Tareas del día (10): se hacen en cuanto alguien entra ----------
 
-/** Cierra los retos caducados y aplica el desgaste de cada noche. Es seguro llamarlo muchas veces. */
-export async function vmTick() {
+/**
+ * Cierra los retos caducados y aplica el desgaste de cada noche. Es seguro llamarlo muchas veces.
+ * Con `minGapMs` (la portada del juego) no se repite si esta copia de la web ya lo hizo hace menos de eso:
+ * con mucha gente entrando, no hace falta mirarlo en cada visita. Retos y acciones lo hacen siempre.
+ */
+let lastTick = 0;
+export async function vmTick(minGapMs = 0) {
+  if (minGapMs && Date.now() - lastTick < minGapMs) return;
+  lastTick = Date.now();
   // Se llama en cada visita: si algo falla aquí, se apunta y la página sigue funcionando
   try {
     await tick();

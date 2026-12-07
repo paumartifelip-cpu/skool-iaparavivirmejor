@@ -224,6 +224,7 @@ export async function tx<T>(fn: () => Promise<T>): Promise<T> {
   return (await c.begin(async (t) => {
     // Nadie se queda esperando para siempre: si algo se atasca, se cancela y el alumno ve «vuelve a intentarlo».
     await t.unsafe("SET LOCAL lock_timeout = '10s'; SET LOCAL statement_timeout = '15s'; SET LOCAL idle_in_transaction_session_timeout = '20s'");
+    if (profile) console.log(`[db] tx (fila de la escuela) ${new Error().stack?.split("\n")[3]?.trim() ?? ""}`);
     await t.unsafe("SELECT pg_advisory_xact_lock(7071)");
     return current.run(t as unknown as Sql, fn);
     // Al terminar (o deshacerse) se vuelve a invalidar, por si esta petición leyó algo entre medias. Si no cambió nada, no hace falta.
