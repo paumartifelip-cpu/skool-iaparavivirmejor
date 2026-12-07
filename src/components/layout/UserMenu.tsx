@@ -32,7 +32,7 @@ export default function UserMenu({ user, frame }: { user: User; frame?: string |
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-11 z-30 w-56 rounded-2xl border border-line bg-white/95 py-2 shadow-[0_16px_48px_rgba(0,0,0,.14)] backdrop-blur-xl">
+        <div className="absolute right-0 top-11 z-30 w-56 rounded-2xl border border-line bg-white text-ink py-2 shadow-[0_16px_48px_rgba(0,0,0,.14)]">
           <div className="px-4 pb-2 text-sm">
             <div className="font-medium">{user.name}</div>
             <div className="truncate text-mute">{user.email}</div>
@@ -69,7 +69,7 @@ export default function UserMenu({ user, frame }: { user: User; frame?: string |
             </span>
           </button>
           <form action={logoutAction}>
-            <button className="w-full px-4 py-2 text-left text-[15px] hover:bg-page">Cerrar sesión</button>
+            <button className="w-full px-4 py-2 text-left text-[15px] text-ink hover:bg-page">Cerrar sesión</button>
           </form>
         </div>
       )}
