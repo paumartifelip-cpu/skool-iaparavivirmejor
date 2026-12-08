@@ -51,3 +51,28 @@ export function videoThumb(url: string | null): string | null {
   const m = url.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
   return m ? `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` : null;
 }
+
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * Convierte en enlace (que se puede pulsar) las direcciones escritas como texto, sin tocar las que ya son enlace
+ * ni lo que hay dentro de etiquetas. Ej.: «mira https://instagram.com/x» → «mira <a href="…">https://instagram.com/x</a>».
+ */
+export function linkify(html: string): string {
+  let inLink = 0;
+  return html
+    .split(/(<[^>]*>)/)
+    .map((part) => {
+      if (part.startsWith("<")) {
+        if (/^<a\b/i.test(part)) inLink++;
+        else if (/^<\/a>/i.test(part)) inLink = Math.max(0, inLink - 1);
+        return part;
+      }
+      if (inLink) return part;
+      return part.replace(/\bhttps?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'»]/gi, (raw) => {
+        const url = raw.replace(/&amp;/g, "&");
+        return `<a href="${esc(url)}">${raw}</a>`;
+      });
+    })
+    .join("");
+}

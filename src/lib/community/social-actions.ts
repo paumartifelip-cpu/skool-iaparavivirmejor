@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import sanitizeHtml from "sanitize-html";
+import { linkify } from "@/lib/core/text";
 import { guard, UserError } from "@/lib/core/errors";
 import { requireAdmin, requireUser, revokeOtherSessions } from "@/lib/auth/auth";
 import { db, newId, tx } from "@/lib/core/db";
@@ -23,14 +24,14 @@ function ownImage(v: string): string | null {
 }
 
 function cleanHtml(html: string) {
-  return sanitizeHtml(html, {
+  return sanitizeHtml(linkify(html), {
     allowedTags: [
       "p", "br", "strong", "b", "em", "i", "u", "s", "h2", "h3", "ul", "ol", "li",
       "a", "blockquote", "img", "hr", "code", "pre", "span", "div", "iframe",
     ],
     allowedAttributes: { a: ["href", "target", "rel"], img: ["src", "alt"], iframe: ["src", "allow", "allowfullscreen"] },
-    allowedClasses: { div: ["video-embed"] },
-    allowedIframeHostnames: ["www.youtube-nocookie.com", "www.youtube.com", "player.vimeo.com", "www.loom.com", "fast.wistia.net", "drive.google.com"],
+    allowedClasses: { div: ["video-embed", "social-embed", "se-ig", "se-x", "se-tt", "se-fb"] },
+    allowedIframeHostnames: ["www.youtube-nocookie.com", "www.youtube.com", "player.vimeo.com", "www.loom.com", "fast.wistia.net", "drive.google.com", "www.instagram.com", "platform.twitter.com", "www.tiktok.com", "www.facebook.com"],
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesByTag: { img: ["https"], iframe: ["https"] },
     allowProtocolRelative: false,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { embedHtml, toEmbed } from "@/lib/courses/video";
+import { embedHtml } from "@/lib/courses/video";
 import { uploadFile } from "@/components/ui/UploadButton";
 
 type Cmd = { label: string; icon: React.ReactNode; title: string; cmd: string; value?: string };
@@ -18,7 +18,7 @@ const BASIC: Cmd[] = [
   { label: "Lista", icon: <I d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />, title: "Lista con puntos", cmd: "insertUnorderedList" },
   { label: "Enlace", icon: <I d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />, title: "Convertir el texto seleccionado en enlace", cmd: "link" },
   { label: "Foto", icon: <I d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01" />, title: "Subir una foto", cmd: "image" },
-  { label: "Vídeo", icon: <I d="M4 6h11v12H4zM15 10l5-3v10l-5-3" />, title: "Poner un vídeo de YouTube, Vimeo, Loom…", cmd: "video" },
+  { label: "Vídeo", icon: <I d="M4 6h11v12H4zM15 10l5-3v10l-5-3" />, title: "Poner un vídeo o una publicación (YouTube, Instagram, TikTok, X, Facebook…)", cmd: "video" },
 ];
 
 /** Para las lecciones (solo el admin): el título va delante y el resto, escondido en «Más opciones». */
@@ -83,7 +83,7 @@ export default function RichTextEditor({
   function insertVideo(link: string) {
     const html = embedHtml(link);
     if (!html) {
-      alert("No reconozco ese enlace. Prueba con uno de YouTube, Vimeo, Loom, Wistia o Google Drive.");
+      alert("No reconozco ese enlace. Prueba con uno de YouTube, Vimeo, Loom, Instagram, X (Twitter), TikTok o Facebook.");
       return;
     }
     exec("insertHTML", html);
@@ -113,7 +113,7 @@ export default function RichTextEditor({
       const text = prompt("Texto del botón", "Abrir") || "Abrir";
       exec("insertHTML", `<p><a class="lesson-btn" href="${esc(url.trim())}">${esc(text)}</a></p><p><br></p>`);
     } else if (c.cmd === "video") {
-      const url = prompt("Pega el enlace del vídeo (YouTube, Vimeo, Loom…)");
+      const url = prompt("Pega el enlace del vídeo o de la publicación (YouTube, Instagram, TikTok, X, Facebook…)");
       if (url) insertVideo(url);
     } else {
       exec(c.cmd, c.value);
@@ -128,9 +128,11 @@ export default function RichTextEditor({
       return;
     }
     const text = e.clipboardData.getData("text/plain").trim();
-    if (text && !/\s/.test(text) && toEmbed(text) && toEmbed(text)?.type !== "file") {
+    if (text && !/\s/.test(text) && /^https?:\/\//i.test(text)) {
       e.preventDefault();
-      insertVideo(text);
+      const html = embedHtml(text);
+      // Vídeo o publicación de Instagram, X, TikTok, Facebook… se ve dentro; cualquier otra web, como enlace que se puede pulsar
+      exec("insertHTML", html ?? `<a href="${esc(text)}">${esc(text)}</a>&nbsp;`);
       return;
     }
     // Pegar como texto limpio (sin estilos raros de otras webs)

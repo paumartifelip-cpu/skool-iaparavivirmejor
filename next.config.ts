@@ -10,7 +10,7 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob:",
   "font-src 'self' data:",
-  "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.loom.com https://fast.wistia.net https://drive.google.com",
+  "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.loom.com https://fast.wistia.net https://drive.google.com https://www.instagram.com https://platform.twitter.com https://www.tiktok.com https://www.facebook.com",
   `connect-src 'self' https://nominatim.openstreetmap.org${isDev ? " ws: wss:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",

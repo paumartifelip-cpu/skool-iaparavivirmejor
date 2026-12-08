@@ -81,10 +81,11 @@ function cleanHtml(html: string) {
       img: ["src", "alt"],
       iframe: ["src", "allow", "allowfullscreen"],
     },
-    allowedClasses: { div: ["video-embed", "callout"], a: ["lesson-btn"] },
+    allowedClasses: { div: ["video-embed", "callout", "social-embed", "se-ig", "se-x", "se-tt", "se-fb"], a: ["lesson-btn"] },
     allowedIframeHostnames: [
       "www.youtube-nocookie.com", "www.youtube.com", "player.vimeo.com",
       "www.loom.com", "fast.wistia.net", "drive.google.com",
+      "www.instagram.com", "platform.twitter.com", "www.tiktok.com", "www.facebook.com",
     ],
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesByTag: { img: ["http", "https"], iframe: ["https"] },

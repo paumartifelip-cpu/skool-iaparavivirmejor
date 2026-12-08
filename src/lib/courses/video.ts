@@ -79,8 +79,47 @@ export function toEmbed(raw: string): Embed | null {
   return null;
 }
 
-/** HTML de un vídeo incrustado dentro del texto de una lección. */
+/**
+ * Publicaciones públicas de redes sociales que se pueden ver dentro del texto (Instagram, X/Twitter, TikTok, Facebook).
+ * Solo para el texto de lecciones y publicaciones; el vídeo principal de una lección sigue con toEmbed.
+ */
+export function socialEmbed(raw: string): { net: "ig" | "x" | "tt" | "fb"; src: string } | null {
+  let u: URL;
+  try {
+    u = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+  const host = u.hostname.replace(/^(www\.|m\.|mobile\.)/, "");
+  const path = u.pathname;
+  if (host === "instagram.com") {
+    const m = path.match(/^\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/);
+    if (m) return { net: "ig", src: `https://www.instagram.com/${m[1] === "reels" ? "reel" : m[1]}/${m[2]}/embed/captioned/` };
+  }
+  if (host === "twitter.com" || host === "x.com") {
+    const id = path.match(/\/status(?:es)?\/(\d+)/)?.[1];
+    if (id) return { net: "x", src: `https://platform.twitter.com/embed/Tweet.html?id=${id}&lang=es&dnt=true` };
+  }
+  if (host === "tiktok.com") {
+    const id = path.match(/\/video\/(\d{5,})/)?.[1];
+    if (id) return { net: "tt", src: `https://www.tiktok.com/embed/v2/${id}?lang=es-ES` };
+  }
+  if (host === "facebook.com" || host === "fb.watch") {
+    const clean = `https://www.facebook.com${path}${u.searchParams.get("v") ? `?v=${u.searchParams.get("v")}` : ""}`;
+    const href = host === "fb.watch" ? u.href : clean;
+    const video = host === "fb.watch" || /\/(videos|watch|reel)\b/.test(path);
+    if (host === "fb.watch" || /\/(posts|videos|reel|photo|photos|permalink|watch|share)\b/.test(path) || u.searchParams.has("story_fbid"))
+      return { net: "fb", src: `https://www.facebook.com/plugins/${video ? "video" : "post"}.php?href=${encodeURIComponent(href)}&show_text=true&width=500` };
+  }
+  return null;
+}
+
+/** HTML de un vídeo (o publicación de red social) incrustado dentro del texto de una lección o publicación. */
 export function embedHtml(raw: string): string | null {
+  const s = socialEmbed(raw);
+  if (s)
+    return `<div class="social-embed se-${s.net}"><iframe src="${s.src.replace(/&/g, "&amp;")}" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p><br></p>`;
   const e = toEmbed(raw);
   if (!e || e.type === "file") return null;
   return `<div class="video-embed"><iframe src="${e.src}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p><br></p>`;

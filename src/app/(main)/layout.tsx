@@ -4,6 +4,7 @@ import Header from "@/components/layout/Header";
 import LightBackdrop from "@/components/layout/LightBackdrop";
 import ProfileSaver from "@/components/layout/ProfileSaver";
 import Preload from "@/components/ui/Preload";
+import EmbedResizer from "@/components/ui/EmbedResizer";
 import GameNotices from "@/components/game/GameNotices";
 import { checkAchievements, pendingCelebrations, streakOf } from "@/lib/rewards/achievements";
 import { requireUser } from "@/lib/auth/auth";
@@ -30,6 +31,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       <EasterEggs />
       {/* Las dos pestañas más usadas, listas antes de tocarlas (sobre todo en el móvil) */}
       <Preload hrefs={["/community", "/classroom"]} delay={2500} />
+      <EmbedResizer />
       <ProfileSaver email={user.email} name={user.name} avatar={user.avatar} />
       {/* Los avisos del juego esperan a que acaben los logros y subidas de rango. */}
       {notices.length > 0 && celebrations.length === 0 && <GameNotices key={notices.map((n) => n.code).join()} items={notices} />}
