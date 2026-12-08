@@ -166,7 +166,7 @@ export default async function JuegoPage() {
           <li key={i} className="text-white/75">
             <span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: TEAMS[n.team]?.color ?? "#fff" }} />
             {n.kind === "leyenda"
-              ? `🌟 ${n.user_name ?? "Alguien"} ha sacado un Icono`
+              ? `🌟 ${n.user_name ?? "Alguien"} ha sacado un Oro`
               : n.kind === "defensa"
                 ? `🛡️ ${n.user_name ?? "Alguien"} ha defendido ${countryName(n.country)}`
                 : n.kind === "robo"

@@ -138,7 +138,7 @@ export const abilityNum = (id: string) => GAME_CHAR[id]?.value ?? 0;
 
 export type MyCard = CardRow & { holo: boolean; ab: AbilityId | null; text: string | null };
 
-/** Tus personajes del juego, de mejor a peor (Icono, Oro, Plata, Normal). */
+/** Tus personajes del juego, de mejor a peor (Oro, Plata, Normal). */
 export async function myCards(userId: string): Promise<MyCard[]> {
   const rows = (await db
     .prepare(

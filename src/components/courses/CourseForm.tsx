@@ -374,7 +374,7 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[14px] font-semibold">Dificultad</span>
                     <span className="text-[12px] text-mute">
-                      Al acabarlo: personaje + 🎁 {reward.packs}
+                      Al acabarlo: cromo + 🎁 {reward.packs}
                       {bonus ? <> + <Coin /> {bonus}</> : ""}
                     </span>
                   </div>

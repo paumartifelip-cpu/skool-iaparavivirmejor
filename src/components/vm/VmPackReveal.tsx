@@ -14,7 +14,7 @@ export type Drop = {
   card: { name: string; image: string | null; ability: string; text: string };
 };
 
-const COLOR: Record<Tier, string> = { icono: "#bf5af2", oro: "#ffd60a", plata: "#c9d4e2", comun: "#ffffff" };
+const COLOR: Record<Tier, string> = { oro: "#ffd60a", plata: "#c9d4e2", comun: "#ffffff" };
 
 /**
  * Abrir un sobre a pantalla completa: la carta entra boca abajo, tiembla cogiendo el color de lo que trae,
@@ -26,7 +26,7 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
   const btn = useRef<HTMLButtonElement>(null);
   const flippedOnce = useRef(false);
   const color = COLOR[drop.tier];
-  const big = drop.tier === "icono" || drop.tier === "oro";
+  const big = drop.tier === "oro";
 
   // La página de debajo se queda quieta (sin scroll) mientras está abierto
   useEffect(() => {
@@ -55,10 +55,11 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
     if (flippedOnce.current) return;
     flippedOnce.current = true;
     setPhase("flip");
-    if (drop.tier === "icono") {
+    if (drop.tier === "oro") {
+      // Oro es la mejor forma: su gran momento
       sounds.legendary();
       setTimeout(() => fireworks(5), 500);
-    } else if (drop.tier === "oro") sounds.shimmer();
+    } else if (drop.tier === "plata") sounds.shimmer();
     else sounds.impact();
     haptic([20, 40, 30]);
     setTimeout(() => setPhase("done"), 900);

@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
-<defs><radialGradient id="g" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#3a4458"/><stop offset="1" stop-color="#151b28"/></radialGradient>
-<radialGradient id="h" cx="50%" cy="40%" r="40%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<defs><radialGradient id="g" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe3e8"/></radialGradient></defs>
 <rect width="600" height="800" fill="url(#g)"/>
-<circle cx="300" cy="330" r="250" fill="url(#h)"/>
 <text x="300" y="330" font-size="260" text-anchor="middle" dominant-baseline="central" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">👀</text>
 </svg>

@@ -23,9 +23,9 @@ async function progress(userId: string): Promise<Record<GoalId, [number, number]
          (SELECT COUNT(*) FROM vm_packs WHERE user_id = ?1 AND opened_at IS NOT NULL) AS packs,
          (SELECT COUNT(*) FROM user_cards u JOIN cards k ON k.id = u.card_id
             WHERE u.user_id = ?1 AND k.course_id IS NOT NULL AND u.earned_at IS NOT NULL) AS courses,
-         -- Personajes del juego de Oro o Icono
+         -- Personajes del juego de Oro
          (SELECT COUNT(*) FROM user_cards u JOIN cards k ON k.id = u.card_id
-            WHERE u.user_id = ?1 AND k.course_id IS NULL AND k.rarity IN ('oro', 'icono')) AS gold,
+            WHERE u.user_id = ?1 AND k.course_id IS NULL AND k.rarity = 'oro') AS gold,
          -- ¿Hay algún país de otro equipo que se pueda retar? Si no, el paso del reto no puede bloquear.
          (SELECT COUNT(*) FROM vm_countries c WHERE c.defense IS NOT NULL
             AND c.team <> COALESCE((SELECT team FROM vm_members WHERE user_id = ?1), '')) AS enemies`,

@@ -44,7 +44,7 @@ export default async function ComoPage() {
       [
         "Hay dos clases. Los del álbum son los de los cursos: los consigues acabando el curso y te dan monedas cada día.",
         "Los del juego salen en sobres y en la tienda. Cada uno tiene una habilidad y cuentan todos: quitar una respuesta mala, más segundos, que una victoria valga doble…",
-        "Cada uno es Normal, Plata, Oro o Icono para siempre. Cuanto más raro, mejor habilidad. Si te sale uno repetido, te da monedas.",
+        "Cada uno es Normal, Plata u Oro para siempre (Oro es la mejor). Cuanto más raro, mejor habilidad. Si te sale uno repetido, te da monedas.",
       ],
     ],
     [

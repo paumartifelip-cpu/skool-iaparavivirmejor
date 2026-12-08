@@ -418,12 +418,12 @@ export default function UnlockCelebration({
               ¡Ya es tuyo para siempre!
               {oro && (
                 <span className="mt-1 block font-semibold text-[#ffd34d]">
-                  Es de los personajes más raros del álbum.
+                  Es de los cromos más raros del álbum.
                 </span>
               )}
               {plata && (
                 <span className="mt-1 block font-semibold text-[#e4ecf7]">
-                  Es uno de los pocos personajes de plata.
+                  Es uno de los pocos cromos de plata.
                 </span>
               )}
             </p>

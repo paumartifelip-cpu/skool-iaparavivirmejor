@@ -59,7 +59,7 @@ export default function CourseConsole({
         <div>
           <h1 className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[40px]">Cursos</h1>
           <p className="mt-1 text-[15px] text-mute">
-            {finished} de {courses.length} terminados · cada curso terminado te da su personaje
+            {finished} de {courses.length} terminados · cada curso terminado te da su cromo
           </p>
         </div>
         {toolbar}
@@ -254,8 +254,8 @@ function Showcase({ c, classic, num }: { c: Item; classic: boolean; num: number 
                   />
                 )}
                 <span>
-                  <span className="block text-[12px] text-mute">{st === "hecho" ? "Tu personaje" : "Al terminarlo ganas"}</span>
-                  <b>{st === "hecho" ? c.card_name : "Un personaje nuevo 🎴"}</b>
+                  <span className="block text-[12px] text-mute">{st === "hecho" ? "Tu cromo" : "Al terminarlo ganas"}</span>
+                  <b>{st === "hecho" ? c.card_name : "Un cromo nuevo 🎴"}</b>
                 </span>
               </span>
             ) : null}

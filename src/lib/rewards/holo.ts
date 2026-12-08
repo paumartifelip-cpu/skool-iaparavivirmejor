@@ -52,7 +52,7 @@ export async function tryHoloCard(userId: string, courseId: string): Promise<Hol
   if (!card || card.holo_at) return null;
   const t = await courseTestStatus(userId, courseId);
   if (!t.tests || t.passed < t.tests) return null;
-  // Escalera Normal → Oro → Icono: aprobar todos los tests del curso sube su personaje a Oro
+  // Aprobar todos los tests del curso pone su cromo dorado (da el doble de monedas)
   await db.prepare(
         "UPDATE user_cards SET holo_at = datetime('now'), level = GREATEST(level, 3), version = CASE WHEN version = 'normal' THEN 'oro' ELSE version END WHERE id = ? AND holo_at IS NULL",
       ).run(card.id);

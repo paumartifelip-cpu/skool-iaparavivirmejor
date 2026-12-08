@@ -48,7 +48,7 @@ async function coins(userId: string, amount: number, kind: string, ref: string, 
 }
 
 export type Drop = {
-  /** Su forma: Normal, Plata, Oro o Icono. */
+  /** Su forma: Normal, Plata u Oro. */
   tier: Tier;
   /** Ya lo tenías: te da monedas. */
   repeat: boolean;
@@ -66,10 +66,10 @@ const dropOf = (c: CardInfo, repeat: boolean, n?: number): Drop => {
   };
 };
 
-/** Qué forma sale. Suerte sube Plata, Oro e Icono; el sobre dorado trae Oro o Icono seguro. */
+/** Qué forma sale. Suerte sube Plata y Oro; el sobre dorado trae Oro seguro. */
 function rollTier(luck: number, gold: boolean, pity: boolean): Tier {
-  if (pity) return "icono";
-  const tiers = gold ? (["oro", "icono"] as Tier[]) : TIER_ORDER;
+  if (pity || gold) return "oro";
+  const tiers = TIER_ORDER;
   const w = (t: Tier) => PACK_TIER_ODDS[t] * (t === "comun" ? 1 : 1 + luck);
   let r = randomInt(1_000_000) / 1_000_000 * tiers.reduce((n, t) => n + w(t), 0);
   for (const t of tiers) if ((r -= w(t)) < 0) return t;
@@ -87,7 +87,7 @@ async function openPackFor(userId: string, gold: boolean): Promise<Drop> {
   while (!all.some((c) => tierOf(c.rarity) === tier) && tier !== "comun") tier = TIER_ORDER[TIER_ORDER.indexOf(tier) - 1];
   const list = all.filter((c) => tierOf(c.rarity) === tier);
   const c = list[randomInt(list.length)];
-  await db.prepare("UPDATE vm_members SET pity = ? WHERE user_id = ?").run(tier === "icono" ? 0 : pity + 1, userId);
+  await db.prepare("UPDATE vm_members SET pity = ? WHERE user_id = ?").run(tier === "oro" ? 0 : pity + 1, userId);
   if (await db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, c.id)) {
     const n = REPEAT_COINS[tier];
     await coins(userId, n, "mundo", `rep:${c.id}:${Date.now()}:${randomInt(1e9)}`, `Repetido: ${c.name}`);
@@ -96,7 +96,7 @@ async function openPackFor(userId: string, gold: boolean): Promise<Drop> {
   await db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(newId(), userId, c.id);
   // Ya se presenta al abrir el sobre: no hace falta otra pantalla de «¡Nuevo!»
   await db.prepare("INSERT INTO vm_intro (user_id, card_id, seen_at) VALUES (?, ?, datetime('now')) ON CONFLICT DO NOTHING").run(userId, c.id);
-  if (tier === "icono") await db.prepare("INSERT INTO vm_log (kind, country, team, user_id) VALUES ('leyenda', ?, ?, ?)").run(c.id, (await teamOf(userId)) ?? "", userId);
+  if (tier === "oro") await db.prepare("INSERT INTO vm_log (kind, country, team, user_id) VALUES ('leyenda', ?, ?, ?)").run(c.id, (await teamOf(userId)) ?? "", userId);
   return dropOf(c, false);
 }
 
@@ -201,8 +201,8 @@ export function buyProtector(userId: string) {
 
 // ---------- Tienda: personajes del juego, ofertas del día y más ----------
 
-/** Lo que se vende en la tienda: los personajes del juego, menos los Iconos (solo salen en sobres). */
-const shopPool = async () => (await pool()).filter((c) => tierOf(c.rarity) !== "icono");
+/** Lo que se vende en la tienda: todos los personajes del juego. */
+const shopPool = pool;
 const fnv = (x: string) => {
   let n = 2166136261;
   for (const ch of x) n = Math.imul(n ^ ch.charCodeAt(0), 16777619) >>> 0;
@@ -281,7 +281,7 @@ export function buyCharacter(userId: string, cardId: unknown) {
 
 
 
-/** Lote de sobres (más barato que uno a uno) o un sobre dorado (Oro o Icono seguro). */
+/** Lote de sobres (más barato que uno a uno) o un sobre dorado (Oro seguro). */
 export function buyBundle(userId: string, what: unknown) {
   if (what !== "lote" && what !== "oro") throw new UserError("Eso no está en la tienda.");
   return tx(async () => {

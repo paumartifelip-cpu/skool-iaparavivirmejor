@@ -184,14 +184,10 @@ export default function LessonQuiz({
         {final.holo && (
           <div className="badge-pop mx-auto mt-5 max-w-md rounded-2xl bg-[linear-gradient(135deg,#ffd6ef,#fff4c2,#d2ffee,#d6ebff,#ecd9ff)] p-4 text-left text-[#3b2a55] shadow-[0_8px_30px_rgba(160,130,255,0.4)]">
             <div className="text-[13px] font-bold uppercase tracking-wider">
-              ✦ ¡Tu personaje ha subido a Oro! · +15 <Coin />
+              ✦ ¡Tu cromo ya es dorado! · +15 <Coin />
             </div>
             <div className="mt-1 text-lg font-bold">{final.holo.name}</div>
-            {final.holo.ability && (
-              <p className="mt-1 text-[15px]">
-                <b>Habilidad desbloqueada:</b> {final.holo.ability}
-              </p>
-            )}
+            <p className="mt-1 text-[15px]">Ahora te da el doble de monedas al día en tu álbum.</p>
             <Link
               href="/album"
               className="mt-2 inline-block text-[14px] font-semibold underline"

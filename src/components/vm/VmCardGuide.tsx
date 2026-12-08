@@ -5,8 +5,7 @@ import { CHAR_PRICE, GAME_CHARACTERS, KIND_COLOR, KIND_NAME, PACK_TIER_ODDS, PIT
 const HELP: Record<(typeof TIER_ORDER)[number], string> = {
   comun: "Ayuda un poco",
   plata: "Ayuda bastante",
-  oro: "Ayuda mucho",
-  icono: "Ayuda muchísimo",
+  oro: "La mejor: ayuda mucho",
 };
 
 /** Qué hace cada tipo de habilidad, en una frase. */
@@ -18,12 +17,12 @@ const KIND_TEXT: Record<AbilityKind, string> = {
   pique: "Robas monedas o te burlas del otro equipo.",
 };
 
-/** Así es un personaje: carta oscura con el color de su forma y su icono. */
+/** Así es un personaje: su imagen con el fondo de su forma (aquí, Oro). */
 function GameCardSample() {
   return (
-    <div aria-hidden className="relative mt-1 h-[112px] w-[84px] shrink-0 overflow-hidden rounded-[14px] ring-2 ring-[#bf5af2]" style={{ background: "radial-gradient(circle at 50% 38%, #bf5af2, #2a0b4a 75%)" }}>
+    <div aria-hidden className="relative mt-1 h-[112px] w-[84px] shrink-0 overflow-hidden rounded-[14px] ring-2 ring-[#ffd60a]" style={{ background: "radial-gradient(circle at 50% 38%, #fff1a8, #d99a0e 80%)" }}>
       <span className="absolute inset-0 grid place-items-center text-[38px]">🏆</span>
-      <span className="absolute inset-x-0 bottom-0 bg-black/40 py-1 text-center text-[10px] font-bold text-[#e4b8ff]">👑 Icono</span>
+      <span className="absolute inset-x-0 bottom-0 bg-black/45 py-1 text-center text-[10px] font-bold text-[#ffe680]">🥇 Oro</span>
     </div>
   );
 }
@@ -40,7 +39,7 @@ function StickerSample() {
   );
 }
 
-/** «¿Qué cartas hay?»: personajes (juego) y cromos (álbum), las 4 formas y los tipos de habilidad, explicado en la tienda. */
+/** «¿Qué cartas hay?»: personajes (juego) y cromos (álbum), las 3 formas y los tipos de habilidad, explicado en la tienda. */
 export default function VmCardGuide() {
   return (
     <section id="cartas" className="scroll-mt-40 space-y-4">
@@ -56,7 +55,7 @@ export default function VmCardGuide() {
           <div className="min-w-0">
             <span className="w-fit rounded-md bg-[#0a72ef] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">Los de esta tienda</span>
             <h3 className="mt-3 text-[22px] font-semibold leading-tight">🃏 Personajes</h3>
-            <p className="mt-1 text-[13px] text-white/50">Carta oscura con el color de su forma</p>
+            <p className="mt-1 text-[13px] text-white/50">Fondo blanco, plateado o dorado según su forma</p>
             <ul className="mt-3 space-y-1.5 text-[15px] text-white/75">
               <li>• Cada uno tiene <b className="text-white">una habilidad</b> que te ayuda en el mapa.</li>
               <li>• Salen en <b className="text-white">sobres</b> o se compran aquí con monedas.</li>
@@ -85,37 +84,37 @@ export default function VmCardGuide() {
         </div>
       </div>
 
-      {/* Las 4 formas */}
+      {/* Las 3 formas */}
       <div className="rounded-[24px] bg-white/[.03] p-5 ring-1 ring-white/10 sm:p-6">
-        <h3 className="text-[18px] font-semibold">Las 4 formas de los personajes</h3>
-        <p className="mt-1 text-[14px] text-white/55">Cada personaje es de una forma para siempre: no sube ni baja. Cuanto más raro, mejor es su habilidad.</p>
-        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <h3 className="text-[18px] font-semibold">Las 3 formas de los personajes</h3>
+        <p className="mt-1 text-[14px] text-white/55">Cada personaje es de una forma para siempre: no sube ni baja. Oro es la mejor.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {TIER_ORDER.map((t) => {
             const tier = TIERS[t];
             const n = GAME_CHARACTERS.filter((c) => c.tier === t).length;
-            const price = t === "icono" ? null : CHAR_PRICE[t];
             return (
-              <div key={t} className="overflow-hidden rounded-[18px] ring-1 ring-white/15" style={{ background: `linear-gradient(160deg, ${tier.bg[0]}55, ${tier.bg[1]})` }}>
+              // Fondo de su forma (blanco, plata u oro), como el de sus imágenes; texto oscuro encima
+              <div key={t} className="overflow-hidden rounded-[18px]" style={{ background: `linear-gradient(160deg, ${tier.bg[0]}, ${tier.bg[1]})`, color: "#1d1d1f" }}>
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[20px] font-bold" style={{ color: tier.color }}>
+                    <span className="text-[20px] font-bold">
                       {tier.emoji} {tier.name}
                     </span>
-                    <span className="text-[13px] text-white/50">{n} personajes</span>
+                    <span className="text-[13px] opacity-60">{n} personajes</span>
                   </div>
-                  <p className="mt-1 text-[14px] font-medium text-white/85">{HELP[t]}</p>
+                  <p className="mt-1 text-[14px] font-medium opacity-80">Fondo {t === "comun" ? "blanco" : t === "plata" ? "plateado" : "dorado"} · {HELP[t]}</p>
                 </div>
-                <dl className="space-y-1 border-t border-white/10 bg-black/20 px-4 py-3 text-[13px]">
+                <dl className="space-y-1 px-4 py-3 text-[13px]" style={{ background: "rgba(255,255,255,.45)", borderTop: "1px solid rgba(0,0,0,.08)" }}>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-white/55">Sale en un sobre</dt>
+                    <dt className="opacity-60">Sale en un sobre</dt>
                     <dd className="font-semibold tabular-nums">{PACK_TIER_ODDS[t]} %</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-white/55">En la tienda</dt>
-                    <dd className="font-semibold tabular-nums">{price ? `${price.toLocaleString("es-ES")} monedas` : "No se vende"}</dd>
+                    <dt className="opacity-60">En la tienda</dt>
+                    <dd className="font-semibold tabular-nums">{`${CHAR_PRICE[t].toLocaleString("es-ES")} monedas`}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-white/55">Si te sale repetido</dt>
+                    <dt className="opacity-60">Si te sale repetido</dt>
                     <dd className="font-semibold tabular-nums">+{REPEAT_COINS[t]} monedas</dd>
                   </div>
                 </dl>
@@ -124,7 +123,7 @@ export default function VmCardGuide() {
           })}
         </div>
         <p className="mt-3 text-[13px] text-white/50">
-          Si abres {PITY} sobres seguidos sin Icono, el siguiente lo trae seguro. El sobre dorado trae siempre un Oro o un Icono.
+          Si abres {PITY} sobres seguidos sin Oro, el siguiente lo trae seguro. El sobre dorado trae siempre un Oro.
         </p>
       </div>
 

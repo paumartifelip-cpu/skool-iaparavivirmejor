@@ -74,7 +74,6 @@ export default async function EjemploPage() {
   );
   const owned = [...all]
     .sort((a, b) => hash(a.id) - hash(b.id))
-    .filter((c) => GAME_CHAR[c.id].tier !== "icono")
     .slice(0, 14)
     .map((c) => ({ ...c, g: GAME_CHAR[c.id], text: abilityText(GAME_CHAR[c.id].ability, GAME_CHAR[c.id].value) }))
     .sort((a, b) => TIER_ORDER.indexOf(b.g.tier) - TIER_ORDER.indexOf(a.g.tier));

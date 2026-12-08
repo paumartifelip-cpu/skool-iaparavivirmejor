@@ -21,7 +21,7 @@ type Prices = {
   off: number;
 };
 
-// Estanterías por forma: Normal, Plata y Oro (los Iconos solo salen en sobres)
+// Estanterías por forma: Normal, Plata y Oro (Oro es la mejor)
 const SHELVES: { id: Tier; title: string }[] = [
   { id: "comun", title: "⚪ Normales" },
   { id: "plata", title: "🥈 Plata" },
@@ -134,7 +134,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
         </section>
       )}
 
-      {/* Qué cartas hay: las dos clases de personajes, las 4 formas y los tipos de habilidad */}
+      {/* Qué cartas hay: personajes y cromos, las 3 formas y los tipos de habilidad */}
       <VmCardGuide />
 
       {/* Sobres y ventajas */}
@@ -143,7 +143,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
           art={<span className="text-[64px]">🎁</span>}
           bg="linear-gradient(150deg,#2a3d8f,#1a1450)"
           title="Sobre"
-          sub="Un personaje del juego. Con suerte, un Oro o un Icono"
+          sub="Un personaje del juego. Con suerte, un Oro"
           price={prices.pack}
           coins={coins}
           pending={pending}
@@ -164,9 +164,9 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
         <Item
           art={<span className="text-[64px] drop-shadow-[0_0_24px_rgba(255,214,10,.8)]">✨</span>}
           bg="linear-gradient(150deg,#8a5d00,#3a2400)"
-          tag="Oro o Icono"
+          tag="Oro seguro"
           title="Sobre dorado"
-          sub="Un personaje de Oro seguro (o, con suerte, un Icono)"
+          sub="Un personaje de Oro seguro"
           price={prices.gold}
           coins={coins}
           pending={pending}
@@ -209,7 +209,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
         );
       })}
 
-      <p className="text-center text-[14px] text-white/45">Su habilidad cuenta desde que lo compras. Los Iconos no se venden: solo salen en sobres. Los cromos del álbum no se venden: se consiguen acabando cursos.</p>
+      <p className="text-center text-[14px] text-white/45">Su habilidad cuenta desde que lo compras. Los cromos del álbum no se venden: se consiguen acabando cursos.</p>
 
       {/* Ficha del producto */}
       {product &&

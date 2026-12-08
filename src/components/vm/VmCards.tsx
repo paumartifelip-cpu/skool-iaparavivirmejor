@@ -25,13 +25,11 @@ export type CardView = {
 type Album = { cards: number; perDay: number; iman: number; days: number; coins: number };
 
 const ring = (t: Tier) =>
-  t === "icono"
-    ? "ring-2 ring-[#bf5af2] shadow-[0_0_34px_-6px_rgba(191,90,242,.7)]"
-    : t === "oro"
-      ? "ring-2 ring-[#ffd60a] shadow-[0_0_26px_-8px_rgba(255,214,10,.6)]"
-      : t === "plata"
-        ? "ring-2 ring-[#c9d4e2]/70"
-        : "ring-1 ring-white/15";
+  t === "oro"
+    ? "ring-2 ring-[#ffd60a] shadow-[0_0_30px_-6px_rgba(255,214,10,.65)]"
+    : t === "plata"
+      ? "ring-2 ring-[#c9d4e2]/70"
+      : "ring-1 ring-white/15";
 
 /** Mis personajes: las monedas del álbum, los sobres y los personajes del juego por forma (los que tienes y los que faltan). */
 export default function VmCards({ cards, packs, album }: { cards: CardView[]; packs: number; album: Album }) {
@@ -177,9 +175,7 @@ export default function VmCards({ cards, packs, album }: { cards: CardView[]; pa
                 </p>
                 <p className="mt-2 text-[14px] text-white/50">
                   {!card.have
-                    ? card.tier === "icono"
-                      ? "Te falta. Los Iconos solo salen en sobres, muy de vez en cuando."
-                      : "Te falta. Sale en sobres y lo puedes comprar en la tienda."
+                    ? "Te falta. Sale en sobres y lo puedes comprar en la tienda."
                     : card.beatenBy
                       ? `Lo tienes, pero ahora cuenta ${card.beatenBy}, que tiene la misma habilidad más fuerte.`
                       : "Lo tienes: su habilidad ya cuenta."}
@@ -189,7 +185,7 @@ export default function VmCards({ cards, packs, album }: { cards: CardView[]; pa
                 ×
               </button>
             </div>
-            {!card.have && card.tier !== "icono" && (
+            {!card.have && (
               <Link href="/juego/tienda" className="mt-4 inline-block rounded-full vm-white px-5 py-2.5 text-[14px] font-semibold">
                 Ir a la tienda
               </Link>

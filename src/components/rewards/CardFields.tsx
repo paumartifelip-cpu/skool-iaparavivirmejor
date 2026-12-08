@@ -48,7 +48,7 @@ export default function CardFields({
           <Cromo size="sm" card={{ name: name || fallbackName || "Nombre", image: preview, focus, rarity }} />
         </div>
         <div className="grid min-w-0 flex-1 grid-cols-2 content-start gap-2">
-          <input name="card_name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder={fallbackName || "Nombre del personaje"} aria-label="Nombre del personaje" className={`${field} col-span-2`} />
+          <input name="card_name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder={fallbackName || "Nombre del cromo"} aria-label="Nombre del cromo" className={`${field} col-span-2`} />
           {showAbility && (
             <input name="card_ability" value={ability} maxLength={140} onChange={(e) => setAbility(e.target.value)} placeholder="Habilidad (se ve al subir a Oro)" aria-label="Habilidad especial" className={`${field} col-span-2`} />
           )}
@@ -59,7 +59,7 @@ export default function CardFields({
               </option>
             ))}
           </select>
-          <label className="flex items-center gap-2 text-[12px] text-mute" title="Encuadre del personaje">
+          <label className="flex items-center gap-2 text-[12px] text-mute" title="Encuadre del cromo">
             ↔
             <input type="range" min={0} max={100} value={focus} onChange={(e) => setFocus(Number(e.target.value))} className="min-w-0 flex-1 accent-[#1d1d1f]" />
           </label>
@@ -67,7 +67,7 @@ export default function CardFields({
             {showActive && (
               <label className="flex cursor-pointer items-center gap-2 font-medium">
                 <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="accent-[#34c759]" />
-                Da un personaje al terminarlo
+                Da un cromo al terminarlo
               </label>
             )}
             <UploadButton kind="public" label={image ? "Otra imagen" : "Imagen propia"} onUploaded={(u) => setImage(u)} className="text-[13px] font-medium text-mute underline-offset-2 hover:text-ink hover:underline" />
@@ -108,11 +108,11 @@ export default function CardFields({
               checked={active}
               onChange={(e) => setActive(e.target.checked)}
             />
-            Este curso da un personaje al terminarlo
+            Este curso da un cromo al terminarlo
           </label>
         )}
         <label className="flex flex-col gap-1 font-medium">
-          Nombre del personaje
+          Nombre del cromo
           <input
             name="card_name"
             value={name}
@@ -134,7 +134,7 @@ export default function CardFields({
               className={inputCls}
             />
             <span className="text-xs font-normal text-mute">
-              Se descubre cuando el personaje sube a Oro (curso terminado y todos
+              Se descubre cuando el cromo sale dorado (curso terminado y todos
               sus tests aprobados).
             </span>
           </label>
@@ -155,7 +155,7 @@ export default function CardFields({
           </select>
         </label>
         <label className="flex flex-col gap-1 font-medium">
-          Encuadre del personaje
+          Encuadre del cromo
           <input
             type="range"
             min={0}
@@ -171,7 +171,7 @@ export default function CardFields({
         <div className="flex flex-wrap items-center gap-2">
           <UploadButton
             kind="public"
-            label={image ? "Cambiar imagen del personaje" : "Usar otra imagen"}
+            label={image ? "Cambiar imagen del cromo" : "Usar otra imagen"}
             onUploaded={(u) => setImage(u)}
           />
           {image && (

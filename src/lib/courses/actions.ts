@@ -530,7 +530,7 @@ async function saveSpecialCardImpl(form: FormData) {
   await audit(admin.id, "admin:saveSpecialCard", "");
   const id = str(form.get("id"));
   const name = str(form.get("card_name"), 80);
-  if (!name) throw new UserError("El personaje necesita un nombre.");
+  if (!name) throw new UserError("El cromo necesita un nombre.");
   const f = cardFields(form, name);
   const description = str(form.get("description"), 300);
   if (id) {
@@ -560,9 +560,9 @@ async function awardCardImpl(cardId: string, email: string): Promise<string> {
     | { id: string; name: string }
     | undefined;
   if (!user) throw new UserError("No hay ningún miembro con ese email.");
-  if (!await db.prepare("SELECT 1 FROM cards WHERE id = ?").get(cardId)) throw new UserError("Personaje no encontrado.");
+  if (!await db.prepare("SELECT 1 FROM cards WHERE id = ?").get(cardId)) throw new UserError("Cromo no encontrado.");
   if (await db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(user.id, cardId)) {
-    return `${user.name} ya tenía este personaje.`;
+    return `${user.name} ya tenía este cromo.`;
   }
   // Un personaje de curso regalado por el admin cuenta como curso hecho (su certificado)
   await db.prepare(

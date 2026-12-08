@@ -242,7 +242,7 @@ export const ABILITIES: Record<AbilityId, Ability> = {
   },
   madrugador: { name: "Madrugador", kind: "premios", text: (v) => `tu primera partida del día, ganes o pierdas, +${v} monedas` },
   iman: { name: "Imán", kind: "premios", text: (v) => `tu álbum da un ${v} % más de monedas` },
-  suerte: { name: "Suerte", kind: "premios", text: (v) => `sobres mejores: un ${v} % más de Plata, Oro e Icono` },
+  suerte: { name: "Suerte", kind: "premios", text: (v) => `sobres mejores: un ${v} % más de Plata y Oro` },
   equipo: { name: "Equipo", kind: "premios", text: (v) => `cuando ganas, tus compañeros que han jugado hoy reciben +${v} ${v === 1 ? "moneda" : "monedas"}` },
   // De pique: se notan en el otro equipo
   ladron: { name: "Ladrón", kind: "pique", text: (v) => `cuando ganas un reto, le robas ${v} monedas a quien tenía que defender` },
@@ -264,16 +264,15 @@ export const KIND_NAME = { partida: "En la partida", atacar: "Atacar", defender:
  * Dos clases de personajes:
  * - los del álbum (los de los cursos): se consiguen acabando su curso y solo dan monedas cada día (5.1);
  * - los del juego (estos): salen en sobres y en la tienda, y cada uno tiene una habilidad.
- * Cada personaje del juego tiene una sola forma para siempre: Normal, Plata, Oro o Icono. Cuanto más raro, mejor habilidad.
+ * Cada personaje del juego tiene una sola forma para siempre: Normal, Plata u Oro (Oro es la mejor). Cuanto más raro, mejor habilidad.
  */
-export type Tier = "comun" | "plata" | "oro" | "icono";
+export type Tier = "comun" | "plata" | "oro";
 export const TIERS: Record<Tier, { name: string; emoji: string; color: string; bg: [string, string] }> = {
-  comun: { name: "Normal", emoji: "⚪", color: "#e6ebf2", bg: ["#3a4458", "#151b28"] },
-  plata: { name: "Plata", emoji: "🥈", color: "#c9d4e2", bg: ["#8b98ab", "#2b3443"] },
-  oro: { name: "Oro", emoji: "🥇", color: "#ffd60a", bg: ["#f5c542", "#6b4300"] },
-  icono: { name: "Icono", emoji: "👑", color: "#bf5af2", bg: ["#bf5af2", "#2a0b4a"] },
+  comun: { name: "Normal", emoji: "⚪", color: "#e6ebf2", bg: ["#ffffff", "#dfe3e8"] },
+  plata: { name: "Plata", emoji: "🥈", color: "#c9d4e2", bg: ["#f4f6f9", "#9aa3ae"] },
+  oro: { name: "Oro", emoji: "🥇", color: "#ffd60a", bg: ["#fff1a8", "#d99a0e"] },
 };
-export const TIER_ORDER: Tier[] = ["comun", "plata", "oro", "icono"];
+export const TIER_ORDER: Tier[] = ["comun", "plata", "oro"];
 export const tierOf = (rarity: string): Tier => (rarity in TIERS ? (rarity as Tier) : "comun");
 
 export type GameChar = { slug: string; name: string; tier: Tier; ability: AbilityId; value: number; emoji: string; image?: string };
@@ -311,12 +310,12 @@ export const GAME_CHARACTERS: GameChar[] = [
   { slug: "profe-sora", name: "Profe Sora", tier: "oro", ability: "estudio", value: 2, emoji: "🎓" },
   { slug: "ladri-llo", name: "Ladri Llo", tier: "oro", ability: "muralla", value: 2, emoji: "🧱" },
   { slug: "tijeri-tas", name: "Tijeri Tas", tier: "oro", ability: "quitar", value: 2, emoji: "✂️" },
-  // Iconos: muy raros, ayudan mucho
-  { slug: "mazo-lina", name: "Mazo Lina", tier: "icono", ability: "golpe", value: 1, emoji: "🔨" },
-  { slug: "tri-plete", name: "Tri Plete", tier: "icono", ability: "remate", value: 2, emoji: "🏆" },
-  { slug: "dona-fortuna", name: "Doña Fortuna", tier: "icono", ability: "ruleta", value: 5, emoji: "🎰" },
-  { slug: "mil-manos", name: "Mil Manos", tier: "icono", ability: "extra", value: 2, emoji: "🙌" },
-  { slug: "fortale-za", name: "Fortale Za", tier: "icono", ability: "escudo", value: 24, emoji: "🏰" },
+  // (Antes eran Iconos: ahora son Oro, la mejor forma)
+  { slug: "mazo-lina", name: "Mazo Lina", tier: "oro", ability: "golpe", value: 1, emoji: "🔨" },
+  { slug: "tri-plete", name: "Tri Plete", tier: "oro", ability: "remate", value: 2, emoji: "🏆" },
+  { slug: "dona-fortuna", name: "Doña Fortuna", tier: "oro", ability: "ruleta", value: 5, emoji: "🎰" },
+  { slug: "mil-manos", name: "Mil Manos", tier: "oro", ability: "extra", value: 2, emoji: "🙌" },
+  { slug: "fortale-za", name: "Fortale Za", tier: "oro", ability: "escudo", value: 24, emoji: "🏰" },
 ];
 /** El id de su fila en la tabla de personajes. */
 export const charId = (slug: string) => `esp-${slug}`;
@@ -324,13 +323,13 @@ export const charImage = (c: GameChar) => `/seed/personajes/${c.slug}.${c.image 
 export const GAME_CHAR: Record<string, GameChar> = Object.fromEntries(GAME_CHARACTERS.map((c) => [charId(c.slug), c]));
 
 /** Si te sale uno que ya tienes: monedas al momento (5.4). */
-export const REPEAT_COINS: Record<Tier, number> = { comun: 5, plata: 15, oro: 40, icono: 100 };
+export const REPEAT_COINS: Record<Tier, number> = { comun: 5, plata: 15, oro: 40 };
 /** Qué forma trae un sobre (en %). */
-export const PACK_TIER_ODDS: Record<Tier, number> = { comun: 60, plata: 28, oro: 10, icono: 2 };
-/** Si abres tantos sobres seguidos sin Icono, el siguiente lo trae seguro. */
-export const PITY = 50;
-/** Precio en la tienda (los Iconos no se venden). */
-export const CHAR_PRICE: Record<Exclude<Tier, "icono">, number> = { comun: 80, plata: 300, oro: 1500 };
+export const PACK_TIER_ODDS: Record<Tier, number> = { comun: 60, plata: 28, oro: 12 };
+/** Si abres tantos sobres seguidos sin Oro, el siguiente lo trae seguro. */
+export const PITY = 20;
+/** Precio en la tienda. */
+export const CHAR_PRICE: Record<Tier, number> = { comun: 80, plata: 300, oro: 1500 };
 
 // ---------- El álbum da monedas (5.1) ----------
 /**

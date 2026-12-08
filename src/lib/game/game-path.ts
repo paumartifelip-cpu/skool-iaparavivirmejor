@@ -40,7 +40,7 @@ export const GOALS: { id: GoalId; emoji: string; goal: string; how: string; href
   { id: "reto", emoji: "🔥", goal: "Reta a otro equipo", how: "Ataca un país de otro equipo. Si ganas, es vuestro.", href: "/juego", go: "Jugar", reward: { packs: 1 }, opens: "ciudades" },
   { id: "curso", emoji: "🎓", goal: "Termina tu primer curso", how: "Acaba todas sus lecciones: te llevas su cromo para el álbum (da monedas cada día) y su certificado.", href: "/classroom", go: "Aprender", reward: { packs: 2 }, opens: null },
   { id: "partidas", emoji: "🎮", goal: "Juega 10 partidas", how: "Ganes o pierdas, cada partida cuenta.", href: "/juego", go: "Jugar", reward: { coins: 80 }, opens: "social", need: 10 },
-  { id: "nivel", emoji: "🥇", goal: "Consigue un personaje de Oro", how: "Sale en sobres (el sobre dorado lo trae seguro) o cómpralo en la tienda. Un Icono también vale.", href: "/juego/personajes", go: "Mis personajes", reward: { packs: 3 }, opens: null },
+  { id: "nivel", emoji: "🥇", goal: "Consigue un personaje de Oro", how: "Sale en sobres (el sobre dorado lo trae seguro) o cómpralo en la tienda.", href: "/juego/personajes", go: "Mis personajes", reward: { packs: 3 }, opens: null },
 ];
 
 export type PathStep = Step & { state: "open" | "next" | "locked"; goal: (typeof GOALS)[number] | null; goalIndex: number };

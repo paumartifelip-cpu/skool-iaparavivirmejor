@@ -33,7 +33,7 @@ Tus personajes, que consigues acabando cursos, te ayudan a conquistar. Las lecci
 | **Reto** | Un ataque a un país de otro equipo: tú contra alguien de ese equipo |
 | **Victoria** | Un ataque o una defensa ganados |
 | **Personaje del álbum** | Los de los cursos: se consiguen acabando el curso y dan monedas cada día |
-| **Personaje del juego** | Otros distintos, con una habilidad que te ayuda en el mapa. Normal, Plata, Oro o Icono |
+| **Personaje del juego** | Otros distintos, con una habilidad que te ayuda en el mapa. Normal, Plata u Oro (Oro es la mejor) |
 | **Sobre** | Un premio sorpresa con un personaje del juego |
 
 ---
@@ -179,9 +179,9 @@ Las monedas se multiplican por tu nivel (9.5): al principio ganas muy poquitas y
 
 Hay **dos clases de personajes** y cada una hace una sola cosa (diciembre 2026):
 
-**Nombres (diciembre 2026):** los del álbum se llaman siempre **cromos** y los del juego, **personajes**. Los cromos llevan todos **el mismo marco blanco de pegatina**, sin Normal/Plata/Oro a la vista (solo brillo dorado si apruebas el curso entero). Normal, Plata, Oro e Icono son solo de los personajes. La Tienda lo explica en «¿Qué cartas hay?».
+**Nombres (diciembre 2026):** los del álbum se llaman siempre **cromos** y los del juego, **personajes**. Los cromos llevan todos **el mismo marco blanco de pegatina**, sin Normal/Plata/Oro a la vista (solo brillo dorado si apruebas el curso entero). Normal, Plata y Oro son solo de los personajes (Icono se quitó en diciembre de 2026: los 5 que lo eran pasaron a Oro). La Tienda lo explica en «¿Qué cartas hay?».
 
-**Imágenes de los personajes:** de momento todos llevan un **icono provisional** (su emoji sobre el color de su forma, public/seed/personajes/*.svg). Pau irá pasando las imágenes nuevas.
+**Imágenes de los personajes:** verticales 3:4 (ideal 1200 × 1600), personaje entero y centrado. **El fondo dice su forma: Normal blanco, Plata plateado, Oro dorado.** De momento todos llevan un **icono provisional** con ese fondo (su emoji, public/seed/personajes/*.svg); Pau irá pasando las imágenes nuevas.
 
 | | 📗 **Personajes del álbum** | 🃏 **Personajes del juego** |
 |---|---|---|
@@ -214,8 +214,8 @@ Quitados (diciembre 2026): **tus 5** (ahora cuentan todos tus personajes del jue
 
 ### 5.2 Los personajes del juego y sus habilidades
 
-- **Cada personaje tiene una sola forma:** es Normal, Plata, Oro o Icono **para siempre**. No sube ni baja.
-- Cuanto más raro, **mejor habilidad**: los Normales ayudan un poco, los Iconos mucho.
+- **Cada personaje tiene una sola forma:** es Normal, Plata u Oro **para siempre**. No sube ni baja.
+- Cuanto más raro, **mejor habilidad**: los Normales ayudan un poco, los Oro mucho. **Oro es la mejor.**
 - **Cuentan todos** los que tienes. No hay que elegir ni ponerse nada.
 - Si dos personajes tuyos tienen la misma habilidad (por ejemplo, Reloj de 3 y de 8 segundos), **cuenta la más fuerte**. No se suman.
 - El daño de una victoria **nunca pasa de 4**.
@@ -241,10 +241,10 @@ Quitados (diciembre 2026): **tus 5** (ahora cuentan todos tus personajes del jue
 | **Escudo** | 🔵 Defender | Si ganas una defensa, nadie puede retar ese país durante N horas |
 | **Salvavidas** | 🔵 Defender | N protectores de racha cada semana |
 | **Botín** | 🟠 Premios | +N monedas por victoria |
-| **Ruleta** | 🟠 Premios | Al ganar, gira una ruleta que multiplica las monedas de la victoria: a veces nada, a veces ×3 (la de Icono, de ×2 a ×5) |
+| **Ruleta** | 🟠 Premios | Al ganar, gira una ruleta que multiplica las monedas de la victoria: a veces nada, a veces ×3 (la de Doña Fortuna, de ×2 a ×5) |
 | **Madrugador** | 🟠 Premios | Tu primera partida del día, ganes o pierdas, +N monedas |
 | **Imán** | 🟠 Premios | Tu álbum da un N % más de monedas |
-| **Suerte** | 🟠 Premios | Sobres mejores: un N % más de probabilidad de Plata, Oro e Icono |
+| **Suerte** | 🟠 Premios | Sobres mejores: un N % más de probabilidad de Plata y Oro |
 | **Equipo** | 🟠 Premios | Cuando ganas, cada compañero que ha jugado hoy recibe +N monedas (como mucho 20 al día por persona) |
 | **Ladrón** | 🔴 Pique | Cuando ganas un reto, le robas N monedas a quien tenía que defender (nunca más de las que tiene) |
 | **Burla** | 🔴 Pique | Cuando ganas un reto, +N monedas y todo el otro equipo recibe tu burla en sus avisos |
@@ -284,17 +284,17 @@ La lista y los números están en src/lib/game/vm-rules.ts (GAME_CHARACTERS). So
 | 🥇 Oro | Profe Sora | Estudio: +2 |
 | 🥇 Oro | Ladri Llo | Muralla: +2 |
 | 🥇 Oro | Tijeri Tas | Descarte: 2 respuestas malas |
-| 👑 Icono | Mazo Lina | Golpe: cada victoria cuenta +1 |
-| 👑 Icono | Tri Plete | Remate: la última cuenta triple |
-| 👑 Icono | Doña Fortuna | Ruleta: de ×2 a ×5 |
-| 👑 Icono | Mil Manos | Ataque extra: 2 más al día |
-| 👑 Icono | Fortale Za | Escudo: 24 horas |
+| 🥇 Oro | Mazo Lina | Golpe: cada victoria cuenta +1 |
+| 🥇 Oro | Tri Plete | Remate: la última cuenta triple |
+| 🥇 Oro | Doña Fortuna | Ruleta: de ×2 a ×5 |
+| 🥇 Oro | Mil Manos | Ataque extra: 2 más al día |
+| 🥇 Oro | Fortale Za | Escudo: 24 horas |
 
-De momento todos llevan un icono provisional con su emoji (public/seed/personajes/*.svg) hasta tener sus imágenes nuevas.
+Los 5 últimos de Oro eran Iconos hasta diciembre de 2026. De momento todos llevan un icono provisional con su emoji y el fondo de su forma (public/seed/personajes/*.svg) hasta tener sus imágenes nuevas.
 
 ### 5.4 Cuando te sale uno que ya tienes
 
-No hay copias: **se convierte en monedas al momento** *(ajustable)*: Normal 5, Plata 15, Oro 40, Icono 100.
+No hay copias: **se convierte en monedas al momento** *(ajustable)*: Normal 5, Plata 15, Oro 40.
 
 ---
 
@@ -310,14 +310,14 @@ No hay copias: **se convierte en monedas al momento** *(ajustable)*: Normal 5, P
 - la tienda, con monedas. **Nunca con dinero real.**
 
 **Qué trae un sobre:** siempre **un personaje del juego** *(ajustable)*:
-- **60 %** Normal · **28 %** Plata · **10 %** Oro · **2 %** Icono.
-- Suerte (5.2) sube Plata, Oro e Icono.
-- **Garantía:** si abres 50 sobres seguidos sin Icono, el siguiente lo trae seguro.
-- El **sobre dorado** trae seguro un Oro o un Icono.
+- **60 %** Normal · **28 %** Plata · **12 %** Oro.
+- Suerte (5.2) sube Plata y Oro.
+- **Garantía:** si abres 20 sobres seguidos sin Oro, el siguiente lo trae seguro.
+- El **sobre dorado** trae seguro un Oro.
 - Si ya lo tenías, te da monedas (5.4).
-- Cuando a alguien le sale un Icono, sale en la comunidad.
+- Cuando a alguien le sale un Oro, sale en las noticias del juego.
 
-**Al abrirlo:** una animación de unos 2 segundos. Antes de ver la carta, la luz avisa de su forma: blanca (Normal), plateada (Plata), dorada (Oro) o morada con destellos (Icono).
+**Al abrirlo:** una animación de unos 2 segundos. Antes de ver la carta, la luz avisa de su forma: blanca (Normal), plateada (Plata) o dorada con fuegos artificiales (Oro).
 
 ### 6.2 Monedas
 
@@ -334,11 +334,11 @@ Todo con monedas de la escuela, **nunca con dinero real**:
 
 | Qué | Precio *(ajustable)* | Qué hace |
 |---|---|---|
-| **Personajes del juego** | Normal 80 · Plata 300 · Oro 1.500 | Compras uno que no tengas. Los Iconos no se venden: solo salen en sobres |
+| **Personajes del juego** | Normal 80 · Plata 300 · Oro 1.500 | Compras uno que no tengas. Se venden todos |
 | **Ofertas de hoy** | −40 % | 3 personajes al azar cada día, los mismos para todos. Cambian a medianoche |
 | **Sobre** | 60 | Un personaje del juego |
 | **Lote de 5 sobres** | 250 | Te ahorras 50 |
-| **Sobre dorado** | 450 | Un Oro o un Icono seguro. Se abre antes que los demás |
+| **Sobre dorado** | 450 | Un Oro seguro. Se abre antes que los demás |
 | **Ataque extra** | 40 | Un ataque más hoy. Como mucho 2 comprados al día |
 | **Protector de racha** | 50 | Como mucho 2 guardados |
 
@@ -424,7 +424,7 @@ La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pa
 | 5 | 🔥 Reta a otro equipo (si ningún otro equipo tiene países: gana 3 partidas, para que nunca bloquee) | 1 sobre | 🏙️ Ciudades |
 | 6 | 🎓 Termina tu primer curso (te llevas su personaje del álbum, que da monedas cada día) | 2 sobres | — |
 | 7 | 🎮 Juega 10 partidas | 80 monedas | 🤝 Juega con tu equipo |
-| 8 | 🥇 Consigue un personaje de Oro (o un Icono) | 3 sobres | — |
+| 8 | 🥇 Consigue un personaje de Oro | 3 sobres | — |
 
 El paso «Completa un Puzle» se quitó con los Puzles (diciembre 2026); quien ya lo había reclamado no pierde nada.
 
@@ -437,7 +437,7 @@ El paso «Completa un Puzle» se quitó con los Puzles (diciembre 2026); quien y
 - Quitados (diciembre 2026): la competición «Tu Equipo» (antes «Mi Once»), el mapa del mundo de las pandillas, la antigua «Tu ciudad» con sus edificios, la pantalla del Mercado, la tirada, las familias, las cartas de pique (solo quedan las habilidades de los personajes), las pandillas, «Tu semana» y el alumno de la semana, la ficha de alumno (la carta con 6 estadísticas, sus diseños y la «media» junto al nombre), el rango Bronce–Leyenda, el pase de temporada de 8 semanas, la liga semanal, las divisiones (la Liga, de la 10 a la 1), la tienda aparte de la escuela, los niveles viejos de los cromos y lo que «producían», el pasaporte y el camino de paradas por número de lecciones.
 - **Todo se llama «personajes»** y el álbum se llama **Álbum** en el menú (antes «Colección»; cambiado en diciembre de 2026).
 - **Solo tres cosas que mirar:** tu **nivel** (tu pasaporte), tus **monedas** (para gastar) y **tus personajes** (los del álbum dan monedas; los del juego, habilidades). Quitados: las cajas de «monedas ganadas» de Logros, la «media» de tu carta (el número de la carta ahora es tu rango), la temporada como barra aparte (/juego/temporada lleva a Objetivos) y las palabras «nivel», «rareza» y «holográfico» en pantalla.
-- **Cada personaje del juego tiene una sola forma** (Normal, Plata, Oro o Icono) y no sube ni baja (5.2). La escalera Normal → Oro → Icono se quitó en diciembre de 2026.
+- **Cada personaje del juego tiene una sola forma** (Normal, Plata u Oro) y no sube ni baja (5.2). Icono se quitó en diciembre de 2026. La escalera Normal → Oro → Icono se quitó en diciembre de 2026.
 - **Las preguntas salen de lo que has aprendido:** casi todas, de lecciones que ya has hecho; una, de la siguiente lección de un curso que llevas. Si aún has hecho pocas, el resto sale de la primera lección de cada curso. En la partida se ve de qué lección sale cada pregunta.
 - **Todo el mundo en juego, con poca o mucha gente:** las victorias que pide cada país se multiplican por (jugadores activos en 7 días ÷ 40), como poco ×0,1 y nunca menos de 1 victoria. Con 40 o más jugadores, lo de la tabla de 3.
 - **Textos de los países:** nunca «aguanta X de Y». Siempre en victorias: «Para quitárselo, tu equipo tiene que ganar aquí 3 victorias», «Tu equipo ya ha ganado aquí 2 de 6 veces: os faltan 4».

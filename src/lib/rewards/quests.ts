@@ -17,7 +17,7 @@ const C = {
   likesGiven: count("SELECT COUNT(*) AS n FROM likes WHERE user_id = ? AND created_at >= ?"),
   likesReceived: count("SELECT COUNT(*) AS n FROM likes WHERE author_id = ? AND created_at >= ?"),
   quizzes: count("SELECT COUNT(*) AS n FROM quiz_results WHERE user_id = ? AND xp >= 3 AND updated_at >= ?"),
-  cards: count("SELECT COUNT(*) AS n FROM user_cards WHERE user_id = ? AND unlocked_at >= ?"),
+  cards: count("SELECT COUNT(*) AS n FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND (k.course_id IS NOT NULL OR k.season IS NOT NULL) AND u.unlocked_at >= ?"),
   activeDays: count("SELECT COUNT(*) AS n FROM user_days WHERE user_id = ? AND day >= sqldate(?)"),
 };
 
@@ -39,7 +39,7 @@ const WEEKLY_POOL: Def[] = [
   { code: "w-comentarios", emoji: "💬", text: (g) => `Escribe ${g} comentarios útiles`, goal: 5, counter: C.comments },
   { code: "w-dias", emoji: "🔥", text: (g) => `Entra ${g} días distintos`, goal: 5, counter: C.activeDays },
   { code: "w-tests", emoji: "🧠", text: (g) => `Aprueba ${g} tests`, goal: 3, counter: C.quizzes },
-  { code: "w-cromo", emoji: "🎴", text: () => "Consigue un personaje nuevo (termina un curso)", goal: 1, counter: C.cards },
+  { code: "w-cromo", emoji: "🎴", text: () => "Consigue un cromo nuevo (termina un curso)", goal: 1, counter: C.cards },
   { code: "w-ayuda", emoji: "🌟", text: (g) => `Recibe ${g} «me gusta» ayudando a otros`, goal: 5, counter: C.likesReceived },
 ];
 export const WEEKLY_REWARD = 30;

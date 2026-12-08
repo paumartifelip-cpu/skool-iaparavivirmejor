@@ -63,8 +63,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { code: "reto-1", emoji: "🏁", name: "Retador", desc: "Completa un reto semanal", xp: 10, tier: "plata", progress: n((s) => s.weeklyWins, 1) },
   { code: "reto-10", emoji: "🏆", name: "Campeón de retos", desc: "Completa 10 retos semanales", xp: 100, tier: "diamante", progress: n((s) => s.weeklyWins, 10) },
   // Coleccionar
-  { code: "coleccionista", emoji: "🎴", name: "Coleccionista", desc: "Consigue 5 personajes", xp: 25, tier: "plata", progress: n((s) => s.cards, 5) },
-  { code: "album-lleno", emoji: "🏆", name: "Medio álbum", desc: "Consigue 25 personajes", xp: 100, tier: "diamante", progress: n((s) => s.cards, 25) },
+  { code: "coleccionista", emoji: "🎴", name: "Coleccionista", desc: "Consigue 5 cromos del álbum", xp: 25, tier: "plata", progress: n((s) => s.cards, 5) },
+  { code: "album-lleno", emoji: "🏆", name: "Medio álbum", desc: "Consigue 25 cromos del álbum", xp: 100, tier: "diamante", progress: n((s) => s.cards, 25) },
   // Constancia
   { code: "racha-3", emoji: "🔥", name: "En llamas", desc: "Entra 3 días seguidos", xp: 5, tier: "bronce", progress: n((s) => s.bestStreak, 3) },
   { code: "racha-7", emoji: "⚡", name: "Semana perfecta", desc: "Entra 7 días seguidos", xp: 15, tier: "plata", progress: n((s) => s.bestStreak, 7) },
@@ -141,7 +141,7 @@ export async function statsOf(userId: string): Promise<Stats> {
       (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1) AS lessons,
       (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1 AND sqldate(completed_at) = sqldate('now')) AS lessonsToday,
       (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.course_id IS NOT NULL AND uc.earned_at IS NOT NULL) AS courses,
-      (SELECT COUNT(*) FROM user_cards WHERE user_id = ?1) AS cards,
+      (SELECT COUNT(*) FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ?1 AND (k.course_id IS NOT NULL OR k.season IS NOT NULL)) AS cards,
       (SELECT COUNT(*) FROM posts WHERE user_id = ?1) AS posts,
       (SELECT COUNT(*) FROM comments WHERE user_id = ?1) AS comments,
       (SELECT COUNT(*) FROM likes WHERE author_id = ?1) AS likesReceived,
