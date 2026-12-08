@@ -27,7 +27,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
       {posts.length === 0 ? (
         <div className="rounded-[20px] bg-white p-12 text-center text-mute ring-1 ring-black/[.06]">Aún no hay publicaciones aquí. ¡Sé el primero en compartir algo!</div>
       ) : (
-        posts.map((post) => <PostCard key={post.id} post={post} viewerId={user.id} commenters={commenters[post.id] ?? []} />)
+        posts.map((post) => <PostCard key={post.id} post={post} viewerId={user.id} commenters={commenters[post.id] ?? []} isAdmin={isAdmin} categories={categories} />)
       )}
 
       {(p > 1 || hasMore) && (

@@ -6,6 +6,8 @@ import type { PostRow } from "@/lib/community/social";
 import { timeAgo } from "@/lib/community/social";
 import { excerpt, firstThumb } from "@/lib/core/text";
 import LikeButton from "./LikeButton";
+import PostActions from "./PostActions";
+import type { Category } from "@/lib/community/social";
 import ShareButton from "./ShareButton";
 
 const BG = [
@@ -23,11 +25,16 @@ export default function PostCard({
   post,
   viewerId,
   commenters,
+  isAdmin = false,
+  categories = [],
 }: {
   post: PostRow;
   viewerId: string;
   commenters: { name: string; avatar: string | null }[];
+  isAdmin?: boolean;
+  categories?: Category[];
 }) {
+  const mine = post.user_id === viewerId;
   const thumb = firstThumb(post.body);
   const text = excerpt(post.body, 240);
   const link = `/community/${post.id}`;
@@ -46,7 +53,19 @@ export default function PostCard({
             {timeAgo(post.created_at)}
           </div>
         </div>
-        {post.pinned ? <span className="ml-auto shrink-0 rounded-full bg-[#0071e3] px-3 py-1 text-[12px] font-semibold text-white">📌 Fijado</span> : null}
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {post.pinned ? <span className="rounded-full bg-[#0071e3] px-3 py-1 text-[12px] font-semibold text-white">📌 Fijado</span> : null}
+          {/* Editar / Borrar: tus publicaciones (y el admin, todas) */}
+          {(mine || isAdmin) && (
+            <PostActions
+              post={{ id: post.id, title: post.title, body: post.body, category_id: post.category_id }}
+              pinned={!!post.pinned}
+              canEdit={mine || isAdmin}
+              isAdmin={isAdmin}
+              categories={categories}
+            />
+          )}
+        </div>
       </header>
 
       {/* La imagen, o el título en grande sobre color */}
