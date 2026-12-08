@@ -85,8 +85,8 @@ export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; d
           <SaveStatus status={status} onRetry={flush} />
         </div>
         <div className="flex items-center gap-2">
-          <Link href={`/classroom/${lesson.course_id}?md=${lesson.id}&preview=1`} className="rounded-full px-3 py-1.5 font-medium text-mute hover:bg-black/[.05] hover:text-ink">
-            👁 Ver como alumno
+          <Link href={`/classroom/${lesson.course_id}?md=${lesson.id}`} className="rounded-full bg-[#1a73e8] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#1765cc]">
+            ✓ Terminar de editar
           </Link>
           <button
             title="Eliminar lección"
@@ -102,15 +102,30 @@ export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; d
 
       {/* Título */}
       <div className="flex items-start justify-between gap-4">
-        <input
+        {/* Varias líneas si el título es largo: nunca queda cortado por el botón de completar */}
+        <textarea
+          rows={1}
           defaultValue={lesson.title}
-          onChange={(e) => save({ title: e.target.value })}
+          ref={(el) => {
+            if (el) el.style.height = el.scrollHeight + "px";
+          }}
+          onInput={(e) => {
+            const el = e.currentTarget;
+            el.style.height = "auto";
+            el.style.height = el.scrollHeight + "px";
+          }}
+          onChange={(e) => save({ title: e.target.value.replace(/\n/g, " ") })}
           onBlur={flush}
-          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              e.currentTarget.blur();
+            }
+          }}
           placeholder="Título de la lección"
           autoFocus={lesson.title === "Nueva lección"}
           onFocus={(e) => lesson.title === "Nueva lección" && e.currentTarget.select()}
-          className="-mx-2 min-w-0 flex-1 rounded-[14px] bg-transparent px-2 py-1 text-[30px] font-semibold leading-tight tracking-[-0.03em] outline-none hover:bg-black/[.03] focus:bg-black/[.03] sm:text-[34px]"
+          className="-mx-2 min-w-0 flex-1 resize-none overflow-hidden rounded-[14px] bg-transparent px-2 py-1 text-[30px] font-semibold leading-tight tracking-[-0.03em] outline-none hover:bg-black/[.03] focus:bg-black/[.03] sm:text-[34px]"
         />
         <CompleteButton lessonId={lesson.id} done={done} />
       </div>

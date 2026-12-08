@@ -73,7 +73,10 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const firstOpen = course.sequential && !isAdmin ? lessons.findIndex((l) => l.published && !doneSet.has(l.id)) : -1;
   const lockedFrom = firstOpen >= 0 ? firstOpen + 1 : null;
   const blockedBy = lockedFrom !== null && lesson && lessons.indexOf(lesson) >= lockedFrom ? lessons[firstOpen] : null;
-  const editing = isAdmin && sp.preview !== "1" && !!lesson;
+  // El administrador ve la lección como un alumno; con «Editar lección» (?edit=1) aparece el editor.
+  const editing = isAdmin && sp.edit === "1" && !!lesson;
+  // Herramientas del índice (ordenar, añadir…) solo al editar, o si el curso aún está vacío.
+  const treeTools = isAdmin && (editing || lessons.length === 0);
   const idx = lesson ? lessons.indexOf(lesson) : -1;
   const publishedIds = new Set(lessons.filter((l) => l.published).map((l) => l.id));
   const doneCount = completed.filter((id) => publishedIds.has(id)).length;
@@ -101,7 +104,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   return (
     // En pantallas medianas y grandes todo cabe sin bajar: índice y lección ocupan el alto de la ventana
     // y cada uno se desplaza por dentro si no le cabe.
-    <div className="game-light flex flex-col gap-6 md:-mt-4 md:h-[calc(100dvh-172px)]">
+    <div className={`game-light flex flex-col gap-6 md:-mt-4 ${modern ? "" : "md:h-[calc(100dvh-172px)]"}`}>
       {modern && <div aria-hidden className="pointer-events-none fixed inset-0 -z-[5] bg-white" />}
       {/* Barra mínima: volver, curso y progreso */}
       <div className="flex shrink-0 items-center gap-3">
@@ -130,18 +133,18 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         )}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-8 md:flex-row">
+      <div className={`flex min-h-0 flex-1 flex-col md:flex-row ${modern ? "gap-10 md:items-start" : "gap-8"}`}>
         <CourseSidebar
           course={{ id: course.id, title }}
           modules={modules}
           completed={completed}
           currentLessonId={lesson?.id}
           pct={pct}
-          isAdmin={isAdmin}
+          isAdmin={treeTools}
           lockedFrom={lockedFrom}
           modern={modern}
         />
-        <section className="min-w-0 flex-1 md:overflow-y-auto md:pr-2">
+        <section className={`min-w-0 flex-1 ${modern ? "" : "md:overflow-y-auto md:pr-2"}`}>
           {!lesson ? (
             <div className="py-16 text-center text-mute">
               {isAdmin
@@ -172,6 +175,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
               nextTitle={nextLesson?.title}
               route={routeInfo}
               celebration={celebration}
+              modern={modern}
               quiz={
                 quizQuestions.length > 0 && (
                   <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={previousQuiz} />

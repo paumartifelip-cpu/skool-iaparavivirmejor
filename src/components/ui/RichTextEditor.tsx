@@ -6,22 +6,41 @@ import { uploadFile } from "@/components/ui/UploadButton";
 
 type Cmd = { label: React.ReactNode; title: string; cmd: string; value?: string };
 
-const CMDS: Cmd[] = [
-  { label: <b>B</b>, title: "Negrita", cmd: "bold" },
-  { label: <i>I</i>, title: "Cursiva", cmd: "italic" },
-  { label: <u>U</u>, title: "Subrayado", cmd: "underline" },
-  { label: "H2", title: "Título", cmd: "formatBlock", value: "h2" },
-  { label: "H3", title: "Subtítulo", cmd: "formatBlock", value: "h3" },
-  { label: "¶", title: "Párrafo normal", cmd: "formatBlock", value: "p" },
-  { label: "• Lista", title: "Lista", cmd: "insertUnorderedList" },
-  { label: "1. Lista", title: "Lista numerada", cmd: "insertOrderedList" },
-  { label: "❝", title: "Cita", cmd: "formatBlock", value: "blockquote" },
-  { label: "🔗", title: "Enlace", cmd: "link" },
-  { label: "🖼 Imagen", title: "Imagen", cmd: "image" },
-  { label: "▶ Vídeo", title: "Vídeo de YouTube, Vimeo, Loom…", cmd: "video" },
-  { label: "—", title: "Separador", cmd: "insertHorizontalRule" },
-  { label: "⌫", title: "Quitar formato", cmd: "removeFormat" },
+/** Barra por grupos, con nombre en cada botón para que se entienda sin pasar el ratón. */
+const GROUPS: Cmd[][] = [
+  [
+    { label: "Título", title: "Título grande de sección", cmd: "formatBlock", value: "h2" },
+    { label: "Subtítulo", title: "Título pequeño", cmd: "formatBlock", value: "h3" },
+    { label: "Texto", title: "Texto normal", cmd: "formatBlock", value: "p" },
+  ],
+  [
+    { label: <b>B</b>, title: "Negrita", cmd: "bold" },
+    { label: <i className="font-serif">I</i>, title: "Cursiva", cmd: "italic" },
+    { label: <u>U</u>, title: "Subrayado", cmd: "underline" },
+    { label: <s>S</s>, title: "Tachado", cmd: "strikeThrough" },
+  ],
+  [
+    { label: "• Viñetas", title: "Lista con puntos", cmd: "insertUnorderedList" },
+    { label: "1. Numerada", title: "Lista numerada (pasos)", cmd: "insertOrderedList" },
+    { label: "❝ Cita", title: "Cita", cmd: "formatBlock", value: "blockquote" },
+    { label: "💡 Destacado", title: "Recuadro para lo importante", cmd: "callout" },
+    { label: "</> Código", title: "Bloque para copiar (prompts, código)", cmd: "formatBlock", value: "pre" },
+  ],
+  [
+    { label: "🔗 Enlace", title: "Convertir el texto seleccionado en enlace", cmd: "link" },
+    { label: "🖼 Imagen", title: "Subir una imagen", cmd: "image" },
+    { label: "▶ Vídeo", title: "Vídeo de YouTube, Vimeo, Loom…", cmd: "video" },
+    { label: "Botón", title: "Botón grande que lleva a un enlace", cmd: "button" },
+    { label: "— Línea", title: "Línea separadora", cmd: "insertHorizontalRule" },
+  ],
+  [
+    { label: "↶", title: "Deshacer", cmd: "undo" },
+    { label: "↷", title: "Rehacer", cmd: "redo" },
+    { label: "Limpiar", title: "Quitar el formato del texto seleccionado", cmd: "removeFormat" },
+  ],
 ];
+
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /**
  * Editor de texto sencillo. Pegar un enlace de YouTube/Vimeo/Loom lo convierte en vídeo;
@@ -87,6 +106,13 @@ export default function RichTextEditor({
       if (url) exec("createLink", url);
     } else if (c.cmd === "image") {
       imgInput.current?.click();
+    } else if (c.cmd === "callout") {
+      exec("insertHTML", `<div class="callout"><p>💡 Escribe aquí lo importante</p></div><p><br></p>`);
+    } else if (c.cmd === "button") {
+      const url = prompt("¿A qué enlace lleva el botón? (https://…)");
+      if (!url || !/^https?:\/\//i.test(url.trim())) return;
+      const text = prompt("Texto del botón", "Abrir") || "Abrir";
+      exec("insertHTML", `<p><a class="lesson-btn" href="${esc(url.trim())}">${esc(text)}</a></p><p><br></p>`);
     } else if (c.cmd === "video") {
       const url = prompt("Pega el enlace del vídeo (YouTube, Vimeo, Loom…)");
       if (url) insertVideo(url);
@@ -117,21 +143,29 @@ export default function RichTextEditor({
   return (
     <div className={bare ? "" : "overflow-hidden rounded-lg border border-line focus-within:border-ink-2"}>
       <div
-        className={`flex flex-wrap gap-0.5 p-1.5 ${
-          bare ? "sticky top-[72px] z-[5] rounded-lg border border-line bg-white/95 backdrop-blur" : "border-b border-line bg-page"
+        role="toolbar"
+        aria-label="Formato del texto"
+        className={`flex flex-wrap items-center gap-y-1 px-2 py-1.5 ${
+          bare ? "sticky top-[72px] z-[5] rounded-[12px] border border-[#e3e3e3] bg-white/95 shadow-[0_1px_3px_rgba(0,0,0,.06)] backdrop-blur" : "border-b border-line bg-page"
         }`}
       >
-        {CMDS.map((c) => (
-          <button
-            key={c.title}
-            type="button"
-            title={c.title}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => run(c)}
-            className="min-w-8 rounded-md px-2 py-1 text-sm text-ink-2 hover:bg-page"
-          >
-            {c.label}
-          </button>
+        {GROUPS.map((g, i) => (
+          <div key={i} className="flex items-center">
+            {i > 0 && <span aria-hidden className="mx-1.5 h-5 w-px bg-[#e3e3e3]" />}
+            {g.map((c) => (
+              <button
+                key={c.title}
+                type="button"
+                title={c.title}
+                aria-label={c.title}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => run(c)}
+                className="h-8 min-w-8 whitespace-nowrap rounded-md px-2 text-[13px] font-medium text-[#3c4043] hover:bg-[#f1f3f4] hover:text-[#202124]"
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
         ))}
       </div>
       <input

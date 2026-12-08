@@ -82,7 +82,7 @@ function cleanHtml(html: string) {
       img: ["src", "alt"],
       iframe: ["src", "allow", "allowfullscreen"],
     },
-    allowedClasses: { div: ["video-embed"] },
+    allowedClasses: { div: ["video-embed", "callout"], a: ["lesson-btn"] },
     allowedIframeHostnames: [
       "www.youtube-nocookie.com", "www.youtube.com", "player.vimeo.com",
       "www.loom.com", "fast.wistia.net", "drive.google.com",
@@ -301,7 +301,7 @@ async function addLessonImpl(moduleId: string) {
         "INSERT INTO lessons (id, course_id, module_id, title, position, published) VALUES (?, ?, ?, 'Nueva lección', ?, 0)"
       ).run(id, m.course_id, moduleId, await nextPosition("lessons", "module_id", moduleId));
   revalidatePath(`/classroom/${m.course_id}`);
-  redirect(`/classroom/${m.course_id}?md=${id}`);
+  redirect(`/classroom/${m.course_id}?md=${id}&edit=1`);
 }
 
 async function saveLessonImpl(form: FormData) {
@@ -318,7 +318,7 @@ async function saveLessonImpl(form: FormData) {
         id
       );
   revalidatePath("/classroom", "layout");
-  redirect(`/classroom/${l.course_id}?md=${id}`);
+  redirect(`/classroom/${l.course_id}?md=${id}&edit=1`);
 }
 
 async function deleteLessonImpl(id: string) {

@@ -14,7 +14,10 @@ export default function LessonView({
   route,
   celebration,
   quiz,
+  modern = false,
 }: {
+  /** Diseño nuevo: «Sesión 02» encima en pequeño y el nombre de la clase como título. */
+  modern?: boolean;
   celebration?: { rain: string[]; shout?: string } | null;
   /** Si es un paso de su ruta: el siguiente paso de la ruta (o null si es el último). */
   route?: { goal: string; win: string; step: number; total: number; next: { href: string; title: string } | null };
@@ -27,21 +30,29 @@ export default function LessonView({
   nextTitle?: string;
 }) {
   const base = `/classroom/${lesson.course_id}`;
-  const q = isAdmin ? "&preview=1" : "";
+  const q = "";
   return (
     <article>
-      {isAdmin && (
-        <p className="mb-5 text-[13px] text-mute">👁 Estás viendo la lección como la ve un alumno.</p>
-      )}
       <div className="mb-6 flex items-start justify-between gap-4">
-        <h2 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[34px]">{lesson.title}</h2>
+        {(() => {
+          const m = modern ? /^(.{0,24}?\d+)\s*[—–:\-]\s+(.+)$/.exec(lesson.title) : null;
+          return m ? (
+            <div className="min-w-0">
+              <p className="text-[14px] font-medium text-[#1a73e8]">{m[1].trim()}</p>
+              <h2 className="mt-1 text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#202124] sm:text-[34px]">{m[2]}</h2>
+            </div>
+          ) : (
+            <h2 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[34px]">{lesson.title}</h2>
+          );
+        })()}
         <div className="flex shrink-0 items-center gap-2">
           {isAdmin && (
             <Link
-              href={`${base}?md=${lesson.id}`}
-              className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-ink-2 hover:bg-black/[.05] hover:text-ink"
+              href={`${base}?md=${lesson.id}&edit=1`}
+              title="Solo lo ves tú"
+              className="flex items-center gap-1.5 rounded-full border border-[#dadce0] px-4 py-2 text-sm font-medium text-[#3c4043] hover:bg-[#f8f9fa]"
             >
-              <PencilIcon className="h-4 w-4" /> Volver a editar
+              <PencilIcon className="h-4 w-4" /> Editar lección
             </Link>
           )}
           <CompleteButton lessonId={lesson.id} done={done} celebration={celebration} />
