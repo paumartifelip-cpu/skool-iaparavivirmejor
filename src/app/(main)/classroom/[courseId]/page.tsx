@@ -19,9 +19,6 @@ import { lockLabel } from "@/lib/courses/course-lock";
 import { courseTitle, getCourseView } from "@/lib/courses/view";
 import { levelName } from "@/lib/rewards/levels";
 
-/** Cursos que ya llevan el diseño nuevo de la página de lección (prueba antes de ponerlo en todos). */
-const MODERN_PREVIEW = new Set(["7a9c3a330d8f4683"]);
-
 export default async function CoursePage({ params, searchParams }: PageProps<"/classroom/[courseId]">) {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
@@ -97,8 +94,8 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
       ? { goal: route.goal, emoji: route.emoji, win: route.win, step: k + 1, total: steps.length, next: steps[k + 1] ? { href: `/classroom/${steps[k + 1].courseId}?md=${steps[k + 1].lessonId}`, title: steps[k + 1].title } : null }
       : undefined;
   const fx = gear.fx;
-  // Diseño nuevo (fondo blanco, estilo Google): de momento solo en un curso, para probarlo antes de ponerlo en todos.
-  const modern = MODERN_PREVIEW.has(course.id);
+  // Diseño de lección: fondo blanco, estilo Google (en todos los cursos).
+  const modern = true;
   const celebration = fx && Object.hasOwn(CELEBRATIONS, fx) ? CELEBRATIONS[fx] : null;
 
   return (
