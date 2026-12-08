@@ -103,12 +103,12 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const doneSet = new Set(doneIds);
   const firstOpen = course.sequential && !isAdmin && !subject ? lessons.findIndex((l) => l.published && !doneSet.has(l.id)) : -1;
   const lockedFrom = firstOpen >= 0 ? firstOpen + 1 : null;
-  const blockedBy = lockedFrom !== null && lesson && lessons.indexOf(lesson) >= lockedFrom ? lessons[firstOpen] : null;
+  const blockedBy = lockedFrom !== null && lesson && lessons.findIndex((l) => l.id === lesson.id) >= lockedFrom ? lessons[firstOpen] : null;
   // El administrador ve la lección como un alumno; con «Editar lección» (?edit=1) aparece el editor.
   const editing = isAdmin && sp.edit === "1" && !!lesson;
   // Herramientas del índice (ordenar, añadir…) solo al editar, o si el curso aún está vacío.
   const treeTools = isAdmin && (editing || lessons.length === 0);
-  const idx = lesson ? lessons.indexOf(lesson) : -1;
+  const idx = lesson ? lessons.findIndex((l) => l.id === lesson.id) : -1;
   const publishedIds = new Set(lessons.filter((l) => l.published).map((l) => l.id));
   const doneCount = doneIds.filter((id) => publishedIds.has(id)).length;
   const route = routeFor(goal);
