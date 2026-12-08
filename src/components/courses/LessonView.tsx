@@ -1,4 +1,5 @@
 import Link from "next/link";
+import IntentLink from "@/components/ui/IntentLink";
 import type { Lesson } from "@/lib/courses/queries";
 import CompleteButton from "@/components/courses/CompleteButton";
 import VideoPlayer from "@/components/courses/VideoPlayer";
@@ -76,15 +77,15 @@ export default function LessonView({
       {quiz}
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4 pb-4 text-[15px]">
         {prevId ? (
-          <Link href={`${base}?md=${prevId}${q}`} className="rounded-full px-4 py-2.5 font-medium text-mute transition hover:bg-black/[.05] hover:text-ink">
+          <IntentLink href={`${base}?md=${prevId}${q}`} className="rounded-full px-4 py-2.5 font-medium text-mute transition hover:bg-black/[.05] hover:text-ink">
             ‹ Anterior
-          </Link>
+          </IntentLink>
         ) : (
           <span />
         )}
         {route ? (
           route.next ? (
-            <Link
+            <IntentLink
               href={route.next.href}
               className="group flex min-w-0 max-w-full items-center gap-4 rounded-full bg-ink py-2.5 pl-6 pr-2.5 text-white transition hover:scale-[1.02] hover:shadow-[0_16px_40px_-14px_rgba(0,0,0,.5)] sm:max-w-[440px]"
             >
@@ -95,7 +96,7 @@ export default function LessonView({
                 <span className="block truncate text-[15px] font-semibold">{route.next.title}</span>
               </span>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[20px] text-ink">›</span>
-            </Link>
+            </IntentLink>
           ) : (
             <p className="max-w-full rounded-[20px] bg-[linear-gradient(90deg,rgba(255,205,46,.22),rgba(255,159,10,.12))] px-5 py-3 text-[15px] sm:max-w-[460px]">
               🏆 <b>Último paso de tu ruta.</b> Márcalo como completado y habrás conseguido: {route.win}.
@@ -103,7 +104,7 @@ export default function LessonView({
           )
         ) : nextId && (
           // A continuación: la siguiente lección
-          <Link
+          <IntentLink
             href={`${base}?md=${nextId}${q}`}
             className="group flex min-w-0 max-w-full items-center gap-4 rounded-full bg-ink py-2.5 pl-6 pr-2.5 text-white transition hover:scale-[1.02] hover:shadow-[0_16px_40px_-14px_rgba(0,0,0,.5)] sm:max-w-[440px]"
           >
@@ -112,7 +113,7 @@ export default function LessonView({
               <span className="block truncate text-[15px] font-semibold">{nextTitle ?? "Siguiente lección"}</span>
             </span>
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[20px] text-ink">›</span>
-          </Link>
+          </IntentLink>
         )}
       </div>
     </article>

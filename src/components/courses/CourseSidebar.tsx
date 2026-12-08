@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import IntentLink from "@/components/ui/IntentLink";
 import { useRef, useState, useTransition } from "react";
 import {
   DndContext,
@@ -380,7 +380,7 @@ function LessonRow({
       {...attributes}
       {...listeners}
     >
-      <Link
+      <IntentLink
         href={`/classroom/${courseId}?md=${l.id}${isAdmin ? "&edit=1" : ""}`}
         draggable={false}
         className={`my-px flex min-w-0 items-center gap-3 rounded-[14px] px-3 py-2.5 text-[15px] transition ${
@@ -394,7 +394,7 @@ function LessonRow({
         </span>
         <span className="min-w-0 flex-1 truncate">{l.title}</span>
         {!l.published && <EyeOffIcon className="h-4 w-4 shrink-0 text-mute" />}
-      </Link>
+      </IntentLink>
     </li>
   );
 }
@@ -436,7 +436,7 @@ function ModernRow({
       {...attributes}
       {...listeners}
     >
-      <Link
+      <IntentLink
         href={`/classroom/${courseId}?md=${l.id}${isAdmin ? "&edit=1" : ""}`}
         draggable={false}
         aria-current={active ? "page" : undefined}
@@ -461,7 +461,7 @@ function ModernRow({
           <span className="mt-0.5 block text-[13px] text-[#5f6368]">{active ? "Estás aquí" : meta}</span>
         </span>
         {!l.published && <EyeOffIcon className="mt-1 h-4 w-4 shrink-0 text-[#5f6368]" />}
-      </Link>
+      </IntentLink>
     </li>
   );
 }

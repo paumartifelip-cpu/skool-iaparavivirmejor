@@ -6,7 +6,12 @@ import { toEmbed } from "@/lib/courses/video";
 
 const ALLOW = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
 
+/** Cada vídeo empieza de cero: al cambiar de lección no se queda la portada (ni el reproductor) del anterior. */
 export default function VideoPlayer({ url }: { url: string }) {
+  return <Player key={url} url={url} />;
+}
+
+function Player({ url }: { url: string }) {
   const v = toEmbed(url);
   const [playing, setPlaying] = useState(false);
   // Abre por adelantado la conexión con YouTube: la portada sale antes y, al pulsar Play, el vídeo arranca antes.
@@ -14,7 +19,8 @@ export default function VideoPlayer({ url }: { url: string }) {
     preconnect("https://i.ytimg.com");
     preconnect("https://www.youtube-nocookie.com");
   }
-  const [thumb, setThumb] = useState(v?.type === "youtube" ? v.thumb : "");
+  // Portada en WebP (pesa menos que la JPG); si el vídeo no tiene portada grande, la normal.
+  const [thumb, setThumb] = useState(v?.type === "youtube" ? `https://i.ytimg.com/vi_webp/${v.id}/maxresdefault.webp` : "");
 
   if (!v) {
     return (
@@ -36,6 +42,9 @@ export default function VideoPlayer({ url }: { url: string }) {
             src={thumb}
             alt=""
             className="h-full w-full object-cover"
+            fetchPriority="high"
+            decoding="async"
+            onError={() => setThumb(`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`)}
             onLoad={(e) => {
               // YouTube devuelve una imagen gris de 120 px si no hay portada en alta
               if (e.currentTarget.naturalWidth <= 120) setThumb(`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`);
