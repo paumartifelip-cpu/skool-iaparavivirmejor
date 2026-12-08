@@ -1,43 +1,41 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { embedHtml, toEmbed } from "@/lib/courses/video";
 import { uploadFile } from "@/components/ui/UploadButton";
 
-type Cmd = { label: React.ReactNode; title: string; cmd: string; value?: string };
+type Cmd = { label: string; icon: React.ReactNode; title: string; cmd: string; value?: string };
 
-/** Barra por grupos, con nombre en cada botón para que se entienda sin pasar el ratón. */
-const GROUPS: Cmd[][] = [
-  [
-    { label: "Título", title: "Título grande de sección", cmd: "formatBlock", value: "h2" },
-    { label: "Subtítulo", title: "Título pequeño", cmd: "formatBlock", value: "h3" },
-    { label: "Texto", title: "Texto normal", cmd: "formatBlock", value: "p" },
-  ],
-  [
-    { label: <b>B</b>, title: "Negrita", cmd: "bold" },
-    { label: <i className="font-serif">I</i>, title: "Cursiva", cmd: "italic" },
-    { label: <u>U</u>, title: "Subrayado", cmd: "underline" },
-    { label: <s>S</s>, title: "Tachado", cmd: "strikeThrough" },
-  ],
-  [
-    { label: "• Viñetas", title: "Lista con puntos", cmd: "insertUnorderedList" },
-    { label: "1. Numerada", title: "Lista numerada (pasos)", cmd: "insertOrderedList" },
-    { label: "❝ Cita", title: "Cita", cmd: "formatBlock", value: "blockquote" },
-    { label: "💡 Destacado", title: "Recuadro para lo importante", cmd: "callout" },
-    { label: "</> Código", title: "Bloque para copiar (prompts, código)", cmd: "formatBlock", value: "pre" },
-  ],
-  [
-    { label: "🔗 Enlace", title: "Convertir el texto seleccionado en enlace", cmd: "link" },
-    { label: "🖼 Imagen", title: "Subir una imagen", cmd: "image" },
-    { label: "▶ Vídeo", title: "Vídeo de YouTube, Vimeo, Loom…", cmd: "video" },
-    { label: "Botón", title: "Botón grande que lleva a un enlace", cmd: "button" },
-    { label: "— Línea", title: "Línea separadora", cmd: "insertHorizontalRule" },
-  ],
-  [
-    { label: <span className="text-[16px]">↶</span>, title: "Deshacer", cmd: "undo" },
-    { label: <span className="text-[16px]">↷</span>, title: "Rehacer", cmd: "redo" },
-    { label: "Limpiar", title: "Quitar el formato del texto seleccionado", cmd: "removeFormat" },
-  ],
+const I = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d={d} />
+  </svg>
+);
+
+/** Lo básico, que entiende cualquiera: un dibujo y una palabra. Es todo lo que ve un alumno. */
+const BASIC: Cmd[] = [
+  { label: "Negrita", icon: <b className="text-[15px] leading-none">B</b>, title: "Poner en negrita el texto seleccionado", cmd: "bold" },
+  { label: "Lista", icon: <I d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />, title: "Lista con puntos", cmd: "insertUnorderedList" },
+  { label: "Enlace", icon: <I d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />, title: "Convertir el texto seleccionado en enlace", cmd: "link" },
+  { label: "Foto", icon: <I d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01" />, title: "Subir una foto", cmd: "image" },
+  { label: "Vídeo", icon: <I d="M4 6h11v12H4zM15 10l5-3v10l-5-3" />, title: "Poner un vídeo de YouTube, Vimeo, Loom…", cmd: "video" },
+];
+
+/** Para las lecciones (solo el admin): el título va delante y el resto, escondido en «Más opciones». */
+const LESSON_FIRST: Cmd = { label: "Título", icon: <I d="M5 5v14M19 5v14M5 12h14" />, title: "Título de sección", cmd: "formatBlock", value: "h2" };
+const MORE: Cmd[] = [
+  { label: "Subtítulo", icon: <I d="M7 7v10M17 7v10M7 12h10" />, title: "Título pequeño", cmd: "formatBlock", value: "h3" },
+  { label: "Texto normal", icon: <I d="M5 7h14M5 12h14M5 17h9" />, title: "Volver a texto normal", cmd: "formatBlock", value: "p" },
+  { label: "Cursiva", icon: <i className="font-serif text-[15px] leading-none">I</i>, title: "Cursiva", cmd: "italic" },
+  { label: "Subrayado", icon: <u className="text-[15px] leading-none">U</u>, title: "Subrayado", cmd: "underline" },
+  { label: "Pasos 1, 2, 3", icon: <I d="M10 6h10M10 12h10M10 18h10M4 6h1v4M4 10h2M4 14h2l-2 4h2" />, title: "Lista numerada", cmd: "insertOrderedList" },
+  { label: "Recuadro importante", icon: <I d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z" />, title: "Recuadro para lo importante", cmd: "callout" },
+  { label: "Cita", icon: <I d="M7 7h4v4H7zM7 11c0 3-1 5-3 6M15 7h4v4h-4zM15 11c0 3-1 5-3 6" />, title: "Cita", cmd: "formatBlock", value: "blockquote" },
+  { label: "Texto para copiar", icon: <I d="M8 8l-4 4 4 4M16 8l4 4-4 4" />, title: "Bloque para copiar (prompts, código)", cmd: "formatBlock", value: "pre" },
+  { label: "Botón", icon: <I d="M3 8h18v8H3zM8 12h8" />, title: "Botón grande que lleva a un enlace", cmd: "button" },
+  { label: "Línea", icon: <I d="M4 12h16" />, title: "Línea separadora", cmd: "insertHorizontalRule" },
+  { label: "Deshacer", icon: <I d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" />, title: "Deshacer", cmd: "undo" },
+  { label: "Quitar formato", icon: <I d="M6 4h12M12 4l-4 16M4 20l16-16" />, title: "Quitar el formato del texto seleccionado", cmd: "removeFormat" },
 ];
 
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -60,6 +58,7 @@ export default function RichTextEditor({
   bare?: boolean;
   placeholder?: string;
 }) {
+  const [more, setMore] = useState(false);
   const area = useRef<HTMLDivElement>(null);
   const hidden = useRef<HTMLInputElement>(null);
   const imgInput = useRef<HTMLInputElement>(null);
@@ -145,28 +144,46 @@ export default function RichTextEditor({
       <div
         role="toolbar"
         aria-label="Formato del texto"
-        className={`flex flex-wrap items-center gap-y-1 px-2 py-1.5 ${
+        className={`flex flex-wrap items-center gap-1 px-2 py-1.5 ${
           bare ? "sticky top-[72px] z-[5] rounded-[12px] border border-[#e3e3e3] bg-white/95 shadow-[0_1px_3px_rgba(0,0,0,.06)] backdrop-blur" : "border-b border-line bg-page"
         }`}
       >
-        {GROUPS.map((g, i) => (
-          <div key={i} className="flex items-center">
-            {i > 0 && <span aria-hidden className="mx-1.5 h-5 w-px bg-[#e3e3e3]" />}
-            {g.map((c) => (
-              <button
-                key={c.title}
-                type="button"
-                title={c.title}
-                aria-label={c.title}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => run(c)}
-                className="h-8 min-w-8 whitespace-nowrap rounded-md px-2 text-[13px] font-medium text-[#3c4043] hover:bg-[#f1f3f4] hover:text-[#202124]"
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
+        {(bare ? [LESSON_FIRST, ...BASIC] : BASIC).map((c: Cmd) => (
+          <button
+            key={c.title}
+            type="button"
+            title={c.title}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => run(c)}
+            className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14px] font-medium text-[#3c4043] hover:bg-[#e8eaed] hover:text-[#202124]"
+          >
+            <span className="grid w-[18px] place-items-center">{c.icon}</span>
+            {c.label}
+          </button>
         ))}
+        {bare && (
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setMore((m) => !m)}
+            className="h-9 whitespace-nowrap rounded-full px-3 text-[14px] font-medium text-[#1a73e8] hover:bg-[#e8f0fe]"
+          >
+            {more ? "Menos opciones ▴" : "Más opciones ▾"}
+          </button>
+        )}
+        {bare && more && <div className="flex w-full flex-wrap gap-1 border-t border-[#e3e3e3] pt-1.5">{MORE.map((c: Cmd) => (
+          <button
+            key={c.title}
+            type="button"
+            title={c.title}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => run(c)}
+            className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14px] font-medium text-[#3c4043] hover:bg-[#e8eaed] hover:text-[#202124]"
+          >
+            <span className="grid w-[18px] place-items-center">{c.icon}</span>
+            {c.label}
+          </button>
+        ))}</div>}
       </div>
       <input
         ref={imgInput}
