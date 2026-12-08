@@ -187,7 +187,7 @@ export default async function ObjetivosPage() {
         <section id="cada-dia" className="scroll-mt-40 space-y-5">
           <Head title="Cada día" text="Abre el cofre gratis, mantén tu racha y haz las misiones: así ganas monedas todos los días." />
           <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-            <div id="cofre" className="scroll-mt-40">
+            <div id="cofre" className="scroll-mt-40 [&>*]:h-full">
               {shopOpen ? (
                 <FreeChest serverNow={serverTime()} readyAt={chest} odds={CHEST_ODDS} hours={chestHours()} />
               ) : (
