@@ -2,6 +2,7 @@ import Link from "next/link";
 import NextGoal from "@/components/game/NextGoal";
 import Quests from "@/components/rewards/Quests";
 import Coin from "@/components/rewards/coins/Coin";
+import ChestCountdown from "@/components/rewards/coins/ChestCountdown";
 import FreeChest from "@/components/rewards/coins/FreeChest";
 import RescueButton from "@/components/rewards/coins/RescueButton";
 import { streakOf } from "@/lib/rewards/achievements";
@@ -45,7 +46,7 @@ function Head({ title, text, right }: { title: string; text: string; right?: Rea
 }
 
 /** Ficha del resumen: el dato en grande y, al pulsar, baja a su bloque. */
-function Tile({ href, emoji, big, label, hot }: { href: string; emoji: React.ReactNode; big: string; label: string; hot?: boolean }) {
+function Tile({ href, emoji, big, label, hot }: { href: string; emoji: React.ReactNode; big: React.ReactNode; label: string; hot?: boolean }) {
   return (
     <a href={href} className="ps-sel flex items-center gap-4 rounded-[22px] px-5 py-5 ring-1 ring-black/10" style={hot ? { background: "#fff1c7" } : CARD}>
       <span className="text-[34px] leading-none">{emoji}</span>
@@ -136,7 +137,7 @@ export default async function ObjetivosPage() {
           ) : (
             <Tile href="#mas" emoji="🏅" big="Logros" label="Medallas y más retos" />
           )}
-          <Tile href="#cofre" emoji="🎁" big={!shopOpen ? "🔒" : chest ? "Cargando" : "¡Listo!"} label="Cofre gratis" hot={chestReady} />
+          <Tile href="#cofre" emoji="🎁" big={!shopOpen ? "🔒" : chest ? <ChestCountdown readyAt={chest} serverNow={serverTime()} /> : "¡Listo!"} label={shopOpen && chest ? "Falta para el cofre" : "Cofre gratis"} hot={chestReady} />
           <Tile href="#racha" emoji="🔥" big={`${streak.current} ${streak.current === 1 ? "día" : "días"}`} label={canRescue ? "Racha · ¡rescátala!" : "Racha"} hot={canRescue} />
           <Tile href="#misiones" emoji="🎯" big={`${missionsDone}/${daily.quests.length}`} label="Misiones de hoy" />
         </nav>
