@@ -53,14 +53,14 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
               categories={await listCategories()}
             />
           </div>
-          <h1 className="mt-4 text-2xl font-bold leading-tight">{post.title}</h1>
+          {post.title && <h1 className="mt-4 text-2xl font-bold leading-tight">{post.title}</h1>}
           {post.body && <div className="prose-lesson mt-3" dangerouslySetInnerHTML={{ __html: post.body }} />}
           <div className="mt-5 flex items-center gap-4 border-t border-line pt-3">
             <LikeButton kind="post" id={post.id} count={post.likes} liked={!!post.liked} own={post.user_id === user.id} />
             <span className="text-[15px] text-mute">
               {post.comments} {post.comments === 1 ? "comentario" : "comentarios"}
             </span>
-            <ShareButton path={`/community/${post.id}`} title={post.title} postId={post.id} />
+            <ShareButton path={`/community/${post.id}`} title={post.title || `Publicación de ${post.user_name}`} postId={post.id} />
           </div>
           <div className="mt-5 border-t border-line pt-5">
             <Comments postId={post.id} comments={comments} me={{ id: user.id, name: user.name, avatar: user.avatar, isAdmin }} />

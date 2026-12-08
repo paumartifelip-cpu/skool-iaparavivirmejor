@@ -76,7 +76,7 @@ export default function NotificationBell({ unread }: { unread: number }) {
                 >
                   <Avatar user={{ name: n.actor_name, avatar: n.actor_avatar }} size={36} link={false} />
                   <div className="min-w-0">
-                    <b>{n.actor_name}</b> {TEXT[n.kind]} <b>«{n.post_title}»</b>
+                    <b>{n.actor_name}</b> {TEXT[n.kind]} {n.post_title ? <b>«{n.post_title}»</b> : n.kind === "like_post" ? null : "tu publicación"}
                     <div className="mt-0.5 text-[12px] text-mute">{ago(n.created_at)}</div>
                   </div>
                 </Link>

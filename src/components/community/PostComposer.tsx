@@ -76,7 +76,7 @@ export default function PostComposer({
         <Modal title={post ? "Editar publicación" : "Nueva publicación"} onClose={close} wide>
           <form action={submit} className="space-y-4">
             {post && <input type="hidden" name="id" value={post.id} />}
-            <input name="title" defaultValue={post?.title} placeholder="Título" required maxLength={200} className={`${inputCls} text-lg font-bold`} autoFocus />
+            <input name="title" defaultValue={post?.title} placeholder="Título (si quieres)" maxLength={200} className={`${inputCls} text-lg font-bold`} />
             <RichTextEditor name="body" initial={post?.body ?? ""} placeholder="Escribe algo… (pega un enlace de YouTube y se convierte en vídeo)" />
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* De momento la comunidad es un solo canal: no se elige tema (al editar se conserva el que tuviera) */}

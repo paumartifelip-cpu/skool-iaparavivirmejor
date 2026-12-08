@@ -106,7 +106,8 @@ async function savePostImpl(form: FormData) {
   const id = str(form.get("id"));
   const title = str(form.get("title"), 200);
   const body = cleanHtml(String(form.get("body") ?? "").slice(0, 100_000));
-  if (!title) throw new UserError("Ponle un título a tu publicación.");
+  // El título es opcional; lo que no puede ir vacío es la publicación entera
+  if (!title && !/<(img|iframe)\b/i.test(body) && !body.replace(/<[^>]*>|&nbsp;/g, "").trim()) throw new UserError("Escribe algo antes de publicar.");
   const categoryId = str(form.get("category_id")) || null;
   if (categoryId) {
     const cat = await db.prepare("SELECT admins_only FROM categories WHERE id = ?").get(categoryId) as { admins_only: number } | undefined;

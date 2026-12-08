@@ -39,9 +39,9 @@ export default function PostCard({
   const text = excerpt(post.body, 240);
   const link = `/community/${post.id}`;
   return (
-    <article className="overflow-hidden rounded-[28px] bg-white/90 shadow-[0_1px_2px_rgba(0,0,0,.04),0_14px_40px_rgba(0,0,0,.07)] ring-1 ring-black/[.04] backdrop-blur-xl">
+    <article className="overflow-hidden rounded-[24px] bg-white shadow-[0_1px_2px_rgba(0,0,0,.05),0_8px_28px_rgba(0,0,0,.06)] ring-1 ring-black/[.06] transition hover:shadow-[0_1px_2px_rgba(0,0,0,.05),0_14px_40px_rgba(0,0,0,.09)]">
       {/* Quién */}
-      <header className="flex items-center gap-3 px-4 py-3.5">
+      <header className="flex items-center gap-3 px-5 pt-4">
         <Avatar user={{ id: post.user_id, name: post.user_name, avatar: post.user_avatar, frame: post.user_frame }} size={40} level={levelFor(post.user_points)} />
         <div className="min-w-0 text-[15px] leading-tight">
           <div className="flex items-center gap-1.5">
@@ -68,52 +68,50 @@ export default function PostCard({
         </div>
       </header>
 
-      {/* La imagen, o el título en grande sobre color */}
-      <Link href={link} className="group block overflow-hidden" aria-label={post.title}>
-        {thumb ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img loading="lazy" decoding="async" src={thumb} alt="" className="max-h-[520px] w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
-        ) : (
-          <div className="relative grid min-h-[220px] place-items-center px-8 py-10 text-center text-white" style={{ background: bgFor(post.id) }}>
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(255,255,255,.3),transparent_45%)]" />
-            <h2 className="relative text-[28px] font-bold leading-[1.1] tracking-[-0.02em] transition duration-500 group-hover:scale-[1.03] sm:text-[32px]">{post.title}</h2>
-          </div>
-        )}
-      </Link>
+      {/* Lo que ha escrito: título (si tiene) y texto, sobre blanco */}
+      {(post.title || text) && (
+        <Link href={link} className="block px-5 pt-3">
+          {post.title && <h2 className="text-[20px] font-bold leading-snug tracking-[-0.015em] text-ink">{post.title}</h2>}
+          {text && <p className={`line-clamp-4 text-[16px] leading-relaxed text-ink-2 ${post.title ? "mt-1" : ""}`}>{text}</p>}
+        </Link>
+      )}
+
+      {/* La foto o el vídeo, si hay */}
+      {thumb && (
+        <Link href={link} className="group mx-5 mt-3 block overflow-hidden rounded-[16px] bg-black/[.03] ring-1 ring-black/[.05]" aria-label={post.title || "Ver la publicación"}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img loading="lazy" decoding="async" src={thumb} alt="" className="max-h-[460px] w-full object-cover transition duration-500 group-hover:scale-[1.015]" />
+        </Link>
+      )}
 
       {/* Acciones */}
-      <div className="flex items-center gap-1 px-3 pt-2.5">
-        <LikeButton kind="post" id={post.id} count={post.likes} liked={!!post.liked} own={post.user_id === viewerId} />
-        <Link href={`${link}#comentarios`} className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[15px] text-mute hover:bg-black/[.05] hover:text-ink" aria-label="Comentar">
+      <div className="mt-3 flex items-center justify-between gap-0 border-t border-black/[.06] px-2 py-2 sm:justify-start sm:gap-1 sm:px-3">
+        <LikeButton kind="post" id={post.id} count={post.likes} liked={!!post.liked} own={mine} />
+        <Link href={`${link}#comentarios`} className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[14px] text-mute hover:bg-black/[.05] hover:text-ink sm:px-2.5 sm:text-[15px]" aria-label="Comentar">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12Z" strokeLinejoin="round" />
           </svg>
           Comentar
           {post.comments > 0 && <span className="tabular-nums opacity-70">· {post.comments}</span>}
         </Link>
-        <ShareButton path={link} title={post.title} postId={post.id} />
+        <ShareButton path={link} title={post.title || `Publicación de ${post.user_name}`} postId={post.id} />
       </div>
 
-      {/* Texto */}
-      <Link href={link} className="block px-5 pb-5 pt-1.5">
-        {thumb && <h2 className="text-[19px] font-bold leading-snug tracking-[-0.01em]">{post.title}</h2>}
-        {text && <p className="mt-1 line-clamp-3 text-[15px] leading-relaxed text-ink-2">{text}</p>}
-        {post.comments > 0 && (
-          <span className="mt-2.5 flex items-center gap-2 text-[14px] text-mute">
-            {commenters.length > 0 && (
-              <span className="flex -space-x-2">
-                {commenters.map((c, i) => (
-                  <span key={i} className="rounded-full ring-2 ring-white">
-                    <Avatar user={c} size={22} link={false} />
-                  </span>
-                ))}
-              </span>
-            )}
-            Ver {post.comments === 1 ? "el comentario" : `los ${post.comments} comentarios`}
-            {post.last_comment_at && <span className="hidden sm:inline">· último {timeAgo(post.last_comment_at)}</span>}
-          </span>
-        )}
-      </Link>
+      {post.comments > 0 && (
+        <Link href={`${link}#comentarios`} className="flex items-center gap-2 border-t border-black/[.06] px-5 py-3 text-[14px] text-mute hover:text-ink">
+          {commenters.length > 0 && (
+            <span className="flex -space-x-2">
+              {commenters.map((c, i) => (
+                <span key={i} className="rounded-full ring-2 ring-white">
+                  <Avatar user={c} size={22} link={false} />
+                </span>
+              ))}
+            </span>
+          )}
+          Ver {post.comments === 1 ? "el comentario" : `los ${post.comments} comentarios`}
+          {post.last_comment_at && <span className="hidden sm:inline">· último {timeAgo(post.last_comment_at)}</span>}
+        </Link>
+      )}
     </article>
   );
 }

@@ -31,7 +31,7 @@ export default function ShareButton({ path, title, postId }: { path: string; tit
     }
   }
   return (
-    <button onClick={share} className="relative flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[15px] text-mute hover:bg-black/[.05] hover:text-ink" title="Envíala a alguien de fuera y ganas 1 Paúnto">
+    <button onClick={share} className="relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[14px] text-mute sm:px-2.5 sm:text-[15px] hover:bg-black/[.05] hover:text-ink" title="Envíala a alguien de fuera y ganas 1 Paúnto">
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
         <path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z" />
       </svg>
