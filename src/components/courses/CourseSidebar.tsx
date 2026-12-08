@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -30,6 +30,8 @@ type Props = {
   isAdmin: boolean;
   /** Lecciones en orden: a partir de esta posición (en todo el curso) están cerradas. */
   lockedFrom?: number | null;
+  /** Diseño nuevo (fondo blanco, estilo Google). De momento solo en el curso de prueba. */
+  modern?: boolean;
 };
 
 const M = (id: string) => `m:${id}`;
@@ -41,7 +43,7 @@ export default function CourseSidebar(props: Props) {
   return <SidebarInner key={sig} {...props} />;
 }
 
-function SidebarInner({ course, modules: initial, completed, currentLessonId, pct, isAdmin, lockedFrom = null }: Props) {
+function SidebarInner({ course, modules: initial, completed, currentLessonId, pct, isAdmin, lockedFrom = null, modern = false }: Props) {
   const [modules, setModules] = useState(initial);
   const [active, setActive] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -50,6 +52,8 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
   const total = modules.reduce((n, m) => n + m.lessons.length, 0);
   const order = new Map(modules.flatMap((m) => m.lessons).map((l, i) => [l.id, i]));
   const isClosed = (id: string) => lockedFrom !== null && (order.get(id) ?? 0) >= lockedFrom;
+  const numOf = (id: string) => (order.get(id) ?? 0) + 1;
+  const doneHere = modules.reduce((n, m) => n + m.lessons.filter((l) => done.has(l.id)).length, 0);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -135,7 +139,8 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
 
   const list = (
     <div
-      className={`max-h-[50vh] overflow-y-auto py-2 md:max-h-none md:min-h-0 md:flex-1 ${pending ? "opacity-70" : ""}`}
+      data-lesson-list
+      className={`max-h-[50vh] overflow-y-auto md:max-h-none md:min-h-0 md:flex-1 ${modern ? "px-2 pb-3" : "py-2"} ${pending ? "opacity-70" : ""}`}
       onClickCapture={(e) => {
         if (justDragged.current) {
           e.preventDefault();
@@ -156,6 +161,8 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
             start={start}
             hideHeader={!isAdmin && modules.length === 1}
             isClosed={isClosed}
+            numOf={numOf}
+            modern={modern}
           />
         ))}
       </SortableContext>
@@ -174,13 +181,32 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
   );
 
   return (
-    <aside className="order-last flex w-full shrink-0 flex-col md:order-none md:h-full md:w-[300px]">
-      <div className="shrink-0 px-3 pb-1" title={course.title}>
-        <p className="text-[13px] tabular-nums text-mute">
-          {total} lecciones{done.size > 0 ? ` · ${Math.round(pct)} % hecho` : ""}
-        </p>
-        {isAdmin && <p className="mt-0.5 text-[12px] text-mute/80">Arrastra para ordenar.</p>}
-      </div>
+    <aside
+      className={`order-last flex w-full shrink-0 flex-col md:order-none md:h-full ${
+        modern ? "overflow-hidden rounded-[28px] bg-[#f0f4f9] md:w-[360px]" : "md:w-[300px]"
+      }`}
+    >
+      {modern ? (
+        <div className="shrink-0 px-5 pb-3 pt-5" title={course.title}>
+          <p className="text-[16px] font-medium text-[#1f1f1f]">Contenido del curso</p>
+          <div className="mt-3 flex items-center gap-3">
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#dde3ea]">
+              <span className="block h-full rounded-full bg-[#0b57d0] transition-[width] duration-500" style={{ width: `${pct}%` }} />
+            </span>
+            <span className="shrink-0 text-[13px] tabular-nums text-[#444746]">
+              {doneHere} de {total}
+            </span>
+          </div>
+          {isAdmin && <p className="mt-2 text-[12px] text-[#444746]">Arrastra para ordenar.</p>}
+        </div>
+      ) : (
+        <div className="shrink-0 px-3 pb-1" title={course.title}>
+          <p className="text-[13px] tabular-nums text-mute">
+            {total} lecciones{done.size > 0 ? ` · ${Math.round(pct)} % hecho` : ""}
+          </p>
+          {isAdmin && <p className="mt-0.5 text-[12px] text-mute/80">Arrastra para ordenar.</p>}
+        </div>
+      )}
       {isAdmin ? (
         <DndContext
           id="course-tree"
@@ -225,6 +251,8 @@ function ModuleBlock({
   start,
   hideHeader,
   isClosed,
+  numOf,
+  modern,
 }: {
   module: Module;
   courseId: string;
@@ -235,6 +263,8 @@ function ModuleBlock({
   start: (fn: () => Promise<void>) => void;
   hideHeader: boolean;
   isClosed: (id: string) => boolean;
+  numOf: (id: string) => number;
+  modern: boolean;
 }) {
   const [open, setOpen] = useState(true);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: M(m.id), disabled: !isAdmin });
@@ -250,12 +280,23 @@ function ModuleBlock({
         <div className="group flex items-center gap-1">
           <button
             onClick={() => setOpen((o) => !o)}
-            className={`flex min-w-0 flex-1 items-center gap-2 rounded-[12px] px-3 pb-1.5 pt-4 text-left text-mute hover:text-ink ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""}`}
+            className={`flex min-w-0 flex-1 items-center gap-2 text-left ${
+              modern ? "rounded-[16px] px-3 py-2.5 text-[#444746] hover:bg-black/[.04]" : "rounded-[12px] px-3 pb-1.5 pt-4 text-mute hover:text-ink"
+            } ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""}`}
             {...attributes}
             {...listeners}
           >
             {isAdmin && <GripIcon className="h-4 w-4 shrink-0 text-line group-hover:text-mute" />}
-            <span className="truncate text-[12px] font-semibold uppercase tracking-[.14em]">{m.title}</span>
+            {modern ? (
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] font-medium leading-snug text-[#1f1f1f]">{m.title}</span>
+                <span className="block text-[12px] text-[#444746]">
+                  {m.lessons.length} {m.lessons.length === 1 ? "clase" : "clases"}
+                </span>
+              </span>
+            ) : (
+              <span className="truncate text-[12px] font-semibold uppercase tracking-[.14em]">{m.title}</span>
+            )}
             <ChevronIcon className={`h-3.5 w-3.5 shrink-0 transition ${open ? "rotate-90" : ""}`} />
           </button>
           {isAdmin && (
@@ -291,7 +332,7 @@ function ModuleBlock({
         <SortableContext items={m.lessons.map((l) => L(l.id))} strategy={verticalListSortingStrategy}>
           <ul ref={setDropRef} className="min-h-[8px]">
             {m.lessons.map((l) => (
-              <LessonRow key={l.id} lesson={l} courseId={courseId} active={l.id === currentLessonId} done={done.has(l.id)} isAdmin={isAdmin} closed={isClosed(l.id)} />
+              <LessonRow key={l.id} lesson={l} courseId={courseId} active={l.id === currentLessonId} done={done.has(l.id)} isAdmin={isAdmin} closed={isClosed(l.id)} n={numOf(l.id)} modern={modern} />
             ))}
             {isAdmin && (
               <li>
@@ -317,6 +358,8 @@ function LessonRow({
   done,
   isAdmin,
   closed,
+  n,
+  modern,
 }: {
   lesson: Lesson;
   courseId: string;
@@ -324,8 +367,11 @@ function LessonRow({
   done: boolean;
   isAdmin: boolean;
   closed: boolean;
+  n: number;
+  modern: boolean;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: L(l.id), disabled: !isAdmin });
+  if (modern) return <ModernRow {...{ l, courseId, active, done, isAdmin, closed, n, setNodeRef, transform, transition, isDragging, attributes, listeners }} />;
   return (
     <li
       ref={setNodeRef}
@@ -348,6 +394,94 @@ function LessonRow({
         </span>
         <span className="min-w-0 flex-1 truncate">{l.title}</span>
         {!l.published && <EyeOffIcon className="h-4 w-4 shrink-0 text-mute" />}
+      </Link>
+    </li>
+  );
+}
+
+/** «Sesión 10 — Organiza tu ordenador» → etiqueta «Sesión 10» y nombre «Organiza tu ordenador». El título guardado no cambia. */
+function splitTitle(title: string): { kicker: string | null; name: string } {
+  const m = /^(.{0,24}?\d+)\s*[—–:\-]\s+(.+)$/.exec(title);
+  return m ? { kicker: m[1].trim(), name: m[2] } : { kicker: null, name: title };
+}
+
+function ModernRow({
+  l, courseId, active, done, isAdmin, closed, n, setNodeRef, transform, transition, isDragging, attributes, listeners,
+}: {
+  l: Lesson;
+  courseId: string;
+  active: boolean;
+  done: boolean;
+  isAdmin: boolean;
+  closed: boolean;
+  n: number;
+  setNodeRef: (el: HTMLElement | null) => void;
+  transform: Parameters<typeof CSS.Translate.toString>[0];
+  transition: string | undefined;
+  isDragging: boolean;
+  attributes: ReturnType<typeof useSortable>["attributes"];
+  listeners: ReturnType<typeof useSortable>["listeners"];
+}) {
+  const ref = useRef<HTMLLIElement | null>(null);
+  // La lección actual queda a la vista dentro de la lista (sin mover la página entera).
+  useEffect(() => {
+    const el = ref.current;
+    const box = el?.closest("[data-lesson-list]") as HTMLElement | null;
+    if (!active || !el || !box || box.scrollHeight <= box.clientHeight) return;
+    const top = el.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 3;
+  }, [active]);
+  const { kicker, name } = splitTitle(l.title);
+  const kind = l.video_url ? "Vídeo" : "Lectura";
+  return (
+    <li
+      ref={(el) => {
+        ref.current = el;
+        setNodeRef(el);
+      }}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={`group/l ${isDragging ? "opacity-30" : ""}`}
+      {...attributes}
+      {...listeners}
+    >
+      <Link
+        href={`/classroom/${courseId}?md=${l.id}`}
+        draggable={false}
+        aria-current={active ? "page" : undefined}
+        className={`my-0.5 flex min-w-0 items-start gap-3 rounded-[16px] px-3 py-3 transition-colors ${
+          active ? "bg-[#d3e3fd] text-[#041e49]" : "text-[#1f1f1f] hover:bg-black/[.05]"
+        } ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""} ${closed ? "opacity-50" : ""}`}
+      >
+        <span
+          className={`mt-px grid h-7 w-7 shrink-0 place-items-center rounded-full text-[12px] font-medium tabular-nums ${
+            done
+              ? "bg-[#0b57d0] text-white"
+              : active
+                ? "bg-white text-[#0b57d0] ring-2 ring-[#0b57d0]"
+                : "bg-white text-[#444746] ring-1 ring-[#c4c7c5]"
+          }`}
+        >
+          {done ? (
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          ) : closed ? (
+            <LockIcon className="h-3.5 w-3.5" />
+          ) : active ? (
+            <svg viewBox="0 0 24 24" className="ml-0.5 h-3.5 w-3.5" fill="currentColor">
+              <path d="M7 4.5v15l13-7.5z" />
+            </svg>
+          ) : (
+            n
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={`line-clamp-2 text-[14.5px] leading-[1.35] ${active ? "font-semibold" : "font-medium"}`}>{name}</span>
+          <span className={`mt-0.5 block text-[12px] ${active ? "text-[#0b57d0]" : "text-[#444746]"}`}>
+            {kicker ?? `Clase ${n}`} · {active ? "Viendo ahora" : done ? "Completada" : kind}
+          </span>
+        </span>
+        {!l.published && <EyeOffIcon className="mt-1 h-4 w-4 shrink-0 text-[#444746]" />}
       </Link>
     </li>
   );

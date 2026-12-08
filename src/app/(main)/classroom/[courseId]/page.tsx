@@ -19,6 +19,9 @@ import { lockLabel } from "@/lib/courses/course-lock";
 import { courseTitle, getCourseView } from "@/lib/courses/view";
 import { levelName } from "@/lib/rewards/levels";
 
+/** Cursos que ya llevan el diseño nuevo de la página de lección (prueba antes de ponerlo en todos). */
+const MODERN_PREVIEW = new Set(["7a9c3a330d8f4683"]);
+
 export default async function CoursePage({ params, searchParams }: PageProps<"/classroom/[courseId]">) {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
@@ -91,18 +94,21 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
       ? { goal: route.goal, emoji: route.emoji, win: route.win, step: k + 1, total: steps.length, next: steps[k + 1] ? { href: `/classroom/${steps[k + 1].courseId}?md=${steps[k + 1].lessonId}`, title: steps[k + 1].title } : null }
       : undefined;
   const fx = gear.fx;
+  // Diseño nuevo (fondo blanco, estilo Google): de momento solo en un curso, para probarlo antes de ponerlo en todos.
+  const modern = MODERN_PREVIEW.has(course.id);
   const celebration = fx && Object.hasOwn(CELEBRATIONS, fx) ? CELEBRATIONS[fx] : null;
 
   return (
     // En pantallas medianas y grandes todo cabe sin bajar: índice y lección ocupan el alto de la ventana
     // y cada uno se desplaza por dentro si no le cabe.
     <div className="game-light flex flex-col gap-6 md:-mt-4 md:h-[calc(100dvh-172px)]">
+      {modern && <div aria-hidden className="pointer-events-none fixed inset-0 -z-[5] bg-white" />}
       {/* Barra mínima: volver, curso y progreso */}
       <div className="flex shrink-0 items-center gap-3">
         <Link href="/classroom" aria-label="Volver a los cursos" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-2 transition hover:bg-black/[.06] hover:text-ink">
           <ArrowLeftIcon className="h-5 w-5" />
         </Link>
-        <h1 className="min-w-0 flex-1 truncate text-[15px] font-medium text-mute">{title}</h1>
+        <h1 className={`min-w-0 flex-1 truncate ${modern ? "text-[20px] font-medium tracking-[-0.01em] text-[#1f1f1f]" : "text-[15px] font-medium text-mute"}`}>{title}</h1>
         {isAdmin &&
           (async () => {
             const all = await listCourses(user.id, true);
@@ -133,6 +139,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
           pct={pct}
           isAdmin={isAdmin}
           lockedFrom={lockedFrom}
+          modern={modern}
         />
         <section className="min-w-0 flex-1 md:overflow-y-auto md:pr-2">
           {!lesson ? (
