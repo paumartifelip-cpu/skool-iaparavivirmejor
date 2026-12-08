@@ -55,6 +55,8 @@ const nextConfig: NextConfig = {
       { source: "/juego/temporada", destination: "/juego/objetivos", permanent: false },
       { source: "/juego/division", destination: "/juego/objetivos", permanent: false },
       { source: "/juego/carta", destination: "/juego/pasaporte", permanent: false },
+      // Puzles: escondidos de momento (ya no hay copias repetidas). El código sigue en /juego/retos.
+      { source: "/juego/retos", destination: "/juego/objetivos", permanent: false },
     ];
   },
   async headers() {

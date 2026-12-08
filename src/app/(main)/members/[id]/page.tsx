@@ -109,13 +109,13 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
           <section className="rounded-2xl border border-line bg-white p-6">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold">
-                Colección de personajes{" "}
+                Álbum de personajes{" "}
                 <span className="font-normal text-mute">
                   {unlocked.length}/{album.length}
                 </span>
               </h2>
               <Link href={m.id === me.id ? "/album" : `/album/${m.id}`} className="text-[15px] font-medium text-[#0071e3] hover:underline">
-                Ver colección completa ›
+                Ver álbum completo ›
               </Link>
             </div>
             {unlocked.length === 0 ? (

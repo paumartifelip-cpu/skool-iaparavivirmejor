@@ -35,20 +35,6 @@ export const startDefense = (id: string, tier: number, scale = 1) => Math.ceil(m
 
 export const ATTACKS_PER_DAY = 3;
 // ---------- Tienda ----------
-/**
- * Comprar un personaje que no tienes: funciona desde el primer momento.
- * Precios en escalera: de muy baratos (15) a carísimos (100.000); cada escalón vale más del doble.
- * Los comunes van de 15 a 500, los de plata de 250 a 6.000 y los de oro de 15.000 a 100.000.
- */
-export const PRICE_LADDER = [15, 30, 60, 120, 250, 500, 1000, 2500, 6000, 15000, 40000, 100000];
-export const LADDER_BY_RARITY: Record<string, [number, number]> = { comun: [0, 5], plata: [4, 8], oro: [9, 11] };
-/** Las estanterías de la tienda, por precio. */
-export const PRICE_BANDS = [
-  { id: "baratos", title: "🌱 Para empezar", max: 100 },
-  { id: "medios", title: "⭐ Para cuando ya ganas más", max: 1000 },
-  { id: "caros", title: "💎 Caros", max: 10000 },
-  { id: "carisimos", title: "👑 Carísimos", max: Infinity },
-] as const;
 /** Ofertas del día: 3 personajes con descuento, iguales para todos. */
 export const DEALS = 3;
 export const DEAL_OFF = 0.4;
@@ -196,6 +182,7 @@ export function levelPrize(L: number): LevelPrize {
 export type AbilityId =
   | "golpe"
   | "doble"
+  | "dado"
   | "revancha"
   | "vista"
   | "extra"
@@ -205,6 +192,9 @@ export type AbilityId =
   | "vigia"
   | "salvavidas"
   | "botin"
+  | "ruleta"
+  | "madrugador"
+  | "iman"
   | "suerte"
   | "equipo"
   | "ladron"
@@ -216,99 +206,152 @@ export type AbilityId =
   | "remate";
 
 export type AbilityKind = "partida" | "atacar" | "defender" | "premios" | "pique";
-type Ability = { name: string; kind: AbilityKind; values: [number, number, number]; text: (v: number) => string };
+/** Una habilidad: su nombre, su tipo y la frase que dice lo que hace con su número (el número lo pone cada personaje). */
+type Ability = { name: string; kind: AbilityKind; text: (v: number) => string };
+
+const veces = (v: number, uno: string, varios: string) => (v === 1 ? uno : `${v} ${varios}`);
 
 export const ABILITIES: Record<AbilityId, Ability> = {
   // En la partida: se notan mientras respondes (las que más se sienten)
-  quitar: { name: "Descarte", kind: "partida", values: [1, 2, 3], text: (v) => `en cada partida puedes quitar ${v === 1 ? "una respuesta mala" : `${v} respuestas malas`}` },
-  reloj: { name: "Reloj", kind: "partida", values: [5, 8, 10], text: (v) => `tienes ${v} segundos más en cada pregunta` },
-  remate: { name: "Remate", kind: "partida", values: [1, 1, 2], text: (v) => `si aciertas la última pregunta, cuenta ${v === 1 ? "doble" : "triple"}` },
-  golpe: { name: "Golpe", kind: "atacar", values: [1, 1, 2], text: (v) => `cada victoria tuya en el mapa cuenta como ${v + 1}` },
-  doble: { name: "Doble", kind: "atacar", values: [1, 1, 2], text: (v) => `tu primera victoria del día cuenta como ${v + 1}` },
-  revancha: { name: "Revancha", kind: "atacar", values: [1, 2, 2], text: (v) => `en un país que os quitaron hace poco, cada victoria cuenta como ${v + 1}` },
-  vista: { name: "Vista", kind: "atacar", values: [3, 5, 10], text: (v) => `ves los ${v} países enemigos más débiles` },
-  extra: { name: "Ataque extra", kind: "atacar", values: [1, 1, 2], text: (v) => `${v === 1 ? "un ataque más" : `${v} ataques más`} al día` },
-  muralla: { name: "Muralla", kind: "defender", values: [1, 2, 3], text: (v) => `si ganas una defensa, para quitaros ese país harán falta ${(v === 1 ? "1 victoria más" : `${v} victorias más`)}` },
-  estudio: { name: "Estudio", kind: "defender", values: [1, 2, 3], text: (v) => `cada lección tuya hace que haga falta ${(v === 1 ? "1 victoria más" : `${v} victorias más`)} para quitaros un país` },
-  tiempo: { name: "Tiempo", kind: "defender", values: [36, 48, 48], text: (v) => `tienes ${v} horas para defender en vez de 24` },
-  vigia: { name: "Vigía", kind: "defender", values: [1, 1, 1], text: () => `puedes rescatar las defensas de tu equipo desde el principio` },
-  salvavidas: { name: "Salvavidas", kind: "defender", values: [1, 1, 2], text: (v) => `${v === 1 ? "un protector" : `${v} protectores`} de racha cada semana` },
-  botin: { name: "Botín", kind: "premios", values: [2, 4, 6], text: (v) => `+${v} monedas por victoria` },
-  suerte: { name: "Suerte", kind: "premios", values: [10, 20, 30], text: (v) => `sobres mejores (+${v} %)` },
-  equipo: { name: "Equipo", kind: "premios", values: [1, 1, 2], text: (v) => `cuando ganas, tus compañeros que han jugado hoy reciben +${v} monedas` },
+  quitar: { name: "Descarte", kind: "partida", text: (v) => `en cada partida puedes quitar ${veces(v, "una respuesta mala", "respuestas malas")}` },
+  reloj: { name: "Reloj", kind: "partida", text: (v) => `tienes ${v} segundos más en cada pregunta` },
+  remate: { name: "Remate", kind: "partida", text: (v) => `si aciertas la última pregunta, cuenta ${v === 1 ? "doble" : "triple"}` },
+  // Atacar
+  golpe: { name: "Golpe", kind: "atacar", text: (v) => `cada victoria tuya en el mapa cuenta como ${v + 1}` },
+  doble: { name: "Doble", kind: "atacar", text: (v) => `tu primera victoria del día cuenta como ${v + 1}` },
+  dado: { name: "Dado", kind: "atacar", text: (v) => `cada victoria tiene un ${v} % de contar como 2` },
+  revancha: { name: "Revancha", kind: "atacar", text: (v) => `en un país que os quitaron hace poco, cada victoria cuenta como ${v + 1}` },
+  vista: { name: "Vista", kind: "atacar", text: (v) => `ves los ${v} países enemigos más débiles` },
+  extra: { name: "Ataque extra", kind: "atacar", text: (v) => `${veces(v, "un ataque más", "ataques más")} al día` },
+  // Defender
+  muralla: { name: "Muralla", kind: "defender", text: (v) => `si ganas una defensa, para quitaros ese país harán falta ${veces(v, "1 victoria más", "victorias más")}` },
+  estudio: { name: "Estudio", kind: "defender", text: (v) => `cada lección tuya hace que haga falta ${veces(v, "1 victoria más", "victorias más")} para quitaros un país` },
+  tiempo: { name: "Tiempo", kind: "defender", text: (v) => `tienes ${v} horas para defender en vez de 24` },
+  vigia: { name: "Vigía", kind: "defender", text: () => `puedes rescatar las defensas de tu equipo desde el principio` },
+  escudo: { name: "Escudo", kind: "defender", text: (v) => `si ganas una defensa, nadie puede retar ese país durante ${v} h` },
+  salvavidas: { name: "Salvavidas", kind: "defender", text: (v) => `${veces(v, "un protector", "protectores")} de racha cada semana` },
+  // Premios
+  botin: { name: "Botín", kind: "premios", text: (v) => `+${v} monedas por victoria` },
+  ruleta: {
+    name: "Ruleta",
+    kind: "premios",
+    text: (v) => (v >= 5 ? `al ganar, una ruleta multiplica tus monedas de ×2 a ×${v}` : `al ganar, una ruleta multiplica tus monedas: a veces nada, a veces ×${v}`),
+  },
+  madrugador: { name: "Madrugador", kind: "premios", text: (v) => `tu primera partida del día, ganes o pierdas, +${v} monedas` },
+  iman: { name: "Imán", kind: "premios", text: (v) => `tu álbum da un ${v} % más de monedas` },
+  suerte: { name: "Suerte", kind: "premios", text: (v) => `sobres mejores: un ${v} % más de Plata, Oro e Icono` },
+  equipo: { name: "Equipo", kind: "premios", text: (v) => `cuando ganas, tus compañeros que han jugado hoy reciben +${v} ${v === 1 ? "moneda" : "monedas"}` },
   // De pique: se notan en el otro equipo
-  ladron: { name: "Ladrón", kind: "pique", values: [3, 5, 8], text: (v) => `cuando ganas un reto, le robas ${v} monedas a quien tenía que defender` },
-  burla: { name: "Burla", kind: "pique", values: [3, 5, 8], text: (v) => `cuando ganas un reto, +${v} monedas y todo el otro equipo recibe tu burla` },
-  contra: { name: "Contraataque", kind: "pique", values: [1, 1, 2], text: (v) => `si ganas una defensa, ${v === 1 ? "un ataque más" : `${v} ataques más`} ese día para devolverla` },
-  escudo: { name: "Escudo", kind: "defender", values: [6, 12, 24], text: (v) => `si ganas una defensa, nadie puede retar ese país durante ${v} h` },
-};
-/** Personajes con una habilidad propia (manda sobre la de su familia). */
-export const CARD_ABILITY: Record<string, AbilityId> = {
-  "136d2dacd4e445a5": "ladron", // Ladrón Honrado
-  eabc83dff8194abf: "burla", // Don Modesto
-  "12889056bdd74753": "contra", // Agente Doble
-  b8063b8675b446b2: "escudo", // Rey Baúl
+  ladron: { name: "Ladrón", kind: "pique", text: (v) => `cuando ganas un reto, le robas ${v} monedas a quien tenía que defender` },
+  burla: { name: "Burla", kind: "pique", text: (v) => `cuando ganas un reto, +${v} monedas y todo el otro equipo recibe tu burla` },
+  contra: { name: "Contraataque", kind: "pique", text: (v) => `si ganas una defensa, ${veces(v, "un ataque más", "ataques más")} ese día para devolverla` },
 };
 export const isAbility = (a: unknown): a is AbilityId => typeof a === "string" && a in ABILITIES;
+export const abilityText = (a: AbilityId, value: number) => ABILITIES[a].text(value);
 
-/** Valor de una habilidad según el nivel del personaje (1-2 / 3-4 / 5). */
-export const abilityValue = (a: AbilityId, level: number) => ABILITIES[a].values[level >= 5 ? 2 : level >= 3 ? 1 : 0];
-export const abilityText = (a: AbilityId, level: number) => ABILITIES[a].text(abilityValue(a, level));
-
-/** Habilidad de los personajes de curso: la pone la familia (estantería) del curso (5.3). */
-export const SHELF_ABILITY: Record<string, AbilityId> = {
-  "Vender y cobrar": "golpe",
-  "Crea como un estudio entero": "remate",
-  "Novedades de la IA": "quitar",
-  "Dinero, impuestos y libertad": "botin",
-  "Automatiza tu negocio": "muralla",
-  "El universo Google": "estudio",
-  "ChatGPT, Claude y compañía": "reloj",
-  "El camino": "salvavidas",
-  "Vive mejor": "suerte",
-  "En directo y en comunidad": "equipo",
-};
-
-export const FIVE = 5;
+/** Lo que multiplica la Ruleta: 4 casillas, todas igual de probables. */
+export const ruletaSlots = (v: number) => (v >= 5 ? [2, 3, 4, v] : [0, 1, 2, v]);
 
 /** Colores del tipo de habilidad. */
 export const KIND_COLOR = { partida: "#bf5af2", atacar: "#30d158", defender: "#3b8bff", premios: "#ff9f0a", pique: "#ff375f" } as const;
 export const KIND_NAME = { partida: "En la partida", atacar: "Atacar", defender: "Defender", premios: "Premios", pique: "Pique" } as const;
 
-// ---------- La escalera de cada personaje: Normal → Oro → Icono ----------
+// ---------- Los personajes del juego (5.3) ----------
 /**
- * Lo único que hay que mirar de un personaje. Va con su nivel (1-2 Normal, 3-4 Oro, 5 Icono).
- * Sube a Oro aprobando todos los tests de su curso (o con copias); a Icono, con copias o con mucha suerte en un sobre.
+ * Dos clases de personajes:
+ * - los del álbum (los de los cursos): se consiguen acabando su curso y solo dan monedas cada día (5.1);
+ * - los del juego (estos): salen en sobres y en la tienda, y cada uno tiene una habilidad.
+ * Cada personaje del juego tiene una sola forma para siempre: Normal, Plata, Oro o Icono. Cuanto más raro, mejor habilidad.
  */
-export const STAGES = [
-  { name: "Normal", emoji: "", color: "#ffffff" },
-  { name: "Oro", emoji: "✨", color: "#ffd60a" },
-  { name: "Icono", emoji: "👑", color: "#bf5af2" },
-] as const;
-export const stageOf = (level: number) => (level >= 5 ? 2 : level >= 3 ? 1 : 0);
-export const stageLabel = (level: number) => {
-  const s = STAGES[stageOf(level)];
-  return s.emoji ? `${s.emoji} ${s.name}` : s.name;
+export type Tier = "comun" | "plata" | "oro" | "icono";
+export const TIERS: Record<Tier, { name: string; emoji: string; color: string; bg: [string, string] }> = {
+  comun: { name: "Normal", emoji: "⚪", color: "#e6ebf2", bg: ["#3a4458", "#151b28"] },
+  plata: { name: "Plata", emoji: "🥈", color: "#c9d4e2", bg: ["#8b98ab", "#2b3443"] },
+  oro: { name: "Oro", emoji: "🥇", color: "#ffd60a", bg: ["#f5c542", "#6b4300"] },
+  icono: { name: "Icono", emoji: "👑", color: "#bf5af2", bg: ["#bf5af2", "#2a0b4a"] },
 };
+export const TIER_ORDER: Tier[] = ["comun", "plata", "oro", "icono"];
+export const tierOf = (rarity: string): Tier => (rarity in TIERS ? (rarity as Tier) : "comun");
 
-// ---------- Versiones de los personajes ----------
+export type GameChar = { slug: string; name: string; tier: Tier; ability: AbilityId; value: number; emoji: string; image?: string };
 
-export type Version = "normal" | "oro" | "leyenda";
-export const VERSION_LEVEL: Record<Version, number> = { normal: 1, oro: 3, leyenda: 5 };
-export const LEYENDA_REPEAT_COINS = 100;
+/** Los 33 personajes del juego. Los que tienen imagen son los 13 primeros; los demás llevan su dibujo provisional (.svg). */
+export const GAME_CHARACTERS: GameChar[] = [
+  // Normales: ayudan un poco
+  { slug: "pepe-seta", name: "Pepe Seta", tier: "comun", ability: "botin", value: 2, emoji: "🍄", image: "webp" },
+  { slug: "ramiro-todo", name: "Ramiro Todo", tier: "comun", ability: "vista", value: 3, emoji: "🔭", image: "webp" },
+  { slug: "paco-ciencia", name: "Paco Ciencia", tier: "comun", ability: "tiempo", value: 36, emoji: "🧪", image: "webp" },
+  { slug: "juan-todos", name: "Juan Todos", tier: "comun", ability: "equipo", value: 1, emoji: "🤝", image: "webp" },
+  { slug: "tic-tac", name: "Tic Tac", tier: "comun", ability: "reloj", value: 3, emoji: "⏰" },
+  { slug: "madru-gada", name: "Madru Gada", tier: "comun", ability: "madrugador", value: 5, emoji: "🌅" },
+  { slug: "dani-dado", name: "Dani Dado", tier: "comun", ability: "dado", value: 20, emoji: "🎲" },
+  { slug: "imanol", name: "Imanol", tier: "comun", ability: "iman", value: 25, emoji: "🧲" },
+  { slug: "vigi-lante", name: "Vigi Lante", tier: "comun", ability: "vigia", value: 1, emoji: "👀" },
+  { slug: "burli-ta", name: "Burli Ta", tier: "comun", ability: "burla", value: 3, emoji: "😜" },
+  // Plata
+  { slug: "lola-pista", name: "Lola Pista", tier: "plata", ability: "quitar", value: 1, emoji: "🔎", image: "webp" },
+  { slug: "leo-mucho", name: "Leo Mucho", tier: "plata", ability: "estudio", value: 1, emoji: "📖", image: "webp" },
+  { slug: "paco-raza", name: "Paco Raza", tier: "plata", ability: "muralla", value: 1, emoji: "🛡️", image: "webp" },
+  { slug: "tere-vancha", name: "Tere Vancha", tier: "plata", ability: "revancha", value: 1, emoji: "😤", image: "webp" },
+  { slug: "fortu-nata", name: "Fortu Nata", tier: "plata", ability: "suerte", value: 20, emoji: "🍀", image: "webp" },
+  { slug: "salva-dora", name: "Salva Dora", tier: "plata", ability: "salvavidas", value: 1, emoji: "🛟", image: "webp" },
+  { slug: "otto-vez", name: "Otto Vez", tier: "plata", ability: "extra", value: 1, emoji: "🔁", image: "webp" },
+  { slug: "robin-bolsillos", name: "Robin Bolsillos", tier: "plata", ability: "ladron", value: 5, emoji: "👝", image: "webp" },
+  { slug: "rule-tita", name: "Rule Tita", tier: "plata", ability: "ruleta", value: 3, emoji: "🎡" },
+  { slug: "bumeran-ramon", name: "Bumerán Ramón", tier: "plata", ability: "contra", value: 1, emoji: "🪃" },
+  // Oro
+  { slug: "duplicata", name: "Duplicata", tier: "oro", ability: "doble", value: 1, emoji: "✌️", image: "webp" },
+  { slug: "lenta-mente", name: "Lenta Mente", tier: "oro", ability: "reloj", value: 8, emoji: "🐢" },
+  { slug: "gol-azo", name: "Gol Azo", tier: "oro", ability: "remate", value: 1, emoji: "⚽" },
+  { slug: "escu-dero", name: "Escu Dero", tier: "oro", ability: "escudo", value: 12, emoji: "🛡️" },
+  { slug: "don-dinero", name: "Don Dinero", tier: "oro", ability: "botin", value: 6, emoji: "💰" },
+  { slug: "profe-sora", name: "Profe Sora", tier: "oro", ability: "estudio", value: 2, emoji: "🎓" },
+  { slug: "ladri-llo", name: "Ladri Llo", tier: "oro", ability: "muralla", value: 2, emoji: "🧱" },
+  { slug: "tijeri-tas", name: "Tijeri Tas", tier: "oro", ability: "quitar", value: 2, emoji: "✂️" },
+  // Iconos: muy raros, ayudan mucho
+  { slug: "mazo-lina", name: "Mazo Lina", tier: "icono", ability: "golpe", value: 1, emoji: "🔨" },
+  { slug: "tri-plete", name: "Tri Plete", tier: "icono", ability: "remate", value: 2, emoji: "🏆" },
+  { slug: "dona-fortuna", name: "Doña Fortuna", tier: "icono", ability: "ruleta", value: 5, emoji: "🎰" },
+  { slug: "mil-manos", name: "Mil Manos", tier: "icono", ability: "extra", value: 2, emoji: "🙌" },
+  { slug: "fortale-za", name: "Fortale Za", tier: "icono", ability: "escudo", value: 24, emoji: "🏰" },
+];
+/** El id de su fila en la tabla de personajes. */
+export const charId = (slug: string) => `esp-${slug}`;
+export const charImage = (c: GameChar) => `/seed/personajes/${c.slug}.${c.image ?? "svg"}`;
+export const GAME_CHAR: Record<string, GameChar> = Object.fromEntries(GAME_CHARACTERS.map((c) => [charId(c.slug), c]));
+
+/** Si te sale uno que ya tienes: monedas al momento (5.4). */
+export const REPEAT_COINS: Record<Tier, number> = { comun: 5, plata: 15, oro: 40, icono: 100 };
+/** Qué forma trae un sobre (en %). */
+export const PACK_TIER_ODDS: Record<Tier, number> = { comun: 60, plata: 28, oro: 10, icono: 2 };
+/** Si abres tantos sobres seguidos sin Icono, el siguiente lo trae seguro. */
 export const PITY = 50;
-export const SELL_PRICE: Record<string, number> = { comun: 5, plata: 15, oro: 40 };
+/** Precio en la tienda (los Iconos no se venden). */
+export const CHAR_PRICE: Record<Exclude<Tier, "icono">, number> = { comun: 80, plata: 300, oro: 1500 };
 
-/** Qué trae un sobre (en %): copia, monedas, oro, especial, leyenda. */
-export const PACK_ODDS = { copy: 80, coins: 13, oro: 5, special: 1, leyenda: 1 };
+// ---------- El álbum da monedas (5.1) ----------
+/**
+ * Monedas al día de cada personaje del álbum, según las lecciones de su curso: más curso, más monedas.
+ * (No por rareza: hay cursos de oro con 1 lección y comunes con 75.) Con el curso aprobado entero (dorado), el doble.
+ */
+export const ALBUM_BANDS = [
+  { upTo: 5, coins: 1 },
+  { upTo: 15, coins: 2 },
+  { upTo: 30, coins: 3 },
+  { upTo: 60, coins: 4 },
+  { upTo: Infinity, coins: 5 },
+];
+export const albumCoins = (lessons: number, holo: boolean) => (ALBUM_BANDS.find((b) => lessons <= b.upTo)?.coins ?? 1) * (holo ? 2 : 1);
+/** Se guardan como mucho 3 días: hay que venir a recogerlas. */
+export const ALBUM_MAX_DAYS = 3;
 
 /** Lo que se abre poco a poco (9.1). */
 export type UnlockId = "libres" | "racha" | "tienda" | "retos" | "personajes" | "social";
 export const UNLOCKS: Record<UnlockId, { emoji: string; title: string; text: string }> = {
   libres: { emoji: "🌍", title: "¡Bienvenido a la vuelta al mundo!", text: "Ataca países libres respondiendo 5 preguntas de los cursos." },
   racha: { emoji: "🔥", title: "¡Se abre la racha!", text: "Cada día que hagas una lección o un ataque, tu racha sube." },
-  tienda: { emoji: "🛒", title: "¡Se abre la tienda!", text: "Aquí vendes repetidos y compras sobres." },
+  tienda: { emoji: "🛒", title: "¡Se abre la tienda!", text: "Aquí compras sobres y personajes del juego." },
   retos: { emoji: "⚔️", title: "¡Ya puedes retar!", text: "Ataca países de otros equipos. Alguien de ese equipo tendrá 24 horas para defenderlo." },
-  personajes: { emoji: "🃏", title: "¡Tus personajes!", text: "Cada personaje tiene una habilidad que te ayuda en el mapa. Aquí los guardas y abres tus sobres." },
-  social: { emoji: "🤝", title: "¡Juega con tu equipo!", text: "Regala repetidos a tus compañeros y haz racha con uno de ellos." },
+  personajes: { emoji: "🃏", title: "¡Tus personajes!", text: "Cada personaje del juego tiene una habilidad que te ayuda en el mapa, y cuentan todos. Aquí abres tus sobres." },
+  social: { emoji: "🤝", title: "¡Juega con tu equipo!", text: "Haz racha con un compañero de tu equipo." },
 };

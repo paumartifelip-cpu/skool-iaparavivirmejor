@@ -32,9 +32,9 @@ Tus personajes, que consigues acabando cursos, te ayudan a conquistar. Las lecci
 | **Ataque** | Responder 5 preguntas para quitar defensa a un país |
 | **Reto** | Un ataque a un país de otro equipo: tú contra alguien de ese equipo |
 | **Victoria** | Un ataque o una defensa ganados |
-| **Personaje** | Los cromos de siempre, ahora con una habilidad |
-| **Tus 5** | Los 5 personajes que llevas puestos. Solo cuentan sus habilidades |
-| **Sobre** | Un premio sorpresa con copias de tus personajes o monedas |
+| **Personaje del álbum** | Los de los cursos: se consiguen acabando el curso y dan monedas cada día |
+| **Personaje del juego** | Otros distintos, con una habilidad que te ayuda en el mapa. Normal, Plata, Oro o Icono |
+| **Sobre** | Un premio sorpresa con un personaje del juego |
 
 ---
 
@@ -177,118 +177,120 @@ Las monedas se multiplican por tu nivel (9.5): al principio ganas muy poquitas y
 
 ## 5. Los personajes
 
-### 5.1 De dónde salen
+Hay **dos clases de personajes** y cada una hace una sola cosa (diciembre 2026):
 
-- **Personajes de curso:** cada curso publicado tiene el suyo. Lo consigues **acabando el curso** (y entonces además es tu certificado 🎓) o **comprándolo en la tienda**: comprado juega contigo desde el primer momento, pero el certificado solo llega al acabar el curso.
-- **Personajes especiales:** no van ligados a un curso. Se consiguen con:
-  - los sobres de victoria (raros);
-  - la tienda del día;
-  - el trofeo del mes;
-  - los premios de continente.
-
-  Los 13 primeros son Robin Bolsillos, Paco Raza, Leo Mucho, Ramiro Todo, Tere Vancha, Salva Dora, Paco Ciencia, Lola Pista, Otto Vez, Duplicata, Pepe Seta, Fortu Nata y Juan Todos.
-- **Personajes de curso en sobres:** un sobre puede darte la versión **Oro** o **Leyenda** de cualquier personaje, también de un curso que aún no has hecho. Es tuyo y **funciona desde el primer momento** (ya no hay candados).
-
-### Las tres versiones de cada personaje
-
-| Versión | Cómo se consigue | Qué tiene |
+| | 📗 **Personajes del álbum** | 🃏 **Personajes del juego** |
 |---|---|---|
-| **Normal** | Acabando su curso (seguro), o en la tienda si es especial | Empieza en nivel 1 |
-| **Oro** ✨ | Solo en sobres, poco común | Empieza en **nivel 3** y lleva marco dorado |
-| **Leyenda** 🌟 | Solo en sobres, muy rara | Empieza en **nivel 5** y lleva marco especial |
+| **Quiénes son** | Los de los cursos (uno por curso) | Otros distintos, solo del juego (5.3) |
+| **Cómo se consiguen** | **Acabando su curso.** Nada más: no se compran ni salen en sobres | En **sobres** y en la **tienda** |
+| **Qué hacen** | **Dan monedas cada día** (5.1) | Cada uno tiene **una habilidad** que te ayuda en el mapa (5.2) |
+| **Dónde se ven** | En el álbum (pestaña «Álbum», arriba) | En Mis personajes |
 
-- Si ya tenías el personaje, la versión que te sale **sube su nivel** hasta el de esa versión (nunca lo baja) y le pone su marco.
-- Si te sale una Leyenda que ya tenías, recibes **100 monedas** *(ajustable)*.
-- Las Leyendas **no se compran ni se venden**. Solo salen en sobres.
-- Cuando a alguien le sale una Leyenda, sale en la comunidad: «🌟 ¡Marta ha sacado a Fortu Nata Leyenda!».
-- La versión no rompe el juego: el daño sigue con el tope de 4 y las preguntas son iguales para todos.
+Quitados (diciembre 2026): **tus 5** (ahora cuentan todos tus personajes del juego), las **copias** y subir de nivel, la escalera Normal → Oro → Icono de cada personaje, las versiones Oro y Leyenda que salían en sobres, los candados, vender y comprar copias, regalar personajes y las habilidades de los personajes de curso.
 
-### 5.2 Habilidades
+### 5.1 El álbum da monedas
 
-Cada habilidad tiene un efecto que **sube con el nivel** del personaje, del 1 al 5, con el sistema de niveles que ya existe.
+- Cada personaje del álbum que tienes te da **monedas cada día**, según **las lecciones de su curso**: más curso, más monedas *(ajustable)*. No va por rareza, porque hay cursos de oro con 1 lección y comunes con 75.
 
-| Habilidad | Tipo | Efecto (niv. 1-2 / 3-4 / 5) |
+| Lecciones del curso | Monedas al día | Cromos (diciembre 2026) |
 |---|---|---|
-| **Golpe** | 🟢 Atacar | +1 / +1 / +2 de daño en cada victoria |
-| **Doble** | 🟢 Atacar | Tu primera victoria del día hace +1 / +1 / +2 de daño |
-| **Revancha** | 🟢 Atacar | Contra un país que tu equipo perdió hace menos de 48 h: +1 / +2 / +2 de daño |
-| **Vista** | 🟢 Atacar | Ves los 3 / 5 / 10 países enemigos más débiles |
-| **Ataque extra** | 🟢 Atacar | +1 / +1 / +2 ataques al día |
-| **Muralla** | 🔵 Defender | Si ganas una defensa, el país gana +1 / +2 / +3 de defensa |
-| **Estudio** | 🔵 Defender | Cada lección tuya suma +1 / +2 / +3 de defensa en vez de 1 |
-| **Tiempo** | 🔵 Defender | Tienes 36 / 48 / 48 h para defenderte en vez de 24 |
-| **Vigía** | 🔵 Defender | Puedes rescatar defensas de tu equipo desde el principio, sin esperar a las 6 últimas horas (desde el nivel 1) |
-| **Salvavidas** | 🔵 Defender | 1 / 1 / 2 protectores de racha cada semana |
-| **Botín** | 🟠 Premios | +2 / +4 / +6 monedas por victoria |
-| **Suerte** | 🟠 Premios | Sobres mejores: más probabilidad de copias de rareza alta (+10 / +20 / +30 %) |
-| **Equipo** | 🟠 Premios | Cuando ganas, cada compañero que ha jugado hoy recibe +1 / +1 / +2 monedas (como mucho 20 al día por persona) |
-| **Ladrón** | 🔴 Pique | Cuando ganas un reto, le robas 3 / 5 / 8 monedas a quien tenía que defender (nunca más de las que tiene). Le llega un aviso |
-| **Burla** | 🔴 Pique | Cuando ganas un reto, +3 / +5 / +8 monedas y todo el otro equipo recibe tu burla en sus avisos |
-| **Contraataque** | 🔴 Pique | Si ganas una defensa, tienes 1 / 1 / 2 ataques más ese día para devolverla |
-| **Escudo** | 🔵 Defender | Si ganas una defensa, nadie puede retar ese país durante 6 / 12 / 24 h (en el mapa sale «🛡️ Con escudo») |
+| 1 a 5 | 1 | 23 |
+| 6 a 15 | 2 | 17 |
+| 16 a 30 | 3 | 5 |
+| 31 a 60 | 4 | 3 |
+| Más de 60 | 5 | 2 |
 
-**Reglas para que no se descontrole:**
-- Si llevas **varios personajes con la misma habilidad**, **solo cuenta el mejor**. No se suman.
+- El álbum entero (593 lecciones) daría 94 monedas al día. Si un curso crece, su cromo da más solo.
+- Los personajes del juego **no dan las 10 monedas** de «personaje conseguido»: esas son solo para los del álbum.
+
+- Si además has **aprobado todos los tests** de su curso (el personaje sale dorado en el álbum), da **el doble**.
+- Se guardan hasta **3 días**: hay que ir al álbum (o a Mis personajes) y pulsar **Recoger**. La primera vez hay un día para recoger.
+- El personaje de Imanol (habilidad Imán, 5.2) suma un % a lo que da tu álbum.
+- Así, cuantos más cursos acabas, más monedas ganas cada día, sin hacer nada más.
+
+### 5.2 Los personajes del juego y sus habilidades
+
+- **Cada personaje tiene una sola forma:** es Normal, Plata, Oro o Icono **para siempre**. No sube ni baja.
+- Cuanto más raro, **mejor habilidad**: los Normales ayudan un poco, los Iconos mucho.
+- **Cuentan todos** los que tienes. No hay que elegir ni ponerse nada.
+- Si dos personajes tuyos tienen la misma habilidad (por ejemplo, Reloj de 3 y de 8 segundos), **cuenta la más fuerte**. No se suman.
 - El daño de una victoria **nunca pasa de 4**.
-- El holográfico **no cambia la habilidad**. Sigue siendo un premio de prestigio.
-- Solo cuentan **tus 5**. Los cambias cuando quieras, pero los ataques y defensas que ya están en marcha usan los 5 que llevabas al empezarlos.
+- Los ataques y defensas que ya están en marcha usan las habilidades que tenías al empezarlos.
 
-### 5.3 Qué habilidad tiene cada personaje
+**Las habilidades** (el número lo pone cada personaje, 5.3):
 
-**Personajes de curso:** su habilidad sale de **la familia (estantería) de su curso**:
+| Habilidad | Tipo | Qué hace |
+|---|---|---|
+| **Descarte** | 🟣 En la partida | Quitas N respuestas malas en cada partida |
+| **Reloj** | 🟣 En la partida | N segundos más en cada pregunta |
+| **Remate** | 🟣 En la partida | Si aciertas la última pregunta, cuenta doble (o triple) |
+| **Golpe** | 🟢 Atacar | Cada victoria tuya cuenta +N |
+| **Doble** | 🟢 Atacar | Tu primera victoria del día cuenta +N |
+| **Dado** | 🟢 Atacar | Cada victoria tiene un N % de contar +1 |
+| **Revancha** | 🟢 Atacar | En un país que os quitaron hace menos de 48 h, cada victoria cuenta +N |
+| **Vista** | 🟢 Atacar | Ves los N países enemigos más débiles |
+| **Ataque extra** | 🟢 Atacar | N ataques más al día |
+| **Muralla** | 🔵 Defender | Si ganas una defensa, el país pide N victorias más para caer |
+| **Estudio** | 🔵 Defender | Cada lección tuya hace que vuestro país pida N victorias más |
+| **Tiempo** | 🔵 Defender | N horas para defender en vez de 24 |
+| **Vigía** | 🔵 Defender | Puedes rescatar defensas de tu equipo desde el principio |
+| **Escudo** | 🔵 Defender | Si ganas una defensa, nadie puede retar ese país durante N horas |
+| **Salvavidas** | 🔵 Defender | N protectores de racha cada semana |
+| **Botín** | 🟠 Premios | +N monedas por victoria |
+| **Ruleta** | 🟠 Premios | Al ganar, gira una ruleta que multiplica las monedas de la victoria: a veces nada, a veces ×3 (la de Icono, de ×2 a ×5) |
+| **Madrugador** | 🟠 Premios | Tu primera partida del día, ganes o pierdas, +N monedas |
+| **Imán** | 🟠 Premios | Tu álbum da un N % más de monedas |
+| **Suerte** | 🟠 Premios | Sobres mejores: un N % más de probabilidad de Plata, Oro e Icono |
+| **Equipo** | 🟠 Premios | Cuando ganas, cada compañero que ha jugado hoy recibe +N monedas (como mucho 20 al día por persona) |
+| **Ladrón** | 🔴 Pique | Cuando ganas un reto, le robas N monedas a quien tenía que defender (nunca más de las que tiene) |
+| **Burla** | 🔴 Pique | Cuando ganas un reto, +N monedas y todo el otro equipo recibe tu burla en sus avisos |
+| **Contraataque** | 🔴 Pique | Si ganas una defensa, N ataques más ese día para devolverla |
 
-| Familia | Habilidad |
-|---|---|
-| Vender y cobrar | Golpe |
-| Crea como un estudio entero | Doble |
-| Novedades de la IA | Vista |
-| Dinero, impuestos y libertad | Botín |
-| Automatiza tu negocio | Muralla |
-| El universo Google | Estudio |
-| ChatGPT, Claude y compañía | Tiempo |
-| El camino | Salvavidas |
-| Vive mejor | Suerte |
-| En directo y en comunidad | Equipo |
+### 5.3 Los personajes del juego
 
-**Personajes con habilidad propia** (manda sobre la de su familia):
+La lista y los números están en src/lib/game/vm-rules.ts (GAME_CHARACTERS). Son 33 *(ajustable)*:
 
-| Personaje | Habilidad |
-|---|---|
-| Ladrón Honrado | Ladrón |
-| Don Modesto | Burla |
-| Agente Doble | Contraataque |
-| Rey Baúl | Escudo |
+| Forma | Personaje | Habilidad |
+|---|---|---|
+| ⚪ Normal | Pepe Seta | Botín: +2 monedas por victoria |
+| ⚪ Normal | Ramiro Todo | Vista: los 3 países enemigos más débiles |
+| ⚪ Normal | Paco Ciencia | Tiempo: 36 horas para defender |
+| ⚪ Normal | Juan Todos | Equipo: +1 moneda a tus compañeros |
+| ⚪ Normal | Tic Tac | Reloj: +3 segundos |
+| ⚪ Normal | Madru Gada | Madrugador: +5 monedas en la primera partida del día |
+| ⚪ Normal | Dani Dado | Dado: 20 % de que una victoria cuente +1 |
+| ⚪ Normal | Imanol | Imán: el álbum da un 25 % más |
+| ⚪ Normal | Vigi Lante | Vigía |
+| ⚪ Normal | Burli Ta | Burla: +3 monedas |
+| 🥈 Plata | Lola Pista | Descarte: 1 respuesta mala |
+| 🥈 Plata | Leo Mucho | Estudio: +1 |
+| 🥈 Plata | Paco Raza | Muralla: +1 |
+| 🥈 Plata | Tere Vancha | Revancha: +1 |
+| 🥈 Plata | Fortu Nata | Suerte: +20 % |
+| 🥈 Plata | Salva Dora | Salvavidas: 1 protector cada semana |
+| 🥈 Plata | Otto Vez | Ataque extra: 1 más al día |
+| 🥈 Plata | Robin Bolsillos | Ladrón: 5 monedas |
+| 🥈 Plata | Rule Tita | Ruleta: de nada a ×3 |
+| 🥈 Plata | Bumerán Ramón | Contraataque: 1 ataque más |
+| 🥇 Oro | Duplicata | Doble: la primera victoria del día cuenta +1 |
+| 🥇 Oro | Lenta Mente | Reloj: +8 segundos |
+| 🥇 Oro | Gol Azo | Remate: la última cuenta doble |
+| 🥇 Oro | Escu Dero | Escudo: 12 horas |
+| 🥇 Oro | Don Dinero | Botín: +6 monedas |
+| 🥇 Oro | Profe Sora | Estudio: +2 |
+| 🥇 Oro | Ladri Llo | Muralla: +2 |
+| 🥇 Oro | Tijeri Tas | Descarte: 2 respuestas malas |
+| 👑 Icono | Mazo Lina | Golpe: cada victoria cuenta +1 |
+| 👑 Icono | Tri Plete | Remate: la última cuenta triple |
+| 👑 Icono | Doña Fortuna | Ruleta: de ×2 a ×5 |
+| 👑 Icono | Mil Manos | Ataque extra: 2 más al día |
+| 👑 Icono | Fortale Za | Escudo: 24 horas |
 
-**Personajes especiales:**
+Los 13 primeros tienen imagen; los nuevos llevan de momento un dibujo sencillo con su emoji (public/seed/personajes/*.svg) hasta tener su imagen.
 
-| Personaje | Habilidad |
-|---|---|
-| Robin Bolsillos | Golpe |
-| Duplicata | Doble |
-| Tere Vancha | Revancha (solo especiales) |
-| Ramiro Todo | Vista |
-| Otto Vez | Ataque extra (solo especiales) |
-| Paco Raza | Muralla |
-| Leo Mucho | Estudio |
-| Paco Ciencia | Tiempo |
-| Lola Pista | Vigía (solo especiales) |
-| Salva Dora | Salvavidas |
-| Pepe Seta | Botín |
-| Fortu Nata | Suerte |
-| Juan Todos | Equipo |
+### 5.4 Cuando te sale uno que ya tienes
 
-### 5.4 Subir de nivel
-
-- Funciona igual que ahora: se sube con **copias y monedas**, hasta el nivel 5.
-- Los niveles que ya tienen los alumnos **se mantienen**.
-
-### 5.5 Regalar personajes
-
-- Puedes regalar **una copia repetida** a un compañero **de tu equipo**.
-  - El personaje no puede quedarse en 0: siempre te queda al menos 1.
-  - Un personaje de curso solo se puede regalar a quien ya lo tiene. Así nadie lo consigue sin hacer el curso.
-- Como mucho **5 regalos al día** por persona.
-- Al que regala se le apunta en la lista de **quién ha regalado más** de la semana, que sale en el directo.
+No hay copias: **se convierte en monedas al momento** *(ajustable)*: Normal 5, Plata 15, Oro 40, Icono 100.
 
 ---
 
@@ -300,28 +302,25 @@ Cada habilidad tiene un efecto que **sube con el nivel** del personaje, del 1 al
 - **1 gratis cada día** que hagas al menos una lección;
 - ganar un ataque o una defensa;
 - mantener la racha (cada 7 días seguidos);
+- los premios del pasaporte y de los objetivos;
 - la tienda, con monedas. **Nunca con dinero real.**
 
-**Qué trae un sobre** *(ajustable)*:
-- **80 %:** una copia de un personaje que ya tienes despierto. Sale más a menudo una de rareza normal.
-- **13 %:** entre 5 y 15 monedas.
-- **5 %:** la versión **Oro** de un personaje cualquiera.
-- **1 %:** un personaje especial que no tengas. Si ya los tienes todos, una copia de uno especial.
-- **1 %:** la versión **Leyenda** de un personaje cualquiera.
-- **Garantía:** si abres 50 sobres seguidos sin Leyenda, el siguiente la trae seguro.
-- Si no tienes ningún personaje despierto, en vez de copia el sobre da monedas.
+**Qué trae un sobre:** siempre **un personaje del juego** *(ajustable)*:
+- **60 %** Normal · **28 %** Plata · **10 %** Oro · **2 %** Icono.
+- Suerte (5.2) sube Plata, Oro e Icono.
+- **Garantía:** si abres 50 sobres seguidos sin Icono, el siguiente lo trae seguro.
+- El **sobre dorado** trae seguro un Oro o un Icono.
+- Si ya lo tenías, te da monedas (5.4).
+- Cuando a alguien le sale un Icono, sale en la comunidad.
 
-**Al abrirlo:** una animación de unos 2 segundos. Antes de ver la carta, la luz avisa: blanca (normal), dorada (Oro) o morada con destellos (Leyenda).
+**Al abrirlo:** una animación de unos 2 segundos. Antes de ver la carta, la luz avisa de su forma: blanca (Normal), plateada (Plata), dorada (Oro) o morada con destellos (Icono).
 
 ### 6.2 Monedas
 
-- **Se ganan como ahora**: lecciones, tests, cursos acabados, logros, misiones… Además, con los premios de partida (4.6) y las habilidades Botín y Equipo.
+- **Se ganan como ahora**: lecciones, tests, cursos acabados, logros, misiones… Además, con los premios de partida (4.6), **tu álbum** (5.1), las ciudades (6.4) y algunas habilidades.
 - **Sirven para:**
-  - comprar sobres (ya existe);
-  - comprar copias de personajes que ya tienes despiertos, para subirlos de nivel;
-  - subir de nivel (ya existe);
-  - comprar en la tienda del día: cada día 3 cosas, incluido a veces un personaje especial, para todos igual;
-  - comprar protectores de racha: 50 monedas, y como mucho 2 guardados;
+  - comprar sobres y personajes del juego en la tienda;
+  - comprar ataques extra, protectores de racha (50 monedas, como mucho 2 guardados) y ciudades;
   - lo de «Para lucir» (marcos, colores de nombre, insignias…): **escondido de momento** (diciembre 2026). Lo comprado se sigue viendo; el código sigue en MarketBoard.tsx.
 - Ningún movimiento puede dejar a nadie con saldo negativo.
 
@@ -331,16 +330,15 @@ Todo con monedas de la escuela, **nunca con dinero real**:
 
 | Qué | Precio *(ajustable)* | Qué hace |
 |---|---|---|
-| **Los personajes de los cursos** | De 15 a 100.000 (escalera de precios, 9.5): comunes de 15 a 500, plata de 250 a 6.000, oro de 15.000 a 100.000 | Compras la versión normal de un personaje de curso que no tengas. **Juega contigo desde el primer momento**; el certificado del curso solo llega al acabarlo. Los personajes especiales, de momento, no se venden |
-| **Ofertas de hoy** | −40 % | 3 personajes de curso al azar cada día, los mismos para todos. Cambian a medianoche |
-| **Copias** | común 20 · plata 60 · oro 160 | De personajes que ya tienes, para subirlos de nivel |
-| **Sobre** | 60 | Como siempre |
+| **Personajes del juego** | Normal 80 · Plata 300 · Oro 1.500 | Compras uno que no tengas. Los Iconos no se venden: solo salen en sobres |
+| **Ofertas de hoy** | −40 % | 3 personajes al azar cada día, los mismos para todos. Cambian a medianoche |
+| **Sobre** | 60 | Un personaje del juego |
 | **Lote de 5 sobres** | 250 | Te ahorras 50 |
-| **Sobre dorado** | 450 | Trae seguro un Oro de un personaje cualquiera. Se abre antes que los demás |
+| **Sobre dorado** | 450 | Un Oro o un Icono seguro. Se abre antes que los demás |
 | **Ataque extra** | 40 | Un ataque más hoy. Como mucho 2 comprados al día |
 | **Protector de racha** | 50 | Como mucho 2 guardados |
 
-Las Leyendas no se compran: solo salen en sobres.
+Los personajes del álbum no se compran: solo se consiguen acabando su curso.
 
 ### 6.4 Ciudades
 
@@ -353,11 +351,9 @@ Las Leyendas no se compran: solo salen en sobres.
 - **Solo funcionan mientras el país sea de tu equipo.** Si os lo quitan, quedan **ocupadas** (no dan nada) hasta que lo recuperéis. No se devuelve el dinero.
 - Ya no hay tipos de ciudad (Mercado, Puerto, Fortaleza, Universidad): se quitaron en diciembre de 2026. La antigua «Tu ciudad» con edificios también se quitó.
 
-### 6.3 Vender en la tienda
+### 6.3 Puzles: escondidos de momento
 
-- Vendes a la tienda **copias repetidas**: común 5, plata 15, oro 40 monedas *(ajustable)*.
-- **Tu última copia no se puede vender.** Las Leyendas tampoco.
-- **No hay venta entre alumnos.** Con unos 40 activos casi nunca coincidiría quien vende con quien compra, y sería fácil pasarse monedas con una segunda cuenta. Para dar personajes está regalar (5.5).
+Los Puzles pedían copias repetidas y ya no hay copias (5.4), así que están **escondidos** (diciembre 2026). El código sigue en src/lib/rewards/sbc-rules.ts y SbcBoard.tsx.
 
 ---
 
@@ -402,14 +398,14 @@ Como en los mejores juegos de móvil: el primer nivel tiene una sola cosa y cada
 
 El juego se ordena como los juegos de cartas de equipo: **una frase y cuatro secciones**.
 
-> Juega por tu equipo conquistando países → ganas monedas y sobres → mejoras tus 5 personajes → conquistas más.
+> Juega por tu equipo conquistando países → ganas monedas y sobres → consigues personajes con mejores habilidades → conquistas más. Y aprende: cada curso acabado es un personaje del álbum que da monedas cada día.
 
 | Sección | Qué hay dentro |
 |---|---|
 | ⚔️ **Jugar** | El mapa: conquistar países libres, retar a otros equipos, defender los vuestros. «Cómo se juega» |
-| 🃏 **Mi equipo** | Tus 5, tus personajes, abrir sobres, subirlos de nivel, regalar |
+| 🃏 **Mis personajes** | Tus personajes del juego, abrir sobres y recoger las monedas del álbum |
 | 🛒 **Tienda** | Personajes, sobres, ofertas, cofre gratis, rescate de racha y ciudades («Para lucir», escondido de momento) |
-| 🎯 **Objetivos** | Tu pasaporte, Primeros pasos, lo de hoy (racha, misiones, cofre), el reto de la semana, Puzles y los logros |
+| 🎯 **Objetivos** | Tu pasaporte, Primeros pasos, lo de hoy (racha, misiones, cofre), el reto de la semana y los logros |
 
 La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pasaporte ya no existe (el mapa enseña lo conquistado).
 
@@ -417,15 +413,16 @@ La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pa
 
 | Paso | Objetivo | Premio | Abre |
 |---|---|---|---|
-| 1 | ⚔️ Gana tu primer ataque (el primero es guiado: 3 preguntas y se gana seguro) | Un personaje común + 1 sobre | 🃏 Mis personajes |
+| 1 | ⚔️ Gana tu primer ataque (el primero es guiado: 3 preguntas y se gana seguro) | Un personaje Normal del juego + 1 sobre | 🃏 Mis personajes |
 | 2 | 🎁 Abre tu sobre | 30 monedas | 🛒 La tienda |
 | 3 | 📘 Haz tu primera lección | 20 monedas | — |
 | 4 | 📘 Haz 3 lecciones | 40 monedas | ⚔️ Retar a otros equipos |
-| 5 | 🔥 Reta a otro equipo (si ningún otro equipo tiene países: gana 3 partidas, para que nunca bloquee) | 1 sobre | 🧩 Puzles |
-| 6 | 🧩 Completa un Puzle | 60 monedas | 🏙️ Ciudades |
-| 7 | 🎓 Termina tu primer curso | 2 sobres | — |
-| 8 | 🎮 Juega 10 partidas | 80 monedas | 🤝 Juega con tu equipo |
-| 9 | ⬆️ Sube un personaje en su escalera | 3 sobres | — |
+| 5 | 🔥 Reta a otro equipo (si ningún otro equipo tiene países: gana 3 partidas, para que nunca bloquee) | 1 sobre | 🏙️ Ciudades |
+| 6 | 🎓 Termina tu primer curso (te llevas su personaje del álbum, que da monedas cada día) | 2 sobres | — |
+| 7 | 🎮 Juega 10 partidas | 80 monedas | 🤝 Juega con tu equipo |
+| 8 | 🥇 Consigue un personaje de Oro (o un Icono) | 3 sobres | — |
+
+El paso «Completa un Puzle» se quitó con los Puzles (diciembre 2026); quien ya lo había reclamado no pierde nada.
 
 **El primer minuto (diciembre 2026).** Lo primero que ve un alumno nuevo es **una sola pantalla**: «¡Eres del equipo X!» y qué hacer (toca un país gris, pulsa Atacar, responde 3 preguntas). La bienvenida, el objetivo de arriba y el mapa dicen lo mismo. Nada más se abre por su cuenta: la tienda ya no se abre al conquistar (solo con el paso 2), la racha no tiene pantalla propia el primer día y el aviso de desgaste del equipo no sale en la primera semana.
 
@@ -434,13 +431,13 @@ La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pa
 - **Lo que se abre no se vuelve a cerrar.** Quien ya tenía algo abierto antes lo conserva. Los objetivos cuentan lo que ya habías hecho: quien llevaba tiempo puede reclamar sus premios seguidos.
 - Los objetivos y premios están en src/lib/game/game-path.ts; comprobar y reclamar, en src/lib/game/objectives.ts.
 - Quitados (diciembre 2026): la competición «Tu Equipo» (antes «Mi Once»), el mapa del mundo de las pandillas, la antigua «Tu ciudad» con sus edificios, la pantalla del Mercado, la tirada, las familias, las cartas de pique (solo quedan las habilidades de los personajes), las pandillas, «Tu semana» y el alumno de la semana, la ficha de alumno (la carta con 6 estadísticas, sus diseños y la «media» junto al nombre), el rango Bronce–Leyenda, el pase de temporada de 8 semanas, la liga semanal, las divisiones (la Liga, de la 10 a la 1), la tienda aparte de la escuela, los niveles viejos de los cromos y lo que «producían», el pasaporte y el camino de paradas por número de lecciones.
-- **Todo se llama «personajes»** y el álbum es **tu colección de personajes**.
-- **Solo tres cosas que mirar:** tu **nivel** (tu pasaporte), tus **monedas** (para gastar) y la **escalera de cada personaje** (Normal → Oro → Icono). Quitados: las cajas de «monedas ganadas» de Logros, la «media» de tu carta (el número de la carta ahora es tu rango), la temporada como barra aparte (/juego/temporada lleva a Objetivos) y las palabras «nivel», «rareza» y «holográfico» en pantalla.
-- **La escalera de cada personaje:** va con su nivel por dentro (1-2 Normal, 3-4 Oro, 5 Icono). Aprobar todos los tests de su curso lo sube a Oro. Con copias también se sube. Icono: con copias o con mucha suerte en un sobre (lo que antes se llamaba Leyenda).
+- **Todo se llama «personajes»** y el álbum se llama **Álbum** en el menú (antes «Colección»; cambiado en diciembre de 2026).
+- **Solo tres cosas que mirar:** tu **nivel** (tu pasaporte), tus **monedas** (para gastar) y **tus personajes** (los del álbum dan monedas; los del juego, habilidades). Quitados: las cajas de «monedas ganadas» de Logros, la «media» de tu carta (el número de la carta ahora es tu rango), la temporada como barra aparte (/juego/temporada lleva a Objetivos) y las palabras «nivel», «rareza» y «holográfico» en pantalla.
+- **Cada personaje del juego tiene una sola forma** (Normal, Plata, Oro o Icono) y no sube ni baja (5.2). La escalera Normal → Oro → Icono se quitó en diciembre de 2026.
 - **Las preguntas salen de lo que has aprendido:** casi todas, de lecciones que ya has hecho; una, de la siguiente lección de un curso que llevas. Si aún has hecho pocas, el resto sale de la primera lección de cada curso. En la partida se ve de qué lección sale cada pregunta.
 - **Todo el mundo en juego, con poca o mucha gente:** las victorias que pide cada país se multiplican por (jugadores activos en 7 días ÷ 40), como poco ×0,1 y nunca menos de 1 victoria. Con 40 o más jugadores, lo de la tabla de 3.
 - **Textos de los países:** nunca «aguanta X de Y». Siempre en victorias: «Para quitárselo, tu equipo tiene que ganar aquí 3 victorias», «Tu equipo ya ha ganado aquí 2 de 6 veces: os faltan 4».
-- **Habilidades que se notan en la partida (5.2):** Descarte (quitar una respuesta mala, 1–3 por partida), Reloj (+5/+8/+10 segundos en cada pregunta) y Remate (la última, si la aciertas, cuenta doble o triple). Las llevan los personajes de «Novedades de la IA», «ChatGPT, Claude y compañía» y «Crea como un estudio entero».
+- **Habilidades que se notan en la partida (5.2):** Descarte (quitar respuestas malas), Reloj (segundos de más en cada pregunta) y Remate (la última, si la aciertas, cuenta doble o triple). Las llevan algunos personajes del juego (5.3).
 - **Un solo nivel** (9.5): el de tu pasaporte, del 01 al 100. Es el mismo que sale en tu foto, en la comunidad, en miembros y el que abre los cursos «por nivel».
 
 ### 9.1 Qué se abre y cuándo (antes del camino; ahora manda 9.0)
@@ -451,7 +448,7 @@ La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pa
 | **Día 2** | La racha |
 | **Cuando cae tu primer país** (uno que tu equipo conquista y en el que has ganado al menos un ataque) | La **tienda** |
 | **Cuando ganas 3 ataques** | **Retar** países de otros equipos |
-| **Cuando acabas tu primer curso** | Los **sobres**, tus personajes y «tus 5» |
+| **Cuando acabas tu primer curso** | Los **sobres** y tus personajes |
 | **Semana 2** | La racha compartida y **regalar** |
 
 - Cada cosa se abre **con una pantalla y una sola frase**, por ejemplo: «🛒 ¡Se abre la tienda! Aquí vendes repetidos y compras sobres».
@@ -472,12 +469,14 @@ La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pa
 
 ### 9.3 Cada personaje nuevo se presenta
 
-Cuando consigues un personaje que no tenías (por un curso, un sobre o un regalo), sale **a pantalla completa** con su imagen, su nombre y **una sola frase** que dice lo que hace:
+Cuando consigues un personaje que no tenías (por un curso, un sobre o la tienda), sale **a pantalla completa** con su imagen, su nombre y **una sola frase** que dice lo que hace:
 
-> ¡Nuevo! **Robin Bolsillos**: tus victorias hacen +1 de daño.
+> ¡Nuevo! **Robin Bolsillos** (Plata): cuando ganas un reto, le robas 5 monedas a quien tenía que defender.
+
+Si es del álbum, la frase dice cuántas monedas te da al día.
 
 - Se enseña **una vez por personaje**. Si llegan varios a la vez, salen uno detrás de otro.
-- La frase sale de su habilidad y su nivel, así que siempre está bien aunque se cambien los números.
+- La frase sale de su habilidad y su número, así que siempre está bien aunque se cambien los números.
 - Si llega mientras estás respondiendo un ataque, espera a que acabes.
 
 ---
@@ -496,8 +495,7 @@ Cada alumno tiene **un pasaporte** con **su nivel, del 01 al 100**. El 100 es el
   - el resto: monedas, cada vez más.
 - **Bajar de nivel:** si pasas **14 días sin hacer ninguna lección**, cada semana bajas un nivel (nunca del 1). Se avisa desde los 10 días en el pasaporte, y al bajar llega un aviso. Una lección lo para. Los premios recogidos no se pierden.
 - **Premios del juego:** cada nivel multiplica las monedas del juego por 1,033 (nivel 25: ×2,2 · nivel 50: ×5 · nivel 100: ×25).
-- **Precios fijos en escalera:** 15 · 30 · 60 · 120 · 250 · 500 · 1.000 · 2.500 · 6.000 · 15.000 · 40.000 · 100.000. Como lo que ganas crece y los precios no, cada vez puedes comprar personajes más caros.
-- En la tienda, los personajes están en estanterías por precio: «Para empezar», «Para cuando ya ganas más», «Caros» y «Carísimos».
+- **Precios fijos:** los personajes de la tienda cuestan lo mismo siempre (6.2 bis). Como lo que ganas crece y los precios no, cada vez puedes comprar personajes mejores.
 
 **Niveles simulados** (sin bajar nunca):
 
@@ -553,7 +551,7 @@ Los números están en src/lib/game/vm-rules.ts (curva y premios) y src/lib/game
 ## 12. Cursos y personajes nuevos
 
 - **Un curso nuevo con personaje** suma uno más a la colección («30 de 52») y lanza el aviso de novedad.
-- **No hacen falta reglas nuevas:** la habilidad sale de la familia.
+- **No hacen falta reglas nuevas:** es un personaje del álbum y da monedas según su rareza (5.1).
 - Un curso nuevo debe estar también en `docs/estructura-skool.md`, que es la que manda.
 - **Si se despublica un curso**, su personaje se queda en las colecciones de quien ya lo tiene, pero deja de poder conseguirse.
 - **Imágenes de personajes nuevos:**
@@ -582,11 +580,9 @@ Los números están en src/lib/game/vm-rules.ts (curva y premios) y src/lib/game
 | El reloj del navegador está mal | No importa: todas las horas son del servidor |
 | Las 24 h terminan de madrugada | Se cierra en cuanto alguien entra en la web, o en la tarea de las 00:00, lo que pase antes. El resultado es el mismo |
 | Se publica o despublica una pregunta durante un reto | El reto guarda sus 5 preguntas al empezar, así que no le afecta |
-| Cambias tus 5 durante un reto | El reto usa los 5 que llevabas al empezarlo |
-| Regalar a alguien de otro equipo | El servidor lo rechaza |
+| Consigues un personaje durante un reto | El reto usa las habilidades que tenías al empezarlo |
 | Usar algo que aún no se ha abierto (9.1) | El servidor lo rechaza |
 | Ganas un premio de algo que aún no tienes abierto | Se guarda y se entrega al abrirlo |
-| Vender tu última copia o una Leyenda | El servidor lo rechaza |
 | Te sale el Oro de un personaje que ya tienes en nivel 4 | Se queda en nivel 4 y gana el marco dorado |
 
 ---

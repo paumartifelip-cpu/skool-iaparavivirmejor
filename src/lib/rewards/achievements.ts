@@ -64,7 +64,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { code: "reto-10", emoji: "🏆", name: "Campeón de retos", desc: "Completa 10 retos semanales", xp: 100, tier: "diamante", progress: n((s) => s.weeklyWins, 10) },
   // Coleccionar
   { code: "coleccionista", emoji: "🎴", name: "Coleccionista", desc: "Consigue 5 personajes", xp: 25, tier: "plata", progress: n((s) => s.cards, 5) },
-  { code: "album-lleno", emoji: "🏆", name: "Media colección", desc: "Consigue 25 personajes", xp: 100, tier: "diamante", progress: n((s) => s.cards, 25) },
+  { code: "album-lleno", emoji: "🏆", name: "Medio álbum", desc: "Consigue 25 personajes", xp: 100, tier: "diamante", progress: n((s) => s.cards, 25) },
   // Constancia
   { code: "racha-3", emoji: "🔥", name: "En llamas", desc: "Entra 3 días seguidos", xp: 5, tier: "bronce", progress: n((s) => s.bestStreak, 3) },
   { code: "racha-7", emoji: "⚡", name: "Semana perfecta", desc: "Entra 7 días seguidos", xp: 15, tier: "plata", progress: n((s) => s.bestStreak, 7) },

@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Coin from "@/components/rewards/coins/Coin";
-import { vmBuyBundle, vmBuyCharacter, vmBuyCopy, vmBuyExtra, vmBuyPack, vmBuyProtector } from "@/lib/core/client-actions";
+import { vmBuyBundle, vmBuyCharacter, vmBuyExtra, vmBuyPack, vmBuyProtector } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
-import { KIND_COLOR, KIND_NAME, PRICE_BANDS } from "@/lib/game/vm-rules";
+import { KIND_COLOR, KIND_NAME, TIERS, type Tier } from "@/lib/game/vm-rules";
 import type { ShopChar } from "@/lib/game/vm-cards";
 
 type Prices = {
@@ -20,8 +20,12 @@ type Prices = {
   off: number;
 };
 
-// Estanterías por precio: de los muy baratos a los carísimos
-const bandOf = (full: number) => PRICE_BANDS.find((b) => full < b.max)!.id;
+// Estanterías por forma: Normal, Plata y Oro (los Iconos solo salen en sobres)
+const SHELVES: { id: Tier; title: string }[] = [
+  { id: "comun", title: "⚪ Normales" },
+  { id: "plata", title: "🥈 Plata" },
+  { id: "oro", title: "🥇 Oro" },
+];
 const POS = "50% 12%"; // las caras están arriba: que no se corten las cabezas
 
 /** Precio con la moneda de oro de la escuela. */
@@ -59,8 +63,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
       }
     });
   }
-  const buyChar = (c: ShopChar) => buy(() => vmBuyCharacter(c.id), `🔒 ${c.name} es tuyo. Se despierta cuando acabes «${c.course}».`);
-  const buyCopy = (c: ShopChar) => buy(() => vmBuyCopy(c.id), `Copia de ${c.name} comprada: úsala para subirlo de nivel.`);
+  const buyChar = (c: ShopChar) => buy(() => vmBuyCharacter(c.id), `¡${c.name} es tuyo! Su habilidad ya cuenta.`);
 
   return (
     <div className="space-y-12">
@@ -70,7 +73,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
           {[
             ["#destacado", "Destacado"],
             ["#sobres", "Sobres y ventajas"],
-            ...PRICE_BANDS.filter((b) => chars.some((c) => bandOf(c.full) === b.id)).map((b) => [`#${b.id}`, b.title.slice(b.title.indexOf(" ") + 1)]),
+            ...SHELVES.filter((b) => chars.some((c) => c.tier === b.id)).map((b) => [`#${b.id}`, b.title.slice(b.title.indexOf(" ") + 1)]),
           ].map(([href, label]) => (
             <a key={href} href={href} className="shrink-0 rounded-full px-4 py-2 text-[14px] font-medium text-white/70 transition hover:bg-white/10 hover:text-white">
               {label}
@@ -135,7 +138,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
           art={<span className="text-[64px]">🎁</span>}
           bg="linear-gradient(150deg,#2a3d8f,#1a1450)"
           title="Sobre"
-          sub="Copias, monedas y, con suerte, un Oro o un Icono"
+          sub="Un personaje del juego. Con suerte, un Oro o un Icono"
           price={prices.pack}
           coins={coins}
           pending={pending}
@@ -156,9 +159,9 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
         <Item
           art={<span className="text-[64px] drop-shadow-[0_0_24px_rgba(255,214,10,.8)]">✨</span>}
           bg="linear-gradient(150deg,#8a5d00,#3a2400)"
-          tag="Oro seguro"
+          tag="Oro o Icono"
           title="Sobre dorado"
-          sub="Un personaje Oro seguro: nivel 3 y marco dorado"
+          sub="Un personaje de Oro seguro (o, con suerte, un Icono)"
           price={prices.gold}
           coins={coins}
           pending={pending}
@@ -188,9 +191,9 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
         />
       </Shelf>
 
-      {/* Cromos de los cursos, por tipo */}
-      {PRICE_BANDS.map((r) => {
-        const list = chars.filter((c) => bandOf(c.full) === r.id);
+      {/* Personajes del juego, por forma */}
+      {SHELVES.map((r) => {
+        const list = chars.filter((c) => c.tier === r.id);
         if (!list.length) return null;
         return (
           <Shelf key={r.id} id={r.id} title={r.title} count={list.length}>
@@ -201,7 +204,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
         );
       })}
 
-      <p className="text-center text-[14px] text-white/45">El personaje que compras juega contigo desde el primer momento. Acaba su curso y además te llevas su certificado 🎓.</p>
+      <p className="text-center text-[14px] text-white/45">Su habilidad cuenta desde que lo compras. Los Iconos no se venden: solo salen en sobres. Los personajes del álbum se consiguen acabando cursos.</p>
 
       {/* Ficha del producto */}
       {product &&
@@ -218,8 +221,8 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
                 <button type="button" onClick={() => setOpen(null)} className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/10 text-[18px] hover:bg-white/20" aria-label="Cerrar">
                   ×
                 </button>
-                <p className="text-[13px] font-medium uppercase tracking-[.18em] text-white/45">
-                  Personaje
+                <p className="text-[13px] font-medium uppercase tracking-[.18em]" style={{ color: TIERS[product.tier].color }}>
+                  {TIERS[product.tier].emoji} Personaje {TIERS[product.tier].name}
                 </p>
                 <h2 className="mt-2 text-[34px] font-semibold leading-[1.05] tracking-[-0.03em]">{product.name}</h2>
                 <div className="mt-5 rounded-[18px] bg-white/[.06] p-4 ring-1 ring-white/10">
@@ -227,11 +230,8 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
                     {KIND_NAME[product.kind]} · {product.ability}
                   </p>
                   <p className="mt-1 text-[16px] text-white/85">{product.text}</p>
-                  <p className="mt-2 text-[13px] text-white/45">Sube con el nivel del personaje.</p>
                 </div>
-                <p className="mt-4 text-[14px] text-white/60">
-                  Del curso «{product.course}». {product.state === "libre" ? "Juega contigo desde que lo compras." : ""}
-                </p>
+                {product.state === "libre" && <p className="mt-4 text-[14px] text-white/60">Su habilidad cuenta desde que lo compras.</p>}
                 <div className="mt-auto pt-6">
                   {product.state === "libre" && (
                     <>
@@ -250,20 +250,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
                       </button>
                     </>
                   )}
-                  {product.state === "candado" && <p className="rounded-[16px] bg-white/[.06] p-4 text-center text-[15px] text-white/70">🔒 Ya es tuyo. Acaba «{product.course}» para despertarlo.</p>}
-                  {product.state === "tienes" && (
-                    <>
-                      <p className="mb-3 text-[15px] text-[#30d158]">✓ Está en tu colección</p>
-                      <button
-                        type="button"
-                        disabled={pending || coins < product.copyPrice}
-                        onClick={() => buyCopy(product)}
-                        className="flex w-full items-center justify-center gap-2 rounded-full bg-white/10 py-4 text-[17px] font-semibold transition hover:bg-white/20 disabled:opacity-40"
-                      >
-                        Comprar una copia · <Price n={product.copyPrice} size={17} />
-                      </button>
-                    </>
-                  )}
+                  {product.state === "tienes" && <p className="text-[15px] text-[#30d158]">✓ Ya es tuyo: su habilidad ya cuenta</p>}
                 </div>
               </div>
             </div>
@@ -350,12 +337,11 @@ function CharTile({ c, off, onOpen }: { c: ShopChar; off: number; onOpen: () => 
             fill
             sizes="190px"
             unoptimized
-            className={`object-cover transition duration-500 group-hover:scale-105 ${c.state === "candado" ? "opacity-50 grayscale" : ""}`}
+            className="object-cover transition duration-500 group-hover:scale-105"
             style={{ objectPosition: POS }}
           />
         )}
         {c.deal && c.state === "libre" && <span className="absolute left-2 top-2 rounded-md bg-[#0a72ef] px-1.5 py-0.5 text-[12px] font-bold">−{Math.round(off * 100)} %</span>}
-        {c.state === "candado" && <span className="absolute left-2 top-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[12px] font-bold">🔒 Comprado</span>}
       </span>
       <span className="mt-2.5 block truncate text-[15px] font-medium">{c.name}</span>
       <span className="block truncate text-[12.5px]" style={{ color: KIND_COLOR[c.kind] }}>
@@ -367,8 +353,6 @@ function CharTile({ c, off, onOpen }: { c: ShopChar; off: number; onOpen: () => 
             {c.deal && <s className="text-white/40">{c.full}</s>}
             <Price n={c.price} />
           </>
-        ) : c.state === "tienes" ? (
-          <span className="text-white/55">En tu colección</span>
         ) : (
           <span className="text-white/55">Ya es tuyo</span>
         )}

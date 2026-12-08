@@ -196,7 +196,7 @@ export default function LessonQuiz({
               href="/album"
               className="mt-2 inline-block text-[14px] font-semibold underline"
             >
-              Verlo en tu colección →
+              Verlo en tu álbum →
             </Link>
           </div>
         )}

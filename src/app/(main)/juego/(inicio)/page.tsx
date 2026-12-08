@@ -28,7 +28,7 @@ import {
   weakest,
   worldNews,
 } from "@/lib/game/vm";
-import { applyProtectors, autoFive, pendingIntros, protectorsOf } from "@/lib/game/vm-cards";
+import { applyProtectors, pendingIntros, protectorsOf } from "@/lib/game/vm-cards";
 import { duoState } from "@/lib/game/vm-duo";
 import { DECAY_AFTER_DAYS, QUESTIONS, TEAMS } from "@/lib/game/vm-rules";
 import { flag } from "@/lib/game/world-rules";
@@ -47,10 +47,7 @@ export default async function JuegoPage() {
   const [, team, open] = await Promise.all([vmTick(15_000), member, member.then(() => unlocksOf(user))]);
   const now = serverTime();
   // Primero lo que apunta cosas; luego todo lo que se lee va a la vez (cada consulta no espera a la anterior).
-  await Promise.all([
-    open.personajes ? autoFive(user.id) : null,
-    open.racha && team ? applyProtectors(user.id, mondayOf(new Date(now).toISOString().slice(0, 10))) : null,
-  ]);
+  if (open.racha && team) await applyProtectors(user.id, mondayOf(new Date(now).toISOString().slice(0, 10)));
   const [view, done, max, approved, defenses, waitingRows, playing, news, recent, powers, streakInfo, protectors, notices, unlockScreens, intros, goal, quiet, duo, mates, joined] =
     await Promise.all([
       mapView(team),

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/auth";
-import { schoolHasTests } from "@/lib/rewards/holo";
 import { ATTACKS_PER_DAY, DECAY_AFTER_DAYS, DEFEND_HOURS, QUESTIONS, WIN_FREE, WIN_FREE_NEW } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Cómo se juega" };
@@ -8,7 +7,6 @@ export const metadata = { title: "Cómo se juega" };
 /** Las reglas de La vuelta al mundo en una página, con frases cortas. */
 export default async function ComoPage() {
   await requireUser();
-  const hasTests = await schoolHasTests();
   const steps: [string, string, string[]][] = [
     ["🌍", "El objetivo", ["Hay 4 equipos. Cada uno quiere pintar el mundo de su color.", "Todo el mundo está en juego. Cuanta menos gente juega, menos victorias pide cada país."]],
     [
@@ -44,11 +42,9 @@ export default async function ComoPage() {
       "🃏",
       "Personajes",
       [
-        "Llevas 5. Sus habilidades te ayudan mientras juegas: quitar una respuesta mala, más segundos, que la última valga doble…",
-        "Cada personaje tiene su escalera: Normal → Oro → Icono.",
-        hasTests
-          ? "Sube a Oro aprobando todos los tests de su curso (o con copias). A Icono, con copias o con mucha suerte en un sobre."
-          : "Sube a Oro y a Icono juntando copias repetidas (o con mucha suerte en un sobre).",
+        "Hay dos clases. Los del álbum son los de los cursos: los consigues acabando el curso y te dan monedas cada día.",
+        "Los del juego salen en sobres y en la tienda. Cada uno tiene una habilidad y cuentan todos: quitar una respuesta mala, más segundos, que una victoria valga doble…",
+        "Cada uno es Normal, Plata, Oro o Icono para siempre. Cuanto más raro, mejor habilidad. Si te sale uno repetido, te da monedas.",
       ],
     ],
     [
@@ -57,7 +53,7 @@ export default async function ComoPage() {
       [
         "Tu pasaporte: tu nivel del 01 al 100. Sube aprendiendo y jugando, y cada nivel trae un premio.",
         "Tus monedas: para la tienda. Nunca dinero real.",
-        "La escalera de cada personaje.",
+        "Tus personajes: los del álbum dan monedas y los del juego, habilidades.",
       ],
     ],
   ];

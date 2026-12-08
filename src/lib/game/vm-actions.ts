@@ -7,8 +7,9 @@ import { balanceOf } from "@/lib/rewards/coins";
 import { db } from "@/lib/core/db";
 import { guard, UserError } from "@/lib/core/errors";
 import { limit } from "@/lib/auth/rate-limit";
-import { answerStep, currentStep, cutOption, ensureMember, requireUnlock, startAttack, vmTick } from "@/lib/game/vm";
-import { buyBundle, buyCharacter, buyCopy, buyExtraAttack, buyPack, buyProtector, giftCopy, markIntros, openOnePack, saveFive, sellCopy, upgrade } from "@/lib/game/vm-cards";
+import { answerStep, currentStep, cutOption, requireUnlock, startAttack, vmTick } from "@/lib/game/vm";
+import { buyBundle, buyCharacter, buyExtraAttack, buyPack, buyProtector, markIntros, openOnePack } from "@/lib/game/vm-cards";
+import { claimAlbum } from "@/lib/game/vm-album";
 import { isTeam } from "@/lib/game/vm-rules";
 import { duoAnswer, duoInvite, duoLeave } from "@/lib/game/vm-duo";
 import { buyCity, claimCities } from "@/lib/game/vm-cities";
@@ -118,45 +119,12 @@ async function vmBuyProtectorImpl() {
   return { balance: await balanceOf(user.id) };
 }
 
-async function vmSellImpl(cardId: string) {
+async function vmClaimAlbumImpl() {
   const user = await player();
-  await requireUnlock(user, "tienda");
-  const got = await sellCopy(user.id, String(cardId));
+  const r = await claimAlbum(user.id);
   revalidatePath("/juego");
-  return { got, balance: await balanceOf(user.id) };
-}
-
-async function vmBuyCopyImpl(cardId: string) {
-  const user = await player();
-  await requireUnlock(user, "tienda");
-  const paid = await buyCopy(user.id, String(cardId));
-  revalidatePath("/juego");
-  return { paid, balance: await balanceOf(user.id) };
-}
-
-async function vmUpgradeImpl(cardId: string) {
-  const user = await player();
-  await requireUnlock(user, "personajes");
-  const level = await upgrade(user.id, String(cardId));
-  revalidatePath("/juego");
-  return { level, balance: await balanceOf(user.id) };
-}
-
-async function vmGiftImpl(toId: string, cardId: string) {
-  const user = await player();
-  await requireUnlock(user, "social");
-  await giftCopy(user.id, String(toId), String(cardId));
-  revalidatePath("/juego");
-  return true;
-}
-
-async function vmSaveFiveImpl(ids: string[]) {
-  const user = await player();
-  await requireUnlock(user, "personajes");
-  await ensureMember(user);
-  await saveFive(user.id, ids);
-  revalidatePath("/juego");
-  return true;
+  revalidatePath("/album");
+  return { ...r, balance: await balanceOf(user.id) };
 }
 
 async function vmDuoInviteImpl(toId: string) {
@@ -275,23 +243,11 @@ export async function vmBuyCity(...a: Parameters<typeof vmBuyCityImpl>) {
 export async function vmClaimCities(...a: Parameters<typeof vmClaimCitiesImpl>) {
   return guard(vmClaimCitiesImpl, a);
 }
+export async function vmClaimAlbum(...a: Parameters<typeof vmClaimAlbumImpl>) {
+  return guard(vmClaimAlbumImpl, a);
+}
 export async function vmBuyProtector(...a: Parameters<typeof vmBuyProtectorImpl>) {
   return guard(vmBuyProtectorImpl, a);
-}
-export async function vmSell(...a: Parameters<typeof vmSellImpl>) {
-  return guard(vmSellImpl, a);
-}
-export async function vmBuyCopy(...a: Parameters<typeof vmBuyCopyImpl>) {
-  return guard(vmBuyCopyImpl, a);
-}
-export async function vmUpgrade(...a: Parameters<typeof vmUpgradeImpl>) {
-  return guard(vmUpgradeImpl, a);
-}
-export async function vmGift(...a: Parameters<typeof vmGiftImpl>) {
-  return guard(vmGiftImpl, a);
-}
-export async function vmSaveFive(...a: Parameters<typeof vmSaveFiveImpl>) {
-  return guard(vmSaveFiveImpl, a);
 }
 export async function vmDuoInvite(...a: Parameters<typeof vmDuoInviteImpl>) {
   return guard(vmDuoInviteImpl, a);

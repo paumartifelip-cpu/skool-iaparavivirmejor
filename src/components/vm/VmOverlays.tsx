@@ -7,7 +7,7 @@ import { vmSeen } from "@/lib/core/client-actions";
 import { haptic, sounds } from "@/lib/core/fx";
 
 type Unlock = { code: string; emoji: string; title: string; text: string };
-type Intro = { id: string; name: string; image: string | null; text: string | null; version: string };
+type Intro = { id: string; name: string; image: string | null; text: string | null; rarity: string; tier: string };
 const noop = () => () => {};
 
 /**
@@ -22,7 +22,7 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
   useEffect(() => {
     if (!mounted || !cur) return;
     const t = setTimeout(() => {
-      if (cur.kind === "c" && cur.c.version === "leyenda") sounds.legendary();
+      if (cur.kind === "c" && cur.c.rarity === "icono") sounds.legendary();
       else sounds.fanfare();
       haptic([20, 40, 30]);
     }, 150);
@@ -50,11 +50,11 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
         ) : (
           <>
             <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/50">
-              {cur.c.version === "leyenda" ? "👑 ¡Nuevo! · Icono" : cur.c.version === "oro" ? "✨ ¡Nuevo! · Oro" : "¡Nuevo!"}
+              ¡Nuevo! · {cur.c.tier}
             </p>
             <div
               className={`relative mx-auto mt-6 aspect-[3/4] w-[240px] overflow-hidden rounded-[28px] ring-2 ${
-                cur.c.version === "leyenda" ? "ring-[#bf5af2] shadow-[0_0_80px_rgba(191,90,242,.55)]" : cur.c.version === "oro" ? "ring-[#ffd60a] shadow-[0_0_60px_rgba(255,214,10,.4)]" : "ring-white/20"
+                cur.c.rarity === "icono" ? "ring-[#bf5af2] shadow-[0_0_80px_rgba(191,90,242,.55)]" : cur.c.rarity === "oro" ? "ring-[#ffd60a] shadow-[0_0_60px_rgba(255,214,10,.4)]" : "ring-white/20"
               }`}
             >
               {cur.c.image && <Image src={cur.c.image} alt="" fill sizes="240px" unoptimized className="object-cover" />}

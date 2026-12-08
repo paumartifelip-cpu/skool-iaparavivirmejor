@@ -7,7 +7,6 @@ import sanitizeHtml from "sanitize-html";
 import { db, newId, tx } from "@/lib/core/db";
 import { givePack, onLessonDone } from "@/lib/game/vm";
 import { difficultyOf } from "@/lib/courses/course-difficulty";
-import { awakenLocked } from "@/lib/game/vm-cards";
 import { guard, UserError } from "@/lib/core/errors";
 import { courseVisibleTo, lessonCourseFor } from "@/lib/auth/access";
 import { limit } from "@/lib/auth/rate-limit";
@@ -447,8 +446,6 @@ async function unlockCourseCard(userId: string, courseId: string): Promise<Unloc
   const unlockedId = had?.id ?? newId();
   if (had) await db.prepare("UPDATE user_cards SET earned_at = datetime('now') WHERE id = ?").run(unlockedId);
   else await db.prepare("INSERT INTO user_cards (id, user_id, card_id, earned_at) VALUES (?, ?, ?, datetime('now'))").run(unlockedId, userId, card.id);
-  // Si le salió en un sobre (Oro o Leyenda) con candado, se despierta con esa versión
-  await awakenLocked(userId, card.id);
   // Si ya había aprobado todos los tests del curso, sale holográfico desde el principio.
   await tryHoloCard(userId, courseId);
   const { id: _id, ...rest } = card;

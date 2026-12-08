@@ -2,7 +2,9 @@
 // Se aplica solo al arrancar si la versión guardada es más vieja (db.ts → ready()).
 // Las fechas se guardan como texto UTC «AAAA-MM-DD HH:MM:SS» (como siempre): datetime() y sqldate() lo mantienen.
 
-export const SCHEMA_VERSION = 3;
+import { charId, charImage, GAME_CHARACTERS } from "@/lib/game/vm-rules";
+
+export const SCHEMA_VERSION = 5;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -549,6 +551,11 @@ CREATE TABLE IF NOT EXISTS vm_city_claim (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
   day TEXT NOT NULL
 );
+-- El álbum da monedas cada día (5.1): el último día que se recogieron
+CREATE TABLE IF NOT EXISTS vm_album_claim (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+  day TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS path_open (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
   step TEXT NOT NULL,
@@ -606,7 +613,8 @@ CREATE INDEX IF NOT EXISTS idx_vm_duos_b ON vm_duos(b, status);
 CREATE OR REPLACE VIEW xp_events WITH (security_invoker = true) AS
       SELECT author_id AS user_id, 1 AS xp, created_at AS at, 'like' AS source FROM likes
       UNION ALL SELECT user_id, 2, completed_at, 'lesson' FROM lesson_progress
-      UNION ALL SELECT user_id, 10, unlocked_at, 'card' FROM user_cards
+      -- +10 por cada personaje del álbum (de curso); los del juego no dan (se sacan en sobres o se compran)
+      UNION ALL SELECT u.user_id, 10, u.unlocked_at, 'card' FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE k.course_id IS NOT NULL OR k.season IS NOT NULL
       UNION ALL SELECT user_id, 15, holo_at, 'holo' FROM user_cards WHERE holo_at IS NOT NULL
       UNION ALL SELECT user_id, xp, earned_at, 'achievement' FROM user_achievements
       UNION ALL SELECT user_id, xp, updated_at, 'quiz' FROM quiz_results WHERE xp > 0
@@ -642,6 +650,8 @@ DO $$ BEGIN
     INSERT INTO app_meta (key, value) VALUES ('pasaporte_niveles', '1');
   END IF;
 END $$;
+-- Los personajes del juego (5.3): la lista manda en vm-rules.ts (GAME_CHARACTERS). Cada uno con su forma y su habilidad.
+${gameCharsSql()}
 `;
 
 /**
@@ -667,3 +677,14 @@ BEGIN
   END IF;
 END $$;
 `;
+
+/** Da de alta (o pone al día) los personajes del juego desde la lista de vm-rules.ts. */
+function gameCharsSql() {
+  const q = (x: string) => `'${x.replace(/'/g, "''")}'`;
+  const rows = GAME_CHARACTERS.map(
+    (c, i) => `(${q(charId(c.slug))}, ${q(c.name)}, 'Personaje del juego', ${q(charImage(c))}, ${q(c.tier)}, ${q(c.ability)}, 1, ${900 + i})`,
+  );
+  return `INSERT INTO cards (id, name, description, image, rarity, ability, active, position) VALUES
+${rows.join(",\n")}
+ON CONFLICT (id) DO UPDATE SET name = excluded.name, description = excluded.description, image = excluded.image, rarity = excluded.rarity, ability = excluded.ability, active = 1, position = excluded.position;`;
+}

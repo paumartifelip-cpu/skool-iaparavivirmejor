@@ -229,7 +229,7 @@ export function PackOpening({
               ) : (
                 <>
                   <Link href="/album" className="rounded-full px-5 py-2.5 text-sm font-bold" style={{ background: "#fff", color: "#1b1240" }}>
-                    ⬆️ Subir de nivel en tu colección
+                    ⬆️ Subir de nivel en tu álbum
                   </Link>
                   {canAgain && onAgain && (
                     <button onClick={onAgain} className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-bold hover:bg-white/10">

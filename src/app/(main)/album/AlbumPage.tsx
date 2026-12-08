@@ -6,6 +6,7 @@ import { db } from "@/lib/core/db";
 import { allTestStatus } from "@/lib/rewards/holo";
 import { balanceOf } from "@/lib/rewards/coins";
 import { formatDate, siteUrl } from "@/lib/core/site";
+import { albumPending } from "@/lib/game/vm-album";
 
 export default async function AlbumPage({ userId }: { userId?: string }) {
   const me = await requireUser();
@@ -28,6 +29,7 @@ export default async function AlbumPage({ userId }: { userId?: string }) {
       isMe={owner.id === me.id}
       isAdmin={me.role === "admin"}
       balance={owner.id === me.id ? await balanceOf(me.id) : 0}
+      coins={owner.id === me.id ? await albumPending(me.id) : null}
       baseUrl={await siteUrl()}
     />
   );

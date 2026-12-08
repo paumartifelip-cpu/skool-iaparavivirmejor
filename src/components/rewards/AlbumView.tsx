@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { awardCard } from "@/lib/core/client-actions";
+import { useRouter } from "next/navigation";
+import { awardCard, vmClaimAlbum } from "@/lib/core/client-actions";
+import Coin from "@/components/rewards/coins/Coin";
+import { albumCoins } from "@/lib/game/vm-rules";
 import { sounds } from "@/lib/core/fx";
 import AlbumLogo from "@/components/rewards/AlbumLogo";
 import Cromo, { RARITY } from "@/components/rewards/Cromo";
@@ -33,7 +36,8 @@ export type AlbumItem = {
   done: number;
 };
 
-type Filter = "todos" | "tengo" | "faltan" | "especiales";
+type Filter = "todos" | "tengo" | "faltan";
+type AlbumCoins = { cards: number; perDay: number; iman: number; days: number; coins: number };
 
 const RANK: Record<string, number> = { oro: 3, plata: 2, comun: 1 };
 const RARITY_COLOR: Record<string, string> = { oro: "#ffcd2e", plata: "#d7e0ea", comun: "#9fb3c8" };
@@ -45,6 +49,7 @@ export default function AlbumView({
   isAdmin,
   baseUrl,
   balance = 0,
+  coins = null,
 }: {
   cards: AlbumItem[];
   ownerName: string;
@@ -52,13 +57,31 @@ export default function AlbumView({
   isAdmin: boolean;
   baseUrl: string;
   balance?: number;
+  /** Lo que da tu álbum al día y lo que hay para recoger (solo en tu álbum). */
+  coins?: AlbumCoins | null;
 }) {
+  const router = useRouter();
+  const [claiming, startClaim] = useTransition();
+  const [claimMsg, setClaimMsg] = useState<string | null>(null);
+  function claim() {
+    setClaimMsg(null);
+    startClaim(async () => {
+      try {
+        const r = await vmClaimAlbum();
+        sounds.coins();
+        setClaimMsg(`+${r.coins} monedas`);
+        router.refresh();
+      } catch (e) {
+        setClaimMsg((e as Error).message);
+      }
+    });
+  }
   const [filter, setFilter] = useState<Filter>("todos");
   const [open, setOpen] = useState<AlbumItem | null>(null);
   const owned = cards.filter((c) => c.unlocked_id);
   const pct = cards.length ? Math.round((owned.length / cards.length) * 100) : 0;
   const shown = cards.filter((c) =>
-    filter === "tengo" ? c.unlocked_id : filter === "faltan" ? !c.unlocked_id : filter === "especiales" ? !c.course_id : true,
+    filter === "tengo" ? c.unlocked_id : filter === "faltan" ? !c.unlocked_id : true,
   );
   const holos = owned.filter((c) => c.holo).length;
   // El cromo destacado arriba: al principio, tu mejor cromo (o el que tienes más cerca de conseguir)
@@ -88,11 +111,11 @@ export default function AlbumView({
             <AlbumLogo size={26} />
             <span className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#5eb0ff]">Personajes</span>
           </div>
-          <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">{isMe ? "Mi colección" : `Colección de ${ownerName}`}</h1>
+          <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">{isMe ? "Mi álbum" : `Álbum de ${ownerName}`}</h1>
           <div className="mt-3 flex flex-wrap gap-2">
             {[
               { n: owned.length, label: owned.length === 1 ? "personaje" : "personajes", color: "#ffffff" },
-              { n: holos, label: "en Oro (curso aprobado entero)", color: "#ffd60a" },
+              { n: holos, label: "dorados (curso aprobado entero: dan el doble)", color: "#ffd60a" },
             ].map((x) => (
               <span key={x.label} className="inline-flex items-center gap-2 rounded-full bg-white/[.07] px-3.5 py-1.5 text-[13px] ring-1 ring-white/10">
                 <span
@@ -107,6 +130,23 @@ export default function AlbumView({
             ))}
           </div>
         </div>
+        {coins && (
+          <div className="flex flex-wrap items-center gap-3 rounded-[22px] bg-[#ffd60a]/10 px-5 py-4 ring-1 ring-[#ffd60a]/30">
+            <span>
+              <span className="flex items-center gap-1.5 text-[17px] font-semibold">
+                Tu álbum da <Coin size={17} /> {coins.perDay} al día
+              </span>
+              <span className="block text-[13px] text-white/60">
+                {claimMsg ?? (coins.cards ? "Se guardan 3 días: ven a recogerlas." : "Acaba un curso: cada personaje da monedas cada día.")}
+              </span>
+            </span>
+            {coins.coins > 0 && (
+              <button type="button" onClick={claim} disabled={claiming} className="flex items-center gap-1.5 rounded-full bg-[#ffd60a] px-5 py-2.5 text-[15px] font-semibold text-black disabled:opacity-50">
+                Recoger <Coin size={15} /> {coins.coins}
+              </button>
+            )}
+          </div>
+        )}
         {isAdmin && (
           <Link href="/album/gestionar" className="rounded-full bg-white/10 px-4 py-2 text-[14px] font-medium hover:bg-white/20">
             ⚙️ Personajes especiales
@@ -121,7 +161,6 @@ export default function AlbumView({
             ["todos", "Todos", cards.length],
             ["tengo", "Conseguidos", owned.length],
             ["faltan", "Por conseguir", cards.length - owned.length],
-            ["especiales", "Especiales", cards.filter((c) => !c.course_id).length],
           ] as [Filter, string, number][]
         ).map(([f, label, n]) => (
           <button
@@ -137,7 +176,7 @@ export default function AlbumView({
 
       {shown.length === 0 ? (
         <p className="mt-8 rounded-[22px] bg-white/[.05] p-10 text-center text-white/60 ring-1 ring-white/10">
-          {filter === "especiales" ? "Todavía no hay personajes especiales." : "No hay personajes aquí."}
+          No hay personajes aquí.
         </p>
       ) : (
         <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
@@ -198,12 +237,16 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
           </p>
           <h2 className="mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{got ? card.name : "Personaje por descubrir"}</h2>
           <p className="mt-2 text-[17px] text-white/70">{card.course_title ?? "Personaje especial"}</p>
-          {got && card.ability && card.holo && <p className="mt-4 max-w-[520px] text-[16px] leading-relaxed text-white/85">✨ {card.ability}</p>}
+          {card.course_id && (
+            <p className="mt-4 flex items-center gap-1.5 text-[16px] text-white/85">
+              {got ? "Te da" : "Da"} <Coin size={16} /> {albumCoins(card.total, got && card.holo)} {albumCoins(card.total, got && card.holo) === 1 ? "moneda" : "monedas"} al día
+              {got && card.holo ? " (dorado: el doble)" : ""}
+            </p>
+          )}
 
           {got ? (
             <p className="mt-4 text-[15px] text-white/60">
               {isMe ? "Lo conseguiste" : `${ownerName} lo consiguió`} el {card.unlocked_date}
-              {card.level ? ` · nivel ${card.level}` : ""}
             </p>
           ) : card.course_id && card.total > 0 ? (
             <div className="mt-5 max-w-[420px]">
@@ -322,7 +365,7 @@ function CardModal({
                   </div>
                   {card.course_id && !card.earned && card.total > 0 && (
                     <div className="rounded-xl bg-page p-4">
-                      <p className="font-medium">Ya juega contigo. Acaba el curso para conseguir tu certificado: llevas {card.done} de {card.total} lecciones.</p>
+                      <p className="font-medium">Acaba el curso para conseguir tu certificado: llevas {card.done} de {card.total} lecciones.</p>
                       <Link href={`/classroom/${card.course_id}`} className="mt-3 inline-block font-medium underline">
                         Ir al curso →
                       </Link>
@@ -375,32 +418,27 @@ function CardModal({
   );
 }
 
-/** Habilidad especial: oculta hasta que el cromo es holográfico (curso terminado + todos sus tests aprobados). */
+/** Lo que da en monedas cada día; aprobando todos los tests del curso, el doble (5.1). */
 function AbilityBox({ card, isMe }: { card: AlbumItem; isMe: boolean }) {
+  const base = albumCoins(card.total, false);
   if (card.holo) {
     return (
       <div className="rounded-xl bg-[linear-gradient(135deg,#ffe3f4,#fff6d6,#ddfff2,#e0efff,#f0e3ff)] p-4 text-[#3b2a55]">
-        <p className="text-[13px] font-bold uppercase tracking-wider">
-          ✨ Personaje Oro · Habilidad especial
-        </p>
-        <p className="mt-1 text-[16px] font-medium">
-          {card.ability || "Este personaje aún no tiene habilidad."}
-        </p>
+        <p className="text-[13px] font-bold uppercase tracking-wider">✨ Dorado · curso aprobado entero</p>
+        <p className="mt-1 text-[16px] font-medium">Da {base * 2} monedas al día (el doble).</p>
       </div>
     );
   }
-  // Si su curso no tiene tests, no se promete nada que hoy no se pueda conseguir.
-  if (card.tests === 0) return null;
   const who = isMe ? "Aprueba" : "Cuando apruebe";
   return (
     <div className="rounded-xl border border-dashed border-[#e2b54a] bg-[#fffbeb] p-4">
-      <p className="text-[13px] font-bold uppercase tracking-wider text-[#b8740b]">
-        🔒 Habilidad especial oculta
-      </p>
-      <p className="mt-1 text-[15px] text-ink-2">
-        {`${who} todos los tests del curso (${card.tests_passed} de ${card.tests}) y el personaje sube a Oro, desbloquea la habilidad y da +15 monedas.`}
-        {!card.unlocked_id && " Primero hay que terminar el curso."}
-      </p>
+      <p className="text-[13px] font-bold uppercase tracking-wider text-[#b8740b]">🪙 Da {base} {base === 1 ? "moneda" : "monedas"} al día</p>
+      {card.tests > 0 && (
+        <p className="mt-1 text-[15px] text-ink-2">
+          {`${who} todos los tests del curso (${card.tests_passed} de ${card.tests}) y se vuelve dorado: da el doble y +15 monedas.`}
+          {!card.unlocked_id && " Primero hay que terminar el curso."}
+        </p>
+      )}
     </div>
   );
 }

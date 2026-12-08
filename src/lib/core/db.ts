@@ -264,23 +264,6 @@ async function setup() {
   });
 }
 
-/** Los 13 primeros personajes especiales (no van ligados a un curso). Cada uno con su habilidad. */
-const SPECIALS: [string, string, string][] = [
-  ["robin-bolsillos", "Robin Bolsillos", "golpe"],
-  ["duplicata", "Duplicata", "doble"],
-  ["tere-vancha", "Tere Vancha", "revancha"],
-  ["ramiro-todo", "Ramiro Todo", "vista"],
-  ["otto-vez", "Otto Vez", "extra"],
-  ["paco-raza", "Paco Raza", "muralla"],
-  ["leo-mucho", "Leo Mucho", "estudio"],
-  ["paco-ciencia", "Paco Ciencia", "tiempo"],
-  ["lola-pista", "Lola Pista", "vigia"],
-  ["salva-dora", "Salva Dora", "salvavidas"],
-  ["pepe-seta", "Pepe Seta", "botin"],
-  ["fortu-nata", "Fortu Nata", "suerte"],
-  ["juan-todos", "Juan Todos", "equipo"],
-];
-
 async function seed() {
   if (!(await db.prepare("SELECT 1 FROM community WHERE id = 1").get())) {
     await db
@@ -324,12 +307,7 @@ async function seed() {
       await db.prepare("INSERT INTO categories (id, name, emoji, position, admins_only) VALUES (?, ?, ?, ?, ?)").run(newId(), name, emoji, i, adminsOnly);
   }
 
-  for (const [i, [slug, name, ab]] of SPECIALS.entries())
-    await db
-      .prepare(
-        "INSERT INTO cards (id, course_id, name, description, image, rarity, ability, active, position) VALUES (?, NULL, ?, 'Personaje especial de La vuelta al mundo', ?, 'plata', ?, 1, ?) ON CONFLICT DO NOTHING",
-      )
-      .run(`esp-${slug}`, name, `/seed/personajes/${slug}.webp`, ab, 900 + i);
+  // Los personajes del juego se dan de alta en el esquema (db-schema.ts, desde GAME_CHARACTERS de vm-rules.ts).
 
   // Un cromo por cada curso que todavía no lo tenga (los de «próximamente», sin activar)
   const missing = (await db

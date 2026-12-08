@@ -1,6 +1,6 @@
 /**
  * Fondo de consola «de día» para todas las páginas de dentro: luces suaves de color y una trama de puntos.
- * Las pantallas oscuras (Juego, Colección, vista Cine) lo tapan con su propia noche.
+ * Las pantallas oscuras (Juego, Álbum, vista Cine) lo tapan con su propia noche.
  */
 export default function LightBackdrop() {
   return (

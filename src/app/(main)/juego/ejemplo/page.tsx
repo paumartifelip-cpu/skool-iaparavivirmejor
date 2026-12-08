@@ -5,9 +5,9 @@ import VmHome from "@/components/vm/VmHome";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { GOALS } from "@/lib/game/game-path";
-import { abilityOf, mapView, WORLD } from "@/lib/game/vm";
+import { mapView, WORLD } from "@/lib/game/vm";
 import { citiesOf } from "@/lib/game/vm-city-names";
-import { abilityText, cityCoins, PRIZE, prizeMult, rankFor, rankName, rankXp, scaled, TEAM_IDS, TEAMS, XP, type TeamId } from "@/lib/game/vm-rules";
+import { abilityText, cityCoins, GAME_CHAR, TIER_ORDER, TIERS, PRIZE, prizeMult, rankFor, rankName, rankXp, scaled, TEAM_IDS, TEAMS, XP, type TeamId } from "@/lib/game/vm-rules";
 import { flag } from "@/lib/game/world-rules";
 
 export const metadata = { title: "Ejemplo: un alumno a los 6 meses" };
@@ -68,20 +68,17 @@ export default async function EjemploPage() {
   const rn = rankName(rank);
   const pct = rank + 1 >= 100 ? 100 : ((xp - rankXp(rank)) / (rankXp(rank + 1) - rankXp(rank))) * 100;
 
-  // Sus personajes: de verdad, pero elegidos al azar fijo (27 de todos)
-  const all = await db
-      .prepare(
-        `SELECT k.id, k.name, COALESCE(k.image, c.cover) AS image, k.rarity, k.ability, c.shelf, k.course_id
-       FROM cards k LEFT JOIN courses c ON c.id = k.course_id WHERE k.active = 1 AND (k.course_id IS NULL OR c.published = 1)`,
-      )
-      .all() as { id: string; name: string; image: string | null; rarity: string; ability: string; shelf: string | null; course_id: string | null }[];
-  const owned = [...all].sort((a, b) => hash(a.id) - hash(b.id)).slice(0, 27).map((c, i) => {
-    const level = i < 2 ? 5 : i < 6 ? 3 + (hash(c.id) % 2) : i < 14 ? 2 : 1;
-    const version = i === 0 ? "Icono" : i < 4 ? "Oro" : "Normal";
-    const ab = abilityOf(c);
-    return { ...c, level, version, text: ab ? abilityText(ab, level) : null, copies: hash(c.id + "c") % 4 };
-  });
-  const five = owned.slice(0, 5);
+  // Sus personajes del juego: de verdad, pero elegidos al azar fijo (14 de todos); y su álbum: 3 cursos acabados
+  const all = (await db.prepare("SELECT id, name, image FROM cards WHERE active = 1 AND course_id IS NULL").all() as { id: string; name: string; image: string | null }[]).filter(
+    (c) => GAME_CHAR[c.id],
+  );
+  const owned = [...all]
+    .sort((a, b) => hash(a.id) - hash(b.id))
+    .filter((c) => GAME_CHAR[c.id].tier !== "icono")
+    .slice(0, 14)
+    .map((c) => ({ ...c, g: GAME_CHAR[c.id], text: abilityText(GAME_CHAR[c.id].ability, GAME_CHAR[c.id].value) }))
+    .sort((a, b) => TIER_ORDER.indexOf(b.g.tier) - TIER_ORDER.indexOf(a.g.tier));
+  const best = owned.slice(0, 5);
 
   // Sus ciudades (en países de su equipo)
   const cities = mine
@@ -170,21 +167,21 @@ export default async function EjemploPage() {
         <VmHome countries={countries} myTeam={ME} almost={[]} canAttack={false} canReto={false} attacksLeft={0} admin={false} />
       </section>
 
-      {/* Mi equipo */}
+      {/* Sus personajes */}
       <section>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-[28px] font-bold tracking-[-0.02em]">Sus 5</h2>
+          <h2 className="text-[28px] font-bold tracking-[-0.02em]">Sus personajes del juego</h2>
           <p className="text-[15px] text-white/60">
-            Colección: {owned.length} de {all.length} personajes · 1 Icono · 3 Oro
+            {owned.length} de {all.length} · cuentan todos · y su álbum (3 cursos) le da unas {COURSES * 2} monedas al día
           </p>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {five.map((c) => (
-            <div key={c.id} className={`overflow-hidden rounded-[20px] bg-white/[.05] ring-2 ${c.version === "Icono" ? "ring-[#ff375f]" : c.version === "Oro" ? "ring-[#ffcd2e]" : "ring-white/10"}`}>
+          {best.map((c) => (
+            <div key={c.id} className="overflow-hidden rounded-[20px] bg-white/[.05] ring-2" style={{ ["--tw-ring-color" as string]: TIERS[c.g.tier].color }}>
               <div className="relative aspect-[3/4]">
                 {c.image && <Image src={c.image} alt={c.name} fill sizes="240px" unoptimized className="object-cover" />}
                 <span className="absolute left-2 top-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[12px] font-bold">
-                  {c.version === "Icono" ? "🌟 Icono" : c.version === "Oro" ? "✨ Oro" : "Normal"} · Nv {c.level}
+                  {TIERS[c.g.tier].emoji} {TIERS[c.g.tier].name}
                 </span>
               </div>
               <div className="p-3">
@@ -196,9 +193,8 @@ export default async function EjemploPage() {
         </div>
         <div className="mt-4 grid grid-cols-6 gap-2 sm:grid-cols-11">
           {owned.slice(5).map((c) => (
-            <div key={c.id} className="relative aspect-[3/4] overflow-hidden rounded-[12px] bg-white/[.05] ring-1 ring-white/10" title={`${c.name} · Nv ${c.level}`}>
+            <div key={c.id} className="relative aspect-[3/4] overflow-hidden rounded-[12px] bg-white/[.05] ring-1 ring-white/10" title={`${c.name} · ${c.text}`}>
               {c.image && <Image src={c.image} alt={c.name} fill sizes="100px" unoptimized className="object-cover" />}
-              {c.copies > 0 && <span className="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[11px] font-bold">×{c.copies}</span>}
             </div>
           ))}
         </div>

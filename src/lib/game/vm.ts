@@ -12,16 +12,12 @@ import type { Country } from "@/lib/game/world-rules";
 import {
   ABILITIES,
   abilityText,
-  abilityValue,
   ACTIVE_DAYS,
   ATTACKS_PER_DAY,
   CAPITALS,
-  CARD_ABILITY,
   DECAY_AFTER_DAYS,
   DEFEND_HOURS,
-  FIVE,
   GRACE_MS,
-  isAbility,
   isTeam,
   MAX_DAMAGE,
   maxDef,
@@ -38,11 +34,14 @@ import {
   questionPoints,
   RESCUE_HOURS,
   REVENGE_HOURS,
-  SHELF_ABILITY,
   startDefense,
   TEAM_IDS,
   TEAMS,
   UNLOCKS,
+  GAME_CHAR,
+  TIER_ORDER,
+  tierOf,
+  ruletaSlots,
   WIN_FREE,
   WIN_FREE_NEW,
   type AbilityId,
@@ -125,83 +124,46 @@ export async function isNewbie(userId: string) {
 
 // ---------- Personajes y habilidades ----------
 
-export type Power = { ability: AbilityId; value: number; level: number; card: string };
+export type Power = { ability: AbilityId; value: number; card: string };
 export type Powers = Partial<Record<AbilityId, Power>>;
 
 type CardRow = { id: string; name: string; image: string | null; focus: number; rarity: string; ability: string; shelf: string | null; course_id: string | null; course_title: string | null };
 
-const CARD_SQL = `SELECT k.id, k.name, COALESCE(k.image, c.cover) AS image, k.focus, k.rarity, k.ability, c.shelf, k.course_id, c.title AS course_title
-  FROM cards k LEFT JOIN courses c ON c.id = k.course_id`;
-
-/** Habilidad de un personaje: la suya si es especial; si es de curso, la de la familia de su curso. */
-export function abilityOf(card: { id?: string; ability: string; shelf: string | null }): AbilityId | null {
-  if (card.id && CARD_ABILITY[card.id]) return CARD_ABILITY[card.id];
-  if (isAbility(card.ability)) return card.ability;
-  return card.shelf && SHELF_ABILITY[card.shelf] ? SHELF_ABILITY[card.shelf] : null;
+/** Habilidad de un personaje: solo los del juego tienen (5.2). Los del álbum dan monedas. */
+export function abilityOf(card: { id?: string }): AbilityId | null {
+  return (card.id && GAME_CHAR[card.id]?.ability) || null;
 }
+/** El número de su habilidad (cada personaje del juego tiene el suyo, para siempre). */
+export const abilityNum = (id: string) => GAME_CHAR[id]?.value ?? 0;
 
-export type MyCard = CardRow & { level: number; copies: number; version: string; holo: boolean; ab: AbilityId | null; text: string | null };
+export type MyCard = CardRow & { holo: boolean; ab: AbilityId | null; text: string | null };
 
-/** Tus personajes despiertos, con su habilidad y nivel. */
+/** Tus personajes del juego, de mejor a peor (Icono, Oro, Plata, Normal). */
 export async function myCards(userId: string): Promise<MyCard[]> {
-  return (
-    await db
-            .prepare(
-              `SELECT k.id, k.name, COALESCE(k.image, c.cover) AS image, k.focus, k.rarity, k.ability, c.shelf, k.course_id, c.title AS course_title,
-                uc.level, uc.copies, uc.version, uc.holo_at IS NOT NULL AS holo
-         FROM user_cards uc JOIN cards k ON k.id = uc.card_id LEFT JOIN courses c ON c.id = k.course_id
-         WHERE uc.user_id = ? ORDER BY uc.level DESC, k.position`,
-            )
-            .all(userId) as (CardRow & { level: number; copies: number; version: string; holo: number })[]
-  ).map((r) => {
-    const ab = abilityOf(r);
-    return { ...r, holo: !!r.holo, ab, text: ab ? abilityText(ab, r.level) : null };
-  });
+  const rows = (await db
+    .prepare(
+      `SELECT k.id, k.name, COALESCE(k.image, c.cover) AS image, k.focus, k.rarity, k.ability, c.shelf, k.course_id, c.title AS course_title,
+         uc.holo_at IS NOT NULL AS holo
+       FROM user_cards uc JOIN cards k ON k.id = uc.card_id LEFT JOIN courses c ON c.id = k.course_id
+       WHERE uc.user_id = ? AND k.course_id IS NULL`,
+    )
+    .all(userId)) as (CardRow & { holo: number })[];
+  return rows
+    .filter((r) => GAME_CHAR[r.id])
+    .map((r) => {
+      const ab = abilityOf(r);
+      return { ...r, holo: !!r.holo, ab, text: ab ? abilityText(ab, abilityNum(r.id)) : null };
+    })
+    .sort((a, b) => TIER_ORDER.indexOf(tierOf(b.rarity)) - TIER_ORDER.indexOf(tierOf(a.rarity)) || a.name.localeCompare(b.name, "es"));
 }
 
-export async function lockedCards(userId: string) {
-  return await db
-      .prepare(`${CARD_SQL.replace("FROM cards k", ", l.version FROM vm_locked l JOIN cards k ON k.id = l.card_id")} WHERE l.user_id = ?`)
-      .all(userId) as (CardRow & { version: string })[];
-}
-
-/** Tus 5 tal cual están guardados: en tu equipo o, si no estás en ninguno (administradores), aparte. */
-export async function rawFive(userId: string): Promise<string> {
-  // Las dos a la vez; manda la del equipo.
-  const [team, solo] = await Promise.all([
-    db.prepare("SELECT five FROM vm_members WHERE user_id = ?").get(userId),
-    db.prepare("SELECT five FROM vm_five_solo WHERE user_id = ?").get(userId),
-  ]);
-  const r = (team ?? solo) as { five: string } | undefined;
-  return r?.five ?? "[]";
-}
-export async function writeFive(userId: string, ids: string[]) {
-  const json = JSON.stringify(ids);
-  if ((await db.prepare("UPDATE vm_members SET five = ? WHERE user_id = ?").run(json, userId)).changes === 0)
-    await db.prepare("INSERT INTO vm_five_solo (user_id, five) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET five = excluded.five").run(userId, json);
-}
-
-export async function fiveOf(userId: string): Promise<string[]> {
-  const r = { five: await rawFive(userId) };
-  try {
-    const ids = JSON.parse(r?.five ?? "[]");
-    return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string").slice(0, FIVE) : [];
-  } catch {
-    return [];
-  }
-}
-
-/** Habilidades de tus 5. Si hay varias iguales, solo cuenta la mejor (no se suman). */
+/** Las habilidades de todos tus personajes del juego. Si hay varias iguales, cuenta la más fuerte (no se suman). */
 export async function powersOf(userId: string): Promise<Powers> {
-  const [fiveIds, cards] = await Promise.all([fiveOf(userId), myCards(userId)]);
-  const five = new Set(fiveIds);
-  if (!five.size) return {};
   const out: Powers = {};
-  for (const c of cards) {
-    if (!five.has(c.id) || !c.ab) continue;
-    const value = abilityValue(c.ab, c.level);
-    const cur = out[c.ab];
-    if (!cur || value > cur.value || (value === cur.value && c.level > cur.level)) out[c.ab] = { ability: c.ab, value, level: c.level, card: c.name };
+  for (const c of await myCards(userId)) {
+    if (!c.ab) continue;
+    const value = abilityNum(c.id);
+    if (!out[c.ab] || value > out[c.ab]!.value) out[c.ab] = { ability: c.ab, value, card: c.name };
   }
   return out;
 }
@@ -1003,16 +965,30 @@ async function damageOf(a: AttackRow): Promise<number> {
       .prepare("SELECT 1 FROM vm_log WHERE country = ? AND from_team = ? AND at >= datetime('now', ?)")
       .get(a.country, a.team, `-${REVENGE_HOURS} hours`);
   if (lost) d += pv(p, "revancha");
+  // Dado: un tanto por ciento de contar +1 (siempre lo mismo para el mismo ataque)
+  if (pv(p, "dado") && roll(`dado:${a.id}`, 100) < pv(p, "dado")) d += 1;
   return Math.min(MAX_DAMAGE, d);
+}
+
+/** Un número de 0 a n-1 que sale siempre igual para la misma clave (así repetir no cambia la suerte). */
+function roll(key: string, n: number) {
+  let h = 2166136261;
+  for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return h % n;
 }
 
 /** Premios personales de una victoria o una derrota (4.6). */
 async function prize(userId: string | null, won: boolean, ref: string, powers: Powers, what: string) {
   if (!userId) return;
   const rank = await rankOf(userId);
+  // Madrugador: la primera partida del día da monedas, ganes o pierdas (una vez al día)
+  if (pv(powers, "madrugador")) await coins(userId, pv(powers, "madrugador"), `madru:${dayKey()}`, "Madrugador: tu primera partida del día");
   if (!won) return coins(userId, scaled(PRIZE.lose, rank), `lose:${ref}`, `Has participado: ${what}`);
   await givePack(userId, "victoria", ref);
-  await coins(userId, scaled(PRIZE.win, rank) + pv(powers, "botin"), `win:${ref}`, `Victoria: ${what}`);
+  // Ruleta: multiplica las monedas de la victoria (a veces nada, a veces mucho)
+  const spin = pv(powers, "ruleta") ? ruletaSlots(pv(powers, "ruleta"))[roll(`ruleta:${ref}`, 4)] : 1;
+  const won$ = scaled(PRIZE.win, rank) * spin + pv(powers, "botin");
+  await coins(userId, won$, `win:${ref}`, `Victoria: ${what}${spin !== 1 ? ` (Ruleta ×${spin})` : ""}`);
   // Equipo: cada compañero que ha jugado hoy recibe monedas (como mucho 20 al día por persona)
   const eq = pv(powers, "equipo");
   const team = await teamOf(userId);

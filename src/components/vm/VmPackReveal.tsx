@@ -5,15 +5,16 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fireworks, haptic, sounds } from "@/lib/core/fx";
+import { TIERS, type Tier } from "@/lib/game/vm-rules";
 
 export type Drop = {
-  kind: "copia" | "monedas" | "oro" | "leyenda" | "especial";
+  tier: Tier;
+  repeat: boolean;
   coins?: number;
-  card?: { name: string; image: string | null; text: string | null; locked: boolean; course?: string | null };
+  card: { name: string; image: string | null; ability: string; text: string };
 };
 
-const COLOR = { leyenda: "#bf5af2", oro: "#ffd60a", especial: "#64d2ff", copia: "#ffffff", monedas: "#ffd60a" } as const;
-const LABEL = { leyenda: "👑 Icono", oro: "✨ Oro", especial: "Personaje especial", copia: "Copia", monedas: "Monedas" } as const;
+const COLOR: Record<Tier, string> = { icono: "#bf5af2", oro: "#ffd60a", plata: "#c9d4e2", comun: "#ffffff" };
 
 /**
  * Abrir un sobre a pantalla completa: la carta entra boca abajo, tiembla cogiendo el color de lo que trae,
@@ -24,8 +25,8 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
   const [phase, setPhase] = useState<"charge" | "flip" | "done">("charge");
   const btn = useRef<HTMLButtonElement>(null);
   const flippedOnce = useRef(false);
-  const color = COLOR[drop.kind];
-  const big = drop.kind === "leyenda" || drop.kind === "oro";
+  const color = COLOR[drop.tier];
+  const big = drop.tier === "icono" || drop.tier === "oro";
 
   // La página de debajo se queda quieta (sin scroll) mientras está abierto
   useEffect(() => {
@@ -54,10 +55,10 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
     if (flippedOnce.current) return;
     flippedOnce.current = true;
     setPhase("flip");
-    if (drop.kind === "leyenda") {
+    if (drop.tier === "icono") {
       sounds.legendary();
       setTimeout(() => fireworks(5), 500);
-    } else if (drop.kind === "oro") sounds.shimmer();
+    } else if (drop.tier === "oro") sounds.shimmer();
     else sounds.impact();
     haptic([20, 40, 30]);
     setTimeout(() => setPhase("done"), 900);
@@ -94,7 +95,10 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
         </>
       )}
 
-      <p className={`relative h-5 text-[13px] font-medium uppercase tracking-[.22em] text-white/60 transition-opacity duration-500 ${phase === "done" ? "opacity-100" : "opacity-0"}`}>{LABEL[drop.kind]}</p>
+      <p className={`relative h-5 text-[13px] font-medium uppercase tracking-[.22em] text-white/60 transition-opacity duration-500 ${phase === "done" ? "opacity-100" : "opacity-0"}`}>
+        {TIERS[drop.tier].emoji} {TIERS[drop.tier].name}
+        {drop.repeat ? " · repetido" : " · ¡nuevo!"}
+      </p>
 
       {/* La carta */}
       <div className="vm-stage vm-enter relative mt-5">
@@ -108,13 +112,15 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
             </div>
             {/* Cara */}
             <div className="vm-face vm-face-front bg-[#0d1224]" style={{ boxShadow: `0 0 ${big ? 70 : 40}px -8px ${color}`, outline: `${big ? 3 : 1}px solid ${big ? color : "rgba(255,255,255,.15)"}` }}>
-              {drop.card?.image ? (
-                <>
-                  <Image src={drop.card.image} alt="" fill sizes="300px" unoptimized className={`object-cover ${drop.card.locked ? "grayscale" : ""}`} />
-                  {drop.card.locked && <span className="absolute inset-0 grid place-items-center bg-black/45 text-[56px]">🔒</span>}
-                </>
+              {drop.card.image ? (
+                <Image src={drop.card.image} alt="" fill sizes="300px" unoptimized className={`object-cover ${drop.repeat ? "opacity-60" : ""}`} />
               ) : (
                 <div className="grid h-full place-items-center bg-[radial-gradient(circle,#5a4500,#0d1224_70%)]"><Coin size={96} /></div>
+              )}
+              {drop.repeat && (
+                <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-black/70 py-3 text-[22px] font-semibold">
+                  +<Coin size={22} /> {drop.coins}
+                </span>
               )}
             </div>
           </div>
@@ -122,11 +128,13 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
       </div>
 
       <div className={`relative mt-6 min-h-[150px] max-w-[440px] text-center ${phase === "done" ? "vm-up" : "invisible"}`}>
-        <h2 className="text-[30px] font-semibold leading-tight tracking-[-0.03em]">{drop.kind === "monedas" ? `+${drop.coins} monedas` : drop.card?.name}</h2>
-        {drop.card?.locked ? (
-          <p className="mt-2 text-[16px] text-white/70">Acaba el curso «{drop.card.course}» para despertarlo.</p>
+        <h2 className="text-[30px] font-semibold leading-tight tracking-[-0.03em]">{drop.card.name}</h2>
+        {drop.repeat ? (
+          <p className="mt-2 text-[16px] text-white/70">Ya lo tenías: te llevas {drop.coins} monedas.</p>
         ) : (
-          drop.card?.text && <p className="mt-2 text-[16px] text-white/70">{drop.card.text[0].toUpperCase() + drop.card.text.slice(1)}.</p>
+          <p className="mt-2 text-[16px] text-white/70">
+            <b className="text-white">{drop.card.ability}:</b> {drop.card.text}.
+          </p>
         )}
         <button ref={btn} type="button" onClick={onClose} className="vm-white mt-6 rounded-full px-10 py-3.5 text-[17px] font-semibold">
           Seguir

@@ -40,7 +40,7 @@ function numbered<T extends Omit<Card, "number">>(rows: T[]): (T & { number: num
   return rows.map((r, i) => ({ ...r, number: i + 1 }));
 }
 
-/** Todos los cromos activos con el estado del usuario. */
+/** El álbum: los personajes de los cursos (y el de temporada) con el estado del usuario. Los del juego van aparte (Mis personajes). */
 export async function getAlbum(userId: string): Promise<AlbumCard[]> {
   const rows = await db
       .prepare(
@@ -51,7 +51,7 @@ export async function getAlbum(userId: string): Promise<AlbumCard[]> {
        FROM cards k
        LEFT JOIN courses c ON c.id = k.course_id
        LEFT JOIN user_cards u ON u.card_id = k.id AND u.user_id = ?
-       WHERE k.active = 1 AND (k.course_id IS NULL OR c.published = 1)
+       WHERE k.active = 1 AND ((k.course_id IS NOT NULL AND c.published = 1) OR k.season IS NOT NULL)
        ${CARD_ORDER}`
       )
       .all(userId, userId) as Omit<AlbumCard, "number">[];

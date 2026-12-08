@@ -417,7 +417,7 @@ export default function UnlockCelebration({
               ¡Ya es tuyo para siempre!
               {oro && (
                 <span className="mt-1 block font-semibold text-[#ffd34d]">
-                  Es de los personajes más raros de la colección.
+                  Es de los personajes más raros del álbum.
                 </span>
               )}
               {plata && (
@@ -471,7 +471,7 @@ export default function UnlockCelebration({
                 href="/album"
                 className="rounded-full border border-white/25 px-4 py-2.5 text-sm font-bold hover:bg-white/10"
               >
-                Ver mi colección
+                Ver mi álbum
               </Link>
             </div>
             {origin && (

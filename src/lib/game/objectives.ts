@@ -21,15 +21,16 @@ async function progress(userId: string): Promise<Record<GoalId, [number, number]
          (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ?1 AND kind = 'reto') AS retos,
          (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ?1 AND status IN ('terminado', 'esperando')) AS played,
          (SELECT COUNT(*) FROM vm_packs WHERE user_id = ?1 AND opened_at IS NOT NULL) AS packs,
-         (SELECT COUNT(*) FROM sbc_claims WHERE user_id = ?1) AS puzzles,
          (SELECT COUNT(*) FROM user_cards u JOIN cards k ON k.id = u.card_id
             WHERE u.user_id = ?1 AND k.course_id IS NOT NULL AND u.earned_at IS NOT NULL) AS courses,
-         (SELECT COUNT(*) FROM user_cards WHERE user_id = ?1 AND level > 1) AS leveled,
+         -- Personajes del juego de Oro o Icono
+         (SELECT COUNT(*) FROM user_cards u JOIN cards k ON k.id = u.card_id
+            WHERE u.user_id = ?1 AND k.course_id IS NULL AND k.rarity IN ('oro', 'icono')) AS gold,
          -- ¿Hay algún país de otro equipo que se pueda retar? Si no, el paso del reto no puede bloquear.
          (SELECT COUNT(*) FROM vm_countries c WHERE c.defense IS NOT NULL
             AND c.team <> COALESCE((SELECT team FROM vm_members WHERE user_id = ?1), '')) AS enemies`,
     )
-    .get(userId)) as Record<"lessons" | "won" | "wonFree" | "retos" | "played" | "packs" | "puzzles" | "courses" | "leveled" | "enemies", number>;
+    .get(userId)) as Record<"lessons" | "won" | "wonFree" | "retos" | "played" | "packs" | "courses" | "gold" | "enemies", number>;
   return {
     primera: [r.lessons, 1],
     pais: [r.won, 1],
@@ -37,10 +38,9 @@ async function progress(userId: string): Promise<Record<GoalId, [number, number]
     lecciones: [r.lessons, 3],
     // Retar a otro equipo; si ningún otro equipo tiene países, cuenta ganar 3 partidas en países libres.
     reto: r.retos > 0 || r.enemies > 0 ? [r.retos, 1] : [r.wonFree, 3],
-    puzle: [r.puzzles, 1],
     curso: [r.courses, 1],
     partidas: [r.played, 10],
-    nivel: [r.leveled, 1],
+    nivel: [r.gold, 1],
   };
 }
 
@@ -79,12 +79,12 @@ export async function goalsOf(userId: string): Promise<GoalView[]> {
 /** El objetivo que toca ahora (o null si ya los ha hecho todos). */
 export const nextGoal = async (userId: string) => (await goalsOf(userId)).find((g) => g.state === "reclamar" || g.state === "ahora") ?? null;
 
-/** Un personaje común al azar que aún no tienes (el premio del primer objetivo). */
+/** Un personaje Normal del juego al azar que aún no tienes (el premio del primer objetivo). */
 async function giftCard(userId: string) {
   const c = await db
       .prepare(
-        `SELECT k.id, k.name FROM cards k LEFT JOIN courses c ON c.id = k.course_id
-       WHERE k.active = 1 AND k.rarity = 'comun' AND (k.course_id IS NULL OR c.published = 1)
+        `SELECT k.id, k.name FROM cards k
+       WHERE k.active = 1 AND k.rarity = 'comun' AND k.course_id IS NULL AND k.id LIKE 'esp-%'
          AND k.id NOT IN (SELECT card_id FROM user_cards WHERE user_id = ?)
        ORDER BY RANDOM() LIMIT 1`,
       )
