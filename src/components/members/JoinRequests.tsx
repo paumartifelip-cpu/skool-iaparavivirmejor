@@ -7,16 +7,20 @@ import { isActionFailure } from "@/lib/core/errors";
 
 const when = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
-/** Quien ha pedido entrar desde «Todavía no soy alumno». Un clic crea su cuenta y te da el mensaje para enviarle. */
+/** Quien ha pedido entrar desde «Todavía no soy alumno». Un clic crea su cuenta con la contraseña que eligió él. */
 export default function JoinRequests({ requests }: { requests: JoinRequest[] }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ email: string; pass: string } | null>(null);
+  const [done, setDone] = useState<{ email: string; pass: string | null } | null>(null);
   const [copied, setCopied] = useState(false);
   const [, start] = useTransition();
   if (!requests.length && !done) return null;
   const loginUrl = typeof window !== "undefined" ? `${window.location.origin}/login` : "/login";
-  const text = done ? `¡Ya eres alumno! Entra en ${loginUrl}\nEmail: ${done.email}\nContraseña: ${done.pass}\n(Puedes cambiarla en «Mi perfil»)` : "";
+  const text = !done
+    ? ""
+    : done.pass
+      ? `¡Ya eres alumno! Entra en ${loginUrl}\nEmail: ${done.email}\nContraseña: ${done.pass}\n(Puedes cambiarla en «Mi perfil»)`
+      : `¡Ya eres alumno! Entra en ${loginUrl} con tu email y la contraseña que elegiste al apuntarte.`;
 
   function run(email: string, fn: () => Promise<unknown>) {
     setError(null);
@@ -26,7 +30,7 @@ export default function JoinRequests({ requests }: { requests: JoinRequest[] }) 
         const r = await fn();
         if (isActionFailure(r)) setError(r.actionError);
         else if (r && typeof r === "object" && "pass" in r) {
-          setDone(r as { email: string; pass: string });
+          setDone(r as { email: string; pass: string | null });
           setCopied(false);
         }
       } catch {
@@ -44,7 +48,11 @@ export default function JoinRequests({ requests }: { requests: JoinRequest[] }) 
       </h2>
       {done && (
         <div className="mt-3 rounded-xl bg-white p-4 ring-1 ring-line">
-          <p className="text-[14px]">Cuenta creada. Envíale esto (la contraseña solo se ve ahora):</p>
+          <p className="text-[14px]">
+            {done.pass
+              ? "Cuenta creada. Envíale esto (la contraseña solo se ve ahora):"
+              : `Hecho: ${done.email} ya puede entrar con la contraseña que eligió. Si quieres, avísale con esto:`}
+          </p>
           <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-page p-3 text-[13px]">{text}</pre>
           <div className="mt-2 flex gap-2">
             <button

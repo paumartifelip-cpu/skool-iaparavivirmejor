@@ -2,8 +2,8 @@ import "server-only";
 import { db } from "@/lib/core/db";
 
 /**
- * Solicitudes para entrar en la escuela: quien todavía no es alumno deja su nombre y su email,
- * y el administrador le da acceso desde Miembros. La tabla se crea sola la primera vez.
+ * Solicitudes para entrar en la escuela: quien todavía no es alumno deja su nombre, su email y la contraseña
+ * que quiere usar, y el administrador le da acceso desde Miembros. La tabla se crea sola la primera vez.
  */
 const g = globalThis as { __joinTable?: Promise<void> };
 export function joinTable() {
@@ -16,6 +16,7 @@ export function joinTable() {
          ip TEXT NOT NULL DEFAULT '',
          created_at TEXT NOT NULL
        );
+       ALTER TABLE join_requests ADD COLUMN IF NOT EXISTS password_hash TEXT;
        ALTER TABLE join_requests ENABLE ROW LEVEL SECURITY;`
     )
     .catch((e) => {

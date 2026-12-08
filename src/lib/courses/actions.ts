@@ -48,6 +48,13 @@ export async function loginAction(_prev: string | null, form: FormData): Promise
   const ok = verifyPassword(password, user?.password_hash ?? DUMMY_HASH) && !!user;
   if (!ok) {
     if (user && (await fails(keys[0])) === 5) await audit(user.id, "login-bloqueado", "5 contraseñas incorrectas seguidas");
+    // ¿Ha pedido plaza y Pau aún no le ha dado acceso? Solo se dice si acierta la contraseña que eligió
+    // (se comprueba siempre, contra un hash falso si no hace falta, para que no se note en el tiempo de respuesta).
+    const req = user ? undefined : ((await db.prepare("SELECT password_hash FROM join_requests WHERE email = ?").get(email).catch(() => undefined)) as
+      | { password_hash: string | null }
+      | undefined);
+    if (verifyPassword(password, req?.password_hash ?? DUMMY_HASH) && req?.password_hash)
+      return "Tu solicitud aún está pendiente: podrás entrar en cuanto Pau te dé acceso.";
     return "Email o contraseña incorrectos.";
   }
   // Contraseña buena: los intentos de este email (y el que acabamos de apuntar para la IP) no cuentan
