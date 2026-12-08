@@ -6,7 +6,7 @@ import FreeChest from "@/components/rewards/coins/FreeChest";
 import RescueButton from "@/components/rewards/coins/RescueButton";
 import { streakOf } from "@/lib/rewards/achievements";
 import { requireUser } from "@/lib/auth/auth";
-import { balanceOf, CHEST_ODDS, chestHours, chestReadyAt, RESCUE_PRICE, rescueOffer, serverTime } from "@/lib/rewards/coins";
+import { balanceOf, CHEST_PRIZES, chestHours, chestReadyAt, RESCUE_PRICE, rescueOffer, serverTime } from "@/lib/rewards/coins";
 import { dailyState } from "@/lib/rewards/quests";
 import { GOALS, pathOf, type StepId } from "@/lib/game/game-path";
 import { rankView } from "@/lib/game/game-rank";
@@ -189,7 +189,7 @@ export default async function ObjetivosPage() {
           <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
             <div id="cofre" className="scroll-mt-40 [&>*]:h-full">
               {shopOpen ? (
-                <FreeChest serverNow={serverTime()} readyAt={chest} odds={CHEST_ODDS} hours={chestHours()} />
+                <FreeChest serverNow={serverTime()} readyAt={chest} prizes={CHEST_PRIZES} hours={chestHours()} />
               ) : (
                 <div className="flex h-full items-center gap-4 rounded-[22px] p-6 ring-1 ring-black/10" style={CARD}>
                   <span className="text-[44px] opacity-50 grayscale">🎁</span>

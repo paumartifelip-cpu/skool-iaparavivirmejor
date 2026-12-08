@@ -100,6 +100,14 @@ async function openPackFor(userId: string, gold: boolean): Promise<Drop> {
   return dropOf(c, false);
 }
 
+/** Un personaje al momento, como si abriera un sobre normal (el premio gordo del cofre gratis). */
+export const characterNow = (userId: string) => openPackFor(userId, false);
+
+/** Un sobre sin abrir para Mis personajes. */
+export async function givePack(userId: string, source: string, ref: string) {
+  await db.prepare("INSERT INTO vm_packs (id, user_id, source, ref) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING").run(newId(), userId, source, ref);
+}
+
 /** Sobres que tiene sin abrir. */
 export async function unopenedPacks(userId: string) {
   return (await db.prepare("SELECT COUNT(*) AS n FROM vm_packs WHERE user_id = ? AND opened_at IS NULL").get(userId) as { n: number }).n;

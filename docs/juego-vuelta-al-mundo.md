@@ -408,8 +408,10 @@ El juego se ordena como los juegos de cartas de equipo: **una frase y cuatro sec
 |---|---|
 | ⚔️ **Jugar** | El mapa: conquistar países libres, retar a otros equipos, defender los vuestros. «Cómo se juega» |
 | 🃏 **Mis personajes** | Tus personajes del juego, abrir sobres y recoger las monedas del álbum |
-| 🛒 **Tienda** | Personajes, sobres, ofertas, cofre gratis, rescate de racha y ciudades («Para lucir», escondido de momento) |
+| 🛒 **Tienda** | Personajes, sobres, ofertas y ciudades («Para lucir», escondido de momento) |
 | 🎯 **Objetivos** | Tu pasaporte, Primeros pasos, lo de hoy (racha, misiones, cofre), el reto de la semana y los logros |
+
+**Cofre gratis** (en Objetivos, uno cada 4 horas): un solo cofre, sin tipos. Al abrirlo sale **monedas** (75 %, de 5 a 20), **un sobre** (20 %, se abre en Mis personajes) o **un personaje** directamente (5 %; si ya lo tenías, sus monedas de repetido).
 
 La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pasaporte ya no existe (el mapa enseña lo conquistado).
 

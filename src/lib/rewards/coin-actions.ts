@@ -6,7 +6,8 @@ import { requireUser } from "@/lib/auth/auth";
 import { db, tx } from "@/lib/core/db";
 import { guard, UserError } from "@/lib/core/errors";
 import { limit } from "@/lib/auth/rate-limit";
-import { balanceOf, CHEST_ODDS, chestReadyAt, RESCUE_PRICE, rescueOffer } from "@/lib/rewards/coins";
+import { balanceOf, CHEST_PRIZES, type ChestPrize, chestReadyAt, RESCUE_PRICE, rescueOffer } from "@/lib/rewards/coins";
+import { characterNow, givePack } from "@/lib/game/vm-cards";
 
 /** Quien juega: con sesión y sin pasarse de velocidad (frena scripts que pulsan mil veces). */
 const player = async () => {
@@ -16,21 +17,34 @@ const player = async () => {
 };
 
 
-/** Abre el cofre gratis (uno cada 4 horas). Devuelve qué cofre ha salido y cuántas monedas da. */
-async function openFreeChestImpl() {
+export type ChestResult = {
+  kind: ChestPrize;
+  /** Monedas ganadas (las del premio, o las de un personaje repetido). */
+  coins: number;
+  /** El personaje que ha salido, si ha salido uno. */
+  card?: { name: string; image: string | null; tier: string; ability: string; text: string; repeat: boolean };
+};
+
+/** Abre el cofre gratis (uno cada 4 horas): salen monedas, un sobre o un personaje. */
+async function openFreeChestImpl(): Promise<ChestResult> {
   const user = await player();
-  if (await chestReadyAt(user.id)) throw new UserError("Tu cofre aún se está cargando.");
-  let roll = randomInt(100);
-  const tier = CHEST_ODDS.find((t) => (roll -= t.pct) < 0) ?? CHEST_ODDS[0];
-  const coins = tier.min + randomInt(tier.max - tier.min + 1);
-  await db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'free_chest', ?, ?)").run(
-        user.id,
-        coins,
-        new Date().toISOString(),
-        tier.name,
-      );
+  const result = await tx(async () => {
+    if (await chestReadyAt(user.id)) throw new UserError("Tu cofre aún se está cargando.");
+    let roll = randomInt(100);
+    const prize = CHEST_PRIZES.find((t) => (roll -= t.pct) < 0) ?? CHEST_PRIZES[0];
+    const ref = new Date().toISOString();
+    const coins = prize.kind === "monedas" ? prize.min + randomInt(prize.max - prize.min + 1) : 0;
+    // La fila del cofre marca cuándo se abrió (el siguiente, en 4 horas); con 0 monedas si el premio es otra cosa
+    await db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'free_chest', ?, ?)").run(user.id, coins, ref, `Cofre: ${prize.name}`);
+    if (prize.kind === "sobre") await givePack(user.id, "cofre", ref);
+    if (prize.kind === "personaje") {
+      const d = await characterNow(user.id);
+      return { kind: prize.kind, coins: d.coins ?? 0, card: { ...d.card, tier: d.tier, repeat: d.repeat } };
+    }
+    return { kind: prize.kind, coins };
+  });
   revalidatePath("/", "layout");
-  return { coins, tier: tier.name, emoji: tier.emoji, rare: tier.pct <= 7, balance: await balanceOf(user.id) };
+  return result;
 }
 
 /** Tienda: rescate de racha. Rellena el día que te saltaste. */

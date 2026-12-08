@@ -18,13 +18,16 @@ export async function balanceOf(userId: string): Promise<number> {
 // ---------- Cofre gratis (cada 4 horas, como en los juegos de cartas) ----------
 
 export const CHEST_HOURS = 4;
-/** Probabilidades a la vista: nada de sorpresas escondidas. */
-export const CHEST_ODDS = [
-  { name: "Cofre de madera", emoji: "🪵", pct: 70, min: 3, max: 6 },
-  { name: "Cofre de plata", emoji: "🥈", pct: 22, min: 8, max: 14 },
-  { name: "Cofre de oro", emoji: "🥇", pct: 7, min: 20, max: 30 },
-  { name: "Cofre legendario", emoji: "💎", pct: 1, min: 60, max: 60 },
-];
+/**
+ * Un solo cofre (sin madera, plata ni oro): al abrirlo sale una de estas tres cosas.
+ * Lo normal son monedas; a veces un sobre para abrir en Mis personajes; y alguna vez, un personaje directamente.
+ */
+export const CHEST_PRIZES = [
+  { kind: "monedas", name: "Monedas", emoji: "🪙", pct: 75, min: 5, max: 20 },
+  { kind: "sobre", name: "Un sobre", emoji: "🎁", pct: 20, min: 0, max: 0 },
+  { kind: "personaje", name: "Un personaje", emoji: "🃏", pct: 5, min: 0, max: 0 },
+] as const;
+export type ChestPrize = (typeof CHEST_PRIZES)[number]["kind"];
 
 /** Cuándo se puede abrir el siguiente cofre gratis (ISO). Si ya se puede, devuelve null. */
 export const chestHours = () => CHEST_HOURS;

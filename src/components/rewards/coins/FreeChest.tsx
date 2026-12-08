@@ -1,19 +1,16 @@
 "use client";
 
 import Coin from "@/components/rewards/coins/Coin";
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { openFreeChest } from "@/lib/core/client-actions";
 import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
 
-type Odds = {
-  name: string;
-  emoji: string;
-  pct: number;
-  min: number;
-  max: number;
-}[];
-type Result = { coins: number; tier: string; emoji: string; rare: boolean };
+type Prizes = readonly { kind: string; name: string; emoji: string }[];
+type Result = Awaited<ReturnType<typeof openFreeChest>>;
+const TIER_NAME: Record<string, string> = { comun: "Normal", plata: "Plata", oro: "Oro" };
 
 function left(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -24,16 +21,16 @@ function left(ms: number) {
     : `${m} min ${String(s % 60).padStart(2, "0")} s`;
 }
 
-/** Cofre gratis cada 4 horas: tiembla, se abre y suelta monedas (a veces muchas). */
+/** Cofre gratis cada 4 horas: tiembla, se abre y suelta monedas, un sobre o un personaje. */
 export default function FreeChest({
   serverNow,
   readyAt,
-  odds,
+  prizes,
   hours,
 }: {
   serverNow: number;
   readyAt: string | null;
-  odds: Odds;
+  prizes: Prizes;
   hours: number;
 }) {
   const router = useRouter();
@@ -68,14 +65,14 @@ export default function FreeChest({
         setResult(r);
         setPhase("open");
         sounds.impact();
-        if (r.coins >= 60) {
+        if (r.kind === "personaje") {
           sounds.legendary();
-          rain(["coin", "coin", "💎", "✨"], 60, 3200);
-          fireworks(10);
-        } else if (r.rare) {
-          sounds.coins();
-          rain(["coin", "coin", "✨"], 35);
-          fireworks(5);
+          rain(["✨", "⭐", "coin"], 50, 3000);
+          fireworks(8);
+        } else if (r.kind === "sobre") {
+          sounds.fanfare();
+          rain(["🎁", "✨"], 30);
+          fireworks(4);
         } else sounds.coins();
         haptic([30, 40, 60]);
         // Contador que sube de 0 a las monedas ganadas
@@ -117,19 +114,54 @@ export default function FreeChest({
                     : ""
             }
           >
-            {phase === "open" && result ? result.emoji : "🎁"}
+            {phase === "open" && result ? (result.kind === "monedas" ? "🪙" : result.kind === "sobre" ? "🎁" : "🃏") : "🎁"}
           </span>
         </button>
         <div className="min-w-0 flex-1 text-center sm:text-left">
           {phase === "open" && result ? (
             <>
-              <p className="text-[14px] font-bold uppercase tracking-wider text-[#8a5a00]">
-                {result.tier}
-              </p>
-              <p className="text-[40px] font-extrabold leading-tight text-[#5a3b00]">
-                +{count} <Coin />
-              </p>
-              <p className="text-[14px] text-[#8a5a00]">
+              {result.kind === "monedas" ? (
+                <>
+                  <p className="text-[14px] font-bold uppercase tracking-wider text-[#8a5a00]">Monedas</p>
+                  <p className="text-[40px] font-extrabold leading-tight text-[#5a3b00]">
+                    +{count} <Coin />
+                  </p>
+                </>
+              ) : result.kind === "sobre" ? (
+                <>
+                  <p className="text-[14px] font-bold uppercase tracking-wider text-[#8a5a00]">¡Un sobre!</p>
+                  <p className="text-[22px] font-extrabold leading-tight text-[#5a3b00]">Trae un personaje del juego</p>
+                  <Link href="/juego/personajes" className="mt-2 inline-block rounded-full bg-[#5a3b00] px-4 py-2 text-[14px] font-semibold text-white">
+                    Abrirlo en Mis personajes ›
+                  </Link>
+                </>
+              ) : result.card ? (
+                <div className="flex items-center justify-center gap-4 sm:justify-start">
+                  {result.card.image && (
+                    <span className="relative block aspect-[3/4] w-[72px] shrink-0 overflow-hidden rounded-[12px] shadow-md">
+                      <Image src={result.card.image} alt="" fill sizes="72px" unoptimized className="object-cover" />
+                    </span>
+                  )}
+                  <span className="min-w-0 text-left">
+                    <span className="block text-[14px] font-bold uppercase tracking-wider text-[#8a5a00]">
+                      {result.card.repeat ? "Ya lo tenías" : "¡Un personaje nuevo!"} · {TIER_NAME[result.card.tier] ?? ""}
+                    </span>
+                    <span className="block text-[24px] font-extrabold leading-tight text-[#5a3b00]">{result.card.name}</span>
+                    <span className="block text-[14px] text-[#8a5a00]">
+                      {result.card.repeat ? (
+                        <>
+                          Te da +{result.coins} <Coin size={13} />
+                        </>
+                      ) : (
+                        <>
+                          <b>{result.card.ability}</b>: {result.card.text}
+                        </>
+                      )}
+                    </span>
+                  </span>
+                </div>
+              ) : null}
+              <p className="mt-2 text-[14px] text-[#8a5a00]">
                 El siguiente cofre estará listo en {left((next ?? now) - now)}.
               </p>
             </>
@@ -153,14 +185,11 @@ export default function FreeChest({
               </p>
             </>
           )}
-          <ul className="mt-3 flex flex-wrap justify-center gap-1.5 text-[12px] sm:justify-start">
-            {odds.map((o) => (
-              <li
-                key={o.name}
-                className="rounded-full bg-white/70 px-2.5 py-1 text-[#5a3b00]"
-                title={`${o.min}–${o.max} monedas`}
-              >
-                {o.emoji} {o.name.replace("Cofre ", "")} · {o.pct} %
+          <ul className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[12px] sm:justify-start">
+            <li className="text-[#8a5a00]">Puede salir:</li>
+            {prizes.map((o) => (
+              <li key={o.kind} className="rounded-full bg-white/70 px-2.5 py-1 text-[#5a3b00]">
+                {o.emoji} {o.name}
               </li>
             ))}
           </ul>
