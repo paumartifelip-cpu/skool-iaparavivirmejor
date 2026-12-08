@@ -42,22 +42,22 @@ function Head({ title, text, right }: { title: string; text: string; right?: Rea
   );
 }
 
-/** Ficha del resumen: el dato en grande y, al pulsar, baja a su bloque. */
-function Tile({ href, emoji, big, label, hot }: { href: string; emoji: React.ReactNode; big: React.ReactNode; label: string; hot?: boolean }) {
+/** Casilla de la franja «Hoy» (dentro de la portada): el dato y, al pulsar, baja a su bloque. */
+function Stat({ href, emoji, big, label, hot }: { href: string; emoji: React.ReactNode; big: React.ReactNode; label: string; hot?: boolean }) {
   return (
-    <a href={href} className="ps-sel flex items-center gap-4 rounded-[22px] px-5 py-5 ring-1 ring-black/10" style={hot ? { background: "#fff1c7" } : CARD}>
-      <span className="text-[34px] leading-none">{emoji}</span>
-      <span className="min-w-0">
-        <b className="block text-[26px] font-black leading-none tracking-[-0.03em] tabular-nums text-[#0b57d0]">{big}</b>
-        <span className="mt-1 block text-[14px] font-semibold text-[#444746]">{label}</span>
+    <a href={href} className="ps-sel flex flex-col gap-2 px-5 py-4 transition hover:brightness-[.98]" style={hot ? { background: "#fff1c7" } : CARD}>
+      <span className="flex items-center gap-2 text-[13px] font-semibold text-[#444746]">
+        <span className="text-[18px] leading-none">{emoji}</span>
+        {label}
       </span>
+      <b className="text-[26px] font-black leading-none tracking-[-0.03em] tabular-nums text-[#1f1f1f]">{big}</b>
     </a>
   );
 }
 
 /**
  * Objetivos: todo lo que hay que hacer en el juego, en orden y de un vistazo (en claro, como el Pasaporte).
- * Portada con lo que toca ahora → resumen → Primeros pasos → Cada día (cofre gratis, racha y misiones) → Logros.
+ * Portada con lo que toca ahora y la franja «Hoy» → dos columnas (Primeros pasos y misiones | cofre y racha) → Logros.
  */
 export default async function ObjetivosPage() {
   const user = await requireUser();
@@ -103,107 +103,115 @@ export default async function ObjetivosPage() {
             ? "Haz las misiones de hoy para abrir el cofre sorpresa."
             : "¡Lo de hoy está hecho! Juega una partida o haz una lección más.";
 
+  // Adónde lleva el botón de la portada: al bloque de lo que toca ahora.
+  const nowHref = current?.state === "reclamar" ? "#pasos" : chestReady ? "#cofre" : canRescue ? "#racha" : current ? "#pasos" : !daily.complete ? "#misiones" : "/juego";
+  const strip = [
+    current && { href: "#pasos", emoji: "👣", big: `${doneCount}/${goals.length}`, label: current.state === "reclamar" ? "Pasos · ¡premio!" : "Primeros pasos", hot: current.state === "reclamar" },
+    { href: "#cofre", emoji: "🎁", big: !shopOpen ? "🔒" : chest ? <ChestCountdown readyAt={chest} serverNow={serverTime()} /> : "¡Listo!", label: shopOpen && chest ? "Falta para el cofre" : "Cofre gratis", hot: chestReady },
+    { href: "#racha", emoji: "🔥", big: `${streak.current} ${streak.current === 1 ? "día" : "días"}`, label: canRescue ? "Racha · ¡rescátala!" : "Racha", hot: canRescue },
+    { href: "#misiones", emoji: "🎯", big: `${missionsDone}/${daily.quests.length}`, label: "Misiones de hoy" },
+    { href: "#logros", emoji: "🏅", big: `${earned.size}/${ACHIEVEMENTS.length}`, label: "Logros" },
+  ].filter(Boolean) as { href: string; emoji: string; big: React.ReactNode; label: string; hot?: boolean }[];
+
   return (
     // En claro (como el Pasaporte) aunque el resto del Juego siga oscuro. Los fondos van en «style» y la zona
     // .game-light-zone (globals.css) devuelve sus colores claros al cofre y a las misiones.
+    // Mismo estilo que el Pasaporte pero otra estructura: portada a lo ancho con la franja «Hoy» dentro,
+    // y debajo dos columnas (pasos y misiones a la izquierda; cofre y racha fijos a la derecha).
     <div className="game-light-zone relative left-1/2 -mb-8 w-screen -translate-x-1/2 text-[#1f1f1f] md:-mb-10" style={LIGHT}>
       <div className="mx-auto max-w-[1120px] space-y-12 px-5 pb-16 pt-10">
-        {/* Portada: tu racha como trofeo, qué toca ahora y tu pasaporte */}
-        <section className="flex flex-wrap items-center gap-8 rounded-[32px] p-7 ring-1 ring-black/10 sm:p-9" style={CARD}>
-          <div className="grid h-[150px] w-[150px] shrink-0 place-items-center rounded-[34px] bg-[#15171c] text-center text-white shadow-[0_24px_50px_-18px_rgba(0,0,0,.55)]">
-            <div>
-              <p className="text-[12px] font-black uppercase tracking-[.25em] text-[#ffcd2e]">Racha</p>
-              <p className="text-[70px] font-black leading-none tracking-[-0.05em] tabular-nums">{streak.current}</p>
-              <p className="mt-1 text-[12px] font-semibold text-white/55">{streak.current === 1 ? "día 🔥" : "días 🔥"}</p>
+        {/* Portada: qué toca ahora, con un botón que lleva allí, y debajo la franja «Hoy» con todo de un vistazo */}
+        <section className="overflow-hidden rounded-[32px] ring-1 ring-black/10" style={CARD}>
+          <div className="flex flex-wrap items-end justify-between gap-6 p-7 sm:p-9" style={{ background: "linear-gradient(135deg,#e8f0fe 0%,#fff 70%)" }}>
+            <div className="min-w-[260px] max-w-[640px] flex-1">
+              <p className="text-[13px] font-black uppercase tracking-[.16em] text-[#0b57d0]">Objetivos de {user.name.split(" ")[0]}</p>
+              <h1 className="mt-1 text-[40px] font-black leading-[1.02] tracking-[-0.04em] sm:text-[56px]">¿Qué hago ahora?</h1>
+              <p className="mt-3 text-[18px] text-[#444746]">{now}</p>
+              <a href={nowHref} className="ps-sel mt-6 inline-flex items-center gap-2 rounded-full bg-[#0b57d0] px-6 py-3 text-[16px] font-bold text-white">
+                {nowHref === "/juego" ? "Ir a jugar" : "Vamos allá"} →
+              </a>
             </div>
+            <Link href="/juego/pasaporte" className="ps-sel flex items-center gap-3 rounded-full py-2 pl-2 pr-5 ring-1 ring-black/10" style={CARD}>
+              <span className="grid h-10 w-10 place-items-center rounded-full text-[22px]" style={{ background: "#e8f0fe" }}>🛂</span>
+              <span>
+                <span className="block text-[11px] font-black uppercase tracking-[.12em] text-[#0b57d0]">Tu pasaporte</span>
+                <span className="block text-[15px] font-bold">{rank.label}</span>
+              </span>
+            </Link>
           </div>
-          <div className="min-w-[240px] flex-1">
-            <p className="text-[13px] font-black uppercase tracking-[.16em] text-[#0b57d0]">Objetivos de {user.name.split(" ")[0]}</p>
-            <h1 className="mt-1 text-[40px] font-black leading-[1.02] tracking-[-0.04em] sm:text-[52px]">¿Qué hago ahora?</h1>
-            <p className="mt-3 max-w-[560px] text-[17px] text-[#444746]">{now}</p>
-          </div>
-          <Link href="/juego/pasaporte" className="ps-sel w-[170px] shrink-0 overflow-hidden rounded-[22px] ring-1 ring-black/10" style={CARD}>
-            <div className="grid h-[104px] place-items-center text-[52px] leading-none" style={{ background: "#e8f0fe" }}>
-              🛂
-            </div>
-            <div className="px-3 py-3 text-center">
-              <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#0b57d0]">Tu pasaporte</p>
-              <p className="mt-1 text-[14px] font-bold leading-snug">{rank.label}</p>
-              <div className="mx-auto mt-2 h-1.5 w-full overflow-hidden rounded-full" style={{ background: "#e1e3e1" }}>
-                <span className="block h-full rounded-full bg-[#0b57d0]" style={{ width: `${Math.max(rank.pct, 3)}%` }} />
-              </div>
-            </div>
-          </Link>
+          <nav aria-label="Hoy" className={`grid grid-cols-2 gap-px border-t border-black/10 ${strip.length === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "lg:grid-cols-4"}`} style={{ background: "#dde3ea" }}>
+            {strip.map((t) => (
+              <Stat key={t.href} {...t} />
+            ))}
+          </nav>
         </section>
 
-        {/* Resumen: todo de un vistazo; cada ficha baja a su bloque */}
-        <nav aria-label="Resumen" className={`grid grid-cols-2 gap-4 ${current ? "sm:grid-cols-3 lg:grid-cols-5" : "lg:grid-cols-4"}`}>
-          {current && (
-            <Tile href="#pasos" emoji="👣" big={`${doneCount}/${goals.length}`} label={current.state === "reclamar" ? "Primeros pasos · ¡premio!" : "Primeros pasos"} hot={current.state === "reclamar"} />
-          )}
-          <Tile href="#cofre" emoji="🎁" big={!shopOpen ? "🔒" : chest ? <ChestCountdown readyAt={chest} serverNow={serverTime()} /> : "¡Listo!"} label={shopOpen && chest ? "Falta para el cofre" : "Cofre gratis"} hot={chestReady} />
-          <Tile href="#racha" emoji="🔥" big={`${streak.current} ${streak.current === 1 ? "día" : "días"}`} label={canRescue ? "Racha · ¡rescátala!" : "Racha"} hot={canRescue} />
-          <Tile href="#misiones" emoji="🎯" big={`${missionsDone}/${daily.quests.length}`} label="Misiones de hoy" />
-          <Tile href="#logros" emoji="🏅" big={`${earned.size}/${ACHIEVEMENTS.length}`} label="Logros" />
-        </nav>
-
-        {/* 1. Primeros pasos: el paso a paso para aprender a jugar */}
-        {current && (
-          <section id="pasos" className="scroll-mt-40 space-y-5">
-            <Head
-              title="Primeros pasos"
-              text="Cada paso te enseña una cosa del juego, te da un premio y abre la siguiente."
-              right={<p className="text-[15px] font-semibold tabular-nums text-[#444746]">{doneCount} de {goals.length} hechos</p>}
-            />
-            <NextGoal goal={current} total={GOALS.length} />
-            <ol className="grid gap-3 sm:grid-cols-2">
-              {goals
-                .filter((g) => g !== current)
-                .map((g) => {
-                  const done = g.state === "hecho";
-                  return (
-                    <li key={g.id} className="flex items-center gap-4 rounded-[20px] px-4 py-3 ring-1 ring-black/10" style={done ? { background: "#f8fafd" } : CARD}>
-                      <span
-                        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-[20px] font-black ${done ? "text-[#137333]" : "grayscale"}`}
-                        style={{ background: done ? "#e6f4ea" : "#f0f4f9" }}
-                      >
-                        {done ? "✓" : g.emoji}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className={`block text-[16px] font-bold ${done ? "text-[#747775] line-through decoration-black/20" : ""}`}>
-                          {g.n}. {g.goal}
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_380px]">
+          {/* Columna principal: el camino de Primeros pasos y las misiones de hoy */}
+          <div className="min-w-0 space-y-12">
+            {current && (
+              <section id="pasos" className="scroll-mt-40 space-y-5">
+                <Head
+                  title="Primeros pasos"
+                  text="Cada paso te enseña una cosa del juego, te da un premio y abre la siguiente."
+                  right={<p className="text-[15px] font-semibold tabular-nums text-[#444746]">{doneCount} de {goals.length} hechos</p>}
+                />
+                <NextGoal goal={current} total={GOALS.length} />
+                {/* El camino entero, como una línea de tiempo dentro de una sola tarjeta */}
+                <ol className="relative rounded-[22px] px-5 py-3 ring-1 ring-black/10" style={CARD}>
+                  <span aria-hidden className="absolute bottom-8 left-[41px] top-8 w-0.5" style={{ background: "#dde3ea" }} />
+                  {goals.map((g) => {
+                    const done = g.state === "hecho";
+                    const isNow = g === current;
+                    return (
+                      <li key={g.id} className="relative flex items-center gap-4 py-2.5">
+                        <span
+                          className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-full text-[18px] font-black ${done ? "text-[#137333]" : isNow ? "text-white" : "grayscale"}`}
+                          style={{ background: done ? "#e6f4ea" : isNow ? "#0b57d0" : "#f0f4f9" }}
+                        >
+                          {done ? "✓" : isNow ? g.n : g.emoji}
                         </span>
-                        <span className="block truncate text-[13px] text-[#747775]">
-                          {done
-                            ? g.opensName
-                              ? `Abierto: ${g.opensEmoji} ${g.opensName}`
-                              : "Hecho"
-                            : `Premio: ${g.rewardText}${g.opensName ? ` · abre ${g.opensEmoji} ${g.opensName}` : ""}`}
+                        <span className="min-w-0 flex-1">
+                          <span className={`block text-[16px] font-bold ${done ? "text-[#747775] line-through decoration-black/20" : isNow ? "text-[#0b57d0]" : ""}`}>
+                            {g.n}. {g.goal}
+                          </span>
+                          <span className="block truncate text-[13px] text-[#747775]">
+                            {done
+                              ? g.opensName
+                                ? `Abierto: ${g.opensEmoji} ${g.opensName}`
+                                : "Hecho"
+                              : `Premio: ${g.rewardText}${g.opensName ? ` · abre ${g.opensEmoji} ${g.opensName}` : ""}`}
+                          </span>
                         </span>
-                      </span>
-                      {g.state === "luego" && <span className="text-[16px] opacity-50">🔒</span>}
-                    </li>
-                  );
-                })}
-            </ol>
-          </section>
-        )}
+                        {isNow && <span className="rounded-full px-3 py-1 text-[12px] font-bold text-[#0b57d0]" style={{ background: "#e8f0fe" }}>Ahora</span>}
+                        {g.state === "luego" && <span className="text-[16px] opacity-50">🔒</span>}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            )}
 
-        {!admin && !current && (
-          <p className="rounded-[20px] p-5 text-[17px] font-bold text-[#137333]" style={{ background: "#e6f4ea" }}>
-            🎉 ¡Has hecho todos los Primeros pasos! Ya tienes el juego entero abierto.
-          </p>
-        )}
+            {!admin && !current && (
+              <p className="rounded-[20px] p-5 text-[17px] font-bold text-[#137333]" style={{ background: "#e6f4ea" }}>
+                🎉 ¡Has hecho todos los Primeros pasos! Ya tienes el juego entero abierto.
+              </p>
+            )}
 
-        {/* 2. Cada día: cofre gratis, racha (con su rescate) y misiones */}
-        <section id="cada-dia" className="scroll-mt-40 space-y-5">
-          <Head title="Cada día" text="Abre el cofre gratis, mantén tu racha y haz las misiones: así ganas monedas todos los días." />
-          <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-            <div id="cofre" className="scroll-mt-40 [&>*]:h-full">
+            <section id="misiones" className="scroll-mt-40 space-y-5">
+              <Head title="Misiones de hoy" text="Termínalas todas y se abre el cofre sorpresa del día." />
+              <Quests />
+            </section>
+          </div>
+
+          {/* Columna lateral: cofre gratis y racha con su rescate */}
+          <aside id="cada-dia" className="space-y-5">
+            <h2 className="text-[13px] font-black uppercase tracking-[.16em] text-[#0b57d0]">Cada día</h2>
+            <div id="cofre" className="scroll-mt-40 [&_section>div]:!flex-col [&_section>div>div]:!text-center [&_ul]:!justify-center">
               {shopOpen ? (
                 <FreeChest serverNow={serverTime()} readyAt={chest} prizes={CHEST_PRIZES} hours={chestHours()} />
               ) : (
-                <div className="flex h-full items-center gap-4 rounded-[22px] p-6 ring-1 ring-black/10" style={CARD}>
+                <div className="flex items-center gap-4 rounded-[22px] p-6 ring-1 ring-black/10" style={CARD}>
                   <span className="text-[44px] opacity-50 grayscale">🎁</span>
                   <div>
                     <h3 className="text-[20px] font-black">Cofre gratis</h3>
@@ -215,20 +223,20 @@ export default async function ObjetivosPage() {
               )}
             </div>
 
-            <div id="racha" className="flex scroll-mt-40 flex-col justify-between gap-5 rounded-[22px] p-6 ring-1 ring-black/10" style={CARD}>
+            <div id="racha" className="scroll-mt-40 space-y-5 rounded-[22px] p-6 ring-1 ring-black/10" style={CARD}>
               <div className="flex items-center gap-4">
                 <span className={`text-[44px] leading-none ${streak.current ? "" : "grayscale"}`}>🔥</span>
                 <div>
                   <h3 className="text-[24px] font-black tracking-[-0.02em]">
                     {streak.current} {streak.current === 1 ? "día" : "días"} de racha
                   </h3>
-                  <p className="text-[14px] text-[#444746]">Haz una lección o juega una partida cada día · tu mejor racha: {streak.best}</p>
+                  <p className="text-[14px] text-[#444746]">Tu mejor racha: {streak.best}</p>
                 </div>
               </div>
               {/* Últimas 5 semanas: los días con racha en naranja */}
-              <div className="grid w-fit grid-cols-7 gap-1.5">
+              <div className="grid w-full grid-cols-7 gap-1.5">
                 {["L", "M", "X", "J", "V", "S", "D"].map((w) => (
-                  <span key={w} className="w-8 text-center text-[11px] font-semibold text-[#747775]">{w}</span>
+                  <span key={w} className="text-center text-[11px] font-semibold text-[#747775]">{w}</span>
                 ))}
                 {cells.map((d) => {
                   const on = active.has(d);
@@ -236,7 +244,7 @@ export default async function ObjetivosPage() {
                     <span
                       key={d}
                       title={`${Number(d.slice(8))}/${Number(d.slice(5, 7))}${on ? " · día de racha 🔥" : ""}`}
-                      className={`grid h-8 w-8 place-items-center rounded-lg text-[12px] tabular-nums ${on ? "font-bold" : ""} ${d > todayKey ? "opacity-30" : ""}`}
+                      className={`grid aspect-square place-items-center rounded-lg text-[12px] tabular-nums ${on ? "font-bold" : ""} ${d > todayKey ? "opacity-30" : ""}`}
                       style={{
                         ...(on ? { background: "linear-gradient(135deg,#ffb020,#ff5a00)", color: "#fff" } : { background: "#f0f4f9", color: "#747775" }),
                         ...(d === todayKey ? { outline: "2px solid #0b57d0", outlineOffset: 2 } : {}),
@@ -247,6 +255,7 @@ export default async function ObjetivosPage() {
                   );
                 })}
               </div>
+              <p className="text-[13px] text-[#747775]">Haz una lección o juega una partida cada día para no perderla.</p>
               <div className="rounded-[18px] p-4" style={{ background: canRescue ? "#fef7e0" : "#f0f4f9" }}>
                 <p className="text-[16px] font-bold">🛟 Rescate de racha</p>
                 {canRescue ? (
@@ -260,14 +269,10 @@ export default async function ObjetivosPage() {
                 )}
               </div>
             </div>
-          </div>
+          </aside>
+        </div>
 
-          <div id="misiones" className="scroll-mt-40">
-            <Quests />
-          </div>
-        </section>
-
-        {/* 3. Logros: las medallas por aprender, coleccionar, constancia y comunidad */}
+        {/* Logros: las medallas por aprender, coleccionar, constancia y comunidad */}
         <section id="logros" className="scroll-mt-40 space-y-5">
           <Head
             title="Logros"
