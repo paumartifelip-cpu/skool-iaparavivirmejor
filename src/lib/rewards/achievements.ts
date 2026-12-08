@@ -135,7 +135,8 @@ export async function streakOf(userId: string): Promise<{ current: number; best:
 
 export async function statsOf(userId: string): Promise<Stats> {
   const q = async <T>(sql: string, ...p: string[]) => await db.prepare(sql).get(...p) as T;
-  const c = await q<Record<string, number>>(
+  // El recuento y la racha a la vez (no dependen uno de otro).
+  const [c, s] = await Promise.all([q<Record<string, number>>(
       `SELECT
       (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1) AS lessons,
       (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1 AND sqldate(completed_at) = sqldate('now')) AS lessonsToday,
@@ -158,8 +159,7 @@ export async function statsOf(userId: string): Promise<Stats> {
          AND EXTRACT(HOUR FROM completed_at::timestamp + interval '1 hour')::int BETWEEN 5 AND 6) AS earlyBird,
       (SELECT FLOOR(EXTRACT(EPOCH FROM (now() AT TIME ZONE 'UTC' - created_at::timestamp)) / 86400)::int FROM users WHERE id = ?1) AS daysMember`,
       userId
-    );
-  const s = await streakOf(userId);
+    ), streakOf(userId)]);
   return {
     lessons: c.lessons,
     lessonsToday: c.lessonsToday,
@@ -187,17 +187,19 @@ export async function statsOf(userId: string): Promise<Stats> {
 
 /** Guarda los logros recién conseguidos (con su XP). Se llama en cada visita: es barato. */
 export async function checkAchievements(userId: string) {
-  const have = new Set(
-    (await db.prepare("SELECT code FROM user_achievements WHERE user_id = ?").all(userId) as { code: string }[]).map((r) => r.code)
-  );
-  if (have.size === ACHIEVEMENTS.length) return;
-  const s = await statsOf(userId);
+  // Lo que ya tiene y sus números, a la vez: un viaje a la base de datos en vez de tres.
+  const [rows, s] = await Promise.all([
+    db.prepare("SELECT code FROM user_achievements WHERE user_id = ?").all(userId) as Promise<{ code: string }[]>,
+    statsOf(userId),
+  ]);
+  const have = new Set(rows.map((r) => r.code));
   const ins = db.prepare("INSERT INTO user_achievements (user_id, code, xp) VALUES (?, ?, ?) ON CONFLICT DO NOTHING");
-  for (const a of ACHIEVEMENTS) {
-    if (have.has(a.code) || a.egg) continue;
+  const fresh = ACHIEVEMENTS.filter((a) => {
+    if (have.has(a.code) || a.egg) return false;
     const [cur, goal] = a.progress(s);
-    if (cur >= goal) await ins.run(userId, a.code, a.xp);
-  }
+    return cur >= goal;
+  });
+  await Promise.all(fresh.map((a) => ins.run(userId, a.code, a.xp)));
 }
 
 export async function earnedAchievements(userId: string): Promise<{ code: string; earned_at: string }[]> {
@@ -212,17 +214,20 @@ export type Celebration =
   | { type: "level"; level: number };
 
 /** Logros sin ver y subidas de nivel pendientes de celebrar. */
-export async function pendingCelebrations(userId: string, points: number): Promise<Celebration[]> {
+export async function pendingCelebrations(userId: string, xp: number | Promise<number>): Promise<Celebration[]> {
   const out: Celebration[] = [];
-  const unseen = await db.prepare("SELECT code FROM user_achievements WHERE user_id = ? AND seen_at IS NULL ORDER BY earned_at").all(userId) as {
-    code: string;
-  }[];
+  // Los logros sin ver, el último rango celebrado y la XP, todo a la vez.
+  const [unseen, lastRow, points] = await Promise.all([
+    db.prepare("SELECT code FROM user_achievements WHERE user_id = ? AND seen_at IS NULL ORDER BY earned_at").all(userId) as Promise<{ code: string }[]>,
+    db.prepare("SELECT last_rank FROM users WHERE id = ?").get(userId) as Promise<{ last_rank: number }>,
+    xp,
+  ]);
   for (const r of unseen) {
     const a = ACHIEVEMENTS.find((x) => x.code === r.code);
     if (a) out.push({ type: "achievement", code: a.code, emoji: a.emoji, name: a.name, desc: a.desc, xp: a.xp, tier: a.tier, secret: !!a.secret });
   }
   // last_rank 0 = aún sin apuntar (al pasar del nivel viejo al rango único): se apunta sin celebrar
-  const last = (await db.prepare("SELECT last_rank FROM users WHERE id = ?").get(userId) as { last_rank: number }).last_rank;
+  const last = lastRow.last_rank;
   const lvl = levelFor(points);
   if (last && lvl > last) out.push({ type: "level", level: lvl });
   else if (lvl !== last) await db.prepare("UPDATE users SET last_rank = ? WHERE id = ?").run(lvl, userId);

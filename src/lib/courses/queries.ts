@@ -102,15 +102,18 @@ export async function getCourse(courseId: string) {
 }
 
 export async function getCourseTree(courseId: string, isAdmin: boolean): Promise<Module[]> {
-  const modules = await db
+  // Módulos y lecciones a la vez.
+  const [modules, lessons] = await Promise.all([
+    db
       .prepare("SELECT id, course_id, title, position FROM modules WHERE course_id = ? ORDER BY position, id")
-      .all(courseId) as Omit<Module, "lessons">[];
-  const lessons = await db
+      .all(courseId) as Promise<Omit<Module, "lessons">[]>,
+    db
       .prepare(
         `SELECT id, course_id, module_id, title, position, video_url, content, published
        FROM lessons WHERE course_id = ? ${isAdmin ? "" : "AND published = 1"} ORDER BY position, id`
       )
-      .all(courseId) as Lesson[];
+      .all(courseId) as Promise<Lesson[]>,
+  ]);
   return modules.map((m) => ({ ...m, lessons: lessons.filter((l) => l.module_id === m.id) }));
 }
 

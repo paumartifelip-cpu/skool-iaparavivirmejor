@@ -54,8 +54,13 @@ export const claimedGoals = async (userId: string) =>
 
 /** Lo de antes que ya estaba abierto se queda abierto (nadie pierde lo que usaba). */
 async function legacyOpen(userId: string): Promise<Set<StepId>> {
-  const out = new Set<StepId>((await db.prepare("SELECT step FROM path_open WHERE user_id = ?").all(userId) as { step: StepId }[]).map((r) => r.step));
-  const codes = new Set((await db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ?").all(userId) as { code: string }[]).map((r) => r.code));
+  // Las dos a la vez: cada viaje a la base de datos son ~20 ms en Cloudflare.
+  const [steps, unlocks] = await Promise.all([
+    db.prepare("SELECT step FROM path_open WHERE user_id = ?").all(userId) as Promise<{ step: StepId }[]>,
+    db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ?").all(userId) as Promise<{ code: string }[]>,
+  ]);
+  const out = new Set<StepId>(steps.map((r) => r.step));
+  const codes = new Set(unlocks.map((r) => r.code));
   const map: Record<string, StepId> = { tienda: "tienda", retos: "retos", personajes: "personajes", social: "social" };
   for (const [code, id] of Object.entries(map)) if (codes.has(code)) out.add(id);
   return out;
@@ -64,8 +69,7 @@ async function legacyOpen(userId: string): Promise<Set<StepId>> {
 /** Qué partes del juego tiene abiertas un alumno y, de las cerradas, con qué objetivo se abren. */
 export async function pathOf(user: Who): Promise<PathStep[]> {
   const admin = user.role === "admin";
-  const claimed = await claimedGoals(user.id);
-  const legacy = await legacyOpen(user.id);
+  const [claimed, legacy] = await Promise.all([claimedGoals(user.id), legacyOpen(user.id)]);
   let nextGiven = false;
   return PATH.map((s) => {
     const gi = GOALS.findIndex((g) => g.opens === s.id);

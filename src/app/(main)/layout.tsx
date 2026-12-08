@@ -19,7 +19,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   if (await shouldCheckProgress(user.id)) await Promise.all([checkAchievements(user.id), syncUnlocks(user)]);
   const [notices, celebrations, streak] = await Promise.all([
     pendingNotices(user.id),
-    xpOf(user.id).then((xp) => pendingCelebrations(user.id, xp)),
+    pendingCelebrations(user.id, xpOf(user.id)),
     streakOf(user.id),
   ]);
   return (
