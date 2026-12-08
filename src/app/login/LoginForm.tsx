@@ -43,6 +43,8 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
   const me = profiles.find((p) => p.email === step);
   const pass = useRef<HTMLInputElement>(null);
   const [forgot, setForgot] = useState(false);
+  const [show, setShow] = useState(false);
+  const [caps, setCaps] = useState(false);
 
   useEffect(() => {
     if (error) sounds.wrong();
@@ -112,16 +114,37 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
           <input name="email" type="email" required placeholder="Email" autoComplete="email" autoFocus className={`${field} mt-8`} />
         </>
       )}
-      <input
-        ref={pass}
-        name="password"
-        type="password"
-        required
-        placeholder="Contraseña"
-        autoComplete="current-password"
-        autoFocus={!!me}
-        className={`${field} ${me ? "mt-8" : "mt-3"}`}
-      />
+      <div className={`relative w-full ${me ? "mt-8" : "mt-3"}`}>
+        <input
+          ref={pass}
+          name="password"
+          type={show ? "text" : "password"}
+          required
+          placeholder="Contraseña"
+          autoComplete="current-password"
+          autoFocus={!!me}
+          onKeyUp={(e) => setCaps(e.getModifierState("CapsLock"))}
+          onBlur={() => setCaps(false)}
+          className={`${field} pr-14`}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            setShow((x) => !x);
+            pass.current?.focus();
+          }}
+          aria-label={show ? "Ocultar la contraseña" : "Ver la contraseña"}
+          title={show ? "Ocultar la contraseña" : "Ver la contraseña"}
+          className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-white/55 hover:bg-white/10 hover:text-white"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+            {show && <path d="M3 3l18 18" />}
+          </svg>
+        </button>
+      </div>
+      {caps && <p className="mt-2 text-[14px] text-[#ffd60a]">⇪ Tienes las mayúsculas activadas</p>}
       {error && <p className="mt-3 text-[15px] text-[#ff6961]">{error}</p>}
       <button
         disabled={pending}

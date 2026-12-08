@@ -1,8 +1,9 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createHash, randomBytes } from "node:crypto";
 import { cache } from "react";
+import { clientIp } from "@/lib/auth/client-ip";
 import { db } from "@/lib/core/db";
 import { UserError } from "@/lib/core/errors";
 import { noteAction } from "@/lib/core/progress-check";
@@ -12,6 +13,8 @@ import { noteAction } from "@/lib/core/progress-check";
 export const SESSION_COOKIE = process.env.NODE_ENV === "production" ? "__Host-session" : "session";
 const SESSION_DAYS = 30;
 const MAX_SESSIONS = 10;
+/** Si entras y a tu sesión le quedan menos días que esto, se alarga otros 30: quien entra a menudo no tiene que volver a poner la contraseña. */
+const RENEW_BELOW_DAYS = 25;
 
 export type User = {
   id: string;
@@ -26,14 +29,48 @@ export type User = {
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
+/**
+ * Cada sesión recuerda desde qué aparato se abrió y cuándo se usó por última vez (para «Mi perfil → Dispositivos»).
+ * Las columnas se añaden solas la primera vez (sin tocar la versión del esquema).
+ */
+const g = globalThis as { __sessionCols?: Promise<void> };
+function sessionCols() {
+  return (g.__sessionCols ??= db
+    .exec(
+      `ALTER TABLE sessions ADD COLUMN IF NOT EXISTS created_at TEXT, ADD COLUMN IF NOT EXISTS last_used_at TEXT,
+       ADD COLUMN IF NOT EXISTS device TEXT, ADD COLUMN IF NOT EXISTS ip TEXT`
+    )
+    .catch((e) => {
+      g.__sessionCols = undefined;
+      throw e;
+    }));
+}
+
+/** «Chrome en Mac», «Safari en iPhone»… a partir del navegador. */
+export function deviceName(ua: string): string {
+  const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? (/Mobile/.test(ua) ? "Android" : "tablet Android")
+    : /Macintosh|Mac OS X/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : /CrOS/.test(ua) ? "Chromebook" : /Linux/.test(ua) ? "Linux" : "";
+  const br = /Edg\//.test(ua) ? "Edge" : /OPR\/|Opera/.test(ua) ? "Opera" : /SamsungBrowser/.test(ua) ? "Samsung Internet"
+    : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "";
+  if (br && os) return `${br} en ${os}`;
+  return br || os || "Navegador desconocido";
+}
+
 export async function createSession(userId: string) {
   const token = randomBytes(32).toString("hex");
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
-  await db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(new Date().toISOString());
-  await db.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)").run(
+  const now = new Date().toISOString();
+  const h = await headers();
+  await sessionCols();
+  await db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(now);
+  await db.prepare("INSERT INTO sessions (token, user_id, expires_at, created_at, last_used_at, device, ip) VALUES (?, ?, ?, ?, ?, ?, ?)").run(
         hashToken(token),
         userId,
-        expires.toISOString()
+        expires.toISOString(),
+        now,
+        now,
+        deviceName(h.get("user-agent") ?? "").slice(0, 60),
+        clientIp(h).slice(0, 64)
       );
   // Como mucho 10 dispositivos con la sesión abierta: si entra en uno más, se cierra el más antiguo.
   await db.prepare(
@@ -58,16 +95,68 @@ export async function destroySession() {
 
 export async function userFromToken(token: string | undefined): Promise<User | null> {
   if (!token) return null;
+  await sessionCols();
+  const hashed = hashToken(token);
   const row = await db
       .prepare(
-        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, u.frame, s.expires_at
+        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, u.frame, s.expires_at, s.last_used_at
        FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?`
       )
-      .get(hashToken(token)) as (User & { expires_at: string }) | undefined;
+      .get(hashed) as (User & { expires_at: string; last_used_at: string | null }) | undefined;
   if (!row || new Date(row.expires_at) < new Date()) return null;
-  const { expires_at: _e, ...user } = row;
+  const { expires_at: _e, last_used_at: used, ...user } = row;
   void _e;
+  // «Último uso» con precisión de una hora: basta para reconocer el aparato y casi nunca escribe.
+  if (!used || Date.now() - Date.parse(used) > 36e5)
+    await db.prepare("UPDATE sessions SET last_used_at = ? WHERE token = ?").run(new Date().toISOString(), hashed);
   return user;
+}
+
+/** Alarga la sesión de este dispositivo si le quedan menos de 25 días (la llama el navegador como mucho una vez al día). */
+export async function renewSession() {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  if (!token) return;
+  const row = await db.prepare("SELECT expires_at FROM sessions WHERE token = ?").get(hashToken(token)) as { expires_at: string } | undefined;
+  if (!row) return;
+  const left = Date.parse(row.expires_at) - Date.now();
+  if (left <= 0 || left > RENEW_BELOW_DAYS * 864e5) return;
+  const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
+  await db.prepare("UPDATE sessions SET expires_at = ? WHERE token = ?").run(expires.toISOString(), hashToken(token));
+  jar.set(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", expires, path: "/" });
+}
+
+export type DeviceSession = { id: string; device: string; created_at: string | null; last_used_at: string | null; current: boolean };
+
+/** Los dispositivos donde este usuario tiene la sesión abierta, el actual primero y luego por último uso. */
+export async function listSessions(userId: string): Promise<DeviceSession[]> {
+  await sessionCols();
+  const mine = (await cookies()).get(SESSION_COOKIE)?.value;
+  const current = mine ? hashToken(mine) : "";
+  const rows = (await db
+    .prepare("SELECT token, device, created_at, last_used_at FROM sessions WHERE user_id = ? AND expires_at > ?")
+    .all(userId, new Date().toISOString())) as { token: string; device: string | null; created_at: string | null; last_used_at: string | null }[];
+  return rows
+    .map((r) => ({
+      // Al navegador solo le llega un trozo del identificador (que ya es un resumen del secreto, no la cookie).
+      id: r.token.slice(0, 16),
+      device: r.device || "Dispositivo de antes",
+      created_at: r.created_at,
+      last_used_at: r.last_used_at,
+      current: r.token === current,
+    }))
+    .sort((a, b) => Number(b.current) - Number(a.current) || (b.last_used_at ?? "").localeCompare(a.last_used_at ?? ""));
+}
+
+/** Cierra la sesión de uno de sus dispositivos (no el actual: para eso está «Cerrar sesión»). */
+export async function closeSession(userId: string, id: string) {
+  const mine = (await cookies()).get(SESSION_COOKIE)?.value;
+  const current = mine ? hashToken(mine) : "";
+  if (typeof id !== "string" || !/^[0-9a-f]{16}$/.test(id)) throw new UserError("Ese dispositivo no existe.");
+  const r = await db
+    .prepare("DELETE FROM sessions WHERE user_id = ? AND substr(token, 1, 16) = ? AND token != ?")
+    .run(userId, id, current);
+  return r.changes > 0;
 }
 
 /** Cierra todas las demás sesiones del usuario (p. ej. al cambiar la contraseña). */

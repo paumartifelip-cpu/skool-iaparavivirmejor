@@ -1,11 +1,16 @@
 "use client";
 
 import { useEffect } from "react";
+import { keepSessionAlive } from "@/lib/auth/session-actions";
 
 export type SavedProfile = { email: string; name: string; avatar: string | null };
 export const PROFILES_KEY = "iavm:perfiles";
+const RENEWED_KEY = "iavm:sesion-renovada";
 
-/** Recuerda en este dispositivo quién ha entrado, para la pantalla de entrada (como los perfiles de una consola). */
+/**
+ * Recuerda en este dispositivo quién ha entrado, para la pantalla de entrada (como los perfiles de una consola).
+ * Y una vez al día alarga la sesión: quien entra a menudo no vuelve a ver la pantalla de la contraseña.
+ */
 export default function ProfileSaver({ email, name, avatar }: SavedProfile) {
   useEffect(() => {
     try {
@@ -14,5 +19,14 @@ export default function ProfileSaver({ email, name, avatar }: SavedProfile) {
       localStorage.setItem(PROFILES_KEY, JSON.stringify(next));
     } catch {}
   }, [email, name, avatar]);
+
+  useEffect(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    try {
+      if (localStorage.getItem(RENEWED_KEY) === today) return;
+      localStorage.setItem(RENEWED_KEY, today);
+    } catch {}
+    keepSessionAlive().catch(() => {});
+  }, []);
   return null;
 }

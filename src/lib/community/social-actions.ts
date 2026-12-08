@@ -355,7 +355,7 @@ async function addMemberImpl(name: string, email: string): Promise<string> {
 async function resetMemberPasswordImpl(userId: string): Promise<string> {
   const me = await requireAdmin();
   if (typeof userId !== "string") throw new UserError("Datos no válidos.");
-  if (userId === me.id) throw new UserError("Tu propia contraseña se cambia en Ajustes.");
+  if (userId === me.id) throw new UserError("Tu propia contraseña se cambia en Mi perfil.");
   const target = (await db.prepare("SELECT email, role FROM users WHERE id = ?").get(userId)) as { email: string; role: string } | undefined;
   if (!target) throw new UserError("Ese miembro ya no existe.");
   if (target.role === "admin") throw new UserError("A otro administrador no se le cambia la contraseña desde aquí.");
