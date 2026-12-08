@@ -44,14 +44,6 @@ export default function PostCard({
           </div>
           <div className="mt-0.5 truncate text-[13px] text-mute">
             {timeAgo(post.created_at)}
-            {post.category_name && (
-              <>
-                {" · "}
-                <Link href={`/community?c=${post.category_id}`} className="hover:text-ink hover:underline">
-                  {post.category_emoji} {post.category_name}
-                </Link>
-              </>
-            )}
           </div>
         </div>
         {post.pinned ? <span className="ml-auto shrink-0 rounded-full bg-[#0071e3] px-3 py-1 text-[12px] font-semibold text-white">📌 Fijado</span> : null}

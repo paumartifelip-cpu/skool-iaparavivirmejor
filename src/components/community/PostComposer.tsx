@@ -12,13 +12,11 @@ export type EditablePost = { id: string; title: string; body: string; category_i
 /** Caja «Escribe algo…» que abre el editor; también sirve para editar (`post` + `onClose`). */
 export default function PostComposer({
   user,
-  categories,
-  isAdmin,
   post,
   onClose,
-  defaultCategory,
 }: {
   user?: { name: string; avatar: string | null };
+  /** De momento no se usan (un solo canal); se dejan para poder volver a los temas. */
   categories: Category[];
   isAdmin: boolean;
   post?: EditablePost;
@@ -36,7 +34,6 @@ export default function PostComposer({
     window.addEventListener("compose:open", o);
     return () => window.removeEventListener("compose:open", o);
   }, [post]);
-  const usable = categories.filter((c) => isAdmin || !c.admins_only);
 
   function close() {
     setOpen(false);
@@ -82,14 +79,9 @@ export default function PostComposer({
             <input name="title" defaultValue={post?.title} placeholder="Título" required maxLength={200} className={`${inputCls} text-lg font-bold`} autoFocus />
             <RichTextEditor name="body" initial={post?.body ?? ""} placeholder="Escribe algo… (pega un enlace de YouTube y se convierte en vídeo)" />
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <select name="category_id" defaultValue={post?.category_id ?? defaultCategory ?? usable[0]?.id ?? ""} className={`${inputCls} w-auto`}>
-                <option value="">Sin categoría</option>
-                {usable.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.emoji} {c.name}
-                  </option>
-                ))}
-              </select>
+              {/* De momento la comunidad es un solo canal: no se elige tema (al editar se conserva el que tuviera) */}
+              <input type="hidden" name="category_id" value={post?.category_id ?? ""} />
+              <span />
               <div className="flex gap-2">
                 <button type="button" onClick={close} className={btnGhost}>
                   Cancelar
