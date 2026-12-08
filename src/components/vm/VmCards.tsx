@@ -107,10 +107,10 @@ export default function VmCards({ cards, packs, album }: { cards: CardView[]; pa
             </span>
             <span className="mt-1 block text-[15px] text-white/65">
               {album.cards === 0 ? (
-                <>Cada curso que acabas es un personaje del álbum, y da monedas cada día.</>
+                <>Cada curso que acabas te da un cromo para tu álbum, y cada cromo da monedas cada día.</>
               ) : (
                 <>
-                  {album.cards === 1 ? "1 personaje" : `${album.cards} personajes`} del álbum{album.iman ? ` (+${album.iman} % por Imán)` : ""}. Se guardan 3 días.{" "}
+                  {album.cards === 1 ? "1 cromo" : `${album.cards} cromos`} en tu álbum{album.iman ? ` (+${album.iman} % por Imán)` : ""}. Se guardan 3 días.{" "}
                   <Link href="/album" className="underline">
                     Ver álbum
                   </Link>

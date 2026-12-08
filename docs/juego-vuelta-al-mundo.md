@@ -179,6 +179,10 @@ Las monedas se multiplican por tu nivel (9.5): al principio ganas muy poquitas y
 
 Hay **dos clases de personajes** y cada una hace una sola cosa (diciembre 2026):
 
+**Nombres (diciembre 2026):** los del álbum se llaman siempre **cromos** y los del juego, **personajes**. Los cromos llevan todos **el mismo marco blanco de pegatina**, sin Normal/Plata/Oro a la vista (solo brillo dorado si apruebas el curso entero). Normal, Plata, Oro e Icono son solo de los personajes. La Tienda lo explica en «¿Qué cartas hay?».
+
+**Imágenes de los personajes:** de momento todos llevan un **icono provisional** (su emoji sobre el color de su forma, public/seed/personajes/*.svg). Pau irá pasando las imágenes nuevas.
+
 | | 📗 **Personajes del álbum** | 🃏 **Personajes del juego** |
 |---|---|---|
 | **Quiénes son** | Los de los cursos (uno por curso) | Otros distintos, solo del juego (5.3) |
@@ -286,7 +290,7 @@ La lista y los números están en src/lib/game/vm-rules.ts (GAME_CHARACTERS). So
 | 👑 Icono | Mil Manos | Ataque extra: 2 más al día |
 | 👑 Icono | Fortale Za | Escudo: 24 horas |
 
-Los 13 primeros tienen imagen; los nuevos llevan de momento un dibujo sencillo con su emoji (public/seed/personajes/*.svg) hasta tener su imagen.
+De momento todos llevan un icono provisional con su emoji (public/seed/personajes/*.svg) hasta tener sus imágenes nuevas.
 
 ### 5.4 Cuando te sale uno que ya tienes
 

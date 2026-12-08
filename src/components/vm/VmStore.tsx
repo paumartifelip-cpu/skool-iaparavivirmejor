@@ -209,7 +209,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
         );
       })}
 
-      <p className="text-center text-[14px] text-white/45">Su habilidad cuenta desde que lo compras. Los Iconos no se venden: solo salen en sobres. Los personajes del álbum se consiguen acabando cursos.</p>
+      <p className="text-center text-[14px] text-white/45">Su habilidad cuenta desde que lo compras. Los Iconos no se venden: solo salen en sobres. Los cromos del álbum no se venden: se consiguen acabando cursos.</p>
 
       {/* Ficha del producto */}
       {product &&

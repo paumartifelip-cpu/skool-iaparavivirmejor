@@ -61,7 +61,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
           <div className="mt-5 grid grid-cols-3 border-t border-line pt-4">
             <Stat n={m.points} label="Paúntos" />
             <Stat n={counts.posts} label="Publicaciones" />
-            <Stat n={unlocked.length} label="Personajes" />
+            <Stat n={unlocked.length} label="Cromos" />
           </div>
           {m.id === me.id && (
             <Link href="/perfil" className="mt-5 block rounded-full border border-line py-2.5 text-[15px] font-medium hover:bg-page">
@@ -109,7 +109,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
           <section className="rounded-2xl border border-line bg-white p-6">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold">
-                Álbum de personajes{" "}
+                Álbum de cromos{" "}
                 <span className="font-normal text-mute">
                   {unlocked.length}/{album.length}
                 </span>
@@ -119,7 +119,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
               </Link>
             </div>
             {unlocked.length === 0 ? (
-              <p className="text-[15px] text-mute">Todavía no ha desbloqueado ningún personaje. Se consiguen al terminar cursos.</p>
+              <p className="text-[15px] text-mute">Todavía no ha conseguido ningún cromo. Se consiguen al terminar cursos.</p>
             ) : (
               <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-5">
                 {unlocked

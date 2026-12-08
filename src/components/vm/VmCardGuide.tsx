@@ -18,46 +18,76 @@ const KIND_TEXT: Record<AbilityKind, string> = {
   pique: "Robas monedas o te burlas del otro equipo.",
 };
 
-/** «¿Qué cartas hay?»: las dos clases de personajes, las 4 formas y los tipos de habilidad, explicado en la tienda. */
+/** Así es un personaje: carta oscura con el color de su forma y su icono. */
+function GameCardSample() {
+  return (
+    <div aria-hidden className="relative mt-1 h-[112px] w-[84px] shrink-0 overflow-hidden rounded-[14px] ring-2 ring-[#bf5af2]" style={{ background: "radial-gradient(circle at 50% 38%, #bf5af2, #2a0b4a 75%)" }}>
+      <span className="absolute inset-0 grid place-items-center text-[38px]">🏆</span>
+      <span className="absolute inset-x-0 bottom-0 bg-black/40 py-1 text-center text-[10px] font-bold text-[#e4b8ff]">👑 Icono</span>
+    </div>
+  );
+}
+
+/** Así es un cromo: pegatina con marco blanco y la franja del curso. */
+function StickerSample() {
+  return (
+    <div aria-hidden className="mt-1 h-[112px] w-[84px] shrink-0 -rotate-3 rounded-[14px] bg-white p-[5px] shadow-[0_6px_18px_rgba(0,0,0,.35)]">
+      <div className="relative h-full w-full overflow-hidden rounded-[10px] bg-[linear-gradient(160deg,#5eb0ff,#7b6cff)]">
+        <span className="absolute inset-0 grid place-items-center pb-4 text-[30px]">📗</span>
+        <span className="absolute inset-x-0 bottom-0 bg-black/55 px-1.5 py-1 text-[9px] font-bold leading-tight text-white">Curso de IA</span>
+      </div>
+    </div>
+  );
+}
+
+/** «¿Qué cartas hay?»: personajes (juego) y cromos (álbum), las 4 formas y los tipos de habilidad, explicado en la tienda. */
 export default function VmCardGuide() {
   return (
     <section id="cartas" className="scroll-mt-40 space-y-4">
       <div>
         <h2 className="text-[22px] font-semibold tracking-[-0.02em]">¿Qué cartas hay?</h2>
-        <p className="mt-1 text-[15px] text-white/60">En la escuela hay dos clases de personajes. En esta tienda solo se venden los del juego.</p>
+        <p className="mt-1 text-[15px] text-white/60">Hay dos clases de cartas: los <b className="text-white">personajes</b> (para el juego) y los <b className="text-white">cromos</b> (para el álbum). Aquí solo se venden personajes.</p>
       </div>
 
-      {/* Las dos clases */}
+      {/* Las dos clases: se distinguen a simple vista (pegatina blanca / carta oscura con su forma) */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-[24px] bg-white/[.06] p-6 ring-1 ring-white/15">
-          <span className="w-fit rounded-md bg-[#0a72ef] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">Los de esta tienda</span>
-          <h3 className="mt-3 text-[22px] font-semibold leading-tight">🃏 Personajes del juego</h3>
-          <ul className="mt-3 space-y-1.5 text-[15px] text-white/75">
-            <li>• Cada uno tiene <b className="text-white">una habilidad</b> que te ayuda en el mapa.</li>
-            <li>• Salen en <b className="text-white">sobres</b> o se compran aquí con monedas.</li>
-            <li>• <b className="text-white">Cuentan todos</b> los que tengas: no hay que elegir ni ponerse nada.</li>
-          </ul>
-          <Link href="/juego/personajes" className="mt-4 inline-block text-[14px] font-semibold text-[#5aa2ff] hover:underline">
-            Ver los míos ›
-          </Link>
+        <div className="flex gap-5 rounded-[24px] bg-white/[.06] p-6 ring-1 ring-white/15">
+          <GameCardSample />
+          <div className="min-w-0">
+            <span className="w-fit rounded-md bg-[#0a72ef] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">Los de esta tienda</span>
+            <h3 className="mt-3 text-[22px] font-semibold leading-tight">🃏 Personajes</h3>
+            <p className="mt-1 text-[13px] text-white/50">Carta oscura con el color de su forma</p>
+            <ul className="mt-3 space-y-1.5 text-[15px] text-white/75">
+              <li>• Cada uno tiene <b className="text-white">una habilidad</b> que te ayuda en el mapa.</li>
+              <li>• Salen en <b className="text-white">sobres</b> o se compran aquí con monedas.</li>
+              <li>• <b className="text-white">Cuentan todos</b> los que tengas.</li>
+            </ul>
+            <Link href="/juego/personajes" className="mt-4 inline-block text-[14px] font-semibold text-[#5aa2ff] hover:underline">
+              Mis personajes ›
+            </Link>
+          </div>
         </div>
-        <div className="rounded-[24px] bg-white/[.03] p-6 ring-1 ring-white/10">
-          <span className="w-fit rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">No se venden</span>
-          <h3 className="mt-3 text-[22px] font-semibold leading-tight">📗 Personajes del álbum</h3>
-          <ul className="mt-3 space-y-1.5 text-[15px] text-white/75">
-            <li>• Hay <b className="text-white">uno por curso</b> y se consigue <b className="text-white">acabando el curso</b>.</li>
-            <li>• Te dan <b className="text-white">monedas cada día</b>: más cuanto más largo es el curso.</li>
-            <li>• Si apruebas todos los tests del curso, sale dorado y da el doble.</li>
-          </ul>
-          <Link href="/album" className="mt-4 inline-block text-[14px] font-semibold text-[#5aa2ff] hover:underline">
-            Ir al álbum ›
-          </Link>
+        <div className="flex gap-5 rounded-[24px] bg-white/[.03] p-6 ring-1 ring-white/10">
+          <StickerSample />
+          <div className="min-w-0">
+            <span className="w-fit rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">No se venden</span>
+            <h3 className="mt-3 text-[22px] font-semibold leading-tight">📗 Cromos</h3>
+            <p className="mt-1 text-[13px] text-white/50">Pegatina con marco blanco</p>
+            <ul className="mt-3 space-y-1.5 text-[15px] text-white/75">
+              <li>• Hay <b className="text-white">uno por curso</b>: se consigue <b className="text-white">acabando el curso</b>.</li>
+              <li>• Van en tu <b className="text-white">álbum</b> y te dan <b className="text-white">monedas cada día</b>.</li>
+              <li>• No tienen habilidad ni sirven en el mapa.</li>
+            </ul>
+            <Link href="/album" className="mt-4 inline-block text-[14px] font-semibold text-[#5aa2ff] hover:underline">
+              Mi álbum ›
+            </Link>
+          </div>
         </div>
       </div>
 
       {/* Las 4 formas */}
       <div className="rounded-[24px] bg-white/[.03] p-5 ring-1 ring-white/10 sm:p-6">
-        <h3 className="text-[18px] font-semibold">Las 4 formas de los personajes del juego</h3>
+        <h3 className="text-[18px] font-semibold">Las 4 formas de los personajes</h3>
         <p className="mt-1 text-[14px] text-white/55">Cada personaje es de una forma para siempre: no sube ni baja. Cuanto más raro, mejor es su habilidad.</p>
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {TIER_ORDER.map((t) => {

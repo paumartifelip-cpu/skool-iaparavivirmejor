@@ -278,13 +278,13 @@ export const tierOf = (rarity: string): Tier => (rarity in TIERS ? (rarity as Ti
 
 export type GameChar = { slug: string; name: string; tier: Tier; ability: AbilityId; value: number; emoji: string; image?: string };
 
-/** Los 33 personajes del juego. Los que tienen imagen son los 13 primeros; los demás llevan su dibujo provisional (.svg). */
+/** Los 33 personajes del juego. De momento todos llevan un icono provisional (.svg con su emoji), hasta tener sus imágenes nuevas. */
 export const GAME_CHARACTERS: GameChar[] = [
   // Normales: ayudan un poco
-  { slug: "pepe-seta", name: "Pepe Seta", tier: "comun", ability: "botin", value: 2, emoji: "🍄", image: "webp" },
-  { slug: "ramiro-todo", name: "Ramiro Todo", tier: "comun", ability: "vista", value: 3, emoji: "🔭", image: "webp" },
-  { slug: "paco-ciencia", name: "Paco Ciencia", tier: "comun", ability: "tiempo", value: 36, emoji: "🧪", image: "webp" },
-  { slug: "juan-todos", name: "Juan Todos", tier: "comun", ability: "equipo", value: 1, emoji: "🤝", image: "webp" },
+  { slug: "pepe-seta", name: "Pepe Seta", tier: "comun", ability: "botin", value: 2, emoji: "🍄" },
+  { slug: "ramiro-todo", name: "Ramiro Todo", tier: "comun", ability: "vista", value: 3, emoji: "🔭" },
+  { slug: "paco-ciencia", name: "Paco Ciencia", tier: "comun", ability: "tiempo", value: 36, emoji: "🧪" },
+  { slug: "juan-todos", name: "Juan Todos", tier: "comun", ability: "equipo", value: 1, emoji: "🤝" },
   { slug: "tic-tac", name: "Tic Tac", tier: "comun", ability: "reloj", value: 3, emoji: "⏰" },
   { slug: "madru-gada", name: "Madru Gada", tier: "comun", ability: "madrugador", value: 5, emoji: "🌅" },
   { slug: "dani-dado", name: "Dani Dado", tier: "comun", ability: "dado", value: 20, emoji: "🎲" },
@@ -292,18 +292,18 @@ export const GAME_CHARACTERS: GameChar[] = [
   { slug: "vigi-lante", name: "Vigi Lante", tier: "comun", ability: "vigia", value: 1, emoji: "👀" },
   { slug: "burli-ta", name: "Burli Ta", tier: "comun", ability: "burla", value: 3, emoji: "😜" },
   // Plata
-  { slug: "lola-pista", name: "Lola Pista", tier: "plata", ability: "quitar", value: 1, emoji: "🔎", image: "webp" },
-  { slug: "leo-mucho", name: "Leo Mucho", tier: "plata", ability: "estudio", value: 1, emoji: "📖", image: "webp" },
-  { slug: "paco-raza", name: "Paco Raza", tier: "plata", ability: "muralla", value: 1, emoji: "🛡️", image: "webp" },
-  { slug: "tere-vancha", name: "Tere Vancha", tier: "plata", ability: "revancha", value: 1, emoji: "😤", image: "webp" },
-  { slug: "fortu-nata", name: "Fortu Nata", tier: "plata", ability: "suerte", value: 20, emoji: "🍀", image: "webp" },
-  { slug: "salva-dora", name: "Salva Dora", tier: "plata", ability: "salvavidas", value: 1, emoji: "🛟", image: "webp" },
-  { slug: "otto-vez", name: "Otto Vez", tier: "plata", ability: "extra", value: 1, emoji: "🔁", image: "webp" },
-  { slug: "robin-bolsillos", name: "Robin Bolsillos", tier: "plata", ability: "ladron", value: 5, emoji: "👝", image: "webp" },
+  { slug: "lola-pista", name: "Lola Pista", tier: "plata", ability: "quitar", value: 1, emoji: "🔎" },
+  { slug: "leo-mucho", name: "Leo Mucho", tier: "plata", ability: "estudio", value: 1, emoji: "📖" },
+  { slug: "paco-raza", name: "Paco Raza", tier: "plata", ability: "muralla", value: 1, emoji: "🛡️" },
+  { slug: "tere-vancha", name: "Tere Vancha", tier: "plata", ability: "revancha", value: 1, emoji: "😤" },
+  { slug: "fortu-nata", name: "Fortu Nata", tier: "plata", ability: "suerte", value: 20, emoji: "🍀" },
+  { slug: "salva-dora", name: "Salva Dora", tier: "plata", ability: "salvavidas", value: 1, emoji: "🛟" },
+  { slug: "otto-vez", name: "Otto Vez", tier: "plata", ability: "extra", value: 1, emoji: "🔁" },
+  { slug: "robin-bolsillos", name: "Robin Bolsillos", tier: "plata", ability: "ladron", value: 5, emoji: "👝" },
   { slug: "rule-tita", name: "Rule Tita", tier: "plata", ability: "ruleta", value: 3, emoji: "🎡" },
   { slug: "bumeran-ramon", name: "Bumerán Ramón", tier: "plata", ability: "contra", value: 1, emoji: "🪃" },
   // Oro
-  { slug: "duplicata", name: "Duplicata", tier: "oro", ability: "doble", value: 1, emoji: "✌️", image: "webp" },
+  { slug: "duplicata", name: "Duplicata", tier: "oro", ability: "doble", value: 1, emoji: "✌️" },
   { slug: "lenta-mente", name: "Lenta Mente", tier: "oro", ability: "reloj", value: 8, emoji: "🐢" },
   { slug: "gol-azo", name: "Gol Azo", tier: "oro", ability: "remate", value: 1, emoji: "⚽" },
   { slug: "escu-dero", name: "Escu Dero", tier: "oro", ability: "escudo", value: 12, emoji: "🛡️" },

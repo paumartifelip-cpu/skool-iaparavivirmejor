@@ -219,7 +219,7 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
             </div>
 
             <div className="rounded-[22px] bg-white p-4">
-              <p className={label}>🎴 Personaje del curso</p>
+              <p className={label}>🎴 Cromo del curso</p>
               <CardFields
                 compact
                 initial={{

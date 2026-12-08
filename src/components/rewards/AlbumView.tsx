@@ -8,7 +8,7 @@ import Coin from "@/components/rewards/coins/Coin";
 import { albumCoins } from "@/lib/game/vm-rules";
 import { sounds } from "@/lib/core/fx";
 import AlbumLogo from "@/components/rewards/AlbumLogo";
-import Cromo, { RARITY } from "@/components/rewards/Cromo";
+import Cromo from "@/components/rewards/Cromo";
 import Modal, { btnPrimary, inputCls } from "@/components/ui/Modal";
 import ShareButtons from "@/components/ui/ShareButtons";
 import GameBackdrop from "@/components/game/GameBackdrop";
@@ -40,7 +40,6 @@ type Filter = "todos" | "tengo" | "faltan";
 type AlbumCoins = { cards: number; perDay: number; iman: number; days: number; coins: number };
 
 const RANK: Record<string, number> = { oro: 3, plata: 2, comun: 1 };
-const RARITY_COLOR: Record<string, string> = { oro: "#ffcd2e", plata: "#d7e0ea", comun: "#9fb3c8" };
 
 export default function AlbumView({
   cards,
@@ -109,12 +108,12 @@ export default function AlbumView({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <AlbumLogo size={26} />
-            <span className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#5eb0ff]">Personajes</span>
+            <span className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#5eb0ff]">Cromos</span>
           </div>
           <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">{isMe ? "Mi álbum" : `Álbum de ${ownerName}`}</h1>
           <div className="mt-3 flex flex-wrap gap-2">
             {[
-              { n: owned.length, label: owned.length === 1 ? "personaje" : "personajes", color: "#ffffff" },
+              { n: owned.length, label: owned.length === 1 ? "cromo" : "cromos", color: "#ffffff" },
               { n: holos, label: "dorados (curso aprobado entero: dan el doble)", color: "#ffd60a" },
             ].map((x) => (
               <span key={x.label} className="inline-flex items-center gap-2 rounded-full bg-white/[.07] px-3.5 py-1.5 text-[13px] ring-1 ring-white/10">
@@ -137,7 +136,7 @@ export default function AlbumView({
                 Tu álbum da <Coin size={17} /> {coins.perDay} al día
               </span>
               <span className="block text-[13px] text-white/60">
-                {claimMsg ?? (coins.cards ? "Se guardan 3 días: ven a recogerlas." : "Acaba un curso: cada personaje da monedas cada día.")}
+                {claimMsg ?? (coins.cards ? "Se guardan 3 días: ven a recogerlas." : "Acaba un curso: cada cromo da monedas cada día.")}
               </span>
             </span>
             {coins.coins > 0 && (
@@ -149,7 +148,7 @@ export default function AlbumView({
         )}
         {isAdmin && (
           <Link href="/album/gestionar" className="rounded-full bg-white/10 px-4 py-2 text-[14px] font-medium hover:bg-white/20">
-            ⚙️ Personajes especiales
+            ⚙️ Cromos especiales
           </Link>
         )}
       </section>
@@ -176,7 +175,7 @@ export default function AlbumView({
 
       {shown.length === 0 ? (
         <p className="mt-8 rounded-[22px] bg-white/[.05] p-10 text-center text-white/60 ring-1 ring-white/10">
-          No hay personajes aquí.
+          No hay cromos aquí.
         </p>
       ) : (
         <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
@@ -192,7 +191,7 @@ export default function AlbumView({
               <Cromo
                 size="sm"
                 locked={!c.unlocked_id}
-                card={{ ...c, level: c.level ?? undefined, subtitle: c.unlocked_id ? (c.course_title ?? "Personaje especial") : c.course_title }}
+                card={{ ...c, level: c.level ?? undefined, subtitle: c.unlocked_id ? (c.course_title ?? "Cromo especial") : c.course_title }}
               />
               {!c.unlocked_id && c.course_id && c.total > 0 && (
                 <div className="mx-1 mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
@@ -212,8 +211,7 @@ export default function AlbumView({
 /** El cromo destacado, a lo grande, como la portada del juego elegido en la consola. */
 function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: boolean; ownerName: string; onOpen: () => void }) {
   const got = !!card.unlocked_id;
-  const r = RARITY[card.rarity] ?? RARITY.comun;
-  const color = RARITY_COLOR[card.rarity] ?? "#9fb3c8";
+  const color = "#ffffff";
   return (
     <section className="relative min-h-[420px] overflow-hidden rounded-[32px] ring-1 ring-white/10">
       {/* La imagen del cromo, enorme y desenfocada de fondo */}
@@ -231,12 +229,12 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
       <div className="relative flex min-h-[420px] flex-col-reverse items-center gap-8 p-8 sm:p-12 md:flex-row">
         <div key={card.id} className="cr-rise min-w-0 flex-1">
           <p className="text-[13px] font-semibold uppercase tracking-[.22em]" style={{ color }}>
-            {"✦".repeat(r.gems)} {r.label}
-            {got && card.holo ? " · ✨ Oro" : ""}
+            📗 Cromo del álbum
+            {got && card.holo ? " · ✨ Dorado" : ""}
             {card.number ? ` · Nº ${String(card.number).padStart(2, "0")}` : ""}
           </p>
-          <h2 className="mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{got ? card.name : "Personaje por descubrir"}</h2>
-          <p className="mt-2 text-[17px] text-white/70">{card.course_title ?? "Personaje especial"}</p>
+          <h2 className="mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{got ? card.name : "Cromo por descubrir"}</h2>
+          <p className="mt-2 text-[17px] text-white/70">{card.course_title ?? "Cromo especial"}</p>
           {card.course_id && (
             <p className="mt-4 flex items-center gap-1.5 text-[16px] text-white/85">
               {got ? "Te da" : "Da"} <Coin size={16} /> {albumCoins(card.total, got && card.holo)} {albumCoins(card.total, got && card.holo) === 1 ? "moneda" : "monedas"} al día
@@ -266,7 +264,7 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
 
           <div className="mt-7 flex flex-wrap gap-3">
             <button onClick={onOpen} className="game-cta rounded-full px-7 py-3 text-[16px] font-semibold transition hover:scale-[1.03]">
-              {got ? "Ver personaje" : "Ver detalles"} ›
+              {got ? "Ver cromo" : "Ver detalles"} ›
             </button>
             {!got && card.course_id && isMe && (
               <Link href={`/classroom/${card.course_id}`} className="rounded-full bg-white/15 px-6 py-3 text-[16px] font-semibold hover:bg-white/25">
@@ -276,9 +274,9 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
           </div>
         </div>
 
-        <button key={`c${card.id}`} onClick={onOpen} className="album-float w-[230px] shrink-0 sm:w-[260px]" aria-label="Ver personaje">
+        <button key={`c${card.id}`} onClick={onOpen} className="album-float w-[230px] shrink-0 sm:w-[260px]" aria-label="Ver cromo">
           <div className="rounded-[22px]" style={{ boxShadow: `0 40px 90px -20px ${got ? color : "rgba(0,0,0,.6)"}` }}>
-            <Cromo size="md" locked={!got} card={{ ...card, level: card.level ?? undefined, subtitle: got ? (card.course_title ?? "Personaje especial") : card.course_title }} />
+            <Cromo size="md" locked={!got} card={{ ...card, level: card.level ?? undefined, subtitle: got ? (card.course_title ?? "Cromo especial") : card.course_title }} />
           </div>
         </button>
       </div>
@@ -302,12 +300,11 @@ function CardModal({
   baseUrl: string;
   onClose: () => void;
 }) {
-  const r = RARITY[card.rarity] ?? RARITY.comun;
   const unlocked = !!card.unlocked_id;
   const shareUrl = `${baseUrl}/cromo/${card.unlocked_id}`;
   return (
     <Modal
-      title={unlocked ? card.name : "Personaje por descubrir"}
+      title={unlocked ? card.name : "Cromo por descubrir"}
       onClose={onClose}
       wide
     >
@@ -320,27 +317,24 @@ function CardModal({
               ...card,
               level: card.level ?? 1,
               subtitle: unlocked
-                ? (card.course_title ?? "Personaje especial")
+                ? (card.course_title ?? "Cromo especial")
                 : null,
             }}
           />
         </div>
         <div className="flex flex-col gap-4">
           <div>
-            <span
-              className="inline-block rounded-full px-3 py-1 text-sm font-bold"
-              style={{ color: r.text, background: `${r.glow}` }}
-            >
-              {"✦".repeat(r.gems)} {r.label}
+            <span className="inline-block rounded-full bg-page px-3 py-1 text-sm font-bold ring-1 ring-line">
+              📗 Cromo del álbum{unlocked && card.holo ? " · ✨ Dorado" : ""}
             </span>
             <p className="mt-3 text-ink-2">
               {card.course_title ? (
                 <>
-                  Personaje del curso <b>{card.course_title}</b>.
+                  Cromo del curso <b>{card.course_title}</b>.
                 </>
               ) : (
                 card.description ||
-                "Personaje especial: se consigue superando retos de la comunidad."
+                "Cromo especial: se consigue superando retos de la comunidad."
               )}
             </p>
           </div>
@@ -360,7 +354,7 @@ function CardModal({
                     <p className="mb-2 text-sm font-bold">Compártelo</p>
                     <ShareButtons
                       url={shareUrl}
-                      text={`¡He conseguido el personaje «${card.name}» en IA para Vivir Mejor! 🎴`}
+                      text={`¡He conseguido el cromo «${card.name}» en IA para Vivir Mejor! 🎴`}
                     />
                   </div>
                   {card.course_id && !card.earned && card.total > 0 && (
@@ -406,7 +400,7 @@ function CardModal({
             </div>
           ) : (
             <p className="rounded-xl bg-page p-4 text-ink-2">
-              Este personaje se entrega por retos especiales. ¡Atento a la
+              Este cromo se entrega por retos especiales. ¡Atento a la
               comunidad!
             </p>
           )}
@@ -463,7 +457,7 @@ function AwardForm({ cardId }: { cardId: string }) {
       }}
     >
       <p className="mb-2 text-sm font-bold">
-        Entregar este personaje a un miembro (admin)
+        Entregar este cromo a un miembro (admin)
       </p>
       <div className="flex gap-2">
         <input
@@ -520,7 +514,7 @@ function Ring({ pct, have, total }: { pct: number; have: number; total: number }
             {have}
             <span className="text-[16px] font-bold text-white/50">/{total}</span>
           </div>
-          <div className="mt-1 text-[11px] font-bold uppercase tracking-[.14em] text-white/60">personajes</div>
+          <div className="mt-1 text-[11px] font-bold uppercase tracking-[.14em] text-white/60">cromos</div>
         </div>
       </div>
     </div>

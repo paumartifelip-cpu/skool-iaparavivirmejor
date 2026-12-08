@@ -25,10 +25,10 @@ export default async function AperturaPage() {
   return (
     <>
       <Link href="/album/gestionar" className="mb-4 inline-block text-[15px] text-mute hover:text-ink">← Volver</Link>
-      <h1 className="text-[26px] font-bold">Probar la apertura de personajes</h1>
+      <h1 className="text-[26px] font-bold">Probar la apertura de cromos</h1>
       <p className="mt-1 mb-6 text-ink-2">
         Así lo ve un alumno al terminar un curso. Es solo una demostración: no se desbloquea nada y los enlaces de
-        certificado no funcionan aquí. Sube el volumen. Al recargar la página salen otros personajes.
+        certificado no funcionan aquí. Sube el volumen. Al recargar la página salen otros cromos.
       </p>
       <AperturaDemo cards={cards} />
     </>

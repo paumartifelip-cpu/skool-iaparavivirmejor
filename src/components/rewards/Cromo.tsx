@@ -87,7 +87,7 @@ export default function Cromo({
         className={`cromo relative aspect-[5/7] w-full rounded-[18px] ${t.pad} transition-transform duration-200 ease-out ${metal ? "cromo-shine" : ""} ${holo ? "cromo-holo" : ""}`}
         style={{
           background: locked
-            ? "linear-gradient(145deg,#d9dde2,#bfc5cc)"
+            ? "linear-gradient(160deg,#f7f8fa,#e6e8ec)"
             : r.frame,
           transform: "rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))",
           boxShadow: locked
@@ -140,7 +140,7 @@ export default function Cromo({
             />
           )}
 
-          {/* Número y rareza */}
+          {/* Número (todos los cromos llevan el mismo marco: no se enseña rareza) */}
           <div className="absolute inset-x-0 top-0 flex items-center justify-between p-2">
             <div className="flex items-center gap-1">
               {card.number !== undefined && (
@@ -150,37 +150,12 @@ export default function Cromo({
                   #{String(card.number).padStart(2, "0")}
                 </span>
               )}
-              {!locked && card.level !== undefined && card.level > 1 && (
-                <span
-                  className={`rounded-full bg-[linear-gradient(135deg,#fff4b0,#ffcd2e_50%,#e09a00)] px-2 py-0.5 font-extrabold tracking-wide text-[#4a3000] shadow ${t.num}`}
-                  title={`Nivel ${card.level}`}
-                >
-                  Nv {card.level}
-                </span>
-              )}
             </div>
             {holo && (
               <span
                 className={`rounded-full bg-[linear-gradient(90deg,#ffb3e6,#fff1a8,#b3ffe0,#b3dcff,#e0b3ff)] px-2 py-0.5 font-extrabold tracking-wide text-[#3b2a55] shadow ${t.num}`}
               >
-                ✦ HOLO
-              </span>
-            )}
-            {!locked && (
-              <span
-                className={`flex gap-0.5 rounded-full bg-black/55 px-2 py-0.5 text-white backdrop-blur ${t.num}`}
-                title={r.label}
-                style={
-                  r.shine
-                    ? {
-                        background: r.frame,
-                        color: card.rarity === "oro" ? "#5a3b00" : "#2b323b",
-                        fontWeight: 800,
-                      }
-                    : undefined
-                }
-              >
-                {r.shine ? r.label.toUpperCase() : "✦"}
+                ✦ DORADO
               </span>
             )}
           </div>

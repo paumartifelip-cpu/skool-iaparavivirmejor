@@ -41,9 +41,10 @@ export default function UnlockCelebration({
   onClose: () => void;
 }) {
   const { card, unlockedId } = result;
-  const oro = card.rarity === "oro";
-  const plata = card.rarity === "plata";
-  const aura = AURA[card.rarity] ?? AURA.comun;
+  // Todos los cromos son iguales (mismo marco blanco): la misma apertura para todos, sin Plata ni Oro.
+  const oro = false as boolean;
+  const plata = false as boolean;
+  const aura = AURA.comun;
 
   const [phase, setPhase] = useState<Phase>("intro");
   const [hint, setHint] = useState("");
@@ -103,7 +104,7 @@ export default function UnlockCelebration({
   function open() {
     if (phase !== "ready") return;
     setPhase("charging");
-    setHint("¿Qué personaje será…?");
+    setHint("¿Qué cromo será…?");
     const build = oro ? 2700 : plata ? 2200 : 1700;
     sounds.riser(build / 1000);
     sounds.drumroll(build / 1000);
@@ -195,7 +196,7 @@ export default function UnlockCelebration({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Nuevo personaje"
+      aria-label="Nuevo cromo"
       className="cr-fade fixed inset-0 z-[70] overflow-y-auto overflow-x-hidden text-white"
       style={{
         background:
@@ -251,7 +252,7 @@ export default function UnlockCelebration({
                   Has ganado
                 </p>
                 <p className="mt-2 text-[26px] font-bold sm:text-[30px]">
-                  Un personaje nuevo
+                  Un cromo nuevo
                 </p>
               </div>
             )}
@@ -290,7 +291,7 @@ export default function UnlockCelebration({
                     ? "★ ¡Personaje de oro! ★"
                     : plata
                       ? "✦ ¡Personaje de plata! ✦"
-                      : "✦ ¡Personaje nuevo! ✦"}
+                      : "✦ ¡Cromo nuevo para tu álbum! ✦"}
                 </span>
               </div>
             )}
@@ -396,7 +397,7 @@ export default function UnlockCelebration({
               onClick={open}
               className="cr-pulse rounded-full bg-white px-6 py-3 text-[15px] font-bold text-[#151726] shadow-[0_0_30px_rgba(123,108,255,.6)]"
             >
-              👆 Toca el personaje para descubrirlo
+              👆 Toca el cromo para descubrirlo
             </button>
           )}
         </div>
@@ -449,7 +450,7 @@ export default function UnlockCelebration({
                     {result.reward.coins ? ` y +${result.reward.coins} monedas` : ""}
                   </span>
                   <span className="block text-[13px] text-white/60">
-                    Curso de dificultad {result.reward.difficulty.toLowerCase()} · ábrelos en Personajes
+                    Curso de dificultad {result.reward.difficulty.toLowerCase()} · ábrelos en Mis personajes
                   </span>
                 </span>
                 <span className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#151726]">
@@ -481,7 +482,7 @@ export default function UnlockCelebration({
               >
                 <ShareButtons
                   url={`${origin}/cromo/${unlockedId}`}
-                  text={`¡He conseguido el personaje «${card.name}»! 🎴`}
+                  text={`¡He conseguido el cromo «${card.name}»! 🎴`}
                 />
               </div>
             )}

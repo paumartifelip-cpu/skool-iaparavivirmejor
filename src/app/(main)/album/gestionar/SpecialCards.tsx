@@ -23,7 +23,7 @@ export default function SpecialCards({ cards }: { cards: Special[] }) {
             <div className="mt-2 flex gap-2 text-sm">
               <button onClick={() => setEditing(c)} className="font-medium underline">Editar</button>
               <button
-                onClick={() => confirm(`¿Eliminar el personaje «${c.name}»? Se quitará también a quien lo tenga.`) && start(() => deleteSpecialCard(c.id))}
+                onClick={() => confirm(`¿Eliminar el cromo «${c.name}»? Se quitará también a quien lo tenga.`) && start(() => deleteSpecialCard(c.id))}
                 className="text-badge"
               >
                 Eliminar
@@ -35,7 +35,7 @@ export default function SpecialCards({ cards }: { cards: Special[] }) {
           onClick={() => setEditing("new")}
           className="flex aspect-[5/7] flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-dashed border-line text-mute hover:bg-white hover:text-ink"
         >
-          <PlusIcon className="h-7 w-7" /> Nuevo personaje especial
+          <PlusIcon className="h-7 w-7" /> Nuevo cromo especial
         </button>
       </div>
       {editing && <SpecialForm card={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
@@ -47,7 +47,7 @@ function SpecialForm({ card, onClose }: { card?: Special; onClose: () => void })
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   return (
-    <Modal title={card ? "Editar personaje especial" : "Nuevo personaje especial"} onClose={onClose} wide>
+    <Modal title={card ? "Editar cromo especial" : "Nuevo cromo especial"} onClose={onClose} wide>
       <form
         action={(f) =>
           start(async () => {
@@ -72,9 +72,9 @@ function SpecialForm({ card, onClose }: { card?: Special; onClose: () => void })
             className={inputCls}
           />
         </label>
-        <CardFields initial={card ?? { rarity: "plata", focus: 50 }} fallbackName="Nombre del personaje" showActive={false} showAbility={false} />
+        <CardFields initial={card ?? { rarity: "plata", focus: 50 }} fallbackName="Nombre del cromo" showActive={false} showAbility={false} />
         <input type="hidden" name="card_active" value="on" />
-        <p className="text-sm text-mute">Sube una imagen para el personaje (vertical queda mejor; si es horizontal, ajusta el encuadre).</p>
+        <p className="text-sm text-mute">Sube una imagen para el cromo (vertical queda mejor; si es horizontal, ajusta el encuadre).</p>
         {error && <p className="text-sm text-badge">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className={btnGhost}>Cancelar</button>

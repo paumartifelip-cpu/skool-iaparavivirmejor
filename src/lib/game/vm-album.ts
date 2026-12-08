@@ -36,7 +36,7 @@ export async function albumPending(userId: string) {
 export function claimAlbum(userId: string) {
   return tx(async () => {
     const p = await albumPending(userId);
-    if (!p.coins) throw new UserError(p.cards ? "Ahora no hay nada que recoger. Vuelve mañana." : "Acaba un curso para tener tu primer personaje del álbum.");
+    if (!p.coins) throw new UserError(p.cards ? "Ahora no hay nada que recoger. Vuelve mañana." : "Acaba un curso para tener tu primer cromo del álbum.");
     const today = dayKey();
     await db
       .prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'mundo', ?, 'Tu álbum') ON CONFLICT DO NOTHING")

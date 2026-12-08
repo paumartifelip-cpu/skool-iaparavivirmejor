@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Cromo from "@/components/rewards/Cromo";
-import { RARITY } from "@/lib/rewards/rarity";
 import PublicShell from "@/components/layout/PublicShell";
 import ShareButtons from "@/components/ui/ShareButtons";
 import { getCurrentUser } from "@/lib/auth/auth";
@@ -13,8 +12,8 @@ import { formatDate, siteUrl } from "@/lib/core/site";
 export async function generateMetadata({ params }: PageProps<"/cromo/[id]">): Promise<Metadata> {
   const c = await getUnlocked((await params).id);
   if (!c) return {};
-  const title = `${c.user_name} ha conseguido el personaje «${c.name}»`;
-  const description = `${RARITY[c.rarity]?.label ?? ""} · ${c.course_title ?? "Personaje especial"} · ${(await getCommunity()).name}`;
+  const title = `${c.user_name} ha conseguido el cromo «${c.name}»`;
+  const description = `Cromo · ${c.course_title ?? "Cromo especial"} · ${(await getCommunity()).name}`;
   return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
 }
 
@@ -24,21 +23,18 @@ export default async function CromoPage({ params }: PageProps<"/cromo/[id]">) {
   const me = await getCurrentUser();
   const isOwner = me?.id === c.user_id;
   const community = await getCommunity();
-  const r = RARITY[c.rarity] ?? RARITY.comun;
   const url = `${await siteUrl()}/cromo/${c.unlocked_id}`;
 
   return (
     <PublicShell>
       <div className="grid items-center gap-10 md:grid-cols-[minmax(0,340px)_1fr]">
         <div className="mx-auto w-full max-w-[340px]">
-          <Cromo size="lg" card={{ ...c, holo: !!c.holo_at, subtitle: c.course_title ?? "Personaje especial" }} />
+          <Cromo size="lg" card={{ ...c, holo: !!c.holo_at, subtitle: c.course_title ?? "Cromo especial" }} />
         </div>
         <div>
-          <span className="inline-block rounded-full px-3 py-1 text-sm font-bold" style={{ color: r.text, background: r.glow }}>
-            {"✦".repeat(r.gems)} Personaje {r.label.toLowerCase()}
-          </span>
+          <span className="inline-block rounded-full bg-page px-3 py-1 text-sm font-bold ring-1 ring-line">📗 Cromo del álbum</span>
           <h1 className="mt-4 text-[34px] font-bold leading-tight">
-            {isOwner ? "¡Has conseguido" : `¡${c.user_name} ha conseguido`} el personaje «{c.name}»!
+            {isOwner ? "¡Has conseguido" : `¡${c.user_name} ha conseguido`} el cromo «{c.name}»!
           </h1>
           <p className="mt-3 text-[17px] text-ink-2">
             {c.course_title && c.earned_at ? (
@@ -48,7 +44,7 @@ export default async function CromoPage({ params }: PageProps<"/cromo/[id]">) {
             ) : c.course_title ? (
               <>Del curso <b>{c.course_title}</b> en {community.name}</>
             ) : (
-              <>Un personaje especial de {community.name}</>
+              <>Un cromo especial de {community.name}</>
             )}
             , el {formatDate(c.unlocked_at)}.
           </p>
@@ -56,7 +52,7 @@ export default async function CromoPage({ params }: PageProps<"/cromo/[id]">) {
           {isOwner ? (
             <div className="mt-6 max-w-sm">
               <p className="mb-2 font-bold">Compártelo</p>
-              <ShareButtons url={url} text={`¡He conseguido el personaje «${c.name}» en ${community.name}! 🎴`} />
+              <ShareButtons url={url} text={`¡He conseguido el cromo «${c.name}» en ${community.name}! 🎴`} />
               {c.course_id && c.earned_at && (
                 <Link href={`/certificado/${c.unlocked_id}`} className="mt-3 block text-center font-medium underline">
                   🎓 Ver mi certificado

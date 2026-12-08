@@ -38,7 +38,7 @@ export const GOALS: { id: GoalId; emoji: string; goal: string; how: string; href
   { id: "primera", emoji: "📘", goal: "Haz tu primera lección", how: "Las preguntas del juego salen de los cursos: cuanto más aprendes, más aciertas. Empieza por la de «Tu siguiente paso», en Cursos.", href: "/classroom", go: "Aprender", reward: { coins: 20 }, opens: null },
   { id: "lecciones", emoji: "📘", goal: "Haz 3 lecciones", how: "Las preguntas del juego salen de los cursos: cuanto más aprendes, mejor juegas.", href: "/classroom", go: "Aprender", reward: { coins: 40 }, opens: "retos", need: 3 },
   { id: "reto", emoji: "🔥", goal: "Reta a otro equipo", how: "Ataca un país de otro equipo. Si ganas, es vuestro.", href: "/juego", go: "Jugar", reward: { packs: 1 }, opens: "ciudades" },
-  { id: "curso", emoji: "🎓", goal: "Termina tu primer curso", how: "Acaba todas sus lecciones: te llevas su personaje del álbum (da monedas cada día) y su certificado.", href: "/classroom", go: "Aprender", reward: { packs: 2 }, opens: null },
+  { id: "curso", emoji: "🎓", goal: "Termina tu primer curso", how: "Acaba todas sus lecciones: te llevas su cromo para el álbum (da monedas cada día) y su certificado.", href: "/classroom", go: "Aprender", reward: { packs: 2 }, opens: null },
   { id: "partidas", emoji: "🎮", goal: "Juega 10 partidas", how: "Ganes o pierdas, cada partida cuenta.", href: "/juego", go: "Jugar", reward: { coins: 80 }, opens: "social", need: 10 },
   { id: "nivel", emoji: "🥇", goal: "Consigue un personaje de Oro", how: "Sale en sobres (el sobre dorado lo trae seguro) o cómpralo en la tienda. Un Icono también vale.", href: "/juego/personajes", go: "Mis personajes", reward: { packs: 3 }, opens: null },
 ];
