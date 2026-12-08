@@ -140,7 +140,7 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
   const list = (
     <div
       data-lesson-list
-      className={`max-h-[50vh] overflow-y-auto md:max-h-none md:min-h-0 md:flex-1 ${modern ? "px-2 pb-3" : "py-2"} ${pending ? "opacity-70" : ""}`}
+      className={`md:min-h-0 md:flex-1 md:overflow-y-auto ${modern ? "px-2 pb-3" : "max-h-[50vh] overflow-y-auto py-2 md:max-h-none"} ${pending ? "opacity-70" : ""}`}
       onClickCapture={(e) => {
         if (justDragged.current) {
           e.preventDefault();
