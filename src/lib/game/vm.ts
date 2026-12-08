@@ -166,8 +166,12 @@ export async function lockedCards(userId: string) {
 
 /** Tus 5 tal cual están guardados: en tu equipo o, si no estás en ninguno (administradores), aparte. */
 export async function rawFive(userId: string): Promise<string> {
-  const r = (await db.prepare("SELECT five FROM vm_members WHERE user_id = ?").get(userId) ??
-    await db.prepare("SELECT five FROM vm_five_solo WHERE user_id = ?").get(userId)) as { five: string } | undefined;
+  // Las dos a la vez; manda la del equipo.
+  const [team, solo] = await Promise.all([
+    db.prepare("SELECT five FROM vm_members WHERE user_id = ?").get(userId),
+    db.prepare("SELECT five FROM vm_five_solo WHERE user_id = ?").get(userId),
+  ]);
+  const r = (team ?? solo) as { five: string } | undefined;
   return r?.five ?? "[]";
 }
 export async function writeFive(userId: string, ids: string[]) {

@@ -50,14 +50,17 @@ export async function seasonCard(n = seasonAt().n) {
 
 export async function seasonState(userId: string) {
   const s = seasonAt();
-  const points = await seasonPoints(userId, s);
+  // Puntos, premios cogidos y cromo de la temporada a la vez (sale en la cabecera de todas las páginas).
+  const [points, claimedRows, card] = await Promise.all([
+    seasonPoints(userId, s),
+    db.prepare("SELECT tier FROM season_claims WHERE user_id = ? AND season = ?").all(userId, s.n) as Promise<{ tier: number }[]>,
+    seasonCard(s.n),
+  ]);
   const tier = Math.min(TIERS, Math.floor(points / TIER_POINTS));
-  const claimed = new Set(
-    (await db.prepare("SELECT tier FROM season_claims WHERE user_id = ? AND season = ?").all(userId, s.n) as { tier: number }[]).map((r) => r.tier),
-  );
+  const claimed = new Set(claimedRows.map((r) => r.tier));
   const tiers = Array.from({ length: TIERS }, (_, i) => {
     const k = i + 1;
     return { k, reward: tierReward(k), reached: k <= tier, claimed: claimed.has(k) };
   });
-  return { ...s, points, tier, toNext: tier >= TIERS ? 0 : (tier + 1) * TIER_POINTS - points, tiers, card: await seasonCard(s.n) };
+  return { ...s, points, tier, toNext: tier >= TIERS ? 0 : (tier + 1) * TIER_POINTS - points, tiers, card };
 }
