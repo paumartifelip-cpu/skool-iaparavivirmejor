@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { toggleLike } from "@/lib/core/client-actions";
 import { burst, haptic, sounds } from "@/lib/core/fx";
 
@@ -21,22 +21,30 @@ export default function LikeButton({
 }) {
   const [state, setState] = useOptimistic({ count, liked });
   const [, start] = useTransition();
+  // Animaciones: «fx» se cambia en cada clic para que la animación vuelva a empezar
+  const [fx, setFx] = useState<{ k: number; kind: "dar" | "tuyo" } | null>(null);
   function click(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    if (own) return;
+    if (own) {
+      setFx({ k: Date.now(), kind: "tuyo" });
+      haptic(20);
+      return;
+    }
     const before = state;
     if (!state.liked) {
-      burst(e.currentTarget, { emoji: ["⭐", "✨", "+1"], count: 8, spread: 42, size: 6 });
-      sounds.pop();
-      haptic(10);
-    }
+      setFx({ k: Date.now(), kind: "dar" });
+      burst(e.currentTarget, { emoji: ["⭐", "✨", "🌟"], count: 14, spread: 70, size: 8 });
+      sounds.coins();
+      haptic(15);
+    } else setFx(null);
     start(async () => {
       setState({ liked: !state.liked, count: state.count + (state.liked ? -1 : 1) });
       try {
         await toggleLike(kind, id);
       } catch (err) {
         setState(before);
+        setFx(null);
         alert((err as Error).message);
       }
     });
@@ -44,9 +52,10 @@ export default function LikeButton({
   const n = state.count;
   return (
     <button
+      key={fx?.k}
       onClick={click}
       title={own ? "Es tuyo: los Paúntos te los dan los demás" : state.liked ? "Quitar tu Paúnto" : "Dar un Paúnto a quien lo ha escrito"}
-      className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 ${small ? "text-[13px]" : "text-[15px]"} ${
+      className={`relative flex items-center gap-1.5 rounded-full px-2.5 py-1 ${fx?.kind === "dar" ? "pt-pop" : fx?.kind === "tuyo" ? "pt-shake" : ""} ${small ? "text-[13px]" : "text-[15px]"} ${
         state.liked ? "bg-[#fff4d6] font-semibold text-[#9a6700]" : "text-mute"
       } ${own ? "cursor-default" : state.liked ? "hover:bg-[#ffeeb8]" : "hover:bg-black/[.05] hover:text-ink"}`}
     >
@@ -55,6 +64,16 @@ export default function LikeButton({
       </span>
       {own ? (n > 0 ? `${n} ${n === 1 ? "Paúnto" : "Paúntos"}` : small ? null : "Paúntos") : state.liked ? "Paúnto dado" : "Dar Paúnto"}
       {!own && n > 0 && <span className="tabular-nums opacity-70">· {n}</span>}
+      {fx?.kind === "dar" && (
+        <span aria-hidden className="pt-float pointer-events-none absolute bottom-full left-1/2 whitespace-nowrap rounded-full bg-[#f5b400] px-3 py-1 text-[14px] font-bold text-white shadow-[0_6px_18px_rgba(245,180,0,.45)]">
+          +1 Paúnto ⭐
+        </span>
+      )}
+      {fx?.kind === "tuyo" && (
+        <span role="status" className="pt-hint pointer-events-none absolute bottom-full left-0 z-10 mb-2 w-max max-w-[260px] rounded-xl bg-ink px-3 py-2 text-left text-[13px] font-medium leading-snug text-white shadow-lg">
+          Es tuya: los Paúntos te los dan los demás 😉
+        </span>
+      )}
     </button>
   );
 }

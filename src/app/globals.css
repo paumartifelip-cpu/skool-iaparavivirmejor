@@ -76,6 +76,16 @@ button:active:not(:disabled) { transform: scale(0.98); }
   .certificate * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
+/* Comunidad: dar un Paúnto */
+@keyframes pt-pop { 0% { transform: scale(1); } 35% { transform: scale(1.25); } 65% { transform: scale(.94); } 100% { transform: scale(1); } }
+@keyframes pt-float { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.7); } 15% { opacity: 1; transform: translate(-50%, -6px) scale(1.1); } 70% { opacity: 1; transform: translate(-50%, -34px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -52px) scale(.95); } }
+@keyframes pt-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+@keyframes pt-hint { 0% { opacity: 0; transform: translateY(4px); } 10%, 85% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
+.pt-pop { animation: pt-pop .5s cubic-bezier(.3,1.6,.5,1); }
+.pt-float { animation: pt-float 1.3s ease-out forwards; }
+.pt-shake { animation: pt-shake .45s ease-in-out; }
+.pt-hint { animation: pt-hint 2.6s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .pt-pop, .pt-shake { animation: none; } }
 @keyframes confetti-fall {
   0% { transform: translateY(0) rotate(0deg); opacity: 1; }
   100% { transform: translateY(110vh) rotate(720deg); opacity: 0.8; }
