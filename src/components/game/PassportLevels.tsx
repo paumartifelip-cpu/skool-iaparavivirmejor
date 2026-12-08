@@ -10,7 +10,14 @@ import CoinText from "@/components/rewards/coins/CoinText";
 
 type L = { level: number; prize: LevelPrize; state: "recogido" | "listo" | "cerrado" };
 
-const two = (n: number) => String(n).padStart(2, "0");
+/** Color de fondo de cada tipo de premio (como las fichas de una consola). Los de cada 10, en negro con oro. */
+const LOOK: Record<string, { bg: string }> = {
+  "🪙": { bg: "#fff1c7" },
+  "💰": { bg: "#ffe0c2" },
+  "🎁": { bg: "#dce8ff" },
+  "🛡️": { bg: "#d6f5e0" },
+};
+const SPECIAL = { bg: "radial-gradient(circle at 50% 60%, #3a3420, #15171c 70%)" };
 
 /**
  * Los premios del 02 al 100 como un pase de temporada: una fila que se desliza de lado, con el premio de cada nivel
@@ -52,7 +59,7 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
     <section className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Pase de niveles</h2>
+          <h2 className="text-[30px] font-black tracking-[-0.03em]">Pase de niveles</h2>
           <p className="mt-1 text-[15px] text-[#444746]">Un premio en cada nivel. Cada 10, un marco nuevo para tu foto y sobres dorados.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -96,57 +103,60 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
       )}
       {error && <p className="text-[15px] text-[#b3261e]">{error}</p>}
 
-      <ol ref={track} className="-mx-5 flex snap-x overflow-x-auto px-5 pb-3 [scrollbar-width:thin]">
+      <ol ref={track} className="-mx-5 flex gap-4 overflow-x-auto px-5 pb-4 pt-5 [scrollbar-width:thin]">
         {levels.map((l) => {
           const big = l.level % 10 === 0;
           const reached = l.state !== "cerrado";
           const next = l.level === current + 1;
           const done = l.state === "recogido";
+          const look = big ? SPECIAL : (LOOK[l.prize.emoji] ?? LOOK["🎁"]);
           return (
-            <li key={l.level} data-level={l.level} className="flex w-[150px] shrink-0 snap-start flex-col items-center">
-              {/* El premio */}
+            <li key={l.level} data-level={l.level} className="relative flex w-[176px] shrink-0 flex-col items-center">
+              {/* El premio, como una ficha de consola (se ilumina y crece al pasar por encima) */}
               <div
-                className={`relative mx-1.5 flex h-[170px] w-[138px] flex-col items-center justify-center gap-3 rounded-[18px] px-3 text-center ${
-                  l.state === "listo" ? "border-2 border-[#0b57d0]" : big ? "border-[1.5px] border-[#1f1f1f]" : "border border-[#dde3ea]"
-                }`}
-                style={{ background: done ? "#f0f4f9" : l.state === "listo" ? "#eef3fe" : "#fff" }}
+                tabIndex={0}
+                className={`ps-sel relative w-full overflow-hidden rounded-[22px] ${l.state === "listo" ? "ring-[3px] ring-[#0b57d0]" : "ring-1 ring-black/10"}`}
+                style={{ background: big ? "#15171c" : "#fff" }}
               >
-                {big && <span className="absolute left-3 top-2.5 text-[11px] font-semibold uppercase tracking-[.08em] text-[#444746]">Especial</span>}
-                {done && <span className="absolute right-2.5 top-2 text-[14px] font-semibold text-[#0b57d0]">✓</span>}
-                <span className={`grid h-12 place-items-center text-[36px] leading-none ${done ? "opacity-40" : ""}`}>
-                  {l.prize.emoji === "🪙" ? <Coin size={40} /> : l.prize.emoji}
-                </span>
-                <p className={`text-[13px] leading-snug ${done ? "text-[#747775]" : "text-[#1f1f1f]"}`}>{l.prize.label}</p>
+                <div className="relative grid h-[128px] place-items-center" style={{ background: look.bg }}>
+                  {big && <span className="absolute left-3 top-3 rounded-full bg-[#ffcd2e] px-2 py-0.5 text-[11px] font-black uppercase tracking-[.08em] text-[#15171c]">Especial</span>}
+                  <span className={`text-[60px] leading-none ${done ? "opacity-35" : "drop-shadow-[0_8px_14px_rgba(0,0,0,.18)]"}`}>
+                    {l.prize.emoji === "🪙" ? <Coin size={64} /> : l.prize.emoji}
+                  </span>
+                  {done && <span className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-[#1f1f1f] px-3 py-1 text-[12px] font-bold text-white">✓ Recogido</span>}
+                  {l.state === "listo" && <span className="absolute right-3 top-3 h-3 w-3 animate-pulse rounded-full bg-[#0b57d0]" />}
+                </div>
+                <p className={`flex h-[62px] items-center justify-center px-3 text-center text-[14px] font-bold leading-snug ${big ? "text-white" : done ? "text-[#747775]" : "text-[#1f1f1f]"}`}>
+                  {l.prize.label}
+                </p>
               </div>
 
               {/* La barra y el número del nivel */}
-              <div className="relative mt-4 flex h-8 w-full items-center justify-center">
-                <span className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2" style={{ background: reached ? "#0b57d0" : "#e1e3e1" }} />
+              <div className="relative mt-5 flex h-9 w-[calc(100%+16px)] items-center justify-center">
+                <span className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2" style={{ background: reached ? "#0b57d0" : "#e1e3e1" }} />
                 <span
-                  className={`relative grid h-8 min-w-8 place-items-center rounded-full px-2 text-[13px] font-semibold tabular-nums ${
-                    reached ? "bg-[#0b57d0] text-white" : next ? "border-2 border-[#0b57d0] text-[#0b57d0]" : "border border-[#c4c7c5] text-[#444746]"
+                  className={`relative grid h-9 min-w-9 place-items-center rounded-full px-2 text-[14px] font-black tabular-nums ${
+                    reached ? "bg-[#0b57d0] text-white" : next ? "border-[3px] border-[#0b57d0] text-[#0b57d0]" : "border-2 border-[#c4c7c5] text-[#444746]"
                   }`}
                   style={reached ? undefined : { background: "#fff" }}
                 >
-                  {two(l.level)}
+                  {l.level}
                 </span>
               </div>
 
               {/* Lo que puedes hacer */}
-              <div className="mt-3 flex h-9 items-center">
+              <div className="mt-3 flex h-10 items-center">
                 {l.state === "listo" && !admin ? (
                   <button
                     type="button"
                     disabled={pending}
                     onClick={() => claim(l.level)}
-                    className="rounded-full bg-[#0b57d0] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#0842a0] disabled:opacity-60"
+                    className="rounded-full bg-[#0b57d0] px-5 py-2 text-[14px] font-bold text-white transition hover:scale-105 hover:bg-[#0842a0] disabled:opacity-60"
                   >
                     Recoger
                   </button>
-                ) : done ? (
-                  <span className="text-[13px] text-[#747775]">Recogido</span>
                 ) : next ? (
-                  <span className="text-[13px] font-medium text-[#0b57d0]">El siguiente</span>
+                  <span className="text-[13px] font-bold uppercase tracking-[.06em] text-[#0b57d0]">El siguiente</span>
                 ) : null}
               </div>
             </li>

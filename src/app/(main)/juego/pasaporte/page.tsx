@@ -1,13 +1,11 @@
 import Link from "next/link";
-import CoinText from "@/components/rewards/coins/CoinText";
+import Coin from "@/components/rewards/coins/Coin";
 import PassportLevels from "@/components/game/PassportLevels";
 import { requireUser } from "@/lib/auth/auth";
 import { passportView } from "@/lib/game/passport";
 import { LEVEL_IDLE_DAYS, LEVEL_MAX, levelLabel, levelPrize, XP } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Tu pasaporte" };
-
-const two = (n: number) => String(n).padStart(2, "0");
 
 /** Colores claros para lo que hay dentro (el tema oscuro del juego los cambia por blancos). */
 const LIGHT = {
@@ -35,30 +33,41 @@ export default async function PasaportePage() {
       style={LIGHT}
     >
       <div className="mx-auto max-w-[1120px] space-y-10 px-5 pb-16 pt-10">
-        {/* La portada del pasaporte */}
-        <section className="rounded-[28px] border border-[#dde3ea] p-7 sm:p-10" style={{ background: "#fff" }}>
-          <p className="text-[14px] font-medium text-[#444746]">Pasaporte de {user.name.split(" ")[0]}</p>
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-3">
-            <h1 className="text-[44px] font-semibold leading-none tracking-[-0.03em] tabular-nums sm:text-[56px]">
-              {p.top ? "Nivel 100" : `Nivel ${two(p.level)}`}
-            </h1>
-            <span className="text-[18px] text-[#444746]">{p.top ? "¡Has llegado arriba del todo!" : `de ${LEVEL_MAX}`}</span>
+        {/* La portada del pasaporte: tu nivel como un trofeo y el siguiente premio a la vista */}
+        <section className="flex flex-wrap items-center gap-8 rounded-[32px] p-7 ring-1 ring-black/10 sm:p-9" style={{ background: "#fff" }}>
+          <div className="grid h-[150px] w-[150px] shrink-0 place-items-center rounded-[34px] bg-[#15171c] text-center text-white shadow-[0_24px_50px_-18px_rgba(0,0,0,.55)]">
+            <div>
+              <p className="text-[12px] font-black uppercase tracking-[.25em] text-[#ffcd2e]">Nivel</p>
+              <p className="text-[70px] font-black leading-none tracking-[-0.05em] tabular-nums">{p.level}</p>
+              <p className="mt-1 text-[12px] font-semibold text-white/55">de {LEVEL_MAX}</p>
+            </div>
           </div>
-          {!p.top && (
-            <>
-              <div className="mt-6 h-2 max-w-[560px] overflow-hidden rounded-full" style={{ background: "#e1e3e1" }}>
-                <span className="block h-full rounded-full bg-[#0b57d0] transition-all" style={{ width: `${p.pct}%` }} />
+          <div className="min-w-[240px] flex-1">
+            <p className="text-[13px] font-black uppercase tracking-[.16em] text-[#0b57d0]">Pasaporte de {user.name.split(" ")[0]}</p>
+            <h1 className="mt-1 text-[40px] font-black leading-[1.02] tracking-[-0.04em] sm:text-[52px]">
+              {p.top ? "¡Nivel 100!" : `Nivel ${p.level}`}
+            </h1>
+            {!p.top && (
+              <>
+                <div className="mt-5 h-3 max-w-[520px] overflow-hidden rounded-full" style={{ background: "#e1e3e1" }}>
+                  <span className="block h-full rounded-full bg-[#0b57d0] transition-all" style={{ width: `${Math.max(p.pct, 3)}%` }} />
+                </div>
+                <p className="mt-3 text-[16px] text-[#444746]">
+                  Te faltan <b className="font-black text-[#1f1f1f]">{p.left === 1 ? "1 punto" : `${p.left} puntos`}</b> para el {levelLabel(p.level + 1)}
+                </p>
+              </>
+            )}
+          </div>
+          {nextPrize && (
+            <div className="ps-sel w-[170px] shrink-0 overflow-hidden rounded-[22px] ring-1 ring-black/10" tabIndex={0} style={{ background: "#fff" }}>
+              <div className="grid h-[104px] place-items-center text-[52px] leading-none" style={{ background: "#fff1c7" }}>
+                {nextPrize.emoji === "🪙" ? <Coin size={56} /> : nextPrize.emoji}
               </div>
-              <p className="mt-3 text-[15px] text-[#444746]">
-                Te faltan <b className="font-semibold text-[#1f1f1f]">{p.left === 1 ? "1 punto" : `${p.left} puntos`}</b> para el {levelLabel(p.level + 1)}
-                {nextPrize && (
-                  <>
-                    {" "}
-                    · Premio: <CoinText text={nextPrize.emoji} /> {nextPrize.label}
-                  </>
-                )}
-              </p>
-            </>
+              <div className="px-3 py-3 text-center">
+                <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#0b57d0]">Siguiente premio</p>
+                <p className="mt-1 text-[14px] font-bold leading-snug">{nextPrize.label}</p>
+              </div>
+            </div>
           )}
         </section>
 
@@ -82,17 +91,20 @@ export default async function PasaportePage() {
 
         {/* Cómo se sube */}
         <section>
-          <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Cómo se sube</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <h2 className="text-[30px] font-black tracking-[-0.03em]">Cómo se sube</h2>
+          <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[
-              ["Haz una lección", XP.lesson],
-              ["Gana una partida", XP.win + XP.played],
-              ["Juega una partida", XP.played],
-              ["Entra cada día", XP.day],
-            ].map(([what, n]) => (
-              <div key={String(what)} className="flex items-center justify-between gap-3 rounded-[16px] border border-[#dde3ea] px-5 py-4" style={{ background: "#fff" }}>
-                <span className="text-[15px]">{what}</span>
-                <b className="text-[15px] font-semibold tabular-nums text-[#0b57d0]">+{n}</b>
+              ["📘", "Haz una lección", XP.lesson],
+              ["🏆", "Gana una partida", XP.win + XP.played],
+              ["🎮", "Juega una partida", XP.played],
+              ["📅", "Entra cada día", XP.day],
+            ].map(([icon, what, n]) => (
+              <div key={String(what)} tabIndex={0} className="ps-sel flex items-center gap-4 rounded-[22px] px-5 py-5 ring-1 ring-black/10" style={{ background: "#fff" }}>
+                <span className="text-[34px] leading-none">{icon}</span>
+                <span className="min-w-0">
+                  <b className="block text-[30px] font-black leading-none tracking-[-0.03em] tabular-nums text-[#0b57d0]">+{n}</b>
+                  <span className="mt-1 block text-[14px] font-semibold text-[#444746]">{what}</span>
+                </span>
               </div>
             ))}
           </div>
