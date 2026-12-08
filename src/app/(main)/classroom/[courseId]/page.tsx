@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import CourseSidebar from "@/components/courses/CourseSidebar";
 import EditCourseButton from "@/components/courses/EditCourseButton";
 import Countdown from "@/components/ui/Countdown";
@@ -19,7 +19,8 @@ import { lockLabel } from "@/lib/courses/course-lock";
 import { courseTitle, getCourseView } from "@/lib/courses/view";
 import { levelName } from "@/lib/rewards/levels";
 import Preload from "@/components/ui/Preload";
-import { masterLessonTitle, masterModuleTitle } from "@/lib/courses/master";
+import { findSubject, loadMasterPlan, masterLessonTitle, masterModuleTitle, subjectOfLesson } from "@/lib/courses/master";
+import { db } from "@/lib/core/db";
 
 export default async function CoursePage({ params, searchParams }: PageProps<"/classroom/[courseId]">) {
   const user = await requireUser();
@@ -37,7 +38,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   if (!course || (!isAdmin && (!course.published || course.access === "private"))) notFound();
   // Vista Máster: unidades y sesiones con su título del plan de estudios (al editar, siempre los títulos reales).
   const master = view === "clasica" && !(isAdmin && sp.edit === "1");
-  const modules = master
+  let modules = master
     ? tree.map((m) => ({
         ...m,
         title: masterModuleTitle(m.id) ?? m.title,
@@ -51,7 +52,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         <h1 className="text-xl font-bold">{course.title}</h1>
         <p className="mt-2 text-[15px] text-ink-2">
           {course.access === "level"
-            ? `Este curso se desbloquea en el rango ${levelName(course.min_level)}. Tu rango sube aprendiendo, entrando cada día y jugando.`
+            ? `Este curso se desbloquea en el ${levelName(course.min_level)}. Tu nivel sube aprendiendo, entrando cada día y jugando.`
             : course.access === "time"
               ? `${lockLabel(course)} en la comunidad. Mientras tanto, sigue con los demás cursos.`
               : `${lockLabel(course)}. Mientras tanto, sigue con los demás cursos.`}
@@ -63,9 +64,6 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
           </Link>
         )}
         <div className="mt-5 flex justify-center gap-3">
-          <Link href="/leaderboards" className="rounded-full border border-line px-4 py-2.5 text-[15px] hover:bg-page">
-            Ver niveles
-          </Link>
           <Link href="/community" className="rounded-full bg-ink text-white px-4 py-2.5 text-[15px] font-semibold">
             Ir a la comunidad
           </Link>
@@ -74,11 +72,36 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     );
   }
 
+  // Vista Máster: la lista es la asignatura entera (sus bloques pueden venir de varios cursos).
+  let doneIds = completed;
+  let subject: { code: string; title: string } | null = null;
+  if (master) {
+    const visibleIds = (
+      (await db.prepare(`SELECT id FROM courses ${isAdmin ? "" : "WHERE published = 1 AND access <> 'private'"}`).all()) as { id: string }[]
+    ).map((r) => r.id);
+    const [plan, rows] = await Promise.all([
+      loadMasterPlan(visibleIds, isAdmin),
+      db.prepare("SELECT lesson_id FROM lesson_progress WHERE user_id = ?").all(user.id) as Promise<{ lesson_id: string }[]>,
+    ]);
+    const target = typeof sp.md === "string" ? sp.md : tree.flatMap((m) => m.lessons)[0]?.id;
+    const inSubject = (s: { units: { lessons: { id: string }[] }[] }) => !!target && s.units.some((u) => u.lessons.some((l) => l.id === target));
+    const asked = findSubject(plan, typeof sp.as === "string" ? sp.as : undefined);
+    const found = asked && inSubject(asked.subject) ? asked : target ? subjectOfLesson(plan, target) : null;
+    if (found) {
+      modules = found.subject.units;
+      doneIds = rows.map((r) => r.lesson_id);
+      subject = { code: found.subject.code, title: found.subject.title };
+    }
+  }
   const lessons = modules.flatMap((m) => m.lessons);
-  const lesson = lessons.find((l) => l.id === sp.md) ?? lessons[0];
+  const picked = lessons.find((l) => l.id === sp.md) ?? lessons[0];
+  // En la asignatura del máster, la lección puede ser de otro curso: se abre en su curso.
+  if (subject && picked && picked.course_id !== course.id) redirect(`/classroom/${picked.course_id}?md=${picked.id}&as=${subject.code}`);
+  const real = picked && tree.flatMap((m) => m.lessons).find((l) => l.id === picked.id);
+  const lesson = real && picked ? { ...real, title: picked.title } : picked;
   // Lecciones en orden: no se abre una lección hasta acabar la anterior (los administradores lo ven todo)
-  const doneSet = new Set(completed);
-  const firstOpen = course.sequential && !isAdmin ? lessons.findIndex((l) => l.published && !doneSet.has(l.id)) : -1;
+  const doneSet = new Set(doneIds);
+  const firstOpen = course.sequential && !isAdmin && !subject ? lessons.findIndex((l) => l.published && !doneSet.has(l.id)) : -1;
   const lockedFrom = firstOpen >= 0 ? firstOpen + 1 : null;
   const blockedBy = lockedFrom !== null && lesson && lessons.indexOf(lesson) >= lockedFrom ? lessons[firstOpen] : null;
   // El administrador ve la lección como un alumno; con «Editar lección» (?edit=1) aparece el editor.
@@ -87,7 +110,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const treeTools = isAdmin && (editing || lessons.length === 0);
   const idx = lesson ? lessons.indexOf(lesson) : -1;
   const publishedIds = new Set(lessons.filter((l) => l.published).map((l) => l.id));
-  const doneCount = completed.filter((id) => publishedIds.has(id)).length;
+  const doneCount = doneIds.filter((id) => publishedIds.has(id)).length;
   const route = routeFor(goal);
   const [quizQuestions, steps, previousQuiz] = await Promise.all([
     lesson && !editing ? publicQuiz(lesson.id) : [],
@@ -96,7 +119,9 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   ]);
   const pct = publishedIds.size ? (doneCount / publishedIds.size) * 100 : 0;
 
-  const title = courseTitle(course, view);
+  const title = subject ? `${subject.code} · ${subject.title}` : courseTitle(course, view);
+  const asQ = subject ? `&as=${subject.code}` : "";
+  const hrefOf = (l?: { id: string; course_id: string }) => (l ? `/classroom/${l.course_id}?md=${l.id}${asQ}` : undefined);
   const nextLesson = lessons[idx + 1];
   // Si la lección es un paso de su ruta de la primera semana, «A continuación» lleva al siguiente paso (aunque sea de otro curso).
   const k = lesson ? steps.findIndex((s) => s.lessonId === lesson.id) : -1;
@@ -145,7 +170,8 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         <CourseSidebar
           course={{ id: course.id, title }}
           modules={modules}
-          completed={completed}
+          completed={doneIds}
+          linkSuffix={asQ}
           currentLessonId={lesson?.id}
           pct={pct}
           isAdmin={treeTools}
@@ -155,7 +181,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         <section className={`min-w-0 flex-1 ${modern ? "" : "md:overflow-y-auto md:pr-2"}`}>
           {/* La clase siguiente se carga sola al rato: al pulsar «A continuación» sale al instante */}
           {!editing && !blockedBy && (routeInfo?.next?.href || nextLesson) && (
-            <Preload hrefs={[routeInfo?.next?.href ?? `/classroom/${course.id}?md=${nextLesson!.id}`]} />
+            <Preload hrefs={[routeInfo?.next?.href ?? hrefOf(nextLesson)!]} />
           )}
           {!lesson ? (
             <div className="py-16 text-center text-mute">
@@ -174,15 +200,17 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
             </div>
           ) : editing ? (
             <>
-              <LessonInlineEditor key={lesson.id} lesson={lesson} done={completed.includes(lesson.id)} />
+              <LessonInlineEditor key={lesson.id} lesson={lesson} done={doneSet.has(lesson.id)} />
               <QuizEditor key={`quiz-${lesson.id}`} lessonId={lesson.id} initial={await getQuiz(lesson.id)} />
             </>
           ) : (
             <LessonView
               lesson={lesson}
-              done={completed.includes(lesson.id)}
+              done={doneSet.has(lesson.id)}
               isAdmin={isAdmin}
               prevId={lessons[idx - 1]?.id}
+              prevHref={hrefOf(lessons[idx - 1])}
+              nextHref={hrefOf(nextLesson)}
               nextId={nextLesson?.id}
               nextTitle={nextLesson?.title}
               route={routeInfo}
@@ -190,7 +218,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
               modern={modern}
               kicker={
                 master
-                  ? `Unidad ${modules.findIndex((m) => m.lessons.some((l) => l.id === lesson.id)) + 1} · Sesión ${idx + 1}`
+                  ? `${subject ? subject.code + " · " : ""}Unidad ${modules.findIndex((m) => m.lessons.some((l) => l.id === lesson.id)) + 1} · Sesión ${idx + 1}`
                   : undefined
               }
               quiz={

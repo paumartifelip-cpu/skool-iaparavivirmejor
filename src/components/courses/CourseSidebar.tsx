@@ -32,6 +32,8 @@ type Props = {
   lockedFrom?: number | null;
   /** Diseño nuevo (fondo blanco, estilo Google). De momento solo en el curso de prueba. */
   modern?: boolean;
+  /** Se añade a los enlaces de las lecciones (vista Máster: «&as=M5.01»). */
+  linkSuffix?: string;
 };
 
 const M = (id: string) => `m:${id}`;
@@ -43,7 +45,7 @@ export default function CourseSidebar(props: Props) {
   return <SidebarInner key={sig} {...props} />;
 }
 
-function SidebarInner({ course, modules: initial, completed, currentLessonId, pct, isAdmin, lockedFrom = null, modern = false }: Props) {
+function SidebarInner({ course, modules: initial, completed, currentLessonId, pct, isAdmin, lockedFrom = null, modern = false, linkSuffix = "" }: Props) {
   const [modules, setModules] = useState(initial);
   const [active, setActive] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -163,6 +165,7 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
             isClosed={isClosed}
             numOf={numOf}
             modern={modern}
+            linkSuffix={linkSuffix}
           />
         ))}
       </SortableContext>
@@ -189,7 +192,7 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
       {modern ? (
         <div className="shrink-0 border-b border-[#e3e3e3] px-5 py-4" title={course.title}>
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-[15px] font-semibold text-[#1f1f1f]">Contenido del curso</p>
+            <p className="text-[15px] font-semibold text-[#1f1f1f]">{linkSuffix ? "Contenido de la asignatura" : "Contenido del curso"}</p>
             <p className="shrink-0 text-[13px] tabular-nums text-[#5f6368]">
               {doneHere} de {total} completadas
             </p>
@@ -253,6 +256,7 @@ function ModuleBlock({
   isClosed,
   numOf,
   modern,
+  linkSuffix,
 }: {
   module: Module;
   courseId: string;
@@ -265,6 +269,7 @@ function ModuleBlock({
   isClosed: (id: string) => boolean;
   numOf: (id: string) => number;
   modern: boolean;
+  linkSuffix: string;
 }) {
   const [open, setOpen] = useState(true);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: M(m.id), disabled: !isAdmin });
@@ -332,7 +337,7 @@ function ModuleBlock({
         <SortableContext items={m.lessons.map((l) => L(l.id))} strategy={verticalListSortingStrategy}>
           <ul ref={setDropRef} className="min-h-[8px]">
             {m.lessons.map((l) => (
-              <LessonRow key={l.id} lesson={l} courseId={courseId} active={l.id === currentLessonId} done={done.has(l.id)} isAdmin={isAdmin} closed={isClosed(l.id)} n={numOf(l.id)} modern={modern} />
+              <LessonRow key={l.id} lesson={l} courseId={courseId} active={l.id === currentLessonId} done={done.has(l.id)} isAdmin={isAdmin} closed={isClosed(l.id)} n={numOf(l.id)} modern={modern} suffix={linkSuffix} />
             ))}
             {isAdmin && (
               <li>
@@ -360,7 +365,9 @@ function LessonRow({
   closed,
   n,
   modern,
+  suffix,
 }: {
+  suffix: string;
   lesson: Lesson;
   courseId: string;
   active: boolean;
@@ -371,7 +378,7 @@ function LessonRow({
   modern: boolean;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: L(l.id), disabled: !isAdmin });
-  if (modern) return <ModernRow {...{ l, courseId, active, done, isAdmin, closed, n, setNodeRef, transform, transition, isDragging, attributes, listeners }} />;
+  if (modern) return <ModernRow {...{ l, courseId, active, done, isAdmin, closed, n, suffix, setNodeRef, transform, transition, isDragging, attributes, listeners }} />;
   return (
     <li
       ref={setNodeRef}
@@ -381,7 +388,7 @@ function LessonRow({
       {...listeners}
     >
       <IntentLink
-        href={`/classroom/${courseId}?md=${l.id}${isAdmin ? "&edit=1" : ""}`}
+        href={`/classroom/${l.course_id || courseId}?md=${l.id}${isAdmin ? "&edit=1" : ""}${suffix}`}
         draggable={false}
         className={`my-px flex min-w-0 items-center gap-3 rounded-[14px] px-3 py-2.5 text-[15px] transition ${
           active ? "bg-white font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,.05),0_8px_24px_-12px_rgba(0,0,0,.18)]" : "text-ink-2 hover:bg-black/[.04] hover:text-ink"
@@ -406,8 +413,9 @@ function splitTitle(title: string): { kicker: string | null; name: string } {
 }
 
 function ModernRow({
-  l, courseId, active, done, isAdmin, closed, n, setNodeRef, transform, transition, isDragging, attributes, listeners,
+  l, courseId, active, done, isAdmin, closed, n, suffix, setNodeRef, transform, transition, isDragging, attributes, listeners,
 }: {
+  suffix: string;
   l: Lesson;
   courseId: string;
   active: boolean;
@@ -437,7 +445,7 @@ function ModernRow({
       {...listeners}
     >
       <IntentLink
-        href={`/classroom/${courseId}?md=${l.id}${isAdmin ? "&edit=1" : ""}`}
+        href={`/classroom/${l.course_id || courseId}?md=${l.id}${isAdmin ? "&edit=1" : ""}${suffix}`}
         draggable={false}
         aria-current={active ? "page" : undefined}
         className={`relative flex min-w-0 items-start gap-4 px-5 py-3.5 outline-none transition-colors focus-visible:bg-[#f8f9fa] ${

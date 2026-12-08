@@ -1,7 +1,7 @@
 import Link from "next/link";
 import CourseConsole from "@/components/courses/CourseConsole";
 import MasterPlan from "@/components/courses/MasterPlan";
-import { masterPlan } from "@/lib/courses/master";
+import { loadMasterPlan } from "@/lib/courses/master";
 import CourseGrid from "@/components/courses/CourseGrid";
 import { requireUser } from "@/lib/auth/auth";
 import { cinemaExtras, latestEpisodes, getCompletedLessonIds, getCourseTree, listCourses } from "@/lib/courses/queries";
@@ -137,8 +137,32 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
 
   // Vista Máster: el programa como plan de estudios (módulos → asignaturas)
   if (view === "clasica") {
-    const plan = masterPlan(visible.map((c) => ({ ...c, locked: isLocked(c) })));
-    return <MasterPlan modules={plan} toolbar={toolbar} />;
+    const ids = visible.filter((c) => isAdmin || c.published).map((c) => c.id);
+    const [plan, doneRows] = await Promise.all([
+      loadMasterPlan(ids, isAdmin),
+      db.prepare("SELECT lesson_id FROM lesson_progress WHERE user_id = ?").all(user.id) as Promise<{ lesson_id: string }[]>,
+    ]);
+    const doneIds = new Set(doneRows.map((r) => r.lesson_id));
+    const modules = plan.map((m) => ({
+      roman: m.roman,
+      title: m.title,
+      summary: m.summary,
+      courses: m.subjects.map((s) => {
+        const ls = s.units.flatMap((u) => u.lessons);
+        const next = ls.find((l) => !doneIds.has(l.id)) ?? ls[0];
+        return {
+          code: s.code,
+          title: s.title,
+          character: s.character,
+          units: s.units.length,
+          total: ls.length,
+          done: ls.filter((l) => doneIds.has(l.id)).length,
+          locked: s.courseIds.every((id) => lockedIds.has(id)),
+          href: `/classroom/${next.course_id}?md=${next.id}&as=${s.code}`,
+        };
+      }),
+    }));
+    return <MasterPlan modules={modules} toolbar={toolbar} />;
   }
 
   // Vista ilustrada: biblioteca estilo consola (el admin puede pasar a ordenar y editar)

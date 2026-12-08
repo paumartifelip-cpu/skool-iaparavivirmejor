@@ -3,14 +3,15 @@ import IntentLink from "@/components/ui/IntentLink";
 import { LockIcon } from "@/components/ui/icons";
 import type { Character } from "@/lib/courses/master";
 
-type Course = { id: string; code: string; masterTitle: string; total: number; done: number; locked: boolean };
-type Module = { roman: string; title: string; character: Character; summary: string; courses: Course[] };
+type Course = { code: string; title: string; character: Character; href: string; units: number; total: number; done: number; locked: boolean };
+type Module = { roman: string; title: string; summary: string; courses: Course[] };
 
 const BADGE: Record<Character, string> = {
-  Obligatorio: "bg-[#e8f0fe] text-[#174ea6]",
-  Optativo: "bg-[#f1f3f4] text-[#3c4043]",
-  Complementario: "bg-[#e6f4ea] text-[#137333]",
+  Obligatoria: "bg-[#e8f0fe] text-[#174ea6]",
+  Optativa: "bg-[#f1f3f4] text-[#3c4043]",
+  Complementaria: "bg-[#e6f4ea] text-[#137333]",
 };
+const SHORT: Record<Character, string> = { Obligatoria: "OB", Optativa: "OP", Complementaria: "CO" };
 
 /**
  * Vista «Máster»: el programa como el plan de estudios de un máster universitario.
@@ -30,8 +31,8 @@ export default function MasterPlan({ modules, toolbar }: { modules: Module[]; to
           <p className="text-[13px] font-semibold uppercase tracking-[.16em] text-[#1a73e8]">Programa máster</p>
           <h1 className="mt-2 text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[42px]">Plan de estudios</h1>
           <p className="mt-3 text-[16px] leading-relaxed text-[#5f6368]">
-            {modules.length} módulos · {all.length} asignaturas · {sessions} sesiones. Empieza por el itinerario troncal y completa tu formación con las
-            asignaturas optativas que más te interesen.
+            {modules.length} módulos · {all.length} asignaturas · {sessions} sesiones. Empieza por las asignaturas obligatorias (OB) y completa tu formación
+            con las optativas (OP) que más te interesen.
           </p>
         </div>
         <div className="flex flex-col items-start gap-4 sm:items-end">
@@ -66,6 +67,7 @@ export default function MasterPlan({ modules, toolbar }: { modules: Module[]; to
       <div className="flex flex-col gap-12 pb-10 pt-4">
         {modules.map((m) => {
           const mSessions = m.courses.reduce((n, c) => n + c.total, 0);
+          const mOb = m.courses.filter((c) => c.character === "Obligatoria").length;
           return (
             <section key={m.roman} id={`modulo-${m.roman}`} className="scroll-mt-28">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -75,17 +77,18 @@ export default function MasterPlan({ modules, toolbar }: { modules: Module[]; to
                   {m.summary && <p className="mt-1.5 text-[15px] text-[#5f6368]">{m.summary}</p>}
                 </div>
                 <div className="flex items-center gap-3 pt-1 text-[13px] text-[#5f6368]">
-                  <span className={`rounded-full px-2.5 py-1 font-medium ${BADGE[m.character]}`}>{m.character}</span>
                   <span className="tabular-nums">
-                    {m.courses.length} asignaturas · {mSessions} sesiones
+                    {m.courses.length} {m.courses.length === 1 ? "asignatura" : "asignaturas"}
+                    {mOb ? ` (${mOb} ${mOb === 1 ? "obligatoria" : "obligatorias"})` : ""} · {mSessions} sesiones
                   </span>
                 </div>
               </div>
 
               <div className="mt-5 overflow-hidden rounded-[12px] border border-[#e3e3e3]">
-                <div className="hidden grid-cols-[84px_1fr_96px_160px] gap-4 border-b border-[#e3e3e3] bg-[#f8f9fa] px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[.08em] text-[#5f6368] sm:grid">
+                <div className="hidden grid-cols-[84px_1fr_64px_96px_160px] gap-4 border-b border-[#e3e3e3] bg-[#f8f9fa] px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[.08em] text-[#5f6368] sm:grid">
                   <span>Código</span>
                   <span>Asignatura</span>
+                  <span title="Carácter: OB obligatoria, OP optativa, CO complementaria">Tipo</span>
                   <span className="text-right">Sesiones</span>
                   <span>Progreso</span>
                 </div>
@@ -94,12 +97,15 @@ export default function MasterPlan({ modules, toolbar }: { modules: Module[]; to
                     const p = c.total ? Math.round((c.done / c.total) * 100) : 0;
                     const finished = c.total > 0 && c.done >= c.total;
                     return (
-                      <li key={c.id} className="border-b border-[#f1f3f4] last:border-b-0">
+                      <li key={c.code} className="border-b border-[#f1f3f4] last:border-b-0">
                         <IntentLink
-                          href={`/classroom/${c.id}`}
-                          className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-4 transition-colors hover:bg-[#f8f9fa] sm:grid-cols-[84px_1fr_96px_160px]"
+                          href={c.href}
+                          className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-4 transition-colors hover:bg-[#f8f9fa] sm:grid-cols-[84px_1fr_64px_96px_160px]"
                         >
-                          <span className="order-2 col-span-2 text-[12px] font-medium tabular-nums text-[#5f6368] sm:order-none sm:col-span-1 sm:text-[13px]">{c.code}</span>
+                          <span className="order-2 col-span-2 text-[12px] font-medium tabular-nums text-[#5f6368] sm:order-none sm:col-span-1 sm:text-[13px]">
+                            {c.code}
+                            <span className="sm:hidden"> · {c.character} · {c.total} sesiones</span>
+                          </span>
                           <span className="order-1 col-span-2 flex items-center gap-2 text-[16px] font-medium leading-snug sm:order-none sm:col-span-1">
                             {c.locked && (
                               <>
@@ -107,7 +113,12 @@ export default function MasterPlan({ modules, toolbar }: { modules: Module[]; to
                                 <span className="sr-only">Bloqueada:</span>
                               </>
                             )}
-                            <span className={c.locked ? "text-[#5f6368]" : ""}>{c.masterTitle}</span>
+                            <span className={c.locked ? "text-[#5f6368]" : ""}>{c.title}</span>
+                          </span>
+                          <span className="order-2 hidden sm:order-none sm:block">
+                            <span title={c.character} className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${BADGE[c.character]}`}>
+                              {SHORT[c.character]}
+                            </span>
                           </span>
                           <span className="order-3 hidden text-right text-[14px] tabular-nums text-[#5f6368] sm:order-none sm:block">{c.total}</span>
                           <span className="order-3 col-span-2 flex items-center gap-3 sm:order-none sm:col-span-1">

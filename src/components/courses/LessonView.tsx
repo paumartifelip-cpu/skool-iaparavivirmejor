@@ -17,7 +17,12 @@ export default function LessonView({
   quiz,
   modern = false,
   kicker,
+  prevHref,
+  nextHref,
 }: {
+  /** Enlaces a la anterior/siguiente si no son del mismo curso (asignaturas del máster). */
+  prevHref?: string;
+  nextHref?: string;
   /** Texto pequeño encima del título (vista Máster: «Unidad 2 · Sesión 5»). */
   kicker?: string;
   /** Diseño nuevo: «Sesión 02» encima en pequeño y el nombre de la clase como título. */
@@ -80,7 +85,7 @@ export default function LessonView({
       {quiz}
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4 pb-4 text-[15px]">
         {prevId ? (
-          <IntentLink href={`${base}?md=${prevId}${q}`} className="rounded-full px-4 py-2.5 font-medium text-mute transition hover:bg-black/[.05] hover:text-ink">
+          <IntentLink href={prevHref ?? `${base}?md=${prevId}${q}`} className="rounded-full px-4 py-2.5 font-medium text-mute transition hover:bg-black/[.05] hover:text-ink">
             ‹ Anterior
           </IntentLink>
         ) : (
@@ -108,7 +113,7 @@ export default function LessonView({
         ) : nextId && (
           // A continuación: la siguiente lección
           <IntentLink
-            href={`${base}?md=${nextId}${q}`}
+            href={nextHref ?? `${base}?md=${nextId}${q}`}
             className="group flex min-w-0 max-w-full items-center gap-4 rounded-full bg-ink py-2.5 pl-6 pr-2.5 text-white transition hover:scale-[1.02] hover:shadow-[0_16px_40px_-14px_rgba(0,0,0,.5)] sm:max-w-[440px]"
           >
             <span className="min-w-0">
