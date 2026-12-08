@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { loginAction } from "@/lib/courses/actions";
 import { sounds } from "@/lib/core/fx";
@@ -93,6 +94,9 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
             <span className="text-[18px] font-medium leading-tight text-white/60">Otro usuario</span>
           </button>
         </div>
+        <Link href="/apuntate" className="mt-12 text-[15px] text-white/60 hover:text-white">
+          ¿Todavía no eres alumno? <span className="font-semibold text-[#34c759]">Pide tu plaza</span>
+        </Link>
       </div>
     );
 
@@ -109,8 +113,9 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
         </>
       ) : (
         <>
-          <h1 className="text-[32px] font-semibold tracking-[-0.02em]">Entra en la escuela</h1>
-          <p className="mt-1 text-[16px] text-white/55">Con tu email y tu contraseña</p>
+          <span className="mb-6 grid h-20 w-20 place-items-center rounded-full bg-[#0a72ef] text-[36px] shadow-[0_20px_50px_-15px_rgba(10,114,239,.7)]">✓</span>
+          <h1 className="text-[32px] font-semibold tracking-[-0.02em]">Ya soy alumno</h1>
+          <p className="mt-1 text-[16px] text-white/55">Entra con tu email y tu contraseña</p>
           <input name="email" type="email" required placeholder="Email" autoComplete="email" autoFocus className={`${field} mt-8`} />
         </>
       )}
@@ -184,6 +189,11 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
           </button>
         )}
       </div>
+      {!me && (
+        <Link href="/apuntate" className="mt-8 w-full rounded-2xl bg-white/[.06] px-5 py-4 text-center text-[15px] text-white/70 ring-1 ring-white/10 hover:bg-white/[.1] hover:text-white">
+          ¿Todavía no eres alumno? <span className="font-semibold text-[#34c759]">Pide tu plaza ›</span>
+        </Link>
+      )}
     </form>
   );
 }
