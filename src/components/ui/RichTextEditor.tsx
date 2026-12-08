@@ -34,8 +34,8 @@ const GROUPS: Cmd[][] = [
     { label: "— Línea", title: "Línea separadora", cmd: "insertHorizontalRule" },
   ],
   [
-    { label: "↶", title: "Deshacer", cmd: "undo" },
-    { label: "↷", title: "Rehacer", cmd: "redo" },
+    { label: <span className="text-[16px]">↶</span>, title: "Deshacer", cmd: "undo" },
+    { label: <span className="text-[16px]">↷</span>, title: "Rehacer", cmd: "redo" },
     { label: "Limpiar", title: "Quitar el formato del texto seleccionado", cmd: "removeFormat" },
   ],
 ];

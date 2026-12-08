@@ -277,11 +277,11 @@ function ModuleBlock({
       className={`mb-1 ${isDragging ? "opacity-30" : ""}`}
     >
       {!hideHeader && (
-        <div className="group flex items-center gap-1">
+        <div className={`group flex items-center gap-1 ${modern ? "border-b border-[#e3e3e3] bg-[#f8f9fa] pr-2" : ""}`}>
           <button
             onClick={() => setOpen((o) => !o)}
             className={`flex min-w-0 flex-1 items-center gap-2 text-left ${
-              modern ? "border-b border-[#e3e3e3] bg-[#f8f9fa] px-5 py-2.5 text-[#5f6368] hover:text-[#1f1f1f]" : "rounded-[12px] px-3 pb-1.5 pt-4 text-mute hover:text-ink"
+              modern ? "px-5 py-2.5 text-[#5f6368] hover:text-[#1f1f1f]" : "rounded-[12px] px-3 pb-1.5 pt-4 text-mute hover:text-ink"
             } ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""}`}
             {...attributes}
             {...listeners}
@@ -300,7 +300,7 @@ function ModuleBlock({
             <ChevronIcon className={`h-3.5 w-3.5 shrink-0 transition ${open ? "rotate-90" : ""}`} />
           </button>
           {isAdmin && (
-            <div className="flex shrink-0 opacity-0 transition group-hover:opacity-100">
+            <div className={`shrink-0 transition ${modern ? "hidden group-hover:flex" : "flex opacity-0 group-hover:opacity-100"}`}>
               <button title="Añadir lección" className={iconBtn} onClick={() => start(() => addLesson(m.id))}>
                 <PlusIcon className="h-4 w-4" />
               </button>
