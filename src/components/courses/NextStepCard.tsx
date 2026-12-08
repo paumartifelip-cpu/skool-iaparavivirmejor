@@ -16,8 +16,45 @@ export type NextStepData =
 
 const href = (s: { courseId: string; lessonId: string }) => `/classroom/${s.courseId}?md=${s.lessonId}`;
 
-/** La tarjeta de arriba de los cursos: elegir objetivo, seguir la ruta o el siguiente paso. */
+/**
+ * La ruta personalizada, discreta: un botoncito a la derecha encima de los cursos.
+ * Solo se despliega (elegir objetivo, seguir la ruta o el siguiente paso) si se pulsa.
+ */
 export default function NextStepCard({ data, routes, dark }: { data: NextStepData; routes: RouteInfo[]; dark: boolean }) {
+  const [open, setOpen] = useState(false);
+  let label = "Tu ruta personalizada";
+  if (data.mode === "route") {
+    const doneCount = data.steps.filter((s) => s.done).length;
+    label = `${data.route.emoji} Tu ruta · ${doneCount}/${data.steps.length}`;
+  } else if (data.mode === "next") {
+    label = data.finished ? `🏆 Ruta completada` : "Tu siguiente paso";
+  }
+  const pill = dark
+    ? "bg-white/[.06] text-white/70 ring-white/10 hover:bg-white/10 hover:text-white"
+    : "bg-black/[.04] text-mute ring-black/[.06] hover:bg-black/[.07] hover:text-ink";
+  return (
+    <div>
+      <div className="flex justify-end">
+        <button
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium ring-1 transition ${pill}`}
+        >
+          {data.mode === "pick" && <span aria-hidden>🧭</span>}
+          {label}
+          <span aria-hidden className={`text-[10px] transition ${open ? "rotate-180" : ""}`}>▼</span>
+        </button>
+      </div>
+      {open && (
+        <div className="mt-3">
+          <Panel data={data} routes={routes} dark={dark} onClose={() => setOpen(false)} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Panel({ data, routes, dark, onClose }: { data: NextStepData; routes: RouteInfo[]; dark: boolean; onClose: () => void }) {
   const [picking, setPicking] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -75,7 +112,7 @@ export default function NextStepCard({ data, routes, dark }: { data: NextStepDat
               Cancelar
             </button>
           ) : (
-            <button disabled={pending} onClick={() => pick("none")} className={ghost}>
+            <button disabled={pending} onClick={() => { pick("none"); onClose(); }} className={ghost}>
               Ahora no, solo quiero mirar
             </button>
           )}

@@ -96,7 +96,7 @@ export default function CourseMosaic({
           {toolbar}
         </div>
 
-        {top && !q && <div className="mx-auto max-w-[1600px] px-5 pb-6 md:px-8">{top}</div>}
+        {top && !q && <div className="mx-auto max-w-[1600px] px-5 pb-3 md:px-8">{top}</div>}
 
         {shown.length ? (
           <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-3 px-5 sm:grid-cols-2 md:px-8 lg:grid-cols-3 xl:grid-cols-4 [&:has(>a:hover)>a:not(:hover)]:opacity-75">

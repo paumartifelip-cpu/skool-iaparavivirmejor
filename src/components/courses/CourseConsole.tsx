@@ -65,7 +65,7 @@ export default function CourseConsole({
         {toolbar}
       </div>
 
-      {top && <div className="mb-8">{top}</div>}
+      {top && <div className="mb-4">{top}</div>}
 
       {focus && <Showcase c={focus} classic={classic} num={courses.indexOf(focus) + 1} />}
 

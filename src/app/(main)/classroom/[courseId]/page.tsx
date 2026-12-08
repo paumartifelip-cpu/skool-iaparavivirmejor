@@ -18,6 +18,7 @@ import { courseLocked } from "@/lib/auth/access";
 import { lockLabel } from "@/lib/courses/course-lock";
 import { courseTitle, getCourseView } from "@/lib/courses/view";
 import { levelName } from "@/lib/rewards/levels";
+import Preload from "@/components/ui/Preload";
 
 export default async function CoursePage({ params, searchParams }: PageProps<"/classroom/[courseId]">) {
   const user = await requireUser();
@@ -142,6 +143,10 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
           modern={modern}
         />
         <section className={`min-w-0 flex-1 ${modern ? "" : "md:overflow-y-auto md:pr-2"}`}>
+          {/* La clase siguiente se carga sola al rato: al pulsar «A continuación» sale al instante */}
+          {!editing && !blockedBy && (routeInfo?.next?.href || nextLesson) && (
+            <Preload hrefs={[routeInfo?.next?.href ?? `/classroom/${course.id}?md=${nextLesson!.id}`]} />
+          )}
           {!lesson ? (
             <div className="py-16 text-center text-mute">
               {isAdmin
