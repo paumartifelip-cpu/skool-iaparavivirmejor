@@ -1,5 +1,5 @@
 import PsSounds from "./PsSounds";
-/** Fondo de consola a todo el ancho (noche azul con luces suaves). Lo usan el Juego y el Álbum. */
+/** Fondo de consola a todo el ancho (noche azul con luces suaves). Lo usa el Juego. */
 export default function GameBackdrop({ children }: { children: React.ReactNode }) {
   return (
     <div className="game-dark relative left-1/2 -mb-8 -mt-8 min-h-[calc(100vh-108px)] w-screen -translate-x-1/2 overflow-hidden md:-mb-10 md:-mt-10">

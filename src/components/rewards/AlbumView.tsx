@@ -11,7 +11,7 @@ import AlbumLogo from "@/components/rewards/AlbumLogo";
 import Cromo from "@/components/rewards/Cromo";
 import Modal, { btnPrimary, inputCls } from "@/components/ui/Modal";
 import ShareButtons from "@/components/ui/ShareButtons";
-import GameBackdrop from "@/components/game/GameBackdrop";
+import PsSounds from "@/components/game/PsSounds";
 
 export type AlbumItem = {
   id: string;
@@ -99,7 +99,8 @@ export default function AlbumView({
   }
 
   return (
-    <GameBackdrop>
+    <div className="game-light">
+      <PsSounds />
       {focus && <Showcase card={focus} isMe={isMe} ownerName={ownerName} onOpen={() => setOpen(focus)} />}
 
       {/* Cabecera: progreso y filtros */}
@@ -108,15 +109,15 @@ export default function AlbumView({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <AlbumLogo size={26} />
-            <span className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#5eb0ff]">Cromos</span>
+            <span className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0071e3]">Cromos</span>
           </div>
           <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">{isMe ? "Mi álbum" : `Álbum de ${ownerName}`}</h1>
           <div className="mt-3 flex flex-wrap gap-2">
             {[
-              { n: owned.length, label: owned.length === 1 ? "cromo" : "cromos", color: "#ffffff" },
-              { n: holos, label: "dorados (curso aprobado entero: dan el doble)", color: "#ffd60a" },
+              { n: owned.length, label: owned.length === 1 ? "cromo" : "cromos", color: "#1d1d1f" },
+              { n: holos, label: "dorados (curso aprobado entero: dan el doble)", color: "#c99400" },
             ].map((x) => (
-              <span key={x.label} className="inline-flex items-center gap-2 rounded-full bg-white/[.07] px-3.5 py-1.5 text-[13px] ring-1 ring-white/10">
+              <span key={x.label} className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] ring-1 ring-line">
                 <span
                   className="h-2.5 w-2.5 rounded-full"
                   style={{ background: x.color, boxShadow: `0 0 10px ${x.color}` }}
@@ -124,7 +125,7 @@ export default function AlbumView({
                 <b className="tabular-nums" style={{ color: x.color }}>
                   {x.n}
                 </b>
-                <span className="text-white/70">{x.label}</span>
+                <span className="text-ink-2">{x.label}</span>
               </span>
             ))}
           </div>
@@ -135,7 +136,7 @@ export default function AlbumView({
               <span className="flex items-center gap-1.5 text-[17px] font-semibold">
                 Tu álbum da <Coin size={17} /> {coins.perDay} al día
               </span>
-              <span className="block text-[13px] text-white/60">
+              <span className="block text-[13px] text-mute">
                 {claimMsg ?? (coins.cards ? "Se guardan 3 días: ven a recogerlas." : "Acaba un curso: cada cromo da monedas cada día.")}
               </span>
             </span>
@@ -147,14 +148,14 @@ export default function AlbumView({
           </div>
         )}
         {isAdmin && (
-          <Link href="/album/gestionar" className="rounded-full bg-white/10 px-4 py-2 text-[14px] font-medium hover:bg-white/20">
+          <Link href="/album/gestionar" className="rounded-full bg-ink/[.06] px-4 py-2 text-[14px] font-medium hover:bg-ink/10">
             ⚙️ Cromos especiales
           </Link>
         )}
       </section>
 
       {/* Pestañas, como en la biblioteca de la consola */}
-      <nav className="mt-7 flex gap-6 overflow-x-auto border-b border-white/10 [scrollbar-width:none]">
+      <nav className="mt-7 flex gap-6 overflow-x-auto border-b border-line [scrollbar-width:none]">
         {(
           [
             ["todos", "Todos", cards.length],
@@ -165,16 +166,16 @@ export default function AlbumView({
           <button
             key={f}
             onClick={() => (setFilter(f), sounds.pop())}
-            className={`relative shrink-0 pb-3 text-[16px] font-semibold transition ${filter === f ? "text-white" : "text-white/50 hover:text-white/80"}`}
+            className={`relative shrink-0 pb-3 text-[16px] font-semibold transition ${filter === f ? "text-ink" : "text-mute hover:text-ink"}`}
           >
-            {label} <span className="text-[13px] text-white/40">{n}</span>
-            {filter === f && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,.8)]" />}
+            {label} <span className="text-[13px] text-mute">{n}</span>
+            {filter === f && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-ink" />}
           </button>
         ))}
       </nav>
 
       {shown.length === 0 ? (
-        <p className="mt-8 rounded-[22px] bg-white/[.05] p-10 text-center text-white/60 ring-1 ring-white/10">
+        <p className="mt-8 rounded-[22px] bg-white p-10 text-center text-mute ring-1 ring-line">
           No hay cromos aquí.
         </p>
       ) : (
@@ -194,7 +195,7 @@ export default function AlbumView({
                 card={{ ...c, level: c.level ?? undefined, subtitle: c.unlocked_id ? (c.course_title ?? "Cromo especial") : c.course_title }}
               />
               {!c.unlocked_id && c.course_id && c.total > 0 && (
-                <div className="mx-1 mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div className="mx-1 mt-2 h-1.5 overflow-hidden rounded-full bg-ink/[.06]">
                   <div className="h-full rounded-full bg-[#5eb0ff]" style={{ width: `${(c.done / c.total) * 100}%` }} />
                 </div>
               )}
@@ -204,16 +205,16 @@ export default function AlbumView({
       )}
 
       {open && <CardModal card={open} isMe={isMe} isAdmin={isAdmin} balance={balance} ownerName={ownerName} baseUrl={baseUrl} onClose={() => setOpen(null)} />}
-    </GameBackdrop>
+    </div>
   );
 }
 
 /** El cromo destacado, a lo grande, como la portada del juego elegido en la consola. */
 function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: boolean; ownerName: string; onOpen: () => void }) {
   const got = !!card.unlocked_id;
-  const color = "#ffffff";
+  const color = "#0a84ff";
   return (
-    <section className="relative min-h-[420px] overflow-hidden rounded-[32px] ring-1 ring-white/10">
+    <section className="relative min-h-[420px] overflow-hidden rounded-[32px] ring-1 ring-line">
       {/* La imagen del cromo, enorme y desenfocada de fondo */}
       {card.image && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -222,10 +223,10 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
           src={card.image}
           alt=""
           className="album-bg absolute inset-0 h-full w-full scale-110 object-cover"
-          style={{ objectPosition: `50% ${card.focus}%`, filter: got ? "blur(28px) saturate(1.3)" : "blur(40px) grayscale(.6) brightness(.6)" }}
+          style={{ objectPosition: `50% ${card.focus}%`, filter: got ? "blur(28px) saturate(1.3)" : "blur(40px) grayscale(.6) brightness(1.15)" }}
         />
       )}
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,10,23,.95)_0%,rgba(7,10,23,.7)_45%,rgba(7,10,23,.25)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,.96)_0%,rgba(255,255,255,.82)_45%,rgba(255,255,255,.35)_100%)]" />
       <div className="relative flex min-h-[420px] flex-col-reverse items-center gap-8 p-8 sm:p-12 md:flex-row">
         <div key={card.id} className="cr-rise min-w-0 flex-1">
           <p className="text-[13px] font-semibold uppercase tracking-[.22em]" style={{ color }}>
@@ -234,40 +235,40 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
             {card.number ? ` · Nº ${String(card.number).padStart(2, "0")}` : ""}
           </p>
           <h2 className="mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{got ? card.name : "Cromo por descubrir"}</h2>
-          <p className="mt-2 text-[17px] text-white/70">{card.course_title ?? "Cromo especial"}</p>
+          <p className="mt-2 text-[17px] text-ink-2">{card.course_title ?? "Cromo especial"}</p>
           {card.course_id && (
-            <p className="mt-4 flex items-center gap-1.5 text-[16px] text-white/85">
+            <p className="mt-4 flex items-center gap-1.5 text-[16px] text-ink">
               {got ? "Te da" : "Da"} <Coin size={16} /> {albumCoins(card.total, got && card.holo)} {albumCoins(card.total, got && card.holo) === 1 ? "moneda" : "monedas"} al día
               {got && card.holo ? " (dorado: el doble)" : ""}
             </p>
           )}
 
           {got ? (
-            <p className="mt-4 text-[15px] text-white/60">
+            <p className="mt-4 text-[15px] text-mute">
               {isMe ? "Lo conseguiste" : `${ownerName} lo consiguió`} el {card.unlocked_date}
             </p>
           ) : card.course_id && card.total > 0 ? (
             <div className="mt-5 max-w-[420px]">
-              <div className="flex justify-between text-[14px] text-white/70">
+              <div className="flex justify-between text-[14px] text-ink-2">
                 <span>{isMe ? "Tu progreso en el curso" : "Progreso"}</span>
-                <b className="text-white">
+                <b className="text-ink">
                   {card.done} / {card.total} lecciones
                 </b>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15">
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/[.06]">
                 <div className="h-full rounded-full bg-[linear-gradient(90deg,#5eb0ff,#c4a6ff)]" style={{ width: `${(card.done / card.total) * 100}%` }} />
               </div>
             </div>
           ) : (
-            <p className="mt-4 text-[15px] text-white/60">Se consigue con los retos especiales de la comunidad.</p>
+            <p className="mt-4 text-[15px] text-mute">Se consigue con los retos especiales de la comunidad.</p>
           )}
 
           <div className="mt-7 flex flex-wrap gap-3">
-            <button onClick={onOpen} className="game-cta rounded-full px-7 py-3 text-[16px] font-semibold transition hover:scale-[1.03]">
+            <button onClick={onOpen} className="rounded-full bg-ink text-white px-7 py-3 text-[16px] font-semibold transition hover:scale-[1.03]">
               {got ? "Ver cromo" : "Ver detalles"} ›
             </button>
             {!got && card.course_id && isMe && (
-              <Link href={`/classroom/${card.course_id}`} className="rounded-full bg-white/15 px-6 py-3 text-[16px] font-semibold hover:bg-white/25">
+              <Link href={`/classroom/${card.course_id}`} className="rounded-full bg-ink/[.06] px-6 py-3 text-[16px] font-semibold hover:bg-ink/10">
                 Ir al curso
               </Link>
             )}
@@ -275,7 +276,7 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
         </div>
 
         <button key={`c${card.id}`} onClick={onOpen} className="album-float w-[230px] shrink-0 sm:w-[260px]" aria-label="Ver cromo">
-          <div className="rounded-[22px]" style={{ boxShadow: `0 40px 90px -20px ${got ? color : "rgba(0,0,0,.6)"}` }}>
+          <div className="rounded-[22px]" style={{ boxShadow: `0 40px 90px -20px ${got ? color : "rgba(0,0,0,.25)"}` }}>
             <Cromo size="md" locked={!got} card={{ ...card, level: card.level ?? undefined, subtitle: got ? (card.course_title ?? "Cromo especial") : card.course_title }} />
           </div>
         </button>
@@ -494,7 +495,7 @@ function Ring({ pct, have, total }: { pct: number; have: number; total: number }
             <stop offset="1" stopColor="#ffcd2e" />
           </linearGradient>
         </defs>
-        <circle cx="66" cy="66" r={r} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="10" />
+        <circle cx="66" cy="66" r={r} fill="none" stroke="rgba(0,0,0,.08)" strokeWidth="10" />
         <circle
           cx="66"
           cy="66"
@@ -512,9 +513,9 @@ function Ring({ pct, have, total }: { pct: number; have: number; total: number }
         <div>
           <div className="text-[30px] font-extrabold leading-none tabular-nums">
             {have}
-            <span className="text-[16px] font-bold text-white/50">/{total}</span>
+            <span className="text-[16px] font-bold text-mute">/{total}</span>
           </div>
-          <div className="mt-1 text-[11px] font-bold uppercase tracking-[.14em] text-white/60">cromos</div>
+          <div className="mt-1 text-[11px] font-bold uppercase tracking-[.14em] text-mute">cromos</div>
         </div>
       </div>
     </div>
