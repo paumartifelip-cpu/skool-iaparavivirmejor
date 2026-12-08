@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CoinText from "@/components/rewards/coins/CoinText";
 import PassportLevels from "@/components/game/PassportLevels";
 import { requireUser } from "@/lib/auth/auth";
 import { passportView } from "@/lib/game/passport";
@@ -48,7 +49,7 @@ export default async function PasaportePage() {
                   {nextPrize && (
                     <>
                       {" "}
-                      · premio: {nextPrize.emoji} {nextPrize.label}
+                      · premio: <CoinText text={nextPrize.emoji} /> {nextPrize.label}
                     </>
                   )}
                 </p>

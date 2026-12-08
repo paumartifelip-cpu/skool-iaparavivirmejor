@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { claimLevel } from "@/lib/core/client-actions";
 import { fireworks, sounds } from "@/lib/core/fx";
 import type { LevelPrize } from "@/lib/game/vm-rules";
+import CoinText from "@/components/rewards/coins/CoinText";
 
 type L = { level: number; prize: LevelPrize; state: "recogido" | "listo" | "cerrado" };
 
@@ -23,7 +24,11 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
 
   // Al entrar, el pasaporte se abre por tu nivel
   useEffect(() => {
-    here.current?.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+    // Solo en vertical: scrollIntoView también movía la página de lado y dejaba ver una franja clara a la derecha
+    const el = here.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    window.scrollTo({ top: window.scrollY + r.top - (window.innerHeight - r.height) / 2, left: 0, behavior: "smooth" });
   }, []);
 
   function claim(which: number | "todos") {
@@ -66,7 +71,9 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
           <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-white/70">¡Recogido!</p>
           <ul className="mt-2 space-y-1 text-[16px]">
             {got.map((g) => (
-              <li key={g}>{g}</li>
+              <li key={g}>
+                <CoinText text={g} />
+              </li>
             ))}
           </ul>
           <p className="mt-2 text-[14px] text-white/60">Los sobres te esperan en Mis personajes.</p>
@@ -98,7 +105,9 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
                 <span className={`font-black tabular-nums leading-none tracking-[-0.04em] ${big ? "text-[34px]" : "text-[28px]"} ${l.state === "recogido" ? "text-white/30" : ""}`}>
                   {two(l.level)}
                 </span>
-                <span className={`text-[28px] leading-none ${l.state === "recogido" ? "opacity-40 grayscale" : ""}`}>{l.prize.emoji}</span>
+                <span className={`text-[28px] leading-none ${l.state === "recogido" ? (l.prize.emoji === "🪙" ? "opacity-40" : "opacity-40 grayscale") : ""}`}>
+                  <CoinText text={l.prize.emoji} />
+                </span>
               </div>
               <p className={`mt-3 min-h-[38px] text-[13.5px] leading-snug ${l.state === "recogido" ? "text-white/35" : "text-white/80"}`}>{l.prize.label}</p>
               {l.state === "listo" && !admin ? (
