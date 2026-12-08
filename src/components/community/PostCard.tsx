@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Avatar from "@/components/ui/Avatar";
-import UserName, { MediaChip } from "@/components/rewards/club/UserName";
-import type { Tier } from "@/lib/rewards/card-designs";
+import UserName from "@/components/rewards/club/UserName";
 import { levelFor } from "@/lib/rewards/levels";
 import type { PostRow } from "@/lib/community/social";
 import { timeAgo } from "@/lib/community/social";
@@ -24,12 +23,10 @@ export default function PostCard({
   post,
   viewerId,
   commenters,
-  media,
 }: {
   post: PostRow;
   viewerId: string;
   commenters: { name: string; avatar: string | null }[];
-  media?: { media: number; tier: Tier };
 }) {
   const thumb = firstThumb(post.body);
   const text = excerpt(post.body, 240);
@@ -44,7 +41,6 @@ export default function PostCard({
             <Link href={`/members/${post.user_id}`} className="truncate font-semibold hover:underline">
               <UserName name={post.user_name} color={post.user_color} badge={post.user_badge} />
             </Link>
-            {media && <MediaChip media={media.media} tier={media.tier} />}
           </div>
           <div className="mt-0.5 truncate text-[13px] text-mute">
             {timeAgo(post.created_at)}

@@ -66,7 +66,7 @@ export default async function EjemploPage() {
   const xp = LESSONS * XP.lesson + WINS * XP.win + PLAYED * XP.played + DAYS * XP.day;
   const rank = rankFor(xp);
   const rn = rankName(rank);
-  const pct = ((xp - rankXp(rank)) / (rankXp(rank + 1) - rankXp(rank))) * 100;
+  const pct = rank + 1 >= 100 ? 100 : ((xp - rankXp(rank)) / (rankXp(rank + 1) - rankXp(rank))) * 100;
 
   // Sus personajes: de verdad, pero elegidos al azar fijo (27 de todos)
   const all = await db
@@ -91,15 +91,6 @@ export default async function EjemploPage() {
     .slice(0, 4)
     .map((c) => ({ country: c.id, name: citiesOf(c.id)[0], coins: cityCoins(byId.get(c.id)!.t, 0) }));
 
-  const league = [
-    ["Marta G.", 61],
-    ["Jordi P.", 57],
-    ["Ana R.", 52],
-    ["Lucía (tú)", 49],
-    ["Pablo S.", 44],
-    ["Carmen L.", 40],
-  ] as const;
-
   return (
     <div className="space-y-12">
       <p className="rounded-[22px] bg-[#ffd60a]/15 p-5 text-[16px] ring-1 ring-[#ffd60a]/40">
@@ -118,12 +109,12 @@ export default async function EjemploPage() {
           <div className="mt-3 flex max-w-[420px] items-center gap-3">
             <span className="text-[28px]">{rn.emoji}</span>
             <div className="flex-1">
-              <p className="text-[17px] font-semibold">Rango {rn.label}</p>
+              <p className="text-[17px] font-semibold">{rn.label}</p>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
                 <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: rn.color }} />
               </div>
               <p className="mt-1 text-[13px] text-white/55">
-                {xp.toLocaleString("es-ES")} puntos de rango · cada victoria le da {scaled(PRIZE.win, rank)} monedas (×{prizeMult(rank).toFixed(1)})
+                {xp.toLocaleString("es-ES")} puntos · cada victoria le da {scaled(PRIZE.win, rank)} monedas (×{prizeMult(rank).toFixed(1)})
               </p>
             </div>
           </div>
@@ -214,21 +205,6 @@ export default async function EjemploPage() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* La Liga */}
-        <section className="rounded-[28px] bg-white/[.05] p-6 ring-1 ring-white/10">
-          <h2 className="text-[24px] font-bold">🏆 La Liga · División Oro</h2>
-          <p className="mt-1 text-[14px] text-white/60">Esta semana va 4.ª: los 3 primeros suben a Platino.</p>
-          <ol className="mt-4 space-y-2">
-            {league.map(([name, pts], i) => (
-              <li key={name} className={`flex items-center gap-3 rounded-[14px] px-3 py-2 ${name.includes("tú") ? "bg-[#0a84ff]/20 ring-1 ring-[#0a84ff]/50" : ""}`}>
-                <span className="w-6 tabular-nums text-white/50">{i + 1}</span>
-                <span className="flex-1 font-medium">{name}</span>
-                <span className="tabular-nums text-white/70">{pts} puntos</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         {/* Ciudades */}
         <section className="rounded-[28px] bg-white/[.05] p-6 ring-1 ring-white/10">
           <h2 className="text-[24px] font-bold">🏙️ Sus ciudades</h2>

@@ -5,7 +5,7 @@ import type { User } from "@/lib/auth/auth";
 import { Suspense } from "react";
 import { unreadNotifications } from "@/lib/community/social";
 import { balanceOf, chestReadyAt } from "@/lib/rewards/coins";
-import { seasonState } from "@/lib/rewards/season";
+import { passReady } from "@/lib/game/passport";
 import { pathIsOpen } from "@/lib/game/game-path";
 import NotificationBell from "@/components/layout/NotificationBell";
 import SearchBox from "@/components/layout/SearchBox";
@@ -21,15 +21,16 @@ export default async function Header({
   streak: number;
 }) {
   // Todo a la vez: cada consulta no espera a la anterior.
-  const [community, coins, chestReady, season, unread] = await Promise.all([
+  const [community, coins, chestReady, ready, unread] = await Promise.all([
     getCommunity(),
     balanceOf(user.id),
     // El punto rojo del cofre solo si la tienda ya está abierta (si no, llevaría a un candado).
     Promise.all([pathIsOpen(user, "tienda"), chestReadyAt(user.id)]).then(([open, at]) => open && at === null),
-    seasonState(user.id),
+    // Premios del pasaporte por recoger (los administradores no recogen)
+    user.role === "admin" ? 0 : passReady(user.id),
     unreadNotifications(user.id),
   ]);
-  const prizes = season.tiers.some((t) => t.reached && !t.claimed);
+  const prizes = ready > 0;
   const gameNews = prizes;
   const frame = user.frame ?? null;
   return (

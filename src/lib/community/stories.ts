@@ -39,26 +39,6 @@ const bgFor = (s: string) => BG[[...s].reduce((n, c) => n + c.charCodeAt(0), 0) 
 async function schoolNews(): Promise<Slide[]> {
   const out: Slide[] = [];
 
-  const ups = await db
-      .prepare(
-        `SELECT l.user_id, l.week, l.to_div, u.name, u.avatar, dw.at FROM division_log l JOIN users u ON u.id = l.user_id
-       JOIN division_weeks dw ON dw.week = l.week
-       WHERE l.to_div < l.from_div AND dw.at >= datetime('now', ?) ORDER BY l.to_div LIMIT 5`,
-      )
-      .all(`-${DAYS} days`) as { user_id: string; week: string; to_div: number; name: string; avatar: string | null; at: string }[];
-  for (const u of ups)
-    out.push({
-      id: `div:${u.week}:${u.user_id}`,
-      kicker: "⬆️ Ascenso",
-      title: `${u.name} sube a la División ${u.to_div}`,
-      text: "Fue de lo mejor de su división la semana pasada.",
-      image: u.avatar,
-      bg: "linear-gradient(150deg,#34c759,#0b3d2a)",
-      href: "/juego/division",
-      cta: "Ver divisiones",
-      at: u.at,
-    });
-
   const fresh = await db
       .prepare("SELECT id, name, avatar, created_at FROM users WHERE role <> 'admin' AND created_at >= datetime('now', ?) ORDER BY created_at DESC LIMIT 5")
       .all(`-${DAYS} days`) as { id: string; name: string; avatar: string | null; created_at: string }[];

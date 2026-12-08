@@ -1,4 +1,4 @@
-import { badgeLook, NAME_COLORS, TIERS, type Tier } from "@/lib/rewards/card-designs";
+import { badgeLook, NAME_COLORS } from "@/lib/rewards/card-designs";
 
 /** Nombre con su color e insignia del mercado (si los tiene). */
 export default function UserName({ name, color, badge, className = "" }: { name: string; color?: string | null; badge?: string | null; className?: string }) {
@@ -12,20 +12,6 @@ export default function UserName({ name, color, badge, className = "" }: { name:
           {b.emoji}
         </span>
       )}
-    </span>
-  );
-}
-
-/** La media de su carta de alumno, en pequeño, con el color de su categoría. */
-export function MediaChip({ media, tier }: { media: number; tier: Tier }) {
-  const t = TIERS[tier];
-  return (
-    <span
-      title={`Carta de alumno: media ${media} (${t.name})`}
-      className="inline-flex h-[20px] items-center rounded-[6px] px-1.5 text-[12px] font-black tabular-nums leading-none"
-      style={{ background: t.bg, color: t.ink }}
-    >
-      {media}
     </span>
   );
 }

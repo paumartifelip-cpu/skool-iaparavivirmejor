@@ -51,9 +51,10 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/tienda", destination: "/juego/tienda", permanent: false },
-      { source: "/leaderboards", destination: "/juego/division", permanent: false },
-      { source: "/juego/temporada", destination: "/juego/division", permanent: false },
-      { source: "/juego/pasaporte", destination: "/juego", permanent: false },
+      { source: "/leaderboards", destination: "/juego/objetivos", permanent: false },
+      { source: "/juego/temporada", destination: "/juego/objetivos", permanent: false },
+      { source: "/juego/division", destination: "/juego/objetivos", permanent: false },
+      { source: "/juego/carta", destination: "/juego/pasaporte", permanent: false },
     ];
   },
   async headers() {

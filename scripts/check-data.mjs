@@ -49,10 +49,6 @@ if (await has("world_owners")) {
   await rule("Ninguna pandilla pasa de su máximo de países", q(`SELECT o.gang_id, COUNT(*) n, (SELECT COUNT(*) FROM gang_members m WHERE m.gang_id = o.gang_id) m FROM world_owners o GROUP BY o.gang_id HAVING COUNT(*) > 3 + 3 * (SELECT COUNT(*) FROM gang_members m WHERE m.gang_id = o.gang_id)`));
   await rule("Como mucho una capital por pandilla", q(`SELECT gang_id, COUNT(*) n FROM world_owners WHERE capital = 1 GROUP BY gang_id HAVING COUNT(*) > 1`));
 }
-if (await has("user_division")) {
-  await rule("Divisiones entre 1 y 10 (y la mejor nunca peor que la actual)", q(`SELECT user_id, division, best FROM user_division WHERE division < 1 OR division > 10 OR best > division`));
-  await rule("Ningún admin compite en divisiones con cambios", q(`SELECT l.user_id FROM division_log l JOIN users u ON u.id = l.user_id WHERE u.role = 'admin'`));
-}
 // Rutas de la primera semana (src/lib/courses/first-route.ts): cada paso es una lección publicada que existe.
 {
   const src = readFileSync(path.join(process.cwd(), "src", "lib", "courses", "first-route.ts"), "utf8");

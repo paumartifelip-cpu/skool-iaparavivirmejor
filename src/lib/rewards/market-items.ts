@@ -57,7 +57,7 @@ const frame = (ref: FrameId, price: number, shelf?: string): Item => ({
 const fx = (ref: string, price: number, text: string): Item => ({ id: `fx:${ref}`, slot: "fx", ref, name: CELEBRATIONS[ref].name, price, text });
 const kit = (ref: DesignId, price: number, text: string) => design(ref, price, text, "Camisetas de fútbol");
 
-export const ITEMS: Item[] = [
+const ALL: Item[] = [
   // Celebraciones: lo que pasa cada vez que completas una lección
   fx("gol", 300, "Cada lección completada, un golazo: lluvia de balones y grito de narrador."),
   fx("ole", 250, "Abanicos, rosas y un «¡Olé!» que se oye hasta en Sevilla."),
@@ -179,6 +179,9 @@ export const ITEMS: Item[] = [
   frame("galaxia", 500),
   frame("diamante", 800),
 ];
+/** Lo que se vende. Los diseños de la ficha ya no (la ficha se quitó: ahora cada alumno tiene su pasaporte y su nivel). */
+export const ITEMS: Item[] = ALL.filter((i) => i.slot !== "design");
+
 
 export const SLOT_NAMES: Record<Slot, string> = {
   fx: "¡Celebra cada lección!",

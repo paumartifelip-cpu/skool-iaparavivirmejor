@@ -2,7 +2,7 @@
 // Se aplica solo al arrancar si la versión guardada es más vieja (db.ts → ready()).
 // Las fechas se guardan como texto UTC «AAAA-MM-DD HH:MM:SS» (como siempre): datetime() y sqldate() lo mantienen.
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -617,6 +617,31 @@ CREATE OR REPLACE VIEW coin_events WITH (security_invoker = true) AS
       UNION ALL SELECT user_id, amount, created_at, kind FROM coin_ledger WHERE amount < 0 OR kind = 'pique';
 
 CREATE TABLE IF NOT EXISTS app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+-- Pasaporte (niveles 01–100): premios recogidos de cada nivel (una sola vez por nivel, aunque bajes y vuelvas a subir)
+CREATE TABLE IF NOT EXISTS pass_claims (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+  level BIGINT NOT NULL,
+  at TEXT NOT NULL DEFAULT datetime('now'),
+  PRIMARY KEY (user_id, level)
+);
+-- Pasaporte: XP perdida por pasar semanas sin aprender (una fila por semana; se resta de tu XP)
+CREATE TABLE IF NOT EXISTS pass_decay (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+  week TEXT NOT NULL,
+  xp BIGINT NOT NULL,
+  from_level BIGINT NOT NULL,
+  at TEXT NOT NULL DEFAULT datetime('now'),
+  PRIMARY KEY (user_id, week)
+);
+-- Al pasar del rango (Bronce, Plata…) a los niveles 01–100, la última subida apuntada se borra una sola vez:
+-- así nadie ve una celebración falsa por el cambio de escala.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM app_meta WHERE key = 'pasaporte_niveles') THEN
+    UPDATE users SET last_rank = 0;
+    INSERT INTO app_meta (key, value) VALUES ('pasaporte_niveles', '1');
+  END IF;
+END $$;
 `;
 
 /**

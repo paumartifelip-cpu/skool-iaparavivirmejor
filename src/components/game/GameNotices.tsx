@@ -19,7 +19,7 @@ export default function GameNotices({ items }: { items: Notice[] }) {
   const inLesson = path.startsWith("/classroom/") || path.startsWith("/ver/");
   const current = inLesson ? undefined : items[i];
   useEffect(() => {
-    if (!mounted || !current) return;
+    if (!mounted || !current || current.code.startsWith("pass:down:")) return;
     const t = setTimeout(() => {
       sounds.fanfare();
       haptic([20, 40, 30]);
@@ -29,12 +29,14 @@ export default function GameNotices({ items }: { items: Notice[] }) {
   }, [mounted, current]);
   if (!mounted || !current) return null;
   const last = i === items.length - 1;
+  // Malas noticias (bajar de nivel): sin «¡Hola!» ni «¡Genial!»
+  const bad = current.code.startsWith("pass:down:");
   function next() {
     if (last) ackNotices().catch(() => {});
     setI((x) => x + 1);
   }
   return (
-    <Modal title={current.emoji === "🔓" ? "🔓 ¡Desbloqueado!" : `${current.emoji} ¡Hola!`} onClose={next}>
+    <Modal title={current.emoji === "🔓" ? "🔓 ¡Desbloqueado!" : bad ? `${current.emoji} Ojo` : `${current.emoji} ¡Hola!`} onClose={next}>
       <div className="text-center">
         <div className="cr-appear mx-auto grid h-24 w-24 place-items-center rounded-[28px] bg-[linear-gradient(135deg,#2a1a6b,#6d4aff)] text-[48px] shadow-[0_12px_40px_rgba(109,74,255,.45)]">
           {current.emoji}
@@ -52,7 +54,7 @@ export default function GameNotices({ items }: { items: Notice[] }) {
             </Link>
           )}
           <button onClick={next} className="rounded-full border border-line px-5 py-2.5 text-[15px] font-semibold hover:bg-page">
-            {last ? "¡Genial!" : `Siguiente (${items.length - i - 1})`}
+            {last ? (bad ? "Entendido" : "¡Genial!") : `Siguiente (${items.length - i - 1})`}
           </button>
         </div>
       </div>

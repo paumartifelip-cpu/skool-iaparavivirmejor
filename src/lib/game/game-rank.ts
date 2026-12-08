@@ -1,22 +1,23 @@
 import "server-only";
 import { db } from "@/lib/core/db";
-import { prizeMult, rankFor, rankName, rankXp, XP } from "@/lib/game/vm-rules";
+import { LEVEL_MAX, prizeMult, rankFor, rankName, rankXp, XP } from "@/lib/game/vm-rules";
 
 /**
- * Tu rango (docs/juego-vuelta-al-mundo.md, 9.5): sube toda la vida con lo que aprendes y juegas.
+ * Tu nivel del pasaporte (docs/juego-vuelta-al-mundo.md, 9.5): del 01 al 100, sube con lo que aprendes y juegas.
  * Multiplica los premios del juego, así que al principio ganas poquitas monedas y cada vez más.
- * Se calcula al momento (no se guarda): nunca baja.
+ * Se calcula al momento: XP ganada menos la que se pierde por pasar semanas sin aprender (pass_decay).
  */
 export async function xpOf(userId: string) {
   return (await db.prepare(`SELECT ${xpSql("?1")} AS xp`).get(userId) as { xp: number }).xp;
 }
 
 /** La XP del rango como expresión SQL, para listas (comunidad, miembros…): `who` es la columna o el parámetro con el id. */
-export const xpSql = (who: string) => `(
+export const xpSql = (who: string) => `GREATEST(0,
   (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ${who}) * ${XP.lesson}
   + (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ${who} AND status = 'terminado' AND won = 1) * ${XP.win}
   + (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ${who} AND status = 'terminado') * ${XP.played}
-  + (SELECT COUNT(*) FROM user_days WHERE user_id = ${who}) * ${XP.day})`;
+  + (SELECT COUNT(*) FROM user_days WHERE user_id = ${who}) * ${XP.day}
+  - (SELECT COALESCE(SUM(xp), 0) FROM pass_decay WHERE user_id = ${who}))`;
 
 export const rankOf = async (userId: string) => rankFor(await xpOf(userId));
 
@@ -25,6 +26,7 @@ export async function rankView(userId: string) {
   const xp = await xpOf(userId);
   const r = rankFor(xp);
   const from = rankXp(r);
-  const to = rankXp(r + 1);
-  return { rank: r, xp, from, to, left: to - xp, ...rankName(r), next: rankName(r + 1).label, mult: prizeMult(r) };
+  const top = r + 1 >= LEVEL_MAX;
+  const to = top ? from : rankXp(r + 1);
+  return { rank: r, level: r + 1, top, xp, from, to, left: Math.max(0, to - xp), pct: top ? 100 : ((xp - from) / (to - from)) * 100, ...rankName(r), next: top ? null : rankName(r + 1).label, mult: prizeMult(r) };
 }

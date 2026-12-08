@@ -2,7 +2,6 @@ import GameBackdrop from "@/components/game/GameBackdrop";
 import GameScreen from "@/components/game/GameScreen";
 import GameTabsBar from "@/components/game/GameTabsBar";
 import Coin from "@/components/rewards/coins/Coin";
-import Link from "next/link";
 import Avatar from "@/components/ui/Avatar";
 import Quests from "@/components/rewards/Quests";
 import {
@@ -31,7 +30,7 @@ export default async function LogrosPage() {
   const earned = new Map(
     (await earnedAchievements(user.id)).map((e) => [e.code, e.earned_at]),
   );
-  const progress = ((rank.xp - rank.from) / (rank.to - rank.from)) * 100;
+  const progress = rank.pct;
 
   // Últimas 5 semanas de actividad, de lunes a domingo: la última fila es la semana de hoy
   const active = new Set(streak.days);
@@ -64,10 +63,10 @@ export default async function LogrosPage() {
               <Avatar user={user} size={72} level={level} link={false} />
               <div className="min-w-0 flex-1">
                 <div className="text-lg font-bold">
-                  {rank.emoji} Rango {rank.label}
+                  🛂 {rank.label}
                 </div>
                 <div className="text-[14px] text-mute">
-                  {rank.xp} puntos de rango (salen de cada lección, partida y día que entras; nunca bajan)
+                  {rank.xp} puntos (salen de cada lección, partida y día que entras; si pasas 2 semanas sin aprender, bajan)
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#ececf0]">
                   <div
@@ -76,7 +75,7 @@ export default async function LogrosPage() {
                   />
                 </div>
                 <div className="mt-1 text-[12px] text-mute">
-                  Te faltan {rank.left} puntos para {rank.next}. Cuanto más alto el rango, más monedas te da el juego.
+                  {rank.top ? "Has llegado al nivel más alto." : `Te faltan ${rank.left === 1 ? "1 punto" : `${rank.left} puntos`} para el ${rank.next}. Cada nivel trae un premio en tu pasaporte.`}
                 </div>
               </div>
             </div>
@@ -235,14 +234,6 @@ export default async function LogrosPage() {
             </div>
           </section>
 
-          <p className="text-center text-[14px] text-mute">
-            <Link
-              href="/leaderboards"
-              className="text-[#0071e3] hover:underline"
-            >
-              Ver la clasificación de la comunidad ›
-            </Link>
-          </p>
         </div>
       </GameScreen>
     </GameBackdrop>

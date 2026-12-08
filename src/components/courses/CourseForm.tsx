@@ -39,7 +39,7 @@ export type CourseInput = {
 
 const ACCESS = [
   { v: "open", icon: "🌍", t: "Abierto", d: "Todos entran" },
-  { v: "level", icon: "⭐", t: "Por rango", d: "Rango mínimo" },
+  { v: "level", icon: "⭐", t: "Por nivel", d: "Nivel mínimo" },
   { v: "time", icon: "⏳", t: "Por tiempo", d: "A los X días" },
   { v: "after", icon: "🔗", t: "Tras otro", d: "Otro curso antes" },
   { v: "date", icon: "📅", t: "Estreno", d: "En una fecha" },
@@ -290,8 +290,8 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
               <div className="mt-1.5 flex min-h-[38px] flex-wrap items-center gap-2 text-[14px]">
                 {access === "level" && (
                   <>
-                    <span className="text-mute">Se abre en el rango</span>
-                    {[2, 3, 4, 6, 11, 16, 21, 26].map((n) => (
+                    <span className="text-mute">Se abre en el</span>
+                    {[3, 5, 10, 15, 20, 30, 40, 50].map((n) => (
                       <button key={n} type="button" onClick={() => setLevel(n)} className={`h-9 rounded-full px-3 font-semibold transition ${level === n ? "bg-ink text-white" : "bg-white hover:ring-1 hover:ring-black/15"}`}>
                         {levelName(n)}
                       </button>

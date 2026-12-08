@@ -8,9 +8,9 @@ import { TEAMS, type TeamId } from "@/lib/game/vm-rules";
 /** Las 4 secciones del juego. Cada pantalla vive dentro de una (docs/juego-vuelta-al-mundo.md, 9.0). */
 const TABS = [
   { id: "jugar", name: "Jugar", emoji: "⚔️", href: "/juego", also: ["/juego/ataque", "/juego/defender", "/juego/como", "/juego/admin"] },
-  { id: "equipo", name: "Mis personajes", emoji: "🃏", href: "/juego/personajes", also: ["/juego/carta"] },
+  { id: "equipo", name: "Mis personajes", emoji: "🃏", href: "/juego/personajes", also: [] },
   { id: "tienda", name: "Tienda", emoji: "🛒", href: "/juego/tienda", also: ["/juego/ciudad"] },
-  { id: "objetivos", name: "Objetivos", emoji: "🎯", href: "/juego/objetivos", also: ["/juego/retos", "/juego/division", "/juego/temporada", "/logros"] },
+  { id: "objetivos", name: "Objetivos", emoji: "🎯", href: "/juego/objetivos", also: ["/juego/retos", "/juego/pasaporte", "/logros"] },
 ] as const;
 
 const sectionOf = (path: string) =>

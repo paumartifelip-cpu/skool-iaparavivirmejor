@@ -55,7 +55,7 @@ export default async function ComoPage() {
       "🎯",
       "Lo que importa",
       [
-        "Tu rango: sube aprendiendo y jugando, y hace que ganes más premios.",
+        "Tu pasaporte: tu nivel del 01 al 100. Sube aprendiendo y jugando, y cada nivel trae un premio.",
         "Tus monedas: para la tienda. Nunca dinero real.",
         "La escalera de cada personaje.",
       ],
@@ -78,7 +78,7 @@ export default async function ComoPage() {
           <li>Ganas monedas y personajes. Gástalos en la tienda cuando quieras.</li>
         </ol>
         <p className="mt-4 text-[15px] text-white/55">
-          Todo lo demás (puzles, ciudades, liga, habilidades…) es opcional y se va abriendo poco a poco con los Primeros pasos. Puedes jugar sin usarlo.
+          Todo lo demás (puzles, ciudades, habilidades…) es opcional y se va abriendo poco a poco con los Primeros pasos. Puedes jugar sin usarlo.
         </p>
       </section>
 

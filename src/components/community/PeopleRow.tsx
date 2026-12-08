@@ -4,7 +4,7 @@ import Link from "next/link";
 import { sounds } from "@/lib/core/fx";
 import { FRAMES, type FrameId } from "@/lib/game/game-rules";
 
-export type Person = { id: string; name: string; avatar: string | null; frame: string | null; online: boolean; media: number | null };
+export type Person = { id: string; name: string; avatar: string | null; frame: string | null; online: boolean };
 
 /** «Ahora en la escuela»: quién ha entrado hoy, como la lista de amigos de la consola. */
 export default function PeopleRow({ people, compact = false }: { people: Person[]; compact?: boolean }) {

@@ -8,14 +8,11 @@ import { buyItem, equipItem } from "@/lib/core/client-actions";
 import { celebrate, fireworks, haptic, sounds } from "@/lib/core/fx";
 import { FRAMES, type FrameId } from "@/lib/game/game-rules";
 import { DEAL_OFF, shelfOf, SHELVES, type Item, type Slot } from "@/lib/rewards/market-items";
-import PlayerCardView, { type PlayerCardData } from "@/components/rewards/club/PlayerCardView";
 
-type Me = { name: string; avatar: string | null; card: PlayerCardData };
+type Me = { name: string; avatar: string | null };
 
-/** Vista previa de un artículo con TU carta, TU nombre o TU foto. */
+/** Vista previa de un artículo con TU nombre o TU foto. */
 function Preview({ item, me, big = false }: { item: Item; me: Me; big?: boolean }) {
-  if (item.slot === "design")
-    return <PlayerCardView card={{ ...me.card, design: item.ref }} size={big ? "md" : "xs"} interactive={big} />;
   if (item.slot === "color")
     return (
       <span className={`font-black tracking-[-0.02em] ${big ? "text-[40px]" : "text-[22px]"}`} style={NAME_COLORS[item.ref]?.css}>

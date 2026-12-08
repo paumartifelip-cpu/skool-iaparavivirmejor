@@ -5,7 +5,6 @@ import { useMemo, useState, useTransition } from "react";
 import Coin from "@/components/rewards/coins/Coin";
 import { PackOpening } from "@/components/rewards/coins/PackShop";
 import type { PackDrop } from "@/lib/rewards/card-power";
-import { DESIGNS } from "@/lib/rewards/card-designs";
 import { submitSbc } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { fitsSbc, sbcChecks, type Sbc } from "@/lib/rewards/sbc-rules";
@@ -168,7 +167,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
           <div>
             {eligible.length === 0 ? (
               <p className="rounded-2xl bg-white/[.04] p-6 text-center text-[15px] text-white/65">
-                Aún no tienes copias que valgan para este reto. Las copias salen de los sobres de la tienda, del pase de temporada y de las recompensas de la semana.
+                Aún no tienes copias que valgan para este reto. Las copias salen de los sobres: de la tienda, de tus victorias y de tu pasaporte.
               </p>
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
@@ -215,24 +214,16 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
       )}
       {result && result.sbc.reward.kind !== "pack" && (
         <Walkout
-          color={result.sbc.reward.kind === "design" ? DESIGNS.coleccionista.glow : "#ffc928"}
+          color="#ffc928"
           clues={[
             { small: "Reto completado", big: result.sbc.name },
             { small: "Tu premio", big: result.sbc.reward.label },
           ]}
           onDone={close}
         >
-          {result.sbc.reward.kind === "coins" ? (
-            <p className="text-[72px] font-black text-[#ffd76a]">
-              +{result.coins} <Coin size={60} />
-            </p>
-          ) : (
-            <div className="grid h-[300px] w-[214px] place-items-center rounded-[22px] text-center text-[22px] font-black" style={{ background: DESIGNS.coleccionista.bg }}>
-              Carta
-              <br />
-              Coleccionista
-            </div>
-          )}
+          <p className="text-[72px] font-black text-[#ffd76a]">
+            +{result.coins} <Coin size={60} />
+          </p>
         </Walkout>
       )}
     </section>

@@ -9,7 +9,6 @@ import MarketBoard from "@/components/rewards/club/MarketBoard";
 import { balanceOf, CHEST_ODDS, chestHours, chestReadyAt, RESCUE_PRICE, rescueOffer, serverTime } from "@/lib/rewards/coins";
 import { equipped, ownedItems } from "@/lib/rewards/market";
 import { dealOf, ITEMS, priceOf } from "@/lib/rewards/market-items";
-import { playerCard } from "@/lib/rewards/player-card";
 import { extraToday } from "@/lib/game/vm";
 import { MAX_PROTECTORS, PACK_PRICE, PROTECTOR_PRICE, protectorsOf, shopCatalog } from "@/lib/game/vm-cards";
 import { BIG_PACK, DEAL_OFF, EXTRA_ATTACK_PRICE, GOLD_PACK_PRICE, MAX_EXTRA_BUY, SELL_PRICE } from "@/lib/game/vm-rules";
@@ -24,7 +23,6 @@ export default async function TiendaJuegoPage() {
   const coins = await balanceOf(user.id);
   const rescue = await rescueOffer(user.id);
   const day = new Date().toISOString().slice(0, 10);
-  const card = (await playerCard(user.id))!;
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -75,8 +73,7 @@ export default async function TiendaJuegoPage() {
           prices={Object.fromEntries(ITEMS.map((i) => [i.id, priceOf(i, day)]))}
           me={{
             name: user.name,
-            avatar: card.avatar,
-            card: { name: card.name, avatar: card.avatar, media: card.media, tier: card.tier, role: card.role, stats: card.stats, design: null, level: card.level, badge: card.badge },
+            avatar: user.avatar ?? null,
           }}
         />
         <p className="text-[14px] text-white/50">Lo de «Para lucir» es solo para que se vea: no da ventaja en el juego.</p>

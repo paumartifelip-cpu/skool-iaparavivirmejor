@@ -149,7 +149,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
         <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">{subtitle}</p>
         <h1 className="mt-3 text-[44px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[56px]">{title}</h1>
         <p className="mx-auto mt-5 max-w-[440px] text-[17px] leading-relaxed text-white/65">
-          Preguntas de los cursos, de una en una. Tienes 20 segundos para cada una: cuanto antes aciertes, más puntos. Las habilidades de tus personajes te ayudan mientras juegas.
+          Preguntas de los cursos, de una en una. Tienes 20 segundos para cada una: cuanto antes aciertes, más puntos.
         </p>
         <button
           type="button"

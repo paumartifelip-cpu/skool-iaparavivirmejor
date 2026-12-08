@@ -3,8 +3,8 @@ import { db } from "@/lib/core/db";
 import { schoolDay } from "@/lib/core/today";
 import { weekKey } from "@/lib/rewards/quests";
 
-/** Monedas que llegan por el juego y no cuentan para la liga ni las clasificaciones (sí para el nivel). */
-export const NOT_RANKED = "('league', 'pique', 'season', 'season_final', 'pandilla', 'bienvenida', 'sbc', 'weekly_reward', 'totw', 'division', 'once', 'equipo', 'mundo')";
+/** Monedas que llegan por el juego y no cuentan para las clasificaciones (sí para el nivel). */
+export const NOT_RANKED = "('pasaporte', 'league', 'pique', 'season', 'season_final', 'pandilla', 'bienvenida', 'sbc', 'weekly_reward', 'totw', 'division', 'once', 'equipo', 'mundo')";
 
 /** Hora del servidor al pintar la página (para que los contadores coincidan con el navegador). */
 export const serverTime = () => Date.now();
@@ -38,11 +38,11 @@ export async function chestReadyAt(userId: string): Promise<string | null> {
   return next > Date.now() ? new Date(next).toISOString() : null;
 }
 
-// ---------- Liga semanal ----------
+// ---------- La semana (de lunes a lunes) ----------
 
 const sqlDate = (d: Date) => d.toISOString().slice(0, 19).replace("T", " ");
 
-/** Inicio de la semana (lunes, UTC) y cuánto falta para que se reinicie la liga. */
+/** Inicio de la semana (lunes, UTC) y cuánto falta para que empiece la siguiente. */
 export function weekWindow(d = new Date()) {
   const { key, monday } = weekKey(d);
   const end = monday.getTime() + 7 * 864e5;

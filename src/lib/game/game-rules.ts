@@ -10,30 +10,8 @@ export function mondayOf(d: Date) {
 }
 const FIRST_MONDAY = Date.UTC(2026, 10, 30); // semana en que empezó el juego
 export const weekIndex = (d = new Date()) => Math.round((mondayOf(d) - FIRST_MONDAY) / (7 * 864e5));
-const mod = (a: number, n: number) => ((a % n) + n) % n;
 
-// ---------- Temporadas ----------
-
-export const SEASON_WEEKS = 8;
-const SEASON_NAMES = ["El despertar", "La fiebre del oro", "Los inventores", "La gran carrera", "El laboratorio", "La leyenda"];
-
-export function seasonAt(d = new Date()) {
-  const n = Math.floor(weekIndex(d) / SEASON_WEEKS) + 1;
-  const start = FIRST_MONDAY + (n - 1) * SEASON_WEEKS * 7 * 864e5;
-  const end = start + SEASON_WEEKS * 7 * 864e5;
-  return { n, name: SEASON_NAMES[mod(n - 1, SEASON_NAMES.length)], start: new Date(start).toISOString(), end: new Date(end).toISOString() };
-}
-
-/** Pase de temporada gratis: 30 escalones que se suben con las monedas que ganas aprendiendo y jugando. */
-export const TIERS = 30;
-export const TIER_POINTS = 40;
-
-export type TierReward =
-  | { kind: "coins"; amount: number; label: string; emoji: string }
-  | { kind: "pack"; pack: "normal" | "grande"; label: string; emoji: string }
-  | { kind: "frame"; frame: FrameId; label: string; emoji: string }
-  | { kind: "card"; label: string; emoji: string };
-
+/** Marcos de foto: los del pasaporte se ganan subiendo de nivel (LEVEL_FRAMES, en vm-rules); los demás se compran. */
 export type FrameId = "bronce" | "plata" | "oro" | "neon" | "fuego" | "arcoiris" | "sakura" | "hielo" | "galaxia" | "ororosa" | "diamante" | "selva" | "es" | "mx" | "ar" | "co" | "cl" | "pe" | "uy" | "ve";
 export const FRAMES: Record<FrameId, { name: string; ring: string }> = {
   bronce: { name: "Marco de bronce", ring: "linear-gradient(135deg,#e0a370,#8a4f22,#e0a370)" },
@@ -58,19 +36,6 @@ export const FRAMES: Record<FrameId, { name: string; ring: string }> = {
   ve: { name: "Marco Venezuela", ring: "linear-gradient(180deg,#ffcc00 0 33%,#00247d 33% 66%,#cf142b 66%)" },
   diamante: { name: "Marco diamante", ring: "conic-gradient(#ffffff,#b9f2ff,#ffffff,#d9c8ff,#ffffff,#b9f2ff,#ffffff)" },
 };
-/** Marcos que se ganan en el pase de temporada (escalón que los da). */
-export const SEASON_FRAMES: Partial<Record<FrameId, number>> = { bronce: 8, plata: 16, oro: 24 };
-
-export function tierReward(k: number): TierReward {
-  if (k === TIERS) return { kind: "card", label: "Personaje de la temporada", emoji: "🌟" };
-  if (k === 8) return { kind: "frame", frame: "bronce", label: FRAMES.bronce.name, emoji: "🖼️" };
-  if (k === 16) return { kind: "frame", frame: "plata", label: FRAMES.plata.name, emoji: "🖼️" };
-  if (k === 24) return { kind: "frame", frame: "oro", label: FRAMES.oro.name, emoji: "🖼️" };
-  if (k % 5 === 0) return k === 10 || k === 20 ? { kind: "pack", pack: "grande", label: "Sobre grande", emoji: "🎁" } : { kind: "pack", pack: "normal", label: "Sobre", emoji: "🎴" };
-  const amount = 10 + k * 2;
-  return { kind: "coins", amount, label: `${amount} monedas`, emoji: "💰" };
-}
-
 // ---------- Desbloquear poco a poco ----------
 
 export type FeatureId = "ciudad";

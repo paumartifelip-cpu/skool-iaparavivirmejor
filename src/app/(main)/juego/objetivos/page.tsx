@@ -13,7 +13,6 @@ export const metadata = { title: "Objetivos" };
 /** Más cosas que hacer, cada una con su pantalla (se abren con los Primeros pasos). */
 const MORE: { id: StepId | "logros"; emoji: string; name: string; text: string; href: string }[] = [
   { id: "puzles", emoji: "🧩", name: "Puzles", text: "Entrega copias repetidas y llévate premios", href: "/juego/retos" },
-  { id: "divisiones", emoji: "🏆", name: "La Liga", text: "Compite cada semana y sube de división", href: "/juego/division" },
   { id: "logros", emoji: "🏅", name: "Logros", text: "Medallas por aprender, coleccionar y ayudar", href: "/logros" },
 ];
 
@@ -36,16 +35,16 @@ export default async function ObjetivosPage() {
           <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#5eb0ff]">Objetivos</p>
           <h1 className="mt-1 text-[40px] font-bold leading-[1.04] tracking-[-0.035em] sm:text-[50px]">¿Qué hago ahora?</h1>
         </div>
-        <div className="flex items-center gap-4 rounded-[22px] bg-white/[.06] px-5 py-4 ring-1 ring-white/10">
-          <span className="text-[34px]">{rank.emoji}</span>
+        <Link href="/juego/pasaporte" className="flex items-center gap-4 rounded-[22px] bg-white/[.06] px-5 py-4 ring-1 ring-white/10 transition hover:bg-white/[.1]">
+          <span className="text-[34px]">🛂</span>
           <div>
-            <p className="text-[17px] font-semibold">Rango {rank.label}</p>
+            <p className="text-[17px] font-semibold">Tu pasaporte · {rank.label}</p>
             <div className="mt-1.5 h-1.5 w-40 overflow-hidden rounded-full bg-white/10">
-              <span className="block h-full rounded-full" style={{ width: `${((rank.xp - rank.from) / (rank.to - rank.from)) * 100}%`, background: rank.color }} />
+              <span className="block h-full rounded-full" style={{ width: `${rank.pct}%`, background: rank.color }} />
             </div>
-            <p className="mt-1 text-[13px] text-white/55">Cuanto más rango, más monedas · faltan {rank.left} puntos</p>
+            <p className="mt-1 text-[13px] text-white/55">{rank.top ? "Nivel más alto" : `${rank.left === 1 ? "Falta 1 punto" : `Faltan ${rank.left} puntos`} · cada nivel trae premio`} ›</p>
           </div>
-        </div>
+        </Link>
       </header>
 
       {/* Primeros pasos: el paso a paso para aprender a jugar */}

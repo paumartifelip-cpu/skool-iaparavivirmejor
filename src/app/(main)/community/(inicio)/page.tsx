@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { rankView } from "@/lib/game/game-rank";
-import PlayerCardView from "@/components/rewards/club/PlayerCardView";
 import CategoryManager from "@/components/community/CategoryManager";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
 import PeopleRow from "@/components/community/PeopleRow";
@@ -12,7 +11,6 @@ import Quests from "@/components/rewards/Quests";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { cached } from "@/lib/core/memo";
-import { mediasOf, playerCard } from "@/lib/rewards/player-card";
 import { levelFor } from "@/lib/rewards/levels";
 import { isOnline, lastCommenters, listCategories, listPosts, timeAgo } from "@/lib/community/social";
 import { excerpt, firstThumb } from "@/lib/core/text";
@@ -34,10 +32,9 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
   const s = typeof sp.s === "string" ? sp.s : "";
   const p = Math.max(1, Number(sp.p) || 1);
   // Todo lo que no depende de nada va a la vez (cada consulta no espera a la anterior).
-  const [categories, { posts, hasMore }, me, myRank, counts, recent, storyList, top] = await Promise.all([
+  const [categories, { posts, hasMore }, myRank, counts, recent, storyList, top] = await Promise.all([
     listCategories(),
     listPosts(user.id, { categoryId: c || undefined, sort: s, page: p }),
-    playerCard(user.id).then((x) => x!),
     rankView(user.id),
     // Cuántas publicaciones tiene cada tema y quién ha entrado estos días (se guarda unos segundos)
     cached("cat-counts", 30_000, async () =>
@@ -64,11 +61,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
     p === 1 && !c ? listPosts(user.id, { sort: "top" }) : null,
   ]);
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  const [commenters, medias, recentMedias] = await Promise.all([
-    lastCommenters(posts.map((x) => x.id)),
-    mediasOf(posts.map((x) => x.user_id)),
-    mediasOf(recent.map((r) => r.id)),
-  ]);
+  const commenters = await lastCommenters(posts.map((x) => x.id));
   const online = recent.filter((r) => isOnline(r.last_seen_at)).length;
 
   // Lo destacado (solo en la portada): primero lo fijado, luego lo que más gusta
@@ -170,7 +163,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
             </div>
           ) : (
             posts.map((post) => (
-              <PostCard key={post.id} post={post} viewerId={user.id} commenters={commenters[post.id] ?? []} media={medias.get(post.user_id)} />
+              <PostCard key={post.id} post={post} viewerId={user.id} commenters={commenters[post.id] ?? []} />
             ))
           )}
 
@@ -191,20 +184,26 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
         </div>
 
         <aside className="hidden space-y-5 lg:block">
-          {/* Tu carta */}
+          {/* Tu pasaporte: tu nivel */}
           <Link
-            href="/juego/carta"
+            href="/juego/pasaporte"
             className="group flex items-center gap-4 rounded-[26px] bg-white/85 p-5 shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] ring-1 ring-black/[.04] backdrop-blur-xl transition hover:shadow-[0_22px_50px_rgba(0,0,0,.1)]"
           >
-            <div className="shrink-0 transition duration-500 group-hover:-rotate-3 group-hover:scale-105">
-              <PlayerCardView card={me} size="xs" interactive={false} />
+            <div
+              className="grid h-[76px] w-[76px] shrink-0 place-items-center rounded-[22px] text-white shadow-[0_10px_24px_-8px_rgba(0,0,0,.35)] transition duration-500 group-hover:-rotate-3 group-hover:scale-105"
+              style={{ background: `radial-gradient(circle at 30% 20%, ${myRank.color}, #101633 90%)` }}
+            >
+              <span className="text-center leading-none">
+                <span className="block text-[10px] font-bold uppercase tracking-[.2em] opacity-75">Nivel</span>
+                <span className="block text-[32px] font-black tabular-nums tracking-[-0.04em]">{String(myRank.level).padStart(2, "0")}</span>
+              </span>
             </div>
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#0071e3]">Tu ficha</p>
-              <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.03em]">
-                {myRank.emoji} <span className="text-[22px]">Rango {myRank.label}</span>
-              </p>
-              <p className="mt-1.5 text-[13px] text-ink-2">Te faltan {myRank.left} puntos para el siguiente rango.</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#0071e3]">Tu pasaporte</p>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/[.08]">
+                <span className="block h-full rounded-full" style={{ width: `${myRank.pct}%`, background: myRank.color }} />
+              </div>
+              <p className="mt-1.5 text-[13px] text-ink-2">{myRank.top ? "Has llegado al nivel más alto." : `Te faltan ${myRank.left === 1 ? "1 punto" : `${myRank.left} puntos`} para el ${myRank.next}.`}</p>
             </div>
           </Link>
 
@@ -212,7 +211,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
             <div className="rounded-[26px] bg-white/85 p-5 shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] ring-1 ring-black/[.04] backdrop-blur-xl">
               <h3 className="mb-3 font-bold">Por aquí estos días</h3>
               <PeopleRow
-                people={recent.slice(0, 12).map((r) => ({ id: r.id, name: r.name, avatar: r.avatar, frame: r.frame, online: isOnline(r.last_seen_at), media: recentMedias.get(r.id)?.media ?? null }))}
+                people={recent.slice(0, 12).map((r) => ({ id: r.id, name: r.name, avatar: r.avatar, frame: r.frame, online: isOnline(r.last_seen_at) }))}
                 compact
               />
             </div>

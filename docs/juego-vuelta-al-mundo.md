@@ -166,12 +166,12 @@ máximo: 4
 
 | Qué | Premio *(ajustable)* |
 |---|---|
-| Ganar un ataque | 1 sobre de victoria y 2 monedas × tu rango |
-| Ganar una defensa, también si es un rescate | 1 sobre de victoria y 2 monedas × tu rango |
-| Perder | 1 moneda × tu rango, por participar |
-| Tu equipo conquista un país | 5 monedas × tu rango para quien dio el golpe final |
+| Ganar un ataque | 1 sobre de victoria y 2 monedas × tu nivel |
+| Ganar una defensa, también si es un rescate | 1 sobre de victoria y 2 monedas × tu nivel |
+| Perder | 1 moneda × tu nivel, por participar |
+| Tu equipo conquista un país | 5 monedas × tu nivel para quien dio el golpe final |
 
-Las monedas se multiplican por tu rango (9.5): al principio ganas muy poquitas y cada vez más.
+Las monedas se multiplican por tu nivel (9.5): al principio ganas muy poquitas y cada vez más.
 
 ---
 
@@ -407,9 +407,9 @@ El juego se ordena como los juegos de cartas de equipo: **una frase y cuatro sec
 | Sección | Qué hay dentro |
 |---|---|
 | ⚔️ **Jugar** | El mapa: conquistar países libres, retar a otros equipos, defender los vuestros. «Cómo se juega» |
-| 🃏 **Mi equipo** | Tus 5, tus personajes, abrir sobres, subirlos de nivel, regalar. Tu carta |
+| 🃏 **Mi equipo** | Tus 5, tus personajes, abrir sobres, subirlos de nivel, regalar |
 | 🛒 **Tienda** | Personajes, sobres, ofertas, cofre gratis, rescate de racha, cosas para lucir y ciudades |
-| 🎯 **Objetivos** | Primeros pasos, lo de hoy (racha, misiones, cofre), el reto de la semana, Puzles, la Liga y los logros |
+| 🎯 **Objetivos** | Tu pasaporte, Primeros pasos, lo de hoy (racha, misiones, cofre), el reto de la semana, Puzles y los logros |
 
 La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pasaporte ya no existe (el mapa enseña lo conquistado).
 
@@ -417,28 +417,31 @@ La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pa
 
 | Paso | Objetivo | Premio | Abre |
 |---|---|---|---|
-| 1 | ⚔️ Gana tu primer país | Un personaje común + 1 sobre | 🃏 Mi equipo |
+| 1 | ⚔️ Gana tu primer ataque (el primero es guiado: 3 preguntas y se gana seguro) | Un personaje común + 1 sobre | 🃏 Mis personajes |
 | 2 | 🎁 Abre tu sobre | 30 monedas | 🛒 La tienda |
-| 3 | 📘 Haz 3 lecciones | 40 monedas | ⚔️ Retar a otros equipos |
-| 4 | 🔥 Reta a otro equipo (si ningún otro equipo tiene países: gana 3 partidas, para que nunca bloquee) | 1 sobre | 🧩 Puzles |
-| 5 | 🧩 Completa un Puzle | 60 monedas | 🏙️ Ciudades |
-| 6 | 🎓 Termina tu primer curso | 2 sobres | 🏆 La Liga |
-| 7 | 🎮 Juega 10 partidas | 80 monedas | 🤝 Juega con tu equipo |
-| 8 | ⬆️ Sube un personaje en su escalera | 3 sobres | — |
+| 3 | 📘 Haz tu primera lección | 20 monedas | — |
+| 4 | 📘 Haz 3 lecciones | 40 monedas | ⚔️ Retar a otros equipos |
+| 5 | 🔥 Reta a otro equipo (si ningún otro equipo tiene países: gana 3 partidas, para que nunca bloquee) | 1 sobre | 🧩 Puzles |
+| 6 | 🧩 Completa un Puzle | 60 monedas | 🏙️ Ciudades |
+| 7 | 🎓 Termina tu primer curso | 2 sobres | — |
+| 8 | 🎮 Juega 10 partidas | 80 monedas | 🤝 Juega con tu equipo |
+| 9 | ⬆️ Sube un personaje en su escalera | 3 sobres | — |
 
-- El mapa, tu carta y la racha están abiertos desde el principio.
+**El primer minuto (diciembre 2026).** Lo primero que ve un alumno nuevo es **una sola pantalla**: «¡Eres del equipo X!» y qué hacer (toca un país gris, pulsa Atacar, responde 3 preguntas). La bienvenida, el objetivo de arriba y el mapa dicen lo mismo. Nada más se abre por su cuenta: la tienda ya no se abre al conquistar (solo con el paso 2), la racha no tiene pantalla propia el primer día y el aviso de desgaste del equipo no sale en la primera semana.
+
+- El mapa, tu pasaporte y la racha están abiertos desde el principio.
 - Si alguien entra en algo cerrado, ve qué paso lo abre y «Ver mis objetivos».
 - **Lo que se abre no se vuelve a cerrar.** Quien ya tenía algo abierto antes lo conserva. Los objetivos cuentan lo que ya habías hecho: quien llevaba tiempo puede reclamar sus premios seguidos.
 - Los objetivos y premios están en src/lib/game/game-path.ts; comprobar y reclamar, en src/lib/game/objectives.ts.
-- Quitados (diciembre 2026): la competición «Tu Equipo» (antes «Mi Once»), el mapa del mundo de las pandillas, la antigua «Tu ciudad» con sus edificios, la pantalla del Mercado, la tirada, las familias, las cartas de pique (solo quedan las habilidades de los personajes), las pandillas, «Tu semana» y el alumno de la semana, la liga semanal, la tienda aparte de la escuela, los niveles viejos de los cromos y lo que «producían», el pasaporte y el camino de paradas por número de lecciones.
+- Quitados (diciembre 2026): la competición «Tu Equipo» (antes «Mi Once»), el mapa del mundo de las pandillas, la antigua «Tu ciudad» con sus edificios, la pantalla del Mercado, la tirada, las familias, las cartas de pique (solo quedan las habilidades de los personajes), las pandillas, «Tu semana» y el alumno de la semana, la ficha de alumno (la carta con 6 estadísticas, sus diseños y la «media» junto al nombre), el rango Bronce–Leyenda, el pase de temporada de 8 semanas, la liga semanal, las divisiones (la Liga, de la 10 a la 1), la tienda aparte de la escuela, los niveles viejos de los cromos y lo que «producían», el pasaporte y el camino de paradas por número de lecciones.
 - **Todo se llama «personajes»** y el álbum es **tu colección de personajes**.
-- **Solo tres cosas que mirar:** tu **rango** (tú), tus **monedas** (para gastar) y la **escalera de cada personaje** (Normal → Oro → Icono). Quitados: las cajas de «monedas ganadas» de Logros, la «media» de tu carta (el número de la carta ahora es tu rango), la temporada como barra aparte (/juego/temporada lleva a la Liga) y las palabras «nivel», «rareza» y «holográfico» en pantalla.
+- **Solo tres cosas que mirar:** tu **nivel** (tu pasaporte), tus **monedas** (para gastar) y la **escalera de cada personaje** (Normal → Oro → Icono). Quitados: las cajas de «monedas ganadas» de Logros, la «media» de tu carta (el número de la carta ahora es tu rango), la temporada como barra aparte (/juego/temporada lleva a Objetivos) y las palabras «nivel», «rareza» y «holográfico» en pantalla.
 - **La escalera de cada personaje:** va con su nivel por dentro (1-2 Normal, 3-4 Oro, 5 Icono). Aprobar todos los tests de su curso lo sube a Oro. Con copias también se sube. Icono: con copias o con mucha suerte en un sobre (lo que antes se llamaba Leyenda).
 - **Las preguntas salen de lo que has aprendido:** casi todas, de lecciones que ya has hecho; una, de la siguiente lección de un curso que llevas. Si aún has hecho pocas, el resto sale de la primera lección de cada curso. En la partida se ve de qué lección sale cada pregunta.
 - **Todo el mundo en juego, con poca o mucha gente:** las victorias que pide cada país se multiplican por (jugadores activos en 7 días ÷ 40), como poco ×0,1 y nunca menos de 1 victoria. Con 40 o más jugadores, lo de la tabla de 3.
 - **Textos de los países:** nunca «aguanta X de Y». Siempre en victorias: «Para quitárselo, tu equipo tiene que ganar aquí 3 victorias», «Tu equipo ya ha ganado aquí 2 de 6 veces: os faltan 4».
 - **Habilidades que se notan en la partida (5.2):** Descarte (quitar una respuesta mala, 1–3 por partida), Reloj (+5/+8/+10 segundos en cada pregunta) y Remate (la última, si la aciertas, cuenta doble o triple). Las llevan los personajes de «Novedades de la IA», «ChatGPT, Claude y compañía» y «Crea como un estudio entero».
-- **Un solo rango** (9.5): el del juego. Es el mismo que sale en tu foto, en la comunidad, en miembros y el que abre los cursos «por rango».
+- **Un solo nivel** (9.5): el de tu pasaporte, del 01 al 100. Es el mismo que sale en tu foto, en la comunidad, en miembros y el que abre los cursos «por nivel».
 
 ### 9.1 Qué se abre y cuándo (antes del camino; ahora manda 9.0)
 
@@ -479,25 +482,33 @@ Cuando consigues un personaje que no tenías (por un curso, un sobre o un regalo
 
 ---
 
-### 9.5 Tu rango y la curva para años
+### 9.5 Tu pasaporte: niveles del 01 al 100
 
-Los Primeros pasos (9.0) son el principio: se hacen en días o semanas. Después, **el rango sigue subiendo toda la vida** (es el único rango: sale también en tu foto, en la comunidad y en miembros, y abre los cursos «por rango»), para que el juego dure 5–10 años y siempre se mejore.
+Cada alumno tiene **un pasaporte** con **su nivel, del 01 al 100**. El 100 es el más alto. Es el único nivel de la escuela: sale en tu foto, en la comunidad y en miembros, y abre los cursos «por nivel». Sustituye a la ficha de alumno y al rango (Bronce, Plata…), que se quitaron en diciembre de 2026.
 
-- **Experiencia:** 10 por lección acabada, 3 por victoria, 1 por partida jugada y 2 por cada día que entras. Nunca baja.
-- **Rangos:** Bronce I–V, Plata, Oro, Platino, Diamante, Maestro y Leyenda (35 rangos; después, Leyenda 36, 37…). Cada rango pide un 15 % más de experiencia que el anterior: al principio subes cada pocos días; con los años, un par de veces al año.
-- **Premios:** cada rango multiplica las monedas del juego por 1,11 (rango 10: ×2,8 · rango 20: ×8 · rango 30: ×23). Al principio una victoria da 2 monedas; años después, más de 40.
+- **Se sube con XP:** 10 por lección acabada, 3 por victoria, 1 por partida jugada y 2 por cada día que entras. Lo que más sube es aprender.
+- **La curva:** los dos primeros niveles cuestan muy poco (el primer día se sube al 2 o al 3) y después cada nivel pide un 4,5 % más que el anterior. Un alumno normal llega a un nivel cercano al 50 en un año. Nunca se reinicia.
+- **Cada nivel trae un premio distinto**, que se recoge en el pasaporte (una sola vez por nivel, aunque bajes y vuelvas a subir):
+  - cada 10 niveles: **un marco de foto nuevo** (bronce 10, plata 20, oro 40, neón 50, fuego 60, hielo 70, diamante 80, arcoíris 90, galaxia 100) y sobres dorados; el 50 y el 100 traen además monedas;
+  - cada 5: sobres (1; desde el 55, 2);
+  - acabados en 3: un protector de racha (si ya tienes 2, 50 monedas);
+  - acabados en 7: una bolsa grande de monedas;
+  - el resto: monedas, cada vez más.
+- **Bajar de nivel:** si pasas **14 días sin hacer ninguna lección**, cada semana bajas un nivel (nunca del 1). Se avisa desde los 10 días en el pasaporte, y al bajar llega un aviso. Una lección lo para. Los premios recogidos no se pierden.
+- **Premios del juego:** cada nivel multiplica las monedas del juego por 1,033 (nivel 25: ×2,2 · nivel 50: ×5 · nivel 100: ×25).
 - **Precios fijos en escalera:** 15 · 30 · 60 · 120 · 250 · 500 · 1.000 · 2.500 · 6.000 · 15.000 · 40.000 · 100.000. Como lo que ganas crece y los precios no, cada vez puedes comprar personajes más caros.
 - En la tienda, los personajes están en estanterías por precio: «Para empezar», «Para cuando ya ganas más», «Caros» y «Carísimos».
 
-**La curva simulada** (comprando siempre lo más barato que falte):
+**Niveles simulados** (sin bajar nunca):
 
-| Alumno | 1 año | 3 años | 5 años | 10 años |
-|---|---|---|---|---|
-| Ocasional (2 lecciones/semana, 1 partida/día) | Oro II · 30 de 68 personajes | Platino III · 49 | Diamante II · 56 | Maestro II · 63 (sin oro) |
-| Normal (4 lecciones/semana, 2 partidas/día) | Oro V · 38 | Diamante II · 57 | Maestro I · 62 (primer oro al año 5,5) | Maestro V · 66 |
-| Muy fiel (1 lección/día, 3 partidas/día) | Platino III · 46 | Diamante IV · 61 (primer oro al año 3,7) | Maestro II · 64 | Leyenda I · 67 (el de 100.000, al año 9) |
+| Alumno | 1 año | 3 años | 5 años |
+|---|---|---|---|
+| Ocasional (2 lecciones/semana, 1 partida/día) | 44 | 66 | 78 |
+| Normal (4 lecciones/semana, 2 partidas/día) | 51 | 74 | 86 |
+| Muy fiel (1 lección/día, 3 partidas/día) | 66 | 90 | 100 |
 
-Los números se ajustan en src/lib/game/vm-rules.ts.
+Los números están en src/lib/game/vm-rules.ts (curva y premios) y src/lib/game/passport.ts (recoger y bajar).
+
 
 ## 10. Calendario
 

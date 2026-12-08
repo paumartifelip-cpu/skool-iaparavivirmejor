@@ -42,7 +42,7 @@ export default function Celebrations({ items }: { items: Celebration[] }) {
   }
   return (
     <Modal
-      title={c.type === "level" ? "¡Has subido de rango! 🎉" : c.secret ? "🤫 ¡Has descubierto un secreto!" : "¡Logro desbloqueado! 🏅"}
+      title={c.type === "level" ? "¡Has subido de nivel! 🎉" : c.secret ? "🤫 ¡Has descubierto un secreto!" : "¡Logro desbloqueado! 🏅"}
       onClose={next}
     >
       <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
@@ -80,13 +80,13 @@ export default function Celebrations({ items }: { items: Celebration[] }) {
             <div className="badge-pop grid h-28 w-28 place-items-center rounded-full bg-[#0071e3] text-6xl font-bold text-white shadow-lg ring-8 ring-[#cfe0fd]">
               {c.level}
             </div>
-            <div className="mt-5 text-2xl font-bold">Rango {levelName(c.level)}</div>
-            <p className="mt-1 text-[15px] text-ink-2">Sigue aprendiendo y jugando: cuanto más alto, más monedas ganas en cada partida.</p>
+            <div className="mt-5 text-2xl font-bold">¡Has subido al {levelName(c.level)}!</div>
+            <p className="mt-1 text-[15px] text-ink-2">Tu premio te espera en tu pasaporte. Cuanto más alto, más monedas ganas en cada partida.</p>
           </>
         )}
         <div className="mt-6 flex gap-2">
-          <Link href="/logros" onClick={next} className="rounded-full border border-line px-4 py-2.5 text-[15px] hover:bg-page">
-            Ver mis logros
+          <Link href={c.type === "level" ? "/juego/pasaporte" : "/logros"} onClick={next} className="rounded-full border border-line px-4 py-2.5 text-[15px] hover:bg-page">
+            {c.type === "level" ? "Recoger mi premio" : "Ver mis logros"}
           </Link>
           <button onClick={next} className="rounded-full bg-ink text-white px-5 py-2.5 text-[15px] font-semibold hover:bg-ink/85">
             {last ? "¡Genial!" : `Siguiente (${items.length - i - 1})`}

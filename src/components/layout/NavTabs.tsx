@@ -9,7 +9,7 @@ export const TABS = [
   { href: "/community", label: "Comunidad", also: [] as string[] },
   { href: "/classroom", label: "Cursos", also: [] },
   { href: "/album", label: "Colección", also: [] },
-  { href: "/juego", label: "Juego", also: ["/tienda", "/leaderboards", "/logros"] },
+  { href: "/juego", label: "Juego", also: ["/tienda", "/logros"] },
   { href: "/calendar", label: "Calendario", also: [] },
   { href: "/members", label: "Miembros", also: ["/map"] },
 ];

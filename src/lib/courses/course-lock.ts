@@ -21,7 +21,7 @@ export function premiereText(iso: string | null | undefined, short = false): str
 }
 
 export function lockLabel(c: Lockable, short = false): string {
-  if (c.access === "level") return short ? levelName(c.min_level) : `Se desbloquea en el rango ${levelName(c.min_level)}`;
+  if (c.access === "level") return short ? levelName(c.min_level) : `Se desbloquea en el ${levelName(c.min_level)}`;
   if (c.access === "time") {
     const d = c.unlock_days ?? 0;
     return short ? `Día ${d}` : `Se abre a los ${d} ${d === 1 ? "día" : "días"} de entrar`;

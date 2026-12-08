@@ -51,7 +51,7 @@ export default async function JuegoPage() {
     open.personajes ? autoFive(user.id) : null,
     open.racha && team ? applyProtectors(user.id, mondayOf(new Date(now).toISOString().slice(0, 10))) : null,
   ]);
-  const [view, done, max, approved, defenses, waitingRows, playing, news, recent, powers, streakInfo, protectors, notices, unlockScreens, intros, goal, quiet, duo, mates] =
+  const [view, done, max, approved, defenses, waitingRows, playing, news, recent, powers, streakInfo, protectors, notices, unlockScreens, intros, goal, quiet, duo, mates, joined] =
     await Promise.all([
       mapView(team),
       attacksToday(user.id),
@@ -80,7 +80,16 @@ export default async function JuegoPage() {
       team ? teamQuietDays(team) : null,
       open.social && team ? duoState(user.id) : null,
       open.social && team ? teamMembers(team) : [],
+      team ? (db.prepare("SELECT joined_at FROM vm_members WHERE user_id = ?").get(user.id) as Promise<{ joined_at: string } | undefined>) : undefined,
     ]);
+  // Primera semana (9.2): no se le asusta con el desgaste del equipo; aún está aprendiendo a jugar.
+  const firstWeek = !!joined && now - Date.parse(joined.joined_at.replace(" ", "T") + "Z") < 7 * 864e5;
+  // La bienvenida dice tu equipo y lo único que hay que hacer.
+  const screens = unlockScreens.map((u) =>
+    u.code === "libres" && team
+      ? { ...u, title: `¡Eres del equipo ${TEAMS[team].name}!`, text: "Cuatro equipos se reparten el mapa del mundo. Toca un país gris, pulsa Atacar y responde 3 preguntas: el primero lo ganas seguro." }
+      : u,
+  );
   const almost = team ? almostThere(team, view.countries) : [];
   const left = Math.max(0, max - done);
   const enough = approved >= QUESTIONS;
@@ -196,7 +205,7 @@ export default async function JuegoPage() {
   const bar = "flex min-h-[52px] items-center justify-between gap-4 rounded-[18px] px-5 py-2.5 text-[15px] ring-1 transition";
   return (
     <GameStage>
-      <VmOverlays unlocks={unlockScreens} intros={intros} />
+      <VmOverlays unlocks={screens} intros={intros} />
       <h1 className="sr-only">La vuelta al mundo</h1>
 
       {goal && <NextGoal goal={goal} total={GOALS.length} />}
@@ -208,7 +217,7 @@ export default async function JuegoPage() {
         </p>
       )}
 
-      {quiet !== null && quiet >= DECAY_AFTER_DAYS - 1 && (
+      {!firstWeek && quiet !== null && quiet >= DECAY_AFTER_DAYS - 1 && (
         <Link href="/classroom" className={`${bar} bg-[#ff9f0a]/15 text-white/85 ring-[#ff9f0a]/40 hover:bg-[#ff9f0a]/20`}>
           <span>
             {quiet >= DECAY_AFTER_DAYS

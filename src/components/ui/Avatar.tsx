@@ -18,7 +18,7 @@ export default function Avatar({
   online?: boolean;
   link?: boolean;
 }) {
-  // Marco del pase de temporada (bronce, plata u oro): un aro de color alrededor de la foto.
+  // Marco (del pasaporte o de la tienda): un aro de color alrededor de la foto.
   const f = FRAMES[(frame ?? user.frame ?? "") as FrameId];
   const inner = (
     <span
@@ -41,7 +41,7 @@ export default function Avatar({
         <span
           className="absolute -bottom-1 -right-1 grid place-items-center rounded-full border-2 border-white bg-[#0071e3] font-bold text-white"
           style={{ width: Math.max(18, size * 0.45), height: Math.max(18, size * 0.45), fontSize: Math.max(10, size * 0.25) }}
-          title={`Rango ${levelName(level)}`}
+          title={levelName(level)}
         >
           {level}
         </span>

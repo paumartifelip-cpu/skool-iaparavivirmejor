@@ -8,7 +8,6 @@ import { db, tx } from "@/lib/core/db";
 import { guard, UserError } from "@/lib/core/errors";
 import { ITEMS, priceOf, type Slot } from "@/lib/rewards/market-items";
 import { ownedItems, SLOT_COLUMN } from "@/lib/rewards/market";
-import { markCardSeen, playerCard } from "@/lib/rewards/player-card";
 import { limit } from "@/lib/auth/rate-limit";
 import { SBCS, sbcChecks, type Pick } from "@/lib/rewards/sbc-rules";
 
@@ -59,16 +58,6 @@ async function equipItemImpl(slot: Slot, ref: string | null) {
   return true;
 }
 
-// ---------- Tu carta ----------
-
-/** Ya ha visto su media nueva (la celebración no se repite). */
-async function seeCardImpl() {
-  const user = await requireUser();
-  const card = await playerCard(user.id);
-  if (card) await markCardSeen(user.id, card.media);
-  return true;
-}
-
 // ---------- Retos de plantilla ----------
 
 async function submitSbcImpl(sbcId: string, picks: Record<string, number>) {
@@ -112,12 +101,9 @@ async function submitSbcImpl(sbcId: string, picks: Record<string, number>) {
         if (r.kind === "coins") {
           coins = r.amount;
           await ledger.run(user.id, r.amount, "sbc", ref, sbc.name);
-        } else if (r.kind === "pack") {
+        } else {
           const ids = await grantPack(user.id, r.pack);
           drops = await packDropsFor(user.id, ids);
-        } else {
-          await db.prepare("INSERT INTO user_items (user_id, item_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, `design:${r.design}`);
-          await db.prepare("UPDATE users SET card_design = ? WHERE id = ?").run(r.design, user.id);
         }
       });
   revalidatePath("/", "layout");
@@ -131,9 +117,6 @@ export async function buyItem(...args: Parameters<typeof buyItemImpl>) {
 }
 export async function equipItem(...args: Parameters<typeof equipItemImpl>) {
   return guard(equipItemImpl, args);
-}
-export async function seeCard(...args: Parameters<typeof seeCardImpl>) {
-  return guard(seeCardImpl, args);
 }
 export async function submitSbc(...args: Parameters<typeof submitSbcImpl>) {
   return guard(submitSbcImpl, args);

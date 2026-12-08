@@ -42,7 +42,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
           <div className="flex justify-center">
             <Avatar user={m} size={128} level={level} online={online} link={false} />
           </div>
-          <div className="mt-4 text-[15px] font-medium text-[#0071e3]">Rango {levelName}</div>
+          <div className="mt-4 text-[15px] font-medium text-[#0071e3]">{levelName}</div>
           {m.bio && <p className="mt-3 whitespace-pre-wrap text-[15px] text-ink-2">{m.bio}</p>}
           <div className="mt-4 space-y-1 text-[14px] text-mute">
             {online ? (

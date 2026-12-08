@@ -305,7 +305,7 @@ function Poster({ course, pct, showProgress, locked }: { course: Course; pct: nu
   );
   return (
     <PreviewCard className={CARD} preview={locked ? null : preview(course, pct)}>
-      <Link href={info(course)} scroll={false} className="group block" title={locked ? "Sube de rango para desbloquearla" : course.description || course.title}>
+      <Link href={info(course)} scroll={false} className="group block" title={locked ? "Sube de nivel para desbloquearla" : course.description || course.title}>
         {inner}
       </Link>
     </PreviewCard>

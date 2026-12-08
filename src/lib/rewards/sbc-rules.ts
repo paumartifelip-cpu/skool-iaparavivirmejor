@@ -5,8 +5,7 @@
 
 export type SbcReward =
   | { kind: "coins"; amount: number; label: string }
-  | { kind: "pack"; pack: "normal" | "grande"; label: string }
-  | { kind: "design"; design: "coleccionista"; label: string };
+  | { kind: "pack"; pack: "normal" | "grande"; label: string };
 
 export type Sbc = {
   id: string;
@@ -73,7 +72,7 @@ export const SBCS: Sbc[] = [
     text: "Entrega 10 copias de al menos 5 personajes distintos. Solo una vez: es para siempre.",
     copies: 10,
     distinct: 5,
-    reward: { kind: "design", design: "coleccionista", label: "Carta «Coleccionista»" },
+    reward: { kind: "coins", amount: 400, label: "400 monedas" },
     repeat: "once",
     bg: "linear-gradient(160deg,#18c98a,#04362a)",
   },

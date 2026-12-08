@@ -99,36 +99,96 @@ export function questionPoints(correct: boolean, ms: number) {
 /** Premios base del juego. Se multiplican por tu camino (prizeMult): al principio poquitas monedas, luego cada vez más. */
 export const PRIZE = { win: 2, lose: 1, conquer: 5 };
 
-// ---------- Tu rango: sube toda la vida (docs/juego-vuelta-al-mundo.md, 9.5) ----------
+// ---------- Tu pasaporte: niveles del 01 al 100 (docs/juego-vuelta-al-mundo.md, 9.5) ----------
 /** Experiencia: 10 por lección, 3 por victoria, 1 por partida jugada y 2 por cada día que entras. */
 export const XP = { lesson: 10, win: 3, played: 1, day: 2 };
-/** Cada rango pide un 15 % más que el anterior: al principio subes cada pocos días; con los años, un par de veces al año. */
-export const RANK_BASE = 100;
-export const RANK_STEP = 1.15;
-export const rankXp = (r: number) => Math.round((RANK_BASE * (Math.pow(RANK_STEP, r) - 1)) / (RANK_STEP - 1));
-export function rankFor(xp: number) {
-  let r = 0;
-  while (rankXp(r + 1) <= xp) r++;
-  return r;
+/** El nivel más alto. Nadie pasa de aquí. */
+export const LEVEL_MAX = 100;
+/**
+ * Lo que cuesta pasar del nivel L al L+1: los dos primeros, muy poco (se sube el primer día);
+ * después, cada nivel un 4,5 % más que el anterior. Un alumno normal (4 lecciones por semana y algunas partidas)
+ * llega a un nivel cercano al 50 en un año; el 100 es para los más constantes, tras varios años.
+ */
+export const levelCost = (L: number) => (L <= 1 ? 10 : L === 2 ? 15 : Math.round(20 * Math.pow(1.045, L - 1)));
+const LEVEL_XP: number[] = [0, 0];
+for (let L = 2; L <= LEVEL_MAX; L++) LEVEL_XP[L] = LEVEL_XP[L - 1] + levelCost(L - 1);
+/** XP que hace falta para estar en el nivel L (el 1 es 0). */
+export const levelXp = (L: number) => LEVEL_XP[Math.max(1, Math.min(LEVEL_MAX, L))];
+/** Tu nivel (de 1 a 100) con esa XP. */
+export function levelOf(xp: number) {
+  let L = 1;
+  while (L < LEVEL_MAX && LEVEL_XP[L + 1] <= xp) L++;
+  return L;
 }
-/** Cada rango multiplica tus premios del juego por 1,11 (rango 10: ×2,8; rango 20: ×8; rango 30: ×23). */
-export const RANK_GROWTH = 1.11;
+/** «07», «42», «100». */
+export const levelLabel = (L: number) => `Nivel ${String(L).padStart(2, "0")}`;
+
+/**
+ * Bajar de nivel: si pasas DECAY_IDLE_DAYS sin hacer ninguna lección, cada semana bajas un nivel
+ * (nunca por debajo del 1). Los premios ya recogidos no se pierden. Aprender un día lo para.
+ */
+export const LEVEL_IDLE_DAYS = 14;
+/** A partir de cuántos días sin aprender se avisa antes de bajar. */
+export const LEVEL_WARN_DAYS = 10;
+
+// Compatibilidad: el resto del código habla de «rango» (0 = nivel 1).
+export const rankFor = (xp: number) => levelOf(xp) - 1;
+export const rankXp = (r: number) => levelXp(r + 1);
+/** Cada nivel multiplica tus premios del juego por 1,033 (nivel 25: ×2,2; nivel 50: ×5; nivel 100: ×25). */
+export const RANK_GROWTH = 1.033;
 export const prizeMult = (rank: number) => Math.pow(RANK_GROWTH, Math.max(0, rank));
 export const scaled = (base: number, rank: number) => Math.max(1, Math.round(base * prizeMult(rank)));
-/** Nombres: 7 escalones de 5 (Bronce I … Leyenda V); después, Leyenda 36, 37… */
-export const RANK_TIERS = [
-  { name: "Bronce", emoji: "🥉", color: "#c47a3a" },
-  { name: "Plata", emoji: "🥈", color: "#aeb6c2" },
-  { name: "Oro", emoji: "🥇", color: "#e3b13b" },
-  { name: "Platino", emoji: "💠", color: "#4fd1c5" },
-  { name: "Diamante", emoji: "💎", color: "#5eb0ff" },
-  { name: "Maestro", emoji: "🎓", color: "#bf5af2" },
-  { name: "Leyenda", emoji: "👑", color: "#ff375f" },
+/** El color del nivel cambia cada 20 niveles. */
+export const LEVEL_BANDS = [
+  { min: 1, name: "Nivel", emoji: "🧭", color: "#c47a3a" },
+  { min: 20, name: "Nivel", emoji: "✈️", color: "#aeb6c2" },
+  { min: 40, name: "Nivel", emoji: "🌍", color: "#e3b13b" },
+  { min: 60, name: "Nivel", emoji: "🗺️", color: "#4fd1c5" },
+  { min: 80, name: "Nivel", emoji: "💎", color: "#5eb0ff" },
+  { min: 100, name: "Nivel", emoji: "👑", color: "#ff375f" },
 ];
-const ROMAN = ["I", "II", "III", "IV", "V"];
 export function rankName(r: number) {
-  const t = RANK_TIERS[Math.min(RANK_TIERS.length - 1, Math.floor(r / 5))];
-  return { ...t, label: r < RANK_TIERS.length * 5 ? `${t.name} ${ROMAN[r % 5]}` : `${t.name} ${r + 1}` };
+  const L = Math.min(LEVEL_MAX, r + 1);
+  const b = [...LEVEL_BANDS].reverse().find((x) => L >= x.min)!;
+  return { name: b.name, emoji: b.emoji, color: b.color, label: levelLabel(L) };
+}
+
+// ---------- Los premios de cada nivel del pasaporte ----------
+
+export type LevelPrize = { emoji: string; label: string; coins?: number; packs?: number; gold?: number; protector?: number; frame?: string };
+
+/** Marcos de foto que se ganan subiendo de nivel (nivel que los da). */
+export const LEVEL_FRAMES: Record<string, number> = { bronce: 10, plata: 20, oro: 40, neon: 50, fuego: 60, hielo: 70, diamante: 80, arcoiris: 90, galaxia: 100 };
+const FRAME_AT = new Map(Object.entries(LEVEL_FRAMES).map(([f, L]) => [L, f]));
+const FRAME_NAME: Record<string, string> = { bronce: "de bronce", plata: "de plata", oro: "de oro", neon: "neón", fuego: "de fuego", hielo: "de hielo", diamante: "diamante", arcoiris: "arcoíris", galaxia: "galaxia" };
+
+/**
+ * Qué te da cada nivel. Siempre algo distinto, para que den ganas de subir el siguiente:
+ * - cada 10: un marco de foto nuevo y sobres dorados (los grandes momentos);
+ * - cada 5: sobres;
+ * - acabados en 3: un protector de racha;
+ * - acabados en 7: una bolsa grande de monedas;
+ * - el resto: monedas, cada vez más.
+ */
+export function levelPrize(L: number): LevelPrize {
+  if (L === 100) return { emoji: "👑", label: "Marco galaxia + 5 sobres dorados + 1.000 monedas", frame: "galaxia", gold: 5, coins: 1000 };
+  if (L % 10 === 0) {
+    const f = FRAME_AT.get(L)!;
+    const gold = L >= 70 ? 2 : 1;
+    const extra = L === 50 ? { coins: 250 } : {};
+    return { emoji: "🖼️", label: `Marco ${FRAME_NAME[f]} + ${gold === 1 ? "1 sobre dorado" : `${gold} sobres dorados`}${L === 50 ? " + 250 monedas" : ""}`, frame: f, gold, ...extra };
+  }
+  if (L % 5 === 0) {
+    const n = L < 50 ? 1 : 2;
+    return { emoji: "🎁", label: n === 1 ? "1 sobre" : "2 sobres", packs: n };
+  }
+  if (L % 10 === 3) return { emoji: "🛡️", label: "Protector de racha", protector: 1 };
+  if (L % 10 === 7) {
+    const c = 40 + L * 6;
+    return { emoji: "💰", label: `Bolsa grande: ${c} monedas`, coins: c };
+  }
+  const c = 10 + L * 3;
+  return { emoji: "🪙", label: `${c} monedas`, coins: c };
 }
 
 // ---------- Habilidades (5.2) ----------
@@ -249,6 +309,6 @@ export const UNLOCKS: Record<UnlockId, { emoji: string; title: string; text: str
   racha: { emoji: "🔥", title: "¡Se abre la racha!", text: "Cada día que hagas una lección o un ataque, tu racha sube." },
   tienda: { emoji: "🛒", title: "¡Se abre la tienda!", text: "Aquí vendes repetidos y compras sobres." },
   retos: { emoji: "⚔️", title: "¡Ya puedes retar!", text: "Ataca países de otros equipos. Alguien de ese equipo tendrá 24 horas para defenderlo." },
-  personajes: { emoji: "🃏", title: "¡Tus personajes!", text: "Lleva 5 personajes puestos: sus habilidades te ayudan en el mapa." },
+  personajes: { emoji: "🃏", title: "¡Tus personajes!", text: "Cada personaje tiene una habilidad que te ayuda en el mapa. Aquí los guardas y abres tus sobres." },
   social: { emoji: "🤝", title: "¡Juega con tu equipo!", text: "Regala repetidos a tus compañeros y haz racha con uno de ellos." },
 };

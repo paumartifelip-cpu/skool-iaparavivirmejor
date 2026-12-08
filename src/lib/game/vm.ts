@@ -3,6 +3,7 @@ import { randomBytes, randomInt } from "node:crypto";
 import { balanceOf } from "@/lib/rewards/coins";
 import { pathOf } from "@/lib/game/game-path";
 import { rankOf } from "@/lib/game/game-rank";
+import { passDecay } from "@/lib/game/passport";
 import { db, tx } from "@/lib/core/db";
 import { UserError } from "@/lib/core/errors";
 import { dayKey } from "@/lib/game/game";
@@ -275,10 +276,15 @@ export async function unlocksOf(user: Who): Promise<UnlockState> {
 export async function newUnlocks(user: Who) {
   if (user.role === "admin") return [];
   await unlocksOf(user);
-  return (await db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ? AND seen_at IS NULL ORDER BY at").all(user.id) as { code: string }[])
+  let codes = (await db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ? AND seen_at IS NULL ORDER BY at").all(user.id) as { code: string }[])
     .map((r) => r.code as UnlockId)
-    .filter((c) => c in UNLOCKS)
-    .map((c) => ({ code: c, ...UNLOCKS[c] }));
+    .filter((c) => c in UNLOCKS);
+  // El primer día, una sola pantalla: la bienvenida. La racha no necesita la suya (se ve sola en el 🔥).
+  if (codes.includes("libres") && codes.includes("racha")) {
+    await db.prepare("UPDATE vm_unlocks SET seen_at = datetime('now') WHERE user_id = ? AND code = 'racha'").run(user.id);
+    codes = codes.filter((c) => c !== "racha");
+  }
+  return codes.map((c) => ({ code: c, ...UNLOCKS[c] }));
 }
 
 export async function requireUnlock(user: Who, k: UnlockId) {
@@ -541,6 +547,8 @@ async function tick() {
     await noticeTeam(r.defender_team, `sos:${r.id}`, "🆘", `${countryName(r.country)} está a punto de caer: defiéndelo tú`, "", `/juego/defender/${r.id}`, r.defender_id);
   }
   await settlePeriods();
+  // Pasaporte: quien lleva 2 semanas sin aprender baja un nivel (una vez por semana)
+  await passDecay();
   // Desgaste: una vez por día
   const today = dayKey();
   const last = (await db.prepare("SELECT value FROM vm_meta WHERE key = 'decay_day'").get() as { value: string } | undefined)?.value;
@@ -1034,11 +1042,7 @@ async function conquer(countryId: string, team: TeamId, from: TeamId | null, byU
   if (byUser) await coins(byUser, scaled(PRIZE.conquer, await rankOf(byUser)), `final:${countryId}:${Date.now()}`, `Golpe final: ${c.name}`);
   await noticeTeam(team, `win:${countryId}:${Date.now()}`, "🎉", `Habéis conquistado ${c.name}`);
   if (from) await noticeTeam(from, `lost:${countryId}:${Date.now()}`, "🔴", `El equipo ${TEAMS[team].name.toLowerCase()} os ha quitado ${c.name}`);
-  // Se abre la tienda a quien ganó algún ataque en este país
-  const helpers = await db.prepare("SELECT DISTINCT user_id FROM vm_attacks WHERE country = ? AND team = ? AND won = 1 AND user_id IS NOT NULL").all(countryId, team) as {
-    user_id: string;
-  }[];
-  for (const h of helpers) await db.prepare("INSERT INTO vm_unlocks (user_id, code) VALUES (?, 'tienda') ON CONFLICT DO NOTHING").run(h.user_id);
+  // La tienda ya no se abre aquí: la abren los Primeros pasos (game-path.ts), para que nada salte fuera de orden.
 }
 
 /** Elige quién defiende: activo, no en su primera semana y con menos de 3 defensas pendientes (4.4). */
