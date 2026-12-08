@@ -7,7 +7,7 @@ import { setCourseView } from "@/lib/courses/view-actions";
 const OPTIONS = [
   { key: "cine", label: "Cine", icon: "▶", title: "Portada destacada y filas de series para deslizar" },
   { key: "ilustrada", label: "Ilustrada", icon: "▦", title: "Portadas con imagen y títulos creativos" },
-  { key: "clasica", label: "Clásica", icon: "☰", title: "Lista sin imágenes, con títulos formales" },
+  { key: "clasica", label: "Máster", icon: "☰", title: "Plan de estudios: módulos, asignaturas y sesiones con títulos de máster" },
   { key: "mosaico", label: "Mosaico", icon: "⊞", title: "Todas las portadas a pantalla completa, con buscador" },
 ] as const;
 

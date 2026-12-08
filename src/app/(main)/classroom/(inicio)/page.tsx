@@ -1,5 +1,7 @@
 import Link from "next/link";
 import CourseConsole from "@/components/courses/CourseConsole";
+import MasterPlan from "@/components/courses/MasterPlan";
+import { masterPlan } from "@/lib/courses/master";
 import CourseGrid from "@/components/courses/CourseGrid";
 import { requireUser } from "@/lib/auth/auth";
 import { cinemaExtras, latestEpisodes, getCompletedLessonIds, getCourseTree, listCourses } from "@/lib/courses/queries";
@@ -118,25 +120,32 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
     );
   }
 
-  // Vistas ilustrada y clásica: biblioteca estilo consola (el admin puede pasar a ordenar y editar)
+  const toolbar = (
+    <div className="flex flex-wrap items-center gap-2">
+      {isAdmin && (
+        <Link
+          href="/classroom?editar=1"
+          title="Solo lo ves tú (administrador)"
+          className="rounded-full bg-[#ff9f0a]/12 px-4 py-2 text-[14px] font-semibold text-[#a35400] ring-1 ring-[#ff9f0a]/40 transition hover:bg-[#ff9f0a]/20"
+        >
+          ✏️ Ordenar y editar
+        </Link>
+      )}
+      <ViewToggle view={view} />
+    </div>
+  );
+
+  // Vista Máster: el programa como plan de estudios (módulos → asignaturas)
+  if (view === "clasica") {
+    const plan = masterPlan(visible.map((c) => ({ ...c, locked: isLocked(c) })));
+    return <MasterPlan modules={plan} toolbar={toolbar} />;
+  }
+
+  // Vista ilustrada: biblioteca estilo consola (el admin puede pasar a ordenar y editar)
   return (
     <CourseConsole
-      classic={view === "clasica"}
       courses={visible.map((c) => ({ ...c, locked: isLocked(c) }))}
-      toolbar={
-        <div className="flex flex-wrap items-center gap-2">
-          {isAdmin && (
-            <Link
-              href="/classroom?editar=1"
-              title="Solo lo ves tú (administrador)"
-              className="rounded-full bg-[#ff9f0a]/12 px-4 py-2 text-[14px] font-semibold text-[#a35400] ring-1 ring-[#ff9f0a]/40 transition hover:bg-[#ff9f0a]/20"
-            >
-              ✏️ Ordenar y editar
-            </Link>
-          )}
-          <ViewToggle view={view} />
-        </div>
-      }
+      toolbar={toolbar}
       top={<NextStep />}
       footer={showQuests ? <Quests /> : null}
     />

@@ -1,0 +1,140 @@
+import Link from "next/link";
+import IntentLink from "@/components/ui/IntentLink";
+import { LockIcon } from "@/components/ui/icons";
+import type { Character } from "@/lib/courses/master";
+
+type Course = { id: string; code: string; masterTitle: string; total: number; done: number; locked: boolean };
+type Module = { roman: string; title: string; character: Character; summary: string; courses: Course[] };
+
+const BADGE: Record<Character, string> = {
+  Obligatorio: "bg-[#e8f0fe] text-[#174ea6]",
+  Optativo: "bg-[#f1f3f4] text-[#3c4043]",
+  Complementario: "bg-[#e6f4ea] text-[#137333]",
+};
+
+/**
+ * Vista «Máster»: el programa como el plan de estudios de un máster universitario.
+ * Módulos (obligatorio / optativo / complementario) → asignaturas con código, sesiones y tu progreso.
+ */
+export default function MasterPlan({ modules, toolbar }: { modules: Module[]; toolbar?: React.ReactNode }) {
+  const all = modules.flatMap((m) => m.courses);
+  const sessions = all.reduce((n, c) => n + c.total, 0);
+  const done = all.reduce((n, c) => n + c.done, 0);
+  const pct = sessions ? Math.round((done / sessions) * 100) : 0;
+  return (
+    <div className="text-[#202124]">
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-[5] bg-white" />
+
+      <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#e3e3e3] pb-8">
+        <div className="max-w-[640px]">
+          <p className="text-[13px] font-semibold uppercase tracking-[.16em] text-[#1a73e8]">Programa máster</p>
+          <h1 className="mt-2 text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[42px]">Plan de estudios</h1>
+          <p className="mt-3 text-[16px] leading-relaxed text-[#5f6368]">
+            {modules.length} módulos · {all.length} asignaturas · {sessions} sesiones. Empieza por el itinerario troncal y completa tu formación con las
+            asignaturas optativas que más te interesen.
+          </p>
+        </div>
+        <div className="flex flex-col items-start gap-4 sm:items-end">
+          {toolbar}
+          <div className="w-[260px]">
+            <div className="flex items-baseline justify-between text-[13px] text-[#5f6368]">
+              <span>Tu progreso</span>
+              <span className="tabular-nums">
+                {done} de {sessions} sesiones
+              </span>
+            </div>
+            <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-[#e8eaed]">
+              <span className="block h-full rounded-full bg-[#1a73e8]" style={{ width: `${pct}%` }} />
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {/* Índice de módulos */}
+      <nav aria-label="Módulos del máster" className="flex gap-2 overflow-x-auto py-5 [scrollbar-width:none]">
+        {modules.map((m) => (
+          <a
+            key={m.roman}
+            href={`#modulo-${m.roman}`}
+            className="shrink-0 rounded-full border border-[#dadce0] px-3.5 py-1.5 text-[13px] font-medium text-[#3c4043] hover:bg-[#f8f9fa]"
+          >
+            Módulo {m.roman}
+          </a>
+        ))}
+      </nav>
+
+      <div className="flex flex-col gap-12 pb-10 pt-4">
+        {modules.map((m) => {
+          const mSessions = m.courses.reduce((n, c) => n + c.total, 0);
+          return (
+            <section key={m.roman} id={`modulo-${m.roman}`} className="scroll-mt-28">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="max-w-[720px]">
+                  <p className="text-[13px] font-semibold uppercase tracking-[.14em] text-[#5f6368]">Módulo {m.roman}</p>
+                  <h2 className="mt-1 text-[24px] font-semibold leading-tight tracking-[-0.01em]">{m.title}</h2>
+                  {m.summary && <p className="mt-1.5 text-[15px] text-[#5f6368]">{m.summary}</p>}
+                </div>
+                <div className="flex items-center gap-3 pt-1 text-[13px] text-[#5f6368]">
+                  <span className={`rounded-full px-2.5 py-1 font-medium ${BADGE[m.character]}`}>{m.character}</span>
+                  <span className="tabular-nums">
+                    {m.courses.length} asignaturas · {mSessions} sesiones
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-5 overflow-hidden rounded-[12px] border border-[#e3e3e3]">
+                <div className="hidden grid-cols-[84px_1fr_96px_160px] gap-4 border-b border-[#e3e3e3] bg-[#f8f9fa] px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[.08em] text-[#5f6368] sm:grid">
+                  <span>Código</span>
+                  <span>Asignatura</span>
+                  <span className="text-right">Sesiones</span>
+                  <span>Progreso</span>
+                </div>
+                <ul>
+                  {m.courses.map((c) => {
+                    const p = c.total ? Math.round((c.done / c.total) * 100) : 0;
+                    const finished = c.total > 0 && c.done >= c.total;
+                    return (
+                      <li key={c.id} className="border-b border-[#f1f3f4] last:border-b-0">
+                        <IntentLink
+                          href={`/classroom/${c.id}`}
+                          className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-4 transition-colors hover:bg-[#f8f9fa] sm:grid-cols-[84px_1fr_96px_160px]"
+                        >
+                          <span className="order-2 col-span-2 text-[12px] font-medium tabular-nums text-[#5f6368] sm:order-none sm:col-span-1 sm:text-[13px]">{c.code}</span>
+                          <span className="order-1 col-span-2 flex items-center gap-2 text-[16px] font-medium leading-snug sm:order-none sm:col-span-1">
+                            {c.locked && (
+                              <>
+                                <LockIcon className="h-4 w-4 shrink-0 text-[#80868b]" />
+                                <span className="sr-only">Bloqueada:</span>
+                              </>
+                            )}
+                            <span className={c.locked ? "text-[#5f6368]" : ""}>{c.masterTitle}</span>
+                          </span>
+                          <span className="order-3 hidden text-right text-[14px] tabular-nums text-[#5f6368] sm:order-none sm:block">{c.total}</span>
+                          <span className="order-3 col-span-2 flex items-center gap-3 sm:order-none sm:col-span-1">
+                            <span className="h-1 flex-1 overflow-hidden rounded-full bg-[#e8eaed]">
+                              <span className={`block h-full rounded-full ${finished ? "bg-[#188038]" : "bg-[#1a73e8]"}`} style={{ width: `${p}%` }} />
+                            </span>
+                            <span className={`w-10 text-right text-[13px] tabular-nums ${finished ? "font-medium text-[#188038]" : "text-[#5f6368]"}`}>
+                              {finished ? "✓" : `${p} %`}
+                            </span>
+                          </span>
+                        </IntentLink>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      <p className="border-t border-[#e3e3e3] pt-5 text-[13px] text-[#80868b]">
+        Los títulos de esta vista son los del plan de estudios. En las demás vistas verás los nombres originales de cada curso.{" "}
+        <Link href="#modulo-I" className="underline">
+          Volver arriba
+        </Link>
+      </p>
+    </div>
+  );
+}

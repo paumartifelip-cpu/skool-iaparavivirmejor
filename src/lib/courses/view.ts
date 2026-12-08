@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { formalTitle } from "@/lib/core/text";
+import { masterCourseTitle } from "@/lib/courses/master";
 
 export type CourseView = "ilustrada" | "clasica" | "cine" | "mosaico";
 export const VIEW_COOKIE = "vista";
@@ -11,7 +12,7 @@ export async function getCourseView(): Promise<CourseView> {
   return v === "clasica" || v === "ilustrada" || v === "mosaico" ? v : "cine";
 }
 
-/** Título que se muestra según la vista. */
-export function courseTitle(c: { title: string; formal_title: string | null }, view: CourseView) {
-  return view === "clasica" ? c.formal_title || formalTitle(c.title) : c.title;
+/** Título que se muestra según la vista («clasica» es la vista Máster: título del plan de estudios). */
+export function courseTitle(c: { id: string; title: string; formal_title: string | null }, view: CourseView) {
+  return view === "clasica" ? masterCourseTitle(c.id) || c.formal_title || formalTitle(c.title) : c.title;
 }

@@ -16,7 +16,10 @@ export default function LessonView({
   celebration,
   quiz,
   modern = false,
+  kicker,
 }: {
+  /** Texto pequeño encima del título (vista Máster: «Unidad 2 · Sesión 5»). */
+  kicker?: string;
   /** Diseño nuevo: «Sesión 02» encima en pequeño y el nombre de la clase como título. */
   modern?: boolean;
   celebration?: { rain: string[]; shout?: string } | null;
@@ -36,7 +39,7 @@ export default function LessonView({
     <article>
       <div className="mb-6 flex items-start justify-between gap-4">
         {(() => {
-          const m = modern ? /^(.{0,24}?\d+)\s*[—–:\-]\s+(.+)$/.exec(lesson.title) : null;
+          const m = kicker ? [lesson.title, kicker, lesson.title] : modern ? /^(.{0,24}?\d+)\s*[—–:\-]\s+(.+)$/.exec(lesson.title) : null;
           return m ? (
             <div className="min-w-0">
               <p className="text-[14px] font-medium text-[#1a73e8]">{m[1].trim()}</p>

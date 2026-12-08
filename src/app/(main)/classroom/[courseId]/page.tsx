@@ -19,13 +19,14 @@ import { lockLabel } from "@/lib/courses/course-lock";
 import { courseTitle, getCourseView } from "@/lib/courses/view";
 import { levelName } from "@/lib/rewards/levels";
 import Preload from "@/components/ui/Preload";
+import { masterLessonTitle, masterModuleTitle } from "@/lib/courses/master";
 
 export default async function CoursePage({ params, searchParams }: PageProps<"/classroom/[courseId]">) {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
   const [{ courseId }, sp] = await Promise.all([params, searchParams]);
   // Todo lo que no depende de nada se pide a la vez (si el curso está cerrado, simplemente no se usa).
-  const [course, modules, completed, view, goal, gear] = await Promise.all([
+  const [course, tree, completed, view, goal, gear] = await Promise.all([
     getCourse(courseId),
     getCourseTree(courseId, isAdmin),
     getCompletedLessonIds(user.id, courseId),
@@ -34,6 +35,15 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     equipped(user.id),
   ]);
   if (!course || (!isAdmin && (!course.published || course.access === "private"))) notFound();
+  // Vista Máster: unidades y sesiones con su título del plan de estudios (al editar, siempre los títulos reales).
+  const master = view === "clasica" && !(isAdmin && sp.edit === "1");
+  const modules = master
+    ? tree.map((m) => ({
+        ...m,
+        title: masterModuleTitle(m.id) ?? m.title,
+        lessons: m.lessons.map((l) => ({ ...l, title: masterLessonTitle(l.id) ?? l.title })),
+      }))
+    : tree;
   if (await courseLocked(user, course)) {
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-line bg-white p-8 text-center">
@@ -178,6 +188,11 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
               route={routeInfo}
               celebration={celebration}
               modern={modern}
+              kicker={
+                master
+                  ? `Unidad ${modules.findIndex((m) => m.lessons.some((l) => l.id === lesson.id)) + 1} · Sesión ${idx + 1}`
+                  : undefined
+              }
               quiz={
                 quizQuestions.length > 0 && (
                   <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={previousQuiz} />
