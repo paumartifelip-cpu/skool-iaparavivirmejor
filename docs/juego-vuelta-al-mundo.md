@@ -322,7 +322,7 @@ Cada habilidad tiene un efecto que **sube con el nivel** del personaje, del 1 al
   - subir de nivel (ya existe);
   - comprar en la tienda del día: cada día 3 cosas, incluido a veces un personaje especial, para todos igual;
   - comprar protectores de racha: 50 monedas, y como mucho 2 guardados;
-  - todo lo de «Para lucir» de la tienda actual, que se queda.
+  - lo de «Para lucir» (marcos, colores de nombre, insignias…): **escondido de momento** (diciembre 2026). Lo comprado se sigue viendo; el código sigue en MarketBoard.tsx.
 - Ningún movimiento puede dejar a nadie con saldo negativo.
 
 ### 6.2 bis La tienda
@@ -408,7 +408,7 @@ El juego se ordena como los juegos de cartas de equipo: **una frase y cuatro sec
 |---|---|
 | ⚔️ **Jugar** | El mapa: conquistar países libres, retar a otros equipos, defender los vuestros. «Cómo se juega» |
 | 🃏 **Mi equipo** | Tus 5, tus personajes, abrir sobres, subirlos de nivel, regalar |
-| 🛒 **Tienda** | Personajes, sobres, ofertas, cofre gratis, rescate de racha, cosas para lucir y ciudades |
+| 🛒 **Tienda** | Personajes, sobres, ofertas, cofre gratis, rescate de racha y ciudades («Para lucir», escondido de momento) |
 | 🎯 **Objetivos** | Tu pasaporte, Primeros pasos, lo de hoy (racha, misiones, cofre), el reto de la semana, Puzles y los logros |
 
 La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pasaporte ya no existe (el mapa enseña lo conquistado).

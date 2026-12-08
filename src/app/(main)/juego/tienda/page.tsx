@@ -5,24 +5,20 @@ import { requireUser } from "@/lib/auth/auth";
 import Coin from "@/components/rewards/coins/Coin";
 import FreeChest from "@/components/rewards/coins/FreeChest";
 import RescueButton from "@/components/rewards/coins/RescueButton";
-import MarketBoard from "@/components/rewards/club/MarketBoard";
 import { balanceOf, CHEST_ODDS, chestHours, chestReadyAt, RESCUE_PRICE, rescueOffer, serverTime } from "@/lib/rewards/coins";
-import { equipped, ownedItems } from "@/lib/rewards/market";
-import { dealOf, ITEMS, priceOf } from "@/lib/rewards/market-items";
 import { extraToday } from "@/lib/game/vm";
 import { MAX_PROTECTORS, PACK_PRICE, PROTECTOR_PRICE, protectorsOf, shopCatalog } from "@/lib/game/vm-cards";
 import { BIG_PACK, DEAL_OFF, EXTRA_ATTACK_PRICE, GOLD_PACK_PRICE, MAX_EXTRA_BUY, SELL_PRICE } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Tienda" };
 
-/** La única tienda de la escuela: personajes, sobres y ventajas, el cofre gratis, el rescate de racha y lo de lucir. */
+/** La única tienda de la escuela: personajes, sobres y ventajas, el cofre gratis, y el rescate de racha. */
 export default async function TiendaJuegoPage() {
   const user = await requireUser();
   const gate = await pathGate(user, "tienda");
   if (gate) return <PathLocked step={gate} />;
   const coins = await balanceOf(user.id);
   const rescue = await rescueOffer(user.id);
-  const day = new Date().toISOString().slice(0, 10);
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -61,23 +57,7 @@ export default async function TiendaJuegoPage() {
         </div>
       </section>
 
-      {/* Para lucir: solo se ve, no da ventaja */}
-      <section id="lucir" className="scroll-mt-40 space-y-4">
-        <h2 className="text-[26px] font-semibold tracking-[-0.02em]">🛍️ Para lucir</h2>
-        <MarketBoard
-          items={ITEMS}
-          owned={[...await ownedItems(user.id)]}
-          equipped={await equipped(user.id)}
-          balance={coins}
-          deal={dealOf(day)}
-          prices={Object.fromEntries(ITEMS.map((i) => [i.id, priceOf(i, day)]))}
-          me={{
-            name: user.name,
-            avatar: user.avatar ?? null,
-          }}
-        />
-        <p className="text-[14px] text-white/50">Lo de «Para lucir» es solo para que se vea: no da ventaja en el juego.</p>
-      </section>
+      {/* «Para lucir» (marcos, colores de nombre, insignias…) está escondido de momento: el código sigue en MarketBoard.tsx. */}
 
       <p className="text-center text-[14px] text-white/45">
         ¿Tienes repetidos? Véndelos desde Personajes: común {SELL_PRICE.comun} · plata {SELL_PRICE.plata} · oro {SELL_PRICE.oro} monedas.
