@@ -88,9 +88,10 @@ export default function PostCard({
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12Z" strokeLinejoin="round" />
           </svg>
-          {post.comments > 0 && post.comments}
+          Comentar
+          {post.comments > 0 && <span className="tabular-nums opacity-70">· {post.comments}</span>}
         </Link>
-        <ShareButton path={link} title={post.title} />
+        <ShareButton path={link} title={post.title} postId={post.id} />
       </div>
 
       {/* Texto */}

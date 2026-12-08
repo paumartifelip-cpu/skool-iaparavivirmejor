@@ -27,7 +27,7 @@ export default function LikeButton({
     if (own) return;
     const before = state;
     if (!state.liked) {
-      burst(e.currentTarget, { emoji: ["💛", "✨", "👍"], count: 8, spread: 42, size: 6 });
+      burst(e.currentTarget, { emoji: ["⭐", "✨", "+1"], count: 8, spread: 42, size: 6 });
       sounds.pop();
       haptic(10);
     }
@@ -41,18 +41,20 @@ export default function LikeButton({
       }
     });
   }
+  const n = state.count;
   return (
     <button
       onClick={click}
-      title={own ? "Es tuyo: los «me gusta» los dan los demás" : state.liked ? "Quitar «me gusta»" : "Me gusta"}
-      className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 ${small ? "text-[13px]" : "text-[15px]"} ${
-        state.liked ? "font-bold text-[#0071e3]" : "text-mute"
-      } ${own ? "cursor-default" : "hover:bg-page"}`}
+      title={own ? "Es tuyo: los Paúntos te los dan los demás" : state.liked ? "Quitar tu Paúnto" : "Dar un Paúnto a quien lo ha escrito"}
+      className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 ${small ? "text-[13px]" : "text-[15px]"} ${
+        state.liked ? "bg-[#fff4d6] font-semibold text-[#9a6700]" : "text-mute"
+      } ${own ? "cursor-default" : state.liked ? "hover:bg-[#ffeeb8]" : "hover:bg-black/[.05] hover:text-ink"}`}
     >
-      <svg viewBox="0 0 24 24" className={small ? "h-4 w-4" : "h-5 w-5"} fill={state.liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8">
-        <path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 21H7" strokeLinejoin="round" />
-      </svg>
-      {state.count > 0 && state.count}
+      <span className={`grid place-items-center rounded-full font-bold ${small ? "h-4 min-w-4 px-1 text-[10px]" : "h-5 min-w-5 px-1 text-[11px]"} ${state.liked ? "bg-[#f5b400] text-white" : "border border-current"}`}>
+        +1
+      </span>
+      {own ? (n > 0 ? `${n} ${n === 1 ? "Paúnto" : "Paúntos"}` : small ? null : "Paúntos") : state.liked ? "Paúnto dado" : "Dar Paúnto"}
+      {!own && n > 0 && <span className="tabular-nums opacity-70">· {n}</span>}
     </button>
   );
 }

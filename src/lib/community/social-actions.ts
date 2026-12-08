@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import sanitizeHtml from "sanitize-html";
+import { SHARE_DAILY } from "@/lib/game/vm-rules";
 import { linkify } from "@/lib/core/text";
 import { guard, UserError } from "@/lib/core/errors";
 import { requireAdmin, requireUser, revokeOtherSessions } from "@/lib/auth/auth";
@@ -158,7 +159,7 @@ async function toggleLikeImpl(kind: "post" | "comment", targetId: string) {
       .prepare(`SELECT user_id, ${kind === "post" ? "id" : "post_id"} AS post_id FROM ${table} WHERE id = ?`)
       .get(targetId) as { user_id: string; post_id: string } | undefined;
   if (!target) return;
-  if (target.user_id === user.id) throw new UserError("No puedes darte «me gusta» a ti mismo 😉");
+  if (target.user_id === user.id) throw new UserError("Tus propios Paúntos te los dan los demás 😉");
   const exists = await db.prepare("SELECT 1 FROM likes WHERE user_id = ? AND kind = ? AND target_id = ?").get(user.id, kind, targetId);
   if (exists) await db.prepare("DELETE FROM likes WHERE user_id = ? AND kind = ? AND target_id = ?").run(user.id, kind, targetId);
   else {
@@ -166,6 +167,16 @@ async function toggleLikeImpl(kind: "post" | "comment", targetId: string) {
     await notify(target.user_id, user.id, kind === "post" ? "like_post" : "like_comment", target.post_id, targetId);
   }
   revalidatePath("/", "layout");
+}
+
+/** Has compartido una publicación fuera: 1 Paúnto (como mucho SHARE_DAILY veces al día). Devuelve si ha sumado. */
+async function sharePostImpl(postId: string) {
+  const user = await requireUser();
+  if (!(await db.prepare("SELECT 1 FROM posts WHERE id = ?").get(String(postId)))) return { point: false };
+  const today = (await db.prepare("SELECT COUNT(*) AS n FROM post_shares WHERE user_id = ? AND at >= datetime('now', '-1 day')").get(user.id)) as { n: number };
+  if (Number(today.n) >= SHARE_DAILY) return { point: false };
+  await db.prepare("INSERT INTO post_shares (user_id, post_id) VALUES (?, ?)").run(user.id, String(postId));
+  return { point: true };
 }
 
 async function addCommentImpl(postId: string, body: string, parentId?: string | null) {
@@ -420,6 +431,9 @@ export async function togglePin(...args: Parameters<typeof togglePinImpl>) {
 }
 export async function toggleLike(...args: Parameters<typeof toggleLikeImpl>) {
   return guard(toggleLikeImpl, args);
+}
+export async function sharePost(...args: Parameters<typeof sharePostImpl>) {
+  return guard(sharePostImpl, args);
 }
 export async function addComment(...args: Parameters<typeof addCommentImpl>) {
   return guard(addCommentImpl, args);

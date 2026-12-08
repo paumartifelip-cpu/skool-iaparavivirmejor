@@ -8,8 +8,8 @@ import Avatar from "@/components/ui/Avatar";
 import { BellIcon } from "@/components/ui/icons";
 
 const TEXT: Record<NotificationItem["kind"], string> = {
-  like_post: "le ha gustado tu publicación",
-  like_comment: "le ha gustado tu comentario en",
+  like_post: "te ha dado un Paúnto por tu publicación",
+  like_comment: "te ha dado un Paúnto por tu comentario en",
   comment: "ha comentado en",
   reply: "ha respondido a tu comentario en",
 };

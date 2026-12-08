@@ -17,6 +17,8 @@ export const xpSql = (who: string) => `GREATEST(0,
   + (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ${who} AND status = 'terminado' AND won = 1) * ${XP.win}
   + (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ${who} AND status = 'terminado') * ${XP.played}
   + (SELECT COUNT(*) FROM user_days WHERE user_id = ${who}) * ${XP.day}
+  + (SELECT COUNT(*) FROM likes WHERE author_id = ${who}) * ${XP.given}
+  + (SELECT COUNT(*) FROM post_shares WHERE user_id = ${who}) * ${XP.share}
   - (SELECT COALESCE(SUM(xp), 0) FROM pass_decay WHERE user_id = ${who}))`;
 
 export const rankOf = async (userId: string) => rankFor(await xpOf(userId));

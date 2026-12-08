@@ -87,7 +87,10 @@ export const PRIZE = { win: 2, lose: 1, conquer: 5 };
 
 // ---------- Tu pasaporte: niveles del 01 al 100 (docs/juego-vuelta-al-mundo.md, 9.5) ----------
 /** Experiencia: 10 por lección, 3 por victoria, 1 por partida jugada y 2 por cada día que entras. */
-export const XP = { lesson: 10, win: 3, played: 1, day: 2 };
+/** Paúntos: lección, partida ganada/jugada, día que entras, Paúnto que te dan en la comunidad y publicación que compartes fuera. */
+export const XP = { lesson: 10, win: 3, played: 1, day: 2, given: 1, share: 1 };
+/** Como mucho, estas veces al día se gana un Paúnto por compartir (para que no se pueda hacer trampa a base de clics). */
+export const SHARE_DAILY = 5;
 /** El nivel más alto. Nadie pasa de aquí. */
 export const LEVEL_MAX = 100;
 /**

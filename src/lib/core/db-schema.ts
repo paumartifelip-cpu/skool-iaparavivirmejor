@@ -4,7 +4,7 @@
 
 import { charId, charImage, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -642,6 +642,15 @@ CREATE TABLE IF NOT EXISTS pass_decay (
   at TEXT NOT NULL DEFAULT datetime('now'),
   PRIMARY KEY (user_id, week)
 );
+-- Comunidad: cada vez que alguien comparte una publicación fuera (gana 1 Paúnto; máximo SHARE_DAILY al día)
+CREATE TABLE IF NOT EXISTS post_shares (
+  id BIGSERIAL PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+  post_id TEXT NOT NULL,
+  at TEXT NOT NULL DEFAULT datetime('now')
+);
+CREATE INDEX IF NOT EXISTS post_shares_user ON post_shares (user_id, at);
+CREATE INDEX IF NOT EXISTS likes_author ON likes (author_id);
 -- Al pasar del rango (Bronce, Plata…) a los niveles 01–100, la última subida apuntada se borra una sola vez:
 -- así nadie ve una celebración falsa por el cambio de escala.
 DO $$ BEGIN

@@ -66,7 +66,7 @@ export default async function LogrosPage() {
                   🛂 {rank.label}
                 </div>
                 <div className="text-[14px] text-mute">
-                  {rank.xp} Paúntos (salen de cada lección, partida y día que entras; si pasas 2 semanas sin aprender, bajan)
+                  {rank.xp} Paúntos (salen de cada lección, partida y día que entras, de los que te dan en la comunidad y de compartir publicaciones; si pasas 2 semanas sin aprender, bajan)
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#ececf0]">
                   <div

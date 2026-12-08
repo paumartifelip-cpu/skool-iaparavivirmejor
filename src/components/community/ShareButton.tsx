@@ -1,31 +1,42 @@
 "use client";
 
 import { useState } from "react";
+import { sharePost } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 
-/** Compartir una publicación: el menú del móvil o, si no hay, copiar el enlace. */
-export default function ShareButton({ path, title }: { path: string; title: string }) {
-  const [done, setDone] = useState(false);
+/** Compartir una publicación fuera: el menú del móvil o, si no hay, copiar el enlace. Cada vez, +1 Paúnto (con un máximo al día). */
+export default function ShareButton({ path, title, postId }: { path: string; title: string; postId?: string }) {
+  const [done, setDone] = useState<string | null>(null);
+  const flash = (t: string) => {
+    setDone(t);
+    setTimeout(() => setDone(null), 2200);
+  };
   async function share() {
     const url = location.origin + path;
     sounds.pop();
     try {
+      let copied = false;
       if (navigator.share) await navigator.share({ title, url });
       else {
         await navigator.clipboard.writeText(url);
-        setDone(true);
-        setTimeout(() => setDone(false), 1800);
+        copied = true;
       }
+      const r = postId ? await sharePost(postId).catch(() => null) : null;
+      if (r?.point) {
+        sounds.coins();
+        flash(copied ? "Enlace copiado · +1 Paúnto" : "+1 Paúnto");
+      } else flash(copied ? "¡Enlace copiado!" : "¡Compartido!");
     } catch {
-      /* lo ha cancelado */
+      /* lo ha cancelado: no suma */
     }
   }
   return (
-    <button onClick={share} className="relative flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[15px] text-mute hover:bg-black/[.05] hover:text-ink" aria-label="Compartir">
+    <button onClick={share} className="relative flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[15px] text-mute hover:bg-black/[.05] hover:text-ink" title="Envíala a alguien de fuera y ganas 1 Paúnto">
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
         <path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z" />
       </svg>
-      {done && <span className="absolute left-full ml-1 whitespace-nowrap rounded-full bg-ink px-2.5 py-1 text-[12px] font-semibold text-white">¡Enlace copiado!</span>}
+      Compartir
+      {done && <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-2.5 py-1 text-[12px] font-semibold text-white">{done}</span>}
     </button>
   );
 }

@@ -46,6 +46,7 @@ export const savePost = unwrap(S.savePost);
 export const deletePost = unwrap(S.deletePost);
 export const togglePin = unwrap(S.togglePin);
 export const toggleLike = unwrap(S.toggleLike);
+export const sharePost = unwrap(S.sharePost);
 export const addComment = unwrap(S.addComment);
 export const deleteComment = unwrap(S.deleteComment);
 export const saveCategories = unwrap(S.saveCategories);

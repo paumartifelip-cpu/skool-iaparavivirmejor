@@ -92,12 +92,14 @@ export default async function PasaportePage() {
         {/* Cómo se sube */}
         <section>
           <h2 className="text-[30px] font-black tracking-[-0.03em]">Cómo se ganan Paúntos</h2>
-          <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-3">
             {[
               ["📘", "Haz una lección", XP.lesson],
               ["🏆", "Gana una partida", XP.win + XP.played],
               ["🎮", "Juega una partida", XP.played],
               ["📅", "Entra cada día", XP.day],
+              ["⭐", "Te dan un Paúnto en la comunidad", XP.given],
+              ["📤", "Compartes una publicación fuera", XP.share],
             ].map(([icon, what, n]) => (
               <div key={String(what)} tabIndex={0} className="ps-sel flex items-center gap-4 rounded-[22px] px-5 py-5 ring-1 ring-black/10" style={{ background: "#fff" }}>
                 <span className="text-[34px] leading-none">{icon}</span>

@@ -5,6 +5,7 @@ import Comments from "@/components/community/Comments";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
 import LikeButton from "@/components/community/LikeButton";
 import PostActions from "@/components/community/PostActions";
+import ShareButton from "@/components/community/ShareButton";
 import { requireUser } from "@/lib/auth/auth";
 import { levelFor } from "@/lib/rewards/levels";
 import { getPost, listCategories, listComments, timeAgo } from "@/lib/community/social";
@@ -59,6 +60,7 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
             <span className="text-[15px] text-mute">
               {post.comments} {post.comments === 1 ? "comentario" : "comentarios"}
             </span>
+            <ShareButton path={`/community/${post.id}`} title={post.title} postId={post.id} />
           </div>
           <div className="mt-5 border-t border-line pt-5">
             <Comments postId={post.id} comments={comments} me={{ id: user.id, name: user.name, avatar: user.avatar, isAdmin }} />
