@@ -66,7 +66,7 @@ export default async function LogrosPage() {
                   🛂 {rank.label}
                 </div>
                 <div className="text-[14px] text-mute">
-                  {rank.xp} puntos (salen de cada lección, partida y día que entras; si pasas 2 semanas sin aprender, bajan)
+                  {rank.xp} Paúntos (salen de cada lección, partida y día que entras; si pasas 2 semanas sin aprender, bajan)
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#ececf0]">
                   <div
@@ -75,7 +75,7 @@ export default async function LogrosPage() {
                   />
                 </div>
                 <div className="mt-1 text-[12px] text-mute">
-                  {rank.top ? "Has llegado al nivel más alto." : `Te faltan ${rank.left === 1 ? "1 punto" : `${rank.left} puntos`} para el ${rank.next}. Cada nivel trae un premio en tu pasaporte.`}
+                  {rank.top ? "Has llegado al nivel más alto." : `Te faltan ${rank.left === 1 ? "1 Paúnto" : `${rank.left} Paúntos`} para el ${rank.next}. Cada nivel trae un premio en tu pasaporte.`}
                 </div>
               </div>
             </div>
