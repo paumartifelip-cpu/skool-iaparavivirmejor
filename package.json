@@ -16,6 +16,7 @@
     "check:data": "node scripts/check-data.mjs",
     "restore": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/restore.mjs",
     "test:security": "node scripts/test-security.mjs",
+    "test:entrada": "node scripts/test-entrada.mjs",
     "cf:build": "CLOUDFLARE=1 opennextjs-cloudflare build",
     "cf:preview": "npm run cf:build && wrangler dev --port 8787",
     "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy",

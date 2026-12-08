@@ -153,6 +153,7 @@ Las fotos y archivos subidos están en R2, que Cloudflare guarda en varios sitio
 | `npm run check` | Antes de subir cambios: secretos, permisos de las acciones, tipos, estilo, librerías y prueba rápida. |
 | `npm run smoke` | Con la web encendida: páginas privadas cerradas, cabeceras, archivos protegidos. `BASE=https://tu-dominio npm run smoke` para la web real. |
 | `npm run test:security` | Solo en local: un alumno de prueba intenta entrar en lo que no debe. |
+| `npm run test:entrada` | Solo en local: un alumno de prueba entra, completa una lección, sale y vuelve a entrar; comprueba que no se le borra nada. |
 | `npm run check:data` | Que las monedas, personajes, equipos y cuentas cuadran (usa la `DATABASE_URL`). |
 | `npm run secrets` | Que no se sube ninguna contraseña ni base de datos a GitHub. |
 
