@@ -92,9 +92,12 @@ export function dailyDefs(day: string): Def[] {
 export async function dailyState(userId: string): Promise<DailyState> {
   const day = todayKey();
   const since = `${day} 00:00:00`;
-  const quests: Quest[] = [];
-  for (const d of dailyDefs(day)) quests.push(await toQuest(d, userId, since));
-  return { day, quests, complete: quests.every((q) => q.done >= q.goal), claimedXp: await claimed(userId, "daily", day) };
+  // Las tres misiones y si ya se cobró el cofre, a la vez.
+  const [quests, claimedXp] = await Promise.all([
+    Promise.all(dailyDefs(day).map((d) => toQuest(d, userId, since))) as Promise<Quest[]>,
+    claimed(userId, "daily", day),
+  ]);
+  return { day, quests, complete: quests.every((q) => q.done >= q.goal), claimedXp };
 }
 
 export function weeklyDef(week: string): Def {

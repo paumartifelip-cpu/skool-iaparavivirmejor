@@ -1,145 +1,261 @@
 import Link from "next/link";
 import NextGoal from "@/components/game/NextGoal";
 import Quests from "@/components/rewards/Quests";
+import Coin from "@/components/rewards/coins/Coin";
+import FreeChest from "@/components/rewards/coins/FreeChest";
+import RescueButton from "@/components/rewards/coins/RescueButton";
 import { streakOf } from "@/lib/rewards/achievements";
 import { requireUser } from "@/lib/auth/auth";
-import { chestReadyAt } from "@/lib/rewards/coins";
+import { balanceOf, CHEST_ODDS, chestHours, chestReadyAt, RESCUE_PRICE, rescueOffer, serverTime } from "@/lib/rewards/coins";
+import { dailyState } from "@/lib/rewards/quests";
 import { GOALS, pathOf, type StepId } from "@/lib/game/game-path";
 import { rankView } from "@/lib/game/game-rank";
 import { goalsOf } from "@/lib/game/objectives";
 
 export const metadata = { title: "Objetivos" };
 
+/** Colores claros, como el Pasaporte (el tema oscuro del juego los cambiaría por blancos). */
+const LIGHT = {
+  background: "#f8fafd",
+  color: "#1f1f1f",
+  "--color-page": "#f0f4f9",
+  "--color-ink": "#1f1f1f",
+  "--color-ink-2": "#444746",
+  "--color-mute": "#747775",
+  "--color-line": "#dde3ea",
+} as React.CSSProperties;
+const CARD = { background: "#fff" } as const;
+
 /** Más cosas que hacer, cada una con su pantalla (se abren con los Primeros pasos). */
 const MORE: { id: StepId | "logros"; emoji: string; name: string; text: string; href: string }[] = [
-  { id: "puzles", emoji: "🧩", name: "Puzles", text: "Entrega copias repetidas y llévate premios", href: "/juego/retos" },
   { id: "logros", emoji: "🏅", name: "Logros", text: "Medallas por aprender, coleccionar y ayudar", href: "/logros" },
 ];
 
-/** Objetivos: los Primeros pasos (el paso a paso), lo de hoy y la semana, y el resto de retos del juego. */
+/** Cabecera de cada bloque: título grande y una frase que dice para qué sirve. */
+function Head({ title, text, right }: { title: string; text: string; right?: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 className="text-[30px] font-black tracking-[-0.03em]">{title}</h2>
+        <p className="mt-1 text-[15px] text-[#444746]">{text}</p>
+      </div>
+      {right}
+    </div>
+  );
+}
+
+/** Ficha del resumen: el dato en grande y, al pulsar, baja a su bloque. */
+function Tile({ href, emoji, big, label, hot }: { href: string; emoji: React.ReactNode; big: string; label: string; hot?: boolean }) {
+  return (
+    <a href={href} className="ps-sel flex items-center gap-4 rounded-[22px] px-5 py-5 ring-1 ring-black/10" style={hot ? { background: "#fff1c7" } : CARD}>
+      <span className="text-[34px] leading-none">{emoji}</span>
+      <span className="min-w-0">
+        <b className="block text-[26px] font-black leading-none tracking-[-0.03em] tabular-nums text-[#0b57d0]">{big}</b>
+        <span className="mt-1 block text-[14px] font-semibold text-[#444746]">{label}</span>
+      </span>
+    </a>
+  );
+}
+
+/**
+ * Objetivos: todo lo que hay que hacer en el juego, en orden y de un vistazo (en claro, como el Pasaporte).
+ * Portada con lo que toca ahora → resumen → Primeros pasos → Cada día (cofre gratis, racha y misiones) → Más retos.
+ */
 export default async function ObjetivosPage() {
   const user = await requireUser();
   const admin = user.role === "admin";
-  const goals = await goalsOf(user.id);
-  const current = goals.find((g) => g.state === "reclamar" || g.state === "ahora");
+  const [goals, rank, streak, path, chest, rescue, coins, daily] = await Promise.all([
+    goalsOf(user.id),
+    rankView(user.id),
+    streakOf(user.id),
+    pathOf(user),
+    chestReadyAt(user.id),
+    rescueOffer(user.id),
+    balanceOf(user.id),
+    dailyState(user.id),
+  ]);
+  const current = admin ? undefined : goals.find((g) => g.state === "reclamar" || g.state === "ahora");
   const doneCount = goals.filter((g) => g.state === "hecho").length;
-  const rank = await rankView(user.id);
-  const streak = await streakOf(user.id);
-  const open = new Map((await pathOf(user)).map((s) => [s.id as string, s]));
-  const chest = await chestReadyAt(user.id);
+  const open = new Map(path.map((s) => [s.id as string, s]));
+  // El cofre y el rescate se abren con la tienda (Primeros pasos), igual que antes.
+  const shop = open.get("tienda");
+  const shopOpen = admin || !shop || shop.state === "open";
+  const chestReady = shopOpen && !chest;
+  const canRescue = shopOpen && !!rescue;
+  const missionsDone = daily.quests.filter((q) => q.done >= q.goal).length;
+  // Lo primero que conviene hacer ahora, en una frase.
+  const now = current?.state === "reclamar"
+    ? "Tienes un premio de los Primeros pasos listo para reclamar."
+    : chestReady
+      ? "Tu cofre gratis está listo: ábrelo y gana monedas."
+      : canRescue
+        ? "Ayer no entraste: rescata tu racha antes de que se pierda."
+        : current
+          ? `Siguiente paso: ${current.goal}.`
+          : !daily.complete
+            ? "Haz las misiones de hoy para abrir el cofre sorpresa."
+            : "¡Lo de hoy está hecho! Juega una partida o haz una lección más.";
 
   return (
-    <div className="space-y-12">
-      <header className="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#5eb0ff]">Objetivos</p>
-          <h1 className="mt-1 text-[40px] font-bold leading-[1.04] tracking-[-0.035em] sm:text-[50px]">¿Qué hago ahora?</h1>
-        </div>
-        <Link href="/juego/pasaporte" className="flex items-center gap-4 rounded-[22px] bg-white/[.06] px-5 py-4 ring-1 ring-white/10 transition hover:bg-white/[.1]">
-          <span className="text-[34px]">🛂</span>
-          <div>
-            <p className="text-[17px] font-semibold">Tu pasaporte · {rank.label}</p>
-            <div className="mt-1.5 h-1.5 w-40 overflow-hidden rounded-full bg-white/10">
-              <span className="block h-full rounded-full" style={{ width: `${rank.pct}%`, background: rank.color }} />
-            </div>
-            <p className="mt-1 text-[13px] text-white/55">{rank.top ? "Nivel más alto" : `${rank.left === 1 ? "Falta 1 punto" : `Faltan ${rank.left} puntos`} · cada nivel trae premio`} ›</p>
-          </div>
-        </Link>
-      </header>
-
-      {/* Primeros pasos: el paso a paso para aprender a jugar */}
-      {!admin && (
-        <section>
-          <div className="flex items-end justify-between gap-4">
+    // En claro (como el Pasaporte) aunque el resto del Juego siga oscuro. Los fondos van en «style» y la zona
+    // .game-light-zone (globals.css) devuelve sus colores claros al cofre y a las misiones.
+    <div className="game-light-zone relative left-1/2 -mb-8 w-screen -translate-x-1/2 text-[#1f1f1f] md:-mb-10" style={LIGHT}>
+      <div className="mx-auto max-w-[1120px] space-y-12 px-5 pb-16 pt-10">
+        {/* Portada: tu racha como trofeo, qué toca ahora y tu pasaporte */}
+        <section className="flex flex-wrap items-center gap-8 rounded-[32px] p-7 ring-1 ring-black/10 sm:p-9" style={CARD}>
+          <div className="grid h-[150px] w-[150px] shrink-0 place-items-center rounded-[34px] bg-[#15171c] text-center text-white shadow-[0_24px_50px_-18px_rgba(0,0,0,.55)]">
             <div>
-              <h2 className="text-[26px] font-bold tracking-[-0.02em]">Primeros pasos</h2>
-              <p className="mt-1 text-[15px] text-white/60">Cada paso te enseña una cosa del juego, te da un premio y abre la siguiente.</p>
-            </div>
-            <p className="text-[15px] tabular-nums text-white/60">
-              {doneCount} de {goals.length}
-            </p>
-          </div>
-          <div className="mt-5 space-y-3">
-            {current && <NextGoal goal={current} total={GOALS.length} />}
-            <ol className="grid gap-2 sm:grid-cols-2">
-              {goals
-                .filter((g) => g !== current)
-                .map((g) => (
-                  <li
-                    key={g.id}
-                    className={`flex items-center gap-4 rounded-[20px] px-4 py-3 ring-1 ${g.state === "hecho" ? "bg-white/[.03] ring-white/5" : "bg-white/[.05] ring-white/10"}`}
-                  >
-                    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-[22px] ${g.state === "hecho" ? "bg-[#30d158]/20" : "bg-white/10 grayscale"}`}>
-                      {g.state === "hecho" ? "✓" : g.emoji}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={`block text-[16px] font-semibold ${g.state === "hecho" ? "text-white/50 line-through decoration-white/30" : ""}`}>
-                        {g.n}. {g.goal}
-                      </span>
-                      <span className="block truncate text-[13px] text-white/50">
-                        {g.state === "hecho"
-                          ? g.opensName
-                            ? `Abierto: ${g.opensEmoji} ${g.opensName}`
-                            : "Hecho"
-                          : `Premio: ${g.rewardText}${g.opensName ? ` · abre ${g.opensEmoji} ${g.opensName}` : ""}`}
-                      </span>
-                    </span>
-                    {g.state === "luego" && <span className="text-[16px] opacity-50">🔒</span>}
-                  </li>
-                ))}
-            </ol>
-            {!current && <p className="rounded-[20px] bg-[#30d158]/15 p-5 text-[17px] font-semibold ring-1 ring-[#30d158]/40">🎉 ¡Has hecho todos los Primeros pasos! Ya tienes el juego entero abierto.</p>}
-          </div>
-        </section>
-      )}
-
-      {/* Lo de hoy y la semana */}
-      <section>
-        <h2 className="text-[26px] font-bold tracking-[-0.02em]">Hoy</h2>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <div className="flex items-center gap-4 rounded-[22px] bg-white/[.05] p-5 ring-1 ring-white/10">
-            <span className={`text-[44px] ${streak.current ? "" : "grayscale"}`}>🔥</span>
-            <div>
-              <p className="text-[22px] font-bold">
-                {streak.current} {streak.current === 1 ? "día" : "días"} de racha
-              </p>
-              <p className="text-[14px] text-white/55">Haz una lección o juega una partida cada día · mejor: {streak.best}</p>
+              <p className="text-[12px] font-black uppercase tracking-[.25em] text-[#ffcd2e]">Racha</p>
+              <p className="text-[70px] font-black leading-none tracking-[-0.05em] tabular-nums">{streak.current}</p>
+              <p className="mt-1 text-[12px] font-semibold text-white/55">{streak.current === 1 ? "día 🔥" : "días 🔥"}</p>
             </div>
           </div>
-          <Link href="/juego/tienda#gratis" className="ps-sel flex items-center gap-4 rounded-[22px] bg-white/[.05] p-5 ring-1 ring-white/10">
-            <span className="text-[44px]">🎁</span>
-            <div>
-              <p className="text-[22px] font-bold">{chest ? "Cofre gratis cargando" : "¡Cofre gratis listo!"}</p>
-              <p className="text-[14px] text-white/55">Uno cada pocas horas, en la tienda →</p>
+          <div className="min-w-[240px] flex-1">
+            <p className="text-[13px] font-black uppercase tracking-[.16em] text-[#0b57d0]">Objetivos de {user.name.split(" ")[0]}</p>
+            <h1 className="mt-1 text-[40px] font-black leading-[1.02] tracking-[-0.04em] sm:text-[52px]">¿Qué hago ahora?</h1>
+            <p className="mt-3 max-w-[560px] text-[17px] text-[#444746]">{now}</p>
+          </div>
+          <Link href="/juego/pasaporte" className="ps-sel w-[170px] shrink-0 overflow-hidden rounded-[22px] ring-1 ring-black/10" style={CARD}>
+            <div className="grid h-[104px] place-items-center text-[52px] leading-none" style={{ background: "#e8f0fe" }}>
+              🛂
+            </div>
+            <div className="px-3 py-3 text-center">
+              <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#0b57d0]">Tu pasaporte</p>
+              <p className="mt-1 text-[14px] font-bold leading-snug">{rank.label}</p>
+              <div className="mx-auto mt-2 h-1.5 w-full overflow-hidden rounded-full" style={{ background: "#e1e3e1" }}>
+                <span className="block h-full rounded-full bg-[#0b57d0]" style={{ width: `${Math.max(rank.pct, 3)}%` }} />
+              </div>
             </div>
           </Link>
-        </div>
-        <div className="mt-4">
-          <Quests />
-        </div>
-      </section>
+        </section>
 
-      {/* El resto de retos del juego */}
-      <section>
-        <h2 className="text-[26px] font-bold tracking-[-0.02em]">Más retos</h2>
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          {MORE.map((m) => {
-            const st = m.id === "logros" ? null : open.get(m.id);
-            const locked = !!st && st.state !== "open";
-            return (
-              <Link
-                key={m.id}
-                href={m.href}
-                className={`ps-sel flex flex-col gap-2 rounded-[22px] p-5 ring-1 ring-white/10 ${locked ? "bg-white/[.03]" : "bg-white/[.06]"}`}
-              >
-                <span className={`text-[36px] ${locked ? "opacity-50 grayscale" : ""}`}>{m.emoji}</span>
-                <b className="text-[18px]">{m.name}</b>
-                <span className="text-[14px] text-white/55">{locked && st?.goal ? `🔒 Se abre con el paso ${st.goalIndex + 1}` : m.text}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+        {/* Resumen: todo de un vistazo; cada ficha baja a su bloque */}
+        <nav aria-label="Resumen" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {current ? (
+            <Tile href="#pasos" emoji="👣" big={`${doneCount}/${goals.length}`} label={current.state === "reclamar" ? "Primeros pasos · ¡premio!" : "Primeros pasos"} hot={current.state === "reclamar"} />
+          ) : (
+            <Tile href="#mas" emoji="🏅" big="Logros" label="Medallas y más retos" />
+          )}
+          <Tile href="#cofre" emoji="🎁" big={!shopOpen ? "🔒" : chest ? "Cargando" : "¡Listo!"} label="Cofre gratis" hot={chestReady} />
+          <Tile href="#racha" emoji="🔥" big={`${streak.current} ${streak.current === 1 ? "día" : "días"}`} label={canRescue ? "Racha · ¡rescátala!" : "Racha"} hot={canRescue} />
+          <Tile href="#misiones" emoji="🎯" big={`${missionsDone}/${daily.quests.length}`} label="Misiones de hoy" />
+        </nav>
+
+        {/* 1. Primeros pasos: el paso a paso para aprender a jugar */}
+        {current && (
+          <section id="pasos" className="scroll-mt-40 space-y-5">
+            <Head
+              title="Primeros pasos"
+              text="Cada paso te enseña una cosa del juego, te da un premio y abre la siguiente."
+              right={<p className="text-[15px] font-semibold tabular-nums text-[#444746]">{doneCount} de {goals.length} hechos</p>}
+            />
+            <NextGoal goal={current} total={GOALS.length} />
+            <ol className="grid gap-3 sm:grid-cols-2">
+              {goals
+                .filter((g) => g !== current)
+                .map((g) => {
+                  const done = g.state === "hecho";
+                  return (
+                    <li key={g.id} className="flex items-center gap-4 rounded-[20px] px-4 py-3 ring-1 ring-black/10" style={done ? { background: "#f8fafd" } : CARD}>
+                      <span
+                        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-[20px] font-black ${done ? "text-[#137333]" : "grayscale"}`}
+                        style={{ background: done ? "#e6f4ea" : "#f0f4f9" }}
+                      >
+                        {done ? "✓" : g.emoji}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block text-[16px] font-bold ${done ? "text-[#747775] line-through decoration-black/20" : ""}`}>
+                          {g.n}. {g.goal}
+                        </span>
+                        <span className="block truncate text-[13px] text-[#747775]">
+                          {done
+                            ? g.opensName
+                              ? `Abierto: ${g.opensEmoji} ${g.opensName}`
+                              : "Hecho"
+                            : `Premio: ${g.rewardText}${g.opensName ? ` · abre ${g.opensEmoji} ${g.opensName}` : ""}`}
+                        </span>
+                      </span>
+                      {g.state === "luego" && <span className="text-[16px] opacity-50">🔒</span>}
+                    </li>
+                  );
+                })}
+            </ol>
+          </section>
+        )}
+
+        {/* 2. Cada día: cofre gratis, racha (con su rescate) y misiones */}
+        <section id="cada-dia" className="scroll-mt-40 space-y-5">
+          <Head title="Cada día" text="Abre el cofre gratis, mantén tu racha y haz las misiones: así ganas monedas todos los días." />
+          <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+            <div id="cofre" className="scroll-mt-40">
+              {shopOpen ? (
+                <FreeChest serverNow={serverTime()} readyAt={chest} odds={CHEST_ODDS} hours={chestHours()} />
+              ) : (
+                <div className="flex h-full items-center gap-4 rounded-[22px] p-6 ring-1 ring-black/10" style={CARD}>
+                  <span className="text-[44px] opacity-50 grayscale">🎁</span>
+                  <div>
+                    <h3 className="text-[20px] font-black">Cofre gratis</h3>
+                    <p className="mt-1 text-[15px] text-[#444746]">
+                      🔒 Se abre con el paso {shop!.goalIndex + 1} de los Primeros pasos. Después tendrás uno gratis cada {chestHours()} horas.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div id="racha" className="flex scroll-mt-40 flex-col justify-between gap-5 rounded-[22px] p-6 ring-1 ring-black/10" style={CARD}>
+              <div className="flex items-center gap-4">
+                <span className={`text-[44px] leading-none ${streak.current ? "" : "grayscale"}`}>🔥</span>
+                <div>
+                  <h3 className="text-[24px] font-black tracking-[-0.02em]">
+                    {streak.current} {streak.current === 1 ? "día" : "días"} de racha
+                  </h3>
+                  <p className="text-[14px] text-[#444746]">Haz una lección o juega una partida cada día · tu mejor racha: {streak.best}</p>
+                </div>
+              </div>
+              <div className="rounded-[18px] p-4" style={{ background: canRescue ? "#fef7e0" : "#f0f4f9" }}>
+                <p className="text-[16px] font-bold">🛟 Rescate de racha</p>
+                {canRescue ? (
+                  <div className="mt-3">
+                    <RescueButton price={RESCUE_PRICE} canAfford={coins >= RESCUE_PRICE} streak={rescue!.streak} />
+                  </div>
+                ) : (
+                  <p className="mt-1 flex flex-wrap items-center gap-1 text-[14px] text-[#444746]">
+                    ¿Un día sin entrar? Aparece aquí y la recuperas por {RESCUE_PRICE} <Coin size={13} />.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div id="misiones" className="scroll-mt-40">
+            <Quests />
+          </div>
+        </section>
+
+        {/* 3. El resto de retos del juego */}
+        <section id="mas" className="scroll-mt-40 space-y-5">
+          <Head title="Más retos" text="Para cuando quieras ir a por más." />
+          <div className="grid gap-4 sm:grid-cols-3">
+            {MORE.map((m) => {
+              const st = m.id === "logros" ? null : open.get(m.id);
+              const locked = !!st && st.state !== "open";
+              return (
+                <Link key={m.id} href={m.href} className="ps-sel flex flex-col gap-2 rounded-[22px] p-5 ring-1 ring-black/10" style={CARD}>
+                  <span className={`text-[36px] ${locked ? "opacity-50 grayscale" : ""}`}>{m.emoji}</span>
+                  <b className="text-[18px] font-black">{m.name}</b>
+                  <span className="text-[14px] text-[#444746]">{locked && st?.goal ? `🔒 Se abre con el paso ${st.goalIndex + 1}` : m.text}</span>
+                </Link>
+              );
+            })}
+          </div>
+          {!admin && !current && (
+            <p className="rounded-[20px] p-5 text-[17px] font-bold text-[#137333]" style={{ background: "#e6f4ea" }}>
+              🎉 ¡Has hecho todos los Primeros pasos! Ya tienes el juego entero abierto.
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

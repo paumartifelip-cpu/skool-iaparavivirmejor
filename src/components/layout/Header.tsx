@@ -85,7 +85,7 @@ export default async function Header({
               {streak}
             </Link>
             <Link
-              href="/juego/tienda"
+              href={chestReady ? "/juego/objetivos#cofre" : "/juego/tienda"}
               title={
                 chestReady
                   ? "¡Tu cofre gratis está listo!"

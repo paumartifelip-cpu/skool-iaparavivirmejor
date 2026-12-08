@@ -522,3 +522,13 @@ body:has([data-cine]) header [class~="bg-white"] {
   button.vm-chip:hover, a.vm-chip:hover { background-color: rgba(30, 42, 110, 0.75); }
   .vm-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 }
+
+/* Zonas claras dentro del Juego (Objetivos, como el Pasaporte): lo de dentro vuelve a sus colores claros de siempre.
+   «revert-layer» deshace los cambios del tema oscuro de arriba (que van fuera de capa) y deja los de Tailwind. */
+.game-dark .game-light-zone *:not(.vm-white) {
+  background-color: revert-layer;
+  background-image: revert-layer;
+  border-color: revert-layer;
+  color: revert-layer;
+  --tw-ring-color: revert-layer;
+}
