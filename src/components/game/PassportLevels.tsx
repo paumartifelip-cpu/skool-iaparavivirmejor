@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import Coin from "@/components/rewards/coins/Coin";
 import { claimLevel } from "@/lib/core/client-actions";
 import { fireworks, sounds } from "@/lib/core/fx";
 import type { LevelPrize } from "@/lib/game/vm-rules";
@@ -12,24 +13,24 @@ type L = { level: number; prize: LevelPrize; state: "recogido" | "listo" | "cerr
 const two = (n: number) => String(n).padStart(2, "0");
 
 /**
- * Los 99 sellos del pasaporte (del 02 al 100), como las páginas de un pasaporte de verdad:
- * los recogidos, sellados; los listos, brillando con su botón; los que vienen, con su premio a la vista (para dar ganas).
+ * Los premios del 02 al 100 como un pase de temporada: una fila que se desliza de lado, con el premio de cada nivel
+ * arriba y la barra de progreso debajo (azul hasta tu nivel). Estilo claro y plano (Google), sin brillos ni degradados.
  */
 export default function PassportLevels({ levels, current, ready, admin }: { levels: L[]; current: number; ready: number; admin: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [got, setGot] = useState<string[] | null>(null);
   const [error, setError] = useState("");
-  const here = useRef<HTMLLIElement | null>(null);
+  const track = useRef<HTMLOListElement | null>(null);
 
-  // Al entrar, el pasaporte se abre por tu nivel
+  // Al entrar, el pase se abre por tu nivel (solo se mueve la fila, no la página)
   useEffect(() => {
-    // Solo en vertical: scrollIntoView también movía la página de lado y dejaba ver una franja clara a la derecha
-    const el = here.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    window.scrollTo({ top: window.scrollY + r.top - (window.innerHeight - r.height) / 2, left: 0, behavior: "smooth" });
-  }, []);
+    const el = track.current;
+    const here = el?.querySelector<HTMLElement>(`[data-level="${Math.min(current + 1, 100)}"]`);
+    if (el && here) el.scrollLeft = here.offsetLeft - el.clientWidth / 2 + here.clientWidth / 2;
+  }, [current]);
+
+  const slide = (dir: -1 | 1) => track.current?.scrollBy({ left: dir * track.current.clientWidth * 0.8, behavior: "smooth" });
 
   function claim(which: number | "todos") {
     setError("");
@@ -51,81 +52,103 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
     <section className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-[26px] font-bold tracking-[-0.02em]">Los premios de cada nivel</h2>
-          <p className="mt-1 text-[15px] text-white/60">Cada nivel trae uno distinto. Cada 10, un marco nuevo para tu foto y sobres dorados.</p>
+          <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Pase de niveles</h2>
+          <p className="mt-1 text-[15px] text-[#444746]">Un premio en cada nivel. Cada 10, un marco nuevo para tu foto y sobres dorados.</p>
         </div>
-        {ready > 0 && !admin && (
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => claim("todos")}
-            className="rounded-full bg-[#30d158] px-6 py-3 text-[16px] font-semibold text-[#04210f] shadow-[0_0_30px_rgba(48,209,88,.45)] transition hover:scale-[1.03] disabled:opacity-60"
-          >
-            {pending ? "Recogiendo…" : ready === 1 ? "Recoger mi premio" : `Recoger mis ${ready} premios`}
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {ready > 0 && !admin && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => claim("todos")}
+              className="rounded-full bg-[#0b57d0] px-5 py-2.5 text-[15px] font-medium text-white transition hover:bg-[#0842a0] disabled:opacity-60"
+            >
+              {pending ? "Recogiendo…" : ready === 1 ? "Recoger mi premio" : `Recoger ${ready} premios`}
+            </button>
+          )}
+          {([-1, 1] as const).map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => slide(d)}
+              aria-label={d < 0 ? "Niveles anteriores" : "Niveles siguientes"}
+              className="grid h-10 w-10 place-items-center rounded-full border border-[#c4c7c5] text-[20px] leading-none text-[#444746] transition hover:border-[#1f1f1f] hover:text-[#1f1f1f]"
+              style={{ background: "#fff" }}
+            >
+              {d < 0 ? "‹" : "›"}
+            </button>
+          ))}
+        </div>
       </div>
 
       {got && (
-        <div className="rounded-[22px] bg-[linear-gradient(135deg,rgba(48,209,88,.25),rgba(10,132,255,.2))] p-5 ring-1 ring-[#30d158]/50">
-          <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-white/70">¡Recogido!</p>
-          <ul className="mt-2 space-y-1 text-[16px]">
+        <div className="rounded-[16px] px-5 py-4 text-[#0d652d]" style={{ background: "#e6f4ea" }}>
+          <p className="text-[15px] font-semibold">Recogido</p>
+          <ul className="mt-1 space-y-0.5 text-[15px]">
             {got.map((g) => (
               <li key={g}>
                 <CoinText text={g} />
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[14px] text-white/60">Los sobres te esperan en Mis personajes.</p>
+          <p className="mt-1 text-[14px] opacity-80">Los sobres te esperan en Mis personajes.</p>
         </div>
       )}
-      {error && <p className="text-[15px] text-[#ff8a80]">{error}</p>}
+      {error && <p className="text-[15px] text-[#b3261e]">{error}</p>}
 
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      <ol ref={track} className="-mx-5 flex snap-x overflow-x-auto px-5 pb-3 [scrollbar-width:thin]">
         {levels.map((l) => {
           const big = l.level % 10 === 0;
+          const reached = l.state !== "cerrado";
           const next = l.level === current + 1;
+          const done = l.state === "recogido";
           return (
-            <li
-              key={l.level}
-              ref={next || (l.level === current && current === 100) ? here : undefined}
-              className={`relative flex flex-col justify-between rounded-[20px] p-4 ring-1 transition ${
-                l.state === "listo"
-                  ? "bg-[linear-gradient(160deg,rgba(48,209,88,.28),rgba(10,132,255,.18))] ring-[#30d158]/60 shadow-[0_0_30px_-8px_rgba(48,209,88,.6)]"
-                  : l.state === "recogido"
-                    ? "bg-white/[.03] ring-white/10"
-                    : next
-                      ? "bg-white/[.07] ring-white/40"
-                      : big
-                        ? "bg-[linear-gradient(160deg,rgba(255,214,10,.14),rgba(191,90,242,.10))] ring-[#ffd60a]/30"
-                        : "bg-white/[.05] ring-white/10"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <span className={`font-black tabular-nums leading-none tracking-[-0.04em] ${big ? "text-[34px]" : "text-[28px]"} ${l.state === "recogido" ? "text-white/30" : ""}`}>
+            <li key={l.level} data-level={l.level} className="flex w-[150px] shrink-0 snap-start flex-col items-center">
+              {/* El premio */}
+              <div
+                className={`relative mx-1.5 flex h-[170px] w-[138px] flex-col items-center justify-center gap-3 rounded-[18px] px-3 text-center ${
+                  l.state === "listo" ? "border-2 border-[#0b57d0]" : big ? "border-[1.5px] border-[#1f1f1f]" : "border border-[#dde3ea]"
+                }`}
+                style={{ background: done ? "#f0f4f9" : l.state === "listo" ? "#eef3fe" : "#fff" }}
+              >
+                {big && <span className="absolute left-3 top-2.5 text-[11px] font-semibold uppercase tracking-[.08em] text-[#444746]">Especial</span>}
+                {done && <span className="absolute right-2.5 top-2 text-[14px] font-semibold text-[#0b57d0]">✓</span>}
+                <span className={`grid h-12 place-items-center text-[36px] leading-none ${done ? "opacity-40" : ""}`}>
+                  {l.prize.emoji === "🪙" ? <Coin size={40} /> : l.prize.emoji}
+                </span>
+                <p className={`text-[13px] leading-snug ${done ? "text-[#747775]" : "text-[#1f1f1f]"}`}>{l.prize.label}</p>
+              </div>
+
+              {/* La barra y el número del nivel */}
+              <div className="relative mt-4 flex h-8 w-full items-center justify-center">
+                <span className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2" style={{ background: reached ? "#0b57d0" : "#e1e3e1" }} />
+                <span
+                  className={`relative grid h-8 min-w-8 place-items-center rounded-full px-2 text-[13px] font-semibold tabular-nums ${
+                    reached ? "bg-[#0b57d0] text-white" : next ? "border-2 border-[#0b57d0] text-[#0b57d0]" : "border border-[#c4c7c5] text-[#444746]"
+                  }`}
+                  style={reached ? undefined : { background: "#fff" }}
+                >
                   {two(l.level)}
                 </span>
-                <span className={`text-[28px] leading-none ${l.state === "recogido" ? (l.prize.emoji === "🪙" ? "opacity-40" : "opacity-40 grayscale") : ""}`}>
-                  <CoinText text={l.prize.emoji} />
-                </span>
               </div>
-              <p className={`mt-3 min-h-[38px] text-[13.5px] leading-snug ${l.state === "recogido" ? "text-white/35" : "text-white/80"}`}>{l.prize.label}</p>
-              {l.state === "listo" && !admin ? (
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => claim(l.level)}
-                  className="mt-3 rounded-full bg-white py-2 text-[14px] font-semibold text-[#0b1020] transition hover:scale-[1.03] disabled:opacity-60"
-                >
-                  Recoger
-                </button>
-              ) : l.state === "recogido" ? (
-                <span className="mt-3 text-[13px] font-semibold text-[#30d158]/80">✓ Sellado</span>
-              ) : next ? (
-                <span className="mt-3 text-[13px] font-semibold text-white/70">⬆️ El siguiente</span>
-              ) : (
-                <span className="mt-3 text-[13px] text-white/35">🔒 Nivel {two(l.level)}</span>
-              )}
+
+              {/* Lo que puedes hacer */}
+              <div className="mt-3 flex h-9 items-center">
+                {l.state === "listo" && !admin ? (
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => claim(l.level)}
+                    className="rounded-full bg-[#0b57d0] px-4 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#0842a0] disabled:opacity-60"
+                  >
+                    Recoger
+                  </button>
+                ) : done ? (
+                  <span className="text-[13px] text-[#747775]">Recogido</span>
+                ) : next ? (
+                  <span className="text-[13px] font-medium text-[#0b57d0]">El siguiente</span>
+                ) : null}
+              </div>
             </li>
           );
         })}

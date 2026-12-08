@@ -158,9 +158,9 @@ export function rankName(r: number) {
 export type LevelPrize = { emoji: string; label: string; coins?: number; packs?: number; gold?: number; protector?: number; frame?: string };
 
 /** Marcos de foto que se ganan subiendo de nivel (nivel que los da). */
-export const LEVEL_FRAMES: Record<string, number> = { bronce: 10, plata: 20, oro: 40, neon: 50, fuego: 60, hielo: 70, diamante: 80, arcoiris: 90, galaxia: 100 };
+export const LEVEL_FRAMES: Record<string, number> = { bronce: 10, plata: 20, ororosa: 30, oro: 40, neon: 50, fuego: 60, hielo: 70, diamante: 80, arcoiris: 90, galaxia: 100 };
 const FRAME_AT = new Map(Object.entries(LEVEL_FRAMES).map(([f, L]) => [L, f]));
-const FRAME_NAME: Record<string, string> = { bronce: "de bronce", plata: "de plata", oro: "de oro", neon: "neón", fuego: "de fuego", hielo: "de hielo", diamante: "diamante", arcoiris: "arcoíris", galaxia: "galaxia" };
+const FRAME_NAME: Record<string, string> = { bronce: "de bronce", plata: "de plata", ororosa: "oro rosa", oro: "de oro", neon: "neón", fuego: "de fuego", hielo: "de hielo", diamante: "diamante", arcoiris: "arcoíris", galaxia: "galaxia" };
 
 /**
  * Qué te da cada nivel. Siempre algo distinto, para que den ganas de subir el siguiente:
