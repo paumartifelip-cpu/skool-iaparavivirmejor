@@ -1,9 +1,8 @@
 "use client";
 
 import { citiesOf } from "@/lib/game/vm-city-names";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import VmGlobe, { type GlobeCountry } from "./VmGlobe";
 import { vmAttack } from "@/lib/core/client-actions";
@@ -33,6 +32,9 @@ export default function VmHome({
   canReto,
   attacksLeft,
   admin,
+  hud,
+  panel,
+  panelDot = false,
 }: {
   countries: GlobeCountry[];
   myTeam: TeamId | null;
@@ -41,6 +43,11 @@ export default function VmHome({
   canReto: boolean;
   attacksLeft: number;
   admin: boolean;
+  /** Chapas de arriba a la derecha (ataques de hoy, racha, ayuda) */
+  hud?: ReactNode;
+  /** Lo que se abre con «Lo último»: noticias y demás, encima del mapa */
+  panel?: ReactNode;
+  panelDot?: boolean;
 }) {
   const router = useRouter();
   const [sel, setSel] = useState<string | null>(null);
@@ -48,6 +55,7 @@ export default function VmHome({
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [full, setFull] = useState(false);
+  const [open, setOpen] = useState(false);
   const byId = new Map(countries.map((c) => [c.id, c]));
   const score = TEAM_IDS.map((t) => ({ t, n: countries.filter((x) => x.owner === t).length })).sort((a, b) => b.n - a.n);
   const c = sel ? byId.get(sel) : null;
@@ -108,61 +116,90 @@ export default function VmHome({
     if (!canAttack) action = null;
   }
 
-  return (
-    <div className="space-y-6">
-      {almost.length > 0 && (
-        <section>
-          <p className="text-[13px] font-medium uppercase tracking-[.2em] text-white/45">A punto de caer</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            {almost.map((a) => (
-              <button
-                key={a.id}
-                type="button"
-                onClick={() => choose(a.id)}
-                className={`group rounded-[22px] bg-white/[.06] p-4 text-left ring-1 transition duration-300 hover:-translate-y-0.5 hover:bg-white/[.1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
-                  sel === a.id ? "ring-white shadow-[0_0_0_4px_rgba(255,255,255,.12),0_20px_50px_-20px_rgba(77,141,255,.6)]" : "ring-white/10"
-                }`}
-              >
-                <span className="flex items-center justify-between">
-                  <span className="text-[17px] font-semibold">
-                    {flag(a.id)} {a.name}
-                  </span>
-                  <span className="text-[15px] tabular-nums text-white/60">
-                    {a.max - a.done === 1 ? "falta 1 victoria" : `faltan ${a.max - a.done}`}
-                  </span>
-                </span>
-                <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-white/10">
-                  <span
-                    className="block h-full rounded-full"
-                    style={{
-                      width: `${(a.done / a.max) * 100}%`,
-                      background: myTeam ? TEAMS[myTeam].color : "#fff",
-                    }}
-                  />
-                </span>
-                <span className="mt-2 block text-[13px] text-white/50">{a.owner ? `Del equipo ${TEAMS[a.owner].name}` : "Libre"}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+  const almostList = almost.map((a) => (
+    <button
+      key={a.id}
+      type="button"
+      onClick={() => {
+        choose(a.id);
+        setOpen(false);
+      }}
+      className={`block w-full rounded-[16px] bg-[#0b1238]/70 px-3.5 py-2.5 text-left ring-1 backdrop-blur-md transition hover:bg-[#16205a]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${sel === a.id ? "ring-white" : "ring-white/15"}`}
+    >
+      <span className="flex items-center justify-between gap-2 text-[14px]">
+        <span className="truncate font-semibold">
+          {flag(a.id)} {a.name}
+        </span>
+        <span className="shrink-0 tabular-nums text-white/60">{a.max - a.done === 1 ? "falta 1" : `faltan ${a.max - a.done}`}</span>
+      </span>
+      <span className="mt-2 block h-1 overflow-hidden rounded-full bg-white/10">
+        <span className="block h-full rounded-full" style={{ width: `${(a.done / a.max) * 100}%`, background: myTeam ? TEAMS[myTeam].color : "#fff" }} />
+      </span>
+    </button>
+  ));
 
+  return (
+    <>
       {(() => {
         const map = (
           <>
             <VmGlobe countries={countries} myTeam={myTeam} selected={sel} onSelect={choose} focus={focus} />
-            <button
-              type="button"
-              onClick={() => {
-                sounds.pop();
-                setFull((f) => !f);
-              }}
-              className="absolute right-4 top-4 rounded-full bg-white/10 px-4 py-2 text-[14px] font-medium text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-            >
-              {full ? "✕ Salir" : <>⛶<span className="hidden sm:inline"> Pantalla completa</span></>}
-            </button>
+            {/* Arriba a la derecha: tus datos de hoy, Lo último y pantalla completa */}
+            <div className="absolute right-3 top-3 z-20 flex items-center gap-2 sm:right-4 sm:top-4">
+              {hud && <div className="hidden items-center gap-2 lg:flex">{hud}</div>}
+              {panel && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.pop();
+                    setOpen((o) => !o);
+                  }}
+                  aria-expanded={open}
+                  className={`vm-chip relative ${open ? "vm-white" : ""}`}
+                >
+                  📰<span className="hidden sm:inline"> Lo último</span>
+                  {panelDot && !open && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#ff453a] shadow-[0_0_10px_#ff453a]" />}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.pop();
+                  setFull((f) => !f);
+                }}
+                className="vm-chip"
+                aria-label={full ? "Salir de pantalla completa" : "Pantalla completa"}
+              >
+                {full ? "✕ Salir" : "⛶"}
+              </button>
+            </div>
+            {/* A punto de caer: a la derecha, sin tapar el globo */}
+            {almost.length > 0 && !open && (
+              <section className="absolute right-4 top-[72px] z-10 hidden w-[270px] space-y-2 lg:block">
+                <p className="px-1 text-[12px] font-semibold uppercase tracking-[.18em] text-white/55">A punto de caer</p>
+                {almostList}
+              </section>
+            )}
+            {open && panel && (
+              <aside className="vm-in absolute bottom-3 right-3 top-[64px] z-30 w-[min(400px,calc(100%-24px))] overflow-y-auto overscroll-contain rounded-[24px] bg-[#0b1238]/90 p-5 ring-1 ring-white/15 shadow-[0_30px_80px_-30px_rgba(0,0,0,.8)] backdrop-blur-xl sm:right-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-white/55">Lo último</p>
+                  <button type="button" onClick={() => setOpen(false)} className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white/70 hover:bg-white/20" aria-label="Cerrar">
+                    ×
+                  </button>
+                </div>
+                {hud && <div className="mt-4 flex flex-wrap gap-2 lg:hidden">{hud}</div>}
+                {almost.length > 0 && (
+                  <section className="mt-5 space-y-2 lg:hidden">
+                    <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-white/55">A punto de caer</p>
+                    {almostList}
+                  </section>
+                )}
+                <div className="mt-5">{panel}</div>
+              </aside>
+            )}
             {/* Marcador: cuántos países tiene cada equipo */}
-            <div className="pointer-events-none absolute left-3 right-16 top-3 flex flex-wrap gap-1.5 sm:left-4 sm:right-auto sm:top-4 sm:flex-col">
+            <div className="pointer-events-none absolute left-3 right-32 top-3 flex flex-wrap gap-1.5 sm:left-4 sm:right-auto sm:top-4 sm:flex-col">
               {score.map(({ t, n }, i) => (
                 <div
                   key={t}
@@ -177,7 +214,12 @@ export default function VmHome({
                 </div>
               ))}
             </div>
-            {!c && (
+            {!c && !myTeam && !admin && (
+              <a href="/juego" className="vm-in vm-white absolute bottom-5 left-4 rounded-full px-5 py-2 text-[14px] font-semibold sm:left-1/2 sm:-translate-x-1/2">
+                Recarga para unirte a un equipo →
+              </a>
+            )}
+            {!c && (myTeam || admin) && (
               <p className="vm-in vm-white pointer-events-none absolute bottom-5 left-4 whitespace-nowrap rounded-full px-5 py-2 text-[14px] font-semibold shadow-[0_10px_30px_-10px_rgba(0,0,0,.5)] sm:left-1/2 sm:-translate-x-1/2" style={{ animationDelay: "1.6s" }}>
                 👆 Toca un país<span className="hidden sm:inline"> para conquistarlo</span>
               </p>
@@ -242,17 +284,9 @@ export default function VmHome({
         return full ? (
           createPortal(<div className="vm-sky fixed inset-0 z-[150] h-[100dvh] overflow-hidden text-white">{map}</div>, document.body)
         ) : (
-          <section className="vm-sky relative left-1/2 h-[calc(100dvh-84px)] min-h-[520px] w-[min(calc(100vw-24px),1700px)] -translate-x-1/2 overflow-hidden rounded-[32px] ring-1 ring-white/15 shadow-[0_40px_120px_-40px_rgba(59,139,255,.55)]">{map}</section>
+          <section className="vm-sky relative min-h-0 flex-1 overflow-hidden rounded-[28px] ring-1 ring-white/15 shadow-[0_40px_120px_-40px_rgba(59,139,255,.55)]">{map}</section>
         );
       })()}
-      {!myTeam && !admin && (
-        <p className="text-center text-white/60">
-          <Link href="/juego" className="underline">
-            Recarga
-          </Link>{" "}
-          para unirte a un equipo.
-        </p>
-      )}
-    </div>
+    </>
   );
 }

@@ -19,7 +19,7 @@ const sectionOf = (path: string) =>
 export default function GameTabs({ team, coins, claimable }: { team: TeamId | null; coins: number; claimable: boolean }) {
   const current = sectionOf(usePathname());
   return (
-    <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
+    <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <nav className="flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10" aria-label="Juego">
         {TABS.map((t) => (
           <Link

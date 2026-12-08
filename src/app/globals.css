@@ -498,3 +498,27 @@ body:has([data-cine]) header [class~="bg-white"] {
 .login-glow { animation: login-drift 18s ease-in-out infinite; }
 .login-glow2 { animation: login-drift 22s ease-in-out infinite reverse; }
 @media (prefers-reduced-motion: reduce) { .login-glow, .login-glow2 { animation: none; } }
+
+/* Chapas de cristal encima del mapa del juego (todas iguales de alto: se ve firme) */
+@layer components {
+  .vm-chip {
+    display: inline-flex;
+    height: 40px;
+    min-width: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 9999px;
+    background-color: rgba(11, 18, 56, 0.6);
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(16px);
+    transition: background-color 0.2s;
+  }
+  button.vm-chip:hover, a.vm-chip:hover { background-color: rgba(30, 42, 110, 0.75); }
+  .vm-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+}

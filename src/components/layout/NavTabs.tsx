@@ -80,6 +80,7 @@ export function BottomTabs({ dots = [] }: { dots?: string[] }) {
   return (
     <nav
       aria-label="Secciones"
+      data-bottom-tabs
       className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[.07] bg-white/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
     >
       <div className="mx-auto grid max-w-[560px] grid-cols-6">
