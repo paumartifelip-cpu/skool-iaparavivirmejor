@@ -90,7 +90,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
             onClick={() => setOpen(hero.id)}
             className="ps-sel ps-big group relative min-h-[360px] overflow-hidden rounded-[28px] text-left ring-1 ring-white/15"
           >
-            {hero.image && <Image src={hero.image} alt="" fill sizes="900px" unoptimized className="object-cover transition duration-700 group-hover:scale-105" style={{ objectPosition: POS }} />}
+            {hero.image && <Portrait src={hero.image} sizes="480px" />}
             <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,8,22,.95)_0%,rgba(4,8,22,.75)_38%,rgba(4,8,22,0)_70%)]" />
             <span className="relative flex h-full max-w-[60%] flex-col justify-end p-8">
               <span className="w-fit rounded-md bg-[#0a72ef] px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider">Oferta del día</span>
@@ -113,7 +113,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
                 onClick={() => setOpen(c.id)}
                 className="ps-sel ps-big group relative min-h-[170px] overflow-hidden rounded-[24px] text-left ring-1 ring-white/15"
               >
-                {c.image && <Image src={c.image} alt="" fill sizes="500px" unoptimized className="object-cover transition duration-700 group-hover:scale-105" style={{ objectPosition: POS }} />}
+                {c.image && <Portrait src={c.image} sizes="260px" />}
                 <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,8,22,.95)_0%,rgba(4,8,22,.6)_50%,rgba(4,8,22,0)_80%)]" />
                 <span className="relative flex h-full flex-col justify-end p-5">
                   <span className="w-fit rounded-md bg-[#0a72ef] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">Oferta</span>
@@ -130,7 +130,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
       )}
 
       {/* Sobres y ventajas */}
-      <Shelf id="sobres" title="Sobres y ventajas">
+      <Shelf id="sobres" title="Sobres y ventajas" cols="products">
         <Item
           art={<span className="text-[64px]">🎁</span>}
           bg="linear-gradient(150deg,#2a3d8f,#1a1450)"
@@ -291,9 +291,16 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
 }
 
 /** Un estante que se desliza de lado, con flechas. */
-function Shelf({ id, title, count, children }: { id: string; title: string; count?: number; children: ReactNode }) {
+/** Cuántas tarjetas caben enteras en cada fila según el ancho de pantalla: nunca queda ninguna cortada a medias. */
+const COLS = {
+  chars: "auto-cols-[calc((100%-20px)/2)] sm:auto-cols-[calc((100%-40px)/3)] md:auto-cols-[calc((100%-60px)/4)] lg:auto-cols-[calc((100%-80px)/5)]",
+  products: "auto-cols-[calc((100%-20px)/2)] sm:auto-cols-[calc((100%-40px)/3)] lg:auto-cols-[calc((100%-60px)/4)]",
+};
+
+function Shelf({ id, title, count, cols = "chars", children }: { id: string; title: string; count?: number; cols?: keyof typeof COLS; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const move = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.8, behavior: "smooth" });
+  // Las flechas pasan una página entera (lo que se ve + el hueco), y cada tarjeta encaja al borde.
+  const move = (d: number) => ref.current?.scrollBy({ left: d * (ref.current.clientWidth - 12), behavior: "smooth" });
   return (
     <section id={id} className="scroll-mt-40">
       <div className="flex items-center justify-between gap-3">
@@ -309,17 +316,32 @@ function Shelf({ id, title, count, children }: { id: string; title: string; coun
           ))}
         </div>
       </div>
-      <div ref={ref} className="-mx-3 mt-2 flex snap-x gap-5 overflow-x-auto scroll-smooth px-4 pb-4 pt-3 [scrollbar-width:none]">
+      <div ref={ref} className={`-mx-3 mt-2 grid snap-x snap-mandatory scroll-px-4 grid-flow-col gap-5 overflow-x-auto scroll-smooth px-4 pb-4 pt-3 [scrollbar-width:none] ${COLS[cols]}`}>
         {children}
       </div>
     </section>
   );
 }
 
+/**
+ * Personaje en una tarjeta ancha: las imágenes son verticales (3:4), así que va entero en un marco vertical a la
+ * derecha (nunca recortado) y, detrás, la misma imagen difuminada para que la tarjeta se llene de su color.
+ */
+function Portrait({ src, sizes }: { src: string; sizes: string }) {
+  return (
+    <>
+      <Image src={src} alt="" fill sizes="200px" unoptimized aria-hidden className="scale-125 object-cover opacity-60 blur-2xl" />
+      <span className="absolute inset-y-0 right-0 aspect-[3/4] h-full [mask-image:linear-gradient(90deg,transparent,#000_30%)]">
+        <Image src={src} alt="" fill sizes={sizes} unoptimized className="object-contain transition duration-700 group-hover:scale-105" />
+      </span>
+    </>
+  );
+}
+
 /** Un cromo en el estante: imagen y, debajo, nombre y precio (como en una tienda). */
 function CharTile({ c, off, onOpen }: { c: ShopChar; off: number; onOpen: () => void }) {
   return (
-    <button type="button" onClick={onOpen} className="ps-group group w-[172px] shrink-0 snap-start text-left outline-none sm:w-[188px]">
+    <button type="button" onClick={onOpen} className="ps-group group w-full min-w-0 snap-start text-left outline-none">
       <span className="ps-sel relative block aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] ring-1 ring-white/10">
         {c.image && (
           <Image
@@ -382,7 +404,7 @@ function Item({
   onBuy: () => void;
 }) {
   return (
-    <div className="ps-group group w-[236px] shrink-0 snap-start">
+    <div className="ps-group group w-full min-w-0 snap-start">
       <div className="ps-sel relative grid aspect-square place-items-center overflow-hidden rounded-[20px] ring-1 ring-white/10" style={{ background: bg }}>
         <span className="transition duration-500 group-hover:scale-110">{art}</span>
         {tag && <span className="absolute left-2.5 top-2.5 rounded-md bg-[#0a72ef] px-2 py-0.5 text-[12px] font-bold">{tag}</span>}
