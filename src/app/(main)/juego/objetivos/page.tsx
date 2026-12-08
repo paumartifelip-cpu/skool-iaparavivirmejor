@@ -5,11 +5,13 @@ import Coin from "@/components/rewards/coins/Coin";
 import ChestCountdown from "@/components/rewards/coins/ChestCountdown";
 import FreeChest from "@/components/rewards/coins/FreeChest";
 import RescueButton from "@/components/rewards/coins/RescueButton";
-import { streakOf } from "@/lib/rewards/achievements";
+import AchievementsGrid from "@/components/rewards/AchievementsGrid";
+import { ACHIEVEMENTS, earnedAchievements, statsOf, streakOf } from "@/lib/rewards/achievements";
+import { schoolDay } from "@/lib/core/today";
 import { requireUser } from "@/lib/auth/auth";
 import { balanceOf, CHEST_PRIZES, chestHours, chestReadyAt, RESCUE_PRICE, rescueOffer, serverTime } from "@/lib/rewards/coins";
 import { dailyState } from "@/lib/rewards/quests";
-import { GOALS, pathOf, type StepId } from "@/lib/game/game-path";
+import { GOALS, pathOf } from "@/lib/game/game-path";
 import { rankView } from "@/lib/game/game-rank";
 import { goalsOf } from "@/lib/game/objectives";
 
@@ -26,11 +28,6 @@ const LIGHT = {
   "--color-line": "#dde3ea",
 } as React.CSSProperties;
 const CARD = { background: "#fff" } as const;
-
-/** Más cosas que hacer, cada una con su pantalla (se abren con los Primeros pasos). */
-const MORE: { id: StepId | "logros"; emoji: string; name: string; text: string; href: string }[] = [
-  { id: "logros", emoji: "🏅", name: "Logros", text: "Medallas por aprender, coleccionar y ayudar", href: "/logros" },
-];
 
 /** Cabecera de cada bloque: título grande y una frase que dice para qué sirve. */
 function Head({ title, text, right }: { title: string; text: string; right?: React.ReactNode }) {
@@ -60,12 +57,12 @@ function Tile({ href, emoji, big, label, hot }: { href: string; emoji: React.Rea
 
 /**
  * Objetivos: todo lo que hay que hacer en el juego, en orden y de un vistazo (en claro, como el Pasaporte).
- * Portada con lo que toca ahora → resumen → Primeros pasos → Cada día (cofre gratis, racha y misiones) → Más retos.
+ * Portada con lo que toca ahora → resumen → Primeros pasos → Cada día (cofre gratis, racha y misiones) → Logros.
  */
 export default async function ObjetivosPage() {
   const user = await requireUser();
   const admin = user.role === "admin";
-  const [goals, rank, streak, path, chest, rescue, coins, daily] = await Promise.all([
+  const [goals, rank, streak, path, chest, rescue, coins, daily, stats, earnedRows] = await Promise.all([
     goalsOf(user.id),
     rankView(user.id),
     streakOf(user.id),
@@ -74,7 +71,16 @@ export default async function ObjetivosPage() {
     rescueOffer(user.id),
     balanceOf(user.id),
     dailyState(user.id),
+    statsOf(user.id),
+    earnedAchievements(user.id),
   ]);
+  const earned = new Map(earnedRows.map((e) => [e.code, e.earned_at]));
+  // Últimas 5 semanas de racha, de lunes a domingo: la última fila es la semana de hoy.
+  const active = new Set(streak.days);
+  const today = new Date(schoolDay() + "T00:00:00Z");
+  const monday = today.getTime() - ((today.getUTCDay() + 6) % 7) * 864e5;
+  const cells = Array.from({ length: 35 }, (_, i) => new Date(monday - 28 * 864e5 + i * 864e5).toISOString().slice(0, 10));
+  const todayKey = today.toISOString().slice(0, 10);
   const current = admin ? undefined : goals.find((g) => g.state === "reclamar" || g.state === "ahora");
   const doneCount = goals.filter((g) => g.state === "hecho").length;
   const open = new Map(path.map((s) => [s.id as string, s]));
@@ -131,15 +137,14 @@ export default async function ObjetivosPage() {
         </section>
 
         {/* Resumen: todo de un vistazo; cada ficha baja a su bloque */}
-        <nav aria-label="Resumen" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {current ? (
+        <nav aria-label="Resumen" className={`grid grid-cols-2 gap-4 ${current ? "sm:grid-cols-3 lg:grid-cols-5" : "lg:grid-cols-4"}`}>
+          {current && (
             <Tile href="#pasos" emoji="👣" big={`${doneCount}/${goals.length}`} label={current.state === "reclamar" ? "Primeros pasos · ¡premio!" : "Primeros pasos"} hot={current.state === "reclamar"} />
-          ) : (
-            <Tile href="#mas" emoji="🏅" big="Logros" label="Medallas y más retos" />
           )}
           <Tile href="#cofre" emoji="🎁" big={!shopOpen ? "🔒" : chest ? <ChestCountdown readyAt={chest} serverNow={serverTime()} /> : "¡Listo!"} label={shopOpen && chest ? "Falta para el cofre" : "Cofre gratis"} hot={chestReady} />
           <Tile href="#racha" emoji="🔥" big={`${streak.current} ${streak.current === 1 ? "día" : "días"}`} label={canRescue ? "Racha · ¡rescátala!" : "Racha"} hot={canRescue} />
           <Tile href="#misiones" emoji="🎯" big={`${missionsDone}/${daily.quests.length}`} label="Misiones de hoy" />
+          <Tile href="#logros" emoji="🏅" big={`${earned.size}/${ACHIEVEMENTS.length}`} label="Logros" />
         </nav>
 
         {/* 1. Primeros pasos: el paso a paso para aprender a jugar */}
@@ -184,6 +189,12 @@ export default async function ObjetivosPage() {
           </section>
         )}
 
+        {!admin && !current && (
+          <p className="rounded-[20px] p-5 text-[17px] font-bold text-[#137333]" style={{ background: "#e6f4ea" }}>
+            🎉 ¡Has hecho todos los Primeros pasos! Ya tienes el juego entero abierto.
+          </p>
+        )}
+
         {/* 2. Cada día: cofre gratis, racha (con su rescate) y misiones */}
         <section id="cada-dia" className="scroll-mt-40 space-y-5">
           <Head title="Cada día" text="Abre el cofre gratis, mantén tu racha y haz las misiones: así ganas monedas todos los días." />
@@ -214,6 +225,28 @@ export default async function ObjetivosPage() {
                   <p className="text-[14px] text-[#444746]">Haz una lección o juega una partida cada día · tu mejor racha: {streak.best}</p>
                 </div>
               </div>
+              {/* Últimas 5 semanas: los días con racha en naranja */}
+              <div className="grid w-fit grid-cols-7 gap-1.5">
+                {["L", "M", "X", "J", "V", "S", "D"].map((w) => (
+                  <span key={w} className="w-8 text-center text-[11px] font-semibold text-[#747775]">{w}</span>
+                ))}
+                {cells.map((d) => {
+                  const on = active.has(d);
+                  return (
+                    <span
+                      key={d}
+                      title={`${Number(d.slice(8))}/${Number(d.slice(5, 7))}${on ? " · día de racha 🔥" : ""}`}
+                      className={`grid h-8 w-8 place-items-center rounded-lg text-[12px] tabular-nums ${on ? "font-bold" : ""} ${d > todayKey ? "opacity-30" : ""}`}
+                      style={{
+                        ...(on ? { background: "linear-gradient(135deg,#ffb020,#ff5a00)", color: "#fff" } : { background: "#f0f4f9", color: "#747775" }),
+                        ...(d === todayKey ? { outline: "2px solid #0b57d0", outlineOffset: 2 } : {}),
+                      }}
+                    >
+                      {Number(d.slice(8))}
+                    </span>
+                  );
+                })}
+              </div>
               <div className="rounded-[18px] p-4" style={{ background: canRescue ? "#fef7e0" : "#f0f4f9" }}>
                 <p className="text-[16px] font-bold">🛟 Rescate de racha</p>
                 {canRescue ? (
@@ -234,27 +267,14 @@ export default async function ObjetivosPage() {
           </div>
         </section>
 
-        {/* 3. El resto de retos del juego */}
-        <section id="mas" className="scroll-mt-40 space-y-5">
-          <Head title="Más retos" text="Para cuando quieras ir a por más." />
-          <div className="grid gap-4 sm:grid-cols-3">
-            {MORE.map((m) => {
-              const st = m.id === "logros" ? null : open.get(m.id);
-              const locked = !!st && st.state !== "open";
-              return (
-                <Link key={m.id} href={m.href} className="ps-sel flex flex-col gap-2 rounded-[22px] p-5 ring-1 ring-black/10" style={CARD}>
-                  <span className={`text-[36px] ${locked ? "opacity-50 grayscale" : ""}`}>{m.emoji}</span>
-                  <b className="text-[18px] font-black">{m.name}</b>
-                  <span className="text-[14px] text-[#444746]">{locked && st?.goal ? `🔒 Se abre con el paso ${st.goalIndex + 1}` : m.text}</span>
-                </Link>
-              );
-            })}
-          </div>
-          {!admin && !current && (
-            <p className="rounded-[20px] p-5 text-[17px] font-bold text-[#137333]" style={{ background: "#e6f4ea" }}>
-              🎉 ¡Has hecho todos los Primeros pasos! Ya tienes el juego entero abierto.
-            </p>
-          )}
+        {/* 3. Logros: las medallas por aprender, coleccionar, constancia y comunidad */}
+        <section id="logros" className="scroll-mt-40 space-y-5">
+          <Head
+            title="Logros"
+            text="Medallas por aprender, coleccionar, mantener la racha y ayudar en la comunidad. Algunas son secretas."
+            right={<p className="text-[15px] font-semibold tabular-nums text-[#444746]">{earned.size} de {ACHIEVEMENTS.length} conseguidas</p>}
+          />
+          <AchievementsGrid stats={stats} earned={earned} />
         </section>
       </div>
     </div>

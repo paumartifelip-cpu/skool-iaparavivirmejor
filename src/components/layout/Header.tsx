@@ -73,7 +73,7 @@ export default async function Header({
               <SearchIcon />
             </Link>
             <Link
-              href="/logros"
+              href="/juego/objetivos#racha"
               title={
                 streak
                   ? `Racha de ${streak} ${streak === 1 ? "día" : "días"} seguidos`

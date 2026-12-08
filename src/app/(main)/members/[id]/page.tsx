@@ -80,7 +80,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
                 </span>
               </h2>
               {m.id === me.id && (
-                <Link href="/logros" className="text-[15px] font-medium text-[#0071e3] hover:underline">
+                <Link href="/juego/objetivos#logros" className="text-[15px] font-medium text-[#0071e3] hover:underline">
                   Ver todos ›
                 </Link>
               )}

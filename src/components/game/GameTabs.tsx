@@ -16,7 +16,7 @@ const TABS = [
 const sectionOf = (path: string) =>
   TABS.find((t) => path === t.href || t.also.some((a) => path === a || path.startsWith(a + "/")))?.id ?? (path.startsWith("/juego") ? "jugar" : null);
 
-export default function GameTabs({ team, coins, claimable }: { team: TeamId | null; coins: number; claimable: boolean }) {
+export default function GameTabs({ team, coins, streak, xp, claimable }: { team: TeamId | null; coins: number; streak: number; xp: number; claimable: boolean }) {
   const current = sectionOf(usePathname());
   return (
     <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -40,9 +40,31 @@ export default function GameTabs({ team, coins, claimable }: { team: TeamId | nu
             Equipo {TEAMS[team].name}
           </span>
         )}
-        <span className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-4 py-2 tabular-nums ring-1 ring-white/10">
+        {/* Racha, Paúntos y monedas, siempre a la vista */}
+        <Link
+          href="/juego/objetivos#racha"
+          title={streak ? `Racha de ${streak} ${streak === 1 ? "día" : "días"} seguidos` : "Haz una lección o juega cada día para empezar una racha"}
+          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-4 py-2 tabular-nums ring-1 ring-white/10 hover:bg-white/10"
+        >
+          <span className={streak ? "" : "grayscale"} aria-hidden>🔥</span> {streak}
+          <span className="sr-only">días de racha</span>
+        </Link>
+        <Link
+          href="/juego/pasaporte"
+          title="Tus Paúntos: suben con cada lección, partida y día que entras"
+          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-4 py-2 tabular-nums ring-1 ring-white/10 hover:bg-white/10"
+        >
+          <span aria-hidden>⭐</span> {xp.toLocaleString("es-ES")}
+          <span className="text-white/60">Paúntos</span>
+        </Link>
+        <Link
+          href="/juego/tienda"
+          title="Tus monedas: gástalas en la tienda"
+          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-4 py-2 tabular-nums ring-1 ring-white/10 hover:bg-white/10"
+        >
           <Coin size={16} /> {coins.toLocaleString("es-ES")}
-        </span>
+          <span className="sr-only">monedas</span>
+        </Link>
       </div>
     </header>
   );
