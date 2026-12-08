@@ -42,16 +42,16 @@ export const metadata = { title: "La vuelta al mundo" };
 export default async function JuegoPage() {
   const user = await requireUser();
   const admin = user.role === "admin";
-  await vmTick(15_000);
+  // El mantenimiento del juego y tu equipo/desbloqueos no dependen uno de otro: a la vez.
+  const member = ensureMember(user);
+  const [, team, open] = await Promise.all([vmTick(15_000), member, member.then(() => unlocksOf(user))]);
   const now = serverTime();
-  const team = await ensureMember(user);
-  const open = await unlocksOf(user);
   // Primero lo que apunta cosas; luego todo lo que se lee va a la vez (cada consulta no espera a la anterior).
   await Promise.all([
     open.personajes ? autoFive(user.id) : null,
     open.racha && team ? applyProtectors(user.id, mondayOf(new Date(now).toISOString().slice(0, 10))) : null,
   ]);
-  const [view, done, max, approved, defenses, waitingRows, playing, news, recent, powers, streakInfo, protectors, notices, unlockScreens, intros, goal, quiet] =
+  const [view, done, max, approved, defenses, waitingRows, playing, news, recent, powers, streakInfo, protectors, notices, unlockScreens, intros, goal, quiet, duo, mates] =
     await Promise.all([
       mapView(team),
       attacksToday(user.id),
@@ -78,6 +78,8 @@ export default async function JuegoPage() {
       admin ? null : nextGoal(user.id),
       // Desgaste: si nadie del equipo estudia en 3 días, vuestros países pierden defensa cada noche. Se avisa antes y mientras pasa.
       team ? teamQuietDays(team) : null,
+      open.social && team ? duoState(user.id) : null,
+      open.social && team ? teamMembers(team) : [],
     ]);
   const almost = team ? almostThere(team, view.countries) : [];
   const left = Math.max(0, max - done);
@@ -186,7 +188,7 @@ export default async function JuegoPage() {
           ))}
         {!notices.length && !news.length && !waiting.length && !recent.length && <li className="text-white/50">Aún no ha pasado nada. ¡Sé el primero en conquistar un país!</li>}
       </ul>
-      {open.social && team && <VmDuo state={await duoState(user.id)} mates={(await teamMembers(team)).filter((m) => m.id !== user.id).map((m) => ({ id: m.id, name: m.name }))} />}
+      {duo && <VmDuo state={duo} mates={mates.filter((m) => m.id !== user.id).map((m) => ({ id: m.id, name: m.name }))} />}
     </div>
   );
 

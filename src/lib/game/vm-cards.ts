@@ -285,10 +285,13 @@ export async function autoFive(userId: string) {
 /** Personajes nuevos que aún no se le han presentado (9.3). Los que ya tenía al entrar en el juego no salen. */
 export async function pendingIntros(user: Who) {
   if (user.role === "admin") return [];
-  const rows = await db
+  const [rows, cards] = await Promise.all([
+    db
       .prepare(`SELECT uc.card_id FROM user_cards uc LEFT JOIN vm_intro i ON i.user_id = uc.user_id AND i.card_id = uc.card_id WHERE uc.user_id = ? AND i.card_id IS NULL`)
-      .all(user.id) as { card_id: string }[];
-  const mine = new Map((await myCards(user.id)).map((c) => [c.id, c]));
+      .all(user.id) as Promise<{ card_id: string }[]>,
+    myCards(user.id),
+  ]);
+  const mine = new Map(cards.map((c) => [c.id, c]));
   return rows
     .map((r) => mine.get(r.card_id))
     .filter((c): c is NonNullable<typeof c> => !!c)

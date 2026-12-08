@@ -42,16 +42,19 @@ async function duoStreak(d: Duo) {
 }
 
 export async function duoState(userId: string) {
-  const act = await activeOf(userId);
   const name = async (id: string) => (await db.prepare("SELECT name FROM users WHERE id = ?").get(id) as { name: string } | undefined)?.name ?? "Tu compañero";
+  // Las tres posibilidades a la vez: casi nunca hay nada, y así se pregunta una sola vez.
+  const [act, inv, sent] = await Promise.all([
+    activeOf(userId),
+    db.prepare("SELECT * FROM vm_duos WHERE b = ? AND status = 'invitado' ORDER BY id DESC LIMIT 1").get(userId) as Promise<Duo | undefined>,
+    db.prepare("SELECT * FROM vm_duos WHERE a = ? AND status = 'invitado' ORDER BY id DESC LIMIT 1").get(userId) as Promise<Duo | undefined>,
+  ]);
   if (act) {
     const other = act.a === userId ? act.b : act.a;
-    const s = await duoStreak(act);
-    return { kind: "activa" as const, with: await name(other), days: s.days, me: act.a === userId ? s.todayA : s.todayB, them: act.a === userId ? s.todayB : s.todayA };
+    const [s, who] = await Promise.all([duoStreak(act), name(other)]);
+    return { kind: "activa" as const, with: who, days: s.days, me: act.a === userId ? s.todayA : s.todayB, them: act.a === userId ? s.todayB : s.todayA };
   }
-  const inv = await db.prepare("SELECT * FROM vm_duos WHERE b = ? AND status = 'invitado' ORDER BY id DESC LIMIT 1").get(userId) as Duo | undefined;
   if (inv) return { kind: "invitacion" as const, id: inv.id, from: await name(inv.a) };
-  const sent = await db.prepare("SELECT * FROM vm_duos WHERE a = ? AND status = 'invitado' ORDER BY id DESC LIMIT 1").get(userId) as Duo | undefined;
   if (sent) return { kind: "enviada" as const, to: await name(sent.b) };
   return { kind: "nada" as const };
 }

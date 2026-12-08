@@ -59,8 +59,7 @@ export const rewardText = (r: Reward) =>
 
 /** Los Primeros pasos de un alumno: hechos, el que toca (o listo para reclamar) y los que vienen. */
 export async function goalsOf(userId: string): Promise<GoalView[]> {
-  const claimed = await claimedGoals(userId);
-  const p = await progress(userId);
+  const [claimed, p] = await Promise.all([claimedGoals(userId), progress(userId)]);
   let current = false;
   return GOALS.map((g, i) => {
     const [have, needN] = p[g.id];

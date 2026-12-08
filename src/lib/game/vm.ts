@@ -188,10 +188,11 @@ export async function fiveOf(userId: string): Promise<string[]> {
 
 /** Habilidades de tus 5. Si hay varias iguales, solo cuenta la mejor (no se suman). */
 export async function powersOf(userId: string): Promise<Powers> {
-  const five = new Set(await fiveOf(userId));
+  const [fiveIds, cards] = await Promise.all([fiveOf(userId), myCards(userId)]);
+  const five = new Set(fiveIds);
   if (!five.size) return {};
   const out: Powers = {};
-  for (const c of await myCards(userId)) {
+  for (const c of cards) {
     if (!five.has(c.id) || !c.ab) continue;
     const value = abilityValue(c.ab, c.level);
     const cur = out[c.ab];
@@ -240,12 +241,18 @@ export type UnlockState = Record<UnlockId, boolean>;
 export async function unlocksOf(user: Who): Promise<UnlockState> {
   const all = Object.keys(UNLOCKS) as UnlockId[];
   if (user.role === "admin") return Object.fromEntries(all.map((k) => [k, true])) as UnlockState;
-  const have = new Set((await db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ?").all(user.id) as { code: string }[]).map((r) => r.code));
-  const m = await db.prepare("SELECT joined_at FROM vm_members WHERE user_id = ?").get(user.id) as { joined_at: string } | undefined;
+  // Todo a la vez: lo abierto, si está en el juego, sus personajes y el camino
+  const [haveRows, m, cardsRow, steps] = await Promise.all([
+    db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ?").all(user.id) as Promise<{ code: string }[]>,
+    db.prepare("SELECT joined_at FROM vm_members WHERE user_id = ?").get(user.id) as Promise<{ joined_at: string } | undefined>,
+    db.prepare("SELECT COUNT(*) AS n FROM user_cards WHERE user_id = ?").get(user.id) as Promise<{ n: number }>,
+    pathOf(user),
+  ]);
+  const have = new Set(haveRows.map((r) => r.code));
   if (!m) return Object.fromEntries(all.map((k) => [k, false])) as UnlockState;
-  const cards = (await db.prepare("SELECT COUNT(*) AS n FROM user_cards WHERE user_id = ?").get(user.id) as { n: number }).n;
+  const cards = cardsRow.n;
   // Todo sale del camino del juego (se abre aprendiendo); los personajes, además, necesitan tener alguno
-  const path = new Map((await pathOf(user)).map((x) => [x.id, x.state === "open"]));
+  const path = new Map(steps.map((x) => [x.id, x.state === "open"]));
   const now: Record<UnlockId, boolean> = {
     libres: true,
     racha: !!path.get("racha"),
@@ -255,7 +262,7 @@ export async function unlocksOf(user: Who): Promise<UnlockState> {
     social: !!path.get("social"),
   };
   const add = db.prepare("INSERT INTO vm_unlocks (user_id, code) VALUES (?, ?) ON CONFLICT DO NOTHING");
-  for (const k of all) if (now[k] && !have.has(k)) await add.run(user.id, k);
+  await Promise.all(all.filter((k) => now[k] && !have.has(k)).map((k) => add.run(user.id, k)));
   // Lo que se abre no se vuelve a cerrar nunca
   return Object.fromEntries(all.map((k) => [k, now[k] || have.has(k)])) as UnlockState;
 }
@@ -409,9 +416,7 @@ export type MapCountry = { id: string; owner: TeamId | null; capital: boolean; d
 
 /** Lo que necesita la pantalla del mapa, visto por un equipo (o por un administrador, sin equipo). */
 export async function mapView(team: TeamId | null) {
-  const own = await owners();
-  const sc = await scaleNow();
-  const prog = team ? await progressOf(team) : new Map<string, number>();
+  const [own, sc, prog] = await Promise.all([owners(), scaleNow(), team ? progressOf(team) : new Map<string, number>()]);
   const countries: MapCountry[] = WORLD.map((c) => {
     const o = own.get(c.id);
     return {
@@ -501,11 +506,21 @@ export async function vmTick(minGapMs = 0) {
 
 async function tick() {
   const now = Date.now();
-  // Retos sin respuesta a tiempo: gana el atacante. Si el defensor ya está respondiendo, le damos el tiempo de sus preguntas.
-  const due = await db
+  const lateSql = "SELECT id, defender_id, defender_team, country FROM vm_attacks WHERE status = 'esperando' AND def_by IS NULL AND deadline <= ?";
+  type Late = { id: string; defender_id: string | null; defender_team: string; country: string };
+  // Todo lo que hay que mirar, a la vez (cada viaje a la base de datos son ~20 ms). Las lecturas de la semana, el mes
+  // y el desgaste se quedan en la memoria de la petición: settlePeriods y el desgaste las reutilizan sin volver a preguntar.
+  const [due, dueNoOne, lateFirst] = await Promise.all([
+    // Retos sin respuesta a tiempo: gana el atacante. Si el defensor ya está respondiendo, le damos el tiempo de sus preguntas.
+    db
       .prepare("SELECT id FROM vm_attacks WHERE status = 'esperando' AND deadline <= ?")
-      .all(sql(now - (QUESTIONS * (QUESTION_MS + MAX_EXTRA_MS + GRACE_MS) + 60_000))) as { id: string }[];
-  const dueNoOne = await db.prepare("SELECT id FROM vm_attacks WHERE status = 'esperando' AND deadline <= ? AND def_by IS NULL").all(sql(now)) as { id: string }[];
+      .all(sql(now - (QUESTIONS * (QUESTION_MS + MAX_EXTRA_MS + GRACE_MS) + 60_000))) as Promise<{ id: string }[]>,
+    db.prepare("SELECT id FROM vm_attacks WHERE status = 'esperando' AND deadline <= ? AND def_by IS NULL").all(sql(now)) as Promise<{ id: string }[]>,
+    db.prepare(lateSql).all(sql(now + RESCUE_HOURS * 36e5)) as Promise<Late[]>,
+    db.prepare("SELECT value FROM vm_meta WHERE key = ?").get("week"),
+    db.prepare("SELECT value FROM vm_meta WHERE key = ?").get("month"),
+    db.prepare("SELECT value FROM vm_meta WHERE key = 'decay_day'").get(),
+  ]);
   for (const r of [...dueNoOne, ...due]) {
     try {
       await tx(() => finishReto(r.id, true));
@@ -513,10 +528,8 @@ async function tick() {
       console.error("[vm] cerrar reto", r.id, e);
     }
   }
-  // Avisos de las 6 últimas horas
-  const late = await db
-      .prepare("SELECT id, defender_id, defender_team, country FROM vm_attacks WHERE status = 'esperando' AND def_by IS NULL AND deadline <= ?")
-      .all(sql(now + RESCUE_HOURS * 36e5)) as { id: string; defender_id: string | null; defender_team: string; country: string }[];
+  // Avisos de las 6 últimas horas (si se ha cerrado algún reto, se vuelve a mirar para no avisar de uno cerrado)
+  const late = dueNoOne.length || due.length ? ((await db.prepare(lateSql).all(sql(now + RESCUE_HOURS * 36e5))) as Late[]) : lateFirst;
   for (const r of late) {
     // Una sola vez por reto (si no, se repasaría a todo el equipo en cada visita)
     if (!(await db.prepare("INSERT INTO vm_meta (key, value) VALUES (?, '1') ON CONFLICT DO NOTHING").run(`sos:${r.id}`)).changes) continue;
@@ -554,13 +567,13 @@ async function tick() {
  * (null si el equipo no tiene países, porque entonces no hay nada que perder).
  */
 export async function teamQuietDays(team: TeamId): Promise<number | null> {
-  const has = await db.prepare("SELECT 1 FROM vm_countries WHERE team = ? AND defense IS NOT NULL LIMIT 1").get(team);
+  const [has, r] = await Promise.all([
+    db.prepare("SELECT 1 FROM vm_countries WHERE team = ? AND defense IS NOT NULL LIMIT 1").get(team),
+    db
+      .prepare(`SELECT MAX(p.completed_at) AS last FROM lesson_progress p JOIN vm_members m ON m.user_id = p.user_id WHERE m.team = ?`)
+      .get(team) as Promise<{ last: string | null }>,
+  ]);
   if (!has) return null;
-  const r = (await db
-    .prepare(
-      `SELECT MAX(p.completed_at) AS last FROM lesson_progress p JOIN vm_members m ON m.user_id = p.user_id WHERE m.team = ?`,
-    )
-    .get(team)) as { last: string | null };
   if (!r.last) return DECAY_AFTER_DAYS;
   return Math.floor((Date.now() - Date.parse(r.last.replace(" ", "T") + "Z")) / 864e5);
 }
@@ -691,8 +704,8 @@ export async function addExtra(userId: string, col: "bought" | "won", n: number)
   await db.prepare(`INSERT INTO vm_extra (user_id, day, ${col}) VALUES (?, ?, ?) ON CONFLICT(user_id, day) DO UPDATE SET ${col} = vm_extra.${col} + excluded.${col}`).run(userId, dayKey(), n);
 }
 export const attacksPerDay = async (userId: string) => {
-  const x = await extraToday(userId);
-  return ATTACKS_PER_DAY + pv(await powersOf(userId), "extra") + x.bought + x.won;
+  const [x, p] = await Promise.all([extraToday(userId), powersOf(userId)]);
+  return ATTACKS_PER_DAY + pv(p, "extra") + x.bought + x.won;
 };
 /** Hasta cuándo tiene escudo un país (o null). */
 export async function shieldOf(country: string): Promise<string | null> {
@@ -1236,16 +1249,13 @@ export async function myDefenses(user: Who) {
   const rows = await db
       .prepare("SELECT * FROM vm_attacks WHERE status = 'esperando' AND defender_team = ? AND (def_by IS NULL OR def_by = ?) ORDER BY deadline")
       .all(team, user.id) as AttackRow[];
-  const out: AttackSummary[] = [];
-  for (const a of rows) if (await canPlay(a, "d", user)) out.push(await attackSummary(a));
-  return out;
+  const ok = await Promise.all(rows.map((a) => canPlay(a, "d", user)));
+  return await Promise.all(rows.filter((_, i) => ok[i]).map(attackSummary));
 }
 
 export async function myRecent(userId: string, limit = 6) {
   const rows = (await db.prepare("SELECT * FROM vm_attacks WHERE user_id = ? AND status <> 'jugando' ORDER BY created_at DESC LIMIT ?").all(userId, limit)) as AttackRow[];
-  const out: AttackSummary[] = [];
-  for (const a of rows) out.push(await attackSummary(a));
-  return out;
+  return await Promise.all(rows.map(attackSummary));
 }
 
 export { ABILITIES };
