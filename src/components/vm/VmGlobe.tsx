@@ -338,11 +338,6 @@ export default function VmGlobe({
             <stop offset="60%" stopColor="#0a2a6b" stopOpacity="0" />
             <stop offset="100%" stopColor="#0a2a6b" stopOpacity=".45" />
           </radialGradient>
-          <radialGradient id="vm-rim" cx="50%" cy="50%" r="50%">
-            <stop offset="82%" stopColor="#8fd3ff" stopOpacity="0" />
-            <stop offset="91%" stopColor="#8fd3ff" stopOpacity=".5" />
-            <stop offset="100%" stopColor="#8fd3ff" stopOpacity="0" />
-          </radialGradient>
           <radialGradient id="vm-floor" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#000" stopOpacity=".45" />
             <stop offset="100%" stopColor="#000" stopOpacity="0" />
@@ -366,7 +361,6 @@ export default function VmGlobe({
         </defs>
         {/* Sombra en el suelo, como un globo de juguete */}
         <ellipse cx={W / 2} cy={H / 2 + R * 1.08} rx={R * 0.8} ry={R * 0.09} fill="url(#vm-floor)" className="pointer-events-none" />
-        <circle cx={W / 2} cy={H / 2} r={R * 1.16} fill="url(#vm-rim)" className="vm-breathe pointer-events-none" />
         <circle cx={W / 2} cy={H / 2} r={R} fill="url(#vm-ocean)" />
         <g clipPath="url(#vm-ball)">
           <path d={grid} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth={0.7} className="pointer-events-none" />
