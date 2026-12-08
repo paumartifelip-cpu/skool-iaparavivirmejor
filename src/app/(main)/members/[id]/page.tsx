@@ -59,7 +59,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
             )}
           </div>
           <div className="mt-5 grid grid-cols-3 border-t border-line pt-4">
-            <Stat n={m.points} label="Puntos" />
+            <Stat n={m.points} label="Paúntos" />
             <Stat n={counts.posts} label="Publicaciones" />
             <Stat n={unlocked.length} label="Personajes" />
           </div>

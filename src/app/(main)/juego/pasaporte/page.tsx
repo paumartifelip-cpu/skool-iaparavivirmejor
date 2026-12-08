@@ -53,7 +53,7 @@ export default async function PasaportePage() {
                   <span className="block h-full rounded-full bg-[#0b57d0] transition-all" style={{ width: `${Math.max(p.pct, 3)}%` }} />
                 </div>
                 <p className="mt-3 text-[16px] text-[#444746]">
-                  Te faltan <b className="font-black text-[#1f1f1f]">{p.left === 1 ? "1 punto" : `${p.left} puntos`}</b> para el {levelLabel(p.level + 1)}
+                  Te faltan <b className="font-black text-[#1f1f1f]">{p.left === 1 ? "1 Paúnto" : `${p.left} Paúntos`}</b> para el {levelLabel(p.level + 1)}
                 </p>
               </>
             )}
@@ -91,7 +91,7 @@ export default async function PasaportePage() {
 
         {/* Cómo se sube */}
         <section>
-          <h2 className="text-[30px] font-black tracking-[-0.03em]">Cómo se sube</h2>
+          <h2 className="text-[30px] font-black tracking-[-0.03em]">Cómo se ganan Paúntos</h2>
           <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[
               ["📘", "Haz una lección", XP.lesson],
@@ -102,14 +102,14 @@ export default async function PasaportePage() {
               <div key={String(what)} tabIndex={0} className="ps-sel flex items-center gap-4 rounded-[22px] px-5 py-5 ring-1 ring-black/10" style={{ background: "#fff" }}>
                 <span className="text-[34px] leading-none">{icon}</span>
                 <span className="min-w-0">
-                  <b className="block text-[30px] font-black leading-none tracking-[-0.03em] tabular-nums text-[#0b57d0]">+{n}</b>
+                  <b className="block text-[30px] font-black leading-none tracking-[-0.03em] tabular-nums text-[#0b57d0]">+{n} <span className="text-[15px] tracking-normal">Paúntos</span></b>
                   <span className="mt-1 block text-[14px] font-semibold text-[#444746]">{what}</span>
                 </span>
               </div>
             ))}
           </div>
           <p className="mt-3 text-[14px] text-[#444746]">
-            Lo que más sube es aprender. Si pasas {LEVEL_IDLE_DAYS} días sin hacer ninguna lección, bajas un nivel cada semana; los premios que ya has recogido no se pierden nunca.
+            Los Paúntos suben tu nivel del pasaporte, y lo que más da es aprender. Si pasas {LEVEL_IDLE_DAYS} días sin hacer ninguna lección, bajas un nivel cada semana; los premios que ya has recogido no se pierden nunca.
           </p>
         </section>
 

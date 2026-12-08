@@ -114,7 +114,7 @@ export default async function EjemploPage() {
                 <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: rn.color }} />
               </div>
               <p className="mt-1 text-[13px] text-white/55">
-                {xp.toLocaleString("es-ES")} puntos · cada victoria le da {scaled(PRIZE.win, rank)} monedas (×{prizeMult(rank).toFixed(1)})
+                {xp.toLocaleString("es-ES")} Paúntos · cada victoria le da {scaled(PRIZE.win, rank)} monedas (×{prizeMult(rank).toFixed(1)})
               </p>
             </div>
           </div>
