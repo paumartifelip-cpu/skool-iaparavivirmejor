@@ -47,7 +47,7 @@ export default async function PerfilPage() {
             <dd className="font-medium">{user.role === "admin" ? "Administrador" : "Alumno"}</dd>
           </div>
         </dl>
-        <p className="mt-3 text-[13px] text-mute">¿Quieres cambiar el email? Pídeselo a Pau y te lo cambia.</p>
+        {user.role !== "admin" && <p className="mt-3 text-[13px] text-mute">¿Quieres cambiar el email? Pídeselo a Pau y te lo cambia.</p>}
       </section>
 
       <ProfileForm profile={{ name: m!.name, bio: m!.bio, avatar: m!.avatar, location: m!.location, lat: m!.lat, lng: m!.lng }} />
