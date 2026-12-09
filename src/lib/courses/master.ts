@@ -8,7 +8,8 @@ import type { Lesson, Module } from "@/lib/courses/queries";
  * Vista «Máster»: el programa organizado como el plan de estudios de un máster universitario
  * (módulos → asignaturas → unidades → sesiones), con títulos formales.
  *
- * Cada asignatura junta los bloques de su tema aunque en la web estén en cursos distintos,
+ * Va por apartados, como las demás vistas (el camino, formación básica, avanzada, monetización…, y al final la Biblioteca).
+ * Una asignatura puede juntar varios cursos (Gemini junta los cuatro de Google),
  * y las lecciones repetidas (copias en otros cursos) salen una sola vez.
  * Los cursos y títulos de Skool no cambian: todo esto solo se ve en esta vista.
  */
@@ -20,124 +21,53 @@ export const masterModuleTitle = (id: string) => T.modules[id];
 export const masterLessonTitle = (id: string) => T.lessons[id];
 
 export type Character = "Obligatoria" | "Optativa" | "Complementaria";
-type SubjectDef = { title: string; character: Character; blocks: string[] };
+/**
+ * Una asignatura: o bien cursos enteros (`courses`, todos sus bloques en orden) o bloques sueltos (`blocks`).
+ * Sin `title`, usa el título de máster del curso (master-titles.json).
+ */
+type SubjectDef = { title?: string; character: Character; blocks?: string[]; courses?: string[] };
 type ModuleDef = { title: string; summary: string; subjects: SubjectDef[] };
 
-/** El plan de estudios. `blocks` son ids de bloques (módulos de la web), en el orden en que se estudian. */
+const ob = (...courses: string[]): SubjectDef => ({ character: "Obligatoria", courses });
+const op = (...courses: string[]): SubjectDef => ({ character: "Optativa", courses });
+
+/**
+ * El plan de estudios, por apartados (los mismos que en las demás vistas):
+ * primero el camino (cursos 01 a 05), después la formación básica con sus tres asignaturas (ChatGPT, Gemini y Claude)
+ * y luego un módulo por apartado. Los cursos que no están aquí salen al final, agrupados por su apartado.
+ */
 const PLAN: ModuleDef[] = [
   {
-    title: "Fundamentos de la inteligencia artificial aplicada",
-    summary: "Orientación al programa, nuevo modelo de vida y trabajo, y comunicación eficaz con la IA.",
+    title: "El camino",
+    summary: "Los cinco cursos del camino, en orden: la columna vertebral del programa.",
     subjects: [
-      { title: "Acogida y orientación al programa", character: "Obligatoria", blocks: ["2157c8e46d68b90f"] },
-      { title: "Diseño de vida y apalancamiento con IA", character: "Obligatoria", blocks: ["c1657312e9f6a120", "ea131eb782f49df5"] },
-      { title: "Ingeniería de instrucciones y de contexto", character: "Obligatoria", blocks: ["7444f4de11a6484e", "77f9071e4b6b1cb9"] },
-      { title: "Valor, apalancamiento y activos digitales", character: "Obligatoria", blocks: ["72fa7f4fb842b09f"] },
+      ob("587173b6ef444d97"),
+      ob("7ce5fd0a82b24680"),
+      ob("d4f62babd0414a14"),
+      ob("dd3a1a2910c948dd"),
+      ob("6380e58ae6e24b3d"),
+      ob("54ff1af6571c4cc7"),
     ],
   },
   {
-    title: "Marca personal y estrategia de contenidos",
-    summary: "Construcción de la marca personal, ideación y creación de contenido para redes.",
+    title: "Formación básica",
+    summary: "Las tres grandes inteligencias artificiales: ChatGPT, Gemini y Claude.",
     subjects: [
-      { title: "Estrategia de marca personal y posicionamiento digital", character: "Obligatoria", blocks: ["23759000a330f705", "642ae975b77ff5cf"] },
-      { title: "Estrategia de contenidos para redes sociales", character: "Optativa", blocks: ["bade9a12cf487701", "30f6861403e0247e", "e211ab8e5feda2c6"] },
+      { title: "ChatGPT", character: "Obligatoria", courses: ["634b666d9d194c92"] },
+      { title: "Gemini", character: "Obligatoria", courses: ["cbe0a5b903f3435a", "ccff90975fc24296", "35d7916947c64110", "7a9c3a330d8f4683"] },
+      { title: "Claude", character: "Obligatoria", courses: ["12d4dbce2b844e5b"] },
     ],
   },
+  { title: "Avanzada", summary: "Para ir un paso más allá con la IA.", subjects: [op("ff7acd1dd8934c0f")] },
   {
-    title: "Asistentes y agentes de IA",
-    summary: "ChatGPT, Claude, Gemini y asistentes personalizados que trabajan para tu negocio.",
-    subjects: [
-      { title: "ChatGPT aplicado al negocio y asistentes GPT", character: "Optativa", blocks: ["c2e692336e5b87d6", "f3e5d69d4cafcd7f"] },
-      { title: "Uso avanzado de Claude", character: "Optativa", blocks: ["e13bec7cf0dcf8fa", "486668ed0840654b"] },
-      { title: "Asistentes personalizados: Gems, skills y Pickaxe", character: "Optativa", blocks: ["6ad9b68cea18ceaf", "a402d78c1f3eee52", "261d34dcf58c555c"] },
-      { title: "Empleados virtuales de IA para el negocio", character: "Optativa", blocks: ["0c60e72e5c7999ae"] },
-    ],
+    title: "Monetización",
+    summary: "Ganar dinero con lo que sabes y con la IA, y cuidar tu foco.",
+    subjects: [op("0ebac5164a964ba3"), op("7075847a1d5240c0"), op("1dc5ff91aa9447d2"), op("d7a796065b5e4ee7")],
   },
-  {
-    title: "Ecosistema de inteligencia artificial de Google",
-    summary: "Gemini, NotebookLM, Workspace, Opal, Spark y el resto de herramientas de Google.",
-    subjects: [
-      { title: "Herramientas de IA de Google para la productividad", character: "Optativa", blocks: ["145c2b3c06642b15", "989fa6c6a06f9189", "88b343d6322ad502"] },
-      { title: "NotebookLM: investigación, mapas y pódcast", character: "Optativa", blocks: ["f55bf0bbb4529bf2", "1a1c258455d021a0"] },
-      { title: "Automatizaciones sin código con Google Opal", character: "Optativa", blocks: ["32b159ef49c0a79c"] },
-      { title: "Agentes autónomos con Gemini Spark", character: "Optativa", blocks: ["830a0537bf5902e9"] },
-    ],
-  },
-  {
-    title: "Desarrollo de software y web con IA",
-    summary: "Programar aplicaciones y webs con agentes de IA, sin ser programador.",
-    subjects: [
-      { title: "Desarrollo de aplicaciones con Google Antigravity", character: "Optativa", blocks: ["c1d2e72358174a3d", "454305132540f1d0", "bc361e8499510c8f", "8063f00958e276f3"] },
-      { title: "Desarrollo web y de aplicaciones asistido por IA", character: "Optativa", blocks: ["04bc56d40666553f", "7de085fb37656c3f", "91acc1aee8225b99"] },
-      { title: "Diseño web profesional y principios de interfaz", character: "Optativa", blocks: ["9b5042254228abb9"] },
-    ],
-  },
-  {
-    title: "Producción creativa y audiovisual con IA",
-    summary: "Imagen, vídeo, avatares, edición, música y diseño con herramientas generativas.",
-    subjects: [
-      { title: "Imagen generativa y recursos visuales", character: "Obligatoria", blocks: ["77f25c52aa7ff1c4", "53c2ad9b800841ca", "1966388d07abfc1b"] },
-      { title: "Generación de vídeo con IA", character: "Obligatoria", blocks: ["7f525054386065af", "9a960c960f08bfd1"] },
-      { title: "Producción audiovisual con Higgsfield", character: "Optativa", blocks: ["21906e93a13e4796"] },
-      { title: "Avatares digitales para vídeo", character: "Optativa", blocks: ["914881ad40a60977"] },
-      { title: "Edición y reutilización de vídeo", character: "Obligatoria", blocks: ["18ce57b95d03214b", "454e1009b8839615"] },
-      { title: "Composición musical con IA", character: "Obligatoria", blocks: ["9803709c5b008caa"] },
-      { title: "Diseño arquitectónico asistido por IA", character: "Optativa", blocks: ["778de84562760db2"] },
-    ],
-  },
-  {
-    title: "Automatización de procesos empresariales",
-    summary: "Agentes y flujos automáticos con n8n y soluciones listas para negocios.",
-    subjects: [
-      { title: "Automatización y agentes de IA con n8n", character: "Obligatoria", blocks: ["20a1a84163572849", "9c03f4643c5e1882"] },
-      { title: "Automatizaciones esenciales para la empresa", character: "Optativa", blocks: ["6c92fefcfbd90687", "ee561f62e921962d", "bee23695f67c431a", "b59ecc7492cc2414", "83ee767ed73d0b29"] },
-      { title: "Soluciones automatizadas para negocios locales", character: "Optativa", blocks: ["b3b5daaef7c45de6", "f4d7e7f29887c808", "6d1fad36497abdef", "38021ba805011a7c"] },
-    ],
-  },
-  {
-    title: "Estrategia comercial, ventas y monetización",
-    summary: "Del primer ingreso al sistema de ventas: cliente, oferta, proceso de venta y embudos.",
-    subjects: [
-      { title: "Fundamentos de la generación de ingresos", character: "Obligatoria", blocks: ["aa07ec60046b1df4"] },
-      { title: "Cliente, oferta y proceso de venta", character: "Obligatoria", blocks: ["0afd4c8925728d68", "b0b21c07fc1c0092", "44a7f3d235c7d168"] },
-      { title: "Sistema de ventas: aplicación práctica", character: "Obligatoria", blocks: ["4a7b23df2d3ba2f6", "c1074659d4797411"] },
-      { title: "Embudos de venta y fidelización de clientes", character: "Optativa", blocks: ["5e1cbd76a2ec3290"] },
-      { title: "Monetización del conocimiento y venta con IA", character: "Optativa", blocks: ["ac5f53ca3a0ed052", "7ea6d2f20c8b139c"] },
-      { title: "Lecturas de negocio, ventas y riqueza", character: "Optativa", blocks: ["aaa684b4c614b2d2", "27a4638fb4cc5ecd"] },
-    ],
-  },
-  {
-    title: "Finanzas, fiscalidad y movilidad internacional",
-    summary: "Patrimonio personal, impuestos, sociedades en EE. UU. y residencia fiscal.",
-    subjects: [
-      { title: "Gestión e inversión del patrimonio personal", character: "Obligatoria", blocks: ["54919d1d768d8ff9", "11ad84ee908d6059"] },
-      { title: "Fiscalidad para autónomos y pequeños negocios", character: "Optativa", blocks: ["37e591b68487054e"] },
-      { title: "Constitución y gestión de una LLC en Estados Unidos", character: "Optativa", blocks: ["3a8524756debb1f3"] },
-      { title: "Residencia fiscal internacional", character: "Optativa", blocks: ["c31d5498025fcc04"] },
-    ],
-  },
-  {
-    title: "Bienestar, productividad y desarrollo personal",
-    summary: "Enfoque profesional, salud y filosofía de vida.",
-    subjects: [
-      { title: "Foco y especialización profesional", character: "Optativa", blocks: ["def60db2798f853e"] },
-      { title: "Nutrición y longevidad", character: "Optativa", blocks: ["1458aaaf092bac51"] },
-      { title: "Filosofía japonesa aplicada al bienestar", character: "Optativa", blocks: ["9e10e78218f6c855", "ea453d8070f9abea"] },
-    ],
-  },
-  {
-    title: "Seminarios, conferencias y comunidad",
-    summary: "Clases en directo, conferencias, actualidad de la IA, mentoría y vida en comunidad.",
-    subjects: [
-      { title: "Seminario semanal en directo", character: "Complementaria", blocks: ["8772cdea200d7af0", "0b4fc4654cdd50df", "2f334a575c6ecd77"] },
-      { title: "Ciclo de conferencias con profesionales", character: "Complementaria", blocks: ["95da03bbc9c41a30", "e45f7aaacde52e74"] },
-      { title: "Actualidad de la inteligencia artificial", character: "Complementaria", blocks: ["194af1a3593c6c45", "9c4f160a80b920f2"] },
-      { title: "Comunidad: trabajo en grupo, casos de éxito y encuentros", character: "Complementaria", blocks: ["e36dd807e15e31ea", "9508545f81f59498", "81a201b1df8b4ac4", "81815b4d95724b72"] },
-      { title: "Mentoría individual", character: "Complementaria", blocks: ["9bd58b8b0773ad9f"] },
-      { title: "Hotel Leaders Club: dirección hotelera con IA", character: "Complementaria", blocks: ["2f00da69cf673d5d"] },
-      { title: "Programa de segundo año", character: "Complementaria", blocks: ["ccf813dada0324dd"] },
-    ],
-  },
+  { title: "Audiovisual", summary: "Imagen, vídeo y contenido para redes con IA.", subjects: [op("89d12381368c404e"), op("f7fef6471cd94bdb"), op("8711416bb25d4d80")] },
+  { title: "Ventas", summary: "Vender con IA y convertir desconocidos en clientes.", subjects: [op("fc51934250d14fb0"), op("d49c7cd7b8e14d9b")] },
+  { title: "Diseño", summary: "Diseño web e interfaces con aspecto profesional.", subjects: [op("f6ac1ce289ab4cbc")] },
+  { title: "Automatizaciones", summary: "Que la máquina trabaje por ti.", subjects: [op("80e9e0a25fdf4d18"), op("c20590ba75024649")] },
 ];
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"];
@@ -163,30 +93,44 @@ const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/
  */
 export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: boolean): Promise<MasterModule[]> => {
   const visible = new Set(visibleCourses);
-  const [mods, lessons] = await Promise.all([
+  const [mods, lessons, courseRows] = await Promise.all([
     db.prepare("SELECT id, course_id, title, position FROM modules ORDER BY position, id").all() as Promise<Omit<Module, "lessons">[]>,
     db
       .prepare(
         `SELECT id, course_id, module_id, title, position, video_url, published FROM lessons ${isAdmin ? "" : "WHERE published = 1"} ORDER BY position, id`
       )
       .all() as Promise<LightLesson[]>,
+    db.prepare("SELECT id, title, shelf FROM courses ORDER BY position, id").all() as Promise<{ id: string; title: string; shelf: string | null }[]>,
   ]);
+  const courseById = new Map(courseRows.map((c) => [c.id, c]));
+  /** Los bloques de unos cursos, curso a curso y en su orden. */
+  const blocksOf = (ids: string[]) => ids.flatMap((id) => mods.filter((m) => m.course_id === id).map((m) => m.id));
   const byModule = new Map<string, LightLesson[]>();
   for (const l of lessons) (byModule.get(l.module_id) ?? byModule.set(l.module_id, []).get(l.module_id)!).push(l);
   const modById = new Map(mods.map((m) => [m.id, m]));
   const seen = new Set<string>(); // lecciones ya puestas (por vídeo o por título): las copias salen una vez
   const used = new Set<string>();
 
-  const unitOf = (blockId: string): MasterUnit | null => {
+  /** Las unidades de una asignatura. Un curso del plan que es copia entera de otro (p. ej. 21 Peldaños, que también
+   *  está en el camino 05) sale igualmente en su apartado, con todas sus lecciones. */
+  const unitsOf = (s: SubjectDef): MasterUnit[] => {
+    const ids = [...(s.blocks ?? []), ...blocksOf(s.courses ?? [])];
+    const units = ids.map((b) => unitOf(b)).filter((u): u is MasterUnit => !!u);
+    if (units.length || !s.courses?.length || s.blocks?.length) return units;
+    return ids.map((b) => unitOf(b, true)).filter((u): u is MasterUnit => !!u);
+  };
+  const unitOf = (blockId: string, force = false): MasterUnit | null => {
     const m = modById.get(blockId);
     if (!m || !visible.has(m.course_id)) return null;
     used.add(blockId);
-    const ls = (byModule.get(blockId) ?? []).filter((l) => {
+    const all = byModule.get(blockId) ?? [];
+    let ls = all.filter((l) => {
       const keys = [l.video_url ? `v:${l.video_url}` : "", `t:${norm(l.title)}`].filter(Boolean);
       if (keys.some((k) => seen.has(k))) return false;
       keys.forEach((k) => seen.add(k));
       return true;
     });
+    if (!ls.length && force) ls = all;
     if (!ls.length) return null;
     return {
       ...m,
@@ -197,7 +141,11 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
 
   const build = (defs: SubjectDef[], mi: number) =>
     defs
-      .map((s) => ({ ...s, units: s.blocks.map(unitOf).filter((u): u is MasterUnit => !!u) }))
+      .map((s) => ({
+        ...s,
+        title: s.title ?? (s.courses?.[0] ? (masterCourseTitle(s.courses[0]) ?? courseById.get(s.courses[0])?.title ?? "Asignatura") : "Asignatura"),
+        units: unitsOf(s),
+      }))
       .filter((s) => s.units.length)
       .map((s, k) => ({
         code: `M${mi}.${String(k + 1).padStart(2, "0")}`,
@@ -212,17 +160,22 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
     const subjects = build(m.subjects, out.length + 1);
     if (subjects.length) out.push({ roman: roman(out.length + 1), title: m.title, summary: m.summary, subjects });
   });
-  // Bloques que no están en el plan (p. ej. creados después): al final, agrupados por su curso
+  // Cursos que no están en el plan (o creados después): al final, un módulo por apartado y una asignatura por curso
   const leftovers = new Map<string, string[]>();
-  for (const m of mods) if (!used.has(m.id) && visible.has(m.course_id)) (leftovers.get(m.course_id) ?? leftovers.set(m.course_id, []).get(m.course_id)!).push(m.id);
-  if (leftovers.size) {
-    const defs = [...leftovers].map(([courseId, blocks]) => ({
-      title: masterCourseTitle(courseId) ?? "Otras sesiones",
-      character: "Optativa" as Character,
-      blocks,
+  for (const c of courseRows) {
+    if (!visible.has(c.id) || !mods.some((m) => m.course_id === c.id && !used.has(m.id))) continue;
+    const shelf = c.shelf?.trim() || "Otras asignaturas";
+    (leftovers.get(shelf) ?? leftovers.set(shelf, []).get(shelf)!).push(c.id);
+  }
+  for (const [shelf, ids] of leftovers) {
+    const defs = ids.map((id) => ({
+      character: "Complementaria" as Character,
+      blocks: mods.filter((m) => m.course_id === id && !used.has(m.id)).map((m) => m.id),
+      title: masterCourseTitle(id) ?? courseById.get(id)?.title,
     }));
     const subjects = build(defs, out.length + 1);
-    if (subjects.length) out.push({ roman: roman(out.length + 1), title: "Otras asignaturas", summary: "", subjects });
+    const summary = shelf === "Biblioteca" ? "Todo lo demás para seguir aprendiendo: directos, comunidad, finanzas, bienestar y herramientas." : "";
+    if (subjects.length) out.push({ roman: roman(out.length + 1), title: shelf, summary, subjects });
   }
   return out;
 });

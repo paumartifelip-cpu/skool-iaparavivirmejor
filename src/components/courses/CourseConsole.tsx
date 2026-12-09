@@ -45,6 +45,15 @@ export default function CourseConsole({
   const focus = courses.find((c) => c.id === focusId) ?? start;
   const shown = filter === "todos" ? courses : courses.filter((c) => stateOf(c) === filter);
   const count = (f: Exclude<Filter, "todos">) => courses.filter((c) => stateOf(c) === f).length;
+  // Por bloques (el apartado de cada curso), en el orden de los cursos: el camino, formación básica, …, Biblioteca
+  const groups = useMemo(() => {
+    const m = new Map<string, Item[]>();
+    for (const c of shown) {
+      const name = c.shelf?.trim() || "Biblioteca";
+      (m.get(name) ?? m.set(name, []).get(name)!).push(c);
+    }
+    return [...m].map(([name, items]) => ({ name, items }));
+  }, [shown]);
   const finished = count("hecho");
 
   function hover(c: Item) {
@@ -138,8 +147,20 @@ export default function CourseConsole({
           })}
         </ul>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((c) => {
+        <div className="mt-8 space-y-14">
+          {groups.map((g, gi) => (
+            <section key={g.name} id={`bloque-${gi + 1}`} className="scroll-mt-24">
+              <div className="mb-5 flex items-end justify-between gap-4 border-b border-black/[.08] pb-3">
+                <div>
+                  <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-mute">Bloque {String(gi + 1).padStart(2, "0")}</p>
+                  <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">{g.name}</h2>
+                </div>
+                <span className="pb-1 text-[14px] text-mute">
+                  {g.items.length} {g.items.length === 1 ? "curso" : "cursos"}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {g.items.map((c) => {
             const pct = pctOf(c);
             const tile = (
               <>
@@ -189,6 +210,9 @@ export default function CourseConsole({
               </Link>
             );
           })}
+              </div>
+            </section>
+          ))}
         </div>
       )}
 
