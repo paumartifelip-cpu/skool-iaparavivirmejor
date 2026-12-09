@@ -7,10 +7,10 @@ import { TEAMS, type TeamId } from "@/lib/game/vm-rules";
 
 /** Las 4 secciones del juego. Cada pantalla vive dentro de una (docs/juego-vuelta-al-mundo.md, 9.0). */
 const TABS = [
-  { id: "jugar", name: "Jugar", emoji: "⚔️", href: "/juego", also: ["/juego/ataque", "/juego/defender", "/juego/como", "/juego/admin"] },
-  { id: "equipo", name: "Mis personajes", emoji: "🃏", href: "/juego/personajes", also: [] },
-  { id: "tienda", name: "Tienda", emoji: "🛒", href: "/juego/tienda", also: ["/juego/ciudad"] },
-  { id: "objetivos", name: "Objetivos", emoji: "🎯", href: "/juego/objetivos", also: ["/juego/retos", "/juego/pasaporte", "/logros"] },
+  { id: "jugar", name: "Jugar", href: "/juego", also: ["/juego/ataque", "/juego/defender", "/juego/como", "/juego/admin"] },
+  { id: "equipo", name: "Mis personajes", href: "/juego/personajes", also: [] },
+  { id: "tienda", name: "Tienda", href: "/juego/tienda", also: ["/juego/ciudad"] },
+  { id: "objetivos", name: "Objetivos", href: "/juego/objetivos", also: ["/juego/retos", "/juego/pasaporte", "/logros"] },
 ] as const;
 
 const sectionOf = (path: string) =>
@@ -25,9 +25,8 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
           <Link
             key={t.id}
             href={t.href}
-            className={`relative flex items-center gap-2 rounded-full px-4 py-2 text-[15px] font-medium transition sm:px-5 ${current === t.id ? "vm-white" : "text-white/70 hover:text-white"}`}
+            className={`relative flex items-center rounded-full px-4 py-2 text-[15px] font-medium transition sm:px-5 ${current === t.id ? "vm-white" : "text-white/70 hover:text-white"}`}
           >
-            <span aria-hidden>{t.emoji}</span>
             {t.name}
             {t.id === "objetivos" && claimable && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#ff453a] shadow-[0_0_10px_#ff453a]" aria-label="Premio por reclamar" />}
           </Link>
