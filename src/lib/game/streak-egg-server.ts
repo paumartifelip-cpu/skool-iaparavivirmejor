@@ -2,7 +2,7 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { db, tx } from "@/lib/core/db";
 import { streakOf } from "@/lib/rewards/achievements";
-import { EGG_REWARDS, type EggReward, type EggTier, type EggVisualState } from "@/lib/game/streak-egg";
+import { EGG_REWARDS, type EggReward, type EggStage, type EggTier, type EggVisualState } from "@/lib/game/streak-egg";
 
 /**
  * Duración y rareza secretas del huevo número `k` (1, 2, 3…) dentro de una racha (`runStart`).
@@ -63,14 +63,15 @@ export async function eggStateOf(userId: string): Promise<EggVisualState> {
   }
   const runStart = s.days[s.current - 1];
   const { hatched, current } = evaluateRun(userId, runStart, s.current);
-  // Si hoy justo se completó un huevo (remaining === 0), mostramos ese huevo recién abierto
+  // Si hoy justo se completó un huevo (remaining === 0), mostramos ese huevo recién abierto (fase 9)
   if (current.daysInEgg === 0 && hatched.length > 0) {
     const last = hatched[hatched.length - 1];
     const scale = Math.min(1.16, 0.78 + last.target * 0.022);
-    return { stage: 3, scale, daysInEgg: last.target, hatchedToday: last.reward };
+    return { stage: 9, scale, daysInEgg: last.target, hatchedToday: last.reward };
   }
   const ratio = current.daysInEgg / current.target;
-  const stage: 0 | 1 | 2 = ratio >= 0.72 ? 2 : ratio >= 0.35 ? 1 : 0;
+  // 8 fases intermedias de agrietado (1..8) repartidas automáticamente según la duración secreta de este huevo
+  const stage = Math.min(8, Math.max(1, Math.round(ratio * 8))) as EggStage;
   // Crece físicamente cada día que aguanta sin romperse (los gigantes se ven enormes)
   const scale = Math.min(1.16, 0.76 + current.daysInEgg * 0.024);
   return { stage, scale, daysInEgg: current.daysInEgg, hatchedToday: null };

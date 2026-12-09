@@ -44,9 +44,11 @@ export const EGG_REWARDS: Record<EggTier, EggReward> = {
   },
 };
 
+export type EggStage = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+
 export type EggVisualState = {
-  /** 0 = intacto, 1 = primeras grietas, 2 = muy agrietado con ojitos asomando, 3 = abierto hoy */
-  stage: 0 | 1 | 2 | 3;
+  /** 0 = intacto, 1..8 = grietas progresivas hasta que asoman ojos y patitas, 9 = abierto hoy */
+  stage: EggStage;
   /** Escala visual del huevo (crece cada día que aguanta sin romperse). */
   scale: number;
   /** Cuántos días lleva incubándose el huevo actual (nunca se dice cuántos faltan). */
@@ -55,8 +57,8 @@ export type EggVisualState = {
   hatchedToday: EggReward | null;
 };
 
-export function eggStageCopy(stage: 0 | 1 | 2 | 3, daysInEgg: number): { title: string; subtitle: string } {
-  if (stage === 3) {
+export function eggStageCopy(stage: EggStage, daysInEgg: number): { title: string; subtitle: string } {
+  if (stage === 9) {
     return {
       title: "¡El huevo se ha abierto!",
       subtitle: "Algo ha salido del cascarón. Entra en Mis personajes para abrir tu premio.",
@@ -68,20 +70,32 @@ export function eggStageCopy(stage: 0 | 1 | 2 | 3, daysInEgg: number): { title: 
       subtitle: "Haz una lección o juega hoy para empezar a incubarlo. Nadie sabe cuánto tardará en romperse.",
     };
   }
-  if (stage === 0) {
+  if (stage <= 2) {
     return {
-      title: "Empieza a crecer",
-      subtitle: "Todavía no tiene grietas, pero se nota calentito. Cuanto más crezca antes de romperse, mejor será lo que salga.",
+      title: "Empieza a agrietarse",
+      subtitle: "Se ven las primeras grietas muy finas. Cuanto más crezca antes de romperse, mejor será lo que salga.",
     };
   }
-  if (stage === 1) {
+  if (stage <= 4) {
     return {
-      title: "Aparecen las primeras grietas",
-      subtitle: "Algo se está formando dentro. Sigue con tu racha cada día para ver hasta dónde crece.",
+      title: "Brilla por dentro",
+      subtitle: "Las grietas se extienden y empieza a salir una luz cálida del interior. Sigue con tu racha.",
+    };
+  }
+  if (stage === 5) {
+    return {
+      title: "Se ha soltado un trocito",
+      subtitle: "Ya se intuye algo peludo dentro del huevo… cada día está más cerca.",
+    };
+  }
+  if (stage <= 7) {
+    return {
+      title: "¡Te está mirando desde dentro!",
+      subtitle: "Asoman los ojitos por la grieta y el huevo se mueve… ¡no cortes la racha ahora!",
     };
   }
   return {
-    title: "¡Algo se mueve dentro!",
-    subtitle: "Brilla por las grietas y parece a punto de romperse… ¡no cortes la racha ahora!",
+    title: "¡Está a punto de estallar!",
+    subtitle: "La tapa se levanta y ya agarra el borde con las patitas. Puede abrirse en cualquier momento.",
   };
 }

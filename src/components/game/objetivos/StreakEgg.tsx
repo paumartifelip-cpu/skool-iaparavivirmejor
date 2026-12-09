@@ -1,11 +1,17 @@
 import Link from "next/link";
-import { eggStageCopy, type EggVisualState } from "@/lib/game/streak-egg";
+import { eggStageCopy, type EggStage, type EggVisualState } from "@/lib/game/streak-egg";
 
-const STAGE_IMG: Record<0 | 1 | 2 | 3, string> = {
+const STAGE_IMG: Record<EggStage, string> = {
   0: "/seed/egg/stage-0.jpg",
   1: "/seed/egg/stage-1.jpg",
   2: "/seed/egg/stage-2.jpg",
   3: "/seed/egg/stage-3.jpg",
+  4: "/seed/egg/stage-4.jpg",
+  5: "/seed/egg/stage-5.jpg",
+  6: "/seed/egg/stage-6.jpg",
+  7: "/seed/egg/stage-7.jpg",
+  8: "/seed/egg/stage-8.jpg",
+  9: "/seed/egg/stage-9.jpg",
 };
 
 /**
@@ -15,7 +21,7 @@ const STAGE_IMG: Record<0 | 1 | 2 | 3, string> = {
 export default function StreakEgg({ state, hatchedCount }: { state: EggVisualState; hatchedCount: number }) {
   const { stage, scale, daysInEgg, hatchedToday } = state;
   const copy = eggStageCopy(stage, daysInEgg);
-  const wobble = stage === 2;
+  const wobble = stage >= 6 && stage <= 8;
 
   return (
     <div className="bg-white p-6 sm:p-8">
