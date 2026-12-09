@@ -334,6 +334,11 @@ export const BADGES: Record<string, { name: string; emoji: string }> = {
   guitarra: { name: "Rockero", emoji: "🎸" },
   dragon: { name: "Dragón", emoji: "🐉" },
   estrella: { name: "Estrella fugaz", emoji: "🌠" },
+  // Solo con los templos de la racha (no se venden)
+  laurel: { name: "Laurel de Apolo", emoji: "🌿" },
+  tridente: { name: "Tridente", emoji: "🔱" },
+  luna: { name: "Luna de Artemisa", emoji: "🌙" },
+  zeus: { name: "Rayo de Zeus", emoji: "🌩️" },
   // Solo se consiguen con logros (no se venden)
   astuto: { name: "Astuto", emoji: "🦊" },
   brujula: { name: "Vuelta al mundo", emoji: "🧭" },

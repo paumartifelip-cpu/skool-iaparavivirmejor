@@ -4,7 +4,7 @@ import { schoolDay } from "@/lib/core/today";
 import { weekKey } from "@/lib/rewards/quests";
 
 /** Monedas que llegan por el juego y no cuentan para las clasificaciones (sí para el nivel). */
-export const NOT_RANKED = "('pasaporte', 'league', 'pique', 'season', 'season_final', 'pandilla', 'bienvenida', 'sbc', 'weekly_reward', 'totw', 'division', 'once', 'equipo', 'mundo')";
+export const NOT_RANKED = "('pasaporte', 'league', 'pique', 'season', 'season_final', 'pandilla', 'bienvenida', 'sbc', 'weekly_reward', 'totw', 'division', 'once', 'equipo', 'mundo', 'templo')";
 
 /** Hora del servidor al pintar la página (para que los contadores coincidan con el navegador). */
 export const serverTime = () => Date.now();

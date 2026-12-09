@@ -12,12 +12,13 @@ import { touchUser } from "@/lib/community/social";
 import { xpOf } from "@/lib/game/game-rank";
 import { pendingNotices, syncUnlocks, welcomeBack } from "@/lib/game/unlocks";
 import { shouldCheckProgress } from "@/lib/core/progress-check";
+import { checkTemples } from "@/lib/game/temples-server";
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   // Primero lo que apunta cosas (día, regalos, logros, desbloqueos); luego se lee todo a la vez.
   if (await touchUser(user.id)) await welcomeBack(user.id);
-  if (await shouldCheckProgress(user.id)) await Promise.all([checkAchievements(user.id), syncUnlocks(user)]);
+  if (await shouldCheckProgress(user.id)) await Promise.all([checkAchievements(user.id), syncUnlocks(user), checkTemples(user.id)]);
   const [notices, celebrations, streak] = await Promise.all([
     pendingNotices(user.id),
     pendingCelebrations(user.id, xpOf(user.id)),

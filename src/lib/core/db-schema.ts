@@ -5,7 +5,7 @@
 import { charId, charImage, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 15;
+export const SCHEMA_VERSION = 16;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -556,6 +556,17 @@ CREATE TABLE IF NOT EXISTS vm_city_claim (
 CREATE TABLE IF NOT EXISTS vm_album_claim (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
   day TEXT NOT NULL
+);
+-- Racha: los templos terminados (uno cada 30 días seguidos). run_start = primer día de esa racha, k = 1, 2… dentro de ella;
+-- n = su número en tu colección (0 = el primero). Se quedan aunque luego se rompa la racha.
+CREATE TABLE IF NOT EXISTS streak_temples (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+  run_start TEXT NOT NULL,
+  k BIGINT NOT NULL,
+  n BIGINT NOT NULL,
+  temple TEXT NOT NULL,
+  finished_at TEXT NOT NULL DEFAULT datetime('now'),
+  PRIMARY KEY (user_id, run_start, k)
 );
 CREATE TABLE IF NOT EXISTS path_open (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
