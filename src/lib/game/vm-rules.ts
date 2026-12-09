@@ -281,14 +281,14 @@ export type GameChar = { slug: string; name: string; tier: Tier; ability: Abilit
 export const GAME_CHARACTERS: GameChar[] = [
   // Normales: ayudan un poco
   { slug: "pepe-seta", name: "Pepe Seta", tier: "comun", ability: "botin", value: 2, emoji: "🍄", image: "webp" },
-  { slug: "ramiro-todo", name: "Ramiro Todo", tier: "comun", ability: "vista", value: 3, emoji: "🔭" },
+  { slug: "ramiro-todo", name: "Ramiro Todo", tier: "comun", ability: "vista", value: 3, emoji: "🔭", image: "webp" },
   { slug: "paco-ciencia", name: "Paco Ciencia", tier: "comun", ability: "tiempo", value: 36, emoji: "🧪", image: "webp" },
   { slug: "juan-todos", name: "Juan Todos", tier: "comun", ability: "equipo", value: 1, emoji: "🤝", image: "webp" },
-  { slug: "tic-tac", name: "Tic Tac", tier: "comun", ability: "reloj", value: 3, emoji: "⏰" },
-  { slug: "madru-gada", name: "Madru Gada", tier: "comun", ability: "madrugador", value: 5, emoji: "🌅" },
+  { slug: "tic-tac", name: "Tic Tac", tier: "comun", ability: "reloj", value: 3, emoji: "⏰", image: "webp" },
+  { slug: "madru-gada", name: "Madru Gada", tier: "comun", ability: "madrugador", value: 5, emoji: "🌅", image: "webp" },
   { slug: "dani-dado", name: "Dani Dado", tier: "comun", ability: "dado", value: 20, emoji: "🎲", image: "webp" },
-  { slug: "imanol", name: "Imanol", tier: "comun", ability: "iman", value: 25, emoji: "🧲" },
-  { slug: "vigi-lante", name: "Vigi Lante", tier: "comun", ability: "vigia", value: 1, emoji: "👀" },
+  { slug: "imanol", name: "Imanol", tier: "comun", ability: "iman", value: 25, emoji: "🧲", image: "webp" },
+  { slug: "vigi-lante", name: "Vigi Lante", tier: "comun", ability: "vigia", value: 1, emoji: "👀", image: "webp" },
   { slug: "burli-ta", name: "Burli Ta", tier: "comun", ability: "burla", value: 3, emoji: "😜", image: "webp" },
   // Plata
   { slug: "lola-pista", name: "Lola Pista", tier: "plata", ability: "quitar", value: 1, emoji: "🔎" },
@@ -319,7 +319,9 @@ export const GAME_CHARACTERS: GameChar[] = [
 ];
 /** El id de su fila en la tabla de personajes. */
 export const charId = (slug: string) => `esp-${slug}`;
-export const charImage = (c: GameChar) => `/seed/personajes/${c.slug}.${c.image ?? "svg"}`;
+/** `?v=` cambia cuando se renuevan los dibujos, para que nadie vea la imagen vieja de caché. */
+export const CHAR_IMAGES_V = 2;
+export const charImage = (c: GameChar) => `/seed/personajes/${c.slug}.${c.image ?? "svg"}?v=${CHAR_IMAGES_V}`;
 export const GAME_CHAR: Record<string, GameChar> = Object.fromEntries(GAME_CHARACTERS.map((c) => [charId(c.slug), c]));
 
 /** Si te sale uno que ya tienes: monedas al momento (5.4). */
