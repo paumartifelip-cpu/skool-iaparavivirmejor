@@ -22,10 +22,75 @@ const TIER: Record<string, { name: string; color: string }> = {
  * Abrir el cofre gratis a pantalla completa: el cofre entra, tiembla cada vez más con la luz creciendo,
  * revienta con un destello y aparece el premio en grande. Mientras tiembla, `prize` es null (aún llega del servidor).
  */
+/** El cofre dibujado: cuerpo de madera con herrajes dorados y la tapa aparte, que se abre hacia atrás. */
+function Chest({ open, color }: { open: boolean; color: string }) {
+  return (
+    <div className="relative h-[230px] w-[270px]">
+      {open && <div className="chest-beam pointer-events-none absolute bottom-[110px] left-1/2 h-[70vh] w-[210px]" style={{ background: `linear-gradient(to top, ${color}, transparent)` }} />}
+      {/* Tapa abierta (se ve su cara de dentro, inclinada hacia atrás): crece desde la bisagra */}
+      <svg
+        viewBox="0 0 300 110"
+        className="absolute left-[-15px] top-[-10px] h-[110px] w-[300px] transition-transform duration-500"
+        style={{ transformOrigin: "50% 100%", transform: open ? "scaleY(1)" : "scaleY(0)", transitionDelay: open ? "180ms" : "0ms", transitionTimingFunction: "cubic-bezier(.3,1.7,.5,1)" }}
+        aria-hidden
+      >
+        <path d="M23 104 L4 18 C40 4 260 4 296 18 L277 104 Z" fill="#4a2409" stroke="#3a1a06" strokeWidth="4" />
+        <path d="M30 96 L14 24 C50 12 250 12 286 24 L270 96 Z" fill="#6b3512" />
+        <path d="M4 18 C40 4 260 4 296 18 L292 30 C256 18 44 18 8 30 Z" fill="url(#cg)" stroke="#6b4508" strokeWidth="2" />
+        <path d="M23 104 L277 104 L274 92 L26 92 Z" fill="url(#cg)" stroke="#6b4508" strokeWidth="2" />
+      </svg>
+      {/* Cuerpo */}
+      <svg viewBox="0 0 270 140" className="absolute bottom-0 left-0 h-[140px] w-[270px]" aria-hidden>
+        <defs>
+          <linearGradient id="cw" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#a35a24" />
+            <stop offset="1" stopColor="#5e2f10" />
+          </linearGradient>
+          <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ffe27a" />
+            <stop offset=".5" stopColor="#f0b323" />
+            <stop offset="1" stopColor="#a8700c" />
+          </linearGradient>
+        </defs>
+        <rect x="8" y="6" width="254" height="128" rx="12" fill="url(#cw)" stroke="#3a1a06" strokeWidth="4" />
+        <path d="M14 50h242M14 92h242" stroke="#4a2409" strokeWidth="3" opacity=".6" />
+        <rect x="8" y="4" width="254" height="14" rx="5" fill="url(#cg)" stroke="#6b4508" strokeWidth="2" />
+        <rect x="34" y="6" width="22" height="128" fill="url(#cg)" stroke="#6b4508" strokeWidth="2" />
+        <rect x="214" y="6" width="22" height="128" fill="url(#cg)" stroke="#6b4508" strokeWidth="2" />
+        <rect x="8" y="120" width="254" height="14" rx="5" fill="url(#cg)" stroke="#6b4508" strokeWidth="2" />
+        {/* Cerradura */}
+        <rect x="113" y="14" width="44" height="50" rx="8" fill="url(#cg)" stroke="#6b4508" strokeWidth="2.5" />
+        <circle cx="135" cy="34" r="6" fill="#3a1a06" />
+        <path d="M132 36h6l2 16h-10z" fill="#3a1a06" />
+      </svg>
+      {/* Dentro: un montón de oro que brilla */}
+      <div
+        className="pointer-events-none absolute left-1/2 top-[74px] h-[34px] w-[236px] -translate-x-1/2 rounded-[50%] transition-opacity duration-300"
+        style={{ background: "radial-gradient(ellipse at 50% 40%, #fffbe0 0%, #ffd84a 35%, #e0a010 70%, #8a5a00 100%)", boxShadow: `0 0 50px 18px ${color}`, opacity: open ? 1 : 0, transitionDelay: open ? "150ms" : "0ms" }}
+      />
+      {/* Tapa cerrada: se levanta (se encoge hacia la bisagra) al abrirse */}
+      <div
+        className="absolute left-0 top-[4px] h-[100px] w-[270px] transition-transform duration-200 ease-in"
+        style={{ transformOrigin: "50% 100%", transform: open ? "scaleY(0)" : "scaleY(1)" }}
+      >
+        <svg viewBox="0 0 270 100" className="h-full w-full" aria-hidden>
+          <path d="M8 96 V52 C8 14 60 4 135 4 C210 4 262 14 262 52 V96 Z" fill="url(#cw)" stroke="#3a1a06" strokeWidth="4" />
+          <path d="M14 60 C40 40 230 40 256 60" stroke="#4a2409" strokeWidth="3" fill="none" opacity=".6" />
+          <path d="M34 96 V30 C40 18 50 14 56 13 V96 Z" fill="url(#cg)" stroke="#6b4508" strokeWidth="2" />
+          <path d="M236 96 V30 C230 18 220 14 214 13 V96 Z" fill="url(#cg)" stroke="#6b4508" strokeWidth="2" />
+          <rect x="8" y="84" width="254" height="14" rx="5" fill="url(#cg)" stroke="#6b4508" strokeWidth="2" />
+          <path d="M120 84 h30 v14 a15 15 0 0 1 -30 0 z" fill="url(#cg)" stroke="#6b4508" strokeWidth="2" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 export default function ChestReveal({ prize, next, onClose }: { prize: ChestPrize | null; next: string; onClose: () => void }) {
   const [count, setCount] = useState(0);
   const btn = useRef<HTMLButtonElement>(null);
-  const burst = !!prize; // cuando llega el premio, el cofre revienta
+  const opening = !!prize; // cuando llega el premio, la tapa se abre…
+  const [burst, setBurst] = useState(false); // …y un momento después sale el premio
 
   // La página de debajo se queda quieta mientras está abierto
   useEffect(() => {
@@ -42,7 +107,8 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
   // Cuando llega el premio: destello y, si son monedas, el contador sube de 0 a lo ganado
   useEffect(() => {
     if (!prize) return;
-    const t0 = performance.now();
+    const show = setTimeout(() => setBurst(true), 1100);
+    const t0 = performance.now() + 1100;
     let raf = 0;
     const step = (t: number) => {
       const p = Math.min(1, (t - t0 - 350) / 1100);
@@ -50,8 +116,9 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
       if (p < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
-    const f = setTimeout(() => btn.current?.focus({ preventScroll: true }), 900);
+    const f = setTimeout(() => btn.current?.focus({ preventScroll: true }), 2000);
     return () => {
+      clearTimeout(show);
       cancelAnimationFrame(raf);
       clearTimeout(f);
     };
@@ -69,7 +136,7 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
   return createPortal(
     <div className="fixed inset-0 z-[200] flex h-[100dvh] touch-none flex-col items-center justify-center overflow-hidden bg-[#0b0702] px-6 text-white" role="dialog" aria-modal aria-label="Cofre gratis">
       {/* Rayos de luz que giran: crecen al reventar */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[150vmax] w-[150vmax] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700" style={{ opacity: burst ? 0.6 : 0.18 }}>
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[150vmax] w-[150vmax] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700" style={{ opacity: burst ? 0.6 : opening ? 0.4 : 0.18 }}>
         <div
           className="vm-rays h-full w-full"
           style={{
@@ -103,14 +170,14 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
       )}
 
       {!burst ? (
-        // El cofre, temblando cada vez más
+        // El cofre: tiembla cada vez más y, cuando llega el premio, se para y se abre la tapa
         <div className="relative flex flex-col items-center">
           <div className="vm-enter">
-            <span className="chest-big-shake block text-[min(42vw,200px)] leading-none" style={{ filter: `drop-shadow(0 0 40px ${color})` }}>
-              🎁
-            </span>
+            <div className={opening ? "chest-settle" : "chest-big-shake"} style={{ filter: `drop-shadow(0 0 ${opening ? 50 : 30}px ${color}88)` }}>
+              <Chest open={opening} color={color} />
+            </div>
           </div>
-          <p className="mt-8 text-[15px] font-medium uppercase tracking-[.25em] text-white/60">Abriendo tu cofre…</p>
+          <p className="mt-10 text-[15px] font-medium uppercase tracking-[.25em] text-white/60">{opening ? "¡Se abre!" : "Abriendo tu cofre…"}</p>
         </div>
       ) : (
         prize && (

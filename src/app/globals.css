@@ -170,11 +170,15 @@ button:active:not(:disabled) { transform: scale(0.98); }
 }
 .chest-big-shake { animation: chest-big-shake 1.4s ease-in 0.5s both, chest-big-loop 0.18s linear 1.9s infinite; }
 @keyframes chest-big-loop { 0%, 100% { transform: scale(1.22) rotate(-6deg); } 50% { transform: scale(1.24) rotate(6deg); } }
+@keyframes chest-settle { 0% { transform: scale(1.22); } 40% { transform: scale(1.1) translateY(6px); } 100% { transform: scale(1.15); } }
+.chest-settle { animation: chest-settle .5s ease-out both; }
+@keyframes chest-beam { from { transform: translateX(-50%) scaleY(0); opacity: 0; } to { transform: translateX(-50%) scaleY(1); opacity: .8; } }
+.chest-beam { transform-origin: bottom; animation: chest-beam .6s ease-out .15s both; filter: blur(14px); }
 @keyframes chest-prize-pop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 55% { transform: scale(1.18) rotate(6deg); opacity: 1; } 75% { transform: scale(.95) rotate(-2deg); } 100% { transform: none; } }
 .chest-prize-pop { animation: chest-prize-pop .8s cubic-bezier(.2,.9,.3,1.2) both; }
 @keyframes chest-spark { 0% { transform: translateY(0) scale(1); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-105vh) scale(.3); opacity: 0; } }
 .chest-spark { animation-name: chest-spark; animation-timing-function: ease-out; animation-iteration-count: infinite; }
-@media (prefers-reduced-motion: reduce) { .chest-big-shake, .chest-prize-pop, .chest-spark { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .chest-big-shake, .chest-prize-pop, .chest-spark, .chest-settle, .chest-beam { animation: none; } }
 
 /* «+2 XP» que sube y desaparece */
 @keyframes xp-float {
