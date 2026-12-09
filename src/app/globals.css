@@ -154,6 +154,27 @@ button:active:not(:disabled) { transform: scale(0.98); }
   100% { transform: scale(1.6) rotate(0); opacity: 0.6; }
 }
 .chest-open { display: inline-block; animation: chest-open 0.9s ease-in forwards; }
+/* Cofre a pantalla completa: tiembla cada vez más, el premio sale de golpe y suben chispas */
+@keyframes chest-big-shake {
+  0% { transform: none; }
+  10% { transform: translateX(-3px) rotate(-2deg); }
+  20% { transform: translateX(3px) rotate(2deg); }
+  30% { transform: translateX(-5px) rotate(-4deg) scale(1.03); }
+  40% { transform: translateX(5px) rotate(4deg) scale(1.03); }
+  50% { transform: translateX(-7px) rotate(-6deg) scale(1.06); }
+  60% { transform: translateX(7px) rotate(6deg) scale(1.06); }
+  70% { transform: translateX(-10px) rotate(-8deg) scale(1.1); }
+  80% { transform: translateX(10px) rotate(8deg) scale(1.12); }
+  90% { transform: translateX(-12px) rotate(-10deg) scale(1.16); }
+  100% { transform: translateX(0) rotate(0) scale(1.22); }
+}
+.chest-big-shake { animation: chest-big-shake 1.4s ease-in 0.5s both, chest-big-loop 0.18s linear 1.9s infinite; }
+@keyframes chest-big-loop { 0%, 100% { transform: scale(1.22) rotate(-6deg); } 50% { transform: scale(1.24) rotate(6deg); } }
+@keyframes chest-prize-pop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 55% { transform: scale(1.18) rotate(6deg); opacity: 1; } 75% { transform: scale(.95) rotate(-2deg); } 100% { transform: none; } }
+.chest-prize-pop { animation: chest-prize-pop .8s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes chest-spark { 0% { transform: translateY(0) scale(1); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-105vh) scale(.3); opacity: 0; } }
+.chest-spark { animation-name: chest-spark; animation-timing-function: ease-out; animation-iteration-count: infinite; }
+@media (prefers-reduced-motion: reduce) { .chest-big-shake, .chest-prize-pop, .chest-spark { animation: none; } }
 
 /* «+2 XP» que sube y desaparece */
 @keyframes xp-float {

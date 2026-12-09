@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { openFreeChest } from "@/lib/core/client-actions";
 import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
+import ChestReveal from "./ChestReveal";
 
 type Prizes = readonly { kind: string; name: string; emoji: string }[];
 type Result = Awaited<ReturnType<typeof openFreeChest>>;
@@ -41,6 +42,7 @@ export default function FreeChest({
   const [phase, setPhase] = useState<"idle" | "shaking" | "open">("idle");
   const [result, setResult] = useState<Result | null>(null);
   const [count, setCount] = useState(0);
+  const [show, setShow] = useState(false); // la animación a pantalla completa
   const [, start] = useTransition();
 
   useEffect(() => {
@@ -53,14 +55,15 @@ export default function FreeChest({
   function open() {
     if (!ready || phase !== "idle") return;
     setPhase("shaking");
-    sounds.drumroll(1.1);
-    sounds.riser(1.1);
+    setShow(true);
+    sounds.drumroll(1.9);
+    sounds.riser(1.9);
     haptic([10, 50, 10, 50, 10, 50]);
     start(async () => {
       try {
         const [r] = await Promise.all([
           openFreeChest(),
-          new Promise((res) => setTimeout(res, 1150)),
+          new Promise((res) => setTimeout(res, 2000)),
         ]);
         setResult(r);
         setPhase("open");
@@ -68,12 +71,15 @@ export default function FreeChest({
         if (r.kind === "personaje") {
           sounds.legendary();
           rain(["✨", "⭐", "coin"], 50, 3000);
-          fireworks(8);
+          setTimeout(() => fireworks(8), 400);
         } else if (r.kind === "sobre") {
           sounds.fanfare();
           rain(["🎁", "✨"], 30);
-          fireworks(4);
-        } else sounds.coins();
+          setTimeout(() => fireworks(4), 400);
+        } else {
+          sounds.coins();
+          rain(["coin"], 40, 2500);
+        }
         haptic([30, 40, 60]);
         // Contador que sube de 0 a las monedas ganadas
         const t0 = performance.now();
@@ -87,12 +93,15 @@ export default function FreeChest({
         router.refresh();
       } catch (e) {
         setPhase("idle");
+        setShow(false);
         alert((e as Error).message);
       }
     });
   }
 
   return (
+    <>
+    {show && <ChestReveal prize={phase === "open" ? result : null} next={left((next ?? now) - now)} onClose={() => setShow(false)} />}
     <section className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-[#fff8e1] to-[#ffe9b0] p-6">
       <div className="flex flex-col items-center gap-5 sm:flex-row">
         <button
@@ -196,5 +205,6 @@ export default function FreeChest({
         </div>
       </div>
     </section>
+    </>
   );
 }
