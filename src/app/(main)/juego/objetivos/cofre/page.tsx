@@ -10,7 +10,12 @@ export default async function CofrePage() {
   const o = await objetivosOf();
   const hours = chestHours();
   return (
-    <ObjPage title="Cofre gratis" text={`Cada ${hours} horas tienes un cofre gratis. Ábrelo y te llevas monedas, un sobre o, con suerte, un personaje.`}>
+    <ObjPage
+      title="Cofre gratis"
+      text={`Cada ${hours} horas tienes un cofre gratis. Ábrelo y te llevas monedas, un sobre o, con suerte, un personaje.`}
+      emoji="🎁"
+      accent="linear-gradient(155deg,#f59e0b,#b45309)"
+    >
       {o.shopOpen ? (
         <FreeChest clean serverNow={serverTime()} readyAt={o.chest} prizes={CHEST_PRIZES} hours={hours} />
       ) : (

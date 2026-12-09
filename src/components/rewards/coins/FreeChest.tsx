@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { openFreeChest } from "@/lib/core/client-actions";
 import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
-import ChestReveal, { Chest } from "./ChestReveal";
+import ChestReveal from "./ChestReveal";
 
 type Prizes = readonly { kind: string; name: string; emoji: string }[];
 type Result = Awaited<ReturnType<typeof openFreeChest>>;
@@ -20,6 +20,88 @@ function left(ms: number) {
   return h
     ? `${h} h ${String(m).padStart(2, "0")} min`
     : `${m} min ${String(s % 60).padStart(2, "0")} s`;
+}
+
+/** Cofre 3D ilustrado en paleta cálida (madera, oro y brillo interior) a juego con el Huevo misterioso. */
+function Chest3D({ open, ready }: { open: boolean; ready: boolean }) {
+  return (
+    <svg viewBox="0 0 220 200" className="h-[130px] w-[144px] drop-shadow-[0_14px_24px_rgba(90,50,10,.25)]" aria-hidden>
+      <defs>
+        <radialGradient id="c3-glow" cx="50%" cy="48%" r="48%">
+          <stop offset="0%" stopColor="#ffe066" stopOpacity={open ? 0.85 : ready ? 0.5 : 0.15} />
+          <stop offset="100%" stopColor="#ff9f0a" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="c3-wood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#d07a34" />
+          <stop offset="55%" stopColor="#a95820" />
+          <stop offset="100%" stopColor="#7a3b12" />
+        </linearGradient>
+        <linearGradient id="c3-lid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#e89a4d" />
+          <stop offset="65%" stopColor="#c46d2a" />
+          <stop offset="100%" stopColor="#8c4516" />
+        </linearGradient>
+        <linearGradient id="c3-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fff3b0" />
+          <stop offset="45%" stopColor="#ffd43b" />
+          <stop offset="100%" stopColor="#c97a00" />
+        </linearGradient>
+      </defs>
+
+      {/* Halo cálido */}
+      <circle cx="110" cy="100" r="88" fill="url(#c3-glow)" />
+      {/* Sombra de contacto */}
+      <ellipse cx="110" cy="174" rx="68" ry="12" fill="#4a280a" opacity="0.18" />
+
+      {open ? (
+        <g>
+          {/* Tapa abierta inclinada hacia atrás */}
+          <path d="M 42 78 C 44 40 72 28 110 28 C 148 28 176 40 178 78 Z" fill="url(#c3-lid)" stroke="#7a3b12" strokeWidth="2.5" />
+          <path d="M 68 32 V 76 M 152 32 V 76" stroke="url(#c3-gold)" strokeWidth="10" strokeLinecap="round" />
+          {/* Interior dorado + montón de monedas 3D */}
+          <rect x="44" y="74" width="132" height="24" rx="8" fill="#54270a" />
+          {[
+            [74, 82], [92, 76], [110, 72], [128, 76], [146, 82],
+            [84, 88], [102, 84], [120, 84], [136, 88],
+          ].map(([cx, cy], i) => (
+            <g key={i}>
+              <ellipse cx={cx} cy={cy} rx="11" ry="8" fill="url(#c3-gold)" stroke="#b36b00" strokeWidth="1.5" />
+              <ellipse cx={cx - 2} cy={cy - 2} rx="4" ry="2.2" fill="#fff9db" opacity="0.7" />
+            </g>
+          ))}
+          {/* Destellos dorados */}
+          {[
+            [62, 42, 4], [158, 40, 4.5], [110, 18, 5], [40, 62, 3], [182, 60, 3.5],
+          ].map(([cx, cy, r], i) => (
+            <circle key={i} cx={cx} cy={cy} r={r} fill="#ffe066" />
+          ))}
+        </g>
+      ) : (
+        <g>
+          {/* Tapa redondeada cerrada */}
+          <path d="M 38 96 C 38 56 68 42 110 42 C 152 42 182 56 182 96 Z" fill="url(#c3-lid)" stroke="#7a3b12" strokeWidth="2.5" />
+          {/* Brillo especular en la tapa */}
+          <path d="M 56 64 C 76 52 104 50 132 54" fill="none" stroke="#fff3db" strokeWidth="5" strokeLinecap="round" opacity="0.35" />
+          {/* Bandas de latón dorado */}
+          <path d="M 66 47 V 96 M 154 47 V 96" stroke="url(#c3-gold)" strokeWidth="11" />
+          {/* Ranura luminosa entre tapa y caja */}
+          <rect x="38" y="93" width="144" height="6" rx="3" fill={ready ? "#ffe066" : "#6b3310"} opacity={ready ? 0.95 : 0.6} />
+        </g>
+      )}
+
+      {/* Cuerpo inferior del cofre */}
+      <rect x="40" y="96" width="140" height="72" rx="16" fill="url(#c3-wood)" stroke="#6b3310" strokeWidth="2.5" />
+      {/* Bandas doradas verticales */}
+      <rect x="60.5" y="96" width="11" height="72" rx="2" fill="url(#c3-gold)" />
+      <rect x="148.5" y="96" width="11" height="72" rx="2" fill="url(#c3-gold)" />
+      {/* Borde dorado superior */}
+      <rect x="38" y="95" width="144" height="10" rx="4" fill="url(#c3-gold)" stroke="#a86200" strokeWidth="1.5" />
+      {/* Cerradura central gruesa */}
+      <rect x="94" y="90" width="32" height="32" rx="9" fill="url(#c3-gold)" stroke="#9e5a00" strokeWidth="2" />
+      <circle cx="110" cy="103" r="4.5" fill="#5c3008" />
+      <path d="M 107.5 106 L 112.5 106 L 111.5 115 L 108.5 115 Z" fill="#5c3008" />
+    </svg>
+  );
 }
 
 /** Cofre gratis cada 4 horas: tiembla, se abre y suelta monedas, un sobre o un personaje. */
@@ -127,11 +209,7 @@ export default function FreeChest({
             }
           >
             {clean ? (
-              <span className="block h-[115px] w-[135px]">
-                <span className="block origin-top-left scale-50">
-                  <Chest open={false} color="#ffd60a" />
-                </span>
-              </span>
+              <Chest3D open={phase === "open"} ready={ready} />
             ) : phase === "open" && result ? (result.kind === "monedas" ? "🪙" : result.kind === "sobre" ? "🎁" : "🃏") : "🎁"}
           </span>
         </button>

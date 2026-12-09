@@ -29,8 +29,10 @@ export default async function RachaPage() {
 
   return (
     <ObjPage
-      title="Racha"
-      text="Cada día que haces una lección o juegas una partida, tu racha sube un día. Si un día no haces nada, se rompe."
+      title="Racha y huevo"
+      text="Cada día que haces una lección o juegas una partida, tu racha sube y el huevo misterioso crece un poco más."
+      emoji="🥚"
+      accent="linear-gradient(155deg,#f97316,#c2410c)"
     >
       <div className="grid gap-4 sm:grid-cols-3">
         {[

@@ -2,71 +2,103 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
 /**
- * El armazón de cada página de Objetivos: fondo claro limpio con estética consola PS5
- * (tarjetas táctiles con foco azul PlayStation `.game-tile` / `.ps-sel`, tipografía grande y minimalista).
+ * Armazón de cada página de Objetivos: misma estética consola/jugable que Puzles (GameScreen),
+ * pero en paleta clara, luminosa y minimalista.
  */
 export const LIGHT = {
-  background: "linear-gradient(180deg, #f4f7fc 0%, #f8fafd 45%, #ffffff 100%)",
+  background: "linear-gradient(180deg, #eef4ff 0%, #f6f9ff 40%, #ffffff 100%)",
   color: "#111827",
   "--color-page": "#eef2f8",
   "--color-ink": "#111827",
   "--color-ink-2": "#3f4756",
   "--color-mute": "#6b7280",
-  "--color-line": "rgba(15, 23, 42, 0.09)",
+  "--color-line": "rgba(15, 23, 42, 0.08)",
 } as CSSProperties;
 
 export const INK = "#111827";
 export const INK2 = "#3f4756";
 export const MUTE = "#6b7280";
-export const LINE = "rgba(15, 23, 42, 0.09)";
+export const LINE = "rgba(15, 23, 42, 0.08)";
 export const BLUE = "#0a84ff";
-export const BLUE_SOFT = "rgba(10, 132, 255, 0.11)";
+export const BLUE_SOFT = "rgba(10, 132, 255, 0.12)";
 export const GREEN = "#16a34a";
 export const GREEN_SOFT = "rgba(22, 163, 74, 0.12)";
 
-export default function ObjPage({ title, text, aside, children }: { title: string; text: string; aside?: ReactNode; children: ReactNode }) {
+export default function ObjPage({
+  title,
+  text,
+  aside,
+  emoji = "🎯",
+  accent = "linear-gradient(155deg,#0a84ff,#4f46e5)",
+  children,
+}: {
+  title: string;
+  text: string;
+  aside?: ReactNode;
+  emoji?: string;
+  accent?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="game-light game-light-zone relative left-1/2 -mb-8 min-h-[70vh] w-screen -translate-x-1/2 md:-mb-10" style={LIGHT}>
-      <div className="mx-auto max-w-[1080px] px-5 pb-20 pt-10">
-        <header className="flex flex-wrap items-end justify-between gap-6 border-b pb-8" style={{ borderColor: LINE }}>
-          <div className="min-w-[260px] max-w-[680px] flex-1">
-            <Link href="/juego/objetivos" className="text-[12px] font-bold uppercase tracking-[.22em]" style={{ color: BLUE }}>
-              Objetivos
-            </Link>
-            <h1 className="mt-2 text-[38px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[48px]" style={{ color: INK }}>
-              {title}
-            </h1>
-            <p className="mt-3 text-[16px] leading-relaxed sm:text-[17px]" style={{ color: INK2 }}>
-              {text}
-            </p>
+      <div className="mx-auto max-w-[1080px] px-5 pb-20 pt-8">
+        {/* Portada estilo consola/Puzles en claro */}
+        <section className="relative overflow-hidden rounded-[32px] bg-white shadow-[0_18px_50px_-24px_rgba(10,132,255,.25)] ring-1 ring-black/[.06]">
+          <span className="pointer-events-none absolute inset-0 opacity-[.12]" style={{ background: accent }} />
+          <span className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-20 blur-3xl" style={{ background: accent }} />
+          <div className="relative grid items-center gap-6 p-7 sm:p-10 lg:grid-cols-[1fr_auto]">
+            <div className="cr-rise min-w-0">
+              <Link
+                href="/juego/objetivos"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[12px] font-bold uppercase tracking-[.2em] ring-1 ring-black/[.07]"
+                style={{ color: BLUE }}
+              >
+                Objetivos
+              </Link>
+              <h1 className="mt-3 text-[36px] font-bold leading-[1.04] tracking-[-0.035em] sm:text-[48px]" style={{ color: INK }}>
+                {title}
+              </h1>
+              <p className="mt-3 max-w-[620px] text-[16px] leading-relaxed sm:text-[17px]" style={{ color: INK2 }}>
+                {text}
+              </p>
+              {aside && <div className="mt-5">{aside}</div>}
+            </div>
+            <span
+              className="cr-float relative mx-auto hidden h-[136px] w-[136px] place-items-center rounded-[34px] text-[68px] shadow-[0_24px_50px_-14px_rgba(15,23,42,.35)] lg:grid"
+              style={{ background: accent }}
+              aria-hidden
+            >
+              <span className="absolute inset-0 rounded-[34px] bg-[radial-gradient(circle_at_30%_15%,rgba(255,255,255,.4),transparent_58%)]" />
+              <span className="relative drop-shadow-[0_8px_16px_rgba(0,0,0,.28)]">{emoji}</span>
+            </span>
           </div>
-          {aside}
-        </header>
+        </section>
+
         <div className="pt-9">{children}</div>
       </div>
     </div>
   );
 }
 
-/** Un dato grande con su etiqueta (para la derecha de la cabecera). */
+/** Un dato grande con su etiqueta (para la cabecera). */
 export function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
-    <div className="rounded-2xl bg-white px-5 py-3.5 text-right shadow-[0_8px_24px_-12px_rgba(15,23,42,.12)] ring-1 ring-black/[.06]">
-      <p className="text-[36px] font-semibold leading-none tracking-[-0.04em] tabular-nums" style={{ color: INK }}>
+    <div className="inline-flex items-baseline gap-3 rounded-2xl bg-white/90 px-4 py-2.5 shadow-[0_6px_20px_-10px_rgba(15,23,42,.15)] ring-1 ring-black/[.07]">
+      <span className="text-[26px] font-bold leading-none tracking-[-0.03em] tabular-nums" style={{ color: INK }}>
         {value}
-      </p>
-      <p className="mt-2 text-[11px] font-bold uppercase tracking-[.16em]" style={{ color: MUTE }}>
+      </span>
+      <span className="text-[12px] font-bold uppercase tracking-[.14em]" style={{ color: MUTE }}>
         {label}
-      </p>
+      </span>
     </div>
   );
 }
 
-/** Tarjeta clara estilo consola PS5. */
+/** Tarjeta clara estilo consola. */
 export function Card({ children, className = "", tone }: { children: ReactNode; className?: string; tone?: string }) {
   return (
     <div
-      className={`rounded-[24px] shadow-[0_10px_30px_-16px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] ${className}`}
+      className={`rounded-[26px] shadow-[0_12px_32px_-16px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] ${className}`}
       style={{ background: tone ?? "#ffffff" }}
     >
       {children}
@@ -78,11 +110,11 @@ export function Card({ children, className = "", tone }: { children: ReactNode; 
 export function BlockTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <div className="mb-4 flex items-baseline justify-between gap-4">
-      <h2 className="text-[20px] font-semibold tracking-[-0.02em]" style={{ color: INK }}>
+      <h2 className="text-[20px] font-bold tracking-[-0.02em]" style={{ color: INK }}>
         {children}
       </h2>
       {right && (
-        <span className="text-[13px] font-medium tabular-nums" style={{ color: MUTE }}>
+        <span className="text-[13px] font-semibold tabular-nums" style={{ color: MUTE }}>
           {right}
         </span>
       )}
@@ -93,7 +125,7 @@ export function BlockTitle({ children, right }: { children: ReactNode; right?: R
 /** Barra de progreso fina estilo consola. */
 export function Progress({ value, color = BLUE }: { value: number; color?: string }) {
   return (
-    <div className="h-1.5 overflow-hidden rounded-full bg-black/[.07]">
+    <div className="h-2 overflow-hidden rounded-full bg-black/[.07]">
       <span
         className="block h-full rounded-full transition-all duration-700"
         style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color }}

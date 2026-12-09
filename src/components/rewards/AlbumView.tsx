@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { awardCard, vmClaimAlbum } from "@/lib/core/client-actions";
 import Coin from "@/components/rewards/coins/Coin";
 import { albumCoins } from "@/lib/game/vm-rules";
-import { sounds } from "@/lib/core/fx";
+import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
 import AlbumLogo from "@/components/rewards/AlbumLogo";
 import Cromo from "@/components/rewards/Cromo";
 import Modal, { btnPrimary, inputCls } from "@/components/ui/Modal";
@@ -64,13 +64,18 @@ export default function AlbumView({
   const router = useRouter();
   const [claiming, startClaim] = useTransition();
   const [claimMsg, setClaimMsg] = useState<string | null>(null);
+  const [justClaimed, setJustClaimed] = useState<number | null>(null);
   function claim() {
     setClaimMsg(null);
     startClaim(async () => {
       try {
         const r = await vmClaimAlbum();
         sounds.coins();
-        setClaimMsg(`+${r.coins} monedas`);
+        haptic([15, 45, 25]);
+        rain(["coin", "coin"], 36, 2200);
+        fireworks(3);
+        setJustClaimed(r.coins);
+        setClaimMsg(`¡Has recogido +${r.coins} monedas!`);
         router.refresh();
       } catch (e) {
         setClaimMsg((e as Error).message);
@@ -147,6 +152,7 @@ export default function AlbumView({
         coins={coins}
         claiming={claiming}
         claimMsg={claimMsg}
+        justClaimed={justClaimed}
         onClaim={claim}
       />
 

@@ -1,54 +1,74 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import ChestCountdown from "@/components/rewards/coins/ChestCountdown";
-import ObjPage, { BLUE, BLUE_SOFT, Card, INK, INK2, MUTE, Progress } from "@/components/game/objetivos/ObjPage";
+import ObjPage, { BLUE, Card, INK, INK2, MUTE, Progress } from "@/components/game/objetivos/ObjPage";
 import { objetivosOf } from "@/lib/game/objetivos-data";
 import { serverTime } from "@/lib/rewards/coins";
 
 export const metadata = { title: "Objetivos" };
 
-type Tile = { n: string; icon: string; href: string; title: string; value: ReactNode; line: string; hot?: string; progress?: number };
+type Tile = {
+  n: string;
+  icon: string;
+  href: string;
+  title: string;
+  value: ReactNode;
+  line: string;
+  bg: string;
+  bar: string;
+  hot?: string;
+  progress?: number;
+};
 
-/** Casilla estilo mosaico de consola PS5 sobre fondo claro: limpia, táctil y con foco azul al pasar. */
+/** Casilla jugable estilo Puzles en claro: icono en squircle colorido, acento de color y foco azul PS5. */
 function TileCard({ t }: { t: Tile }) {
   return (
     <Link
       href={t.href}
-      className="game-tile group flex flex-col rounded-[24px] bg-white p-6 shadow-[0_10px_28px_-14px_rgba(15,23,42,.12)] ring-1 ring-black/[.07]"
+      className="game-tile group relative flex flex-col overflow-hidden rounded-[26px] bg-white p-6 shadow-[0_14px_34px_-16px_rgba(15,23,42,.15)] ring-1 ring-black/[.07]"
     >
-      <div className="flex h-8 items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 text-[12px] font-bold tabular-nums tracking-[.16em]" style={{ color: MUTE }}>
-          <span className="text-[18px] leading-none" aria-hidden>{t.icon}</span>
-          {t.n}
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ background: t.bg }} />
+      <div className="flex items-center justify-between gap-3">
+        <span
+          className="relative grid h-12 w-12 place-items-center rounded-[16px] text-[24px] shadow-[0_10px_22px_-8px_rgba(15,23,42,.35)]"
+          style={{ background: t.bg }}
+          aria-hidden
+        >
+          <span className="absolute inset-0 rounded-[16px] bg-[radial-gradient(circle_at_30%_15%,rgba(255,255,255,.4),transparent_60%)]" />
+          <span className="relative">{t.icon}</span>
         </span>
-        {t.hot && (
-          <span className="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[.06em]" style={{ background: BLUE_SOFT, color: BLUE }}>
+        {t.hot ? (
+          <span className="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[.08em] text-white shadow-sm" style={{ background: t.bg }}>
             {t.hot}
+          </span>
+        ) : (
+          <span className="text-[12px] font-bold tabular-nums tracking-[.16em]" style={{ color: MUTE }}>
+            {t.n}
           </span>
         )}
       </div>
-      <p className="mt-4 text-[13px] font-semibold uppercase tracking-[.08em]" style={{ color: INK2 }}>
+      <p className="mt-4 text-[13px] font-bold uppercase tracking-[.08em]" style={{ color: INK2 }}>
         {t.title}
       </p>
-      <p className="mt-1.5 text-[34px] font-semibold leading-none tracking-[-0.04em] tabular-nums" style={{ color: INK }}>
+      <p className="mt-1 text-[34px] font-bold leading-none tracking-[-0.04em] tabular-nums" style={{ color: INK }}>
         {t.value}
       </p>
       {t.progress !== undefined && (
         <div className="mt-4">
-          <Progress value={t.progress} />
+          <Progress value={t.progress} color={t.bar} />
         </div>
       )}
       <p className="mt-4 flex-1 text-[14px] leading-snug" style={{ color: MUTE }}>
         {t.line}
       </p>
-      <span className="mt-5 inline-flex items-center gap-1 text-[14px] font-semibold transition group-hover:translate-x-1" style={{ color: BLUE }}>
-        Abrir <span aria-hidden>→</span>
+      <span className="mt-5 inline-flex items-center gap-1 text-[14px] font-bold transition group-hover:translate-x-1" style={{ color: t.bar }}>
+        Entrar <span aria-hidden>→</span>
       </span>
     </Link>
   );
 }
 
-/** Objetivos: el resumen. Qué toca ahora y una casilla por cada apartado, cada una con su página. */
+/** Objetivos: el resumen. Qué toca ahora y una casilla jugable por cada apartado. */
 export default async function ObjetivosPage() {
   const o = await objetivosOf();
   const tiles: Tile[] = [
@@ -61,6 +81,8 @@ export default async function ObjetivosPage() {
       progress: (o.doneCount / o.goals.length) * 100,
       line: o.admin ? "Como administrador lo tienes todo abierto." : o.current ? `Ahora: ${o.current.goal}` : "Todos hechos. Tienes el juego entero abierto.",
       hot: o.current?.state === "reclamar" ? "Premio listo" : undefined,
+      bg: "linear-gradient(155deg,#0a84ff,#0051d5)",
+      bar: "#0a84ff",
     },
     {
       n: "02",
@@ -71,6 +93,8 @@ export default async function ObjetivosPage() {
       progress: (o.missionsDone / Math.max(1, o.daily.quests.length)) * 100,
       line: o.daily.claimedXp !== null ? "Cofre sorpresa abierto. Mañana hay misiones nuevas." : o.daily.complete ? "Hechas. Abre el cofre sorpresa." : "Termínalas y se abre el cofre sorpresa del día.",
       hot: o.daily.complete && o.daily.claimedXp === null ? "Cofre listo" : undefined,
+      bg: "linear-gradient(155deg,#7c3aed,#4c1d95)",
+      bar: "#7c3aed",
     },
     {
       n: "03",
@@ -80,6 +104,8 @@ export default async function ObjetivosPage() {
       value: !o.shopOpen ? "Cerrado" : o.chest ? <ChestCountdown readyAt={o.chest} serverNow={serverTime()} /> : "Listo",
       line: !o.shopOpen ? `Se abre con el paso ${o.shopStep} de los Primeros pasos.` : o.chest ? "Falta para el siguiente." : "Ábrelo: monedas, un sobre o un personaje.",
       hot: o.chestReady ? "Ábrelo" : undefined,
+      bg: "linear-gradient(155deg,#f59e0b,#b45309)",
+      bar: "#d97706",
     },
     {
       n: "04",
@@ -89,6 +115,8 @@ export default async function ObjetivosPage() {
       value: `${o.streak.current} ${o.streak.current === 1 ? "día" : "días"}`,
       line: o.canRescue ? "Ayer no entraste: puedes rescatarla." : `Tu mejor racha: ${o.streak.best} ${o.streak.best === 1 ? "día" : "días"}.`,
       hot: o.canRescue ? "Rescátala" : undefined,
+      bg: "linear-gradient(155deg,#f97316,#c2410c)",
+      bar: "#ea580c",
     },
     {
       n: "05",
@@ -98,6 +126,8 @@ export default async function ObjetivosPage() {
       value: `${o.earned.size}/${o.achievementsTotal}`,
       progress: (o.earned.size / o.achievementsTotal) * 100,
       line: "Medallas por aprender, coleccionar, la racha y la comunidad.",
+      bg: "linear-gradient(155deg,#10b981,#047857)",
+      bar: "#059669",
     },
     {
       n: "06",
@@ -107,6 +137,8 @@ export default async function ObjetivosPage() {
       value: o.rank.label,
       progress: o.rank.pct,
       line: o.rank.top ? "Has llegado al nivel más alto." : `Te faltan ${o.rank.left} Paúntos para el siguiente nivel.`,
+      bg: "linear-gradient(155deg,#c8a24a,#785510)",
+      bar: "#b48a28",
     },
     {
       n: "07",
@@ -115,21 +147,31 @@ export default async function ObjetivosPage() {
       title: "Puzles",
       value: "Repes",
       line: "Entrega cartas repetidas de tus personajes y cámbialas por monedas o sobres.",
+      bg: "linear-gradient(155deg,#06b6d4,#0369a1)",
+      bar: "#0284c7",
     },
   ];
 
   return (
-    <ObjPage title="Tus objetivos" text="Todo lo que puedes conseguir en la escuela, ordenado. Empieza por lo que toca ahora y entra en cada apartado.">
-      <Card className="flex flex-wrap items-center justify-between gap-6 p-7 sm:p-9" tone="linear-gradient(135deg, rgba(10,132,255,.10) 0%, #ffffff 70%)">
-        <div className="min-w-[240px] max-w-[620px] flex-1">
-          <p className="text-[12px] font-bold uppercase tracking-[.22em]" style={{ color: BLUE }}>
+    <ObjPage
+      title="Tus objetivos"
+      text="Todo lo que puedes desbloquear y ganar en la escuela. Empieza por la siguiente jugada o elige un apartado."
+      emoji="🎯"
+      accent="linear-gradient(155deg,#0a84ff,#6366f1)"
+    >
+      <Card
+        className="relative flex flex-wrap items-center justify-between gap-6 overflow-hidden p-7 sm:p-8"
+        tone="linear-gradient(135deg, #0a84ff 0%, #3b5bdb 100%)"
+      >
+        <div className="min-w-[240px] max-w-[620px] flex-1 text-white">
+          <p className="text-[12px] font-bold uppercase tracking-[.22em] text-white/75">
             Siguiente jugada
           </p>
-          <p className="mt-2 text-[26px] font-semibold leading-tight tracking-[-0.025em] sm:text-[30px]" style={{ color: INK }}>
+          <p className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.02em] sm:text-[28px]">
             {o.next.text}
           </p>
         </div>
-        <Link href={o.next.href} className="ps-sel rounded-full bg-[#111827] px-7 py-3.5 text-[15px] font-semibold text-white">
+        <Link href={o.next.href} className="ps-sel rounded-full bg-white px-7 py-3.5 text-[15px] font-bold text-[#0b2a6b] shadow-lg">
           {o.next.go}
         </Link>
       </Card>
@@ -142,7 +184,7 @@ export default async function ObjetivosPage() {
 
       <p className="mt-10 text-center text-[14px]" style={{ color: MUTE }}>
         ¿Dudas con las reglas?{" "}
-        <Link href="/juego/como" className="font-semibold underline underline-offset-4" style={{ color: INK }}>
+        <Link href="/juego/como" className="font-semibold underline underline-offset-4" style={{ color: BLUE }}>
           Cómo se juega
         </Link>
       </p>
