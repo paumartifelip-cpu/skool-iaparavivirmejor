@@ -15,6 +15,15 @@ export type Drop = {
 };
 
 const COLOR: Record<Tier, string> = { oro: "#ffd60a", plata: "#c9d4e2", comun: "#ffffff" };
+/**
+ * Cuanto mejor es lo que trae, más se hace esperar y más vueltas da al salir:
+ * `wait` = ms hasta que se da la vuelta (incluye los 0,7 s de entrada), `turns` = grados que gira, `spin` = ms que tarda en girar.
+ */
+const SUSPENSE: Record<Tier, { wait: number; turns: number; spin: number }> = {
+  comun: { wait: 1300, turns: 180, spin: 950 },
+  plata: { wait: 2800, turns: 540, spin: 1700 },
+  oro: { wait: 4300, turns: 900, spin: 2400 },
+};
 
 /**
  * Abrir un sobre a pantalla completa: la carta entra boca abajo, tiembla cogiendo el color de lo que trae,
@@ -27,6 +36,7 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
   const flippedOnce = useRef(false);
   const color = COLOR[drop.tier];
   const big = drop.tier === "oro";
+  const sus = SUSPENSE[drop.tier];
 
   // La página de debajo se queda quieta (sin scroll) mientras está abierto
   useEffect(() => {
@@ -45,8 +55,8 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
   }, []);
 
   useEffect(() => {
-    sounds.riser(1.8);
-    const t = setTimeout(() => flip(), 2000);
+    sounds.riser(sus.wait / 1000 - 0.2);
+    const t = setTimeout(() => flip(), sus.wait);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -58,11 +68,11 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
     if (drop.tier === "oro") {
       // Oro es la mejor forma: su gran momento
       sounds.legendary();
-      setTimeout(() => fireworks(5), 500);
+      setTimeout(() => fireworks(5), sus.spin - 600);
     } else if (drop.tier === "plata") sounds.shimmer();
     else sounds.impact();
     haptic([20, 40, 30]);
-    setTimeout(() => setPhase("done"), 900);
+    setTimeout(() => setPhase("done"), sus.spin - 100);
   }
 
   useEffect(() => {
@@ -103,8 +113,11 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
 
       {/* La carta */}
       <div className="vm-stage vm-enter relative mt-5">
-        <div className={phase === "charge" ? "vm-charge" : ""}>
-          <div className={`vm-card3d aspect-[3/4] h-[min(52dvh,380px,calc(80vw*4/3))] ${flipped ? "is-flipped" : ""}`}>
+        <div className={phase === "charge" ? "vm-charge" : ""} style={{ animationDuration: `${sus.wait - 700}ms` }}>
+          <div
+            className="vm-card3d aspect-[3/4] h-[min(52dvh,380px,calc(80vw*4/3))]"
+            style={{ transform: `rotateY(${flipped ? sus.turns : 0}deg)`, transitionDuration: `${sus.spin}ms` }}
+          >
             {/* Dorso */}
             <div className="vm-face grid place-items-center bg-[linear-gradient(150deg,#1a2347,#0a0f1f_60%,#22104a)] ring-1 ring-white/15" style={{ boxShadow: `0 0 60px -10px ${color}` }}>
               <div className="absolute inset-3 rounded-[20px] border border-white/10" />
