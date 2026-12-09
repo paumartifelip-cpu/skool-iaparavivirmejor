@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Coin from "@/components/rewards/coins/Coin";
-import VmCardGuide from "@/components/vm/VmCardGuide";
 import { vmBuyBundle, vmBuyCharacter, vmBuyExtra, vmBuyPack, vmBuyProtector } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { KIND_COLOR, KIND_NAME, TIERS, type Tier } from "@/lib/game/vm-rules";
@@ -73,7 +72,6 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
         <nav className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
           {[
             ["#destacado", "Destacado"],
-            ["#cartas", "¿Qué cartas hay?"],
             ["#sobres", "Sobres y ventajas"],
             ...SHELVES.filter((b) => chars.some((c) => c.tier === b.id)).map((b) => [`#${b.id}`, b.title.slice(b.title.indexOf(" ") + 1)]),
           ].map(([href, label]) => (
@@ -134,8 +132,6 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
         </section>
       )}
 
-      {/* Qué cartas hay: personajes y cromos, las 3 formas y los tipos de habilidad */}
-      <VmCardGuide />
 
       {/* Sobres y ventajas */}
       <Shelf id="sobres" title="Sobres y ventajas" cols="products">

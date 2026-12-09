@@ -516,7 +516,10 @@ export default async function ComoPage() {
       </Section>
 
       <Section id="album" title="El álbum de los cursos">
-        <p>Cada curso que acabas te da su cromo para el álbum. Los cromos dan monedas cada día, según las lecciones del curso:</p>
+        <p>Cada curso que acabas te da su cromo para el álbum. El álbum es aparte del juego: allí los personajes de tus cromos construyen la Escuela.</p>
+        <p>
+          <B>La obra.</B> Cada cromo es una ventana del edificio, con su personaje dentro. La obra da monedas cada día, más cuantas más ventanas tenga. Cada ventana da según las lecciones de su curso:
+        </p>
         <Table
           head={["Lecciones del curso", "Monedas al día", "Con el cromo dorado"]}
           rows={ALBUM_BANDS.map((b, i) => [
@@ -526,7 +529,7 @@ export default async function ComoPage() {
           ])}
         />
         <p className="text-white/55">
-          El cromo se vuelve dorado cuando apruebas el curso entero. Las monedas se guardan como mucho {ALBUM_MAX_DAYS} días. Los personajes con Imán hacen que el álbum dé más.
+          El cromo se vuelve dorado cuando apruebas el curso entero. Las monedas de la obra se guardan como mucho {ALBUM_MAX_DAYS} días y se recogen en el álbum. Los personajes con Imán hacen que la obra dé más.
         </p>
       </Section>
 

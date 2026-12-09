@@ -13,6 +13,7 @@ import Cromo from "@/components/rewards/Cromo";
 import Modal, { btnPrimary, inputCls } from "@/components/ui/Modal";
 import ShareButtons from "@/components/ui/ShareButtons";
 import PsSounds from "@/components/game/PsSounds";
+import AlbumBuild from "@/components/rewards/AlbumBuild";
 
 export type AlbumItem = {
   id: string;
@@ -131,29 +132,23 @@ export default function AlbumView({
             ))}
           </div>
         </div>
-        {coins && (
-          <div className="flex flex-wrap items-center gap-3 rounded-[22px] bg-[#ffd60a]/10 px-5 py-4 ring-1 ring-[#ffd60a]/30">
-            <span>
-              <span className="flex items-center gap-1.5 text-[17px] font-semibold">
-                Tu álbum da <Coin size={17} /> {coins.perDay} al día
-              </span>
-              <span className="block text-[13px] text-mute">
-                {claimMsg ?? (coins.cards ? "Se guardan 3 días: ven a recogerlas." : "Acaba un curso: cada cromo da monedas cada día.")}
-              </span>
-            </span>
-            {coins.coins > 0 && (
-              <button type="button" onClick={claim} disabled={claiming} className="flex items-center gap-1.5 rounded-full bg-[#ffd60a] px-5 py-2.5 text-[15px] font-semibold text-black disabled:opacity-50">
-                Recoger <Coin size={15} /> {coins.coins}
-              </button>
-            )}
-          </div>
-        )}
         {isAdmin && (
           <Link href="/album/gestionar" className="rounded-full bg-ink/[.06] px-4 py-2 text-[14px] font-medium hover:bg-ink/10">
             ⚙️ Cromos especiales
           </Link>
         )}
       </section>
+
+      {/* La obra: los personajes de tus cromos construyen la Escuela, y la obra da las monedas del álbum */}
+      <AlbumBuild
+        builders={cards.map((c) => ({ id: c.id, name: c.name, image: c.image, focus: c.focus, holo: c.holo, owned: !!c.unlocked_id }))}
+        isMe={isMe}
+        ownerName={ownerName}
+        coins={coins}
+        claiming={claiming}
+        claimMsg={claimMsg}
+        onClaim={claim}
+      />
 
       {/* Pestañas, como en la biblioteca de la consola */}
       <nav className="mt-7 flex gap-6 overflow-x-auto border-b border-line [scrollbar-width:none]">

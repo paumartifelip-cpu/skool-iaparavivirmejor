@@ -312,6 +312,12 @@ body:has([data-cine]) header [class~="bg-white"] {
 
 /* ---------- Apertura de cromo (UnlockCelebration) ---------- */
 @keyframes cr-fade { from { opacity: 0; } to { opacity: 1; } }
+/* La obra del álbum: el gancho de la grúa va y viene; la ventana en obras late */
+@keyframes ab-hook { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(70px); } }
+.ab-hook { animation: ab-hook 6s ease-in-out infinite; }
+@keyframes ab-work { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.ab-work { animation: ab-work 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ab-hook, .ab-work { animation: none; } }
 .cr-fade { animation: cr-fade .5s ease-out both; }
 @keyframes cr-float { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(6px); } }
 .cr-float { animation: cr-float 3s ease-in-out infinite; }
