@@ -4,7 +4,7 @@
 
 import { charId, charImage, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
