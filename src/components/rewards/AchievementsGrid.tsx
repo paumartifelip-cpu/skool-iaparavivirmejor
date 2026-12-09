@@ -35,7 +35,7 @@ export default function AchievementsGrid({ stats, earned }: { stats: Stats; earn
                     <span className="block h-full rounded-full" style={{ width: `${Math.max(pct, 3)}%`, background: "#0b57d0" }} />
                   </div>
                   <p className="mt-1 flex items-center justify-center gap-1 text-[11px] text-[#747775]">
-                    {goal > 1 ? `${cur}/${goal} · ` : ""}+{a.xp} <Coin size={11} /> · {TIER[a.tier].label}
+                    {goal > 1 ? `${cur}/${goal} · ` : ""}+{a.xp} <Coin size={11} />
                   </p>
                   {a.gift && (
                     <p className="mt-0.5 text-[11px] font-semibold leading-snug" style={{ color: "#5b2be0" }}>
@@ -64,7 +64,7 @@ export default function AchievementsGrid({ stats, earned }: { stats: Stats; earn
                   {a.secret && <span className="mt-0.5 text-[10px] font-bold uppercase tracking-widest" style={{ color: "#7c5cff" }}>🤫 Secreto</span>}
                   <p className="mt-0.5 text-[12px] leading-snug text-[#747775]">{a.desc}</p>
                   <p className="mt-auto pt-2 text-[11px] font-semibold" style={{ color: "#137333" }}>
-                    ✓ {formatDate(earned.get(a.code)!)} · {t.label}
+                    ✓ {formatDate(earned.get(a.code)!)}
                   </p>
                   {a.gift && (
                     <p className="mt-0.5 text-[11px] font-semibold leading-snug" style={{ color: "#5b2be0" }}>
@@ -95,7 +95,7 @@ export default function AchievementsGrid({ stats, earned }: { stats: Stats; earn
                 <b className="mt-2 text-[15px] leading-tight" style={{ color: "#6c6396" }}>???</b>
                 <p className="mt-0.5 text-[12px] leading-snug text-[#747775]">{a.egg ? "Hay cosas escondidas por la web…" : "Llegará jugando y aprendiendo… o no."}</p>
                 <p className="mt-auto flex items-center gap-1 pt-2 text-[11px] text-[#747775]">
-                  +{a.xp} <Coin size={11} /> · {TIER[a.tier].label}
+                  +{a.xp} <Coin size={11} />
                 </p>
                 {a.gift && (
                   <p className="mt-0.5 text-[11px] font-semibold" style={{ color: "#5b2be0" }}>
