@@ -4,8 +4,7 @@ import ObjPage, { BlockTitle, Card, INK, INK2, MUTE } from "@/components/game/ob
 import StreakEgg from "@/components/game/objetivos/StreakEgg";
 import { schoolDay } from "@/lib/core/today";
 import { objetivosOf } from "@/lib/game/objetivos-data";
-import { EGG_COINS, EGG_DAYS } from "@/lib/game/streak-egg";
-import { hatchedEggsOf } from "@/lib/game/streak-egg-server";
+import { eggStateOf, hatchedEggsOf } from "@/lib/game/streak-egg-server";
 import { MAX_PROTECTORS, PROTECTOR_PRICE, protectorsOf } from "@/lib/game/vm-cards";
 import { RESCUE_PRICE } from "@/lib/rewards/coins";
 
@@ -16,7 +15,11 @@ const ORANGE = "#e8590c";
 /** Racha: los días seguidos, el huevo misterioso, el calendario de las últimas 5 semanas, el rescate y los protectores. */
 export default async function RachaPage() {
   const o = await objetivosOf();
-  const [protectors, hatched] = await Promise.all([protectorsOf(o.user.id), hatchedEggsOf(o.user.id)]);
+  const [protectors, eggState, hatched] = await Promise.all([
+    protectorsOf(o.user.id),
+    eggStateOf(o.user.id),
+    hatchedEggsOf(o.user.id),
+  ]);
   const active = new Set(o.streak.days);
   const today = new Date(schoolDay() + "T00:00:00Z");
   const monday = today.getTime() - ((today.getUTCDay() + 6) % 7) * 864e5;
@@ -61,13 +64,13 @@ export default async function RachaPage() {
       )}
 
       <section className="mt-12">
-        <BlockTitle right={`1 grieta al día · ${EGG_DAYS} días = un personaje`}>Tu huevo misterioso</BlockTitle>
+        <BlockTitle right="Crece cada día · nunca sabes cuándo se abrirá">Tu huevo misterioso</BlockTitle>
         <Card className="overflow-hidden">
-          <StreakEgg streak={o.streak.current} hatchedCount={hatched.length} />
+          <StreakEgg state={eggState} hatchedCount={hatched.length} />
         </Card>
         <p className="mt-3 text-[14px]" style={{ color: MUTE }}>
-          Cada día de racha aparecen nuevas grietas en el huevo. Al llegar a {EGG_DAYS} días seguidos se abre y aparece un personaje de Oro (+{EGG_COINS} monedas).
-          Si rompes la racha antes de abrirlo, pierdes el progreso de incubación y vuelves a empezar; los personajes que ya nacieron se quedan contigo para siempre.
+          Cada huevo es distinto: algunos se rompen pronto siendo pequeños y otros crecen muchísimo antes de abrirse y esconden premios épicos.
+          Fíjate en su tamaño y en sus grietas. Si rompes la racha antes de que se abra, pierdes el progreso de incubación y empiezas con otro huevo.
         </p>
       </section>
 
@@ -77,13 +80,15 @@ export default async function RachaPage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {hatched.map((h) => (
               <Card key={h.n} className="flex items-center gap-3.5 p-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#fff6ec] text-[22px]">🥚</span>
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#fff6ec] text-[22px]">
+                  {h.tier === "gigante" ? "🌟" : h.tier === "grande" ? "✨" : "🥚"}
+                </span>
                 <div>
                   <p className="text-[15px] font-semibold" style={{ color: INK }}>
-                    Huevo #{h.n + 1} abierto
+                    {h.label} #{h.n + 1}
                   </p>
                   <p className="text-[13px]" style={{ color: MUTE }}>
-                    {h.finishedAt.slice(0, 10).split("-").reverse().join("/")} · Personaje de Oro + {EGG_COINS} monedas
+                    {h.finishedAt.slice(0, 10).split("-").reverse().join("/")} · {h.rewardText}
                   </p>
                 </div>
               </Card>

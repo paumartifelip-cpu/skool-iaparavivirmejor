@@ -1,4 +1,4 @@
-import { EGG_COINS, EGG_DAYS } from "@/lib/game/streak-egg";
+import { EGG_REWARDS } from "@/lib/game/streak-egg";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireUser } from "@/lib/auth/auth";
@@ -504,9 +504,9 @@ export default async function ComoPage() {
             </>,
             "Racha en pareja: invitas a alguien de tu equipo. Sube cada día que los dos hacéis algo. Si uno falla, se rompe para los dos.",
             <>
-              <B>El huevo misterioso.</B> Cada día de racha aparecen nuevas grietas en tu huevo. Al llegar a {EGG_DAYS} días seguidos se abre y aparece un
-              personaje de Oro (en un sobre dorado) + {EGG_COINS} monedas. Si rompes la racha antes de abrirlo, pierdes el progreso de incubación y vuelves a
-              empezar (los personajes que ya nacieron se quedan contigo para siempre). Lo ves en Objetivos › Racha.
+              <B>El huevo misterioso.</B> Cada día de racha tu huevo crece un poco más y van apareciendo grietas, pero nunca sabes cuántos días exactos le faltan.
+              A veces se abre pronto siendo pequeño ({EGG_REWARDS.pequeno.rewardText}), otras veces crece más ({EGG_REWARDS.grande.rewardText}) y cuando aguanta mucho y se hace gigante esconde un premio épico ({EGG_REWARDS.gigante.rewardText}).
+              Si rompes la racha antes de que se abra, pierdes el progreso de incubación y empiezas con otro huevo. Lo ves en Objetivos › Racha.
             </>,
           ]}
         />
