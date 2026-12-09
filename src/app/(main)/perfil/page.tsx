@@ -4,6 +4,7 @@ import { getMember } from "@/lib/community/social";
 import { db } from "@/lib/core/db";
 import PageTitle from "@/components/layout/PageTitle";
 import DevicesCard from "./DevicesCard";
+import EmailAlertsCard from "./EmailAlertsCard";
 import ProfileForm from "./ProfileForm";
 
 export default async function PerfilPage() {
@@ -11,7 +12,7 @@ export default async function PerfilPage() {
   const [m, sessions, since] = await Promise.all([
     getMember(user.id),
     listSessions(user.id),
-    db.prepare("SELECT created_at FROM users WHERE id = ?").get(user.id) as Promise<{ created_at: string } | undefined>,
+    db.prepare("SELECT created_at, email_alerts FROM users WHERE id = ?").get(user.id) as Promise<{ created_at: string; email_alerts: number } | undefined>,
   ]);
   const joined = since?.created_at
     ? new Date(since.created_at.replace(" ", "T") + (since.created_at.endsWith("Z") ? "" : "Z")).toLocaleDateString("es-ES", {
@@ -51,6 +52,7 @@ export default async function PerfilPage() {
       </section>
 
       <ProfileForm profile={{ name: m!.name, bio: m!.bio, avatar: m!.avatar, location: m!.location, lat: m!.lat, lng: m!.lng }} />
+      <EmailAlertsCard enabled={(since?.email_alerts ?? 1) !== 0} />
       <DevicesCard sessions={sessions} />
     </div>
   );

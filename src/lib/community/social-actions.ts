@@ -9,6 +9,8 @@ import { linkify } from "@/lib/core/text";
 import { guard, UserError } from "@/lib/core/errors";
 import { requireAdmin, requireUser, revokeOtherSessions } from "@/lib/auth/auth";
 import { db, newId, tx } from "@/lib/core/db";
+import { defer } from "@/lib/core/defer";
+import { notifyUserByEmail } from "@/lib/core/email";
 import { levelFor } from "@/lib/rewards/levels";
 import { xpOf } from "@/lib/game/game-rank";
 import { limit } from "@/lib/auth/rate-limit";
@@ -185,7 +187,7 @@ async function addCommentImpl(postId: string, body: string, parentId?: string | 
   const text = String(body ?? "").trim().slice(0, 5000);
   if (!text) return;
   await limit(user, "comment");
-  const post = await db.prepare("SELECT user_id FROM posts WHERE id = ?").get(postId) as { user_id: string } | undefined;
+  const post = await db.prepare("SELECT user_id, title FROM posts WHERE id = ?").get(postId) as { user_id: string; title: string } | undefined;
   if (!post) throw new UserError("La publicación ya no existe.");
   const parent = parentId
     ? (await db.prepare("SELECT user_id FROM comments WHERE id = ? AND post_id = ?").get(parentId, postId) as { user_id: string } | undefined)
@@ -196,6 +198,29 @@ async function addCommentImpl(postId: string, body: string, parentId?: string | 
       );
   await notify(post.user_id, user.id, "comment", postId, commentId);
   if (parent && parent.user_id !== post.user_id) await notify(parent.user_id, user.id, "reply", postId, commentId);
+  const snippet = text.length > 140 ? `${text.slice(0, 140)}…` : text;
+  if (post.user_id !== user.id) {
+    defer(() =>
+      notifyUserByEmail(post.user_id, {
+        subject: `💬 ${user.name} ha comentado en «${post.title}»`,
+        title: `${user.name} te ha respondido en Comunidad`,
+        body: `En «${post.title}»: «${snippet}»`,
+        ctaLabel: "Ver conversación",
+        ctaPath: `/community/${postId}`,
+      }),
+    );
+  }
+  if (parent && parent.user_id !== user.id && parent.user_id !== post.user_id) {
+    defer(() =>
+      notifyUserByEmail(parent.user_id, {
+        subject: `💬 ${user.name} ha respondido a tu comentario`,
+        title: `${user.name} te ha respondido en Comunidad`,
+        body: `En «${post.title}»: «${snippet}»`,
+        ctaLabel: "Ver respuesta",
+        ctaPath: `/community/${postId}`,
+      }),
+    );
+  }
   revalidatePath("/community", "layout");
 }
 

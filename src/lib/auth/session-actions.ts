@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { closeSession, getCurrentUser, renewSession, requireUser, revokeOtherSessions } from "@/lib/auth/auth";
 import { audit } from "@/lib/auth/audit";
+import { db } from "@/lib/core/db";
 import { guard } from "@/lib/core/errors";
 
 /** El navegador la llama como mucho una vez al día: si entras a menudo, la sesión no caduca nunca. */
@@ -23,9 +24,18 @@ async function closeOtherDevicesImpl() {
   revalidatePath("/perfil");
 }
 
+async function setEmailAlertsImpl(on: boolean) {
+  const user = await requireUser();
+  await db.prepare("UPDATE users SET email_alerts = ? WHERE id = ?").run(on ? 1 : 0, user.id);
+  revalidatePath("/perfil");
+}
+
 export async function closeDevice(...args: Parameters<typeof closeDeviceImpl>) {
   return guard(closeDeviceImpl, args);
 }
 export async function closeOtherDevices() {
   return guard(closeOtherDevicesImpl, []);
+}
+export async function setEmailAlerts(...args: Parameters<typeof setEmailAlertsImpl>) {
+  return guard(setEmailAlertsImpl, args);
 }

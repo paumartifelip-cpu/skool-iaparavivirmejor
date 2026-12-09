@@ -5,6 +5,8 @@ import { pathOf } from "@/lib/game/game-path";
 import { rankOf } from "@/lib/game/game-rank";
 import { passDecay } from "@/lib/game/passport";
 import { db, tx } from "@/lib/core/db";
+import { defer } from "@/lib/core/defer";
+import { notifyUserByEmail } from "@/lib/core/email";
 import { UserError } from "@/lib/core/errors";
 import { dayKey } from "@/lib/game/game";
 import WORLD_DATA from "@/lib/game/world-data.json";
@@ -1106,6 +1108,15 @@ async function finishSide(a: AttackRow, side: "a" | "d", score: number, hits: nu
   await db.prepare("UPDATE vm_attacks SET status = 'esperando', defender_id = ?, defender_powers = ?, deadline = ? WHERE id = ?").run(defender, JSON.stringify(dp), deadline, a.id);
   const attacker = a.user_id ? ((await db.prepare("SELECT name FROM users WHERE id = ?").get(a.user_id) as { name: string } | undefined)?.name ?? "Alguien") : "Alguien";
   await notice(defender, `def:${a.id}`, "⚔️", `${attacker} ataca ${what}. Tienes ${hours} h para defenderlo`, "", `/juego/defender/${a.id}`);
+  defer(() =>
+    notifyUserByEmail(defender, {
+      subject: `⚔️ ${attacker} ataca ${what}`,
+      title: `¡Defiende ${what}!`,
+      body: `${attacker} ha atacado ${what} en La vuelta al mundo. Tienes ${hours} horas para responder y defender a tu equipo.`,
+      ctaLabel: "Defender ahora",
+      ctaPath: `/juego/defender/${a.id}`,
+    }),
+  );
 }
 
 /** Termina un reto: responde el defensor o se acaba el tiempo. */

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Celebrations from "@/components/layout/Celebrations";
 import EasterEggs from "@/components/layout/EasterEggs";
 import Header from "@/components/layout/Header";
+import InstallAppBanner from "@/components/layout/InstallAppBanner";
 import LightBackdrop from "@/components/layout/LightBackdrop";
 import ProfileSaver from "@/components/layout/ProfileSaver";
 import Preload from "@/components/ui/Preload";
@@ -54,6 +55,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       {/* Las dos pestañas más usadas, listas antes de tocarlas (sobre todo en el móvil) */}
       <Preload hrefs={["/community", "/classroom"]} delay={2500} />
       <EmbedResizer />
+      <InstallAppBanner />
       <ProfileSaver email={user.email} name={user.name} avatar={user.avatar} />
       {/* En Modo estudio no salen avisos del juego ni celebraciones. */}
       {!studyMode && (
