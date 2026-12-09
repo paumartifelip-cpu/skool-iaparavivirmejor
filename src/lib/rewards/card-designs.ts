@@ -334,6 +334,19 @@ export const BADGES: Record<string, { name: string; emoji: string }> = {
   guitarra: { name: "Rockero", emoji: "🎸" },
   dragon: { name: "Dragón", emoji: "🐉" },
   estrella: { name: "Estrella fugaz", emoji: "🌠" },
+  // Solo se consiguen con logros (no se venden)
+  astuto: { name: "Astuto", emoji: "🦊" },
+  brujula: { name: "Vuelta al mundo", emoji: "🧭" },
+  pirata: { name: "Capitán pirata", emoji: "🏴‍☠️" },
+  relampago: { name: "Relámpago", emoji: "🌩️" },
+  cenicienta: { name: "Cenicienta", emoji: "👠" },
+  arco: { name: "Robin Hood", emoji: "🏹" },
+  varita: { name: "Abracadabra", emoji: "🪄" },
+  murcielago: { name: "Hora bruja", emoji: "🦇" },
+  hucha: { name: "Hucha llena", emoji: "🐷" },
+  trofeo: { name: "Imbatible", emoji: "🏆" },
+  gatonegro: { name: "Martes 13", emoji: "🐈‍⬛" },
+  uvas: { name: "Las uvas", emoji: "🍇" },
 };
 
 /**

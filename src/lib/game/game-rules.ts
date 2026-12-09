@@ -12,7 +12,7 @@ const FIRST_MONDAY = Date.UTC(2026, 10, 30); // semana en que empezó el juego
 export const weekIndex = (d = new Date()) => Math.round((mondayOf(d) - FIRST_MONDAY) / (7 * 864e5));
 
 /** Marcos de foto: los del pasaporte se ganan subiendo de nivel (LEVEL_FRAMES, en vm-rules); los demás se compran. */
-export type FrameId = "bronce" | "plata" | "oro" | "neon" | "fuego" | "arcoiris" | "sakura" | "hielo" | "galaxia" | "ororosa" | "diamante" | "selva" | "es" | "mx" | "ar" | "co" | "cl" | "pe" | "uy" | "ve";
+export type FrameId = "bronce" | "plata" | "oro" | "neon" | "fuego" | "arcoiris" | "sakura" | "hielo" | "galaxia" | "ororosa" | "diamante" | "selva" | "es" | "mx" | "ar" | "co" | "cl" | "pe" | "uy" | "ve" | "aurora" | "obsidiana" | "navidad" | "eterno" | "leyenda" | "midas" | "estelar" | "sabio" | "veterano";
 export const FRAMES: Record<FrameId, { name: string; ring: string }> = {
   bronce: { name: "Marco de bronce", ring: "linear-gradient(135deg,#e0a370,#8a4f22,#e0a370)" },
   plata: { name: "Marco de plata", ring: "linear-gradient(135deg,#ffffff,#8e9aab,#e4ecf7)" },
@@ -35,6 +35,16 @@ export const FRAMES: Record<FrameId, { name: string; ring: string }> = {
   uy: { name: "Marco Uruguay", ring: "repeating-linear-gradient(180deg,#ffffff 0 11%,#0038a8 11% 22%)" },
   ve: { name: "Marco Venezuela", ring: "linear-gradient(180deg,#ffcc00 0 33%,#00247d 33% 66%,#cf142b 66%)" },
   diamante: { name: "Marco diamante", ring: "conic-gradient(#ffffff,#b9f2ff,#ffffff,#d9c8ff,#ffffff,#b9f2ff,#ffffff)" },
+  // Solo se consiguen con logros
+  aurora: { name: "Marco aurora boreal", ring: "linear-gradient(135deg,#00ffa3,#00b3ff,#8a5cff,#00ffa3)" },
+  obsidiana: { name: "Marco obsidiana", ring: "linear-gradient(135deg,#3a3a46,#0b0b10,#6b5cff,#0b0b10,#3a3a46)" },
+  navidad: { name: "Marco Navidad", ring: "repeating-linear-gradient(45deg,#d62828 0 8%,#ffffff 8% 16%,#1f7a3a 16% 24%)" },
+  eterno: { name: "Marco eterno", ring: "conic-gradient(#ff6b00,#ffd23f,#ff2d55,#ff6b00)" },
+  leyenda: { name: "Marco leyenda", ring: "conic-gradient(#ffd60a,#ff375f,#bf5af2,#0a84ff,#30d158,#ffd60a)" },
+  midas: { name: "Marco Midas", ring: "linear-gradient(135deg,#fff7c2,#ffd60a,#b8860b,#fff1a8,#d99a0e)" },
+  estelar: { name: "Marco estelar", ring: "radial-gradient(circle,#ffffff 0 12%,#7aa7ff 30%,#1a1f6b 70%)" },
+  sabio: { name: "Marco del sabio", ring: "linear-gradient(135deg,#e9d8a6,#7b5e2a,#e9d8a6,#3d2b12)" },
+  veterano: { name: "Marco veterano", ring: "linear-gradient(135deg,#c0c7d1,#5a6573,#e6ebf2,#2f3742)" },
 };
 // ---------- Desbloquear poco a poco ----------
 

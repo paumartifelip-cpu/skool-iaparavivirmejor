@@ -91,6 +91,7 @@ export default async function Header({
                   ? "¡Tu cofre gratis está listo!"
                   : "Tus monedas: gástalas en la tienda"
               }
+              data-egg="coins"
               className="relative flex items-center gap-1 rounded-full bg-[#fff6d6] px-2.5 py-1 text-[14px] font-semibold text-[#8a5a00]"
             >
               <Coin size={17} />

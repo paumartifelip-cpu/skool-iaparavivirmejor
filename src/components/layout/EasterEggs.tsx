@@ -27,10 +27,37 @@ export default function EasterEggs() {
 
   useEffect(() => {
     let pos = 0;
+    let typed = "";
+    let escapes = 0;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      // Esc 10 veces seguidas
+      escapes = k === "Escape" ? escapes + 1 : 0;
+      if (escapes === 10) {
+        escapes = 0;
+        sounds.secret();
+        rain(["🚪", "🏃", "💨"], 30, 2400);
+        void egg("escapista");
+      }
+      // Palabras escritas con el teclado (fuera de los cuadros de texto)
+      if (k.length === 1 && /[a-zñ]/.test(k)) {
+        typed = (typed + k).slice(-12);
+        const words: [string, string, string[]][] = [
+          ["fiesta", "fiesta", ["🎉", "🎊", "🥳", "🪩"]],
+          ["abracadabra", "abracadabra", ["🪄", "✨", "🐇", "🎩"]],
+          ["pau", "hola-pau", ["👋", "😄", "💙"]],
+        ];
+        for (const [w, code, fx] of words)
+          if (typed.endsWith(w)) {
+            typed = "";
+            sounds.secret();
+            haptic([20, 40, 20]);
+            rain(fx, 45, 3000);
+            void egg(code);
+          }
+      } else if (k !== "Shift") typed = "";
       pos = k === KONAMI[pos] ? pos + 1 : k === KONAMI[0] ? 1 : 0;
       if (pos === KONAMI.length) {
         pos = 0;
@@ -42,7 +69,21 @@ export default function EasterEggs() {
     };
 
     let clicks: number[] = [];
+    let coinClicks: number[] = [];
     const onClick = (e: MouseEvent) => {
+      const coins = (e.target as HTMLElement | null)?.closest("[data-egg='coins']");
+      if (coins) {
+        const now = Date.now();
+        coinClicks = [...coinClicks.filter((t) => now - t < 4000), now];
+        if (coinClicks.length >= 3) e.preventDefault(); // a partir del tercero, se queda en la página contando
+        if (coinClicks.length >= 10) {
+          coinClicks = [];
+          sounds.coins();
+          rain(["coin"], 50, 2600);
+          void egg("contando");
+        }
+        return;
+      }
       const logo = (e.target as HTMLElement | null)?.closest("[data-egg='logo']");
       if (!logo) return;
       const now = Date.now();
@@ -80,8 +121,30 @@ export default function EasterEggs() {
         void egg("once-once");
       }
     };
+    // Fechas y horas raras: cada una se da una sola vez (el servidor no la repite).
+    const seen = new Set<string>();
+    const once = (code: string, fx: string[]) => {
+      if (seen.has(code)) return;
+      seen.add(code);
+      sounds.secret();
+      rain(fx, 40, 3500);
+      void egg(code);
+    };
+    const checkDates = () => {
+      const d = new Date();
+      const h = d.getHours();
+      const m = d.getMinutes();
+      if (h === 3 && m === 33) once("hora-bruja", ["🦇", "🌙", "👻"]);
+      if (d.getMonth() === 11 && d.getDate() === 31 && h === 23 && m === 59) once("uvas", ["🍇", "🥂", "🎆"]);
+      if (d.getDay() === 2 && d.getDate() === 13) once("martes-13", ["🐈‍⬛", "🪜", "🍀"]);
+      if (d.getMonth() === 2 && d.getDate() === 14) once("dia-pi", ["🥧", "π", "🔢"]);
+    };
     checkTime();
-    const clock = setInterval(checkTime, 20_000);
+    checkDates();
+    const clock = setInterval(() => {
+      checkTime();
+      checkDates();
+    }, 20_000);
 
     window.addEventListener("keydown", onKey);
     document.addEventListener("click", onClick, true);

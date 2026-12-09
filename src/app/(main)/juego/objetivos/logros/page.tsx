@@ -10,7 +10,7 @@ export default async function LogrosPage() {
   return (
     <ObjPage
       title="Logros"
-      text="Medallas por aprender, coleccionar, mantener la racha y ayudar en la comunidad. Cada una da monedas. Algunas son secretas."
+      text="Medallas por aprender, jugar, coleccionar, mantener la racha y ayudar en la comunidad. Todas dan monedas y muchas, además, sobres, protectores, ataques extra o insignias y marcos que no se pueden comprar. Muchas son secretas."
       aside={<Figure value={`${o.earned.size}/${o.achievementsTotal}`} label="Conseguidas" />}
     >
       <AchievementsGrid stats={o.stats} earned={o.earned} />

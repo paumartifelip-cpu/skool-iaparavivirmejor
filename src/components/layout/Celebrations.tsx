@@ -74,6 +74,7 @@ export default function Celebrations({ items }: { items: Celebration[] }) {
             <div className="text-2xl font-bold">{c.name}</div>
             <p className="mt-1 text-[15px] text-ink-2">{c.desc}</p>
             <div className="mt-3 rounded-full bg-[#fff6d6] px-4 py-1.5 text-[15px] font-bold text-[#8a5a00]">+{c.xp} <Coin /></div>
+            {c.gift && <div className="mt-2 rounded-full bg-[#ede7ff] px-4 py-1.5 text-[15px] font-bold text-[#5b2be0]">Y además: {c.gift}</div>}
           </>
         ) : (
           <>

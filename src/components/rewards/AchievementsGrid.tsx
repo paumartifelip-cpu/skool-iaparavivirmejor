@@ -1,5 +1,5 @@
 import Coin from "@/components/rewards/coins/Coin";
-import { ACHIEVEMENTS, type Stats } from "@/lib/rewards/achievements";
+import { ACHIEVEMENTS, giftText, type Stats } from "@/lib/rewards/achievements";
 import { formatDate } from "@/lib/core/site";
 import { TIER } from "@/lib/rewards/tiers";
 
@@ -37,6 +37,11 @@ export default function AchievementsGrid({ stats, earned }: { stats: Stats; earn
                   <p className="mt-1 flex items-center justify-center gap-1 text-[11px] text-[#747775]">
                     {goal > 1 ? `${cur}/${goal} · ` : ""}+{a.xp} <Coin size={11} /> · {TIER[a.tier].label}
                   </p>
+                  {a.gift && (
+                    <p className="mt-0.5 text-[11px] font-semibold leading-snug" style={{ color: "#5b2be0" }}>
+                      + {giftText(a.gift)}
+                    </p>
+                  )}
                 </div>
               </div>
             ))}
@@ -61,6 +66,11 @@ export default function AchievementsGrid({ stats, earned }: { stats: Stats; earn
                   <p className="mt-auto pt-2 text-[11px] font-semibold" style={{ color: "#137333" }}>
                     ✓ {formatDate(earned.get(a.code)!)} · {t.label}
                   </p>
+                  {a.gift && (
+                    <p className="mt-0.5 text-[11px] font-semibold leading-snug" style={{ color: "#5b2be0" }}>
+                      + {giftText(a.gift)}
+                    </p>
+                  )}
                 </div>
               );
             })}
@@ -83,10 +93,15 @@ export default function AchievementsGrid({ stats, earned }: { stats: Stats; earn
                   ?
                 </div>
                 <b className="mt-2 text-[15px] leading-tight" style={{ color: "#6c6396" }}>???</b>
-                <p className="mt-0.5 text-[12px] leading-snug text-[#747775]">Hay cosas escondidas por la web…</p>
+                <p className="mt-0.5 text-[12px] leading-snug text-[#747775]">{a.egg ? "Hay cosas escondidas por la web…" : "Llegará jugando y aprendiendo… o no."}</p>
                 <p className="mt-auto flex items-center gap-1 pt-2 text-[11px] text-[#747775]">
                   +{a.xp} <Coin size={11} /> · {TIER[a.tier].label}
                 </p>
+                {a.gift && (
+                  <p className="mt-0.5 text-[11px] font-semibold" style={{ color: "#5b2be0" }}>
+                    + regalo sorpresa
+                  </p>
+                )}
               </div>
             ))}
           </div>

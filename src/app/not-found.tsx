@@ -1,5 +1,6 @@
 import Link from "next/link";
 import LightBackdrop from "@/components/layout/LightBackdrop";
+import EggOnView from "@/components/layout/EggOnView";
 
 export const metadata = { title: "No encontrado" };
 
@@ -16,6 +17,7 @@ export default function NotFound() {
       <Link href="/community" className="ps-sel rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-white">
         Ir al inicio
       </Link>
+      <EggOnView code="perdido" fx={["🧭", "🗺️", "❓"]} />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireUser } from "@/lib/auth/auth";
+import EggOnView from "@/components/layout/EggOnView";
 import { WELCOME_COINS, WELCOME_DAYS } from "@/lib/game/game-rules";
 import { GOALS, PATH } from "@/lib/game/game-path";
 import { rewardText } from "@/lib/game/objectives";
@@ -533,7 +534,9 @@ export default async function ComoPage() {
         <List
           items={[
             <>
-              <B>Logros</B>: hay {ACHIEVEMENTS.length} medallas por cosas que haces en la escuela y en el juego.
+              <B>Logros</B>: hay {ACHIEVEMENTS.length} medallas por cosas que haces en la escuela y en el juego, y {ACHIEVEMENTS.filter((a) => a.secret).length} son secretas (algunas se
+              descubren solo con trucos escondidos por la web). Todas dan monedas y muchas además dan sobres, sobres dorados, protectores de racha, ataques extra para ese día, o
+              insignias y marcos de foto que no se pueden comprar.
             </>,
             "Misiones del día: al terminarlas abres un cofre con monedas. Y cada semana hay una misión más grande.",
             `Defienden los jugadores activos (han jugado en los últimos ${ACTIVE_DAYS} días) que llevan más de ${NEW_DAYS} días en el juego.`,
@@ -547,6 +550,7 @@ export default async function ComoPage() {
           Ir al mapa
         </Link>
       </p>
+      <EggOnView code="normas" fx={["📜", "✅", "🎓"]} />
     </div>
   );
 }

@@ -5,10 +5,11 @@ import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
+import { getCurrentUser } from "@/lib/auth/auth";
 import { guard, UserError } from "@/lib/core/errors";
 import { limit } from "@/lib/auth/rate-limit";
 import { dailyState, weeklyState } from "@/lib/rewards/quests";
-import { ACHIEVEMENTS, EGG_CODES } from "@/lib/rewards/achievements";
+import { ACHIEVEMENTS, EGG_CODES, grantAchievement } from "@/lib/rewards/achievements";
 
 /** Quien juega: con sesión y sin pasarse de velocidad (frena scripts que pulsan mil veces). */
 const player = async () => {
@@ -45,12 +46,14 @@ async function claimWeeklyImpl() {
 
 /** Huevo de pascua descubierto en el navegador: da su logro secreto (una sola vez). */
 async function foundEggImpl(code: string) {
+  // Sin sesión (por ejemplo, en la página de error) no hay logro, pero tampoco se manda a iniciar sesión.
+  if (!(await getCurrentUser())) return { isNew: false };
   const user = await player();
   if (typeof code !== "string" || !EGG_CODES.has(code)) return { isNew: false };
   const a = ACHIEVEMENTS.find((x) => x.code === code)!;
-  const r = await db.prepare("INSERT INTO user_achievements (user_id, code, xp) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").run(user.id, code, a.xp);
-  if (r.changes) revalidatePath("/", "layout");
-  return { isNew: r.changes > 0 };
+  const isNew = await grantAchievement(user.id, a);
+  if (isNew) revalidatePath("/", "layout");
+  return { isNew };
 }
 
 export async function foundEgg(...args: Parameters<typeof foundEggImpl>) {
