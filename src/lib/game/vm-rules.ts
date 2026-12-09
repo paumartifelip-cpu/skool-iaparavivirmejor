@@ -223,7 +223,7 @@ export const ABILITIES: Record<AbilityId, Ability> = {
   reloj: { name: "Reloj", kind: "partida", text: (v) => `tienes ${v} segundos más en cada pregunta` },
   remate: { name: "Remate", kind: "partida", text: (v) => `si aciertas la última pregunta de la partida, vale ${v === 1 ? "doble" : "triple"}` },
   // Atacar
-  golpe: { name: "Golpe", kind: "atacar", text: (v) => `cada reto que ganas en el mapa cuenta como ${v + 1} victorias` },
+  golpe: { name: "Golpe", kind: "atacar", text: (v) => `cada victoria tuya en el mapa cuenta como ${v + 1} victorias` },
   doble: { name: "Doble", kind: "atacar", text: (v) => `tu primera victoria de cada día cuenta como ${v + 1} victorias` },
   dado: { name: "Dado", kind: "atacar", text: (v) => `cada vez que ganas, hay un ${v} % de probabilidad de que cuente como 2 victorias` },
   revancha: { name: "Revancha", kind: "atacar", text: (v) => `en un país que el otro equipo os ha quitado hace poco, cada victoria cuenta como ${v + 1}` },
