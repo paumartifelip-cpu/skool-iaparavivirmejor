@@ -5,16 +5,20 @@ import { usePathname } from "next/navigation";
 import Coin from "@/components/rewards/coins/Coin";
 import { TEAMS, type TeamId } from "@/lib/game/vm-rules";
 
-/** Las 4 secciones del juego. Cada pantalla vive dentro de una (docs/juego-vuelta-al-mundo.md, 9.0). */
+/** Las 3 secciones del juego (Objetivos vive en su propia pestaña arriba). */
 const TABS = [
   { id: "jugar", name: "Jugar", href: "/juego", also: ["/juego/ataque", "/juego/defender", "/juego/como", "/juego/admin"] },
   { id: "equipo", name: "Mis personajes", href: "/juego/personajes", also: [] },
   { id: "tienda", name: "Tienda", href: "/juego/tienda", also: ["/juego/ciudad"] },
-  { id: "objetivos", name: "Objetivos", href: "/juego/objetivos", also: ["/juego/objetivos", "/juego/retos", "/juego/pasaporte", "/logros"] },
 ] as const;
 
+const OBJ_PATHS = ["/juego/objetivos", "/juego/pasaporte", "/juego/retos", "/logros"];
+const isObjetivos = (path: string) => OBJ_PATHS.some((a) => path === a || path.startsWith(a + "/"));
+
 const sectionOf = (path: string) =>
-  TABS.find((t) => path === t.href || t.also.some((a) => path === a || path.startsWith(a + "/")))?.id ?? (path.startsWith("/juego") ? "jugar" : null);
+  isObjetivos(path)
+    ? "objetivos"
+    : (TABS.find((t) => path === t.href || t.also.some((a) => path === a || path.startsWith(a + "/")))?.id ?? (path.startsWith("/juego") ? "jugar" : null));
 
 /** El submenú de Objetivos: cada parte de la página y las pantallas que cuelgan de ella. */
 const OBJ_MENU = [
@@ -48,6 +52,13 @@ function ObjetivosMenu({ path }: { path: string }) {
 export default function GameTabs({ team, coins, streak, xp, claimable }: { team: TeamId | null; coins: number; streak: number; xp: number; claimable: boolean }) {
   const path = usePathname();
   const current = sectionOf(path);
+  if (current === "objetivos") {
+    return (
+      <header className="mb-6">
+        <ObjetivosMenu path={path} />
+      </header>
+    );
+  }
   return (
     <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <nav className="flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10" aria-label="Juego">
@@ -58,10 +69,10 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
             className={`relative flex items-center rounded-full px-4 py-2 text-[15px] font-medium transition sm:px-5 ${current === t.id ? "vm-white" : "text-white/70 hover:text-white"}`}
           >
             {t.name}
-            {t.id === "objetivos" && claimable && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#ff453a] shadow-[0_0_10px_#ff453a]" aria-label="Premio por reclamar" />}
           </Link>
         ))}
       </nav>
+      {claimable && <span className="sr-only">Tienes un premio de objetivo por reclamar</span>}
       <div className="flex items-center gap-3 text-[15px]">
         {team && (
           <span className="flex items-center gap-2 rounded-full bg-white/[.06] px-4 py-2 ring-1 ring-white/10">
@@ -95,7 +106,6 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
           <span className="sr-only">monedas</span>
         </Link>
       </div>
-      {current === "objetivos" && <ObjetivosMenu path={path} />}
     </header>
   );
 }

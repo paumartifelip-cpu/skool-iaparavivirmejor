@@ -77,7 +77,7 @@ async function HeaderBell({ user }: { user: User }) {
 async function HeaderTabs({ user, mobile = false }: { user: User; mobile?: boolean }) {
   // Premios del pasaporte por recoger (los administradores no recogen)
   const ready = user.role === "admin" ? 0 : await passReady(user.id);
-  const dots = ready > 0 ? ["/juego"] : [];
+  const dots = ready > 0 ? ["/juego/objetivos"] : [];
   return mobile ? <BottomTabs dots={dots} /> : <NavTabs dots={dots} />;
 }
 

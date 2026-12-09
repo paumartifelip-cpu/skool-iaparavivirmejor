@@ -4,15 +4,19 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-/** Seis pestañas. Lo demás vive dentro de ellas (y la pestaña se ilumina igual). */
+/** Pestañas principales de la barra superior. */
 export const TABS = [
   { href: "/community", label: "Comunidad", also: [] as string[] },
   { href: "/classroom", label: "Cursos", also: [] },
   { href: "/album", label: "Álbum", also: [] },
-  { href: "/juego", label: "Juego", also: ["/tienda", "/logros"] },
+  { href: "/juego", label: "Juego", also: ["/tienda"] },
+  { href: "/juego/objetivos", label: "Objetivos", also: ["/juego/pasaporte", "/juego/retos", "/logros"] },
   { href: "/calendar", label: "Calendario", also: [] },
   { href: "/members", label: "Miembros", also: ["/map"] },
 ];
+
+const OBJ_PATHS = ["/juego/objetivos", "/juego/pasaporte", "/juego/retos", "/logros"];
+const inObjetivos = (pathname: string) => OBJ_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
 /**
  * Al pasar el ratón (o poner el dedo) sobre una pestaña, la web empieza a cargarla entera: al hacer clic ya está casi lista.
@@ -29,9 +33,12 @@ function useIntent() {
   return on;
 }
 
-const isActive = (t: (typeof TABS)[number], pathname: string) => [t.href, ...t.also].some((h) => pathname === h || pathname.startsWith(h + "/"));
+const isActive = (t: (typeof TABS)[number], pathname: string) => {
+  if (t.href === "/juego" && inObjetivos(pathname)) return false;
+  return [t.href, ...t.also].some((h) => pathname === h || pathname.startsWith(h + "/"));
+};
 
-const GAME_TABS = new Set(["/album", "/juego"]);
+const GAME_TABS = new Set(["/album", "/juego", "/juego/objetivos"]);
 
 export default function NavTabs({ dots = [], studyMode = false }: { dots?: string[]; studyMode?: boolean }) {
   const pathname = usePathname();
@@ -72,6 +79,7 @@ const ICONS: Record<string, ReactNode> = {
   "/classroom": ic(<><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z" /><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z" /></>),
   "/album": ic(<><rect x="4" y="3" width="11" height="15" rx="2" /><path d="M18 6.5 20 7a1.5 1.5 0 0 1 1 1.8l-2.7 10.6a1.5 1.5 0 0 1-1.8 1.1L10 19" /></>),
   "/juego": ic(<><rect x="2.5" y="7" width="19" height="11" rx="5.5" /><path d="M7.5 10.5v4M5.5 12.5h4" /><circle cx="15.5" cy="11.5" r=".9" fill="currentColor" /><circle cx="17.5" cy="13.8" r=".9" fill="currentColor" /></>),
+  "/juego/objetivos": ic(<><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1.3" fill="currentColor" /></>),
   "/calendar": ic(<><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>),
   "/members": ic(<><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 19.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5" /><path d="M16 5.2a3.3 3.3 0 0 1 0 6.5M18 14.6c1.8.6 3 2.2 3.5 4.9" /></>),
 };
@@ -87,7 +95,7 @@ export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; 
       data-bottom-tabs
       className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[.07] bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md backdrop-saturate-150 md:hidden"
     >
-      <div className={`mx-auto grid max-w-[560px] ${studyMode ? "grid-cols-4" : "grid-cols-6"}`}>
+      <div className={`mx-auto grid max-w-[560px] ${studyMode ? "grid-cols-4" : "grid-cols-7"}`}>
         {tabs.map((t) => {
           const active = isActive(t, pathname);
           return (
