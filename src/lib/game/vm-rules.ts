@@ -306,7 +306,7 @@ export const GAME_CHARACTERS: GameChar[] = [
   { slug: "lenta-mente", name: "Lenta Mente", tier: "oro", ability: "reloj", value: 8, emoji: "🐢", image: "webp" },
   { slug: "gol-azo", name: "Gol Azo", tier: "oro", ability: "remate", value: 1, emoji: "⚽", image: "webp" },
   { slug: "escu-dero", name: "Escu Dero", tier: "oro", ability: "escudo", value: 12, emoji: "🛡️", image: "webp" },
-  { slug: "don-dinero", name: "Don Dinero", tier: "oro", ability: "botin", value: 6, emoji: "💰" },
+  { slug: "don-dinero", name: "Don Dinero", tier: "oro", ability: "botin", value: 6, emoji: "💰", image: "webp" },
   { slug: "profe-sora", name: "Profe Sora", tier: "oro", ability: "estudio", value: 2, emoji: "🎓", image: "webp" },
   { slug: "ladri-llo", name: "Ladri Llo", tier: "oro", ability: "muralla", value: 2, emoji: "🧱" },
   { slug: "tijeri-tas", name: "Tijeri Tas", tier: "oro", ability: "quitar", value: 2, emoji: "✂️", image: "webp" },
@@ -320,7 +320,7 @@ export const GAME_CHARACTERS: GameChar[] = [
 /** El id de su fila en la tabla de personajes. */
 export const charId = (slug: string) => `esp-${slug}`;
 /** `?v=` cambia cuando se renuevan los dibujos, para que nadie vea la imagen vieja de caché. */
-export const CHAR_IMAGES_V = 2;
+export const CHAR_IMAGES_V = 3;
 export const charImage = (c: GameChar) => `/seed/personajes/${c.slug}.${c.image ?? "svg"}?v=${CHAR_IMAGES_V}`;
 export const GAME_CHAR: Record<string, GameChar> = Object.fromEntries(GAME_CHARACTERS.map((c) => [charId(c.slug), c]));
 
