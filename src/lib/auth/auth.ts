@@ -5,6 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { cache } from "react";
 import { clientIp } from "@/lib/auth/client-ip";
 import { db } from "@/lib/core/db";
+import { defer } from "@/lib/core/defer";
 import { UserError } from "@/lib/core/errors";
 import { noteAction } from "@/lib/core/progress-check";
 
@@ -29,23 +30,6 @@ export type User = {
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
-/**
- * Cada sesión recuerda desde qué aparato se abrió y cuándo se usó por última vez (para «Mi perfil → Dispositivos»).
- * Las columnas se añaden solas la primera vez (sin tocar la versión del esquema).
- */
-const g = globalThis as { __sessionCols?: Promise<void> };
-function sessionCols() {
-  return (g.__sessionCols ??= db
-    .exec(
-      `ALTER TABLE sessions ADD COLUMN IF NOT EXISTS created_at TEXT, ADD COLUMN IF NOT EXISTS last_used_at TEXT,
-       ADD COLUMN IF NOT EXISTS device TEXT, ADD COLUMN IF NOT EXISTS ip TEXT`
-    )
-    .catch((e) => {
-      g.__sessionCols = undefined;
-      throw e;
-    }));
-}
-
 /** «Chrome en Mac», «Safari en iPhone»… a partir del navegador. */
 export function deviceName(ua: string): string {
   const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? (/Mobile/.test(ua) ? "Android" : "tablet Android")
@@ -61,7 +45,6 @@ export async function createSession(userId: string) {
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
   const now = new Date().toISOString();
   const h = await headers();
-  await sessionCols();
   await db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(now);
   await db.prepare("INSERT INTO sessions (token, user_id, expires_at, created_at, last_used_at, device, ip) VALUES (?, ?, ?, ?, ?, ?, ?)").run(
         hashToken(token),
@@ -95,7 +78,6 @@ export async function destroySession() {
 
 export async function userFromToken(token: string | undefined): Promise<User | null> {
   if (!token) return null;
-  await sessionCols();
   const hashed = hashToken(token);
   const row = await db
       .prepare(
@@ -106,9 +88,9 @@ export async function userFromToken(token: string | undefined): Promise<User | n
   if (!row || new Date(row.expires_at) < new Date()) return null;
   const { expires_at: _e, last_used_at: used, ...user } = row;
   void _e;
-  // «Último uso» con precisión de una hora: basta para reconocer el aparato y casi nunca escribe.
+  // «Último uso» con precisión de una hora y en segundo plano: nunca frena la carga de la página.
   if (!used || Date.now() - Date.parse(used) > 36e5)
-    await db.prepare("UPDATE sessions SET last_used_at = ? WHERE token = ?").run(new Date().toISOString(), hashed);
+    defer(() => db.prepare("UPDATE sessions SET last_used_at = ? WHERE token = ?").run(new Date().toISOString(), hashed));
   return user;
 }
 
@@ -130,7 +112,6 @@ export type DeviceSession = { id: string; device: string; created_at: string | n
 
 /** Los dispositivos donde este usuario tiene la sesión abierta, el actual primero y luego por último uso. */
 export async function listSessions(userId: string): Promise<DeviceSession[]> {
-  await sessionCols();
   const mine = (await cookies()).get(SESSION_COOKIE)?.value;
   const current = mine ? hashToken(mine) : "";
   const rows = (await db

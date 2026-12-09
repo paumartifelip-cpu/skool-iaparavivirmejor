@@ -59,7 +59,8 @@ export default function CourseCinema({
     const name = c.shelf?.trim() || (isPath(c.title) ? PATH_SHELF : DEFAULT_SHELF);
     shelves.set(name, [...(shelves.get(name) ?? []), c]);
   }
-  const shelfList = [...shelves].sort(([a], [b]) => (a === DEFAULT_SHELF ? 1 : 0) - (b === DEFAULT_SHELF ? 1 : 0));
+  const shelfRank = (name: string) => (/^lunes de skool$/i.test(name) ? 0 : name === PATH_SHELF ? 1 : name === DEFAULT_SHELF ? 3 : 2);
+  const shelfList = [...shelves].sort(([a], [b]) => shelfRank(a) - shelfRank(b));
 
   const hero = watching[0] ?? open.find((c) => c.done === 0 && c.total > 0) ?? open[0] ?? courses[0];
   if (!hero) return null;

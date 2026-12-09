@@ -1,22 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { logoutAction } from "@/lib/courses/actions";
+import { setStudyMode } from "@/lib/courses/view-actions";
 import type { User } from "@/lib/auth/auth";
 import { setSound, soundOn, sounds } from "@/lib/core/fx";
 import { FRAMES, type FrameId } from "@/lib/game/game-rules";
 
-export default function UserMenu({ user, frame }: { user: User; frame?: string | null }) {
-  const ring = FRAMES[(frame ?? "") as FrameId]?.ring;
+const GAME_PATHS = ["/juego", "/album", "/logros", "/tienda"];
+
+export default function UserMenu({ user, frame, studyMode = false }: { user: User; frame?: string | null; studyMode?: boolean }) {
+  const ring = studyMode ? undefined : FRAMES[(frame ?? "") as FrameId]?.ring;
+  const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [sound, setSoundState] = useState(() => (typeof window === "undefined" ? true : soundOn()));
+  const [study, setStudy] = useOptimistic(studyMode);
+  const [pending, startTransition] = useTransition();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, []);
+
+  function toggleStudy() {
+    const next = !study;
+    startTransition(async () => {
+      setStudy(next);
+      await setStudyMode(next);
+      setOpen(false);
+      if (next && GAME_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+        router.push("/classroom");
+      }
+      router.refresh();
+    });
+  }
+
   return (
     <div className="relative" ref={ref}>
       <button
@@ -40,12 +62,16 @@ export default function UserMenu({ user, frame }: { user: User; frame?: string |
           <Link href="/perfil" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
             Mi perfil
           </Link>
-          <Link href="/juego/objetivos/logros" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
-            Mis logros y racha
-          </Link>
-          <Link href="/album" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
-            Mi álbum de cromos
-          </Link>
+          {!study && (
+            <>
+              <Link href="/juego/objetivos/logros" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+                Mis logros y racha
+              </Link>
+              <Link href="/album" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+                Mi álbum de cromos
+              </Link>
+            </>
+          )}
           <Link href="/about" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
             Acerca de la escuela
           </Link>
@@ -66,6 +92,18 @@ export default function UserMenu({ user, frame }: { user: User; frame?: string |
             Sonidos
             <span className={`relative h-[22px] w-[38px] rounded-full transition ${sound ? "bg-[#34c759]" : "bg-[#d1d1d6]"}`}>
               <span className={`absolute top-[2px] h-[18px] w-[18px] rounded-full bg-white shadow transition-all ${sound ? "left-[18px]" : "left-[2px]"}`} />
+            </span>
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={toggleStudy}
+            title="Solo escuela (vista Máster, comunidad, calendario y miembros), sin juego"
+            className="flex w-full items-center justify-between px-4 py-2 text-left text-[15px] hover:bg-page disabled:opacity-60"
+          >
+            Modo estudio
+            <span className={`relative h-[22px] w-[38px] rounded-full transition ${study ? "bg-[#1a73e8]" : "bg-[#d1d1d6]"}`}>
+              <span className={`absolute top-[2px] h-[18px] w-[18px] rounded-full bg-white shadow transition-all ${study ? "left-[18px]" : "left-[2px]"}`} />
             </span>
           </button>
           <form action={logoutAction}>

@@ -1,5 +1,7 @@
 import "server-only";
 import { db } from "@/lib/core/db";
+import { defer } from "@/lib/core/defer";
+import { cached } from "@/lib/core/memo";
 import { schoolDay } from "@/lib/core/today";
 import { xpOf, xpSql } from "@/lib/game/game-rank";
 import { levelFor } from "@/lib/rewards/levels";
@@ -34,13 +36,17 @@ export async function touchUser(userId: string): Promise<boolean> {
   if (last && last.day === day && now - last.at < 60_000) return false;
   if (touched.size > 5000) touched.clear();
   touched.set(userId, { day, at: now });
-  await Promise.all([
-    last?.day === day ? null : db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, day),
-    db.prepare(
-      "UPDATE users SET last_seen_at = datetime('now') WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < datetime('now', '-1 minute'))"
-    ).run(userId),
-  ]);
-  return last?.day !== day;
+  // «Última visita» se guarda en segundo plano tras enviar la respuesta: no frena la página.
+  defer(() =>
+    db
+      .prepare("UPDATE users SET last_seen_at = datetime('now') WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < datetime('now', '-1 minute'))")
+      .run(userId),
+  );
+  if (last?.day !== day) {
+    await db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, day);
+    return true;
+  }
+  return false;
 }
 
 // ---------- Comunidad ----------
@@ -48,7 +54,12 @@ export async function touchUser(userId: string): Promise<boolean> {
 export type Category = { id: string; name: string; emoji: string; position: number; admins_only: number };
 
 export async function listCategories(): Promise<Category[]> {
-  return await db.prepare("SELECT id, name, emoji, position, admins_only FROM categories ORDER BY position, id").all() as Category[];
+  return cached(
+    "categories",
+    60_000,
+    async () => (await db.prepare("SELECT id, name, emoji, position, admins_only FROM categories ORDER BY position, id").all()) as Category[],
+    ["categories"],
+  );
 }
 
 export type PostRow = {

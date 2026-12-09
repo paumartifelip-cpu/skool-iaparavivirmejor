@@ -17,6 +17,7 @@ type Filter = "todos" | "curso" | "nuevo" | "hecho";
 const pctOf = (c: Course) => (c.total ? Math.round((c.done / c.total) * 100) : 0);
 const stateOf = (c: Course): Exclude<Filter, "todos"> => (c.total > 0 && c.done >= c.total ? "hecho" : c.done > 0 ? "curso" : "nuevo");
 const nameOf = (c: Course, classic: boolean) => (classic ? c.formal_title || formalTitle(c.title) : c.title);
+const isLiveShelf = (name: string) => /^lunes de skool$/i.test(name);
 
 /**
  * Vista ilustrada de los cursos, como la biblioteca de una consola:
@@ -52,15 +53,18 @@ export default function CourseConsole({
   const focus = courses.find((c) => c.id === focusId) ?? start;
   const shown = filter === "todos" ? courses : courses.filter((c) => stateOf(c) === filter);
   const count = (f: Exclude<Filter, "todos">) => courses.filter((c) => stateOf(c) === f).length;
-  // Por bloques (el apartado de cada curso), en el orden de los cursos: el camino, formación básica, …, Biblioteca
+  // Por bloques (el apartado de cada curso): primero «Lunes de Skool» (Bloque 00), luego El camino (Bloque 01), …, Biblioteca
   const groups = useMemo(() => {
     const m = new Map<string, Item[]>();
     for (const c of shown) {
       const name = c.shelf?.trim() || "Biblioteca";
       (m.get(name) ?? m.set(name, []).get(name)!).push(c);
     }
-    return [...m].map(([name, items]) => ({ name, items }));
+    return [...m]
+      .map(([name, items]) => ({ name, items }))
+      .sort((a, b) => (isLiveShelf(b.name) ? 1 : 0) - (isLiveShelf(a.name) ? 1 : 0));
   }, [shown]);
+  const hasLiveBlock = groups.length > 0 && isLiveShelf(groups[0].name);
   const finished = count("hecho");
 
   function hover(c: Item) {
@@ -158,13 +162,15 @@ export default function CourseConsole({
         </ul>
       ) : (
         <div className="mt-8 space-y-14">
-          {groups.map((g, gi) => (
-            <section key={g.name} id={`bloque-${gi + 1}`} className="scroll-mt-24">
-              <div className="mb-5 flex items-end justify-between gap-4 border-b border-black/[.08] pb-3">
-                <div>
-                  <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-mute">Bloque {String(gi + 1).padStart(2, "0")}</p>
-                  <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">{g.name}</h2>
-                </div>
+          {groups.map((g, gi) => {
+            const num = hasLiveBlock ? gi : gi + 1;
+            return (
+              <section key={g.name} id={`bloque-${num}`} className="scroll-mt-24">
+                <div className="mb-5 flex items-end justify-between gap-4 border-b border-black/[.08] pb-3">
+                  <div>
+                    <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-mute">Bloque {String(num).padStart(2, "0")}</p>
+                    <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">{g.name}</h2>
+                  </div>
                 <span className="pb-1 text-[14px] text-mute">
                   {g.items.length} {g.items.length === 1 ? "curso" : "cursos"}
                 </span>
@@ -217,9 +223,10 @@ export default function CourseConsole({
               </button>
             );
           })}
-              </div>
-            </section>
-          ))}
+                </div>
+              </section>
+            );
+          })}
         </div>
       )}
 

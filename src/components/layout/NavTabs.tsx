@@ -31,12 +31,15 @@ function useIntent() {
 
 const isActive = (t: (typeof TABS)[number], pathname: string) => [t.href, ...t.also].some((h) => pathname === h || pathname.startsWith(h + "/"));
 
-export default function NavTabs({ dots = [] }: { dots?: string[] }) {
+const GAME_TABS = new Set(["/album", "/juego"]);
+
+export default function NavTabs({ dots = [], studyMode = false }: { dots?: string[]; studyMode?: boolean }) {
   const pathname = usePathname();
   const intent = useIntent();
+  const tabs = studyMode ? TABS.filter((t) => !GAME_TABS.has(t.href)) : TABS;
   return (
     <nav className="mx-auto hidden max-w-[1120px] gap-1 md:flex overflow-x-auto px-4 pb-2.5 text-[14px] [scrollbar-width:none]">
-      {TABS.map((t) => {
+      {tabs.map((t) => {
         const active = isActive(t, pathname);
         return (
           <Link
@@ -74,17 +77,18 @@ const ICONS: Record<string, ReactNode> = {
 };
 
 /** En el móvil: las pestañas en una barra fija abajo, como en una app, siempre a mano con el pulgar. */
-export function BottomTabs({ dots = [] }: { dots?: string[] }) {
+export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; studyMode?: boolean }) {
   const pathname = usePathname();
   const intent = useIntent();
+  const tabs = studyMode ? TABS.filter((t) => !GAME_TABS.has(t.href)) : TABS;
   return (
     <nav
       aria-label="Secciones"
       data-bottom-tabs
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[.07] bg-white/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[.07] bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md backdrop-saturate-150 md:hidden"
     >
-      <div className="mx-auto grid max-w-[560px] grid-cols-6">
-        {TABS.map((t) => {
+      <div className={`mx-auto grid max-w-[560px] ${studyMode ? "grid-cols-4" : "grid-cols-6"}`}>
+        {tabs.map((t) => {
           const active = isActive(t, pathname);
           return (
             <Link

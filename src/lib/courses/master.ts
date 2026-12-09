@@ -26,7 +26,7 @@ export type Character = "Obligatoria" | "Optativa" | "Complementaria";
  * Sin `title`, usa el título de máster del curso (master-titles.json).
  */
 type SubjectDef = { title?: string; character: Character; blocks?: string[]; courses?: string[] };
-type ModuleDef = { title: string; summary: string; subjects: SubjectDef[] };
+type ModuleDef = { title: string; summary: string; subjects: SubjectDef[]; zero?: boolean };
 
 const ob = (...courses: string[]): SubjectDef => ({ character: "Obligatoria", courses });
 const op = (...courses: string[]): SubjectDef => ({ character: "Optativa", courses });
@@ -37,6 +37,12 @@ const op = (...courses: string[]): SubjectDef => ({ character: "Optativa", cours
  * y luego un módulo por apartado. Los cursos que no están aquí salen al final, agrupados por su apartado.
  */
 const PLAN: ModuleDef[] = [
+  {
+    zero: true,
+    title: "Lunes de Skool",
+    summary: "Las clases en directo de cada lunes: grabaciones de todo lo que se enseña en vivo.",
+    subjects: [{ title: "Lunes de Skool", character: "Obligatoria", courses: ["cfbefd671f29456e"] }],
+  },
   {
     title: "El camino",
     summary: "Los cinco cursos del camino, en orden: la columna vertebral del programa.",
@@ -156,9 +162,12 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
       }));
 
   const out: MasterModule[] = [];
+  let seq = 0;
   PLAN.forEach((m) => {
-    const subjects = build(m.subjects, out.length + 1);
-    if (subjects.length) out.push({ roman: roman(out.length + 1), title: m.title, summary: m.summary, subjects });
+    const num = m.zero ? 0 : ++seq;
+    const subjects = build(m.subjects, num);
+    if (subjects.length) out.push({ roman: m.zero ? "0" : roman(num), title: m.title, summary: m.summary, subjects });
+    else if (!m.zero) seq--;
   });
   // Cursos que no están en el plan (o creados después): al final, un módulo por apartado y una asignatura por curso
   const leftovers = new Map<string, string[]>();
@@ -173,9 +182,12 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
       blocks: mods.filter((m) => m.course_id === id && !used.has(m.id)).map((m) => m.id),
       title: masterCourseTitle(id) ?? courseById.get(id)?.title,
     }));
-    const subjects = build(defs, out.length + 1);
-    const summary = shelf === "Biblioteca" ? "Todo lo demás para seguir aprendiendo: directos, comunidad, finanzas, bienestar y herramientas." : "";
-    if (subjects.length) out.push({ roman: roman(out.length + 1), title: shelf, summary, subjects });
+    const subjects = build(defs, seq + 1);
+    const summary = shelf === "Biblioteca" ? "Todo lo demás para seguir aprendiendo: comunidad, finanzas, bienestar y herramientas." : "";
+    if (subjects.length) {
+      seq++;
+      out.push({ roman: roman(seq), title: shelf, summary, subjects });
+    }
   }
   return out;
 });

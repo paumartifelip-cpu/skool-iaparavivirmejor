@@ -3,7 +3,8 @@ import Link from "next/link";
 import { getCommunity } from "@/lib/courses/queries";
 import type { User } from "@/lib/auth/auth";
 import { Suspense } from "react";
-import { unreadNotifications } from "@/lib/community/social";
+import { touchUser, unreadNotifications } from "@/lib/community/social";
+import { streakOf } from "@/lib/rewards/achievements";
 import { balanceOf, chestReadyAt } from "@/lib/rewards/coins";
 import { passReady } from "@/lib/game/passport";
 import { pathIsOpen } from "@/lib/game/game-path";
@@ -13,29 +14,80 @@ import NavTabs, { BottomTabs } from "@/components/layout/NavTabs";
 import { SearchIcon } from "@/components/ui/icons";
 import UserMenu from "@/components/layout/UserMenu";
 
-export default async function Header({
-  user,
-  streak,
-}: {
-  user: User;
-  streak: number;
-}) {
-  // Todo a la vez: cada consulta no espera a la anterior.
-  const [community, coins, chestReady, ready, unread] = await Promise.all([
-    getCommunity(),
+/** Racha, monedas y campana: se cargan en paralelo sin frenar la cabecera ni el contenido de la página. */
+async function HeaderStatus({ user }: { user: User }) {
+  const [streak, coins, chestReady, unread] = await Promise.all([
+    touchUser(user.id).then(() => streakOf(user.id)),
     balanceOf(user.id),
     // El punto rojo del cofre solo si la tienda ya está abierta (si no, llevaría a un candado).
     Promise.all([pathIsOpen(user, "tienda"), chestReadyAt(user.id)]).then(([open, at]) => open && at === null),
-    // Premios del pasaporte por recoger (los administradores no recogen)
-    user.role === "admin" ? 0 : passReady(user.id),
     unreadNotifications(user.id),
   ]);
-  const prizes = ready > 0;
-  const gameNews = prizes;
+  const s = streak.current;
+  return (
+    <>
+      <Link
+        href="/juego/objetivos/racha"
+        title={
+          s
+            ? `Racha de ${s} ${s === 1 ? "día" : "días"} seguidos`
+            : "Entra cada día para empezar una racha"
+        }
+        className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[14px] font-semibold ${s ? "bg-[#fff1e6] text-[#e8590c]" : "text-mute"}`}
+      >
+        <span className={s ? "" : "grayscale"}>🔥</span>
+        {s}
+      </Link>
+      <Link
+        href={chestReady ? "/juego/objetivos/cofre" : "/juego/tienda"}
+        title={
+          chestReady
+            ? "¡Tu cofre gratis está listo!"
+            : "Tus monedas: gástalas en la tienda"
+        }
+        data-egg="coins"
+        className="relative flex items-center gap-1 rounded-full bg-[#fff6d6] px-2.5 py-1 text-[14px] font-semibold text-[#8a5a00]"
+      >
+        <Coin size={17} />
+        {coins}
+        {chestReady && (
+          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full border-2 border-white bg-[#ff3b30]" />
+        )}
+      </Link>
+      <NotificationBell unread={unread} />
+    </>
+  );
+}
+
+function HeaderStatusFallback() {
+  return (
+    <>
+      <span className="inline-block h-[29px] w-[52px] rounded-full bg-black/[.04]" aria-hidden />
+      <span className="inline-block h-[29px] w-[62px] rounded-full bg-[#fff6d6]/60" aria-hidden />
+      <span className="inline-block h-9 w-9 rounded-full bg-black/[.04]" aria-hidden />
+    </>
+  );
+}
+
+async function HeaderBell({ user }: { user: User }) {
+  const unread = await unreadNotifications(user.id);
+  return <NotificationBell unread={unread} />;
+}
+
+async function HeaderTabs({ user, mobile = false }: { user: User; mobile?: boolean }) {
+  // Premios del pasaporte por recoger (los administradores no recogen)
+  const ready = user.role === "admin" ? 0 : await passReady(user.id);
+  const dots = ready > 0 ? ["/juego"] : [];
+  return mobile ? <BottomTabs dots={dots} /> : <NavTabs dots={dots} />;
+}
+
+export default async function Header({ user, studyMode = false }: { user: User; studyMode?: boolean }) {
+  // getCommunity() está en memoria (cached): la cabecera se pinta al instante sin esperar al resto de consultas.
+  const community = await getCommunity();
   const frame = user.frame ?? null;
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-black/[.06] bg-white/75 backdrop-blur-xl backdrop-saturate-150">
+      <header className="sticky top-0 z-10 border-b border-black/[.06] bg-white/80 backdrop-blur-md backdrop-saturate-150">
         <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-3 px-4 sm:gap-5 sm:px-5">
           <Link
             href="/classroom"
@@ -72,42 +124,34 @@ export default async function Header({
             >
               <SearchIcon />
             </Link>
-            <Link
-              href="/juego/objetivos/racha"
-              title={
-                streak
-                  ? `Racha de ${streak} ${streak === 1 ? "día" : "días"} seguidos`
-                  : "Entra cada día para empezar una racha"
-              }
-              className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[14px] font-semibold ${streak ? "bg-[#fff1e6] text-[#e8590c]" : "text-mute"}`}
-            >
-              <span className={streak ? "" : "grayscale"}>🔥</span>
-              {streak}
-            </Link>
-            <Link
-              href={chestReady ? "/juego/objetivos/cofre" : "/juego/tienda"}
-              title={
-                chestReady
-                  ? "¡Tu cofre gratis está listo!"
-                  : "Tus monedas: gástalas en la tienda"
-              }
-              data-egg="coins"
-              className="relative flex items-center gap-1 rounded-full bg-[#fff6d6] px-2.5 py-1 text-[14px] font-semibold text-[#8a5a00]"
-            >
-              <Coin size={17} />
-              {coins}
-              {chestReady && (
-                <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full border-2 border-white bg-[#ff3b30]" />
-              )}
-            </Link>
-            <NotificationBell unread={unread} />
-            <UserMenu user={user} frame={frame} />
+            {studyMode ? (
+              <Suspense fallback={<span className="inline-block h-9 w-9 rounded-full bg-black/[.04]" aria-hidden />}>
+                <HeaderBell user={user} />
+              </Suspense>
+            ) : (
+              <Suspense fallback={<HeaderStatusFallback />}>
+                <HeaderStatus user={user} />
+              </Suspense>
+            )}
+            <UserMenu user={user} frame={studyMode ? null : frame} studyMode={studyMode} />
           </div>
         </div>
-        <NavTabs dots={gameNews ? ["/juego"] : []} />
+        {studyMode ? (
+          <NavTabs studyMode />
+        ) : (
+          <Suspense fallback={<NavTabs />}>
+            <HeaderTabs user={user} />
+          </Suspense>
+        )}
       </header>
       {/* Fuera de la cabecera: su desenfoque haría que «fixed» se pegara a ella y no a la pantalla */}
-      <BottomTabs dots={gameNews ? ["/juego"] : []} />
+      {studyMode ? (
+        <BottomTabs studyMode />
+      ) : (
+        <Suspense fallback={<BottomTabs />}>
+          <HeaderTabs user={user} mobile />
+        </Suspense>
+      )}
     </>
   );
 }

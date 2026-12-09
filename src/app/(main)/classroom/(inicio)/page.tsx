@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import CourseConsole from "@/components/courses/CourseConsole";
 import MasterPlan from "@/components/courses/MasterPlan";
@@ -12,7 +13,7 @@ import { courseLocked } from "@/lib/auth/access";
 import NextStep from "@/components/courses/NextStep";
 import Quests from "@/components/rewards/Quests";
 import ViewToggle from "@/components/courses/ViewToggle";
-import { getCourseView } from "@/lib/courses/view";
+import { getCourseView, isStudyMode } from "@/lib/courses/view";
 import { db } from "@/lib/core/db";
 
 const lessonsDone = async (userId: string) =>
@@ -24,12 +25,14 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
   const all = await listCourses(user.id, isAdmin);
   const visible = isAdmin ? all : all.filter((c) => c.access !== "private");
   // Todo a la vez: nada de esto depende de lo demás.
-  const [sp, view, lockedList, done] = await Promise.all([
+  const [sp, rawView, studyMode, lockedList, done] = await Promise.all([
     searchParams,
     getCourseView(),
+    isStudyMode(),
     Promise.all(visible.map(async (c) => ((await courseLocked(user, c)) ? c.id : null))),
     isAdmin ? 3 : lessonsDone(user.id),
   ]);
+  const view = studyMode ? "clasica" : rawView;
   const lockedIds = new Set(lockedList.filter(Boolean));
   const isLocked = (c: (typeof visible)[number]): boolean => lockedIds.has(c.id);
   // Al principio, una sola lista: «Tu siguiente paso». Las misiones del día salen a partir de 3 lecciones.
@@ -89,8 +92,18 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
       <>
         <CourseCinema
           toolbar={<ViewToggle view={view} />}
-          lead={<NextStep dark />}
-          footer={showQuests ? <Quests /> : null}
+          lead={
+            <Suspense fallback={null}>
+              <NextStep dark />
+            </Suspense>
+          }
+          footer={
+            showQuests ? (
+              <Suspense fallback={null}>
+                <Quests />
+              </Suspense>
+            ) : null
+          }
           courses={series}
           episodes={latest.filter((e) => {
             const c = series.find((x) => x.id === e.course_id);
@@ -115,20 +128,21 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
     );
   }
 
-  const toolbar = (
-    <div className="flex flex-wrap items-center gap-2">
-      {isAdmin && (
-        <Link
-          href="/classroom?editar=1"
-          title="Solo lo ves tú (administrador)"
-          className="rounded-full bg-[#ff9f0a]/12 px-4 py-2 text-[14px] font-semibold text-[#a35400] ring-1 ring-[#ff9f0a]/40 transition hover:bg-[#ff9f0a]/20"
-        >
-          ✏️ Ordenar y editar
-        </Link>
-      )}
-      <ViewToggle view={view} />
-    </div>
-  );
+  const toolbar =
+    isAdmin || !studyMode ? (
+      <div className="flex flex-wrap items-center gap-2">
+        {isAdmin && (
+          <Link
+            href="/classroom?editar=1"
+            title="Solo lo ves tú (administrador)"
+            className="rounded-full bg-[#ff9f0a]/12 px-4 py-2 text-[14px] font-semibold text-[#a35400] ring-1 ring-[#ff9f0a]/40 transition hover:bg-[#ff9f0a]/20"
+          >
+            ✏️ Ordenar y editar
+          </Link>
+        )}
+        {!studyMode && <ViewToggle view={view} />}
+      </div>
+    ) : null;
 
   // Vista Máster: el programa como plan de estudios (módulos → asignaturas)
   if (view === "clasica") {
@@ -165,8 +179,18 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
     <CourseConsole
       courses={visible.map((c) => ({ ...c, locked: isLocked(c) }))}
       toolbar={toolbar}
-      top={<NextStep />}
-      footer={showQuests ? <Quests /> : null}
+      top={
+        <Suspense fallback={null}>
+          <NextStep />
+        </Suspense>
+      }
+      footer={
+        showQuests ? (
+          <Suspense fallback={null}>
+            <Quests />
+          </Suspense>
+        ) : null
+      }
     />
   );
 }

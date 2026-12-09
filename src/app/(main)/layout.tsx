@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Celebrations from "@/components/layout/Celebrations";
 import EasterEggs from "@/components/layout/EasterEggs";
 import Header from "@/components/layout/Header";
@@ -6,41 +7,59 @@ import ProfileSaver from "@/components/layout/ProfileSaver";
 import Preload from "@/components/ui/Preload";
 import EmbedResizer from "@/components/ui/EmbedResizer";
 import GameNotices from "@/components/game/GameNotices";
-import { checkAchievements, pendingCelebrations, streakOf } from "@/lib/rewards/achievements";
-import { requireUser } from "@/lib/auth/auth";
+import { checkAchievements, pendingCelebrations } from "@/lib/rewards/achievements";
+import { requireUser, type User } from "@/lib/auth/auth";
 import { touchUser } from "@/lib/community/social";
+import { defer } from "@/lib/core/defer";
+import { isStudyMode } from "@/lib/courses/view";
 import { xpOf } from "@/lib/game/game-rank";
 import { pendingNotices, syncUnlocks, welcomeBack } from "@/lib/game/unlocks";
 import { shouldCheckProgress } from "@/lib/core/progress-check";
 import { checkTemples } from "@/lib/game/temples-server";
 
-export default async function MainLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireUser();
-  // Primero lo que apunta cosas (día, regalos, logros, desbloqueos); luego se lee todo a la vez.
+/**
+ * Comprueba día, logros, desbloqueos y avisos en paralelo sin frenar el pintado de la página.
+ * Si hay celebración o aviso pendiente, llega en streaming en cuanto termina.
+ */
+async function LayoutActivity({ user }: { user: User }) {
   if (await touchUser(user.id)) await welcomeBack(user.id);
   if (await shouldCheckProgress(user.id)) await Promise.all([checkAchievements(user.id), syncUnlocks(user), checkTemples(user.id)]);
-  const [notices, celebrations, streak] = await Promise.all([
+  const [notices, celebrations] = await Promise.all([
     pendingNotices(user.id),
     pendingCelebrations(user.id, xpOf(user.id)),
-    streakOf(user.id),
   ]);
+  if (celebrations.length > 0) {
+    return (
+      <Celebrations
+        key={celebrations.map((c) => (c.type === "level" ? `lvl${c.level}` : c.code)).join()}
+        items={celebrations}
+      />
+    );
+  }
+  if (notices.length > 0) {
+    return <GameNotices key={notices.map((n) => n.code).join()} items={notices} />;
+  }
+  return null;
+}
+
+export default async function MainLayout({ children }: { children: React.ReactNode }) {
+  const [user, studyMode] = await Promise.all([requireUser(), isStudyMode()]);
+  if (studyMode) defer(() => touchUser(user.id));
   return (
     <>
       <LightBackdrop />
-      <Header user={user} streak={streak.current} />
+      <Header user={user} studyMode={studyMode} />
       <main className="mx-auto max-w-[1120px] px-5 pb-28 pt-8 md:py-10">{children}</main>
-      <EasterEggs />
+      {!studyMode && <EasterEggs />}
       {/* Las dos pestañas más usadas, listas antes de tocarlas (sobre todo en el móvil) */}
       <Preload hrefs={["/community", "/classroom"]} delay={2500} />
       <EmbedResizer />
       <ProfileSaver email={user.email} name={user.name} avatar={user.avatar} />
-      {/* Los avisos del juego esperan a que acaben los logros y subidas de rango. */}
-      {notices.length > 0 && celebrations.length === 0 && <GameNotices key={notices.map((n) => n.code).join()} items={notices} />}
-      {celebrations.length > 0 && (
-        <Celebrations
-          key={celebrations.map((c) => (c.type === "level" ? `lvl${c.level}` : c.code)).join()}
-          items={celebrations}
-        />
+      {/* En Modo estudio no salen avisos del juego ni celebraciones. */}
+      {!studyMode && (
+        <Suspense fallback={null}>
+          <LayoutActivity user={user} />
+        </Suspense>
       )}
     </>
   );
