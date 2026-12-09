@@ -291,7 +291,7 @@ export default function UnlockCelebration({
                     ? "★ ¡Personaje de oro! ★"
                     : plata
                       ? "✦ ¡Personaje de plata! ✦"
-                      : "✦ ¡Cromo nuevo para tu álbum! ✦"}
+                      : "✦ ¡Cromo nuevo para tu álbum! +10 monedas ✦"}
                 </span>
               </div>
             )}

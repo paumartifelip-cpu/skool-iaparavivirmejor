@@ -54,7 +54,7 @@ export default function LikeButton({
     <button
       key={fx?.k}
       onClick={click}
-      title={own ? "Es tuyo: los Paúntos te los dan los demás" : state.liked ? "Quitar tu Paúnto" : "Dar un Paúnto a quien lo ha escrito"}
+      title={own ? "Es tuyo: los Paúntos y las monedas te los dan los demás" : state.liked ? "Quitar tu Paúnto" : "Dar un Paúnto a quien lo ha escrito: le suma 1 Paúnto y 1 moneda"}
       className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 sm:px-2.5 ${fx?.kind === "dar" ? "pt-pop" : fx?.kind === "tuyo" ? "pt-shake" : ""} ${small ? "text-[13px]" : "text-[14px] sm:text-[15px]"} ${
         state.liked ? "bg-[#fff4d6] font-semibold text-[#9a6700]" : "text-mute"
       } ${own ? "cursor-default" : state.liked ? "hover:bg-[#ffeeb8]" : "hover:bg-black/[.05] hover:text-ink"}`}
@@ -66,12 +66,12 @@ export default function LikeButton({
       {!own && n > 0 && <span className="tabular-nums opacity-70">· {n}</span>}
       {fx?.kind === "dar" && (
         <span aria-hidden className="pt-float pointer-events-none absolute bottom-full left-1/2 whitespace-nowrap rounded-full bg-[#f5b400] px-3 py-1 text-[14px] font-bold text-white shadow-[0_6px_18px_rgba(245,180,0,.45)]">
-          +1 Paúnto ⭐
+          +1 Paúnto ⭐ y +1 moneda
         </span>
       )}
       {fx?.kind === "tuyo" && (
         <span role="status" className="pt-hint pointer-events-none absolute bottom-full left-0 z-10 mb-2 w-max max-w-[260px] rounded-xl bg-ink px-3 py-2 text-left text-[13px] font-medium leading-snug text-white shadow-lg">
-          Es tuya: los Paúntos te los dan los demás 😉
+          Es tuya: los Paúntos (y las monedas) te los dan los demás 😉
         </span>
       )}
     </button>
