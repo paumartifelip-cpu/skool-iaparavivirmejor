@@ -13,7 +13,7 @@ import Cromo from "@/components/rewards/Cromo";
 import Modal, { btnPrimary, inputCls } from "@/components/ui/Modal";
 import ShareButtons from "@/components/ui/ShareButtons";
 import PsSounds from "@/components/game/PsSounds";
-import AlbumBuild from "@/components/rewards/AlbumBuild";
+import AlbumCrew from "@/components/rewards/AlbumCrew";
 
 export type AlbumItem = {
   id: string;
@@ -139,9 +139,9 @@ export default function AlbumView({
         )}
       </section>
 
-      {/* La obra: los personajes de tus cromos construyen la Escuela, y la obra da las monedas del álbum */}
-      <AlbumBuild
-        builders={cards.map((c) => ({ id: c.id, name: c.name, image: c.image, focus: c.focus, holo: c.holo, owned: !!c.unlocked_id }))}
+      {/* Los personajes de tus cromos trabajan y dan las monedas del álbum */}
+      <AlbumCrew
+        workers={cards.map((c) => ({ id: c.id, name: c.name, image: c.image, focus: c.focus, holo: c.holo, owned: !!c.unlocked_id }))}
         isMe={isMe}
         ownerName={ownerName}
         coins={coins}

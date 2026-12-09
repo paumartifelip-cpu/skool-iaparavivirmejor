@@ -1,3 +1,4 @@
+import { TEMPLE_PIECES } from "@/components/game/objetivos/StreakTemple";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireUser } from "@/lib/auth/auth";
@@ -502,6 +503,10 @@ export default async function ComoPage() {
               Si te saltaste <B>un solo día</B> (ayer o anteayer), puedes <B>rescatarla</B> por {RESCUE_PRICE} monedas y vuelve a estar entera.
             </>,
             "Racha en pareja: invitas a alguien de tu equipo. Sube cada día que los dos hacéis algo. Si uno falla, se rompe para los dos.",
+            <>
+              <B>Tu templo.</B> Cada día de racha pones una pieza de un templo griego (escalones, columnas, arquitrabe, friso y frontón). Con {TEMPLE_PIECES} días seguidos
+              lo terminas y empiezas otro. Si la racha se rompe, el templo se viene abajo. Lo ves en Objetivos › Racha.
+            </>,
           ]}
         />
       </Section>
@@ -516,9 +521,9 @@ export default async function ComoPage() {
       </Section>
 
       <Section id="album" title="El álbum de los cursos">
-        <p>Cada curso que acabas te da su cromo para el álbum. El álbum es aparte del juego: allí los personajes de tus cromos construyen la Escuela.</p>
+        <p>Cada curso que acabas te da su cromo para el álbum. El álbum es aparte del juego: los personajes de tus cromos trabajan para ti y te dan monedas cada día.</p>
         <p>
-          <B>La obra.</B> Cada cromo es una ventana del edificio, con su personaje dentro. La obra da monedas cada día, más cuantas más ventanas tenga. Cada ventana da según las lecciones de su curso:
+          <B>Todos trabajan.</B> Cada cromo que tienes es un personaje más trabajando. Cada uno da según las lecciones de su curso:
         </p>
         <Table
           head={["Lecciones del curso", "Monedas al día", "Con el cromo dorado"]}
@@ -529,7 +534,7 @@ export default async function ComoPage() {
           ])}
         />
         <p className="text-white/55">
-          El cromo se vuelve dorado cuando apruebas el curso entero. Las monedas de la obra se guardan como mucho {ALBUM_MAX_DAYS} días y se recogen en el álbum. Los personajes con Imán hacen que la obra dé más.
+          El cromo se vuelve dorado cuando apruebas el curso entero. Lo que ganan se guarda como mucho {ALBUM_MAX_DAYS} días y se recoge en el álbum (no en el juego). Los personajes del juego con Imán hacen que el álbum dé más.
         </p>
       </Section>
 

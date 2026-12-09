@@ -5,6 +5,7 @@ import { schoolDay } from "@/lib/core/today";
 import { objetivosOf } from "@/lib/game/objetivos-data";
 import { MAX_PROTECTORS, PROTECTOR_PRICE, protectorsOf } from "@/lib/game/vm-cards";
 import { RESCUE_PRICE } from "@/lib/rewards/coins";
+import StreakTemple, { TEMPLE_PIECES } from "@/components/game/objetivos/StreakTemple";
 
 export const metadata = { title: "Racha" };
 
@@ -56,6 +57,16 @@ export default async function RachaPage() {
           <RescueButton price={RESCUE_PRICE} canAfford={o.coins >= RESCUE_PRICE} streak={o.rescue!.streak} />
         </Card>
       )}
+
+      <section className="mt-12">
+        <BlockTitle right={`Una pieza por día · ${TEMPLE_PIECES} días = un templo`}>Tu templo</BlockTitle>
+        <Card className="overflow-hidden">
+          <StreakTemple streak={o.streak.current} />
+        </Card>
+        <p className="mt-3 text-[14px]" style={{ color: MUTE }}>
+          Cada día de racha pones una pieza. Si la racha se rompe, el templo se viene abajo y vuelves a empezar: para eso están los protectores y el rescate.
+        </p>
+      </section>
 
       <section className="mt-12">
         <BlockTitle right="Últimas 5 semanas">Calendario</BlockTitle>

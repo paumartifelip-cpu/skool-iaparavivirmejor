@@ -5,24 +5,22 @@ import VmOverlays from "@/components/vm/VmOverlays";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { ensureMember, myCards, powersOf } from "@/lib/game/vm";
-import { albumPending } from "@/lib/game/vm-album";
 import { pendingIntros, unopenedPacks } from "@/lib/game/vm-cards";
 import { ABILITIES, abilityText, GAME_CHAR } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Personajes" };
 
-/** Tus personajes del juego (cuentan todos), tus sobres y las monedas de tu álbum. */
+/** Tus personajes del juego (cuentan todos) y tus sobres. Las monedas de los cromos van en el álbum, no aquí. */
 export default async function PersonajesPage() {
   const user = await requireUser();
   const gate = await pathGate(user, "personajes");
   if (gate) return <PathLocked step={gate} />;
   await ensureMember(user);
-  const [mine, powers, all, packs, album, intros] = await Promise.all([
+  const [mine, powers, all, packs, intros] = await Promise.all([
     myCards(user.id),
     powersOf(user.id),
     db.prepare("SELECT id, name, image FROM cards WHERE active = 1 AND course_id IS NULL ORDER BY position").all() as Promise<{ id: string; name: string; image: string | null }[]>,
     unopenedPacks(user.id),
-    albumPending(user.id),
     pendingIntros(user),
   ]);
   const have = new Set(mine.map((c) => c.id));
@@ -54,7 +52,7 @@ export default async function PersonajesPage() {
           Cada personaje del juego tiene una habilidad que te ayuda en el mapa, y <b className="text-white">cuentan todos</b>. Salen en sobres y en la tienda.
         </p>
       </div>
-      <VmCards cards={cards} packs={packs} album={album} />
+      <VmCards cards={cards} packs={packs} />
     </div>
   );
 }

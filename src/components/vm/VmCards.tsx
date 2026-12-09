@@ -2,12 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import Coin from "@/components/rewards/coins/Coin";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { vmClaimAlbum, vmOpenPack } from "@/lib/core/client-actions";
-import { sounds } from "@/lib/core/fx";
+import { vmOpenPack } from "@/lib/core/client-actions";
 import { KIND_COLOR, KIND_EMOJI, KIND_HINT, KIND_NAME, sentence, TIER_ORDER, TIERS, type AbilityKind, type Tier } from "@/lib/game/vm-rules";
 import VmPackReveal, { type Drop } from "./VmPackReveal";
 
@@ -22,7 +20,6 @@ export type CardView = {
   text: string;
   beatenBy: string | null;
 };
-type Album = { cards: number; perDay: number; iman: number; days: number; coins: number };
 
 const ring = (t: Tier) =>
   t === "oro"
@@ -31,8 +28,8 @@ const ring = (t: Tier) =>
       ? "ring-2 ring-[#c9d4e2]/70"
       : "ring-1 ring-white/15";
 
-/** Mis personajes: las monedas del álbum, los sobres y los personajes del juego por forma (los que tienes y los que faltan). */
-export default function VmCards({ cards, packs, album }: { cards: CardView[]; packs: number; album: Album }) {
+/** Mis personajes: los sobres y los personajes del juego por forma (los que tienes y los que faltan). */
+export default function VmCards({ cards, packs }: { cards: CardView[]; packs: number }) {
   const router = useRouter();
   const [sel, setSel] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -60,20 +57,6 @@ export default function VmCards({ cards, packs, album }: { cards: CardView[]; pa
       }
     });
   }
-  function claim() {
-    setMsg(null);
-    start(async () => {
-      try {
-        const r = await vmClaimAlbum();
-        sounds.coins();
-        setMsg(`+${r.coins} monedas de tu álbum`);
-        router.refresh();
-      } catch (e) {
-        sounds.wrong();
-        setMsg((e as Error).message);
-      }
-    });
-  }
 
   return (
     <div className="space-y-10">
@@ -88,13 +71,13 @@ export default function VmCards({ cards, packs, album }: { cards: CardView[]; pa
         />
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div>
         {/* Sobres */}
         <button
           type="button"
           onClick={open}
           disabled={pending || packs === 0}
-          className="flex items-center justify-between gap-4 rounded-[26px] bg-[linear-gradient(120deg,#1b2a55,#3b1d6e)] p-6 text-left ring-1 ring-white/15 transition enabled:hover:scale-[1.01] enabled:hover:shadow-[0_0_50px_-10px_rgba(123,47,247,.7)] disabled:opacity-70"
+          className="flex w-full items-center justify-between gap-4 rounded-[26px] bg-[linear-gradient(120deg,#1b2a55,#3b1d6e)] p-6 text-left ring-1 ring-white/15 transition enabled:hover:scale-[1.01] enabled:hover:shadow-[0_0_50px_-10px_rgba(123,47,247,.7)] disabled:opacity-70"
         >
           <span>
             <span className="block text-[22px] font-semibold">🎁 {packs === 0 ? "No tienes sobres" : packs === 1 ? "Tienes 1 sobre" : `Tienes ${packs} sobres`}</span>
@@ -104,32 +87,6 @@ export default function VmCards({ cards, packs, album }: { cards: CardView[]; pa
           </span>
           {packs > 0 && <span className="shrink-0 rounded-full vm-white px-6 py-3 text-[16px] font-semibold">Abrir</span>}
         </button>
-
-        {/* El álbum da monedas */}
-        <div className="flex items-center justify-between gap-4 rounded-[26px] bg-[linear-gradient(120deg,#3a2a00,#1c1405)] p-6 ring-1 ring-[#ffd60a]/25">
-          <span>
-            <span className="flex items-center gap-2 text-[22px] font-semibold">
-              📗 Tu álbum: <Coin size={20} /> {album.perDay} al día
-            </span>
-            <span className="mt-1 block text-[15px] text-white/65">
-              {album.cards === 0 ? (
-                <>Cada curso que acabas te da un cromo para tu álbum, y cada cromo da monedas cada día.</>
-              ) : (
-                <>
-                  {album.cards === 1 ? "1 cromo" : `${album.cards} cromos`} en tu álbum{album.iman ? ` (+${album.iman} % por Imán)` : ""}. Se guardan 3 días.{" "}
-                  <Link href="/album" className="underline">
-                    Ver álbum
-                  </Link>
-                </>
-              )}
-            </span>
-          </span>
-          {album.coins > 0 && (
-            <button type="button" onClick={claim} disabled={pending} className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#ffd60a] px-5 py-3 text-[16px] font-semibold text-black disabled:opacity-50">
-              Recoger <Coin size={16} /> {album.coins}
-            </button>
-          )}
-        </div>
       </div>
 
       {msg && <p className="text-center text-[15px] text-white/80">{msg}</p>}
