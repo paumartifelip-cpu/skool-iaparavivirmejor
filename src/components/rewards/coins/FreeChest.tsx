@@ -13,13 +13,17 @@ type Prizes = readonly { kind: string; name: string; emoji: string }[];
 type Result = Awaited<ReturnType<typeof openFreeChest>>;
 const TIER_NAME: Record<string, string> = { comun: "Normal", plata: "Plata", oro: "Oro" };
 
-function left(ms: number) {
+function parts(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
-  return h
-    ? `${h} h ${String(m).padStart(2, "0")} min`
-    : `${m} min ${String(s % 60).padStart(2, "0")} s`;
+  const sec = s % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return { h: pad(h), m: pad(m), s: pad(sec), text: `${pad(h)}:${pad(m)}:${pad(sec)}` };
+}
+
+function left(ms: number) {
+  return parts(ms).text;
 }
 
 /** Cofre 3D ilustrado en paleta cálida (madera, oro y brillo interior) a juego con el Huevo misterioso. */
@@ -136,6 +140,10 @@ export default function FreeChest({
   }, []);
 
   const ready = next === null || next <= now;
+  const remainingMs = Math.max(0, (next ?? now) - now);
+  const totalMs = Math.max(1, hours * 36e5);
+  const chargePct = ready ? 100 : Math.max(0, Math.min(100, ((totalMs - remainingMs) / totalMs) * 100));
+  const clock = parts(remainingMs);
 
   function open() {
     if (!ready || phase !== "idle") return;
@@ -271,15 +279,41 @@ export default function FreeChest({
               </p>
             </>
           ) : (
-            <>
-              <h2 className="text-[22px] font-bold text-[#5a3b00]">
-                Cofre gratis
-              </h2>
-              <p className="text-[15px] text-[#8a5a00]">
-                Se está cargando… listo en{" "}
-                <b className="tabular-nums">{left((next ?? now) - now)}</b>
-              </p>
-            </>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-between">
+                <h2 className="text-[20px] font-bold text-[#5a3b00]">Cargando cofre</h2>
+                <span className="text-[13px] font-bold tabular-nums text-[#8a5a00]">{Math.floor(chargePct)} %</span>
+              </div>
+
+              {/* Contador en directo con horas, minutos y segundos (tic, tic, tic) */}
+              <div className="flex items-center justify-center gap-1.5 sm:justify-start" aria-live="off">
+                {[
+                  [clock.h, "h"],
+                  [clock.m, "m"],
+                  [clock.s, "s"],
+                ].map(([val, unit], idx) => (
+                  <div key={unit} className="flex items-center gap-1.5">
+                    {idx > 0 && <span className="animate-pulse text-[20px] font-bold text-[#c97a00]" aria-hidden>:</span>}
+                    <span className="inline-flex min-w-[54px] items-baseline justify-center gap-0.5 rounded-xl bg-white/90 px-2.5 py-1.5 shadow-sm ring-1 ring-[#d97706]/20">
+                      <span
+                        className={`text-[24px] font-extrabold leading-none tabular-nums tracking-tight ${idx === 2 ? "text-[#d97706]" : "text-[#5a3b00]"}`}
+                      >
+                        {val}
+                      </span>
+                      <span className="text-[11px] font-bold uppercase text-[#8a5a00]/70">{unit}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Barra de carga que progresa segundo a segundo */}
+              <div className="h-2.5 w-full max-w-[360px] overflow-hidden rounded-full bg-[#5a3b00]/10 max-sm:mx-auto">
+                <div
+                  className="h-full rounded-full transition-[width] duration-700 ease-linear"
+                  style={{ width: `${chargePct}%`, background: "linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%)" }}
+                />
+              </div>
+            </div>
           )}
           <ul className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[12px] sm:justify-start">
             <li className="text-[#8a5a00]">Puede salir:</li>
