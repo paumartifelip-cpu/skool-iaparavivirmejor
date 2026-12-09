@@ -12,7 +12,7 @@ export default async function CofrePage() {
   return (
     <ObjPage title="Cofre gratis" text={`Cada ${hours} horas tienes un cofre gratis. Ábrelo y te llevas monedas, un sobre o, con suerte, un personaje.`}>
       {o.shopOpen ? (
-        <FreeChest serverNow={serverTime()} readyAt={o.chest} prizes={CHEST_PRIZES} hours={hours} />
+        <FreeChest clean serverNow={serverTime()} readyAt={o.chest} prizes={CHEST_PRIZES} hours={hours} />
       ) : (
         <Card className="p-7">
           <p className="text-[22px] font-semibold" style={{ color: INK }}>

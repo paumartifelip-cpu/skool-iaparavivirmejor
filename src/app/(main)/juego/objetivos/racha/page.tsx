@@ -50,7 +50,7 @@ export default async function RachaPage() {
       </div>
 
       {o.canRescue && (
-        <Card className="mt-6 flex flex-wrap items-center justify-between gap-4 p-6" tone="rgba(245,158,11,.15)">
+        <Card className="mt-6 flex flex-wrap items-center justify-between gap-4 p-6" tone="#fef7e0">
           <div>
             <p className="text-[18px] font-semibold" style={{ color: INK }}>
               Ayer no entraste
@@ -80,7 +80,7 @@ export default async function RachaPage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {hatched.map((h) => (
               <Card key={h.n} className="flex items-center gap-3.5 p-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/[.08] text-[22px]">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#fff6ec] text-[22px]">
                   {h.tier === "gigante" ? "🌟" : h.tier === "grande" ? "✨" : "🥚"}
                 </span>
                 <div>
@@ -114,8 +114,8 @@ export default async function RachaPage() {
                   title={`${Number(d.slice(8))}/${Number(d.slice(5, 7))}${on ? " · día de racha" : ""}`}
                   className={`grid aspect-square place-items-center rounded-xl text-[13px] tabular-nums ${on ? "font-semibold" : ""} ${d > todayKey ? "opacity-30" : ""}`}
                   style={{
-                    ...(on ? { background: ORANGE, color: "#fff" } : { background: "rgba(255,255,255,.06)", color: MUTE }),
-                    ...(d === todayKey ? { outline: "2px solid #4da6ff", outlineOffset: 2 } : {}),
+                    ...(on ? { background: ORANGE, color: "#fff" } : { background: "#eef2f8", color: MUTE }),
+                    ...(d === todayKey ? { outline: "2px solid #0a84ff", outlineOffset: 2 } : {}),
                   }}
                 >
                   {Number(d.slice(8))}

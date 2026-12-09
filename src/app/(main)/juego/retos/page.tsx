@@ -1,5 +1,3 @@
-import PathLocked from "@/components/game/PathLocked";
-import { pathGate } from "@/lib/game/game-path";
 import SbcBoard, { type Copy } from "@/components/rewards/club/SbcBoard";
 import GameScreen from "@/components/game/GameScreen";
 import { requireUser } from "@/lib/auth/auth";
@@ -11,8 +9,6 @@ export const metadata = { title: "Puzles" };
 
 export default async function RetosPage() {
   const user = await requireUser();
-  const gate = await pathGate(user, "puzles");
-  if (gate) return <PathLocked step={gate} />;
   const week = weekWindow().key;
   const done = (
     await db.prepare("SELECT sbc_id FROM sbc_claims WHERE user_id = ? AND period IN (?, 'siempre')").all(user.id, week) as { sbc_id: string }[]
