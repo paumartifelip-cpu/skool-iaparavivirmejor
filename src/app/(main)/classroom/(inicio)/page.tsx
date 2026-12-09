@@ -9,7 +9,6 @@ import SeriesModal from "@/components/courses/cinema/SeriesModal";
 import { getCertificateId } from "@/lib/rewards/cards";
 import CourseCinema from "@/components/courses/cinema/CourseCinema";
 import { courseLocked } from "@/lib/auth/access";
-import CourseMosaic from "@/components/courses/CourseMosaic";
 import NextStep from "@/components/courses/NextStep";
 import Quests from "@/components/rewards/Quests";
 import ViewToggle from "@/components/courses/ViewToggle";
@@ -66,10 +65,6 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
         </div>
       </div>
     );
-  }
-
-  if (view === "mosaico") {
-    return <CourseMosaic courses={visible.map((c) => ({ ...c, locked: isLocked(c) }))} toolbar={<ViewToggle view={view} />} top={<NextStep />} />;
   }
 
   if (view === "cine") {

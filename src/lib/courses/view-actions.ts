@@ -2,9 +2,9 @@
 
 import { cookies } from "next/headers";
 
-/** Guarda la vista de cursos elegida (cine, ilustrada, clásica o mosaico) durante un año. */
+/** Guarda la vista de cursos elegida (cine, ilustrada o máster) durante un año. */
 export async function setCourseView(view: string) {
-  (await cookies()).set("vista", ["ilustrada", "clasica", "mosaico"].includes(view) ? view : "cine", {
+  (await cookies()).set("vista", ["ilustrada", "clasica"].includes(view) ? view : "cine", {
     path: "/",
     maxAge: 365 * 86400,
     sameSite: "lax",

@@ -8,10 +8,9 @@ const OPTIONS = [
   { key: "cine", label: "Cine", icon: "▶", title: "Portada destacada y filas de series para deslizar" },
   { key: "ilustrada", label: "Ilustrada", icon: "▦", title: "Portadas con imagen y títulos creativos" },
   { key: "clasica", label: "Máster", icon: "☰", title: "Plan de estudios: módulos, asignaturas y sesiones con títulos de máster" },
-  { key: "mosaico", label: "Mosaico", icon: "⊞", title: "Todas las portadas a pantalla completa, con buscador" },
 ] as const;
 
-export default function ViewToggle({ view, dark = false }: { view: "ilustrada" | "clasica" | "cine" | "mosaico"; dark?: boolean }) {
+export default function ViewToggle({ view, dark = false }: { view: "ilustrada" | "clasica" | "cine"; dark?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   function choose(v: string) {

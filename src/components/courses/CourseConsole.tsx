@@ -2,12 +2,13 @@
 
 import { lockLabel } from "@/lib/courses/course-lock";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { sounds } from "@/lib/core/fx";
 import type { CourseCard as Course } from "@/lib/courses/queries";
 import CourseBadge from "@/components/courses/CourseBadge";
 import { formalTitle } from "@/lib/core/text";
 import { EyeOffIcon, LockIcon } from "@/components/ui/icons";
+import CoursePreview from "@/components/courses/CoursePreview";
 
 type Item = Course & { locked: boolean };
 type Filter = "todos" | "curso" | "nuevo" | "hecho";
@@ -42,6 +43,11 @@ export default function CourseConsole({
     [courses],
   );
   const [focusId, setFocusId] = useState<string | null>(null);
+  // Al pulsar un curso no se entra: se abre su ventana (portada, de qué va, sus bloques) con «Entrar»
+  const [openId, setOpenId] = useState<string | null>(null);
+  const opened = courses.find((c) => c.id === openId);
+  const close = useCallback(() => setOpenId(null), []);
+  const open = (c: Item) => (setOpenId(c.id), sounds.pop());
   const focus = courses.find((c) => c.id === focusId) ?? start;
   const shown = filter === "todos" ? courses : courses.filter((c) => stateOf(c) === filter);
   const count = (f: Exclude<Filter, "todos">) => courses.filter((c) => stateOf(c) === f).length;
@@ -133,15 +139,16 @@ export default function CourseConsole({
             const cls = "game-tile block rounded-[18px] bg-white tile-row";
             return (
               <li key={c.id}>
-                {c.locked ? (
-                  <div onMouseEnter={() => hover(c)} data-on={c.id === focus?.id} className={`${cls} cursor-not-allowed opacity-70`}>
-                    {row}
-                  </div>
-                ) : (
-                  <Link href={`/classroom/${c.id}`} onMouseEnter={() => hover(c)} onFocus={() => hover(c)} data-on={c.id === focus?.id} className={cls}>
-                    {row}
-                  </Link>
-                )}
+                <button
+                  type="button"
+                  onClick={() => open(c)}
+                  onMouseEnter={() => hover(c)}
+                  onFocus={() => hover(c)}
+                  data-on={c.id === focus?.id}
+                  className={`${cls} w-full text-left ${c.locked ? "opacity-70" : ""}`}
+                >
+                  {row}
+                </button>
               </li>
             );
           })}
@@ -193,21 +200,18 @@ export default function CourseConsole({
                 </p>
               </>
             );
-            return c.locked ? (
-              <div key={c.id} onMouseEnter={() => hover(c)} data-on={c.id === focus?.id} className="game-tile cursor-not-allowed rounded-[18px]">
-                {tile}
-              </div>
-            ) : (
-              <Link
+            return (
+              <button
+                type="button"
                 key={c.id}
-                href={`/classroom/${c.id}`}
+                onClick={() => open(c)}
                 onMouseEnter={() => hover(c)}
                 onFocus={() => hover(c)}
                 data-on={c.id === focus?.id}
-                className="game-tile block rounded-[18px]"
+                className="game-tile block w-full rounded-[18px] text-left"
               >
                 {tile}
-              </Link>
+              </button>
             );
           })}
               </div>
@@ -217,6 +221,8 @@ export default function CourseConsole({
       )}
 
       {footer && <div className="mt-12">{footer}</div>}
+
+      {opened && <CoursePreview key={opened.id} c={opened} onClose={close} />}
     </div>
   );
 }
