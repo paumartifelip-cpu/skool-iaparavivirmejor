@@ -10,6 +10,7 @@ import HeroTrailer from "@/components/courses/cinema/HeroTrailer";
 import PreviewCard, { type Preview } from "@/components/courses/cinema/PreviewCard";
 import WatchlistButton from "@/components/courses/cinema/WatchlistButton";
 import { levelName } from "@/lib/rewards/levels";
+import WarmImages from "@/components/ui/WarmImages";
 
 type Course = CourseCard & CinemaExtra;
 
@@ -66,6 +67,8 @@ export default function CourseCinema({
   return (
     // A pantalla completa: se sale del contenedor central y ocupa todo el ancho de la ventana.
     <div data-cine className="relative left-1/2 -my-8 w-screen -translate-x-1/2 bg-[#141414] pb-12 text-white md:-my-10">
+      {/* Las portadas, ya descargadas antes de llegar a ellas */}
+      <WarmImages urls={courses.map((c) => c.cover)} />
       <div className="relative">
         <Hero course={hero} pct={pct(hero)} />
         {toolbar && <div className="absolute right-6 top-5 z-[2] md:right-10">{toolbar}</div>}

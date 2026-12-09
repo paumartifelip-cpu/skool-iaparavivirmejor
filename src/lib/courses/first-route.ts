@@ -110,13 +110,16 @@ const findLesson = () =>
 export async function routeSteps(user: Pick<User, "id" | "role">, route: Route): Promise<Step[]> {
   const find = findLesson();
   const done = db.prepare("SELECT 1 FROM lesson_progress WHERE user_id = ? AND lesson_id = ?");
-  const out: Step[] = [];
-  for (const [course, title] of route.steps) {
-    const l = (await find.get(course, title)) as { id: string; course_id: string } | undefined;
-    if (!l || !(await lessonCourseFor(user, l.id))) continue;
-    out.push({ lessonId: l.id, courseId: l.course_id, course, title, done: !!(await done.get(user.id, l.id)) });
-  }
-  return out;
+  // Los cinco pasos a la vez (antes uno detrás de otro: 15 viajes a la base de datos seguidos)
+  const steps = await Promise.all(
+    route.steps.map(async ([course, title]): Promise<Step | null> => {
+      const l = (await find.get(course, title)) as { id: string; course_id: string } | undefined;
+      if (!l) return null;
+      const [ok, isDone] = await Promise.all([lessonCourseFor(user, l.id), done.get(user.id, l.id)]);
+      return ok ? { lessonId: l.id, courseId: l.course_id, course, title, done: !!isDone } : null;
+    }),
+  );
+  return steps.filter((x): x is Step => !!x);
 }
 
 /** Objetivo elegido: una clave de ROUTES, «none» (no quiere ruta) o null (aún no ha elegido). */

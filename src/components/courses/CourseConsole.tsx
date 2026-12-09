@@ -9,6 +9,7 @@ import CourseBadge from "@/components/courses/CourseBadge";
 import { formalTitle } from "@/lib/core/text";
 import { EyeOffIcon, LockIcon } from "@/components/ui/icons";
 import CoursePreview from "@/components/courses/CoursePreview";
+import WarmImages from "@/components/ui/WarmImages";
 
 type Item = Course & { locked: boolean };
 type Filter = "todos" | "curso" | "nuevo" | "hecho";
@@ -70,6 +71,8 @@ export default function CourseConsole({
 
   return (
     <div className="game-light">
+      {/* Las portadas, ya descargadas antes de llegar a ellas (si no, al bajar salen en blanco un segundo) */}
+      <WarmImages urls={courses.map((c) => c.cover)} />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[40px]">Cursos</h1>
@@ -174,7 +177,7 @@ export default function CourseConsole({
                 <div className="relative aspect-[16/9] overflow-hidden rounded-[18px] bg-black/[.04]">
                   {c.cover && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.cover} alt="" draggable={false} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                    <img src={c.cover} alt="" draggable={false} loading={courses.indexOf(c) < 9 ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" />
                   )}
                   {c.published && !c.locked && <CourseBadge badge={c.badge} className="left-3 top-3" />}
                   {c.locked && (
