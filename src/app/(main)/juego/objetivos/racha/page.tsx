@@ -1,30 +1,22 @@
 import Coin from "@/components/rewards/coins/Coin";
 import RescueButton from "@/components/rewards/coins/RescueButton";
 import ObjPage, { BlockTitle, Card, INK, INK2, MUTE } from "@/components/game/objetivos/ObjPage";
+import StreakEgg from "@/components/game/objetivos/StreakEgg";
 import { schoolDay } from "@/lib/core/today";
 import { objetivosOf } from "@/lib/game/objetivos-data";
+import { EGG_COINS, EGG_DAYS } from "@/lib/game/streak-egg";
+import { hatchedEggsOf } from "@/lib/game/streak-egg-server";
 import { MAX_PROTECTORS, PROTECTOR_PRICE, protectorsOf } from "@/lib/game/vm-cards";
 import { RESCUE_PRICE } from "@/lib/rewards/coins";
-import StreakTemple, { TempleScene } from "@/components/game/objetivos/StreakTemple";
-import { TEMPLE_PIECES, TEMPLES, templeAt, templeGiftText } from "@/lib/game/temples";
-import { giftNames, templesOf } from "@/lib/game/temples-server";
 
 export const metadata = { title: "Racha" };
 
 const ORANGE = "#e8590c";
 
-/** Racha: los días seguidos, el calendario de las últimas 5 semanas, el rescate y los protectores. */
+/** Racha: los días seguidos, el huevo misterioso, el calendario de las últimas 5 semanas, el rescate y los protectores. */
 export default async function RachaPage() {
   const o = await objetivosOf();
-  const [protectors, collection] = await Promise.all([protectorsOf(o.user.id), templesOf(o.user.id)]);
-  // El que se está levantando (o el que se acaba de terminar hoy) y su premio
-  const doneToday = o.streak.current > 0 && o.streak.current % TEMPLE_PIECES === 0;
-  const building = templeAt(doneToday ? Math.max(0, collection.length - 1) : collection.length);
-  const gift = (n: number) => {
-    const t = templeAt(n);
-    return templeGiftText(t.gift, giftNames(t.gift));
-  };
-  const builtOf = (id: string) => collection.filter((c) => c.id === id);
+  const [protectors, hatched] = await Promise.all([protectorsOf(o.user.id), hatchedEggsOf(o.user.id)]);
   const active = new Set(o.streak.days);
   const today = new Date(schoolDay() + "T00:00:00Z");
   const monday = today.getTime() - ((today.getUTCDay() + 6) % 7) * 864e5;
@@ -41,7 +33,7 @@ export default async function RachaPage() {
         {[
           ["Racha actual", days(o.streak.current)],
           ["Tu mejor racha", days(o.streak.best)],
-          ["Protectores", `${protectors} de ${MAX_PROTECTORS}`],
+          ["Huevos abiertos", `${hatched.length}`],
         ].map(([l, v]) => (
           <Card key={l} className="p-6">
             <p className="text-[13px] font-medium uppercase tracking-[.12em]" style={{ color: MUTE }}>
@@ -61,7 +53,7 @@ export default async function RachaPage() {
               Ayer no entraste
             </p>
             <p className="mt-1 text-[15px]" style={{ color: INK2 }}>
-              Rescátala y vuelves a tener {days(o.rescue!.streak)} seguidos.
+              Rescátala y vuelves a tener {days(o.rescue!.streak)} seguidos sin perder la incubación del huevo.
             </p>
           </div>
           <RescueButton price={RESCUE_PRICE} canAfford={o.coins >= RESCUE_PRICE} streak={o.rescue!.streak} />
@@ -69,53 +61,36 @@ export default async function RachaPage() {
       )}
 
       <section className="mt-12">
-        <BlockTitle right={`Una pieza por día · ${TEMPLE_PIECES} días = un templo`}>Tu templo</BlockTitle>
+        <BlockTitle right={`1 grieta al día · ${EGG_DAYS} días = un personaje`}>Tu huevo misterioso</BlockTitle>
         <Card className="overflow-hidden">
-          <StreakTemple streak={o.streak.current} built={collection.length} giftLabel={gift(doneToday ? Math.max(0, collection.length - 1) : collection.length)} />
+          <StreakEgg streak={o.streak.current} hatchedCount={hatched.length} />
         </Card>
         <p className="mt-3 text-[14px]" style={{ color: MUTE }}>
-          Cada día de racha pones una pieza. Si la racha se rompe, el {building.name} se viene abajo y vuelves a empezarlo; los que ya terminaste se quedan
-          en tu colección para siempre. Para no perderla están los protectores y el rescate.
+          Cada día de racha aparecen nuevas grietas en el huevo. Al llegar a {EGG_DAYS} días seguidos se abre y aparece un personaje de Oro (+{EGG_COINS} monedas).
+          Si rompes la racha antes de abrirlo, pierdes el progreso de incubación y vuelves a empezar; los personajes que ya nacieron se quedan contigo para siempre.
         </p>
       </section>
 
-      <section className="mt-12">
-        <BlockTitle right={`${collection.length} ${collection.length === 1 ? "templo terminado" : "templos terminados"}`}>Tu colección de templos</BlockTitle>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {TEMPLES.map((t, i) => {
-            const mine = builtOf(t.id);
-            const have = mine.length > 0;
-            const isNext = !have && i === collection.length % TEMPLES.length && collection.length < TEMPLES.length;
-            return (
-              <Card key={t.id} className="overflow-hidden">
-                <div className="relative" style={have || isNext ? undefined : { opacity: 0.55, filter: "saturate(.6)" }}>
-                  <TempleScene theme={t.theme} placed={TEMPLE_PIECES} uid={t.id} rig={false} label={t.name} />
-                  {have && mine.length > 1 && (
-                    <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[12px] font-bold" style={{ color: INK }}>
-                      ×{mine.length}
-                    </span>
-                  )}
-                </div>
-                <div className="p-5">
-                  <p className="text-[12px] font-semibold uppercase tracking-[.12em]" style={{ color: have ? "#1e8e3e" : isNext ? "#e8590c" : MUTE }}>
-                    {have ? `Terminado · ${mine[0].finishedAt.slice(0, 10).split("-").reverse().join("/")}` : isNext ? "El siguiente" : `Templo ${i + 1}`}
+      {hatched.length > 0 && (
+        <section className="mt-10">
+          <BlockTitle right={`${hatched.length} ${hatched.length === 1 ? "huevo abierto" : "huevos abiertos"}`}>Historial de eclosiones</BlockTitle>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {hatched.map((h) => (
+              <Card key={h.n} className="flex items-center gap-3.5 p-4">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#fff6ec] text-[22px]">🥚</span>
+                <div>
+                  <p className="text-[15px] font-semibold" style={{ color: INK }}>
+                    Huevo #{h.n + 1} abierto
                   </p>
-                  <p className="mt-1 text-[18px] font-semibold" style={{ color: INK }}>
-                    {t.name}
-                  </p>
-                  <p className="mt-1 text-[14px] leading-snug" style={{ color: INK2 }}>
-                    {have ? "Te llevaste: " : "Premio: "}
-                    {gift(i)}
+                  <p className="text-[13px]" style={{ color: MUTE }}>
+                    {h.finishedAt.slice(0, 10).split("-").reverse().join("/")} · Personaje de Oro + {EGG_COINS} monedas
                   </p>
                 </div>
               </Card>
-            );
-          })}
-        </div>
-        <p className="mt-3 text-[14px]" style={{ color: MUTE }}>
-          Después del Templo de Zeus la colección vuelve a empezar (Templo de Atenea II…) y cada templo nuevo da {templeGiftText(templeAt(TEMPLES.length).gift)}.
-        </p>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="mt-12">
         <BlockTitle right="Últimas 5 semanas">Calendario</BlockTitle>
@@ -150,7 +125,7 @@ export default async function RachaPage() {
       </section>
 
       <section className="mt-12">
-        <BlockTitle>Cómo no perderla</BlockTitle>
+        <BlockTitle right={`Tienes ${protectors} de ${MAX_PROTECTORS} protectores`}>Cómo no perderla</BlockTitle>
         <div className="grid gap-4 md:grid-cols-3">
           {[
             ["Protectores", `Un protector salva tu racha automáticamente un día que fallas. Caben ${MAX_PROTECTORS}. Cuestan ${PROTECTOR_PRICE} monedas en la tienda y también salen en algunos niveles del pasaporte.`],

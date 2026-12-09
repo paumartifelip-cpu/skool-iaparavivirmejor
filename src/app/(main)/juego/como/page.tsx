@@ -1,5 +1,4 @@
-import { REPEAT_GIFT, TEMPLE_PIECES, TEMPLES, templeGiftText } from "@/lib/game/temples";
-import { giftNames } from "@/lib/game/temples-server";
+import { EGG_COINS, EGG_DAYS } from "@/lib/game/streak-egg";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireUser } from "@/lib/auth/auth";
@@ -505,21 +504,12 @@ export default async function ComoPage() {
             </>,
             "Racha en pareja: invitas a alguien de tu equipo. Sube cada día que los dos hacéis algo. Si uno falla, se rompe para los dos.",
             <>
-              <B>Tu templo.</B> Cada día de racha pones una pieza de un templo griego (escalones, columnas, arquitrabe, friso y frontón). Con {TEMPLE_PIECES} días seguidos
-              lo terminas, te llevas su premio y queda en tu colección para siempre. Si la racha se rompe, el templo que estás levantando se viene abajo (los terminados
-              no). Lo ves en Objetivos › Racha.
+              <B>El huevo misterioso.</B> Cada día de racha aparecen nuevas grietas en tu huevo. Al llegar a {EGG_DAYS} días seguidos se abre y aparece un
+              personaje de Oro (en un sobre dorado) + {EGG_COINS} monedas. Si rompes la racha antes de abrirlo, pierdes el progreso de incubación y vuelves a
+              empezar (los personajes que ya nacieron se quedan contigo para siempre). Lo ves en Objetivos › Racha.
             </>,
           ]}
         />
-        <p>Son seis templos, uno detrás de otro, y cada uno da más:</p>
-        <Table
-          head={["Templo", "Días seguidos", "Premio"]}
-          rows={TEMPLES.map((t, i) => [t.name, `${(i + 1) * TEMPLE_PIECES} en total`, templeGiftText(t.gift, giftNames(t.gift))])}
-        />
-        <p className="text-white/55">
-          Los sobres dorados traen siempre un personaje Oro. Los marcos y las insignias de los templos no se venden. Después del Templo de Zeus la colección vuelve a empezar
-          (Templo de Atenea II…) y cada templo da {templeGiftText(REPEAT_GIFT)}.
-        </p>
       </Section>
 
       <Section id="ciudades" title="Ciudades">

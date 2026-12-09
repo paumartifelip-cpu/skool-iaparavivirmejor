@@ -16,7 +16,7 @@ import { isStudyMode } from "@/lib/courses/view";
 import { xpOf } from "@/lib/game/game-rank";
 import { pendingNotices, syncUnlocks, welcomeBack } from "@/lib/game/unlocks";
 import { shouldCheckProgress } from "@/lib/core/progress-check";
-import { checkTemples } from "@/lib/game/temples-server";
+import { checkStreakEgg } from "@/lib/game/streak-egg-server";
 
 /**
  * Comprueba día, logros, desbloqueos y avisos en paralelo sin frenar el pintado de la página.
@@ -24,7 +24,7 @@ import { checkTemples } from "@/lib/game/temples-server";
  */
 async function LayoutActivity({ user }: { user: User }) {
   if (await touchUser(user.id)) await welcomeBack(user.id);
-  if (await shouldCheckProgress(user.id)) await Promise.all([checkAchievements(user.id), syncUnlocks(user), checkTemples(user.id)]);
+  if (await shouldCheckProgress(user.id)) await Promise.all([checkAchievements(user.id), syncUnlocks(user), checkStreakEgg(user.id)]);
   const [notices, celebrations] = await Promise.all([
     pendingNotices(user.id),
     pendingCelebrations(user.id, xpOf(user.id)),

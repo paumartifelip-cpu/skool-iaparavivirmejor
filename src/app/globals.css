@@ -318,13 +318,11 @@ body:has([data-cine]) header [class~="bg-white"] {
 @keyframes ac-dot { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
 .ac-dot { animation: ac-dot 1.4s ease-in-out infinite; }
 /* Racha: el templo. La piedra que cuelga se balancea; la última pieza puesta cae en su sitio */
-@keyframes st-swing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-.st-swing { animation: st-swing 3.2s ease-in-out infinite; transform-box: view-box; }
-@keyframes st-drop { from { transform: translateY(-40px); opacity: 0; } 60% { opacity: 1; } to { transform: translateY(0); opacity: 1; } }
-.st-drop { animation: st-drop .9s cubic-bezier(.3,1.4,.5,1) both .3s; }
-@keyframes st-next { 0%, 100% { opacity: .35; } 50% { opacity: .8; } }
-.st-next { animation: st-next 1.8s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .ac-work, .ac-dot, .st-swing, .st-drop, .st-next { animation: none; } }
+@keyframes egg-wobble { 0%, 82%, 100% { transform: rotate(0deg); } 86% { transform: rotate(-3.5deg); } 90% { transform: rotate(3.5deg); } 94% { transform: rotate(-2deg); } 97% { transform: rotate(1.5deg); } }
+.egg-wobble { animation: egg-wobble 3.4s ease-in-out infinite; }
+@keyframes egg-glow { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+.egg-glow { animation: egg-glow 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ac-work, .ac-dot, .egg-wobble, .egg-glow { animation: none; } }
 .cr-fade { animation: cr-fade .5s ease-out both; }
 @keyframes cr-float { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(6px); } }
 .cr-float { animation: cr-float 3s ease-in-out infinite; }
