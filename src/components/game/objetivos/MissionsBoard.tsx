@@ -7,17 +7,17 @@ import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
 import { DAILY_CHEST } from "@/lib/rewards/earn-rules";
 import type { DailyState, WeeklyState } from "@/lib/rewards/quests";
 
-const INK = "#1f1f1f";
-const MUTE = "#747775";
-const LINE = "#dde3ea";
-const BLUE = "#0b57d0";
-const GREEN = "#137333";
-const GREEN_SOFT = "#e6f4ea";
+const INK = "#f5f7fa";
+const MUTE = "rgba(255,255,255,.52)";
+const LINE = "rgba(255,255,255,.10)";
+const BLUE = "#4da6ff";
+const GREEN = "#34d399";
+const GREEN_SOFT = "rgba(52,211,153,.16)";
 
 function Bar({ done, goal }: { done: number; goal: number }) {
   return (
-    <span className="block h-1.5 overflow-hidden rounded-full" style={{ background: "#e1e3e1" }}>
-      <span className="block h-full rounded-full transition-all duration-700" style={{ width: `${Math.min(100, (done / goal) * 100)}%`, background: BLUE }} />
+    <span className="block h-1.5 overflow-hidden rounded-full bg-white/[.10]">
+      <span className="block h-full rounded-full transition-all duration-700" style={{ width: `${Math.min(100, (done / goal) * 100)}%`, background: BLUE, boxShadow: "0 0 10px rgba(77,166,255,.45)" }} />
     </span>
   );
 }
@@ -82,7 +82,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
             {doneCount} de {daily.quests.length} hechas
           </span>
         </div>
-        <div className="overflow-hidden rounded-[24px] ring-1 ring-black/[.08]" style={{ background: "#fff" }}>
+        <div className="overflow-hidden rounded-[22px] bg-white/[.045] ring-1 ring-white/[.10] backdrop-blur-md">
           <ol>
             {daily.quests.map((q, i) => {
               const ok = q.done >= q.goal;
@@ -90,7 +90,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
                 <li key={q.code} className="flex items-center gap-5 px-6 py-5" style={{ borderTop: i ? `1px solid ${LINE}` : undefined }}>
                   <span
                     className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[15px] font-semibold tabular-nums"
-                    style={ok ? { background: GREEN_SOFT, color: GREEN } : { background: "#f0f4f9", color: MUTE }}
+                    style={ok ? { background: GREEN_SOFT, color: GREEN } : { background: "rgba(255,255,255,.08)", color: MUTE }}
                   >
                     {ok ? "✓" : i + 1}
                   </span>
@@ -118,9 +118,9 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
           </ol>
 
           {/* El cofre sorpresa del día */}
-          <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-6" style={{ borderTop: `1px solid ${LINE}`, background: chest !== null ? GREEN_SOFT : daily.complete ? "#fef7e0" : "#f8fafd" }}>
+          <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-6" style={{ borderTop: `1px solid ${LINE}`, background: chest !== null ? GREEN_SOFT : daily.complete ? "rgba(245,158,11,.15)" : "rgba(255,255,255,.02)" }}>
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold uppercase tracking-[.16em]" style={{ color: MUTE }}>
+              <p className="text-[12px] font-semibold uppercase tracking-[.18em]" style={{ color: MUTE }}>
                 Cofre sorpresa del día
               </p>
               {chest !== null ? (
@@ -134,7 +134,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
               )}
             </div>
             {chest === null && daily.complete && (
-              <button onClick={open} disabled={opening} className={`ps-sel rounded-full px-6 py-3 text-[15px] font-semibold text-white ${opening ? "chest-open" : "chest-ready"}`} style={{ background: BLUE }}>
+              <button onClick={open} disabled={opening} className={`ps-sel rounded-full bg-white px-6 py-3 text-[15px] font-semibold text-[#070a17] ${opening ? "chest-open" : "chest-ready"}`}>
                 {opening ? "Abriendo…" : "Abrir el cofre"}
               </button>
             )}
@@ -151,7 +151,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
             Termina en {weekly.endsIn}
           </span>
         </div>
-        <div className="rounded-[24px] p-6 ring-1 ring-black/[.08] sm:p-7" style={{ background: "#fff" }}>
+        <div className="rounded-[22px] bg-white/[.045] p-6 ring-1 ring-white/[.10] backdrop-blur-md sm:p-7">
           <p className="text-[22px] font-semibold leading-snug tracking-[-0.015em]" style={{ color: INK }}>
             {weekly.quest.text}
           </p>
@@ -169,7 +169,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
                 Superada · +{weeklyXp} <Coin size={14} />
               </p>
             ) : wDone ? (
-              <button onClick={claim} className="ps-sel inline-flex items-center gap-1.5 rounded-full px-6 py-3 text-[15px] font-semibold text-white" style={{ background: BLUE }}>
+              <button onClick={claim} className="ps-sel inline-flex items-center gap-1.5 rounded-full bg-white px-6 py-3 text-[15px] font-semibold text-[#070a17]">
                 Reclamar +{weekly.reward} <Coin size={14} />
               </button>
             ) : (

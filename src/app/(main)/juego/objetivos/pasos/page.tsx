@@ -34,7 +34,7 @@ export default async function PasosPage() {
                 <li key={g.id} className="flex items-center gap-5 px-6 py-5" style={{ borderTop: i ? `1px solid ${LINE}` : undefined, background: now ? BLUE_SOFT : undefined }}>
                   <span
                     className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[15px] font-semibold tabular-nums"
-                    style={done ? { background: GREEN_SOFT, color: GREEN } : now ? { background: BLUE, color: "#fff" } : { background: "#f0f4f9", color: MUTE }}
+                    style={done ? { background: GREEN_SOFT, color: GREEN } : now ? { background: "#fff", color: "#070a17" } : { background: "rgba(255,255,255,.08)", color: MUTE }}
                   >
                     {done ? "✓" : g.n}
                   </span>

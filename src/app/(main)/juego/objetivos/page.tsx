@@ -9,24 +9,27 @@ export const metadata = { title: "Objetivos" };
 
 type Tile = { n: string; href: string; title: string; value: ReactNode; line: string; hot?: string; progress?: number };
 
-/** Una casilla del resumen: número, nombre, el dato grande, una frase y, si toca, un aviso. */
+/** Una casilla del resumen: estilo mosaico PS5 minimalista con foco blanco al pasar el ratón. */
 function TileCard({ t }: { t: Tile }) {
   return (
-    <Link href={t.href} className="ps-sel group flex flex-col rounded-[24px] p-6 ring-1 ring-black/[.08] transition hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(0,0,0,.08)]" style={{ background: "#fff" }}>
+    <Link
+      href={t.href}
+      className="ps-sel group flex flex-col rounded-[22px] bg-white/[.045] p-6 ring-1 ring-white/[.10] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white/[.08] hover:ring-white/40 hover:shadow-[0_14px_38px_rgba(0,0,0,.35)]"
+    >
       <div className="flex h-7 items-center justify-between gap-3">
-        <span className="text-[13px] font-semibold tabular-nums tracking-[.1em]" style={{ color: MUTE }}>
+        <span className="text-[12px] font-semibold tabular-nums tracking-[.18em]" style={{ color: MUTE }}>
           {t.n}
         </span>
         {t.hot && (
-          <span className="rounded-full px-2.5 py-1 text-[12px] font-semibold" style={{ background: BLUE_SOFT, color: BLUE }}>
+          <span className="rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[.08em] ring-1 ring-[#4da6ff]/40" style={{ background: BLUE_SOFT, color: BLUE }}>
             {t.hot}
           </span>
         )}
       </div>
-      <p className="mt-4 text-[15px] font-medium" style={{ color: INK2 }}>
+      <p className="mt-4 text-[14px] font-medium uppercase tracking-[.06em]" style={{ color: INK2 }}>
         {t.title}
       </p>
-      <p className="mt-1 text-[34px] font-semibold leading-none tracking-[-0.035em] tabular-nums" style={{ color: INK }}>
+      <p className="mt-1.5 text-[34px] font-semibold leading-none tracking-[-0.035em] tabular-nums" style={{ color: INK }}>
         {t.value}
       </p>
       {t.progress !== undefined && (
@@ -37,8 +40,8 @@ function TileCard({ t }: { t: Tile }) {
       <p className="mt-4 flex-1 text-[14px] leading-snug" style={{ color: MUTE }}>
         {t.line}
       </p>
-      <span className="mt-5 text-[14px] font-semibold transition group-hover:translate-x-0.5" style={{ color: BLUE }}>
-        Abrir →
+      <span className="mt-5 inline-flex items-center gap-1 text-[13px] font-semibold tracking-[.02em] text-white/80 transition group-hover:translate-x-0.5 group-hover:text-white">
+        Entrar <span aria-hidden>→</span>
       </span>
     </Link>
   );
@@ -102,16 +105,16 @@ export default async function ObjetivosPage() {
 
   return (
     <ObjPage title="Tus objetivos" text="Todo lo que puedes hacer en el juego, ordenado. Empieza por lo que toca ahora y entra en cada apartado para verlo entero.">
-      <Card className="flex flex-wrap items-center justify-between gap-6 p-7 sm:p-9" tone={`linear-gradient(135deg,${BLUE_SOFT} 0%,#fff 75%)`}>
+      <Card className="flex flex-wrap items-center justify-between gap-6 p-7 sm:p-9" tone="linear-gradient(135deg, rgba(0,112,209,.28) 0%, rgba(255,255,255,.04) 72%)">
         <div className="min-w-[240px] max-w-[620px] flex-1">
-          <p className="text-[12px] font-semibold uppercase tracking-[.18em]" style={{ color: BLUE }}>
-            Ahora
+          <p className="text-[12px] font-semibold uppercase tracking-[.22em]" style={{ color: BLUE }}>
+            Siguiente jugada
           </p>
           <p className="mt-2 text-[26px] font-semibold leading-tight tracking-[-0.02em] sm:text-[30px]" style={{ color: INK }}>
             {o.next.text}
           </p>
         </div>
-        <Link href={o.next.href} className="ps-sel rounded-full px-7 py-3.5 text-[16px] font-semibold text-white" style={{ background: BLUE }}>
+        <Link href={o.next.href} className="ps-sel rounded-full bg-white px-7 py-3.5 text-[15px] font-semibold text-[#070a17] transition hover:scale-[1.03]">
           {o.next.go}
         </Link>
       </Card>

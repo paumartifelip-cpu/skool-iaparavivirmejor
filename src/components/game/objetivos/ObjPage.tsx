@@ -1,50 +1,37 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 /**
- * El armazón de cada página de Objetivos: en claro (estilo Google), con cabecera fija
- * (sección, título, una frase) y el contenido debajo. Mismo estilo en todas para que se lea igual.
+ * Armazón de cada página de Objetivos: estilo consola PS5 minimalista
+ * (cristal oscuro translúcido, líneas finas, azul PlayStation y tipografía limpia).
  */
-export const LIGHT = {
-  background: "#f8fafd",
-  color: "#1f1f1f",
-  "--color-page": "#f0f4f9",
-  "--color-ink": "#1f1f1f",
-  "--color-ink-2": "#444746",
-  "--color-mute": "#747775",
-  "--color-line": "#dde3ea",
-} as CSSProperties;
-
-export const INK = "#1f1f1f";
-export const INK2 = "#444746";
-export const MUTE = "#747775";
-export const LINE = "#dde3ea";
-export const BLUE = "#0b57d0";
-export const BLUE_SOFT = "#e8f0fe";
-export const GREEN = "#137333";
-export const GREEN_SOFT = "#e6f4ea";
+export const INK = "#f5f7fa";
+export const INK2 = "rgba(255,255,255,.72)";
+export const MUTE = "rgba(255,255,255,.48)";
+export const LINE = "rgba(255,255,255,.10)";
+export const BLUE = "#4da6ff";
+export const BLUE_SOFT = "rgba(0,112,209,.24)";
+export const GREEN = "#34d399";
+export const GREEN_SOFT = "rgba(52,211,153,.16)";
 
 export default function ObjPage({ title, text, aside, children }: { title: string; text: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    // .game-light-zone (globals.css) devuelve sus colores claros a lo que hay dentro aunque el juego sea oscuro.
-    <div className="game-light-zone relative left-1/2 -mb-8 min-h-[70vh] w-screen -translate-x-1/2 md:-mb-10" style={LIGHT}>
-      <div className="mx-auto max-w-[1080px] px-5 pb-20 pt-10">
-        <header className="flex flex-wrap items-end justify-between gap-6 border-b pb-8" style={{ borderColor: LINE }}>
-          <div className="min-w-[260px] max-w-[680px] flex-1">
-            <Link href="/juego/objetivos" className="text-[12px] font-semibold uppercase tracking-[.18em]" style={{ color: BLUE }}>
-              Objetivos
-            </Link>
-            <h1 className="mt-2 text-[38px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[48px]" style={{ color: INK }}>
-              {title}
-            </h1>
-            <p className="mt-3 text-[17px] leading-relaxed" style={{ color: INK2 }}>
-              {text}
-            </p>
-          </div>
-          {aside}
-        </header>
-        <div className="pt-10">{children}</div>
-      </div>
+    <div className="mx-auto max-w-[1080px] pb-16 pt-2">
+      <header className="flex flex-wrap items-end justify-between gap-6 border-b pb-8" style={{ borderColor: LINE }}>
+        <div className="min-w-[260px] max-w-[680px] flex-1">
+          <Link href="/juego/objetivos" className="text-[12px] font-semibold uppercase tracking-[.22em]" style={{ color: BLUE }}>
+            Objetivos
+          </Link>
+          <h1 className="mt-2 text-[36px] font-semibold leading-[1.06] tracking-[-0.03em] sm:text-[46px]" style={{ color: INK }}>
+            {title}
+          </h1>
+          <p className="mt-3 text-[16px] leading-relaxed sm:text-[17px]" style={{ color: INK2 }}>
+            {text}
+          </p>
+        </div>
+        {aside}
+      </header>
+      <div className="pt-9">{children}</div>
     </div>
   );
 }
@@ -52,21 +39,24 @@ export default function ObjPage({ title, text, aside, children }: { title: strin
 /** Un dato grande con su etiqueta (para la derecha de la cabecera). */
 export function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
-    <div className="text-right">
-      <p className="text-[40px] font-semibold leading-none tracking-[-0.04em] tabular-nums" style={{ color: INK }}>
+    <div className="rounded-2xl bg-white/[.04] px-5 py-3.5 text-right ring-1 ring-white/[.10] backdrop-blur-md">
+      <p className="text-[36px] font-semibold leading-none tracking-[-0.04em] tabular-nums" style={{ color: INK }}>
         {value}
       </p>
-      <p className="mt-2 text-[13px] font-medium uppercase tracking-[.12em]" style={{ color: MUTE }}>
+      <p className="mt-2 text-[12px] font-semibold uppercase tracking-[.16em]" style={{ color: MUTE }}>
         {label}
       </p>
     </div>
   );
 }
 
-/** Tarjeta blanca básica. */
+/** Tarjeta de cristal oscuro estilo PS5. */
 export function Card({ children, className = "", tone }: { children: ReactNode; className?: string; tone?: string }) {
   return (
-    <div className={`rounded-[24px] ring-1 ring-black/[.08] ${className}`} style={{ background: tone ?? "#fff" }}>
+    <div
+      className={`rounded-[22px] ring-1 ring-white/[.10] backdrop-blur-md ${className}`}
+      style={{ background: tone ?? "rgba(255,255,255,.045)" }}
+    >
       {children}
     </div>
   );
@@ -76,11 +66,11 @@ export function Card({ children, className = "", tone }: { children: ReactNode; 
 export function BlockTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <div className="mb-4 flex items-baseline justify-between gap-4">
-      <h2 className="text-[20px] font-semibold tracking-[-0.015em]" style={{ color: INK }}>
+      <h2 className="text-[19px] font-semibold tracking-[-0.015em]" style={{ color: INK }}>
         {children}
       </h2>
       {right && (
-        <span className="text-[14px] tabular-nums" style={{ color: MUTE }}>
+        <span className="text-[13px] tabular-nums" style={{ color: MUTE }}>
           {right}
         </span>
       )}
@@ -88,11 +78,14 @@ export function BlockTitle({ children, right }: { children: ReactNode; right?: R
   );
 }
 
-/** Barra de progreso fina. */
+/** Barra de progreso fina con brillo suave. */
 export function Progress({ value, color = BLUE }: { value: number; color?: string }) {
   return (
-    <div className="h-1.5 overflow-hidden rounded-full" style={{ background: "#e1e3e1" }}>
-      <span className="block h-full rounded-full transition-all duration-700" style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color }} />
+    <div className="h-1.5 overflow-hidden rounded-full bg-white/[.10]">
+      <span
+        className="block h-full rounded-full transition-all duration-700"
+        style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color, boxShadow: `0 0 12px ${color}66` }}
+      />
     </div>
   );
 }

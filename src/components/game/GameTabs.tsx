@@ -32,15 +32,15 @@ const OBJ_MENU = [
   { href: "/juego/retos", name: "Puzles" },
 ] as const;
 
-/** El submenú de Objetivos: una página por apartado. */
+/** El submenú de Objetivos: barra de píldoras estilo PS5. */
 function ObjetivosMenu({ path }: { path: string }) {
   return (
-    <nav className="-mx-1 flex w-full gap-1 overflow-x-auto whitespace-nowrap px-1" aria-label="Objetivos">
+    <nav className="inline-flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10 backdrop-blur-md" aria-label="Objetivos">
       {OBJ_MENU.map((m) => (
         <Link
           key={m.href}
           href={m.href}
-          className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-medium transition ${path === m.href ? "bg-white/15 text-white ring-1 ring-white/25" : "text-white/65 hover:bg-white/10 hover:text-white"}`}
+          className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-medium transition ${path === m.href ? "vm-white" : "text-white/65 hover:text-white"}`}
         >
           {m.name}
         </Link>
