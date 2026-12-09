@@ -218,14 +218,14 @@ export const ABILITIES: Record<AbilityId, Ability> = {
   // En la partida: se notan mientras respondes (las que más se sienten)
   quitar: { name: "Descarte", kind: "partida", text: (v) => `en cada partida puedes quitar ${veces(v, "una respuesta mala", "respuestas malas")}` },
   reloj: { name: "Reloj", kind: "partida", text: (v) => `tienes ${v} segundos más en cada pregunta` },
-  remate: { name: "Remate", kind: "partida", text: (v) => `si aciertas la última pregunta, cuenta ${v === 1 ? "doble" : "triple"}` },
+  remate: { name: "Remate", kind: "partida", text: (v) => `si aciertas la última pregunta de la partida, vale ${v === 1 ? "doble" : "triple"}` },
   // Atacar
-  golpe: { name: "Golpe", kind: "atacar", text: (v) => `cada victoria tuya en el mapa cuenta como ${v + 1}` },
-  doble: { name: "Doble", kind: "atacar", text: (v) => `tu primera victoria del día cuenta como ${v + 1}` },
-  dado: { name: "Dado", kind: "atacar", text: (v) => `cada victoria tiene un ${v} % de contar como 2` },
-  revancha: { name: "Revancha", kind: "atacar", text: (v) => `en un país que os quitaron hace poco, cada victoria cuenta como ${v + 1}` },
-  vista: { name: "Vista", kind: "atacar", text: (v) => `ves los ${v} países enemigos más débiles` },
-  extra: { name: "Ataque extra", kind: "atacar", text: (v) => `${veces(v, "un ataque más", "ataques más")} al día` },
+  golpe: { name: "Golpe", kind: "atacar", text: (v) => `cada reto que ganas en el mapa cuenta como ${v + 1} victorias` },
+  doble: { name: "Doble", kind: "atacar", text: (v) => `tu primera victoria de cada día cuenta como ${v + 1} victorias` },
+  dado: { name: "Dado", kind: "atacar", text: (v) => `cada vez que ganas, hay un ${v} % de probabilidad de que cuente como 2 victorias` },
+  revancha: { name: "Revancha", kind: "atacar", text: (v) => `en un país que el otro equipo os ha quitado hace poco, cada victoria cuenta como ${v + 1}` },
+  vista: { name: "Vista", kind: "atacar", text: (v) => `en el mapa ves cuáles son los ${v} países enemigos más fáciles de ganar` },
+  extra: { name: "Ataque extra", kind: "atacar", text: (v) => `puedes atacar ${veces(v, "una vez más", "veces más")} cada día` },
   // Defender
   muralla: { name: "Muralla", kind: "defender", text: (v) => `si ganas una defensa, para quitaros ese país harán falta ${veces(v, "1 victoria más", "victorias más")}` },
   estudio: { name: "Estudio", kind: "defender", text: (v) => `cada lección tuya hace que haga falta ${veces(v, "1 victoria más", "victorias más")} para quitaros un país` },
@@ -258,6 +258,17 @@ export const ruletaSlots = (v: number) => (v >= 5 ? [2, 3, 4, v] : [0, 1, 2, v])
 /** Colores del tipo de habilidad. */
 export const KIND_COLOR = { partida: "#bf5af2", atacar: "#30d158", defender: "#3b8bff", premios: "#ff9f0a", pique: "#ff375f" } as const;
 export const KIND_NAME = { partida: "En la partida", atacar: "Atacar", defender: "Defender", premios: "Premios", pique: "Pique" } as const;
+export const KIND_EMOJI = { partida: "❓", atacar: "⚔️", defender: "🛡️", premios: "🪙", pique: "😈" } as const;
+/** Para qué sirve cada tipo de habilidad, dicho en una frase. */
+export const KIND_HINT = {
+  partida: "Te ayuda mientras respondes las preguntas.",
+  atacar: "Te ayuda a conquistar países en el mapa.",
+  defender: "Ayuda a que tu equipo no pierda sus países.",
+  premios: "Te da más monedas y mejores sobres.",
+  pique: "Le hace la puñeta al otro equipo.",
+} as const;
+/** La frase de la habilidad empezando en mayúscula y con punto final. */
+export const sentence = (t: string) => `${t.charAt(0).toUpperCase()}${t.slice(1)}${/[.!?]$/.test(t) ? "" : "."}`;
 
 // ---------- Los personajes del juego (5.3) ----------
 /**

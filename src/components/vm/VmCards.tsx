@@ -4,11 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import Coin from "@/components/rewards/coins/Coin";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { vmClaimAlbum, vmOpenPack } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
-import { KIND_COLOR, KIND_NAME, TIER_ORDER, TIERS, type AbilityKind, type Tier } from "@/lib/game/vm-rules";
+import { KIND_COLOR, KIND_EMOJI, KIND_HINT, KIND_NAME, sentence, TIER_ORDER, TIERS, type AbilityKind, type Tier } from "@/lib/game/vm-rules";
 import VmPackReveal, { type Drop } from "./VmPackReveal";
 
 export type CardView = {
@@ -40,6 +40,14 @@ export default function VmCards({ cards, packs, album }: { cards: CardView[]; pa
   const [pending, start] = useTransition();
   const card = sel ? cards.find((c) => c.id === sel) : null;
   const have = cards.filter((c) => c.have).length;
+
+  // Escape cierra la ficha del personaje
+  useEffect(() => {
+    if (!sel) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setSel(null);
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [sel]);
 
   function open() {
     setMsg(null);
@@ -160,36 +168,53 @@ export default function VmCards({ cards, packs, album }: { cards: CardView[]; pa
 
       {card &&
         createPortal(
-          <div className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-[560px] rounded-[26px] bg-[#0c1222]/95 p-5 text-white ring-1 ring-white/15 backdrop-blur-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[13px] font-semibold" style={{ color: TIERS[card.tier].color }}>
-                  {TIERS[card.tier].emoji} {TIERS[card.tier].name}
-                </p>
-                <h3 className="mt-0.5 text-[22px] font-semibold">{card.name}</h3>
-                <p className="mt-1 text-[15px] text-white/75">
-                  <b style={{ color: KIND_COLOR[card.kind] }}>
-                    {card.ability} · {KIND_NAME[card.kind]}
-                  </b>
-                  : {card.text}.
-                </p>
-                <p className="mt-2 text-[14px] text-white/50">
-                  {!card.have
-                    ? "Te falta. Sale en sobres y lo puedes comprar en la tienda."
-                    : card.beatenBy
-                      ? `Lo tienes, pero ahora cuenta ${card.beatenBy}, que tiene la misma habilidad más fuerte.`
-                      : "Lo tienes: su habilidad ya cuenta."}
-                </p>
-              </div>
-              <button type="button" onClick={() => setSel(null)} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10" aria-label="Cerrar">
+          // La ficha del personaje: en el centro, con el dibujo grande y la habilidad bien clara.
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={() => setSel(null)}>
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={card.name}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[92dvh] w-full max-w-[760px] overflow-y-auto rounded-[30px] bg-[#0c1222] text-white ring-1 ring-white/15 sm:grid sm:grid-cols-[260px_1fr]"
+            >
+              <button type="button" onClick={() => setSel(null)} className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/50 text-[22px] leading-none" aria-label="Cerrar">
                 ×
               </button>
+              <div className="relative mx-auto aspect-[3/4] w-[200px] overflow-hidden rounded-[22px] sm:m-5 sm:w-auto sm:self-start">
+                {card.image && <Image src={card.image} alt={card.name} fill sizes="260px" unoptimized className={`object-cover ${card.have ? "" : "opacity-40 grayscale"}`} />}
+              </div>
+              <div className="p-6 pt-4 sm:pl-2 sm:pt-7">
+                <p className="text-[14px] font-semibold" style={{ color: TIERS[card.tier].color }}>
+                  {TIERS[card.tier].emoji} {TIERS[card.tier].name}
+                </p>
+                <h3 className="mt-1 text-[30px] font-semibold leading-tight tracking-[-0.02em]">{card.name}</h3>
+
+                {/* La habilidad, en grande */}
+                <div className="mt-5 rounded-[22px] p-5" style={{ background: `${KIND_COLOR[card.kind]}1f`, boxShadow: `inset 0 0 0 1.5px ${KIND_COLOR[card.kind]}66` }}>
+                  <p className="text-[13px] font-semibold uppercase tracking-[.16em] text-white/60">Su habilidad</p>
+                  <p className="mt-1 text-[26px] font-bold leading-tight" style={{ color: KIND_COLOR[card.kind] }}>
+                    {KIND_EMOJI[card.kind]} {card.ability}
+                  </p>
+                  <p className="mt-2 text-[20px] font-medium leading-snug text-white">{sentence(card.text)}</p>
+                  <p className="mt-3 text-[15px] text-white/65">
+                    <b className="text-white/85">{KIND_NAME[card.kind]}:</b> {KIND_HINT[card.kind]}
+                  </p>
+                </div>
+
+                <p className={`mt-4 text-[16px] ${card.have && !card.beatenBy ? "text-[#30d158]" : "text-white/65"}`}>
+                  {!card.have
+                    ? "Te falta. Sale en los sobres y lo puedes comprar en la tienda."
+                    : card.beatenBy
+                      ? `Lo tienes, pero ahora cuenta ${card.beatenBy}, que tiene la misma habilidad más fuerte.`
+                      : "✓ Lo tienes: su habilidad ya te está ayudando."}
+                </p>
+                {!card.have && (
+                  <Link href="/juego/tienda" className="mt-4 inline-block rounded-full vm-white px-6 py-3 text-[15px] font-semibold">
+                    Ir a la tienda
+                  </Link>
+                )}
+              </div>
             </div>
-            {!card.have && (
-              <Link href="/juego/tienda" className="mt-4 inline-block rounded-full vm-white px-5 py-2.5 text-[14px] font-semibold">
-                Ir a la tienda
-              </Link>
-            )}
           </div>,
           document.body,
         )}
