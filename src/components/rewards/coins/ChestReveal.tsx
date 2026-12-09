@@ -23,7 +23,7 @@ const TIER: Record<string, { name: string; color: string }> = {
  * revienta con un destello y aparece el premio en grande. Mientras tiembla, `prize` es null (aún llega del servidor).
  */
 /** El cofre dibujado: cuerpo de madera con herrajes dorados y la tapa aparte, que se abre hacia atrás. */
-function Chest({ open, color }: { open: boolean; color: string }) {
+export function Chest({ open, color }: { open: boolean; color: string }) {
   return (
     <div className="relative h-[230px] w-[270px]">
       {open && <div className="chest-beam pointer-events-none absolute bottom-[110px] left-1/2 h-[70vh] w-[210px]" style={{ background: `linear-gradient(to top, ${color}, transparent)` }} />}

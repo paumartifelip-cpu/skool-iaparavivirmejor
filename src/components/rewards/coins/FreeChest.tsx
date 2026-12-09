@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { openFreeChest } from "@/lib/core/client-actions";
 import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
-import ChestReveal from "./ChestReveal";
+import ChestReveal, { Chest } from "./ChestReveal";
 
 type Prizes = readonly { kind: string; name: string; emoji: string }[];
 type Result = Awaited<ReturnType<typeof openFreeChest>>;
@@ -28,11 +28,14 @@ export default function FreeChest({
   readyAt,
   prizes,
   hours,
+  clean = false,
 }: {
   serverNow: number;
   readyAt: string | null;
   prizes: Prizes;
   hours: number;
+  /** En claro y sin iconos (página de Objetivos): dibujo del cofre en vez del emoji. */
+  clean?: boolean;
 }) {
   const router = useRouter();
   const [next, setNext] = useState<number | null>(
@@ -102,13 +105,13 @@ export default function FreeChest({
   return (
     <>
     {show && <ChestReveal prize={phase === "open" ? result : null} next={left((next ?? now) - now)} onClose={() => setShow(false)} />}
-    <section className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-[#fff8e1] to-[#ffe9b0] p-6">
+    <section className={`relative overflow-hidden p-6 ${clean ? "rounded-[24px] ring-1 ring-black/[.08] sm:p-8" : "rounded-2xl border border-line bg-gradient-to-br from-[#fff8e1] to-[#ffe9b0]"}`} style={clean ? { background: "linear-gradient(135deg,#fef7e0 0%,#fff 70%)" } : undefined}>
       <div className="flex flex-col items-center gap-5 sm:flex-row">
         <button
           onClick={open}
           disabled={!ready || phase !== "idle"}
           aria-label="Abrir el cofre gratis"
-          className={`grid h-28 w-28 shrink-0 place-items-center rounded-3xl text-[68px] transition ${
+          className={`grid shrink-0 place-items-center rounded-3xl transition ${clean ? "h-[130px] w-[150px]" : "h-28 w-28 text-[68px]"} ${
             ready && phase === "idle" ? "cursor-pointer hover:scale-105" : ""
           } ${!ready && phase === "idle" ? "opacity-50 grayscale" : ""}`}
         >
@@ -123,7 +126,13 @@ export default function FreeChest({
                     : ""
             }
           >
-            {phase === "open" && result ? (result.kind === "monedas" ? "🪙" : result.kind === "sobre" ? "🎁" : "🃏") : "🎁"}
+            {clean ? (
+              <span className="block h-[115px] w-[135px]">
+                <span className="block origin-top-left scale-50">
+                  <Chest open={false} color="#ffd60a" />
+                </span>
+              </span>
+            ) : phase === "open" && result ? (result.kind === "monedas" ? "🪙" : result.kind === "sobre" ? "🎁" : "🃏") : "🎁"}
           </span>
         </button>
         <div className="min-w-0 flex-1 text-center sm:text-left">
@@ -198,7 +207,7 @@ export default function FreeChest({
             <li className="text-[#8a5a00]">Puede salir:</li>
             {prizes.map((o) => (
               <li key={o.kind} className="rounded-full bg-white/70 px-2.5 py-1 text-[#5a3b00]">
-                {o.emoji} {o.name}
+                {clean ? o.name : `${o.emoji} ${o.name}`}
               </li>
             ))}
           </ul>

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import Coin from "@/components/rewards/coins/Coin";
 import { TEAMS, type TeamId } from "@/lib/game/vm-rules";
 
@@ -11,7 +10,7 @@ const TABS = [
   { id: "jugar", name: "Jugar", href: "/juego", also: ["/juego/ataque", "/juego/defender", "/juego/como", "/juego/admin"] },
   { id: "equipo", name: "Mis personajes", href: "/juego/personajes", also: [] },
   { id: "tienda", name: "Tienda", href: "/juego/tienda", also: ["/juego/ciudad"] },
-  { id: "objetivos", name: "Objetivos", href: "/juego/objetivos", also: ["/juego/retos", "/juego/pasaporte", "/logros"] },
+  { id: "objetivos", name: "Objetivos", href: "/juego/objetivos", also: ["/juego/objetivos", "/juego/retos", "/juego/pasaporte", "/logros"] },
 ] as const;
 
 const sectionOf = (path: string) =>
@@ -19,34 +18,25 @@ const sectionOf = (path: string) =>
 
 /** El submenú de Objetivos: cada parte de la página y las pantallas que cuelgan de ella. */
 const OBJ_MENU = [
-  { href: "/juego/objetivos", name: "¿Qué hago ahora?" },
-  { href: "/juego/objetivos#pasos", name: "Primeros pasos" },
-  { href: "/juego/objetivos#misiones", name: "Misiones de hoy" },
-  { href: "/juego/objetivos#cofre", name: "Cofre gratis" },
-  { href: "/juego/objetivos#racha", name: "Racha" },
-  { href: "/juego/objetivos#logros", name: "Logros" },
+  { href: "/juego/objetivos", name: "Resumen" },
+  { href: "/juego/objetivos/pasos", name: "Primeros pasos" },
+  { href: "/juego/objetivos/misiones", name: "Misiones" },
+  { href: "/juego/objetivos/cofre", name: "Cofre gratis" },
+  { href: "/juego/objetivos/racha", name: "Racha" },
+  { href: "/juego/objetivos/logros", name: "Logros" },
   { href: "/juego/pasaporte", name: "Pasaporte" },
   { href: "/juego/retos", name: "Puzles" },
 ] as const;
 
+/** El submenú de Objetivos: una página por apartado. */
 function ObjetivosMenu({ path }: { path: string }) {
-  // El trozo de la página en el que estás (#pasos, #racha…), para marcarlo
-  const [hash, setHash] = useState("");
-  useEffect(() => {
-    const read = () => setHash(window.location.hash);
-    read();
-    window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
-  }, [path]);
-  const here = path + (path === "/juego/objetivos" ? hash : "");
   return (
     <nav className="-mx-1 flex w-full gap-1 overflow-x-auto whitespace-nowrap px-1" aria-label="Objetivos">
       {OBJ_MENU.map((m) => (
         <Link
           key={m.href}
           href={m.href}
-          onClick={() => m.href.startsWith(path + "#") && setHash(m.href.slice(path.length))}
-          className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-medium transition ${here === m.href ? "bg-white/15 text-white ring-1 ring-white/25" : "text-white/65 hover:bg-white/10 hover:text-white"}`}
+          className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-medium transition ${path === m.href ? "bg-white/15 text-white ring-1 ring-white/25" : "text-white/65 hover:bg-white/10 hover:text-white"}`}
         >
           {m.name}
         </Link>
@@ -81,7 +71,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         )}
         {/* Racha, Paúntos y monedas, siempre a la vista */}
         <Link
-          href="/juego/objetivos#racha"
+          href="/juego/objetivos/racha"
           title={streak ? `Racha de ${streak} ${streak === 1 ? "día" : "días"} seguidos` : "Haz una lección o juega cada día para empezar una racha"}
           className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-4 py-2 tabular-nums ring-1 ring-white/10 hover:bg-white/10"
         >

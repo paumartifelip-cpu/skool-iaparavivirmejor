@@ -73,7 +73,7 @@ export default async function Header({
               <SearchIcon />
             </Link>
             <Link
-              href="/juego/objetivos#racha"
+              href="/juego/objetivos/racha"
               title={
                 streak
                   ? `Racha de ${streak} ${streak === 1 ? "día" : "días"} seguidos`
@@ -85,7 +85,7 @@ export default async function Header({
               {streak}
             </Link>
             <Link
-              href={chestReady ? "/juego/objetivos#cofre" : "/juego/tienda"}
+              href={chestReady ? "/juego/objetivos/cofre" : "/juego/tienda"}
               title={
                 chestReady
                   ? "¡Tu cofre gratis está listo!"

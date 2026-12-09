@@ -40,7 +40,7 @@ export default function UserMenu({ user, frame }: { user: User; frame?: string |
           <Link href="/perfil" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
             Mi perfil
           </Link>
-          <Link href="/juego/objetivos#logros" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+          <Link href="/juego/objetivos/logros" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
             Mis logros y racha
           </Link>
           <Link href="/album" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">

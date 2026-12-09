@@ -85,7 +85,7 @@ export default function Celebrations({ items }: { items: Celebration[] }) {
           </>
         )}
         <div className="mt-6 flex gap-2">
-          <Link href={c.type === "level" ? "/juego/pasaporte" : "/juego/objetivos#logros"} onClick={next} className="rounded-full border border-line px-4 py-2.5 text-[15px] hover:bg-page">
+          <Link href={c.type === "level" ? "/juego/pasaporte" : "/juego/objetivos/logros"} onClick={next} className="rounded-full border border-line px-4 py-2.5 text-[15px] hover:bg-page">
             {c.type === "level" ? "Recoger mi premio" : "Ver mis logros"}
           </Link>
           <button onClick={next} className="rounded-full bg-ink text-white px-5 py-2.5 text-[15px] font-semibold hover:bg-ink/85">
