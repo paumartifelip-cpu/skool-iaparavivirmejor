@@ -5,7 +5,7 @@ import { UserError } from "@/lib/core/errors";
 import { dayKey } from "@/lib/game/game";
 import { rankView, xpSql } from "@/lib/game/game-rank";
 import { LEVEL_IDLE_DAYS, LEVEL_MAX, LEVEL_WARN_DAYS, levelCost, levelLabel, levelOf, levelPrize, type LevelPrize } from "@/lib/game/vm-rules";
-import { MAX_PROTECTORS } from "@/lib/game/vm-cards";
+import { MAX_PROTECTORS, PROTECTOR_PRICE } from "@/lib/game/vm-cards";
 
 /**
  * El pasaporte (docs/juego-vuelta-al-mundo.md, 9.5): tu nivel del 01 al 100 y el premio de cada nivel.
@@ -74,6 +74,7 @@ export async function claimLevels(user: { id: string; role: string }, which: num
       const r = await db.prepare("INSERT INTO pass_claims (user_id, level) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, L);
       if (!Number(r.changes)) continue;
       let coins = p.coins ?? 0;
+      let label = p.label;
       for (let i = 1; i <= (p.packs ?? 0); i++)
         await db.prepare("INSERT INTO vm_packs (id, user_id, source, ref) VALUES (?, ?, 'pasaporte', ?) ON CONFLICT DO NOTHING").run(uid(), user.id, `${L}:${i}`);
       for (let i = 1; i <= (p.gold ?? 0); i++)
@@ -81,14 +82,17 @@ export async function claimLevels(user: { id: string; role: string }, which: num
       if (p.protector) {
         // Si ya tienes los 2 que caben (o aún no estás en un equipo), en su lugar te llevas monedas.
         const up = await db.prepare("UPDATE vm_members SET protectors = protectors + 1 WHERE user_id = ? AND protectors < ?").run(user.id, MAX_PROTECTORS);
-        if (!Number(up.changes)) coins += 50;
+        if (!Number(up.changes)) {
+          coins += PROTECTOR_PRICE;
+          label = `${PROTECTOR_PRICE} monedas (ya tenías los ${MAX_PROTECTORS} protectores que caben)`;
+        }
       }
       if (p.frame) await db.prepare("UPDATE users SET frame = ? WHERE id = ?").run(p.frame, user.id);
       if (coins)
         await db
           .prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'pasaporte', ?, ?) ON CONFLICT DO NOTHING")
           .run(user.id, coins, String(L), `Pasaporte: ${levelLabel(L)}`);
-      got.push(`${p.emoji} ${levelLabel(L)}: ${p.label}`);
+      got.push(`${p.emoji} ${levelLabel(L)}: ${label}`);
     }
   });
   return got;

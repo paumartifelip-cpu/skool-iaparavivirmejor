@@ -212,6 +212,9 @@ export type AbilityKind = "partida" | "atacar" | "defender" | "premios" | "pique
 /** Una habilidad: su nombre, su tipo y la frase que dice lo que hace con su número (el número lo pone cada personaje). */
 type Ability = { name: string; kind: AbilityKind; text: (v: number) => string };
 
+/** «Equipo»: lo máximo que recibe cada compañero en un día. */
+export const EQUIPO_DAY_MAX = 20;
+
 const veces = (v: number, uno: string, varios: string) => (v === 1 ? uno : `${v} ${varios}`);
 
 export const ABILITIES: Record<AbilityId, Ability> = {
@@ -243,9 +246,9 @@ export const ABILITIES: Record<AbilityId, Ability> = {
   madrugador: { name: "Madrugador", kind: "premios", text: (v) => `tu primera partida del día, ganes o pierdas, +${v} monedas` },
   iman: { name: "Imán", kind: "premios", text: (v) => `tu álbum da un ${v} % más de monedas` },
   suerte: { name: "Suerte", kind: "premios", text: (v) => `sobres mejores: un ${v} % más de Plata y Oro` },
-  equipo: { name: "Equipo", kind: "premios", text: (v) => `cuando ganas, tus compañeros que han jugado hoy reciben +${v} ${v === 1 ? "moneda" : "monedas"}` },
+  equipo: { name: "Equipo", kind: "premios", text: (v) => `cuando ganas, tus compañeros que han jugado hoy reciben +${v} ${v === 1 ? "moneda" : "monedas"} (hasta ${EQUIPO_DAY_MAX} al día cada uno)` },
   // De pique: se notan en el otro equipo
-  ladron: { name: "Ladrón", kind: "pique", text: (v) => `cuando ganas un reto, le robas ${v} monedas a quien tenía que defender` },
+  ladron: { name: "Ladrón", kind: "pique", text: (v) => `cuando ganas un reto, le robas hasta ${v} monedas a quien tenía que defender` },
   burla: { name: "Burla", kind: "pique", text: (v) => `cuando ganas un reto, +${v} monedas y todo el otro equipo recibe tu burla` },
   contra: { name: "Contraataque", kind: "pique", text: (v) => `si ganas una defensa, ${veces(v, "un ataque más", "ataques más")} ese día para devolverla` },
 };

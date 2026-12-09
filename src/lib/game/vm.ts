@@ -12,6 +12,7 @@ import type { Country } from "@/lib/game/world-rules";
 import {
   ABILITIES,
   abilityText,
+  EQUIPO_DAY_MAX,
   ACTIVE_DAYS,
   ATTACKS_PER_DAY,
   CAPITALS,
@@ -1002,7 +1003,7 @@ async function prize(userId: string | null, won: boolean, ref: string, powers: P
         n: number;
       }
     ).n;
-    const give = Math.min(eq, 20 - got);
+    const give = Math.min(eq, EQUIPO_DAY_MAX - got);
     if (give > 0) await coins(m.user_id, give, `eq:${dayKey()}:${ref}`, "Un compañero ha ganado");
   }
 }

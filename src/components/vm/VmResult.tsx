@@ -46,10 +46,10 @@ export default function VmResult({ s, viewer, now }: { s: AttackSummary; viewer:
         {waiting
           ? `${s.defender ?? "Alguien"} del equipo ${s.defenderTeam ? TEAMS[s.defenderTeam].name : ""} tiene ${hours} h para defender. Si no responde, ganas tú.`
           : s.effect ||
-            (s.kind === "libre" && !s.won ? "Hacen falta 4 aciertos para ganar en un país libre." : "")}
+            (s.kind === "libre" && !s.won ? "Te han faltado aciertos para ganar en este país libre." : "")}
       </p>
       {!waiting && s.won !== null && viewer !== "otro" && (
-        <p className="mt-2 text-[15px] text-white/45">{iWon ? "Te llevas un sobre y monedas." : "Te llevas 1 moneda por participar."}</p>
+        <p className="mt-2 text-[15px] text-white/45">{iWon ? "Te llevas un sobre y monedas." : "Te llevas monedas por participar."}</p>
       )}
       <Link
         href="/juego"

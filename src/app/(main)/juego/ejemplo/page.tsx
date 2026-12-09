@@ -7,7 +7,7 @@ import { db } from "@/lib/core/db";
 import { GOALS } from "@/lib/game/game-path";
 import { mapView, WORLD } from "@/lib/game/vm";
 import { citiesOf } from "@/lib/game/vm-city-names";
-import { abilityText, cityCoins, GAME_CHAR, TIER_ORDER, TIERS, PRIZE, prizeMult, rankFor, rankName, rankXp, scaled, TEAM_IDS, TEAMS, XP, type TeamId } from "@/lib/game/vm-rules";
+import { abilityText, CHAR_PRICE, cityCoins, GAME_CHAR, TIER_ORDER, TIERS, PRIZE, prizeMult, rankFor, rankName, rankXp, scaled, TEAM_IDS, TEAMS, XP, type TeamId } from "@/lib/game/vm-rules";
 import { flag } from "@/lib/game/world-rules";
 
 export const metadata = { title: "Ejemplo: un alumno a los 6 meses" };
@@ -216,7 +216,7 @@ export default async function EjemploPage() {
             ))}
           </ul>
           <p className="mt-4 text-[14px] text-white/60">
-            Próximo objetivo grande: comprar a un personaje de 2.500 monedas (le faltan unas 3 semanas de juego).
+            Próximo objetivo grande: comprar a un personaje de Oro de {CHAR_PRICE.oro.toLocaleString("es-ES")} monedas (le faltan unas 3 semanas de juego).
           </p>
         </section>
       </div>
