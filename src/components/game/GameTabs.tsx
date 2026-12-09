@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import Coin from "@/components/rewards/coins/Coin";
 import { TEAMS, type TeamId } from "@/lib/game/vm-rules";
 
@@ -16,8 +17,47 @@ const TABS = [
 const sectionOf = (path: string) =>
   TABS.find((t) => path === t.href || t.also.some((a) => path === a || path.startsWith(a + "/")))?.id ?? (path.startsWith("/juego") ? "jugar" : null);
 
+/** El submenú de Objetivos: cada parte de la página y las pantallas que cuelgan de ella. */
+const OBJ_MENU = [
+  { href: "/juego/objetivos", name: "¿Qué hago ahora?" },
+  { href: "/juego/objetivos#pasos", name: "Primeros pasos" },
+  { href: "/juego/objetivos#misiones", name: "Misiones de hoy" },
+  { href: "/juego/objetivos#cofre", name: "Cofre gratis" },
+  { href: "/juego/objetivos#racha", name: "Racha" },
+  { href: "/juego/objetivos#logros", name: "Logros" },
+  { href: "/juego/pasaporte", name: "Pasaporte" },
+  { href: "/juego/retos", name: "Puzles" },
+] as const;
+
+function ObjetivosMenu({ path }: { path: string }) {
+  // El trozo de la página en el que estás (#pasos, #racha…), para marcarlo
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const read = () => setHash(window.location.hash);
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [path]);
+  const here = path + (path === "/juego/objetivos" ? hash : "");
+  return (
+    <nav className="-mx-1 flex w-full gap-1 overflow-x-auto whitespace-nowrap px-1" aria-label="Objetivos">
+      {OBJ_MENU.map((m) => (
+        <Link
+          key={m.href}
+          href={m.href}
+          onClick={() => m.href.startsWith(path + "#") && setHash(m.href.slice(path.length))}
+          className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-medium transition ${here === m.href ? "bg-white/15 text-white ring-1 ring-white/25" : "text-white/65 hover:bg-white/10 hover:text-white"}`}
+        >
+          {m.name}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export default function GameTabs({ team, coins, streak, xp, claimable }: { team: TeamId | null; coins: number; streak: number; xp: number; claimable: boolean }) {
-  const current = sectionOf(usePathname());
+  const path = usePathname();
+  const current = sectionOf(path);
   return (
     <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <nav className="flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10" aria-label="Juego">
@@ -65,6 +105,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
           <span className="sr-only">monedas</span>
         </Link>
       </div>
+      {current === "objetivos" && <ObjetivosMenu path={path} />}
     </header>
   );
 }

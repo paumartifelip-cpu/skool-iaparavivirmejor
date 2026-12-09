@@ -193,7 +193,7 @@ export default async function ObjetivosPage() {
             )}
 
             {!admin && !current && (
-              <p className="rounded-[20px] p-5 text-[17px] font-bold text-[#137333]" style={{ background: "#e6f4ea" }}>
+              <p id="pasos" className="scroll-mt-40 rounded-[20px] p-5 text-[17px] font-bold text-[#137333]" style={{ background: "#e6f4ea" }}>
                 🎉 ¡Has hecho todos los Primeros pasos! Ya tienes el juego entero abierto.
               </p>
             )}
