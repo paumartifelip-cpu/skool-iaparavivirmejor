@@ -107,8 +107,8 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
   return (
     <section className="space-y-6">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-[22px] font-bold tracking-[-0.01em]">Puzles</h2>
-        <p className="text-[14px] text-white/55">Tienes {totalCopies} copias repetidas</p>
+        <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[#111827]">Elige un puzle</h2>
+        <p className="text-[14px] font-medium text-[#6b7280]">Tienes {totalCopies} copias repetidas</p>
       </div>
       <div className="-mx-5 overflow-x-auto px-5 pb-6 pt-3 [scrollbar-width:none]">
         <div className="flex w-max gap-5">
@@ -121,14 +121,14 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
                 onMouseEnter={() => sounds.pop()}
                 data-on={on === s.id}
                 disabled={isDone}
-                className="game-tile relative h-[230px] w-[190px] shrink-0 overflow-hidden rounded-[22px] text-left disabled:opacity-50"
+                className="game-tile relative h-[230px] w-[190px] shrink-0 overflow-hidden rounded-[22px] text-left text-white shadow-[0_14px_34px_-14px_rgba(15,23,42,.3)] disabled:opacity-50"
                 style={{ background: s.bg }}
               >
-                <span className="absolute inset-x-0 top-[16%] text-center text-[64px] drop-shadow-[0_10px_30px_rgba(0,0,0,.45)]">{s.emoji}</span>
-                <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(0,0,0,.8))]" />
+                <span className="absolute inset-x-0 top-[16%] text-center text-[64px] drop-shadow-[0_10px_30px_rgba(0,0,0,.35)]">{s.emoji}</span>
+                <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(0,0,0,.78))]" />
                 <span className="absolute inset-x-0 bottom-0 p-4">
-                  <b className="block text-[17px] leading-tight">{s.name}</b>
-                  <span className="mt-0.5 block text-[13px] text-white/75">{isDone ? (s.repeat === "week" ? "Hecho · vuelve el lunes" : "Hecho") : `Premio: ${s.reward.label}`}</span>
+                  <b className="block text-[17px] leading-tight text-white">{s.name}</b>
+                  <span className="mt-0.5 block text-[13px] text-white/80">{isDone ? (s.repeat === "week" ? "Hecho · vuelve el lunes" : "Hecho") : `Premio: ${s.reward.label}`}</span>
                 </span>
               </button>
             );
@@ -137,65 +137,65 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
       </div>
 
       {sbc && (
-        <div key={sbc.id} className="cr-rise grid gap-6 rounded-[26px] bg-white/[.06] p-6 ring-1 ring-white/10 lg:grid-cols-[300px_1fr]">
+        <div key={sbc.id} className="cr-rise grid gap-6 rounded-[26px] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] lg:grid-cols-[300px_1fr]">
           <div>
-            <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-[#5eb0ff]">{sbc.repeat === "week" ? "Cada semana" : "Una sola vez"}</p>
-            <h3 className="mt-1 text-[26px] font-bold tracking-[-0.02em]">
+            <p className="text-[12px] font-bold uppercase tracking-[.2em] text-[#0a84ff]">{sbc.repeat === "week" ? "Cada semana" : "Una sola vez"}</p>
+            <h3 className="mt-1 text-[26px] font-bold tracking-[-0.02em] text-[#111827]">
               {sbc.emoji} {sbc.name}
             </h3>
-            <p className="mt-1 text-[15px] text-white/75">{sbc.text}</p>
+            <p className="mt-1 text-[15px] text-[#3f4756]">{sbc.text}</p>
             <ul className="mt-4 space-y-2">
               {checks.map((c) => (
-                <li key={c.text} className={`flex items-center gap-2 text-[15px] ${c.ok ? "text-[#69db7c]" : "text-white/70"}`}>
-                  <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] ${c.ok ? "bg-[#34c759] text-white" : "bg-white/15"}`}>{c.ok ? "✓" : ""}</span>
+                <li key={c.text} className={`flex items-center gap-2 text-[15px] ${c.ok ? "font-medium text-[#16a34a]" : "text-[#3f4756]"}`}>
+                  <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] ${c.ok ? "bg-[#16a34a] text-white" : "bg-black/[.08] text-[#6b7280]"}`}>{c.ok ? "✓" : ""}</span>
                   {c.text}
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-[15px]">
+            <p className="mt-4 text-[15px] text-[#111827]">
               Premio: <b>{sbc.reward.label}</b>
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <button onClick={send} disabled={!ready || pending} className="game-cta rounded-full px-6 py-2.5 text-[15px] font-semibold disabled:opacity-40">
+              <button onClick={send} disabled={!ready || pending} className="ps-sel rounded-full bg-[#111827] px-6 py-2.5 text-[15px] font-semibold text-white disabled:opacity-40">
                 {pending ? "Entregando…" : "Entregar"}
               </button>
-              <button onClick={autofill} disabled={eligible.length === 0} className="rounded-full bg-white/10 px-5 py-2.5 text-[15px] font-semibold hover:bg-white/20 disabled:opacity-40">
+              <button onClick={autofill} disabled={eligible.length === 0} className="rounded-full bg-[#eef2f8] px-5 py-2.5 text-[15px] font-semibold text-[#111827] hover:bg-[#e2e8f2] disabled:opacity-40">
                 Rellenar solo
               </button>
             </div>
           </div>
           <div>
             {eligible.length === 0 ? (
-              <p className="rounded-2xl bg-white/[.04] p-6 text-center text-[15px] text-white/65">
-                Aún no tienes copias que valgan para este reto. Las copias salen de los sobres: de la tienda, de tus victorias y de tu pasaporte.
+              <p className="rounded-2xl bg-[#f4f7fc] p-6 text-center text-[15px] text-[#6b7280] ring-1 ring-black/[.05]">
+                Aún no tienes copias que valgan para este puzle. Las copias salen de los sobres: de la tienda, del huevo misterioso, de tus victorias y de tu pasaporte.
               </p>
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                 {eligible.map((c) => {
                   const n = picks[c.card_id] ?? 0;
                   return (
-                    <div key={c.card_id} className={`overflow-hidden rounded-2xl bg-white/[.05] ring-1 transition ${n ? "ring-2 ring-white" : "ring-white/10"}`}>
+                    <div key={c.card_id} className={`overflow-hidden rounded-2xl bg-[#f8fafd] ring-1 transition ${n ? "ring-2 ring-[#0a84ff]" : "ring-black/[.08]"}`}>
                       <div className="relative aspect-[4/3]">
                         {c.image && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img loading="lazy" decoding="async" src={c.image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: `${c.focus}% 35%` }} />
                         )}
-                        <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-bold" style={{ color: RARITY_COLOR[c.rarity] }}>
+                        <span className="absolute left-2 top-2 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-bold" style={{ color: RARITY_COLOR[c.rarity] }}>
                           {c.rarity === "comun" ? "Normal" : c.rarity === "plata" ? "Plata" : "Oro"}
                         </span>
-                        {n > 0 && <span className="absolute right-2 top-2 grid h-7 min-w-7 place-items-center rounded-full px-2 text-[13px] font-black" style={{ background: "#fff", color: "#070a17" }}>{n}</span>}
+                        {n > 0 && <span className="absolute right-2 top-2 grid h-7 min-w-7 place-items-center rounded-full bg-[#0a84ff] px-2 text-[13px] font-black text-white">{n}</span>}
                       </div>
                       <div className="p-2.5">
-                        <p className="truncate text-[13px] font-semibold">{c.name}</p>
-                        <p className="truncate text-[11px] text-white/50">{c.family}</p>
+                        <p className="truncate text-[13px] font-semibold text-[#111827]">{c.name}</p>
+                        <p className="truncate text-[11px] text-[#6b7280]">{c.family}</p>
                         <div className="mt-2 flex items-center justify-between">
-                          <button onClick={() => add(c, -1)} disabled={!n} className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-[18px] hover:bg-white/20 disabled:opacity-30" aria-label="Quitar una copia">
+                          <button onClick={() => add(c, -1)} disabled={!n} className="grid h-8 w-8 place-items-center rounded-full bg-black/[.06] text-[18px] text-[#111827] hover:bg-black/[.12] disabled:opacity-30" aria-label="Quitar una copia">
                             −
                           </button>
-                          <span className="text-[13px] tabular-nums text-white/70">
+                          <span className="text-[13px] tabular-nums text-[#3f4756]">
                             {n}/{c.copies}
                           </span>
-                          <button onClick={() => add(c, 1)} disabled={n >= c.copies || total >= sbc.copies} className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-[18px] hover:bg-white/20 disabled:opacity-30" aria-label="Poner una copia">
+                          <button onClick={() => add(c, 1)} disabled={n >= c.copies || total >= sbc.copies} className="grid h-8 w-8 place-items-center rounded-full bg-black/[.06] text-[18px] text-[#111827] hover:bg-black/[.12] disabled:opacity-30" aria-label="Poner una copia">
                             +
                           </button>
                         </div>
