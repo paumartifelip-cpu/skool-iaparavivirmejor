@@ -1,105 +1,546 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { requireUser } from "@/lib/auth/auth";
-import { ATTACKS_PER_DAY, DECAY_AFTER_DAYS, DEFEND_HOURS, QUESTIONS, WIN_FREE, WIN_FREE_NEW } from "@/lib/game/vm-rules";
+import { WELCOME_COINS, WELCOME_DAYS } from "@/lib/game/game-rules";
+import { GOALS, PATH } from "@/lib/game/game-path";
+import { rewardText } from "@/lib/game/objectives";
+import { MAX_PROTECTORS, PACK_PRICE, PROTECTOR_PRICE } from "@/lib/game/vm-cards";
+import {
+  ABILITIES,
+  ACTIVE_DAYS,
+  ALBUM_BANDS,
+  ALBUM_MAX_DAYS,
+  ATTACKS_PER_DAY,
+  BIG_PACK,
+  CHAR_PRICE,
+  CITY_MAX_DAYS,
+  DEAL_OFF,
+  DEALS,
+  DECAY_AFTER_DAYS,
+  DEFEND_HOURS,
+  EXTRA_ATTACK_PRICE,
+  FULL_PLAYERS,
+  GAME_CHARACTERS,
+  GOLD_PACK_PRICE,
+  HOME_X,
+  KIND_COLOR,
+  KIND_HINT,
+  KIND_NAME,
+  LEVEL_FRAMES,
+  LEVEL_IDLE_DAYS,
+  LEVEL_MAX,
+  LEVEL_WARN_DAYS,
+  MAX_DAMAGE,
+  MAX_DEF,
+  MAX_EXTRA_BUY,
+  MAX_OPEN_RETOS,
+  MAX_PENDING_DEFENSES,
+  NEW_DAYS,
+  PACK_TIER_ODDS,
+  PITY,
+  PRIZE,
+  QUESTION_MS,
+  QUESTIONS,
+  REPEAT_COINS,
+  RESCUE_HOURS,
+  REVENGE_HOURS,
+  SHARE_DAILY,
+  TEAMS,
+  TIER_ORDER,
+  TIERS,
+  WIN_FREE,
+  WIN_FREE_NEW,
+  XP,
+  abilityText,
+  charImage,
+  cityCoins,
+  cityPrice,
+  levelPrize,
+  levelXp,
+  prizeMult,
+  scaled,
+  sentence,
+  type AbilityKind,
+} from "@/lib/game/vm-rules";
+import { CHEST_HOURS, CHEST_PRIZES, RESCUE_PRICE } from "@/lib/rewards/coins";
+import { WEEKLY_REWARD } from "@/lib/rewards/quests";
+import { DAILY_CHEST, EARN, QUIZ_PASS, XP_PASS, XP_PERFECT } from "@/lib/rewards/earn-rules";
+import { ACHIEVEMENTS } from "@/lib/rewards/achievements";
 
 export const metadata = { title: "Cómo se juega" };
 
-/** Las reglas de La vuelta al mundo en una página, con frases cortas. */
+/*
+ * Las reglas de La vuelta al mundo, todas, en una página.
+ * Cada número sale de las mismas constantes que usa el juego (vm-rules, coins, earn-rules…):
+ * si cambia una regla, la página cambia sola. Si se añade una regla nueva, se añade aquí también.
+ */
+
+const n = (x: number) => x.toLocaleString("es-ES");
+const SIZES = ["", "Pequeño", "Mediano", "Grande", "Muy grande", "Enorme"];
+const KINDS: AbilityKind[] = ["partida", "atacar", "defender", "premios", "pique"];
+
+const TOC: [string, string][] = [
+  ["resumen", "Lo esencial"],
+  ["equipos", "Los equipos"],
+  ["partida", "Una partida"],
+  ["ataques", "Cuántas veces puedes jugar"],
+  ["libres", "Países libres"],
+  ["retos", "Retar y defender"],
+  ["mapa", "Continentes y trofeo del mes"],
+  ["monedas", "Cuántas monedas ganas"],
+  ["tienda", "La tienda"],
+  ["sobres", "Los sobres"],
+  ["personajes", "Los personajes"],
+  ["habilidades", "Las habilidades"],
+  ["pasaporte", "Tu pasaporte (niveles)"],
+  ["pasos", "Primeros pasos"],
+  ["racha", "La racha"],
+  ["ciudades", "Ciudades"],
+  ["album", "El álbum de los cursos"],
+  ["mas", "Más cosas"],
+];
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-24 rounded-[26px] bg-white/[.05] p-6 ring-1 ring-white/10 sm:p-8">
+      <h2 className="text-[26px] font-semibold tracking-[-0.02em]">{title}</h2>
+      <div className="mt-4 space-y-3 text-[16.5px] leading-relaxed text-white/75">{children}</div>
+    </section>
+  );
+}
+
+function List({ items }: { items: ReactNode[] }) {
+  return (
+    <ul className="list-disc space-y-1.5 pl-6 marker:text-white/35">
+      {items.map((it, i) => (
+        <li key={i}>{it}</li>
+      ))}
+    </ul>
+  );
+}
+
+function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+  return (
+    <div className="overflow-x-auto rounded-2xl ring-1 ring-white/10">
+      <table className="w-full text-left text-[15px]">
+        <thead className="bg-white/[.06] text-white/60">
+          <tr>
+            {head.map((h) => (
+              <th key={h} className="px-4 py-2.5 font-medium">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} className="border-t border-white/[.07]">
+              {r.map((c, j) => (
+                <td key={j} className="px-4 py-2.5 text-white/80">
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const B = ({ children }: { children: ReactNode }) => <strong className="font-semibold text-white">{children}</strong>;
+
 export default async function ComoPage() {
   await requireUser();
-  const steps: [string, string, string[]][] = [
-    ["🌍", "El objetivo", ["Hay 4 equipos. Cada uno quiere pintar el mundo de su color.", "Todo el mundo está en juego. Cuanta menos gente juega, menos victorias pide cada país."]],
-    [
-      "⚔️",
-      "Jugar una partida",
-      [
-        "Toca un país en el mapa y dale a Atacar.",
-        `Respondes ${QUESTIONS} preguntas, de una en una, con 20 segundos cada una. Cuanto antes aciertas, más puntos.`,
-        "Las preguntas salen de las lecciones que ya has hecho, y una de la siguiente. Cuanto más aprendes, más fácil.",
-        `Ganas si aciertas ${WIN_FREE} de ${QUESTIONS} (${WIN_FREE_NEW} tu primera semana). Tienes ${ATTACKS_PER_DAY} partidas al día.`,
-      ],
-    ],
-    [
-      "🚩",
-      "Ganar un país",
-      [
-        "Cada país pide un número de victorias: los pequeños pocas, los grandes más.",
-        "Las victorias de todo tu equipo se suman. Cuando llegáis al número, el país es vuestro.",
-        "Al tocar un país ves cuántas victorias faltan.",
-      ],
-    ],
-    [
-      "🛡️",
-      "Retar y defender",
-      [
-        "Cuando se abre en tus Primeros pasos, puedes retar países de otros equipos.",
-        `Alguien de ese equipo tiene ${DEFEND_HOURS} horas para responder las mismas preguntas. Gana quien saque más puntos.`,
-        "Cada lección que hacéis hace que haga falta una victoria más para quitaros un país.",
-        `Si nadie del equipo hace una lección en ${DECAY_AFTER_DAYS} días, vuestros países pierden defensa cada noche (el mapa te avisa antes).`,
-      ],
-    ],
-    [
-      "🃏",
-      "Personajes",
-      [
-        "Hay dos clases. Los del álbum son los de los cursos: los consigues acabando el curso y te dan monedas cada día.",
-        "Los del juego salen en sobres y en la tienda. Cada uno tiene una habilidad y cuentan todos: quitar una respuesta mala, más segundos, que una victoria valga doble…",
-        "Cada uno es Normal, Plata u Oro para siempre (Oro es la mejor). Cuanto más raro, mejor habilidad. Si te sale uno repetido, te da monedas.",
-      ],
-    ],
-    [
-      "🎯",
-      "Lo que importa",
-      [
-        "Tu pasaporte: tu nivel del 01 al 100. Sube aprendiendo y jugando, y cada nivel trae un premio.",
-        "Tus monedas: para la tienda. Nunca dinero real.",
-        "Tus personajes: los del álbum dan monedas y los del juego, habilidades.",
-      ],
-    ],
-  ];
+  const secs = QUESTION_MS / 1000;
+  const levelsShown = [1, 5, 10, 25, 50, 75, 100];
+  const prizeLevels = [1, 2, 3, 5, 7, 10, 13, 17, 20, 50, 100];
+  const teamNames = Object.values(TEAMS).map((t) => t.name);
+  const chestCoins = CHEST_PRIZES.find((p) => p.kind === "monedas")!;
+  const firstFrame = Math.min(...Object.values(LEVEL_FRAMES));
+
   return (
-    <div className="space-y-14">
+    <div className="space-y-10">
       <div>
         <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">Cómo se juega</p>
         <h1 className="mt-2 text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px]">La vuelta al mundo</h1>
-        <p className="mt-3 max-w-[620px] text-[18px] text-white/65">Aprende en los cursos, responde preguntas y conquista el mundo con tu equipo.</p>
-      </div>
-
-      {/* Para quien no quiere leer todo: lo mínimo para jugar. El resto es opcional. */}
-      <section className="rounded-[26px] bg-white/[.06] p-6 ring-1 ring-white/10 sm:p-8">
-        <h2 className="text-[24px] font-semibold tracking-[-0.02em]">✅ Lo único que necesitas saber</h2>
-        <ol className="mt-4 list-decimal space-y-2 pl-6 text-[17px] leading-relaxed text-white/80">
-          <li>Haz lecciones en Cursos: las preguntas del juego salen de ahí.</li>
-          <li>Toca un país del mapa y responde {QUESTIONS} preguntas. Si aciertas, ayudas a tu equipo a ganarlo.</li>
-          <li>Ganas monedas y personajes. Gástalos en la tienda cuando quieras.</li>
-        </ol>
-        <p className="mt-4 text-[15px] text-white/55">
-          Todo lo demás (puzles, ciudades, habilidades…) es opcional y se va abriendo poco a poco con los Primeros pasos. Puedes jugar sin usarlo.
+        <p className="mt-3 max-w-[640px] text-[18px] text-white/65">
+          Todas las reglas, con todos los números. Aprende en los cursos, responde preguntas y conquista el mundo con tu equipo.
         </p>
-      </section>
-
-      <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
-        {steps.map(([e, t, lines]) => (
-          <section key={t}>
-            <h2 className="flex items-center gap-3 text-[24px] font-semibold tracking-[-0.02em]">
-              <span className="text-[28px]">{e}</span> {t}
-            </h2>
-            <ul className="mt-3 space-y-2 text-[16px] leading-relaxed text-white/70">
-              {lines.map((l) => (
-                <li key={l}>{l}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
       </div>
 
-      <p className="text-center text-[16px] text-white/60">
-        Lo que se va abriendo está en{" "}
-        <Link href="/juego/objetivos" className="font-semibold text-white underline underline-offset-4">
-          Objetivos → Primeros pasos
-        </Link>
-        .
-      </p>
+      <nav className="rounded-[26px] bg-white/[.04] p-5 ring-1 ring-white/10">
+        <p className="text-[13px] font-medium uppercase tracking-[.18em] text-white/45">En esta página</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {TOC.map(([id, t]) => (
+            <a key={id} href={`#${id}`} className="rounded-full bg-white/[.07] px-3.5 py-1.5 text-[14.5px] text-white/80 ring-1 ring-white/10 hover:bg-white/[.12]">
+              {t}
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <Section id="resumen" title="Lo esencial">
+        <ol className="list-decimal space-y-2 pl-6">
+          <li>Haz lecciones en Cursos: las preguntas del juego salen de ahí.</li>
+          <li>
+            Toca un país del mapa y responde {QUESTIONS} preguntas. Si aciertas, ayudas a tu equipo a ganarlo.
+          </li>
+          <li>Ganas monedas, sobres y personajes. Los personajes tienen habilidades que te ayudan a jugar.</li>
+        </ol>
+        <p className="text-white/55">
+          Todo lo demás se va abriendo poco a poco con los{" "}
+          <Link href="/juego/objetivos" className="text-white underline underline-offset-4">
+            Primeros pasos
+          </Link>
+          . Puedes jugar sin usarlo. Las monedas son del juego: nunca son dinero real.
+        </p>
+      </Section>
+
+      <Section id="equipos" title="Los equipos">
+        <List
+          items={[
+            <>
+              Hay {teamNames.length} equipos: {teamNames.join(", ")}. Cada uno quiere pintar el mundo de su color.
+            </>,
+            "Te toca equipo la primera vez que entras al juego: el que tenga menos gente activa, para que estén igualados.",
+            "Todo lo que ganas en el mapa suma para tu equipo. Lo que ganas en monedas y personajes es tuyo.",
+          ]}
+        />
+      </Section>
+
+      <Section id="partida" title="Una partida">
+        <List
+          items={[
+            <>
+              Tocas un país y le das a <B>Atacar</B>. Respondes <B>{QUESTIONS} preguntas</B>, de una en una, con <B>{secs} segundos</B> cada una.
+            </>,
+            "Las preguntas salen de las lecciones que ya has hecho (y alguna de la siguiente que te toca). Cuanto más aprendes, más fácil.",
+            <>
+              Cada acierto da <B>100 puntos</B> y hasta <B>50 más</B> por rapidez: cuanto antes contestas, más puntos. Un fallo, o que se acabe el tiempo, da 0.
+            </>,
+            "Los puntos importan en los retos (gana quien más puntos saca). En los países libres importan los aciertos.",
+          ]}
+        />
+      </Section>
+
+      <Section id="ataques" title="Cuántas veces puedes jugar">
+        <List
+          items={[
+            <>
+              Tienes <B>{ATTACKS_PER_DAY} ataques al día</B>. Se renuevan cada día.
+            </>,
+            <>
+              En la tienda puedes comprar <B>ataques extra</B> ({EXTRA_ATTACK_PRICE} monedas cada uno, hasta {MAX_EXTRA_BUY} al día).
+            </>,
+            <>
+              Los personajes con <B>Ataque extra</B> te dan más ataques cada día, y los de <B>Contraataque</B> te dan ataques de más cuando ganas una defensa.
+            </>,
+            <>Puedes tener como mucho {MAX_OPEN_RETOS} retos esperando respuesta a la vez.</>,
+          ]}
+        />
+      </Section>
+
+      <Section id="libres" title="Países libres">
+        <p>Un país libre es uno gris: no es de ningún equipo.</p>
+        <List
+          items={[
+            <>
+              Para ganar la partida tienes que acertar <B>{WIN_FREE} de {QUESTIONS}</B> (tu primera semana, los primeros {NEW_DAYS} días, solo {WIN_FREE_NEW}).
+            </>,
+            "Cada país pide un número de victorias para ser vuestro. Las victorias de todo tu equipo se suman. Cuando llegáis al número, el país es vuestro.",
+            "Al tocar un país ves cuántas victorias lleva tu equipo y cuántas faltan.",
+            <>
+              Una victoria normal cuenta como 1. Algunas habilidades (Golpe, Doble, Dado, Revancha) hacen que cuente más, pero nunca más de {MAX_DAMAGE}.
+            </>,
+            "Quien da la victoria que completa el país se lleva el premio del golpe final.",
+          ]}
+        />
+        <p>Victorias que pide cada país cuando el juego está lleno:</p>
+        <Table
+          head={["Tamaño del país", "Victorias", `España y Latinoamérica (×${HOME_X})`]}
+          rows={MAX_DEF.slice(1).map((v, i) => [SIZES[i + 1], v, v * HOME_X])}
+        />
+        <p className="text-white/55">
+          Esto es con {FULL_PLAYERS} o más jugadores activos. Con menos gente, cada país pide menos (como poco un 10 % y nunca menos de 1 victoria), para que el mapa se llene igual.
+        </p>
+      </Section>
+
+      <Section id="retos" title="Retar y defender">
+        <p>Retar es atacar un país que ya es de otro equipo. Se abre en los Primeros pasos.</p>
+        <List
+          items={[
+            "Juegas tus preguntas y sacas tus puntos.",
+            <>
+              Alguien del equipo dueño tiene <B>{DEFEND_HOURS} horas</B> para <B>defender</B>: responder las mismas preguntas. Le llega un aviso.
+            </>,
+            <>
+              Gana quien saque <B>más puntos</B>. Si empatan, gana quien defiende. Si nadie defiende a tiempo, gana quien ataca.
+            </>,
+            <>
+              En las últimas {RESCUE_HOURS} horas, cualquiera del equipo puede <B>rescatar</B> la defensa (con Vigía, desde el principio). Nadie tiene más de {MAX_PENDING_DEFENSES} defensas pendientes a la vez.
+            </>,
+            "Si ganas el reto, el país pierde defensa (lo que valga tu victoria). Cuando llega a 0, el país pasa a tu equipo.",
+            "Al conquistar un país, empieza con la mitad de su defensa máxima.",
+            "Si el que defiende gana, el país resiste. Con Muralla además sube su defensa, con Escudo nadie lo puede retar durante unas horas y con Contraataque te dan ataques de más.",
+            "Quien defiende también gana monedas: si gana la defensa, como una victoria; si pierde, las de participar.",
+          ]}
+        />
+        <p>
+          <B>Las lecciones defienden.</B> Cada lección nueva que haces suma 1 de defensa (o más con Estudio) al país más débil de tu equipo.
+        </p>
+        <p>
+          <B>Si no aprendéis, perdéis defensa.</B> Si nadie de tu equipo hace una lección en {DECAY_AFTER_DAYS} días, vuestros países pierden defensa cada noche. El mapa avisa antes.
+        </p>
+        <p className="text-white/55">
+          Revancha: si os han quitado un país en las últimas {REVENGE_HOURS} horas, los personajes con Revancha hacen que vuestras victorias allí cuenten más.
+        </p>
+      </Section>
+
+      <Section id="mapa" title="Continentes y trofeo del mes">
+        <List
+          items={[
+            "Un equipo controla un continente cuando tiene más de la mitad de sus países.",
+            "Cada lunes, quien jugó la semana anterior en un equipo que controla un continente recibe un sobre por cada continente.",
+            "Cada mes gana el trofeo el equipo que más países ha conquistado (si empatan, el que más lecciones ha hecho). Quien jugó ese mes en el equipo ganador recibe 3 sobres.",
+            "También se guarda quién ha ganado más partidas del mes.",
+          ]}
+        />
+      </Section>
+
+      <Section id="monedas" title="Cuántas monedas ganas">
+        <p>
+          Los premios del mapa <B>crecen con tu nivel</B> del pasaporte: cada nivel los multiplica por un poco más (al nivel 50, ×{prizeMult(49).toFixed(1).replace(".", ",")}).
+        </p>
+        <Table
+          head={["Tu nivel", "Victoria", "Participar (perder)", "Golpe final (conquistar)"]}
+          rows={levelsShown.map((L) => [L, scaled(PRIZE.win, L - 1), scaled(PRIZE.lose, L - 1), scaled(PRIZE.conquer, L - 1)])}
+        />
+        <p>Además, cada victoria en el mapa te da <B>un sobre</B>.</p>
+        <p className="pt-2">Todas las formas de ganar monedas:</p>
+        <Table
+          head={["Qué haces", "Monedas"]}
+          rows={[
+            ["Ganar una partida o una defensa", "Según tu nivel (tabla de arriba) + habilidades"],
+            ["Perder (por participar)", "Según tu nivel"],
+            ["Completar un país (golpe final)", "Según tu nivel"],
+            ["Hacer una lección", `+${EARN.lesson}`],
+            [`Aprobar el test de una lección (${Math.round(QUIZ_PASS * 100)} %)`, `+${XP_PASS} (pleno: +${XP_PASS + XP_PERFECT})`],
+            ["Conseguir un cromo nuevo (acabar un curso)", `+${EARN.card}`],
+            ["Dejar dorado un cromo (curso aprobado entero)", `+${EARN.holo}`],
+            ["Recibir un «me gusta» (Paúnto) en la comunidad", `+${EARN.like}`],
+            [`Cofre gratis (cada ${CHEST_HOURS} h)`, `${chestCoins.min}–${chestCoins.max} (o un sobre, o un personaje)`],
+            ["Cofre de las misiones del día", `${DAILY_CHEST.min}–${DAILY_CHEST.big}`],
+            ["Misión de la semana", `+${WEEKLY_REWARD}`],
+            ["Personaje repetido en un sobre", TIER_ORDER.map((t) => `${TIERS[t].name} ${REPEAT_COINS[t]}`).join(" · ")],
+            ["Subir de nivel", "Premio del nivel (ver Pasaporte)"],
+            ["Primeros pasos", "Premio de cada paso"],
+            ["Cromos del álbum y ciudades", "Cada día (ver más abajo)"],
+            [`Volver tras ${WELCOME_DAYS} días o más sin entrar`, `+${WELCOME_COINS}`],
+          ]}
+        />
+      </Section>
+
+      <Section id="tienda" title="La tienda">
+        <Table
+          head={["Qué", "Precio"]}
+          rows={[
+            ["Un sobre", `${PACK_PRICE} monedas`],
+            [`Lote de ${BIG_PACK.n} sobres`, `${BIG_PACK.price} monedas`],
+            ["Sobre dorado (trae un Oro seguro)", `${GOLD_PACK_PRICE} monedas`],
+            ...TIER_ORDER.map((t) => [`Personaje ${TIERS[t].name}`, `${n(CHAR_PRICE[t])} monedas`]),
+            [`Ofertas del día (${DEALS} personajes, iguales para todos)`, `${Math.round(DEAL_OFF * 100)} % de descuento`],
+            [`Ataque extra (hasta ${MAX_EXTRA_BUY} al día)`, `${EXTRA_ATTACK_PRICE} monedas`],
+            [`Protector de racha (caben ${MAX_PROTECTORS})`, `${PROTECTOR_PRICE} monedas`],
+            ["Rescatar la racha", `${RESCUE_PRICE} monedas`],
+          ]}
+        />
+        <p className="text-white/55">El cofre gratis también está en la tienda.</p>
+      </Section>
+
+      <Section id="sobres" title="Los sobres">
+        <p>Cada sobre trae un personaje del juego. Lo que puede salir:</p>
+        <Table head={["Forma", "Probabilidad"]} rows={TIER_ORDER.map((t) => [TIERS[t].name, `${PACK_TIER_ODDS[t]} %`])} />
+        <List
+          items={[
+            <>
+              Si abres <B>{PITY} sobres seguidos</B> sin Oro, el siguiente trae un Oro seguro.
+            </>,
+            "El sobre dorado siempre trae un Oro.",
+            "Si te sale uno que ya tienes, te lo cambian por monedas al momento.",
+            "Los personajes con Suerte hacen que salgan más Plata y Oro.",
+            "Sobres gratis: cada victoria en el mapa, la primera lección de cada día, el cofre, los Primeros pasos, los niveles del pasaporte, los continentes y el trofeo del mes.",
+          ]}
+        />
+      </Section>
+
+      <Section id="personajes" title="Los personajes">
+        <p>Hay dos clases de personajes:</p>
+        <List
+          items={[
+            <>
+              <B>Los del álbum</B> son los de los cursos. Los consigues acabando el curso y te dan monedas cada día.
+            </>,
+            <>
+              <B>Los del juego</B> ({GAME_CHARACTERS.length}) salen en sobres y en la tienda. Cada uno tiene una habilidad.
+            </>,
+          ]}
+        />
+        <p>
+          <B>No valen lo mismo.</B> Cada personaje es Normal, Plata u Oro para siempre. Los Normales ayudan un poco, los Plata bastante y los Oro mucho. Por eso cuestan distinto en la tienda.
+        </p>
+        <p>
+          <B>Cuentan todos a la vez</B>: no hay que elegir ni equipar. Si tienes dos con la misma habilidad, cuenta la más fuerte (no se suman).
+        </p>
+        {TIER_ORDER.map((t) => {
+          const list = GAME_CHARACTERS.filter((c) => c.tier === t);
+          return (
+            <div key={t} className="pt-3">
+              <h3 className="text-[19px] font-semibold text-white" style={{ color: TIERS[t].color }}>
+                {TIERS[t].name} · {list.length} personajes · {n(CHAR_PRICE[t])} monedas en la tienda
+              </h3>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {list.map((c) => (
+                  <div key={c.slug} className="flex gap-3 rounded-2xl bg-white/[.05] p-3 ring-1 ring-white/10">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={charImage(c)} alt={c.name} loading="lazy" className="h-[88px] w-[66px] shrink-0 rounded-xl object-cover" />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-white">{c.name}</p>
+                      <p className="text-[13px] font-medium" style={{ color: KIND_COLOR[ABILITIES[c.ability].kind] }}>
+                        {ABILITIES[c.ability].name} · {KIND_NAME[ABILITIES[c.ability].kind]}
+                      </p>
+                      <p className="mt-1 text-[14.5px] leading-snug text-white/75">{sentence(abilityText(c.ability, c.value))}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </Section>
+
+      <Section id="habilidades" title="Las habilidades">
+        <p>Hay {Object.keys(ABILITIES).length} habilidades, de 5 tipos. El número de cada una depende del personaje que la tiene.</p>
+        {KINDS.map((k) => (
+          <div key={k} className="pt-2">
+            <h3 className="text-[18px] font-semibold" style={{ color: KIND_COLOR[k] }}>
+              {KIND_NAME[k]}
+            </h3>
+            <p className="text-white/55">{KIND_HINT[k]}</p>
+            <ul className="mt-1.5 space-y-1 pl-1">
+              {Object.entries(ABILITIES)
+                .filter(([, a]) => a.kind === k)
+                .map(([id, a]) => {
+                  const who = GAME_CHARACTERS.filter((c) => c.ability === id).map((c) => c.name);
+                  return (
+                    <li key={id}>
+                      <B>{a.name}</B>
+                      {who.length ? <span className="text-white/50"> ({who.join(", ")})</span> : <span className="text-white/40"> (ahora ningún personaje la tiene)</span>}
+                    </li>
+                  );
+                })}
+            </ul>
+          </div>
+        ))}
+      </Section>
+
+      <Section id="pasaporte" title="Tu pasaporte (niveles)">
+        <p>
+          Tu nivel va del 1 al {LEVEL_MAX}. Sube con <B>Paúntos</B> (experiencia):
+        </p>
+        <Table
+          head={["Qué haces", "Paúntos"]}
+          rows={[
+            ["Hacer una lección", XP.lesson],
+            ["Ganar una partida", XP.win],
+            ["Jugar una partida", XP.played],
+            ["Entrar un día", XP.day],
+            ["Recibir un Paúnto en la comunidad", XP.given],
+            [`Compartir una publicación fuera (hasta ${SHARE_DAILY} al día)`, XP.share],
+          ]}
+        />
+        <p>Cada nivel cuesta un poco más que el anterior. Lo que hace falta para llegar a algunos niveles:</p>
+        <Table head={["Nivel", "Paúntos en total"]} rows={[2, 5, 10, 25, 50, 75, 100].map((L) => [L, n(levelXp(L))])} />
+        <p>Cada nivel trae un premio. Siempre algo distinto:</p>
+        <List
+          items={[
+            `Cada 10 niveles: un marco de foto nuevo y sobres dorados (el primero, en el nivel ${firstFrame}).`,
+            "Cada 5 niveles: sobres.",
+            "Niveles acabados en 3: un protector de racha (si ya tienes todos, te dan monedas).",
+            "Niveles acabados en 7: una bolsa grande de monedas.",
+            "El resto: monedas, cada vez más.",
+          ]}
+        />
+        <Table head={["Nivel", "Premio"]} rows={prizeLevels.map((L) => [L, levelPrize(L).label])} />
+        <p>
+          <B>Se puede bajar.</B> Si pasas {LEVEL_IDLE_DAYS} días sin hacer ninguna lección, cada semana bajas un nivel (nunca por debajo del 1). Te avisamos a los {LEVEL_WARN_DAYS} días. Los premios ya recogidos no se pierden y una lección lo para.
+        </p>
+        <p>Y lo más importante: tu nivel multiplica las monedas que ganas en el mapa.</p>
+      </Section>
+
+      <Section id="pasos" title="Primeros pasos">
+        <p>El juego se aprende con una lista de pasos en orden. Cada uno tiene su premio y abre una parte del juego. Lo que se abre no se vuelve a cerrar.</p>
+        <Table
+          head={["#", "Paso", "Premio", "Abre"]}
+          rows={GOALS.map((g, i) => [i + 1, g.goal, rewardText(g.reward), g.opens ? PATH.find((p) => p.id === g.opens)!.name : "—"])}
+        />
+        <p className="text-white/55">
+          Si ningún otro equipo tiene países que retar, el paso del reto se cambia por ganar 3 partidas, para que nunca te quedes atascado.
+        </p>
+      </Section>
+
+      <Section id="racha" title="La racha">
+        <List
+          items={[
+            "Cada día que haces una lección o juegas una partida, tu racha sube 1.",
+            "Si un día no haces nada, se rompe y vuelve a empezar.",
+            <>
+              Un <B>protector</B> la salva automáticamente un día que fallas. Caben {MAX_PROTECTORS}. Se compran en la tienda ({PROTECTOR_PRICE} monedas), salen en algunos niveles y Salvavidas te da protectores cada semana.
+            </>,
+            <>
+              Si te saltaste <B>un solo día</B> (ayer o anteayer), puedes <B>rescatarla</B> por {RESCUE_PRICE} monedas y vuelve a estar entera.
+            </>,
+            "Racha en pareja: invitas a alguien de tu equipo. Sube cada día que los dos hacéis algo. Si uno falla, se rompe para los dos.",
+          ]}
+        />
+      </Section>
+
+      <Section id="ciudades" title="Ciudades">
+        <p>Cuando tu equipo tiene un país, puedes comprar sus ciudades (1 o 2 por país). Cada ciudad te da monedas cada día mientras el país sea de tu equipo.</p>
+        <Table
+          head={["Tamaño del país", "1.ª ciudad", "Da al día", "2.ª ciudad", "Da al día"]}
+          rows={MAX_DEF.slice(1).map((_, i) => [SIZES[i + 1], `${n(cityPrice(i + 1, 0))}`, cityCoins(i + 1, 0), `${n(cityPrice(i + 1, 1))}`, cityCoins(i + 1, 1)])}
+        />
+        <p className="text-white/55">Las monedas se guardan como mucho {CITY_MAX_DAYS} días: ven a recogerlas. Si tu equipo pierde el país, la ciudad deja de dar.</p>
+      </Section>
+
+      <Section id="album" title="El álbum de los cursos">
+        <p>Cada curso que acabas te da su cromo para el álbum. Los cromos dan monedas cada día, según las lecciones del curso:</p>
+        <Table
+          head={["Lecciones del curso", "Monedas al día", "Con el cromo dorado"]}
+          rows={ALBUM_BANDS.map((b, i) => [
+            b.upTo === Infinity ? `más de ${ALBUM_BANDS[i - 1].upTo}` : `${i ? ALBUM_BANDS[i - 1].upTo + 1 : 1}–${b.upTo}`,
+            b.coins,
+            b.coins * 2,
+          ])}
+        />
+        <p className="text-white/55">
+          El cromo se vuelve dorado cuando apruebas el curso entero. Las monedas se guardan como mucho {ALBUM_MAX_DAYS} días. Los personajes con Imán hacen que el álbum dé más.
+        </p>
+      </Section>
+
+      <Section id="mas" title="Más cosas">
+        <List
+          items={[
+            <>
+              <B>Logros</B>: hay {ACHIEVEMENTS.length} medallas por cosas que haces en la escuela y en el juego.
+            </>,
+            "Misiones del día: al terminarlas abres un cofre con monedas. Y cada semana hay una misión más grande.",
+            `Defienden los jugadores activos (han jugado en los últimos ${ACTIVE_DAYS} días) que llevan más de ${NEW_DAYS} días en el juego.`,
+            "Los administradores no tienen equipo y lo ven todo abierto.",
+          ]}
+        />
+      </Section>
 
       <p className="text-center">
         <Link href="/juego" className="vm-white inline-block rounded-full px-8 py-3.5 text-[17px] font-semibold">

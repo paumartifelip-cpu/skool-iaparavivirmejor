@@ -1,5 +1,6 @@
 "use client";
 
+import { EARN } from "@/lib/rewards/earn-rules";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -87,7 +88,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
     if (marked.current) return;
     marked.current = true;
     setDone(true);
-    setToast("+2 monedas · Episodio visto");
+    setToast(`+${EARN.lesson} monedas · Episodio visto`);
     setTimeout(() => setToast(null), 3500);
     sounds.done();
     haptic(15);

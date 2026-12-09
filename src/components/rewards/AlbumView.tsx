@@ -1,5 +1,6 @@
 "use client";
 
+import { EARN } from "@/lib/rewards/earn-rules";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -430,7 +431,7 @@ function AbilityBox({ card, isMe }: { card: AlbumItem; isMe: boolean }) {
       <p className="text-[13px] font-bold uppercase tracking-wider text-[#b8740b]">🪙 Da {base} {base === 1 ? "moneda" : "monedas"} al día</p>
       {card.tests > 0 && (
         <p className="mt-1 text-[15px] text-ink-2">
-          {`${who} todos los tests del curso (${card.tests_passed} de ${card.tests}) y se vuelve dorado: da el doble y +15 monedas.`}
+          {`${who} todos los tests del curso (${card.tests_passed} de ${card.tests}) y se vuelve dorado: da el doble y +${EARN.holo} monedas.`}
           {!card.unlocked_id && " Primero hay que terminar el curso."}
         </p>
       )}

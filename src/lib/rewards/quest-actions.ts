@@ -1,5 +1,6 @@
 "use server";
 
+import { DAILY_CHEST } from "@/lib/rewards/earn-rules";
 import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/auth";
@@ -23,9 +24,10 @@ async function openChestImpl() {
   const s = await dailyState(user.id);
   if (s.claimedXp !== null) return { xp: s.claimedXp, already: true };
   if (!s.complete) throw new UserError("Aún te faltan misiones de hoy.");
-  // Cofre sorpresa: casi siempre 5–12 XP, a veces un premio gordo
+  // Cofre sorpresa: casi siempre 5–12 monedas, a veces un premio gordo (earn-rules.ts)
   const roll = randomInt(100);
-  const xp = roll < 5 ? 40 : roll < 20 ? 20 : 5 + randomInt(8);
+  const C = DAILY_CHEST;
+  const xp = roll < C.bigPct ? C.big : roll < C.bigPct + C.midPct ? C.mid : C.min + randomInt(C.max - C.min + 1);
   await db.prepare("INSERT INTO rewards (user_id, kind, period, xp) VALUES (?, 'daily', ?, ?) ON CONFLICT DO NOTHING").run(user.id, s.day, xp);
   revalidatePath("/", "layout");
   return { xp, already: false };

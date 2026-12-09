@@ -1,5 +1,6 @@
 "use client";
 
+import { EARN } from "@/lib/rewards/earn-rules";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { UnlockResult } from "@/lib/courses/actions";
@@ -291,7 +292,7 @@ export default function UnlockCelebration({
                     ? "★ ¡Personaje de oro! ★"
                     : plata
                       ? "✦ ¡Personaje de plata! ✦"
-                      : "✦ ¡Cromo nuevo para tu álbum! +10 monedas ✦"}
+                      : `✦ ¡Cromo nuevo para tu álbum! +${EARN.card} monedas ✦`}
                 </span>
               </div>
             )}

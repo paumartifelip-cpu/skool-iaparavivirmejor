@@ -3,6 +3,7 @@
 // Las fechas se guardan como texto UTC «AAAA-MM-DD HH:MM:SS» (como siempre): datetime() y sqldate() lo mantienen.
 
 import { charId, charImage, GAME_CHARACTERS } from "@/lib/game/vm-rules";
+import { EARN } from "@/lib/rewards/earn-rules";
 
 export const SCHEMA_VERSION = 15;
 
@@ -611,11 +612,11 @@ CREATE INDEX IF NOT EXISTS idx_vm_gifts_from ON vm_gifts(from_id, day);
 CREATE INDEX IF NOT EXISTS idx_vm_duos_a ON vm_duos(a, status);
 CREATE INDEX IF NOT EXISTS idx_vm_duos_b ON vm_duos(b, status);
 CREATE OR REPLACE VIEW xp_events WITH (security_invoker = true) AS
-      SELECT author_id AS user_id, 1 AS xp, created_at AS at, 'like' AS source FROM likes
-      UNION ALL SELECT user_id, 2, completed_at, 'lesson' FROM lesson_progress
+      SELECT author_id AS user_id, ${EARN.like} AS xp, created_at AS at, 'like' AS source FROM likes
+      UNION ALL SELECT user_id, ${EARN.lesson}, completed_at, 'lesson' FROM lesson_progress
       -- +10 por cada personaje del álbum (de curso); los del juego no dan (se sacan en sobres o se compran)
-      UNION ALL SELECT u.user_id, 10, u.unlocked_at, 'card' FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE k.course_id IS NOT NULL OR k.season IS NOT NULL
-      UNION ALL SELECT user_id, 15, holo_at, 'holo' FROM user_cards WHERE holo_at IS NOT NULL
+      UNION ALL SELECT u.user_id, ${EARN.card}, u.unlocked_at, 'card' FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE k.course_id IS NOT NULL OR k.season IS NOT NULL
+      UNION ALL SELECT user_id, ${EARN.holo}, holo_at, 'holo' FROM user_cards WHERE holo_at IS NOT NULL
       UNION ALL SELECT user_id, xp, earned_at, 'achievement' FROM user_achievements
       UNION ALL SELECT user_id, xp, updated_at, 'quiz' FROM quiz_results WHERE xp > 0
       UNION ALL SELECT user_id, xp, created_at, 'reward' FROM rewards

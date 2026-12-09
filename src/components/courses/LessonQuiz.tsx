@@ -1,5 +1,6 @@
 "use client";
 
+import { EARN, QUIZ_PASS, XP_PASS, XP_PERFECT } from "@/lib/rewards/earn-rules";
 import Coin from "@/components/rewards/coins/Coin";
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -119,7 +120,7 @@ export default function LessonQuiz({
             <p className="text-[14px] text-ink-2">
               {questions.length}{" "}
               {questions.length === 1 ? "pregunta" : "preguntas"} · Aprueba con
-              el 70 % y gana +3 <Coin /> · Pleno +6 <Coin />
+              el {Math.round(QUIZ_PASS * 100)} % y gana +{XP_PASS} <Coin /> · Pleno +{XP_PASS + XP_PERFECT} <Coin />
               {best && (
                 <span className="ml-1 font-medium">
                   · Tu mejor nota: {best}
@@ -184,7 +185,7 @@ export default function LessonQuiz({
         {final.holo && (
           <div className="badge-pop mx-auto mt-5 max-w-md rounded-2xl bg-[linear-gradient(135deg,#ffd6ef,#fff4c2,#d2ffee,#d6ebff,#ecd9ff)] p-4 text-left text-[#3b2a55] shadow-[0_8px_30px_rgba(160,130,255,0.4)]">
             <div className="text-[13px] font-bold uppercase tracking-wider">
-              ✦ ¡Tu cromo ya es dorado! · +15 <Coin />
+              ✦ ¡Tu cromo ya es dorado! · +{EARN.holo} <Coin />
             </div>
             <div className="mt-1 text-lg font-bold">{final.holo.name}</div>
             <p className="mt-1 text-[15px]">Ahora te da el doble de monedas al día en tu álbum.</p>

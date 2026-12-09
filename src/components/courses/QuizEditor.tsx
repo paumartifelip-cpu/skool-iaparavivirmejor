@@ -1,5 +1,6 @@
 "use client";
 
+import { QUIZ_PASS, XP_PASS, XP_PERFECT } from "@/lib/rewards/earn-rules";
 import { useState, useTransition } from "react";
 import { saveQuiz } from "@/lib/core/client-actions";
 import type { QuizQuestion } from "@/lib/courses/quiz";
@@ -51,7 +52,7 @@ export default function QuizEditor({ lessonId, initial }: { lessonId: string; in
     <section className="mt-8 rounded-xl border border-line bg-[#fafafc] p-5">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-lg font-bold">🧠 Test de la lección</h3>
-        <span className="text-[13px] text-mute">Aprobar (70 %) = +3 monedas · Pleno = +6 monedas</span>
+        <span className="text-[13px] text-mute">Aprobar ({Math.round(QUIZ_PASS * 100)} %) = +{XP_PASS} monedas · Pleno = +{XP_PASS + XP_PERFECT} monedas</span>
       </div>
       <div className="space-y-4">
         {qs.map((q, i) => (

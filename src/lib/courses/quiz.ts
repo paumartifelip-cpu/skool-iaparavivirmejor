@@ -1,14 +1,13 @@
 import "server-only";
 import { db } from "@/lib/core/db";
+import { QUIZ_PASS, XP_PASS, XP_PERFECT } from "@/lib/rewards/earn-rules";
+export { QUIZ_PASS, XP_PASS, XP_PERFECT };
 
 export type QuizQuestion = { id: string; question: string; options: string[]; correct: number; explanation: string };
 /** Lo que ve el alumno: sin la respuesta correcta. */
 export type PublicQuestion = { id: string; question: string; options: string[] };
 export type QuizResult = { best_score: number; total: number; attempts: number; xp: number };
 
-export const QUIZ_PASS = 0.7;
-export const XP_PASS = 3;
-export const XP_PERFECT = 3;
 
 export async function getQuiz(lessonId: string): Promise<QuizQuestion[]> {
   return (

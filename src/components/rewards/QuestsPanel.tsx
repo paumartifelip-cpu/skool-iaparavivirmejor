@@ -1,5 +1,6 @@
 "use client";
 
+import { DAILY_CHEST } from "@/lib/rewards/earn-rules";
 import Coin from "@/components/rewards/coins/Coin";
 import { useState, useTransition } from "react";
 import { claimWeekly, openChest } from "@/lib/core/client-actions";
@@ -129,7 +130,7 @@ export default function QuestsPanel({ daily, weekly, compact }: { daily: DailySt
             ) : (
               <>
                 <b>Cofre sorpresa</b>
-                <div className="text-mute">Completa las 3 misiones para abrirlo (5–40 monedas).</div>
+                <div className="text-mute">Completa las 3 misiones para abrirlo ({DAILY_CHEST.min}–{DAILY_CHEST.big} monedas).</div>
               </>
             )}
           </div>

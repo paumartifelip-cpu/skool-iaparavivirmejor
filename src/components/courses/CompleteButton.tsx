@@ -1,5 +1,6 @@
 "use client";
 
+import { EARN } from "@/lib/rewards/earn-rules";
 import Coin from "@/components/rewards/coins/Coin";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import { toggleLessonComplete } from "@/lib/core/client-actions";
@@ -73,7 +74,7 @@ export default function CompleteButton({
       >
         {floats.map((id) => (
           <span key={id} className="xp-float whitespace-nowrap rounded-full bg-[#ffcd2e] px-2.5 py-1 text-[13px] font-bold text-[#5a3b00] shadow">
-            +2 <Coin />
+            +{EARN.lesson} <Coin />
           </span>
         ))}
         <CheckCircleIcon done={optimistic} className={`h-5 w-5 ${optimistic ? "check-pop" : ""}`} />
