@@ -230,8 +230,8 @@ export const ABILITIES: Record<AbilityId, Ability> = {
   vista: { name: "Vista", kind: "atacar", text: (v) => `en el mapa ves cuáles son los ${v} países enemigos más fáciles de ganar` },
   extra: { name: "Ataque extra", kind: "atacar", text: (v) => `puedes atacar ${veces(v, "una vez más", "veces más")} cada día` },
   // Defender
-  muralla: { name: "Muralla", kind: "defender", text: (v) => `si ganas una defensa, para quitaros ese país harán falta ${veces(v, "1 victoria más", "victorias más")}` },
-  estudio: { name: "Estudio", kind: "defender", text: (v) => `cada lección tuya hace que haga falta ${veces(v, "1 victoria más", "victorias más")} para quitaros un país` },
+  muralla: { name: "Muralla", kind: "defender", text: (v) => `si ganas una defensa, para quitaros ese país ${v === 1 ? "hará falta 1 victoria más" : `harán falta ${v} victorias más`}` },
+  estudio: { name: "Estudio", kind: "defender", text: (v) => `cada lección tuya hace que ${v === 1 ? "haga falta 1 victoria más" : `hagan falta ${v} victorias más`} para quitaros un país` },
   tiempo: { name: "Tiempo", kind: "defender", text: (v) => `tienes ${v} horas para defender en vez de 24` },
   vigia: { name: "Vigía", kind: "defender", text: () => `puedes rescatar las defensas de tu equipo desde el principio` },
   escudo: { name: "Escudo", kind: "defender", text: (v) => `si ganas una defensa, nadie puede retar ese país durante ${v} h` },
