@@ -23,6 +23,7 @@ import { difficultyOf } from "@/lib/courses/course-difficulty";
 import CourseForm from "@/components/courses/CourseForm";
 import { PlusIcon } from "@/components/ui/icons";
 import CourseBadge from "@/components/courses/CourseBadge";
+import Cover from "@/components/ui/Cover";
 
 type Other = { id: string; title: string };
 
@@ -136,10 +137,7 @@ function EditTile({ course, n, others }: { course: Course; n: number; others: Ot
   return (
     <div className="group flex flex-1 flex-col overflow-hidden rounded-[20px] bg-white ring-1 ring-black/[.07] transition hover:ring-2 hover:ring-[#ff9f0a]">
       <div className="relative aspect-[1.87] overflow-hidden bg-line">
-        {course.cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={course.cover} alt="" draggable={false} className={`h-full w-full object-cover ${course.published ? "" : "opacity-60 grayscale"}`} />
-        )}
+        <Cover src={course.cover} title={course.title} draggable={false} className={`h-full w-full ${course.published ? "" : "opacity-60 grayscale"}`} />
         <span className="absolute left-2 top-2 grid h-7 min-w-7 place-items-center rounded-full bg-black/75 px-2 text-[13px] font-bold text-white">{n}</span>
         <CourseBadge badge={course.badge} className="left-11 top-2" />
         <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-white/90 text-[14px] text-ink/70" title="Arrastra para mover">

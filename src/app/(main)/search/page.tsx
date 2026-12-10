@@ -7,6 +7,7 @@ import { levelFor } from "@/lib/rewards/levels";
 import { search, timeAgo } from "@/lib/community/social";
 import { excerpt } from "@/lib/core/text";
 import PageTitle from "@/components/layout/PageTitle";
+import Cover from "@/components/ui/Cover";
 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   const user = await requireUser();
@@ -49,10 +50,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           <div className="grid gap-3 sm:grid-cols-2">
             {r.courses.map((c) => (
               <Link key={c.id} href={`/classroom/${c.id}`} className="flex gap-3 rounded-2xl border border-line bg-white p-3 hover:shadow-sm">
-                {c.cover && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.cover} alt="" className="h-16 w-24 shrink-0 rounded-md object-cover" />
-                )}
+                <Cover src={c.cover} title={c.title} size="xs" className="h-16 w-24 shrink-0 rounded-md" />
                 <div className="min-w-0">
                   <div className="truncate font-bold">{c.title}</div>
                   <div className="line-clamp-2 text-[13px] text-mute">{c.description}</div>

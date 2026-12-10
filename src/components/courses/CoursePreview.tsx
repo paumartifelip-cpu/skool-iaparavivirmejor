@@ -7,6 +7,7 @@ import type { CourseCard as Course } from "@/lib/courses/queries";
 import { lockLabel } from "@/lib/courses/course-lock";
 import { courseOutline } from "@/lib/courses/preview-actions";
 import { LockIcon } from "@/components/ui/icons";
+import Cover from "@/components/ui/Cover";
 
 type Item = Course & { locked: boolean };
 
@@ -65,10 +66,7 @@ export default function CoursePreview({ c, onClose }: { c: Item; onClose: () => 
       >
         {/* Portada */}
         <div className="relative aspect-[16/9] w-full bg-black/[.05]">
-          {c.cover && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={c.cover} alt="" className="h-full w-full object-cover" />
-          )}
+          <Cover src={c.cover} title={c.title} size="lg" className="h-full w-full" />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-white to-transparent" />
           <button
             onClick={onClose}

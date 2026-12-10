@@ -10,6 +10,7 @@ import { formalTitle } from "@/lib/core/text";
 import { EyeOffIcon, LockIcon } from "@/components/ui/icons";
 import CoursePreview from "@/components/courses/CoursePreview";
 import WarmImages from "@/components/ui/WarmImages";
+import Cover from "@/components/ui/Cover";
 
 type Item = Course & { locked: boolean };
 type Filter = "todos" | "curso" | "nuevo" | "hecho";
@@ -181,10 +182,7 @@ export default function CourseConsole({
             const tile = (
               <>
                 <div className="relative aspect-[16/9] overflow-hidden rounded-[18px] bg-black/[.04]">
-                  {c.cover && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.cover} alt="" draggable={false} loading={courses.indexOf(c) < 9 ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" />
-                  )}
+                  <Cover src={c.cover} title={c.title} draggable={false} loading={courses.indexOf(c) < 9 ? "eager" : "lazy"} className="h-full w-full" />
                   {c.published && !c.locked && <CourseBadge badge={c.badge} className="left-3 top-3" />}
                   {c.locked && (
                     <div className="absolute inset-0 grid place-items-center bg-black/60 text-white">
@@ -309,10 +307,9 @@ function Showcase({ c, classic, num }: { c: Item; classic: boolean; num: number 
               {c.total} {c.total === 1 ? "lección" : "lecciones"}
             </span>
           </div>
-        ) : c.cover && (
+        ) : (
           <div key={`i${c.id}`} className="cr-rise hidden overflow-hidden rounded-[24px] lg:block">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={c.cover} alt="" className="aspect-[16/9] w-full object-cover" />
+            <Cover src={c.cover} title={c.title} size="lg" className="aspect-[16/9] w-full" />
           </div>
         )}
       </div>

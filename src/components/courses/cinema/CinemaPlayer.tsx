@@ -9,6 +9,7 @@ import { toggleLessonComplete } from "@/lib/core/client-actions";
 import type { Embed } from "@/lib/courses/video";
 import UnlockCelebration from "@/components/layout/UnlockCelebration";
 import { haptic, rain, sounds } from "@/lib/core/fx";
+import Cover from "@/components/ui/Cover";
 
 type Episode = { id: string; title: string; label: string; done: boolean; thumb: string | null };
 
@@ -404,10 +405,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
           )}
           {next && (
             <div className="overflow-hidden rounded-lg bg-[#181818] shadow-2xl ring-1 ring-white/10">
-              {next.thumb && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={next.thumb} alt="" className="aspect-video w-full object-cover" />
-              )}
+              <Cover src={next.thumb} title={next.title} size="md" className="aspect-video w-full" />
               <div className="p-4">
                 <p className="text-[13px] uppercase tracking-wider text-white/60">Siguiente episodio</p>
                 <p className="mt-1 line-clamp-2 font-bold">{next.title}</p>
@@ -439,10 +437,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
               className={`flex items-center gap-3 rounded-md p-2 transition ${ep.id === lesson.id ? "bg-white/15" : "hover:bg-white/10"}`}
             >
               <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded bg-black">
-                {ep.thumb && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={ep.thumb} alt="" className="h-full w-full object-cover" />
-                )}
+                <Cover src={ep.thumb} title={ep.title} size="none" className="h-full w-full" />
                 {(ep.done || (ep.id === lesson.id && done)) && <span className="absolute inset-x-0 bottom-0 h-1 bg-[#e50914]" />}
               </div>
               <div className="min-w-0">

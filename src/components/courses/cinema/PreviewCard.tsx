@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import WatchlistButton from "@/components/courses/cinema/WatchlistButton";
 import { levelName } from "@/lib/rewards/levels";
+import Cover from "@/components/ui/Cover";
 
 export type Preview = {
   courseId: string;
@@ -85,12 +86,7 @@ export default function PreviewCard({ preview, className, children }: { preview:
             }`}
           >
             <Link href={preview.infoHref} scroll={false} className="relative block aspect-[1.87] bg-[#2a2a2a]">
-              {preview.cover ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={preview.cover} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <span className="grid h-full place-items-center p-4 text-center text-lg font-black uppercase">{preview.title}</span>
-              )}
+              <Cover src={preview.cover} title={preview.title} size="md" className="h-full w-full" />
               {preview.badge && <span className="absolute left-0 top-0 rounded-br-md bg-[#e11d48] px-2.5 py-1 text-[12px] font-bold">{preview.badge}</span>}
             </Link>
             <div className="space-y-3 p-4">

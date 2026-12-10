@@ -11,6 +11,7 @@ import PreviewCard, { type Preview } from "@/components/courses/cinema/PreviewCa
 import WatchlistButton from "@/components/courses/cinema/WatchlistButton";
 import { levelName } from "@/lib/rewards/levels";
 import WarmImages from "@/components/ui/WarmImages";
+import Cover from "@/components/ui/Cover";
 
 type Course = CourseCard & CinemaExtra;
 
@@ -169,10 +170,7 @@ function NewEpisodeCard({ episode }: { episode: NewEpisode }) {
   return (
     <Link href={`/ver/${episode.id}`} className={`group ${CARD}`} title={episode.title}>
       <div className="relative aspect-[1.87] overflow-hidden rounded-md bg-[#2a2a2a] shadow-lg transition duration-300 group-hover:ring-2 group-hover:ring-white/70">
-        {thumb && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-        )}
+        <Cover src={thumb} title={episode.title} size="none" loading="lazy" draggable={false} className="h-full w-full transition duration-500 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
         <span className="absolute left-0 top-0 rounded-br-md bg-[#e11d48] px-2.5 py-1 text-[12px] font-bold">Nuevo</span>
         <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-black/50 pl-0.5 text-[18px] opacity-0 backdrop-blur transition group-hover:scale-110 group-hover:opacity-100">
@@ -198,12 +196,7 @@ function Hero({ course, pct }: { course: Course; pct: number }) {
   return (
     <div className="relative md:h-[min(53.5vw,calc(100svh-72px))] md:min-h-[460px]">
       <div className="relative md:absolute md:inset-0">
-        {course.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={course.cover} alt="" className="aspect-[1.87] w-full object-cover md:aspect-auto md:h-full" />
-        ) : (
-          <div className="aspect-[1.87] w-full bg-[#2a2a2a] md:aspect-auto md:h-full" />
-        )}
+        <Cover src={course.cover} title={course.title} size="none" className="aspect-[1.87] w-full md:aspect-auto md:h-full" />
         {trailer && (
           <Suspense>
             <HeroTrailer videoId={trailer} />
@@ -275,12 +268,7 @@ function Poster({ course, pct, showProgress, locked }: { course: Course; pct: nu
   const inner = (
     <>
       <div className="relative aspect-[1.87] overflow-hidden rounded-md bg-[#2a2a2a] shadow-lg ring-white/0 transition duration-300 group-hover:ring-2 group-hover:ring-white/70">
-        {course.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={course.cover} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-        ) : (
-          <div className="grid h-full place-items-center p-4 text-center text-lg font-black uppercase">{course.title}</div>
-        )}
+        <Cover src={course.cover} title={course.title} size="none" loading="lazy" draggable={false} className="h-full w-full transition duration-500 group-hover:scale-105" />
         {!locked && <CourseBadge badge={course.badge} className="left-2 top-2" />}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent px-3 pb-2 pt-8">
           <h3 className="line-clamp-2 text-[14px] font-bold leading-tight drop-shadow lg:text-[15px]">{course.title}</h3>
@@ -322,10 +310,7 @@ function EpisodeCard({ course, pct }: { course: Course; pct: number }) {
   return (
     <Link href={href(course)} className={`group ${CARD}`} title={course.nextTitle ?? course.title}>
       <div className="relative aspect-[1.87] overflow-hidden rounded-md bg-[#2a2a2a] shadow-lg transition duration-300 group-hover:ring-2 group-hover:ring-white/70">
-        {thumb && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-        )}
+        <Cover src={thumb} title={course.title} size="none" loading="lazy" draggable={false} className="h-full w-full transition duration-500 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
         <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-black/50 pl-0.5 text-[18px] opacity-90 backdrop-blur transition group-hover:scale-110 group-hover:bg-white group-hover:text-black">
           ▶
@@ -356,10 +341,7 @@ function TopPoster({ course, rank }: { course: Course; rank: number }) {
         {rank}
       </span>
       <div className="relative z-[1] aspect-[1.87] min-w-0 flex-1 overflow-hidden rounded-md bg-[#2a2a2a] shadow-lg transition duration-300 group-hover:ring-2 group-hover:ring-white/70">
-        {course.cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={course.cover} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-        )}
+        <Cover src={course.cover} title={course.title} size="none" loading="lazy" className="h-full w-full transition duration-500 group-hover:scale-105" />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-2 pb-1.5 pt-6">
           <h3 className="line-clamp-2 text-[12px] font-bold leading-tight lg:text-[13px]">{course.title}</h3>
         </div>

@@ -10,6 +10,7 @@ import { getOwnerName, getUnlocked } from "@/lib/rewards/cards";
 import { getCommunity, getCourse, getCourseTree } from "@/lib/courses/queries";
 import { formatDate, siteUrl } from "@/lib/core/site";
 import { formalTitle } from "@/lib/core/text";
+import Cover from "@/components/ui/Cover";
 
 /** Nombre limpio del curso para el certificado y LinkedIn (sin emojis ni numeración). */
 async function certName(c: { course_id: string | null; course_title: string | null; name: string }) {
@@ -127,10 +128,7 @@ export default async function CertificatePage({ params }: PageProps<"/certificad
       {/* Quien llega desde LinkedIn: invitación a aprender lo mismo. */}
       {!me && (
         <section className="mx-auto mt-10 flex max-w-[760px] flex-col items-center gap-5 overflow-hidden rounded-2xl border border-line bg-white p-6 text-center shadow-[0_10px_40px_rgba(0,0,0,.06)] sm:flex-row sm:text-left print:hidden">
-          {course?.cover && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={course.cover} alt="" className="aspect-[1.87] w-full max-w-[220px] shrink-0 rounded-xl object-cover" />
-          )}
+          {course && <Cover src={course.cover} title={course.title} size="sm" className="aspect-[1.87] w-full max-w-[220px] shrink-0 rounded-xl" />}
           <div className="flex-1">
             <p className="text-[13px] font-bold uppercase tracking-[0.2em] text-[#b8740b]">¿Quieres aprenderlo tú también?</p>
             <h2 className="mt-1 text-[22px] font-bold leading-tight">

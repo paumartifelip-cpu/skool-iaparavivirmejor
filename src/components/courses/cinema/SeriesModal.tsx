@@ -6,6 +6,7 @@ import SeasonPicker from "@/components/courses/cinema/SeasonPicker";
 import SeriesModalShell from "@/components/courses/cinema/SeriesModalShell";
 import WatchlistButton from "@/components/courses/cinema/WatchlistButton";
 import { levelName } from "@/lib/rewards/levels";
+import Cover from "@/components/ui/Cover";
 
 type Course = CourseCard & CinemaExtra;
 
@@ -37,12 +38,7 @@ export default function SeriesModal({
       <div className="mx-auto max-w-[880px] overflow-hidden rounded-lg bg-[#181818] text-white shadow-2xl">
         {/* Portada */}
         <div className="relative">
-          {course.cover ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={course.cover} alt="" className="aspect-[1.87] w-full object-cover" />
-          ) : (
-            <div className="aspect-[1.87] w-full bg-[#2a2a2a]" />
-          )}
+          <Cover src={course.cover} title={course.title} size="none" className="aspect-[1.87] w-full" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#181818] via-[#181818]/10 to-transparent" />
           <Link
             href="/classroom"
@@ -160,10 +156,7 @@ export default function SeriesModal({
                         <div className={`flex items-center gap-4 rounded-md px-3 py-5 transition md:gap-6 md:px-5 ${isNext ? "bg-white/10" : "hover:bg-white/5"}`}>
                           <span className="w-6 shrink-0 text-center text-2xl text-white/70">{i + 1}</span>
                           <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded bg-[#2a2a2a] md:w-36">
-                            {thumb && (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
-                            )}
+                            <Cover src={thumb} title={l.title} size="none" loading="lazy" className="h-full w-full" />
                             {!locked && (
                               <span className="absolute inset-0 grid place-items-center bg-black/30 text-2xl opacity-0 transition group-hover:opacity-100">▶</span>
                             )}
@@ -211,10 +204,7 @@ export default function SeriesModal({
                     className="group overflow-hidden rounded-md bg-[#2f2f2f] transition hover:bg-[#3a3a3a]"
                   >
                     <div className="relative aspect-[1.87] overflow-hidden">
-                      {s.cover && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={s.cover} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                      )}
+                      <Cover src={s.cover} title={s.title} size="none" loading="lazy" className="h-full w-full transition duration-500 group-hover:scale-105" />
                       <span className="absolute right-2 top-2 rounded bg-black/60 px-2 py-0.5 text-[13px] font-medium">
                         {s.total === 0 ? "Próximamente" : `${s.total} ${s.total === 1 ? "episodio" : "episodios"}`}
                       </span>

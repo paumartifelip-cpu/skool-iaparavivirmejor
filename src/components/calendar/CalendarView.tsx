@@ -6,6 +6,7 @@ import Modal from "@/components/ui/Modal";
 import type { EventRow } from "@/lib/community/social";
 import EventForm from "./EventForm";
 import MondayClassButton from "./MondayClassButton";
+import Cover from "@/components/ui/Cover";
 
 type Occ = { ev: EventRow; start: Date; end: Date };
 
@@ -169,12 +170,7 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
                     data-on={on}
                     className="game-tile relative h-[190px] w-[300px] shrink-0 overflow-hidden rounded-[20px] text-left text-white shadow-[0_10px_30px_-12px_rgba(0,0,0,.35)]"
                   >
-                    {o.ev.cover ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={o.ev.cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                    ) : (
-                      <span className="absolute inset-0 bg-[linear-gradient(150deg,#0a84ff,#5e2bff)]" />
-                    )}
+                    <Cover src={o.ev.cover} title={o.ev.title} size="none" className="!absolute inset-0 h-full w-full" />
                     <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.1)_30%,rgba(0,0,0,.85))]" />
                     <DateChip d={o.start} className="absolute left-3 top-3" />
                     {live && <span className="absolute right-3 top-3 rounded-full bg-[#ff3b30] px-2.5 py-1 text-[12px] font-bold text-white">● EN DIRECTO</span>}
@@ -334,12 +330,9 @@ function Hero({ o, now, onOpen }: { o: Occ; now: number; onOpen: () => void }) {
             </a>
           </div>
         </div>
-        {o.ev.cover && (
-          <div key={`i${k}`} className="cr-rise hidden overflow-hidden rounded-[24px] shadow-[0_30px_70px_-25px_rgba(0,40,120,.45)] ring-1 ring-black/5 lg:block">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={o.ev.cover} alt="" className="aspect-[16/9] w-full object-cover" />
-          </div>
-        )}
+        <div key={`i${k}`} className="cr-rise hidden overflow-hidden rounded-[24px] shadow-[0_30px_70px_-25px_rgba(0,40,120,.45)] ring-1 ring-black/5 lg:block">
+          <Cover src={o.ev.cover} title={o.ev.title} size="lg" className="aspect-[16/9] w-full" />
+        </div>
       </div>
     </section>
   );
@@ -357,10 +350,7 @@ function EventDetail({ o, isAdmin, onClose, onEdit }: { o: Occ; isAdmin: boolean
   });
   return (
     <Modal title={o.ev.title} onClose={onClose}>
-      {o.ev.cover && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={o.ev.cover} alt="" className="-mt-1 mb-4 aspect-[16/9] w-full rounded-lg object-cover" />
-      )}
+      <Cover src={o.ev.cover} title={o.ev.title} size="md" className="-mt-1 mb-4 aspect-[16/9] w-full rounded-lg" />
       <div className="space-y-1 text-[15px]">
         <div>📅 {cap(o.start.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}</div>
         <div>
