@@ -171,7 +171,7 @@ export default async function EjemploPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-[28px] font-bold tracking-[-0.02em]">Sus personajes del juego</h2>
           <p className="text-[15px] text-white/60">
-            {owned.length} de {all.length} · cuentan los 3 de su equipo · y su álbum (3 cursos) le da unas {COURSES * 2} monedas al día
+            {owned.length} de {all.length} · cuentan los de su equipo · y su álbum (3 cursos) le da unas {COURSES * 2} monedas al día
           </p>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">

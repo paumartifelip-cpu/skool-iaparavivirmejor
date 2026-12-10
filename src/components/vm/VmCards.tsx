@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { vmSetSquad } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
-import { KIND_COLOR, KIND_EMOJI, KIND_HINT, KIND_NAME, MAX_ACTIVE_CARDS, sentence, TIER_ORDER, TIERS, type AbilityKind, type Tier } from "@/lib/game/vm-rules";
+import { KIND_COLOR, KIND_EMOJI, KIND_HINT, KIND_NAME, sentence, TIER_ORDER, TIERS, type AbilityKind, type Tier } from "@/lib/game/vm-rules";
 
 export type CardView = {
   id: string;
@@ -33,12 +33,17 @@ const ring = (t: Tier) =>
 /** Mejores primero: por forma (Oro, Plata, Normal) y luego por nombre. */
 const byBest = (a: CardView, b: CardView) => RANK[b.tier] - RANK[a.tier] || a.name.localeCompare(b.name, "es");
 
+export type SlotView = { id: string; emoji: string; text: string; href: string; open: boolean };
+
 /**
- * Tus personajes: un equipo de 3 titulares (solo cuentan sus habilidades) y tu colección.
+ * Tus personajes: tu equipo (solo cuentan sus habilidades) y tu colección.
+ * Empiezas con 1 hueco; los demás salen con candado y se abren en partes distintas del juego.
  * Todo se hace tocando: el «+» de un hueco abre la lista para elegir, cada titular se cambia o se quita,
- * y «Equipo recomendado» pone tus 3 mejores sin repetir habilidad.
+ * y «Equipo recomendado» pone tus mejores sin repetir habilidad.
  */
-export default function VmCards({ cards, activeIds }: { cards: CardView[]; activeIds: string[] }) {
+export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]; activeIds: string[]; slots: SlotView[] }) {
+  const size = slots.filter((s) => s.open).length;
+  const locked = slots.filter((s) => !s.open);
   const router = useRouter();
   const [squad, setSquad] = useState<string[]>(activeIds);
   const [picker, setPicker] = useState<number | null>(null); // hueco que se está eligiendo
@@ -74,7 +79,7 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
       if (used.has(c.ability)) continue;
       used.add(c.ability);
       out.push(c.id);
-      if (out.length === MAX_ACTIVE_CARDS) break;
+      if (out.length === size) break;
     }
     return out;
   }, [mine]);
@@ -117,7 +122,7 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
     if (at !== -1) {
       if (slot < next.length) [next[at], next[slot]] = [next[slot], next[at]];
     } else if (slot < next.length) next[slot] = id;
-    else if (next.length < MAX_ACTIVE_CARDS) next.push(id);
+    else if (next.length < size) next.push(id);
     else return;
     setPicker(null);
     setSel(null);
@@ -143,7 +148,7 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#5eb0ff]">Tu equipo</p>
             <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">
-              {team.length === 0 ? "Elige a tus 3 titulares" : `${team.length} de ${MAX_ACTIVE_CARDS} titulares`}
+              {team.length === 0 ? (size === 1 ? "Elige a tu titular" : `Elige a tus ${size} titulares`) : `${team.length} de ${size} ${size === 1 ? "titular" : "titulares"}`}
             </h2>
             <p className="mt-1 text-[14px] text-white/55">Solo cuentan las habilidades de los que lleves aquí. Cámbialos cuando quieras.</p>
           </div>
@@ -159,8 +164,8 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
           )}
         </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-3 sm:gap-4">
-          {Array.from({ length: MAX_ACTIVE_CARDS }, (_, i) => {
+        <div className="mt-5 grid gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+          {Array.from({ length: size }, (_, i) => {
             const c = team[i];
             if (!c)
               return (
@@ -226,6 +231,28 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
               </div>
             );
           })}
+          {/* Los huecos que aún no tienes: con candado y lo que hay que hacer para abrirlos */}
+          {locked.map((l, i) => (
+            <Link
+              key={l.id}
+              href={l.href}
+              className="group flex min-h-[120px] items-center gap-4 rounded-[22px] bg-black/25 p-4 text-left ring-1 ring-white/10 transition hover:bg-black/35 hover:ring-white/25 sm:min-h-[260px] sm:flex-col sm:justify-center sm:text-center"
+            >
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/[.06] ring-1 ring-white/15">
+                <svg viewBox="0 0 24 24" className="h-7 w-7 text-white/55 transition group-hover:text-white/80" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+                  <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+                </svg>
+              </span>
+              <span>
+                <span className="block text-[12px] font-semibold uppercase tracking-[.14em] text-white/40">Hueco {size + i + 1} · cerrado</span>
+                <span className="mt-1 block text-[15px] font-semibold leading-snug text-white/85">
+                  {l.emoji} {l.text}
+                </span>
+                <span className="mt-1 block text-[12px] text-white/40">y se abre para siempre</span>
+              </span>
+            </Link>
+          ))}
         </div>
 
         {/* Lo que te da el equipo, en limpio */}
@@ -242,8 +269,8 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
                 </li>
               ))}
             </ul>
-            {team.length < MAX_ACTIVE_CARDS && mine.length > team.length && (
-              <p className="mt-3 text-[13px] text-[#5eb0ff]">{MAX_ACTIVE_CARDS - team.length === 1 ? "Te queda 1 hueco libre" : `Te quedan ${MAX_ACTIVE_CARDS - team.length} huecos libres`}: estás dejando habilidades sin usar.</p>
+            {team.length < size && mine.length > team.length && (
+              <p className="mt-3 text-[13px] text-[#5eb0ff]">{size - team.length === 1 ? "Te queda 1 hueco libre" : `Te quedan ${size - team.length} huecos libres`}: estás dejando habilidades sin usar.</p>
             )}
           </div>
         )}
@@ -452,14 +479,14 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
                       Quitar del equipo
                     </button>
                   </div>
-                ) : team.length < MAX_ACTIVE_CARDS ? (
+                ) : team.length < size ? (
                   <button
                     type="button"
                     disabled={pending}
                     onClick={() => put(card.id, team.length)}
                     className="vm-white mt-5 rounded-full px-6 py-3 text-[15px] font-semibold disabled:opacity-50"
                   >
-                    Poner en mi equipo ({team.length + 1}/{MAX_ACTIVE_CARDS})
+                    Poner en mi equipo ({team.length + 1}/{size})
                   </button>
                 ) : (
                   <div className="mt-5 space-y-2.5">

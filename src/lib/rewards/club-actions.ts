@@ -69,7 +69,8 @@ async function submitSbcImpl(sbcId: string, picks: Record<string, number>) {
   const entries = Object.keys(picks).filter((k) => Object.hasOwn(picks, k));
   if (entries.length === 0 || entries.length > 40) throw new UserError("Elige las copias que quieres entregar.");
 
-  const period = sbc.repeat === "week" ? weekWindow().key : "siempre";
+  // Las fusiones se repiten sin límite: cada una lleva su propia marca
+  const period = sbc.repeat === "week" ? weekWindow().key : sbc.repeat === "always" ? `f:${Date.now()}:${randomUUID().slice(0, 8)}` : "siempre";
   if (await db.prepare("SELECT 1 FROM sbc_claims WHERE user_id = ? AND sbc_id = ? AND period = ?").get(user.id, sbc.id, period))
     throw new UserError(sbc.repeat === "week" ? "Ya has hecho este reto esta semana. Vuelve el lunes." : "Ya has hecho este reto.");
 
@@ -96,6 +97,7 @@ async function submitSbcImpl(sbcId: string, picks: Record<string, number>) {
   let coins = 0;
   let packs = 0;
   let gold = 0;
+  let silver = 0;
   await tx(async () => {
     await db.prepare("INSERT INTO sbc_claims (user_id, sbc_id, period) VALUES (?, ?, ?)").run(user.id, sbc.id, period);
     const take = db.prepare("UPDATE user_cards SET copies = copies - ? WHERE user_id = ? AND card_id = ? AND copies >= ?");
@@ -117,9 +119,13 @@ async function submitSbcImpl(sbcId: string, picks: Record<string, number>) {
       gold = r.gold;
       for (let i = 1; i <= r.gold; i++) await give.run(randomUUID(), user.id, "oro", `${ref}:g${i}`);
     }
+    if (r.silver) {
+      silver = r.silver;
+      for (let i = 1; i <= r.silver; i++) await give.run(randomUUID(), user.id, "plata", `${ref}:s${i}`);
+    }
   });
   revalidatePath("/", "layout");
-  return { reward: sbc.reward, coins, packs, gold, balance: await balanceOf(user.id) };
+  return { reward: sbc.reward, coins, packs, gold, silver, balance: await balanceOf(user.id) };
 }
 
 // ---------- Recompensas de la semana ----------

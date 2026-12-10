@@ -8,6 +8,8 @@ export type SbcReward = {
   coins?: number;
   packs?: number;
   gold?: number;
+  /** Sobres plateados: Plata seguro (o Oro). */
+  silver?: number;
   label: string;
 };
 
@@ -25,11 +27,34 @@ export type Sbc = {
   /** De al menos N personajes distintos. */
   distinct?: number;
   reward: SbcReward;
-  repeat: "week" | "once";
+  /** week: una vez por semana · once: una sola vez · always: cuantas veces quieras (las fusiones). */
+  repeat: "week" | "once" | "always";
   bg: string;
 };
 
 export const SBCS: Sbc[] = [
+  // Fusiones: las repetidas te acercan a un personaje mejor. Cuantas veces quieras.
+  {
+    id: "fusion-plata",
+    emoji: "🥈",
+    name: "Fusión de Plata",
+    text: "Junta 5 copias repetidas y fusiónalas en 1 personaje de Plata (a veces sale Oro). Cuantas veces quieras.",
+    copies: 5,
+    reward: { silver: 1, label: "1 sobre plateado (Plata seguro)" },
+    repeat: "always",
+    bg: "linear-gradient(160deg,#94a3b8,#1e293b)",
+  },
+  {
+    id: "fusion-oro",
+    emoji: "🥇",
+    name: "Fusión de Oro",
+    text: "Junta 3 copias repetidas de Plata u Oro y fusiónalas en 1 personaje de Oro. Cuantas veces quieras.",
+    copies: 3,
+    rarity: "plata",
+    reward: { gold: 1, label: "1 sobre dorado (Oro seguro)" },
+    repeat: "always",
+    bg: "linear-gradient(160deg,#f59e0b,#92400e)",
+  },
   {
     id: "repes",
     emoji: "🧹",
@@ -61,28 +86,6 @@ export const SBCS: Sbc[] = [
     reward: { coins: 100, label: "100 monedas" },
     repeat: "week",
     bg: "linear-gradient(160deg,#f97316,#9a3412)",
-  },
-  {
-    id: "plata",
-    emoji: "🥈",
-    name: "Forja de Plata",
-    text: "Entrega 3 copias de personajes de Plata o de Oro.",
-    copies: 3,
-    rarity: "plata",
-    reward: { packs: 2, label: "2 sobres" },
-    repeat: "week",
-    bg: "linear-gradient(160deg,#64748b,#1e293b)",
-  },
-  {
-    id: "oro",
-    emoji: "🥇",
-    name: "Toque de Oro",
-    text: "Entrega 2 copias de personajes de Oro.",
-    copies: 2,
-    rarity: "oro",
-    reward: { gold: 1, label: "1 sobre dorado (Oro seguro)" },
-    repeat: "week",
-    bg: "linear-gradient(160deg,#f59e0b,#92400e)",
   },
   {
     id: "coleccionista",

@@ -34,8 +34,22 @@ export const maxDef = (id: string, tier: number, scale = 1) => Math.max(1, Math.
 export const startDefense = (id: string, tier: number, scale = 1) => Math.ceil(maxDef(id, tier, scale) / 2);
 
 export const ATTACKS_PER_DAY = 3;
-/** Cuántos personajes del juego puedes llevar equipados a la vez (solo cuentan sus habilidades). */
-export const MAX_ACTIVE_CARDS = 3;
+/**
+ * Los huecos de tu equipo (solo cuentan las habilidades de los que llevas): empiezas con 1
+ * y cada uno de los otros se abre en una parte distinta del juego. Sin límites de forma: puedes llenarlos de Oros.
+ */
+export type SquadSlotId = "inicio" | "partida" | "huevo" | "sobres" | "nivel";
+export const SQUAD_SLOT_PACKS = 15;
+export const SQUAD_SLOT_LEVEL = 25;
+export const SQUAD_SLOTS: { id: SquadSlotId; emoji: string; text: string; href: string }[] = [
+  { id: "inicio", emoji: "⭐", text: "Desde el principio", href: "/juego/personajes" },
+  { id: "partida", emoji: "⚔️", text: "Gana tu primera partida en el mapa", href: "/juego" },
+  { id: "huevo", emoji: "🥚", text: "Abre tu primer huevo de la racha", href: "/juego/objetivos/racha" },
+  { id: "sobres", emoji: "🎁", text: `Abre ${SQUAD_SLOT_PACKS} sobres`, href: "/juego/tienda" },
+  { id: "nivel", emoji: "🛂", text: `Llega al nivel ${SQUAD_SLOT_LEVEL} del pasaporte`, href: "/juego/pasaporte" },
+];
+/** Lo más que puede llegar a tener tu equipo. */
+export const MAX_ACTIVE_CARDS = SQUAD_SLOTS.length;
 // ---------- Tienda ----------
 /** Ofertas del día: 3 personajes con descuento, iguales para todos. */
 export const DEALS = 3;
@@ -373,6 +387,6 @@ export const UNLOCKS: Record<UnlockId, { emoji: string; title: string; text: str
   racha: { emoji: "🔥", title: "¡Se abre la racha!", text: "Cada día que hagas una lección o un ataque, tu racha sube." },
   tienda: { emoji: "🛒", title: "¡Se abre la tienda!", text: "Aquí compras sobres y personajes del juego." },
   retos: { emoji: "⚔️", title: "¡Ya puedes retar!", text: "Ataca países de otros equipos. Alguien de ese equipo tendrá 24 horas para defenderlo." },
-  personajes: { emoji: "🃏", title: "¡Tus personajes!", text: "Cada personaje del juego tiene una habilidad. Equipa hasta 3 activos a la vez y cámbialos cuando quieras." },
+  personajes: { emoji: "🃏", title: "¡Tus personajes!", text: "Cada personaje del juego tiene una habilidad. Solo cuentan los de tu equipo: empiezas con 1 hueco y vas abriendo más (hasta 5) mientras juegas." },
   social: { emoji: "🤝", title: "¡Juega con tu equipo!", text: "Haz racha con un compañero de tu equipo." },
 };

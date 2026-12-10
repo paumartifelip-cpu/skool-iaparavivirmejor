@@ -27,7 +27,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
   const [on, setOn] = useState<string | null>(null);
   const [picks, setPicks] = useState<Record<string, number>>({});
   const [pending, start] = useTransition();
-  const [result, setResult] = useState<{ sbc: Sbc; coins: number; packs: number; gold: number } | null>(null);
+  const [result, setResult] = useState<{ sbc: Sbc; coins: number; packs: number; gold: number; silver: number } | null>(null);
   const sbc = sbcs.find((s) => s.id === on) ?? null;
   const totalCopies = copies.reduce((a, c) => a + c.copies, 0);
 
@@ -85,7 +85,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
     start(async () => {
       try {
         const r = await submitSbc(sbc.id, Object.fromEntries(Object.entries(picks).filter(([, n]) => n > 0)));
-        setResult({ sbc, coins: r.coins, packs: r.packs, gold: r.gold });
+        setResult({ sbc, coins: r.coins, packs: r.packs, gold: r.gold, silver: r.silver });
         setOn(null);
         setPicks({});
       } catch (e) {
@@ -134,7 +134,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
       {sbc && (
         <div key={sbc.id} className="cr-rise grid gap-6 rounded-[26px] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] lg:grid-cols-[300px_1fr]">
           <div>
-            <p className="text-[12px] font-bold uppercase tracking-[.2em] text-[#0a84ff]">{sbc.repeat === "week" ? "Cada semana" : "Una sola vez"}</p>
+            <p className="text-[12px] font-bold uppercase tracking-[.2em] text-[#0a84ff]">{sbc.repeat === "week" ? "Cada semana" : sbc.repeat === "always" ? "Cuantas veces quieras" : "Una sola vez"}</p>
             <h3 className="mt-1 text-[26px] font-bold tracking-[-0.02em] text-[#111827]">
               {sbc.emoji} {sbc.name}
             </h3>
@@ -219,10 +219,10 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
                 +{result.coins} <Coin size={52} />
               </p>
             )}
-            {(result.packs > 0 || result.gold > 0) && (
+            {(result.packs > 0 || result.gold > 0 || result.silver > 0) && (
               <div className="space-y-2">
                 <p className="text-[36px] font-black text-white">
-                  {result.gold > 0 ? `✨ ${result.gold} sobre dorado` : `🎁 ${result.packs} ${result.packs === 1 ? "sobre" : "sobres"}`}
+                  {result.gold > 0 ? `✨ ${result.gold} sobre dorado` : result.silver > 0 ? `🥈 ${result.silver} sobre plateado` : `🎁 ${result.packs} ${result.packs === 1 ? "sobre" : "sobres"}`}
                 </p>
                 <Link
                   href="/juego/tienda"

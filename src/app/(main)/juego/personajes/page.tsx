@@ -4,25 +4,27 @@ import VmCards from "@/components/vm/VmCards";
 import VmOverlays from "@/components/vm/VmOverlays";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
-import { activeSquadOf, ensureMember, myCards, powersOf } from "@/lib/game/vm";
+import { activeSquadOf, ensureMember, myCards, powersOf, squadSlotsOf } from "@/lib/game/vm";
 import { pendingIntros } from "@/lib/game/vm-cards";
 import { ABILITIES, abilityText, GAME_CHAR, MAX_ACTIVE_CARDS } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Personajes" };
 
-/** Tus personajes del juego: tu equipo de 3 titulares (solo cuentan esos) y tu colección. */
+/** Tus personajes del juego: tu equipo (empieza con 1 hueco y se abren hasta 5; solo cuentan esos) y tu colección. */
 export default async function PersonajesPage() {
   const user = await requireUser();
   const gate = await pathGate(user, "personajes");
   if (gate) return <PathLocked step={gate} />;
   await ensureMember(user);
-  const [mine, activeIds, powers, all, intros] = await Promise.all([
+  const [mine, activeIds, powers, all, intros, slots] = await Promise.all([
     myCards(user.id),
     activeSquadOf(user.id),
     powersOf(user.id),
     db.prepare("SELECT id, name, image FROM cards WHERE active = 1 AND course_id IS NULL ORDER BY position").all() as Promise<{ id: string; name: string; image: string | null }[]>,
     pendingIntros(user),
+    squadSlotsOf(user.id),
   ]);
+  const open = slots.filter((s) => s.open).length;
   const have = new Set(mine.map((c) => c.id));
   const cards = all
     .filter((c) => GAME_CHAR[c.id])
@@ -48,10 +50,10 @@ export default async function PersonajesPage() {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-[30px] font-semibold leading-none tracking-[-0.03em] sm:text-[36px]">Tus personajes</h1>
         <p className="text-[14px] text-white/60">
-          Cada uno tiene una habilidad. Llevas <b className="text-white">{MAX_ACTIVE_CARDS} en tu equipo</b> y solo cuentan esos.
+          Cada uno tiene una habilidad y solo cuentan los de tu equipo: tienes <b className="text-white">{open} de {MAX_ACTIVE_CARDS} huecos</b> abiertos.
         </p>
       </div>
-      <VmCards cards={cards} activeIds={activeIds} />
+      <VmCards cards={cards} activeIds={activeIds} slots={slots} />
     </div>
   );
 }

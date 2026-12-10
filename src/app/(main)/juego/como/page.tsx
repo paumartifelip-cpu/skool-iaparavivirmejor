@@ -38,6 +38,7 @@ import {
   MAX_OPEN_RETOS,
   MAX_PENDING_DEFENSES,
   MAX_ACTIVE_CARDS,
+  SQUAD_SLOTS,
   NEW_DAYS,
   PACK_TIER_ODDS,
   PITY,
@@ -393,7 +394,14 @@ export default async function ComoPage() {
           <B>No valen lo mismo.</B> Cada personaje es Normal, Plata u Oro para siempre. Los Normales ayudan un poco, los Plata bastante y los Oro mucho. Por eso cuestan distinto en la tienda.
         </p>
         <p>
-          <B>Tu equipo de {MAX_ACTIVE_CARDS}.</B> Solo cuentan las habilidades de los {MAX_ACTIVE_CARDS} personajes que llevas en tu equipo (en Juego › Personajes). Los cambias cuando quieras: toca un hueco libre para elegir, o «Equipo recomendado» para poner tus mejores sin repetir habilidad. Los personajes nuevos entran solos si tienes un hueco libre. Si llevas dos con la misma habilidad, solo cuenta la más fuerte (no se suman).
+          <B>Tu equipo.</B> Solo cuentan las habilidades de los personajes que llevas en tu equipo (en Juego › Personajes). Empiezas con 1 hueco y puedes llegar a {MAX_ACTIVE_CARDS}: los cerrados salen con candado y se abren para siempre en partes distintas del juego:{" "}
+          {SQUAD_SLOTS.slice(1)
+            .map((x) => x.text.charAt(0).toLowerCase() + x.text.slice(1))
+            .join(", ")}
+          . Puedes llenarlos con quien quieras, también todos de Oro. Los cambias cuando quieras: toca un hueco libre para elegir, o «Equipo recomendado» para poner tus mejores sin repetir habilidad. Los personajes nuevos entran solos si tienes un hueco libre. Si llevas dos con la misma habilidad, solo cuenta la más fuerte (no se suman).
+        </p>
+        <p>
+          <B>Fusiones.</B> Los personajes repetidos que te salen en los sobres se guardan, y en Juego › Puzles los fusionas en uno mejor, cuantas veces quieras: 5 repetidas cualesquiera dan un sobre plateado (Plata seguro, a veces Oro) y 3 repetidas de Plata u Oro dan un sobre dorado (Oro seguro). Así ningún personaje Normal sobra: todos te acercan a un Oro.
         </p>
         {TIER_ORDER.map((t) => {
           const list = GAME_CHARACTERS.filter((c) => c.tier === t);

@@ -2,7 +2,8 @@ import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
 import { balanceOf } from "@/lib/rewards/coins";
 import { pathOf } from "@/lib/game/game-path";
-import { rankOf } from "@/lib/game/game-rank";
+import { rankOf, xpOf } from "@/lib/game/game-rank";
+import { levelFor } from "@/lib/rewards/levels";
 import { passDecay } from "@/lib/game/passport";
 import { db, tx } from "@/lib/core/db";
 import { defer } from "@/lib/core/defer";
@@ -22,7 +23,10 @@ import {
   DEFEND_HOURS,
   GRACE_MS,
   isTeam,
-  MAX_ACTIVE_CARDS,
+  SQUAD_SLOT_LEVEL,
+  SQUAD_SLOT_PACKS,
+  SQUAD_SLOTS,
+  type SquadSlotId,
   MAX_DAMAGE,
   maxDef,
   worldScale,
@@ -161,14 +165,41 @@ export async function myCards(userId: string): Promise<MyCard[]> {
     .sort((a, b) => TIER_ORDER.indexOf(tierOf(b.rarity)) - TIER_ORDER.indexOf(tierOf(a.rarity)) || a.name.localeCompare(b.name, "es"));
 }
 
+/** Qué huecos del equipo tiene abiertos (empieza con 1; los demás se ganan en partes distintas del juego). */
+export async function squadSlotsOf(userId: string): Promise<{ id: SquadSlotId; emoji: string; text: string; href: string; open: boolean }[]> {
+  const [xp, r] = await Promise.all([
+    xpOf(userId),
+    db
+      .prepare(
+        `SELECT
+           EXISTS (SELECT 1 FROM vm_attacks WHERE user_id = ?1 AND status = 'terminado' AND won = 1) AS partida,
+           EXISTS (SELECT 1 FROM streak_temples WHERE user_id = ?1) AS huevo,
+           (SELECT COUNT(*) FROM vm_packs WHERE user_id = ?1 AND opened_at IS NOT NULL) AS sobres`,
+      )
+      .get(userId) as Promise<{ partida: unknown; huevo: unknown; sobres: unknown }>,
+  ]);
+  const done: Record<SquadSlotId, boolean> = {
+    inicio: true,
+    partida: !!Number(r.partida),
+    huevo: !!Number(r.huevo),
+    sobres: Number(r.sobres) >= SQUAD_SLOT_PACKS,
+    nivel: levelFor(xp) >= SQUAD_SLOT_LEVEL,
+  };
+  return SQUAD_SLOTS.map((s) => ({ ...s, open: done[s.id] }));
+}
+
+/** Cuántos huecos tiene abiertos en su equipo. */
+export const squadSizeOf = async (userId: string) => (await squadSlotsOf(userId)).filter((s) => s.open).length;
+
 /**
- * IDs de los personajes del juego equipados actualmente (máx. MAX_ACTIVE_CARDS = 3).
- * Si todavía no ha elegido equipo manualmente (`active_cards IS NULL`), se equipan automáticamente sus 3 mejores.
+ * IDs de los personajes del juego equipados actualmente (los huecos que tenga abiertos).
+ * Si todavía no ha elegido equipo manualmente (`active_cards IS NULL`), se equipan automáticamente sus mejores (tantos como huecos abiertos).
  */
 export async function activeSquadOf(userId: string): Promise<string[]> {
-  const [mine, row] = await Promise.all([
+  const [mine, row, size] = await Promise.all([
     myCards(userId),
     db.prepare("SELECT active_cards FROM users WHERE id = ?").get(userId) as Promise<{ active_cards: string | null } | undefined>,
+    squadSizeOf(userId),
   ]);
   const owned = new Set(mine.map((c) => c.id));
   if (row?.active_cards != null) {
@@ -178,7 +209,7 @@ export async function activeSquadOf(userId: string): Promise<string[]> {
         const clean: string[] = [];
         for (const id of parsed) {
           if (typeof id === "string" && owned.has(id) && !clean.includes(id)) clean.push(id);
-          if (clean.length >= MAX_ACTIVE_CARDS) break;
+          if (clean.length >= size) break;
         }
         return clean;
       }
@@ -186,19 +217,20 @@ export async function activeSquadOf(userId: string): Promise<string[]> {
       // fallback to top 3
     }
   }
-  return mine.slice(0, MAX_ACTIVE_CARDS).map((c) => c.id);
+  return mine.slice(0, size).map((c) => c.id);
 }
 
-/** Guarda el equipo activo de hasta 3 personajes del juego que el alumno posee. */
+/** Guarda el equipo activo (tantos huecos como le da su nivel) con personajes del juego que el alumno posee. */
 export async function setActiveSquad(userId: string, ids: unknown): Promise<string[]> {
   if (!Array.isArray(ids)) throw new UserError("Equipo no válido.");
-  const mine = new Set((await myCards(userId)).map((c) => c.id));
+  const [cards, size] = await Promise.all([myCards(userId), squadSizeOf(userId)]);
+  const mine = new Set(cards.map((c) => c.id));
   const clean: string[] = [];
   for (const raw of ids) {
     if (typeof raw !== "string") continue;
     if (!GAME_CHAR[raw] || !mine.has(raw)) throw new UserError("Solo puedes equipar personajes que ya tienes.");
     if (!clean.includes(raw)) clean.push(raw);
-    if (clean.length > MAX_ACTIVE_CARDS) throw new UserError(`Puedes equipar como mucho ${MAX_ACTIVE_CARDS} personajes a la vez.`);
+    if (clean.length > size) throw new UserError(`Ahora puedes llevar ${size} personajes en tu equipo.`);
   }
   await db.prepare("UPDATE users SET active_cards = ? WHERE id = ?").run(JSON.stringify(clean), userId);
   return clean;
@@ -211,14 +243,14 @@ export async function autoEquipIfRoom(userId: string, cardId: string) {
   if (!row || row.active_cards == null) return;
   try {
     const parsed = JSON.parse(row.active_cards);
-    if (!Array.isArray(parsed) || parsed.includes(cardId) || parsed.length >= MAX_ACTIVE_CARDS) return;
+    if (!Array.isArray(parsed) || parsed.includes(cardId) || parsed.length >= (await squadSizeOf(userId))) return;
     await db.prepare("UPDATE users SET active_cards = ? WHERE id = ?").run(JSON.stringify([...parsed, cardId]), userId);
   } catch {
     // ignore
   }
 }
 
-/** Las habilidades de tus personajes EQUIPADOS (máx. 3). Si dos tienen la misma habilidad, cuenta la más fuerte. */
+/** Las habilidades de tus personajes EQUIPADOS (los huecos que tenga abiertos). Si dos tienen la misma habilidad, cuenta la más fuerte. */
 export async function powersOf(userId: string): Promise<Powers> {
   const [mine, active] = await Promise.all([myCards(userId), activeSquadOf(userId)]);
   const activeSet = new Set(active);

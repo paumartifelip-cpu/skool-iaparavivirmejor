@@ -65,10 +65,10 @@ const dropOf = (c: CardInfo, repeat: boolean, n?: number): Drop => {
   };
 };
 
-/** Qué forma sale. Suerte sube Plata y Oro; el sobre dorado trae Oro seguro. */
-function rollTier(luck: number, gold: boolean, pity: boolean): Tier {
-  if (pity || gold) return "oro";
-  const tiers = TIER_ORDER;
+/** Qué forma sale. Suerte sube Plata y Oro; el sobre dorado trae Oro seguro y el plateado, Plata u Oro. */
+function rollTier(luck: number, min: Tier, pity: boolean): Tier {
+  if (pity || min === "oro") return "oro";
+  const tiers = TIER_ORDER.slice(TIER_ORDER.indexOf(min));
   const w = (t: Tier) => PACK_TIER_ODDS[t] * (t === "comun" ? 1 : 1 + luck);
   let r = randomInt(1_000_000) / 1_000_000 * tiers.reduce((n, t) => n + w(t), 0);
   for (const t of tiers) if ((r -= w(t)) < 0) return t;
@@ -76,12 +76,12 @@ function rollTier(luck: number, gold: boolean, pity: boolean): Tier {
 }
 
 /** Abre un sobre (6.1): un personaje del juego al azar de la forma que toque. Lo decide el servidor. */
-async function openPackFor(userId: string, gold: boolean): Promise<Drop> {
+async function openPackFor(userId: string, min: Tier): Promise<Drop> {
   const all = await pool();
   if (!all.length) throw new UserError("Ahora no hay personajes en los sobres.");
   const luck = ((await powersOf(userId)).suerte?.value ?? 0) / 100;
   const pity = (await db.prepare("SELECT pity FROM vm_members WHERE user_id = ?").get(userId) as { pity: number } | undefined)?.pity ?? 0;
-  let tier = rollTier(luck, gold, pity + 1 >= PITY);
+  let tier = rollTier(luck, min, pity + 1 >= PITY);
   // Si de esa forma no hay ninguno, la más cercana por debajo
   while (!all.some((c) => tierOf(c.rarity) === tier) && tier !== "comun") tier = TIER_ORDER[TIER_ORDER.indexOf(tier) - 1];
   const list = all.filter((c) => tierOf(c.rarity) === tier);
@@ -101,7 +101,7 @@ async function openPackFor(userId: string, gold: boolean): Promise<Drop> {
 }
 
 /** Un personaje al momento, como si abriera un sobre normal (el premio gordo del cofre gratis). */
-export const characterNow = (userId: string) => openPackFor(userId, false);
+export const characterNow = (userId: string) => openPackFor(userId, "comun");
 
 /** Un sobre sin abrir para Mis personajes. */
 export async function givePack(userId: string, source: string, ref: string) {
@@ -117,10 +117,10 @@ export function openOnePack(userId: string): Promise<Drop> {
   return tx(async () => {
     // Los sobres dorados primero (se han pagado caros: que se vean ya)
     const p = await db
-      .prepare("SELECT id, source FROM vm_packs WHERE user_id = ? AND opened_at IS NULL ORDER BY source = 'oro' DESC, created_at LIMIT 1")
+      .prepare("SELECT id, source FROM vm_packs WHERE user_id = ? AND opened_at IS NULL ORDER BY source = 'oro' DESC, source = 'plata' DESC, created_at LIMIT 1")
       .get(userId) as { id: string; source: string } | undefined;
     if (!p) throw new UserError("No tienes sobres sin abrir.");
-    const drop = await openPackFor(userId, p.source === "oro");
+    const drop = await openPackFor(userId, p.source === "oro" ? "oro" : p.source === "plata" ? "plata" : "comun");
     const r = await db.prepare("UPDATE vm_packs SET opened_at = datetime('now'), result = ? WHERE id = ? AND opened_at IS NULL").run(JSON.stringify(drop), p.id);
     if (!r.changes) throw new UserError("Ese sobre ya estaba abierto.");
     return drop;
