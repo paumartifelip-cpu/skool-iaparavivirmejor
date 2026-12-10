@@ -20,6 +20,7 @@ import {
   ATTACKS_PER_DAY,
   BIG_PACK,
   ACTIVE_WEEK_DAYS,
+  WALL_OVER,
   BAND_NAME,
   bandOf,
   CHAR_PRICE,
@@ -292,12 +293,12 @@ export default async function ComoPage() {
             </>,
             "Si ganas el reto, el país pierde defensa (lo que valga tu victoria). Cuando llega a 0, el país pasa a tu equipo.",
             "Al conquistar un país, empieza con la mitad de su defensa máxima.",
-            "Si el que defiende gana, el país resiste. Con Muralla además sube su defensa, con Escudo nadie lo puede retar durante unas horas y con Contraataque te dan ataques de más.",
+            `Si el que defiende gana, el país resiste. Con Muralla además sube su defensa (hasta ${WALL_OVER} por encima del máximo), con Escudo nadie lo puede retar durante unas horas y con Contraataque te dan ataques de más.`,
             "Quien defiende también gana monedas: si gana la defensa, como una victoria; si pierde, las de participar.",
           ]}
         />
         <p>
-          <B>Las lecciones defienden.</B> Cada lección nueva que haces suma 1 de defensa (o más con Estudio) al país más débil de tu equipo.
+          <B>Las lecciones defienden.</B> Cada lección nueva que haces suma 1 de defensa (más con Estudio) al país más débil de tu equipo.
         </p>
         <p>
           <B>Si no aprendéis, perdéis defensa.</B> Si nadie de tu equipo hace una lección en {DECAY_AFTER_DAYS} días, vuestros países pierden defensa cada noche. El mapa avisa antes.

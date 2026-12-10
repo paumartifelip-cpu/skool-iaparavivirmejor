@@ -17,6 +17,7 @@ import {
   EQUIPO_DAY_MAX,
   ACTIVE_DAYS,
   ACTIVE_WEEK_DAYS,
+  WALL_OVER,
   DAILY_LESSON_COINS,
   DAILY_WIN_COINS,
   XP,
@@ -563,7 +564,8 @@ export async function onLessonDone(userId: string, lessonId: string) {
     const got = await db.prepare("INSERT INTO vm_packs (id, user_id, source, ref) VALUES (?, ?, 'semana', ?) ON CONFLICT DO NOTHING").run(uid(), userId, wk.w);
     if (Number(got.changes)) await notice(userId, `semana:${wk.w}`, "🗓️", "¡Semana activa!", `Has aprendido ${ACTIVE_WEEK_DAYS} días esta semana: +${XP.week} Paúntos y un sobre.`, "/juego/tienda");
   }
-  let left = Math.max(1, pv(await powersOf(userId), "estudio"));
+  // Cada lección suma 1 de defensa; Estudio suma eso además (antes Estudio 1 no hacía nada)
+  let left = 1 + pv(await powersOf(userId), "estudio");
   const scale = await scaleNow();
   while (left > 0) {
     const mine = (await db.prepare("SELECT country, defense FROM vm_countries WHERE team = ? AND defense IS NOT NULL").all(team) as { country: string; defense: number }[])
@@ -1343,7 +1345,8 @@ async function applyReto(a: AttackRow, won: boolean, defenderUser: string | null
   if (!own || own.team !== a.defender_team) effect = "El país cambió de dueño: no cambia nada en el mapa";
   else if (won) {
     damage = await damageOf(a);
-    const left = Math.min(own.defense ?? 0, maxDef(a.country, BY_ID.get(a.country)!.t, await scaleNow())) - damage;
+    // La Muralla puede dejar la defensa hasta WALL_OVER por encima del máximo
+    const left = Math.min(own.defense ?? 0, maxDef(a.country, BY_ID.get(a.country)!.t, await scaleNow()) + WALL_OVER) - damage;
     if (left <= 0) {
       await conquer(a.country, a.team, own.team, a.user_id);
       effect = `¡Habéis robado ${what}!`;
@@ -1355,7 +1358,7 @@ async function applyReto(a: AttackRow, won: boolean, defenderUser: string | null
     const dp = defenderUser ? await powersOf(defenderUser) : {};
     const wall = pv(dp, "muralla");
     const max = maxDef(a.country, BY_ID.get(a.country)!.t, await scaleNow());
-    if (wall) await db.prepare("UPDATE vm_countries SET defense = LEAST(?, defense + ?) WHERE country = ?").run(max, wall, a.country);
+    if (wall) await db.prepare("UPDATE vm_countries SET defense = LEAST(?, defense + ?) WHERE country = ?").run(max + WALL_OVER, wall, a.country);
     effect = wall ? `${what} resiste y ahora hacen falta ${wall === 1 ? "1 victoria más" : `${wall} victorias más`} para quitárselo` : `${what} resiste`;
     // Escudo: nadie puede retar el país durante unas horas
     const shield = pv(dp, "escudo");

@@ -229,46 +229,83 @@ export const EQUIPO_DAY_MAX = 20;
 
 const veces = (v: number, uno: string, varios: string) => (v === 1 ? uno : `${v} ${varios}`);
 
+// Los textos están escritos para alguien que acaba de llegar: qué pasa, cuándo y cuánto, sin palabras del juego sin explicar.
 export const ABILITIES: Record<AbilityId, Ability> = {
   // En la partida: se notan mientras respondes (las que más se sienten)
-  quitar: { name: "Descarte", kind: "partida", text: (v) => `en cada partida puedes quitar ${veces(v, "una respuesta mala", "respuestas malas")}` },
-  reloj: { name: "Reloj", kind: "partida", text: (v) => `tienes ${v} segundos más en cada pregunta` },
-  remate: { name: "Remate", kind: "partida", text: (v) => `si aciertas la última pregunta de la partida, vale ${v === 1 ? "doble" : "triple"}` },
+  quitar: {
+    name: "Descarte",
+    kind: "partida",
+    text: (v) => `en cada partida te sale un botón «Descartar»: lo puedes usar ${veces(v, "1 vez", "veces")} y quita una respuesta incorrecta de la pregunta`,
+  },
+  reloj: { name: "Reloj", kind: "partida", text: (v) => `tienes ${v} segundos más para responder cada pregunta (sin Reloj tienes ${QUESTION_MS / 1000})` },
+  remate: {
+    name: "Remate",
+    kind: "partida",
+    text: (v) => `la última pregunta de cada partida vale ${v === 1 ? "doble" : "triple"}: si la aciertas, cuenta como ${v + 1} aciertos y te da ${v === 1 ? "el doble" : "el triple"} de puntos`,
+  },
   // Atacar
-  golpe: { name: "Golpe", kind: "atacar", text: (v) => `cada victoria tuya en el mapa cuenta como ${v + 1} victorias` },
-  doble: { name: "Doble", kind: "atacar", text: (v) => `tu primera victoria de cada día cuenta como ${v + 1} victorias` },
-  dado: { name: "Dado", kind: "atacar", text: (v) => `cada vez que ganas, hay un ${v} % de probabilidad de que cuente como 2 victorias` },
-  revancha: { name: "Revancha", kind: "atacar", text: (v) => `en un país que el otro equipo os ha quitado hace poco, cada victoria cuenta como ${v + 1}` },
-  vista: { name: "Vista", kind: "atacar", text: (v) => `en el mapa ves cuáles son los ${v} países enemigos más fáciles de ganar` },
-  extra: { name: "Ataque extra", kind: "atacar", text: (v) => `puedes atacar ${veces(v, "una vez más", "veces más")} cada día` },
+  golpe: { name: "Golpe", kind: "atacar", text: (v) => `cada victoria tuya en el mapa cuenta como ${v + 1}: conquistas países ${v === 1 ? "el doble" : v === 2 ? "el triple" : `${v + 1} veces`} de rápido` },
+  doble: { name: "Doble", kind: "atacar", text: (v) => `tu primera victoria de cada día en el mapa cuenta como ${v + 1} victorias` },
+  dado: { name: "Dado", kind: "atacar", text: (v) => `cada vez que ganas en el mapa, hay un ${v} % de probabilidad de que tu victoria cuente como 2` },
+  revancha: {
+    name: "Revancha",
+    kind: "atacar",
+    text: (v) => `si el otro equipo os ha quitado un país hace menos de ${REVENGE_HOURS} horas, cada victoria tuya para recuperarlo cuenta como ${v + 1}`,
+  },
+  vista: { name: "Vista", kind: "atacar", text: (v) => `en el mapa se te marcan los ${v} países del otro equipo más fáciles de quitar (los que tienen menos defensa)` },
+  extra: { name: "Ataque extra", kind: "atacar", text: (v) => `puedes atacar ${veces(v, "1 vez más", "veces más")} cada día: ${ATTACKS_PER_DAY + v} en vez de ${ATTACKS_PER_DAY}` },
   // Defender
-  muralla: { name: "Muralla", kind: "defender", text: (v) => `si ganas una defensa, para quitaros ese país ${v === 1 ? "hará falta 1 victoria más" : `harán falta ${v} victorias más`}` },
-  estudio: { name: "Estudio", kind: "defender", text: (v) => `cada lección tuya hace que ${v === 1 ? "haga falta 1 victoria más" : `hagan falta ${v} victorias más`} para quitaros un país` },
-  tiempo: { name: "Tiempo", kind: "defender", text: (v) => `tienes ${v} horas para defender en vez de 24` },
-  vigia: { name: "Vigía", kind: "defender", text: () => `puedes rescatar las defensas de tu equipo desde el principio` },
-  escudo: { name: "Escudo", kind: "defender", text: (v) => `si ganas una defensa, nadie puede retar ese país durante ${v} h` },
-  salvavidas: { name: "Salvavidas", kind: "defender", text: (v) => `${veces(v, "un protector", "protectores")} de racha cada semana` },
+  muralla: {
+    name: "Muralla",
+    kind: "defender",
+    text: (v) => `cuando ganas una defensa, el país se refuerza: al otro equipo le ${v === 1 ? "hará falta 1 victoria más" : `harán falta ${v} victorias más`} para quitároslo (aunque ya estuviera al máximo)`,
+  },
+  estudio: {
+    name: "Estudio",
+    kind: "defender",
+    text: (v) => `cada lección que haces refuerza el país más débil de tu equipo con ${v + 1} de defensa en vez de 1 (la defensa son las victorias que le faltan al otro equipo para quitároslo)`,
+  },
+  tiempo: { name: "Tiempo", kind: "defender", text: (v) => `cuando te atacan un país, tienes ${v} horas para defenderlo en vez de ${DEFEND_HOURS}` },
+  vigia: {
+    name: "Vigía",
+    kind: "defender",
+    text: () => `puedes defender los países de cualquier compañero desde el primer momento (sin Vigía, solo en las ${RESCUE_HOURS} últimas horas)`,
+  },
+  escudo: { name: "Escudo", kind: "defender", text: (v) => `cuando ganas una defensa, ese país queda protegido ${v} horas: nadie lo puede atacar` },
+  salvavidas: {
+    name: "Salvavidas",
+    kind: "defender",
+    text: (v) => `cada semana te regala ${veces(v, "1 protector", "protectores")} de racha: si un día no entras, tu racha no se rompe`,
+  },
   // Premios
-  botin: { name: "Botín", kind: "premios", text: (v) => `+${v} monedas por victoria` },
+  botin: { name: "Botín", kind: "premios", text: (v) => `cada vez que ganas una partida te llevas ${v} monedas más` },
   ruleta: {
     name: "Ruleta",
     kind: "premios",
-    text: (v) => (v >= 5 ? `al ganar, una ruleta multiplica tus monedas de ×2 a ×${v}` : `al ganar, una ruleta multiplica tus monedas: a veces nada, a veces ×${v}`),
+    text: (v) => `cada vez que ganas, gira una ruleta que multiplica las monedas de esa victoria: ${ruletaSlots(v).map((x) => `×${x}`).join(", ")} (cada casilla igual de probable)`,
   },
-  madrugador: { name: "Madrugador", kind: "premios", text: (v) => `tu primera partida del día, ganes o pierdas, +${v} monedas` },
-  iman: { name: "Imán", kind: "premios", text: (v) => `tu álbum da un ${v} % más de monedas` },
-  suerte: { name: "Suerte", kind: "premios", text: (v) => `sobres mejores: un ${v} % más de Plata y Oro` },
-  equipo: { name: "Equipo", kind: "premios", text: (v) => `cuando ganas, tus compañeros que han jugado hoy reciben +${v} ${v === 1 ? "moneda" : "monedas"} (hasta ${EQUIPO_DAY_MAX} al día cada uno)` },
+  madrugador: { name: "Madrugador", kind: "premios", text: (v) => `tu primera partida de cada día te da ${v} monedas, ganes o pierdas` },
+  iman: { name: "Imán", kind: "premios", text: (v) => `tu álbum de cromos de los cursos te da un ${v} % más de monedas cada día` },
+  suerte: { name: "Suerte", kind: "premios", text: (v) => `en los sobres te salen más personajes de Plata y de Oro (un ${v} % más de probabilidad)` },
+  equipo: {
+    name: "Equipo",
+    kind: "premios",
+    text: (v) => `cuando ganas una partida, cada compañero de tu equipo que haya jugado hoy recibe ${v} ${v === 1 ? "moneda" : "monedas"} (como mucho ${EQUIPO_DAY_MAX} al día cada uno)`,
+  },
   // De pique: se notan en el otro equipo
-  ladron: { name: "Ladrón", kind: "pique", text: (v) => `cuando ganas un reto, le robas hasta ${v} monedas a quien tenía que defender` },
-  burla: { name: "Burla", kind: "pique", text: (v) => `cuando ganas un reto, +${v} monedas y todo el otro equipo recibe tu burla` },
-  contra: { name: "Contraataque", kind: "pique", text: (v) => `si ganas una defensa, ${veces(v, "un ataque más", "ataques más")} ese día para devolverla` },
+  ladron: { name: "Ladrón", kind: "pique", text: (v) => `cuando le ganas un país a otro equipo, le quitas hasta ${v} monedas a quien lo defendía y te las quedas` },
+  burla: { name: "Burla", kind: "pique", text: (v) => `cuando le ganas un país a otro equipo, te llevas ${v} monedas y a todo ese equipo le llega un mensaje de burla tuyo` },
+  contra: {
+    name: "Contraataque",
+    kind: "pique",
+    text: (v) => `cuando ganas una defensa, tienes ${veces(v, "1 ataque más", "ataques más")} ese día para devolverles el golpe`,
+  },
 };
 export const isAbility = (a: unknown): a is AbilityId => typeof a === "string" && a in ABILITIES;
 export const abilityText = (a: AbilityId, value: number) => ABILITIES[a].text(value);
 
 /** Lo que multiplica la Ruleta: 4 casillas, todas igual de probables. */
-export const ruletaSlots = (v: number) => (v >= 5 ? [2, 3, 4, v] : [0, 1, 2, v]);
+export const ruletaSlots = (v: number) => (v >= 5 ? [2, 3, 4, v] : [1, 1, 2, v]);
 
 /** Colores del tipo de habilidad. */
 export const KIND_COLOR = { partida: "#bf5af2", atacar: "#30d158", defender: "#3b8bff", premios: "#ff9f0a", pique: "#ff375f" } as const;
@@ -276,12 +313,14 @@ export const KIND_NAME = { partida: "En la partida", atacar: "Atacar", defender:
 export const KIND_EMOJI = { partida: "❓", atacar: "⚔️", defender: "🛡️", premios: "🪙", pique: "😈" } as const;
 /** Para qué sirve cada tipo de habilidad, dicho en una frase. */
 export const KIND_HINT = {
-  partida: "Te ayuda mientras respondes las preguntas.",
-  atacar: "Te ayuda a conquistar países en el mapa.",
-  defender: "Ayuda a que tu equipo no pierda sus países.",
-  premios: "Te da más monedas y mejores sobres.",
-  pique: "Le hace la puñeta al otro equipo.",
+  partida: "Te ayuda mientras respondes las 5 preguntas de una partida.",
+  atacar: "Para conquistar un país hacen falta varias victorias: estas hacen que necesites menos.",
+  defender: "Cada país tiene defensa: las victorias que le faltan al otro equipo para quitároslo. Estas la suben.",
+  premios: "Te dan más monedas y mejores sobres.",
+  pique: "Se notan en el otro equipo cuando le ganas un país.",
 } as const;
+/** Cuánto puede pasar la Muralla del máximo de defensa de un país. */
+export const WALL_OVER = 3;
 /** La frase de la habilidad empezando en mayúscula y con punto final. */
 export const sentence = (t: string) => `${t.charAt(0).toUpperCase()}${t.slice(1)}${/[.!?]$/.test(t) ? "" : "."}`;
 
@@ -309,7 +348,7 @@ export const GAME_CHARACTERS: GameChar[] = [
   { slug: "pepe-seta", name: "Pepe Seta", tier: "comun", ability: "botin", value: 2, emoji: "🍄", image: "webp" },
   { slug: "ramiro-todo", name: "Ramiro Todo", tier: "comun", ability: "vista", value: 3, emoji: "🔭", image: "webp" },
   { slug: "paco-ciencia", name: "Paco Ciencia", tier: "comun", ability: "tiempo", value: 36, emoji: "🧪", image: "webp" },
-  { slug: "juan-todos", name: "Juan Todos", tier: "comun", ability: "equipo", value: 1, emoji: "🤝", image: "webp" },
+  { slug: "juan-todos", name: "Juan Todos", tier: "comun", ability: "equipo", value: 3, emoji: "🤝", image: "webp" },
   { slug: "tic-tac", name: "Tic Tac", tier: "comun", ability: "reloj", value: 3, emoji: "⏰", image: "webp" },
   { slug: "madru-gada", name: "Madru Gada", tier: "comun", ability: "madrugador", value: 5, emoji: "🌅", image: "webp" },
   { slug: "dani-dado", name: "Dani Dado", tier: "comun", ability: "dado", value: 20, emoji: "🎲", image: "webp" },
