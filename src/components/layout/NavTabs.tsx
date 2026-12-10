@@ -10,12 +10,12 @@ export const TABS = [
   { href: "/classroom", label: "Cursos", also: [] },
   { href: "/album", label: "Álbum", also: [] },
   { href: "/juego", label: "Juego", also: ["/tienda"] },
-  { href: "/juego/objetivos", label: "Objetivos", also: ["/juego/pasaporte", "/juego/retos", "/logros"] },
+  { href: "/juego/objetivos", label: "Objetivos", also: ["/juego/pasaporte", "/juego/retos", "/juego/temporada", "/logros"] },
   { href: "/calendar", label: "Calendario", also: [] },
   { href: "/members", label: "Miembros", also: ["/map"] },
 ];
 
-const OBJ_PATHS = ["/juego/objetivos", "/juego/pasaporte", "/juego/retos", "/logros"];
+const OBJ_PATHS = ["/juego/objetivos", "/juego/pasaporte", "/juego/retos", "/juego/temporada", "/logros"];
 const inObjetivos = (pathname: string) => OBJ_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
 /**

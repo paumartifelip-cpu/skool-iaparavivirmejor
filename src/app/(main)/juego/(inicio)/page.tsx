@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SEASON_START, seasonOf, seasonRange } from "@/lib/game/vm-rules";
 import GameStage from "@/components/vm/GameStage";
 import VmHome from "@/components/vm/VmHome";
 import VmDuo from "@/components/vm/VmDuo";
@@ -95,6 +96,12 @@ export default async function JuegoPage() {
   const streak = streakInfo?.current ?? 0;
 
   const ago = (at: string) => timeAgo(at);
+  // La temporada del mapa: los días que le quedan (o los que faltan para la primera)
+  const today = new Date().toISOString().slice(0, 10);
+  const season = seasonOf(today);
+  const seasonEnd = season > 0 ? seasonRange(season).to : SEASON_START;
+  const seasonDays = Math.max(0, Math.ceil((Date.parse(seasonEnd) - Date.parse(today)) / 864e5));
+  const seasonChip = season > 0 ? `T${season} · ${seasonDays} d` : `en ${seasonDays} d`;
   const hud = team ? (
     <>
       <span className="vm-chip" title={left === 1 ? "Te queda 1 ataque hoy" : `Te quedan ${left} ataques hoy`}>
@@ -111,6 +118,9 @@ export default async function JuegoPage() {
           {protectors > 0 && <span className="text-white/60">· 🛡️ {protectors}</span>}
         </span>
       )}
+      <Link href="/juego/temporada" className="vm-chip tabular-nums" aria-label="La temporada">
+        🏆 {seasonChip}
+      </Link>
       <Link href="/juego/como" className="vm-chip" aria-label="Cómo se juega">
         ❓
       </Link>

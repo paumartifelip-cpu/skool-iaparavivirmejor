@@ -150,6 +150,16 @@ export default async function ObjetivosPage() {
       bg: "linear-gradient(155deg,#06b6d4,#0369a1)",
       bar: "#0284c7",
     },
+    {
+      n: "08",
+      icon: "🏆",
+      href: "/juego/temporada",
+      title: "Temporada",
+      value: "13 semanas",
+      line: "Gana el equipo con más países al final: sobres dorados, monedas y personajes exclusivos.",
+      bg: "linear-gradient(155deg,#a855f7,#6d28d9)",
+      bar: "#7c3aed",
+    },
   ];
 
   return (

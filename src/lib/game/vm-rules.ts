@@ -117,7 +117,9 @@ export const LEVEL_MAX = 100;
  * después, cada nivel un 4,5 % más que el anterior. Un alumno normal (4 lecciones por semana y algunas partidas)
  * llega a un nivel cercano al 50 en un año; el 100 es para los más constantes, tras varios años.
  */
-export const levelCost = (L: number) => (L <= 1 ? 10 : L === 2 ? 15 : Math.round(20 * Math.pow(1.045, L - 1)));
+/** Tope por nivel: desde el ~38 cada nivel cuesta igual, para que el 100 sea alcanzable (1–2 años muy constante) y no haya muros de semanas. */
+export const LEVEL_COST_CAP = 100;
+export const levelCost = (L: number) => (L <= 1 ? 10 : L === 2 ? 15 : Math.min(LEVEL_COST_CAP, Math.round(20 * Math.pow(1.045, L - 1))));
 const LEVEL_XP: number[] = [0, 0];
 for (let L = 2; L <= LEVEL_MAX; L++) LEVEL_XP[L] = LEVEL_XP[L - 1] + levelCost(L - 1);
 /** XP que hace falta para estar en el nivel L (el 1 es 0). */
@@ -356,14 +358,60 @@ export const charId = (slug: string) => `esp-${slug}`;
 /** `?v=` cambia cuando se renuevan los dibujos, para que nadie vea la imagen vieja de caché. */
 export const CHAR_IMAGES_V = 5;
 export const charImage = (c: GameChar) => `/seed/personajes/${c.slug}.${c.image ?? "svg"}?v=${CHAR_IMAGES_V}`;
-export const GAME_CHAR: Record<string, GameChar> = Object.fromEntries(GAME_CHARACTERS.map((c) => [charId(c.slug), c]));
+/**
+ * Personajes exclusivos: no salen en sobres ni en la tienda. Solo se ganan como premio individual al acabar una temporada del mapa.
+ * Tan buenos como un Oro (no más, para que ganar una temporada no decida la siguiente).
+ */
+export const EXCLUSIVE_CHARACTERS: GameChar[] = [
+  { slug: "conquista-dora", name: "Conquista Dora", tier: "oro", ability: "dado", value: 50, emoji: "🚩", image: "webp" },
+  { slug: "defen-sora", name: "Defen Sora", tier: "oro", ability: "muralla", value: 3, emoji: "🛡️", image: "webp" },
+  { slug: "apren-diz", name: "Apren Diz", tier: "oro", ability: "estudio", value: 3, emoji: "🎓", image: "webp" },
+];
+export const EXCLUSIVE_IDS = new Set(EXCLUSIVE_CHARACTERS.map((c) => charId(c.slug)));
+export const GAME_CHAR: Record<string, GameChar> = Object.fromEntries([...GAME_CHARACTERS, ...EXCLUSIVE_CHARACTERS].map((c) => [charId(c.slug), c]));
+
+// ---------- Temporadas del mapa ----------
+/**
+ * El mapa va por temporadas de 13 semanas (unos 3 meses): un mes para repartirse el mundo y dos de guerra.
+ * Al acabar, gran final: premios por puesto a todos los que han jugado la temporada, 3 premios individuales
+ * (cada uno con un personaje exclusivo), el campeón luce 🏆 toda la temporada siguiente y queda en el Salón de la fama.
+ * Después los países vuelven a ser libres, las ciudades devuelven lo que costaron y los equipos se igualan.
+ * Lo personal (pasaporte, personajes, colección, huecos, racha) no se reinicia nunca.
+ */
+export const SEASON_START = "2026-12-14";
+export const SEASON_DAYS = 91;
+const dayNum = (d: string) => Math.floor(Date.parse(d + "T12:00:00Z") / 864e5);
+/** Número de temporada de un día (0 = antes de la primera). */
+export const seasonOf = (day: string) => (day < SEASON_START ? 0 : Math.floor((dayNum(day) - dayNum(SEASON_START)) / SEASON_DAYS) + 1);
+/** Primer día de la temporada n y primer día de la siguiente (el final, sin incluir). */
+export const seasonRange = (n: number) => {
+  const from = new Date((dayNum(SEASON_START) + (n - 1) * SEASON_DAYS) * 864e5).toISOString().slice(0, 10);
+  const to = new Date((dayNum(SEASON_START) + n * SEASON_DAYS) * 864e5).toISOString().slice(0, 10);
+  return { from, to };
+};
+/** Premio de cada puesto del equipo, para cada uno que ha jugado la temporada en ese equipo. */
+export const SEASON_PRIZES: { gold: number; packs: number; coins: number; label: string }[] = [
+  { gold: 3, packs: 0, coins: 1000, label: "3 sobres dorados + 1.000 monedas + 🏆 junto a tu nombre toda la temporada siguiente" },
+  { gold: 2, packs: 0, coins: 500, label: "2 sobres dorados + 500 monedas" },
+  { gold: 1, packs: 0, coins: 250, label: "1 sobre dorado + 250 monedas" },
+  { gold: 0, packs: 3, coins: 100, label: "3 sobres + 100 monedas" },
+];
+/** Los premios individuales: el mejor de toda la escuela en cada cosa, sea del equipo que sea. */
+export type SeasonAwardId = "conquista" | "defensa" | "lecciones";
+export const SEASON_AWARDS: { id: SeasonAwardId; emoji: string; name: string; what: string; char: string }[] = [
+  { id: "conquista", emoji: "🚩", name: "Gran conquista", what: "quien más países conquista", char: "esp-conquista-dora" },
+  { id: "defensa", emoji: "🛡️", name: "Muralla de la escuela", what: "quien más defensas gana", char: "esp-defen-sora" },
+  { id: "lecciones", emoji: "🎓", name: "Mente brillante", what: "quien más lecciones hace", char: "esp-apren-diz" },
+];
+/** Si ya tiene ese personaje exclusivo, en su lugar: */
+export const SEASON_AWARD_REPEAT = { gold: 2, label: "2 sobres dorados" };
 
 /** Si te sale uno que ya tienes: monedas al momento (5.4). */
 export const REPEAT_COINS: Record<Tier, number> = { comun: 5, plata: 15, oro: 40 };
 /** Qué forma trae un sobre (en %). */
-export const PACK_TIER_ODDS: Record<Tier, number> = { comun: 70, plata: 24, oro: 6 };
+export const PACK_TIER_ODDS: Record<Tier, number> = { comun: 72, plata: 24, oro: 4 };
 /** Si abres tantos sobres seguidos sin Oro, el siguiente lo trae seguro. */
-export const PITY = 20;
+export const PITY = 30;
 /** Precio en la tienda. */
 export const CHAR_PRICE: Record<Tier, number> = { comun: 80, plata: 300, oro: 850 };
 

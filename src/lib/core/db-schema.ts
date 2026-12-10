@@ -2,10 +2,10 @@
 // Se aplica solo al arrancar si la versión guardada es más vieja (db.ts → ready()).
 // Las fechas se guardan como texto UTC «AAAA-MM-DD HH:MM:SS» (como siempre): datetime() y sqldate() lo mantienen.
 
-import { charId, charImage, GAME_CHARACTERS } from "@/lib/game/vm-rules";
+import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 21;
+export const SCHEMA_VERSION = 22;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -552,6 +552,16 @@ CREATE TABLE IF NOT EXISTS vm_extra (
   won BIGINT NOT NULL DEFAULT 0,
   PRIMARY KEY (user_id, day)
 );
+-- Temporadas del mapa: premios individuales y quién lució 🏆 (con la insignia que llevaba antes, para devolvérsela)
+CREATE TABLE IF NOT EXISTS vm_season_awards (
+  season BIGINT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+  award TEXT NOT NULL,
+  value BIGINT NOT NULL DEFAULT 0,
+  prev_badge TEXT,
+  at TEXT NOT NULL DEFAULT datetime('now'),
+  PRIMARY KEY (season, user_id, award)
+);
 CREATE TABLE IF NOT EXISTS vm_cities (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
   country TEXT NOT NULL,
@@ -713,7 +723,7 @@ END $$;
 /** Da de alta (o pone al día) los personajes del juego desde la lista de vm-rules.ts. */
 function gameCharsSql() {
   const q = (x: string) => `'${x.replace(/'/g, "''")}'`;
-  const rows = GAME_CHARACTERS.map(
+  const rows = [...GAME_CHARACTERS, ...EXCLUSIVE_CHARACTERS].map(
     (c, i) => `(${q(charId(c.slug))}, ${q(c.name)}, 'Personaje del juego', ${q(charImage(c))}, ${q(c.tier)}, ${q(c.ability)}, 1, ${900 + i})`,
   );
   return `INSERT INTO cards (id, name, description, image, rarity, ability, active, position) VALUES

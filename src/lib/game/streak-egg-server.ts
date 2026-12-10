@@ -12,9 +12,10 @@ import { EGG_REWARDS, type EggReward, type EggStage, type EggTier, type EggVisua
  * - Grande (7–13 días, ~45 %): crece bastante → buen premio
  * - Gigante (14–21 días, ~20 %): crece muchísimo → personaje de Oro + 200 monedas
  */
-function rollEgg(userId: string, runStart: string, k: number): { target: number; reward: EggReward } {
+function rollEgg(userId: string, runStart: string, k: number, firstEver = false): { target: number; reward: EggReward } {
   const buf = createHash("sha256").update(`huevo:${userId}:${runStart}:${k}`).digest();
-  const roll = buf.readUInt16BE(0) % 100;
+  // El primer huevo de cada alumno siempre es pequeño (3–6 días): abre el 3.er hueco dentro de su primera semana
+  const roll = firstEver ? 0 : buf.readUInt16BE(0) % 100;
   const pick = buf.readUInt16BE(2);
   let tier: EggTier;
   let min: number;
@@ -36,13 +37,23 @@ function rollEgg(userId: string, runStart: string, k: number): { target: number;
   return { target, reward: EGG_REWARDS[tier] };
 }
 
+/** Desde cuándo vale lo del primer huevo pequeño (las rachas de antes siguen como estaban). */
+const SMALL_FIRST_FROM = "2026-12-11";
+
+/** ¿Es la racha de su primer huevo? Sí si empezó después del cambio y no ha abierto ningún huevo en rachas anteriores. Fijo durante toda la racha. */
+async function firstEggRun(userId: string, runStart: string) {
+  if (runStart < SMALL_FIRST_FROM) return false;
+  const r = (await db.prepare("SELECT COUNT(*) AS n FROM streak_temples WHERE user_id = ? AND run_start <> ?").get(userId, runStart)) as { n: number };
+  return Number(r.n) === 0;
+}
+
 /** Calcula qué huevos deberían haberse abierto ya en la racha actual y en qué punto está el huevo en curso. */
-function evaluateRun(userId: string, runStart: string, currentStreak: number) {
+function evaluateRun(userId: string, runStart: string, currentStreak: number, firstEver = false) {
   const hatched: { k: number; target: number; reward: EggReward }[] = [];
   let remaining = currentStreak;
   let k = 1;
   while (remaining > 0) {
-    const egg = rollEgg(userId, runStart, k);
+    const egg = rollEgg(userId, runStart, k, firstEver && k === 1);
     if (remaining >= egg.target) {
       hatched.push({ k, ...egg });
       remaining -= egg.target;
@@ -51,7 +62,7 @@ function evaluateRun(userId: string, runStart: string, currentStreak: number) {
       return { hatched, current: { k, daysInEgg: remaining, ...egg } };
     }
   }
-  const next = rollEgg(userId, runStart, k);
+  const next = rollEgg(userId, runStart, k, firstEver && k === 1);
   return { hatched, current: { k, daysInEgg: 0, ...next } };
 }
 
@@ -62,7 +73,7 @@ export async function eggStateOf(userId: string): Promise<EggVisualState> {
     return { stage: 0, scale: 0.76, daysInEgg: 0, hatchedToday: null };
   }
   const runStart = s.days[s.current - 1];
-  const { hatched, current } = evaluateRun(userId, runStart, s.current);
+  const { hatched, current } = evaluateRun(userId, runStart, s.current, await firstEggRun(userId, runStart));
   // Si hoy justo se completó un huevo (remaining === 0), mostramos ese huevo recién abierto (fase 9)
   if (current.daysInEgg === 0 && hatched.length > 0) {
     const last = hatched[hatched.length - 1];
@@ -102,7 +113,7 @@ export async function checkStreakEgg(userId: string) {
   const s = await streakOf(userId);
   if (s.current <= 0) return;
   const runStart = s.days[s.current - 1];
-  const { hatched } = evaluateRun(userId, runStart, s.current);
+  const { hatched } = evaluateRun(userId, runStart, s.current, await firstEggRun(userId, runStart));
   if (!hatched.length) return;
   const have = new Set(
     ((await db.prepare("SELECT k FROM streak_temples WHERE user_id = ? AND run_start = ?").all(userId, runStart)) as { k: number }[]).map((r) => Number(r.k)),

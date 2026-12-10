@@ -7,10 +7,13 @@ import { balanceOf } from "@/lib/rewards/coins";
 import { rankOf } from "@/lib/game/game-rank";
 import { dayKey } from "@/lib/game/game";
 import { FRAMES, type FrameId } from "@/lib/game/game-rules";
-import { GAME_CHARACTERS, QUESTIONS } from "@/lib/game/vm-rules";
+import { EXCLUSIVE_IDS, GAME_CHARACTERS, QUESTIONS } from "@/lib/game/vm-rules";
 import { CONTINENTS } from "@/lib/game/world-rules";
 import { BADGES } from "@/lib/rewards/card-designs";
 import WORLD_DATA from "@/lib/game/world-data.json";
+
+/** Los personajes exclusivos de temporada no cuentan para completar la colección. */
+const EXCL_SQL = [...EXCLUSIVE_IDS].map((id) => `'${id}'`).join(", ");
 
 /** Lo que se cuenta para los logros de un usuario. */
 export type Stats = {
@@ -342,10 +345,10 @@ export async function statsOf(userId: string): Promise<Stats> {
          AND deadline::timestamp - finished_at::timestamp < interval '1 hour') AS clutch,
       (SELECT COUNT(*) FROM vm_attacks WHERE def_by = ?1 AND won = 0 AND def_score IS NOT NULL AND def_score = score) AS "tieDefenses",
       (SELECT COUNT(*) FROM vm_packs WHERE user_id = ?1 AND opened_at IS NOT NULL) AS "packsOpened",
-      (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.id LIKE 'esp-%') AS chars,
-      (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.id LIKE 'esp-%' AND k.rarity = 'comun') AS "charsComun",
-      (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.id LIKE 'esp-%' AND k.rarity = 'plata') AS "charsPlata",
-      (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.id LIKE 'esp-%' AND k.rarity = 'oro') AS "charsOro",
+      (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.id LIKE 'esp-%' AND k.id NOT IN (${EXCL_SQL})) AS chars,
+      (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.id LIKE 'esp-%' AND k.id NOT IN (${EXCL_SQL}) AND k.rarity = 'comun') AS "charsComun",
+      (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.id LIKE 'esp-%' AND k.id NOT IN (${EXCL_SQL}) AND k.rarity = 'plata') AS "charsPlata",
+      (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.id LIKE 'esp-%' AND k.id NOT IN (${EXCL_SQL}) AND k.rarity = 'oro') AS "charsOro",
       (SELECT COUNT(*) FROM vm_cities WHERE user_id = ?1) AS cities,
       (SELECT COUNT(*) FROM coin_ledger WHERE user_id = ?1 AND kind = 'mundo_tienda') AS "shopBuys",
       (SELECT COUNT(*) FROM vm_duos WHERE (a = ?1 OR b = ?1) AND status = 'activa') AS duo`,

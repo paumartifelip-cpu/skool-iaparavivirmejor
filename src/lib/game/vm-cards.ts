@@ -13,6 +13,7 @@ import {
 
   DEAL_OFF,
   DEALS,
+  EXCLUSIVE_IDS,
   EXTRA_ATTACK_PRICE,
   GAME_CHAR,
   GOLD_PACK_PRICE,
@@ -36,10 +37,10 @@ type Who = { id: string; role: string };
 export const PACK_PRICE = 80;
 
 type CardInfo = { id: string; name: string; image: string | null; focus: number; rarity: string };
-/** Los personajes del juego que se pueden conseguir (activos y de la lista de vm-rules). */
+/** Los personajes del juego que salen en sobres y en la tienda (activos y de la lista de vm-rules; los exclusivos de temporada, no). */
 const pool = async () =>
   (await db.prepare("SELECT k.id, k.name, k.image, k.focus, k.rarity FROM cards k WHERE k.active = 1 AND k.course_id IS NULL").all() as CardInfo[]).filter(
-    (c) => GAME_CHAR[c.id],
+    (c) => GAME_CHAR[c.id] && !EXCLUSIVE_IDS.has(c.id),
   );
 
 async function coins(userId: string, amount: number, kind: string, ref: string, note: string) {

@@ -47,6 +47,11 @@ import {
   TEAMS,
   UNLOCKS,
   GAME_CHAR,
+  SEASON_AWARD_REPEAT,
+  SEASON_AWARDS,
+  SEASON_PRIZES,
+  seasonOf,
+  seasonRange,
   TIER_ORDER,
   tierOf,
   ruletaSlots,
@@ -707,6 +712,16 @@ async function settlePeriods() {
             }
           });
   }
+  // Fin de temporada del mapa (cada 13 semanas): una sola vez
+  const season = String(seasonOf(today));
+  if (await meta("season") !== season) {
+    await tx(async () => {
+      if (await meta("season") === season) return;
+      const last = await meta("season");
+      await setMeta("season", season);
+      if (last && Number(last) > 0) await closeSeason(Number(last));
+    });
+  }
   const month = today.slice(0, 7);
   if (await meta("month") !== month) {
     await tx(async () => {
@@ -741,6 +756,117 @@ async function settlePeriods() {
                     .get(from, to) as { user_id: string; n: number } | undefined;
             await setMeta(`trofeo:${last}`, JSON.stringify({ team: winner, user: best?.user_id ?? null, wins: best?.n ?? 0 }));
           });
+  }
+}
+
+/** El ranking de equipos de una temporada: países que tiene al final (si empatan, los que más ha conquistado en la temporada). */
+export async function seasonStandings(n: number) {
+  const { from, to } = seasonRange(n);
+  const rows: { team: TeamId; countries: number; conquered: number }[] = [];
+  for (const t of TEAM_IDS)
+    rows.push({
+      team: t,
+      countries: Number(((await db.prepare("SELECT COUNT(*) AS n FROM vm_countries WHERE team = ?").get(t)) as { n: number }).n),
+      conquered: Number(
+        ((await db.prepare("SELECT COUNT(*) AS n FROM vm_log WHERE team = ? AND kind IN ('conquista', 'robo') AND at >= ? AND at < ?").get(t, from, to)) as { n: number }).n,
+      ),
+    });
+  return rows.sort((a, b) => b.countries - a.countries || b.conquered - a.conquered);
+}
+
+/** Los mejores de la temporada en cada premio individual (de toda la escuela). */
+export async function seasonLeaders(n: number) {
+  const { from, to } = seasonRange(n);
+  const q: Record<string, string> = {
+    conquista: "SELECT user_id, COUNT(*) AS n FROM vm_log WHERE kind IN ('conquista', 'robo') AND user_id IS NOT NULL AND at >= ? AND at < ? GROUP BY user_id ORDER BY n DESC, MIN(at) LIMIT 1",
+    defensa: "SELECT user_id, COUNT(*) AS n FROM vm_log WHERE kind = 'defensa' AND user_id IS NOT NULL AND at >= ? AND at < ? GROUP BY user_id ORDER BY n DESC, MIN(at) LIMIT 1",
+    lecciones:
+      "SELECT p.user_id, COUNT(*) AS n FROM lesson_progress p JOIN vm_members m ON m.user_id = p.user_id WHERE p.completed_at >= ? AND p.completed_at < ? GROUP BY p.user_id ORDER BY n DESC, MIN(p.completed_at) LIMIT 1",
+  };
+  const out: { id: (typeof SEASON_AWARDS)[number]["id"]; user_id: string; name: string; n: number }[] = [];
+  for (const a of SEASON_AWARDS) {
+    const r = (await db.prepare(q[a.id]).get(from, to)) as { user_id: string; n: number } | undefined;
+    if (!r || Number(r.n) <= 0) continue;
+    const u = (await db.prepare("SELECT name FROM users WHERE id = ?").get(r.user_id)) as { name: string } | undefined;
+    out.push({ id: a.id, user_id: r.user_id, name: u?.name ?? "", n: Number(r.n) });
+  }
+  return out;
+}
+
+/** Gran final de la temporada n: premios, exclusivos, 🏆, reinicio del mapa, ciudades devueltas y equipos igualados. */
+async function closeSeason(n: number) {
+  const { from, to } = seasonRange(n);
+  const ref = `temporada:${n}`;
+  const notice = (userId: string, code: string, emoji: string, title: string, text: string) =>
+    db.prepare("INSERT INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, ?, ?, ?, '/juego/temporada') ON CONFLICT DO NOTHING").run(userId, code, emoji, title, text);
+  const money = (userId: string, amount: number, r: string, note: string) =>
+    db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'season_final', ?, ?) ON CONFLICT DO NOTHING").run(userId, amount, r, note.slice(0, 120));
+
+  // 1. Puestos de los equipos y premio para cada uno que ha jugado la temporada en ese equipo
+  const standings = await seasonStandings(n);
+  const champion = standings[0]?.countries > 0 ? standings[0].team : null;
+  for (const [i, s] of standings.entries()) {
+    const prize = SEASON_PRIZES[Math.min(i, SEASON_PRIZES.length - 1)];
+    const players = (await db
+      .prepare("SELECT DISTINCT a.user_id FROM vm_attacks a JOIN vm_members m ON m.user_id = a.user_id WHERE m.team = ? AND a.day >= ? AND a.day < ? AND a.user_id IS NOT NULL")
+      .all(s.team, from, to)) as { user_id: string }[];
+    for (const p of players) {
+      for (let k = 1; k <= prize.gold; k++) await givePack(p.user_id, "oro", `${ref}:g${k}`);
+      for (let k = 1; k <= prize.packs; k++) await givePack(p.user_id, "temporada", `${ref}:p${k}`);
+      if (prize.coins) await money(p.user_id, prize.coins, `${ref}:puesto`, `Temporada ${n}: ${i + 1}.º puesto`);
+      await notice(p.user_id, `${ref}:puesto`, i === 0 ? "🏆" : "🏁", i === 0 ? `¡Tu equipo ha ganado la Temporada ${n}!` : `Fin de la Temporada ${n}: ${i + 1}.º puesto`, `Te llevas ${prize.label}.`);
+    }
+  }
+
+  // 2. 🏆 junto al nombre: se lo quitamos a los campeones de la temporada anterior (les devolvemos su insignia) y se lo damos a los nuevos
+  const prev = (await db.prepare("SELECT user_id, prev_badge FROM vm_season_awards WHERE season = ? AND award = 'campeon'").all(n - 1)) as { user_id: string; prev_badge: string | null }[];
+  for (const p of prev) await db.prepare("UPDATE users SET badge = ? WHERE id = ? AND badge = 'campeon'").run(p.prev_badge, p.user_id);
+  if (champion) {
+    const winners = (await db
+      .prepare("SELECT DISTINCT a.user_id, u.badge FROM vm_attacks a JOIN vm_members m ON m.user_id = a.user_id JOIN users u ON u.id = a.user_id WHERE m.team = ? AND a.day >= ? AND a.day < ?")
+      .all(champion, from, to)) as { user_id: string; badge: string | null }[];
+    for (const w of winners) {
+      await db.prepare("INSERT INTO vm_season_awards (season, user_id, award, prev_badge) VALUES (?, ?, 'campeon', ?) ON CONFLICT DO NOTHING").run(n, w.user_id, w.badge === "campeon" ? null : w.badge);
+      await db.prepare("UPDATE users SET badge = 'campeon' WHERE id = ?").run(w.user_id);
+    }
+  }
+
+  // 3. Premios individuales: un personaje exclusivo (o 2 sobres dorados si ya lo tiene)
+  for (const l of await seasonLeaders(n)) {
+    const a = SEASON_AWARDS.find((x) => x.id === l.id)!;
+    await db.prepare("INSERT INTO vm_season_awards (season, user_id, award, value) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING").run(n, l.user_id, a.id, l.n);
+    const has = await db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(l.user_id, a.char);
+    if (has) for (let k = 1; k <= SEASON_AWARD_REPEAT.gold; k++) await givePack(l.user_id, "oro", `${ref}:${a.id}:${k}`);
+    else await db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").run(uid(), l.user_id, a.char);
+    const who = GAME_CHAR[a.char]?.name ?? "un personaje exclusivo";
+    await notice(l.user_id, `${ref}:${a.id}`, a.emoji, `¡Premio «${a.name}» de la Temporada ${n}!`, has ? `Ya tenías a ${who}: te llevas ${SEASON_AWARD_REPEAT.label}.` : `Has sido ${a.what} de toda la escuela. Te llevas a ${who}, un personaje exclusivo que no sale en sobres.`);
+  }
+  await db.prepare("INSERT INTO vm_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(`temporada:${n}`, JSON.stringify({ standings, champion }));
+
+  // 4. Las ciudades devuelven lo que costaron y el mapa vuelve a empezar
+  const cities = (await db
+    .prepare(
+      `SELECT c.user_id, c.country, c.kind, COALESCE((SELECT -l.amount FROM coin_ledger l WHERE l.user_id = c.user_id AND l.kind = 'mundo_tienda' AND l.ref = 'city:' || c.country || ':' || c.kind LIMIT 1), 0) AS paid FROM vm_cities c`,
+    )
+    .all()) as { user_id: string; country: string; kind: string; paid: number }[];
+  for (const c of cities) if (Number(c.paid) > 0) await money(c.user_id, Number(c.paid), `${ref}:ciudad:${c.country}:${c.kind}`, `Temporada ${n}: te devolvemos ${c.kind}`);
+  await db.prepare("DELETE FROM vm_cities").run();
+  await db.prepare("DELETE FROM vm_countries").run();
+  await db.prepare("DELETE FROM vm_progress").run();
+
+  // 5. Equipos igualados: de los jugadores activos, el último en llegar al equipo con más pasa al que tiene menos
+  const active = (await db
+    .prepare(`SELECT m.user_id, m.team, m.joined_at FROM vm_members m WHERE EXISTS (SELECT 1 FROM vm_attacks a WHERE a.user_id = m.user_id AND a.day >= ?)`)
+    .all(new Date(Date.parse(to) - ACTIVE_DAYS * 864e5).toISOString().slice(0, 10))) as { user_id: string; team: TeamId; joined_at: string }[];
+  const by = new Map(TEAM_IDS.map((t) => [t, active.filter((x) => x.team === t).sort((a, b) => a.joined_at.localeCompare(b.joined_at))]));
+  for (let guard = 0; guard < 100; guard++) {
+    const sorted = [...by.entries()].sort((a, b) => b[1].length - a[1].length);
+    const [big, small] = [sorted[0], sorted[sorted.length - 1]];
+    if (big[1].length - small[1].length <= 1) break;
+    const moved = big[1].pop()!;
+    small[1].push(moved);
+    await db.prepare("UPDATE vm_members SET team = ? WHERE user_id = ?").run(small[0], moved.user_id);
+    await notice(moved.user_id, `${ref}:equipo`, TEAMS[small[0]].emoji, `Temporada ${n + 1}: cambias al equipo ${TEAMS[small[0]].name}`, "Para que los equipos estén igualados en la nueva temporada. Tus personajes, tu pasaporte y tu colección se quedan contigo.");
   }
 }
 
@@ -1087,7 +1213,8 @@ async function prize(userId: string | null, won: boolean, ref: string, powers: P
   // Madrugador: la primera partida del día da monedas, ganes o pierdas (una vez al día)
   if (pv(powers, "madrugador")) await coins(userId, pv(powers, "madrugador"), `madru:${dayKey()}`, "Madrugador: tu primera partida del día");
   if (!won) return coins(userId, scaled(PRIZE.lose, rank), `lose:${ref}`, `Has participado: ${what}`);
-  await givePack(userId, "victoria", ref);
+  // Sobre solo en la primera victoria del día (las demás dan monedas): así los Oros no llegan todos de golpe
+  await givePack(userId, "victoria", `dia:${dayKey()}`);
   // Ruleta: multiplica las monedas de la victoria (a veces nada, a veces mucho)
   const spin = pv(powers, "ruleta") ? ruletaSlots(pv(powers, "ruleta"))[roll(`ruleta:${ref}`, 4)] : 1;
   const won$ = scaled(PRIZE.win, rank) * spin + pv(powers, "botin");

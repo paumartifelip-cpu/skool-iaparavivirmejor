@@ -9,6 +9,11 @@ import { rewardText } from "@/lib/game/objectives";
 import { MAX_PROTECTORS, PACK_PRICE, PROTECTOR_PRICE } from "@/lib/game/vm-cards";
 import {
   ABILITIES,
+  EXCLUSIVE_CHARACTERS,
+  SEASON_AWARD_REPEAT,
+  SEASON_AWARDS,
+  SEASON_PRIZES,
+  SEASON_START,
   ACTIVE_DAYS,
   ALBUM_BANDS,
   ALBUM_MAX_DAYS,
@@ -28,6 +33,7 @@ import {
   KIND_COLOR,
   KIND_HINT,
   KIND_NAME,
+  LEVEL_COST_CAP,
   LEVEL_FRAMES,
   LEVEL_IDLE_DAYS,
   LEVEL_MAX,
@@ -90,6 +96,7 @@ const TOC: [string, string][] = [
   ["libres", "Países libres"],
   ["retos", "Retar y defender"],
   ["mapa", "Continentes y trofeo del mes"],
+  ["temporadas", "Las temporadas"],
   ["monedas", "Cuántas monedas ganas"],
   ["tienda", "La tienda"],
   ["sobres", "Los sobres"],
@@ -311,6 +318,41 @@ export default async function ComoPage() {
         />
       </Section>
 
+      <Section id="temporadas" title="Las temporadas">
+        <p>
+          El mapa se juega por <B>temporadas de 13 semanas</B> (unos 3 meses). La primera empieza el {new Date(SEASON_START + "T12:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone: "UTC" })}. Gana el equipo que tenga <B>más países el último día</B> (si empatan, el que más ha conquistado en la temporada).
+        </p>
+        <p>Premio para cada persona que haya jugado al menos una partida en ese equipo durante la temporada:</p>
+        <Table head={["Puesto", "Premio"]} rows={SEASON_PRIZES.map((p, i) => [`${i + 1}.º`, p.label])} />
+        <p>
+          Además, el equipo ganador entra en el <B>Salón de la fama</B>.
+        </p>
+        <p>Y tres premios individuales para los mejores de toda la escuela, con un <B>personaje exclusivo</B> que no sale en sobres ni en la tienda:</p>
+        <Table
+          head={["Premio", "Para", "Personaje"]}
+          rows={SEASON_AWARDS.map((a, i) => [`${a.emoji} ${a.name}`, a.what, EXCLUSIVE_CHARACTERS[i]?.name ?? ""])}
+        />
+        <p className="text-white/55">Si ya tienes ese personaje, te llevas {SEASON_AWARD_REPEAT.label}.</p>
+        <p>Cuando acaba una temporada:</p>
+        <List
+          items={[
+            "Los países vuelven a estar libres y el mapa empieza de cero.",
+            "Las ciudades se quitan y te devuelven todas las monedas que te costaron.",
+            "Los equipos se igualan: si uno tiene muchos más jugadores activos, los últimos en llegar pasan al que tiene menos (te avisamos).",
+            <>
+              <B>Lo tuyo no se toca nunca:</B> pasaporte, personajes, colección, huecos del equipo, racha y monedas.
+            </>,
+          ]}
+        />
+        <p>
+          Cómo va la temporada, en{" "}
+          <Link href="/juego/temporada" className="font-semibold text-white underline underline-offset-4">
+            Objetivos › Temporada
+          </Link>
+          .
+        </p>
+      </Section>
+
       <Section id="monedas" title="Cuántas monedas ganas">
         <p>
           Los premios del mapa <B>crecen con tu nivel</B> del pasaporte: cada nivel los multiplica por un poco más (al nivel 50, ×{prizeMult(49).toFixed(1).replace(".", ",")}).
@@ -319,7 +361,7 @@ export default async function ComoPage() {
           head={["Tu nivel", "Victoria", "Participar (perder)", "Golpe final (conquistar)"]}
           rows={levelsShown.map((L) => [L, scaled(PRIZE.win, L - 1), scaled(PRIZE.lose, L - 1), scaled(PRIZE.conquer, L - 1)])}
         />
-        <p>Además, cada victoria en el mapa te da <B>un sobre</B>.</p>
+        <p>Además, tu <B>primera victoria de cada día</B> en el mapa te da un sobre.</p>
         <p className="pt-2">Todas las formas de ganar monedas:</p>
         <Table
           head={["Qué haces", "Monedas"]}
@@ -371,7 +413,7 @@ export default async function ComoPage() {
             "El sobre dorado siempre trae un Oro.",
             "Si te sale uno que ya tienes, se guarda como repetido: en Juego › Puzles lo fusionas en uno mejor.",
             "Los personajes con Suerte hacen que salgan más Plata y Oro.",
-            "Sobres gratis: cada victoria en el mapa, la primera lección de cada día, el cofre, los Primeros pasos, los niveles del pasaporte, los continentes y el trofeo del mes.",
+            "Sobres gratis: la primera victoria de cada día en el mapa, la primera lección de cada día, el cofre, los Primeros pasos, los niveles del pasaporte, los continentes, el trofeo del mes y las temporadas.",
           ]}
         />
       </Section>
@@ -468,7 +510,7 @@ export default async function ComoPage() {
             [`Compartir una publicación fuera (hasta ${SHARE_DAILY} al día)`, XP.share],
           ]}
         />
-        <p>Cada nivel cuesta un poco más que el anterior. Lo que hace falta para llegar a algunos niveles:</p>
+        <p>Cada nivel cuesta un poco más que el anterior, pero ninguno cuesta más de <B>{LEVEL_COST_CAP} Paúntos</B> (pasa a partir del nivel 38 o así). Lo que hace falta para llegar a algunos niveles:</p>
         <Table head={["Nivel", "Paúntos en total"]} rows={[2, 5, 10, 25, 50, 75, 100].map((L) => [L, n(levelXp(L))])} />
         <p>Cada nivel trae un premio. Siempre algo distinto:</p>
         <List
@@ -511,7 +553,7 @@ export default async function ComoPage() {
             </>,
             "Racha en pareja: invitas a alguien de tu equipo. Sube cada día que los dos hacéis algo. Si uno falla, se rompe para los dos.",
             <>
-              <B>El huevo misterioso.</B> Cada día de racha tu huevo crece un poco más y van apareciendo grietas, pero nunca sabes cuántos días exactos le faltan.
+              <B>El huevo misterioso.</B> Cada día de racha tu huevo crece un poco más y van apareciendo grietas, pero nunca sabes cuántos días exactos le faltan. Tu <B>primer huevo</B> siempre es pequeño y se abre pronto (entre 3 y 6 días).
               A veces se abre pronto siendo pequeño ({EGG_REWARDS.pequeno.rewardText}), otras veces crece más ({EGG_REWARDS.grande.rewardText}) y cuando aguanta mucho y se hace gigante esconde un premio épico ({EGG_REWARDS.gigante.rewardText}).
               Si rompes la racha antes de que se abra, pierdes el progreso de incubación y empiezas con otro huevo. En cuanto abres el premio de un huevo, ya te sale el siguiente. Lo ves en Objetivos › Racha.
             </>,
@@ -520,7 +562,7 @@ export default async function ComoPage() {
       </Section>
 
       <Section id="ciudades" title="Ciudades">
-        <p>Cuando tu equipo tiene un país, puedes comprar sus ciudades (1 o 2 por país). Cada ciudad te da monedas cada día mientras el país sea de tu equipo.</p>
+        <p>Cuando tu equipo tiene un país, puedes comprar sus ciudades (1 o 2 por país). Cada ciudad te da monedas cada día mientras el país sea de tu equipo. Al acabar la temporada se quitan y te devuelven lo que costaron.</p>
         <Table
           head={["Tamaño del país", "1.ª ciudad", "Da al día", "2.ª ciudad", "Da al día"]}
           rows={MAX_DEF.slice(1).map((_, i) => [SIZES[i + 1], `${n(cityPrice(i + 1, 0))}`, cityCoins(i + 1, 0), `${n(cityPrice(i + 1, 1))}`, cityCoins(i + 1, 1)])}

@@ -12,7 +12,7 @@ const TABS = [
   { id: "tienda", name: "Tienda", href: "/juego/tienda", also: ["/juego/ciudad"] },
 ] as const;
 
-const OBJ_PATHS = ["/juego/objetivos", "/juego/pasaporte", "/juego/retos", "/logros"];
+const OBJ_PATHS = ["/juego/objetivos", "/juego/pasaporte", "/juego/retos", "/juego/temporada", "/logros"];
 const isObjetivos = (path: string) => OBJ_PATHS.some((a) => path === a || path.startsWith(a + "/"));
 
 const sectionOf = (path: string) =>
@@ -30,6 +30,7 @@ const OBJ_MENU = [
   { href: "/juego/objetivos/logros", name: "Logros" },
   { href: "/juego/pasaporte", name: "Pasaporte" },
   { href: "/juego/retos", name: "Puzles" },
+  { href: "/juego/temporada", name: "Temporada" },
 ] as const;
 
 /** El submenú de Objetivos: barra de píldoras estilo PS5. */

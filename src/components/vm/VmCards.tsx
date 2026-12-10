@@ -15,6 +15,8 @@ export type CardView = {
   image: string | null;
   tier: Tier;
   have: boolean;
+  /** Personaje exclusivo de temporada: no sale en sobres ni en la tienda. */
+  exclusive?: boolean;
   ability: string;
   kind: AbilityKind;
   text: string;
@@ -344,7 +346,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                             <Image src={c.image} alt={c.name} fill sizes="200px" unoptimized className={`object-cover ${c.have ? "" : "opacity-30 grayscale"}`} style={{ objectPosition: POS }} />
                           )}
                           {on && <span className="absolute left-2 top-2 rounded-full bg-[#30d158] px-2 py-0.5 text-[11px] font-bold text-[#052e16]">En tu equipo</span>}
-                          {!c.have && <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-white/70">Te falta</span>}
+                          {!c.have && <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-white/70">{c.exclusive ? "🏆 Temporada" : "Te falta"}</span>}
                         </span>
                         <b className={`mt-2 block truncate text-[14px] leading-tight ${c.have ? "" : "text-white/55"}`}>{c.name}</b>
                         <span style={{ color: c.have ? KIND_COLOR[c.kind] : undefined }} className={`block truncate text-[12.5px] ${c.have ? "" : "text-white/40"}`}>
@@ -456,7 +458,14 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                   </p>
                 </div>
 
-                {!card.have ? (
+                {!card.have && card.exclusive ? (
+                  <>
+                    <p className="mt-4 text-[16px] text-white/65">Te falta. Es un premio de temporada: no sale en sobres ni en la tienda.</p>
+                    <Link href="/juego/temporada" className="mt-4 inline-block rounded-full vm-white px-6 py-3 text-[15px] font-semibold">
+                      Ver la temporada
+                    </Link>
+                  </>
+                ) : !card.have ? (
                   <>
                     <p className="mt-4 text-[16px] text-white/65">Te falta. Sale en los sobres y lo puedes comprar en la tienda.</p>
                     <Link href="/juego/tienda" className="mt-4 inline-block rounded-full vm-white px-6 py-3 text-[15px] font-semibold">

@@ -334,6 +334,8 @@ export const BADGES: Record<string, { name: string; emoji: string }> = {
   guitarra: { name: "Rockero", emoji: "🎸" },
   dragon: { name: "Dragón", emoji: "🐉" },
   estrella: { name: "Estrella fugaz", emoji: "🌠" },
+  // Solo para el equipo campeón de una temporada del mapa, durante la temporada siguiente
+  campeon: { name: "Campeón de temporada", emoji: "🏆" },
   // Solo se consiguen con logros (no se venden)
   astuto: { name: "Astuto", emoji: "🦊" },
   brujula: { name: "Vuelta al mundo", emoji: "🧭" },

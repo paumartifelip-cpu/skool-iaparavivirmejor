@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { activeSquadOf, ensureMember, myCards, powersOf, squadSlotsOf } from "@/lib/game/vm";
 import { pendingIntros } from "@/lib/game/vm-cards";
-import { ABILITIES, abilityText, GAME_CHAR, MAX_ACTIVE_CARDS } from "@/lib/game/vm-rules";
+import { ABILITIES, abilityText, EXCLUSIVE_IDS, GAME_CHAR, MAX_ACTIVE_CARDS } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Personajes" };
 
@@ -37,6 +37,7 @@ export default async function PersonajesPage() {
         image: c.image,
         tier: g.tier,
         have: have.has(c.id),
+        exclusive: EXCLUSIVE_IDS.has(c.id),
         ability: ABILITIES[g.ability].name,
         kind: ABILITIES[g.ability].kind,
         text: abilityText(g.ability, g.value),
