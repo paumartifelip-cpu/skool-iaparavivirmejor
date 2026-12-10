@@ -12,7 +12,7 @@ const FIRST_MONDAY = Date.UTC(2026, 10, 30); // semana en que empezó el juego
 export const weekIndex = (d = new Date()) => Math.round((mondayOf(d) - FIRST_MONDAY) / (7 * 864e5));
 
 /** Marcos de foto: los del pasaporte se ganan subiendo de nivel (LEVEL_FRAMES, en vm-rules); los demás se compran. */
-export type FrameId = "bronce" | "plata" | "oro" | "neon" | "fuego" | "arcoiris" | "sakura" | "hielo" | "galaxia" | "ororosa" | "diamante" | "selva" | "es" | "mx" | "ar" | "co" | "cl" | "pe" | "uy" | "ve" | "aurora" | "obsidiana" | "navidad" | "eterno" | "leyenda" | "midas" | "estelar" | "sabio" | "veterano" | "marmol" | "olimpo" | "rayo";
+export type FrameId = "bronce" | "plata" | "oro" | "neon" | "fuego" | "arcoiris" | "sakura" | "hielo" | "galaxia" | "ororosa" | "diamante" | "selva" | "es" | "mx" | "ar" | "co" | "cl" | "pe" | "uy" | "ve" | "aurora" | "obsidiana" | "navidad" | "eterno" | "leyenda" | "midas" | "estelar" | "sabio" | "veterano";
 export const FRAMES: Record<FrameId, { name: string; ring: string }> = {
   bronce: { name: "Marco de bronce", ring: "linear-gradient(135deg,#e0a370,#8a4f22,#e0a370)" },
   plata: { name: "Marco de plata", ring: "linear-gradient(135deg,#ffffff,#8e9aab,#e4ecf7)" },
@@ -45,10 +45,6 @@ export const FRAMES: Record<FrameId, { name: string; ring: string }> = {
   estelar: { name: "Marco estelar", ring: "radial-gradient(circle,#ffffff 0 12%,#7aa7ff 30%,#1a1f6b 70%)" },
   sabio: { name: "Marco del sabio", ring: "linear-gradient(135deg,#e9d8a6,#7b5e2a,#e9d8a6,#3d2b12)" },
   veterano: { name: "Marco veterano", ring: "linear-gradient(135deg,#c0c7d1,#5a6573,#e6ebf2,#2f3742)" },
-  // Solo con los templos de la racha (no se venden)
-  marmol: { name: "Marco de mármol", ring: "linear-gradient(135deg,#ffffff,#e9e2d0,#ffffff,#cfc5ad,#ffffff)" },
-  olimpo: { name: "Marco del Olimpo", ring: "conic-gradient(#ffd9e3,#ff5c8a,#ffd60a,#fff4d6,#ffd9e3)" },
-  rayo: { name: "Marco de Zeus", ring: "conic-gradient(#5b4a9e,#ffd60a,#fff3b0,#5b4a9e,#ffd60a,#5b4a9e)" },
 };
 // ---------- Desbloquear poco a poco ----------
 

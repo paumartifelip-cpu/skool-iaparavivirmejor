@@ -568,7 +568,7 @@ CREATE TABLE IF NOT EXISTS vm_album_claim (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
   day TEXT NOT NULL
 );
--- Racha: los templos terminados (uno cada 30 días seguidos). run_start = primer día de esa racha, k = 1, 2… dentro de ella;
+-- Racha: los huevos misteriosos abiertos (la tabla conserva su nombre antiguo). run_start = primer día de esa racha, k = 1, 2… dentro de ella;
 -- n = su número en tu colección (0 = el primero). Se quedan aunque luego se rompa la racha.
 CREATE TABLE IF NOT EXISTS streak_temples (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
