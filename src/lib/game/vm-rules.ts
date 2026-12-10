@@ -36,17 +36,20 @@ export const startDefense = (id: string, tier: number, scale = 1) => Math.ceil(m
 export const ATTACKS_PER_DAY = 3;
 /**
  * Los huecos de tu equipo (solo cuentan las habilidades de los que llevas): empiezas con 1
- * y cada uno de los otros se abre en una parte distinta del juego. Sin límites de forma: puedes llenarlos de Oros.
+ * y los demás se abren en partes distintas del juego, cada vez más lejos (la curva de un buen juego):
+ * el 2.º el primer día, el 3.º en 1–3 semanas, el 4.º en 1–3 meses y el 5.º, solo para los más constantes,
+ * en unos 5 meses jugando mucho o un año a ritmo normal. Una vez abierto, no se cierra nunca.
+ * Sin límites de forma: puedes llenarlos de Oros.
  */
-export type SquadSlotId = "inicio" | "partida" | "huevo" | "sobres" | "nivel";
-export const SQUAD_SLOT_PACKS = 15;
+export type SquadSlotId = "inicio" | "partida" | "huevo" | "nivel" | "maestro";
 export const SQUAD_SLOT_LEVEL = 25;
+export const SQUAD_SLOT_MASTER = 50;
 export const SQUAD_SLOTS: { id: SquadSlotId; emoji: string; text: string; href: string }[] = [
   { id: "inicio", emoji: "⭐", text: "Desde el principio", href: "/juego/personajes" },
   { id: "partida", emoji: "⚔️", text: "Gana tu primera partida en el mapa", href: "/juego" },
   { id: "huevo", emoji: "🥚", text: "Abre tu primer huevo de la racha", href: "/juego/objetivos/racha" },
-  { id: "sobres", emoji: "🎁", text: `Abre ${SQUAD_SLOT_PACKS} sobres`, href: "/juego/tienda" },
   { id: "nivel", emoji: "🛂", text: `Llega al nivel ${SQUAD_SLOT_LEVEL} del pasaporte`, href: "/juego/pasaporte" },
+  { id: "maestro", emoji: "👑", text: `Llega al nivel ${SQUAD_SLOT_MASTER} del pasaporte`, href: "/juego/pasaporte" },
 ];
 /** Lo más que puede llegar a tener tu equipo. */
 export const MAX_ACTIVE_CARDS = SQUAD_SLOTS.length;

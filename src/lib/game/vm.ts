@@ -24,7 +24,7 @@ import {
   GRACE_MS,
   isTeam,
   SQUAD_SLOT_LEVEL,
-  SQUAD_SLOT_PACKS,
+  SQUAD_SLOT_MASTER,
   SQUAD_SLOTS,
   type SquadSlotId,
   MAX_DAMAGE,
@@ -167,25 +167,33 @@ export async function myCards(userId: string): Promise<MyCard[]> {
 
 /** Qué huecos del equipo tiene abiertos (empieza con 1; los demás se ganan en partes distintas del juego). */
 export async function squadSlotsOf(userId: string): Promise<{ id: SquadSlotId; emoji: string; text: string; href: string; open: boolean }[]> {
-  const [xp, r] = await Promise.all([
+  const [xp, r, kept] = await Promise.all([
     xpOf(userId),
     db
       .prepare(
         `SELECT
            EXISTS (SELECT 1 FROM vm_attacks WHERE user_id = ?1 AND status = 'terminado' AND won = 1) AS partida,
-           EXISTS (SELECT 1 FROM streak_temples WHERE user_id = ?1) AS huevo,
-           (SELECT COUNT(*) FROM vm_packs WHERE user_id = ?1 AND opened_at IS NOT NULL) AS sobres`,
+           EXISTS (SELECT 1 FROM streak_temples WHERE user_id = ?1) AS huevo`,
       )
-      .get(userId) as Promise<{ partida: unknown; huevo: unknown; sobres: unknown }>,
+      .get(userId) as Promise<{ partida: unknown; huevo: unknown }>,
+    db.prepare("SELECT code FROM vm_unlocks WHERE user_id = ? AND code LIKE 'hueco:%'").all(userId) as Promise<{ code: string }[]>,
   ]);
+  const level = levelFor(xp);
   const done: Record<SquadSlotId, boolean> = {
     inicio: true,
     partida: !!Number(r.partida),
     huevo: !!Number(r.huevo),
-    sobres: Number(r.sobres) >= SQUAD_SLOT_PACKS,
-    nivel: levelFor(xp) >= SQUAD_SLOT_LEVEL,
+    nivel: level >= SQUAD_SLOT_LEVEL,
+    maestro: level >= SQUAD_SLOT_MASTER,
   };
-  return SQUAD_SLOTS.map((s) => ({ ...s, open: done[s.id] }));
+  // Lo que se abre no se vuelve a cerrar (aunque luego bajes de nivel por no estudiar)
+  const have = new Set(kept.map((k) => k.code.slice(6)));
+  const fresh = SQUAD_SLOTS.filter((s) => s.id !== "inicio" && done[s.id] && !have.has(s.id));
+  if (fresh.length) {
+    const add = db.prepare("INSERT INTO vm_unlocks (user_id, code, seen_at) VALUES (?, ?, datetime('now')) ON CONFLICT DO NOTHING");
+    await Promise.all(fresh.map((s) => add.run(userId, `hueco:${s.id}`)));
+  }
+  return SQUAD_SLOTS.map((s) => ({ ...s, open: done[s.id] || have.has(s.id) }));
 }
 
 /** Cuántos huecos tiene abiertos en su equipo. */
