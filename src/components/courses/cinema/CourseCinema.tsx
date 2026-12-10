@@ -12,7 +12,8 @@ import WatchlistButton from "@/components/courses/cinema/WatchlistButton";
 import { levelName } from "@/lib/rewards/levels";
 import WarmImages from "@/components/ui/WarmImages";
 import Cover from "@/components/ui/Cover";
-import AppCircles, { APPS_SHELF, isAppsShelf } from "@/components/courses/AppCircles";
+import AppCircles from "@/components/courses/AppCircles";
+import { APPS_SHELF, isAppsShelf } from "@/lib/courses/apps";
 
 type Course = CourseCard & CinemaExtra;
 
@@ -124,7 +125,7 @@ export default function CourseCinema({
         {apps.length > 0 && (
           <section className="px-6 md:px-10">
             <h2 className="mb-4 text-[20px] font-bold tracking-tight text-white md:text-[22px]">{APPS_SHELF}</h2>
-            <AppCircles apps={apps} dark hrefOf={(id) => `/classroom?serie=${id}`} />
+            <AppCircles apps={apps} dark hrefBase="/classroom?serie=" />
           </section>
         )}
 

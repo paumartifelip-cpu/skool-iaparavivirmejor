@@ -11,7 +11,8 @@ import { EyeOffIcon, LockIcon } from "@/components/ui/icons";
 import CoursePreview from "@/components/courses/CoursePreview";
 import WarmImages from "@/components/ui/WarmImages";
 import Cover from "@/components/ui/Cover";
-import AppCircles, { APPS_SHELF, isAppsShelf } from "@/components/courses/AppCircles";
+import AppCircles from "@/components/courses/AppCircles";
+import { APPS_SHELF, isAppsShelf } from "@/lib/courses/apps";
 
 type Item = Course & { locked: boolean };
 type Filter = "todos" | "curso" | "nuevo" | "hecho";
