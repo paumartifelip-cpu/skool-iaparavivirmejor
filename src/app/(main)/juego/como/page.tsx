@@ -45,7 +45,6 @@ import {
   PRIZE,
   QUESTION_MS,
   QUESTIONS,
-  REPEAT_COINS,
   RESCUE_HOURS,
   REVENGE_HOURS,
   SHARE_DAILY,
@@ -336,7 +335,6 @@ export default async function ComoPage() {
             [`Cofre gratis (cada ${CHEST_HOURS} h)`, `${chestCoins.min}–${chestCoins.max} (o un sobre, o un personaje)`],
             ["Cofre de las misiones del día", `${DAILY_CHEST.min}–${DAILY_CHEST.big}`],
             ["Misión de la semana", `+${WEEKLY_REWARD}`],
-            ["Personaje repetido en un sobre", TIER_ORDER.map((t) => `${TIERS[t].name} ${REPEAT_COINS[t]}`).join(" · ")],
             ["Subir de nivel", "Premio del nivel (ver Pasaporte)"],
             ["Primeros pasos", "Premio de cada paso"],
             ["Cromos del álbum y ciudades", "Cada día (ver más abajo)"],
@@ -371,7 +369,7 @@ export default async function ComoPage() {
               Si abres <B>{PITY} sobres seguidos</B> sin Oro, el siguiente trae un Oro seguro.
             </>,
             "El sobre dorado siempre trae un Oro.",
-            "Si te sale uno que ya tienes, te lo cambian por monedas al momento.",
+            "Si te sale uno que ya tienes, se guarda como repetido: en Juego › Puzles lo fusionas en uno mejor.",
             "Los personajes con Suerte hacen que salgan más Plata y Oro.",
             "Sobres gratis: cada victoria en el mapa, la primera lección de cada día, el cofre, los Primeros pasos, los niveles del pasaporte, los continentes y el trofeo del mes.",
           ]}
