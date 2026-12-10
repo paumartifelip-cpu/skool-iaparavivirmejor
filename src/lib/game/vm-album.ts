@@ -3,7 +3,7 @@ import { db, tx } from "@/lib/core/db";
 import { UserError } from "@/lib/core/errors";
 import { dayKey } from "@/lib/game/game";
 import { powersOf } from "@/lib/game/vm";
-import { ALBUM_MAX_DAYS, albumCoins } from "@/lib/game/vm-rules";
+import { ALBUM_DAY_MAX, ALBUM_MAX_DAYS, albumCoins } from "@/lib/game/vm-rules";
 
 /**
  * El álbum da monedas (docs/juego-vuelta-al-mundo.md, 5.1): cada personaje de curso que tienes da unas monedas al día
@@ -25,7 +25,8 @@ export async function albumPending(userId: string) {
     db.prepare("SELECT day FROM vm_album_claim WHERE user_id = ?").get(userId) as Promise<{ day: string } | undefined>,
     powersOf(userId),
   ]);
-  const base = rows.reduce((n, r) => n + albumCoins(r.lessons, !!r.holo), 0);
+  // Con tope: salen cursos nuevos cada semana y el álbum no puede crecer sin fin
+  const base = Math.min(ALBUM_DAY_MAX, rows.reduce((n, r) => n + albumCoins(r.lessons, !!r.holo), 0));
   const iman = powers.iman?.value ?? 0;
   const perDay = Math.round(base * (1 + iman / 100));
   const days = Math.min(ALBUM_MAX_DAYS, Math.max(0, daysBetween(last?.day ?? yesterday(), dayKey())));

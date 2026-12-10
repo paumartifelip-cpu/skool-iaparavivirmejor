@@ -490,6 +490,14 @@ export const ALBUM_BANDS = [
 export const albumCoins = (lessons: number, holo: boolean) => (ALBUM_BANDS.find((b) => lessons <= b.upTo)?.coins ?? 1) * (holo ? 2 : 1);
 /** Se guardan como mucho 3 días: hay que venir a recogerlas. */
 export const ALBUM_MAX_DAYS = 3;
+/**
+ * Tope de monedas del álbum al día (antes del Imán). Salen cursos nuevos cada semana: sin tope, el álbum acabaría dando
+ * más que todo el juego junto y las monedas dejarían de valer. Con el tope, los cromos nuevos siguen sumando hasta llegar a él.
+ */
+export const ALBUM_DAY_MAX = 50;
+/** Como mucho, tantos sobres por terminar cursos en una semana (de lunes a domingo). Los que pasen, en monedas. */
+export const COURSE_PACKS_WEEK = 3;
+export const COURSE_PACK_COINS = 50;
 
 /** Lo que se abre poco a poco (9.1). */
 export type UnlockId = "libres" | "racha" | "tienda" | "retos" | "personajes" | "social";

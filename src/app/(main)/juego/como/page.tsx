@@ -16,6 +16,9 @@ import {
   SEASON_START,
   ACTIVE_DAYS,
   ALBUM_BANDS,
+  ALBUM_DAY_MAX,
+  COURSE_PACK_COINS,
+  COURSE_PACKS_WEEK,
   ALBUM_MAX_DAYS,
   ATTACKS_PER_DAY,
   BIG_PACK,
@@ -419,7 +422,7 @@ export default async function ComoPage() {
             "Si te sale uno que ya tienes, se guarda como repetido: en Juego › Puzles lo fusionas en uno mejor.",
             "Los personajes con Suerte hacen que salgan más Plata y Oro.",
             "Las ⭐ estrellas (los mejores de cada forma) salen 3 veces menos que los demás. Lo seguro es ahorrar y comprarlas en la tienda.",
-            `Sobres gratis: la semana activa (lecciones ${ACTIVE_WEEK_DAYS} días de la semana), los Primeros pasos, los cursos que terminas, los huevos de la racha, los niveles del pasaporte, los continentes, los logros, a veces el cofre y las temporadas.`,
+            `Sobres gratis: la semana activa (lecciones ${ACTIVE_WEEK_DAYS} días de la semana), los Primeros pasos, los cursos que terminas (1 o 2 según el curso, como mucho ${COURSE_PACKS_WEEK} a la semana; los que pasen, ${COURSE_PACK_COINS} monedas cada uno), los huevos de la racha, los niveles del pasaporte, los continentes, los logros, a veces el cofre y las temporadas.`,
             "Los personajes llegan poco a poco, para que tengas tiempo de conocerlos y encariñarte con tu equipo.",
           ]}
         />
@@ -587,7 +590,7 @@ export default async function ComoPage() {
           ])}
         />
         <p className="text-white/55">
-          El cromo se vuelve dorado cuando apruebas el curso entero. Lo que ganan se guarda como mucho {ALBUM_MAX_DAYS} días y se recoge en el álbum (no en el juego). Los personajes del juego con Imán hacen que el álbum dé más.
+          El cromo se vuelve dorado cuando apruebas el curso entero. Entre todos dan como mucho <B>{ALBUM_DAY_MAX} monedas al día</B> (salen cursos nuevos cada semana, y así las monedas siguen valiendo). Lo que ganan se guarda como mucho {ALBUM_MAX_DAYS} días y se recoge en el álbum (no en el juego). Los personajes del juego con Imán hacen que el álbum dé más, también por encima del tope.
         </p>
       </Section>
 

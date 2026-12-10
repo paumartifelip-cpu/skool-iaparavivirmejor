@@ -16,6 +16,7 @@ import { tryHoloCard } from "@/lib/rewards/holo";
 import { createSession, destroySession, requireAdmin, requireUser } from "@/lib/auth/auth";
 import { hashPassword, needsRehash, verifyPassword } from "@/lib/auth/password";
 import { copiesOf } from "@/lib/courses/copies";
+import { COURSE_PACK_COINS, COURSE_PACKS_WEEK } from "@/lib/game/vm-rules";
 
 const DUMMY_HASH = hashPassword("contraseña-que-nadie-usa");
 
@@ -433,14 +434,25 @@ async function courseReward(userId: string, courseId: string): Promise<CoursePac
       .get(userId, courseId) as { difficulty: number; bonus_coins: number; total: number; done: number } | undefined;
   if (!p || !p.total || p.done < p.total) return null;
   if (await db.prepare("SELECT 1 FROM vm_packs WHERE user_id = ? AND source = 'curso' AND substr(ref, 1, ?) = ? LIMIT 1").get(userId, courseId.length + 1, `${courseId}:`)) return null;
+  if (await db.prepare("SELECT 1 FROM coin_ledger WHERE user_id = ? AND kind = 'curso' AND ref = ?").get(userId, `${courseId}:extra`)) return null;
   const d = difficultyOf(p.difficulty, p.total);
+  let packs = 0;
+  let extra = 0;
   await tx(async () => {
-        for (let i = 1; i <= d.packs; i++) await givePack(userId, "curso", `${courseId}:${i}`);
+        // Tope semanal de sobres por cursos (salen cursos nuevos cada semana): los que pasen, en monedas
+        const week = (await db
+          .prepare("SELECT COUNT(*)::int AS n FROM vm_packs WHERE user_id = ? AND source = 'curso' AND created_at::timestamp >= date_trunc('week', now() AT TIME ZONE 'UTC')")
+          .get(userId)) as { n: number };
+        packs = Math.min(d.packs, Math.max(0, COURSE_PACKS_WEEK - week.n));
+        extra = (d.packs - packs) * COURSE_PACK_COINS;
+        for (let i = 1; i <= packs; i++) await givePack(userId, "curso", `${courseId}:${i}`);
+        if (extra)
+          await db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'curso', ?, 'Curso terminado (tope de sobres de la semana)') ON CONFLICT DO NOTHING").run(userId, extra, `${courseId}:extra`);
         // Monedas extra que el admin le haya puesto al curso
         if (p.bonus_coins > 0)
           await db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'curso', ?, 'Premio por terminar un curso') ON CONFLICT DO NOTHING").run(userId, p.bonus_coins, courseId);
       });
-  return { packs: d.packs, difficulty: d.name, coins: p.bonus_coins };
+  return { packs, difficulty: d.name, coins: p.bonus_coins + extra };
 }
 
 /** Si el usuario ha completado todas las lecciones publicadas del curso, le da su cromo (una sola vez). */
