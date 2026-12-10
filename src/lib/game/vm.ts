@@ -32,6 +32,7 @@ import {
   SQUAD_SLOTS,
   type SquadSlotId,
   MAX_DAMAGE,
+  LEADER_GAP,
   maxDef,
   worldScale,
   MAX_NOTICES_PER_DAY,
@@ -1149,6 +1150,14 @@ export function cutOption(user: Who, attackId: string, side: "a" | "d", idx: num
   });
 }
 
+/** ¿El equipo atacado va primero en el mapa y le saca al equipo atacante LEADER_GAP países o más? */
+async function leaderGap(attacker: string, defender: string) {
+  const rows = (await db.prepare("SELECT team, COUNT(*) AS n FROM vm_countries GROUP BY team").all()) as { team: string; n: number }[];
+  const count = (t: string) => Number(rows.find((r) => r.team === t)?.n ?? 0);
+  const top = Math.max(0, ...rows.map((r) => Number(r.n)));
+  return count(defender) === top && count(defender) - count(attacker) >= LEADER_GAP;
+}
+
 async function damageOf(a: AttackRow): Promise<number> {
   const p = JSON.parse(a.powers || "{}") as Powers;
   let d = 1 + pv(p, "golpe");
@@ -1345,6 +1354,9 @@ async function applyReto(a: AttackRow, won: boolean, defenderUser: string | null
   if (!own || own.team !== a.defender_team) effect = "El país cambió de dueño: no cambia nada en el mapa";
   else if (won) {
     damage = await damageOf(a);
+    // Contra el líder: si el equipo atacado va primero y os saca LEADER_GAP países o más, la victoria cuenta 1 más
+    const leader = await leaderGap(a.team, own.team);
+    if (leader) damage = Math.min(MAX_DAMAGE, damage + 1);
     // La Muralla puede dejar la defensa hasta WALL_OVER por encima del máximo
     const left = Math.min(own.defense ?? 0, maxDef(a.country, BY_ID.get(a.country)!.t, await scaleNow()) + WALL_OVER) - damage;
     if (left <= 0) {

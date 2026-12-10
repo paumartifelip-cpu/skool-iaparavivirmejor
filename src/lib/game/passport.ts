@@ -62,6 +62,7 @@ export async function claimLevels(user: { id: string; role: string }, which: num
   const todo = view.levels.filter((l) => l.state === "listo" && (which === "todos" || l.level === which));
   if (!todo.length) {
     const l = view.levels.find((x) => x.level === which);
+    if (which === "todos") throw new UserError("Ahora no tienes premios por recoger. Sube de nivel y vuelve.");
     throw new UserError(!l ? "Ese nivel no existe." : l.state === "recogido" ? "Este premio ya lo has recogido." : `Aún no has llegado al ${levelLabel(l.level)}.`);
   }
   const got: string[] = [];

@@ -21,6 +21,8 @@ export type CardView = {
   kind: AbilityKind;
   text: string;
   beatenBy: string | null;
+  /** Cuánto vale de verdad (precio de su forma y fuerza): elige el mejor de cada habilidad. */
+  worth?: number;
 };
 
 type Owned = "todos" | "tengo" | "faltan";
@@ -77,14 +79,14 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
   const recommended = useMemo(() => {
     const out: string[] = [];
     const used = new Set<string>();
-    for (const c of mine) {
+    for (const c of [...mine].sort((a, b) => (b.worth ?? 0) - (a.worth ?? 0) || byBest(a, b))) {
       if (used.has(c.ability)) continue;
       used.add(c.ability);
       out.push(c.id);
       if (out.length === size) break;
     }
     return out;
-  }, [mine]);
+  }, [mine, size]);
   const isRecommended = recommended.length > 0 && recommended.length === squad.length && recommended.every((id) => inTeam.has(id));
 
   useEffect(() => {

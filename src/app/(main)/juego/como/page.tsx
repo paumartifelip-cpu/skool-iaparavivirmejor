@@ -42,6 +42,7 @@ import {
   LEVEL_FRAMES,
   LEVEL_MAX,
   MAX_DAMAGE,
+  LEADER_GAP,
   MAX_DEF,
   MAX_EXTRA_BUY,
   MAX_OPEN_RETOS,
@@ -262,7 +263,7 @@ export default async function ComoPage() {
             "Cada país pide un número de victorias para ser vuestro. Las victorias de todo tu equipo se suman. Cuando llegáis al número, el país es vuestro.",
             "Al tocar un país ves cuántas victorias lleva tu equipo y cuántas faltan.",
             <>
-              Una victoria normal cuenta como 1. Algunas habilidades (Golpe, Doble, Dado, Revancha) hacen que cuente más, pero nunca más de {MAX_DAMAGE}.
+              Una victoria normal cuenta como 1. Algunas habilidades (Golpe, Doble, Dado, Revancha) hacen que cuente más, pero nunca más de {MAX_DAMAGE}. <B>Contra el líder:</B> si retas un país del equipo que va primero en el mapa y os saca {LEADER_GAP} países o más, cada victoria cuenta 1 más. Así ningún equipo se escapa solo.
             </>,
             "Quien da la victoria que completa el país se lleva el premio del golpe final.",
           ]}
@@ -521,7 +522,7 @@ export default async function ComoPage() {
             [`Compartir una publicación fuera (hasta ${SHARE_DAILY} al día)`, XP.share],
           ]}
         />
-        <p>Cada nivel cuesta un poco más que el anterior, pero ninguno cuesta más de <B>{LEVEL_COST_CAP} Paúntos</B> (pasa a partir del nivel 38 o así). Lo que hace falta para llegar a algunos niveles:</p>
+        <p>Cada nivel cuesta un poco más que el anterior, pero ninguno cuesta más de <B>{LEVEL_COST_CAP} Paúntos</B> (pasa a partir del nivel 47). Hasta el 25 se sube rápido; desde ahí cuesta más: con constancia, el nivel 50 llega en unos meses y el 100 es para los que no fallan casi nunca. Lo que hace falta para llegar a algunos niveles:</p>
         <Table head={["Nivel", "Paúntos en total"]} rows={[2, 5, 10, 25, 50, 75, 100].map((L) => [L, n(levelXp(L))])} />
         <p>Cada nivel trae un premio. Siempre algo distinto:</p>
         <List

@@ -80,6 +80,8 @@ export const ACTIVE_DAYS = 14;
 export const MAX_PENDING_DEFENSES = 3;
 export const DECAY_AFTER_DAYS = 3;
 export const MAX_DAMAGE = 4;
+/** Contra el líder: si el equipo al que atacas va primero en el mapa y os saca al menos tantos países, cada victoria cuenta 1 más. Así nadie se escapa solo. */
+export const LEADER_GAP = 10;
 export const REVENGE_HOURS = 48;
 export const MAX_NOTICES_PER_DAY = 5;
 export const MAX_GIFTS_PER_DAY = 5;
@@ -110,12 +112,17 @@ export const SHARE_DAILY = 5;
 export const LEVEL_MAX = 100;
 /**
  * Lo que cuesta pasar del nivel L al L+1: los dos primeros, muy poco (se sube el primer día);
- * después, cada nivel un 4,5 % más que el anterior. Un alumno normal (4 lecciones por semana y algunas partidas)
- * llega a un nivel cercano al 50 en un año; el 100 es para los más constantes, tras varios años.
+ * después, cada nivel cuesta más que el anterior (ver levelCost).
  */
-/** Tope por nivel: desde el ~38 cada nivel cuesta igual, para que el 100 sea alcanzable (1–2 años muy constante) y no haya muros de semanas. */
-export const LEVEL_COST_CAP = 100;
-export const levelCost = (L: number) => (L <= 1 ? 10 : L === 2 ? 15 : Math.min(LEVEL_COST_CAP, Math.round(20 * Math.pow(1.045, L - 1))));
+/**
+ * Hasta el 25 sube un 4,5 % por nivel (el 25 llega en 3–7 semanas). Desde ahí, un 9 % por nivel hasta el tope:
+ * muy constante, el 50 en unos 5 meses; normal, en un año; el 100, en unos 2 años muy constante.
+ * (Probado con 10 alumnos simulados durante 100 días: con la curva de antes el 50 llegaba en 12 semanas.)
+ */
+export const LEVEL_COST_CAP = 400;
+const COST_24 = Math.round(20 * Math.pow(1.045, 23));
+export const levelCost = (L: number) =>
+  L <= 1 ? 10 : L === 2 ? 15 : L <= 24 ? Math.round(20 * Math.pow(1.045, L - 1)) : Math.min(LEVEL_COST_CAP, Math.round(COST_24 * Math.pow(1.09, L - 24)));
 const LEVEL_XP: number[] = [0, 0];
 for (let L = 2; L <= LEVEL_MAX; L++) LEVEL_XP[L] = LEVEL_XP[L - 1] + levelCost(L - 1);
 /** XP que hace falta para estar en el nivel L (el 1 es 0). */

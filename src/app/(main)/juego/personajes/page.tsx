@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { activeSquadOf, ensureMember, myCards, powersOf, squadSlotsOf } from "@/lib/game/vm";
 import { pendingIntros } from "@/lib/game/vm-cards";
-import { ABILITIES, abilityText, EXCLUSIVE_IDS, GAME_CHAR, MAX_ACTIVE_CARDS } from "@/lib/game/vm-rules";
+import { ABILITIES, abilityText, EXCLUSIVE_IDS, GAME_CHAR, MAX_ACTIVE_CARDS, priceOf } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Personajes" };
 
@@ -41,6 +41,8 @@ export default async function PersonajesPage() {
         ability: ABILITIES[g.ability].name,
         kind: ABILITIES[g.ability].kind,
         text: abilityText(g.ability, g.value),
+        // Para el equipo recomendado: el más fuerte de cada habilidad (precio y luego fuerza)
+        worth: priceOf(g) * 100 + g.value,
         // Si tienes otro EQUIPADO con la misma habilidad más fuerte, cuenta ese
         beatenBy: activeIds.includes(c.id) && best && best.card !== c.name && best.value > g.value ? best.card : null,
       };
