@@ -66,6 +66,11 @@ export async function eggStateOf(userId: string): Promise<EggVisualState> {
   // Si hoy justo se completó un huevo (remaining === 0), mostramos ese huevo recién abierto (fase 9)
   if (current.daysInEgg === 0 && hatched.length > 0) {
     const last = hatched[hatched.length - 1];
+    // Si ya ha abierto el premio, no se queda mirando el cascarón roto: ya tiene su huevo nuevo
+    const left = (await db
+      .prepare("SELECT COUNT(*) AS n FROM vm_packs WHERE user_id = ? AND ref LIKE ? AND opened_at IS NULL")
+      .get(userId, `huevo:${runStart}:${last.k}:%`)) as { n: number };
+    if (Number(left.n) === 0) return { stage: 0, scale: 0.76, daysInEgg: 0, hatchedToday: null, fresh: true };
     const scale = Math.min(1.16, 0.78 + last.target * 0.022);
     return { stage: 9, scale, daysInEgg: last.target, hatchedToday: last.reward };
   }

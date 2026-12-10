@@ -11,6 +11,7 @@ import { EyeOffIcon, LockIcon } from "@/components/ui/icons";
 import CoursePreview from "@/components/courses/CoursePreview";
 import WarmImages from "@/components/ui/WarmImages";
 import Cover from "@/components/ui/Cover";
+import AppCircles, { APPS_SHELF, isAppsShelf } from "@/components/courses/AppCircles";
 
 type Item = Course & { locked: boolean };
 type Filter = "todos" | "curso" | "nuevo" | "hecho";
@@ -58,6 +59,7 @@ export default function CourseConsole({
   const groups = useMemo(() => {
     const m = new Map<string, Item[]>();
     for (const c of shown) {
+      if (isAppsShelf(c.shelf)) continue; // las apps van aparte, al final
       const name = c.shelf?.trim() || "Biblioteca";
       (m.get(name) ?? m.set(name, []).get(name)!).push(c);
     }
@@ -65,6 +67,7 @@ export default function CourseConsole({
       .map(([name, items]) => ({ name, items }))
       .sort((a, b) => (isLiveShelf(b.name) ? 1 : 0) - (isLiveShelf(a.name) ? 1 : 0));
   }, [shown]);
+  const apps = shown.filter((c) => isAppsShelf(c.shelf));
   const hasLiveBlock = groups.length > 0 && isLiveShelf(groups[0].name);
   const finished = count("hecho");
 
@@ -225,6 +228,20 @@ export default function CourseConsole({
               </section>
             );
           })}
+          {apps.length > 0 && (
+            <section id="apps" className="scroll-mt-24">
+              <div className="mb-6 flex items-end justify-between gap-4 border-b border-black/[.08] pb-3">
+                <div>
+                  <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-mute">Herramientas</p>
+                  <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">{APPS_SHELF}</h2>
+                </div>
+                <span className="pb-1 text-[14px] text-mute">
+                  {apps.length} {apps.length === 1 ? "app" : "apps"}
+                </span>
+              </div>
+              <AppCircles apps={apps} onOpen={(id) => open(apps.find((a) => a.id === id)!)} />
+            </section>
+          )}
         </div>
       )}
 

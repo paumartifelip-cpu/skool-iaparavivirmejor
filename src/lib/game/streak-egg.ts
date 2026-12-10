@@ -55,9 +55,17 @@ export type EggVisualState = {
   daysInEgg: number;
   /** Si se ha abierto hoy, revela qué tipo de huevo era y qué premio dio. */
   hatchedToday: EggReward | null;
+  /** Recién estrenado: el anterior se abrió hoy y su premio ya está abierto. */
+  fresh?: boolean;
 };
 
-export function eggStageCopy(stage: EggStage, daysInEgg: number): { title: string; subtitle: string } {
+export function eggStageCopy(stage: EggStage, daysInEgg: number, fresh?: boolean): { title: string; subtitle: string } {
+  if (fresh) {
+    return {
+      title: "¡Huevo nuevo!",
+      subtitle: "Ya abriste el anterior. Este empieza a crecer mañana con tu racha: nadie sabe cuánto tardará en romperse.",
+    };
+  }
   if (stage === 9) {
     return {
       title: "¡El huevo se ha abierto!",

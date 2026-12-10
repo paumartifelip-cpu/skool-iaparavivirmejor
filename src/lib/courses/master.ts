@@ -183,7 +183,12 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
       title: masterCourseTitle(id) ?? courseById.get(id)?.title,
     }));
     const subjects = build(defs, seq + 1);
-    const summary = shelf === "Biblioteca" ? "Todo lo demás para seguir aprendiendo: comunidad, finanzas, bienestar y herramientas." : "";
+    const summary =
+      shelf === "Biblioteca"
+        ? "Todo lo demás para seguir aprendiendo: comunidad, finanzas, bienestar y herramientas."
+        : /^apps?$/i.test(shelf)
+          ? "Las aplicaciones de la escuela: cómo usar cada una en tu día a día."
+          : "";
     if (subjects.length) {
       seq++;
       out.push({ roman: roman(seq), title: shelf, summary, subjects });

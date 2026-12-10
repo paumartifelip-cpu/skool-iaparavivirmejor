@@ -507,7 +507,7 @@ export default async function ComoPage() {
             <>
               <B>El huevo misterioso.</B> Cada día de racha tu huevo crece un poco más y van apareciendo grietas, pero nunca sabes cuántos días exactos le faltan.
               A veces se abre pronto siendo pequeño ({EGG_REWARDS.pequeno.rewardText}), otras veces crece más ({EGG_REWARDS.grande.rewardText}) y cuando aguanta mucho y se hace gigante esconde un premio épico ({EGG_REWARDS.gigante.rewardText}).
-              Si rompes la racha antes de que se abra, pierdes el progreso de incubación y empiezas con otro huevo. Lo ves en Objetivos › Racha.
+              Si rompes la racha antes de que se abra, pierdes el progreso de incubación y empiezas con otro huevo. En cuanto abres el premio de un huevo, ya te sale el siguiente. Lo ves en Objetivos › Racha.
             </>,
           ]}
         />

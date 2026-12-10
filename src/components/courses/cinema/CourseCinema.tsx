@@ -12,6 +12,7 @@ import WatchlistButton from "@/components/courses/cinema/WatchlistButton";
 import { levelName } from "@/lib/rewards/levels";
 import WarmImages from "@/components/ui/WarmImages";
 import Cover from "@/components/ui/Cover";
+import AppCircles, { APPS_SHELF, isAppsShelf } from "@/components/courses/AppCircles";
 
 type Course = CourseCard & CinemaExtra;
 
@@ -56,7 +57,9 @@ export default function CourseCinema({
 
   // Filas por nombre de «fila» (editable en cada curso); sin nombre, se agrupan solas.
   const shelves = new Map<string, Course[]>();
+  const apps = courses.filter((c) => isAppsShelf(c.shelf));
   for (const c of courses) {
+    if (isAppsShelf(c.shelf)) continue; // las apps van aparte, al final
     const name = c.shelf?.trim() || (isPath(c.title) ? PATH_SHELF : DEFAULT_SHELF);
     shelves.set(name, [...(shelves.get(name) ?? []), c]);
   }
@@ -117,6 +120,13 @@ export default function CourseCinema({
             ))}
           </CinemaRow>
         ))}
+
+        {apps.length > 0 && (
+          <section className="px-6 md:px-10">
+            <h2 className="mb-4 text-[20px] font-bold tracking-tight text-white md:text-[22px]">{APPS_SHELF}</h2>
+            <AppCircles apps={apps} dark hrefOf={(id) => `/classroom?serie=${id}`} />
+          </section>
+        )}
 
         {finished.length > 0 && (
           <CinemaRow title="Vuelve a verlas">

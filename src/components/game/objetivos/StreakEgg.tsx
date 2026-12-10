@@ -19,8 +19,8 @@ const STAGE_IMG: Record<EggStage, string> = {
  * A veces se abre rápido (pequeño) y a veces crece muchísimo antes de romperse (gigante, premio épico).
  */
 export default function StreakEgg({ state, hatchedCount }: { state: EggVisualState; hatchedCount: number }) {
-  const { stage, scale, daysInEgg, hatchedToday } = state;
-  const copy = eggStageCopy(stage, daysInEgg);
+  const { stage, scale, daysInEgg, hatchedToday, fresh } = state;
+  const copy = eggStageCopy(stage, daysInEgg, fresh);
   const wobble = stage >= 6 && stage <= 8;
 
   return (
@@ -36,7 +36,9 @@ export default function StreakEgg({ state, hatchedCount }: { state: EggVisualSta
               ? `Se abrió tras ${daysInEgg} ${daysInEgg === 1 ? "día" : "días"} de incubación`
               : daysInEgg > 0
                 ? `Incubando (${daysInEgg} ${daysInEgg === 1 ? "día" : "días"})`
-                : "Esperando el primer día de racha"}
+                : fresh
+                  ? "Recién puesto · empieza mañana"
+                  : "Esperando el primer día de racha"}
           </p>
         </div>
         <div className="rounded-2xl bg-[#fff6ec] px-4 py-2.5 text-right ring-1 ring-[#e8590c]/15">
