@@ -30,7 +30,7 @@ const ring = (t: Tier) =>
       ? "ring-2 ring-[#c9d4e2]/70"
       : "ring-1 ring-white/15";
 
-const POS = "50% 14%";
+const POS = "50% 30%";
 
 /** Mis personajes: equipo activo de 3 titulares (grandes y con drag & drop) y colección completa. */
 export default function VmCards({ cards, activeIds }: { cards: CardView[]; activeIds: string[] }) {
@@ -152,22 +152,22 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
   }
 
   return (
-    <div className="space-y-10">
-      {/* Equipo activo de 3 personajes (grandes + drag & drop) */}
-      <section className="rounded-[30px] bg-white/[.045] p-5 ring-1 ring-white/12 sm:p-7">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[.2em] text-[#5eb0ff]">Equipo activo</p>
-            <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">
-              Tus {MAX_ACTIVE_CARDS} titulares ({activeCards.length}/{MAX_ACTIVE_CARDS})
+    <div className="space-y-6">
+      {/* Equipo activo de 3 personajes (caben enteros al entrar + drag & drop) */}
+      <section className="rounded-[24px] bg-white/[.045] p-4 ring-1 ring-white/12 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-baseline gap-2.5">
+            <span className="text-[11px] font-semibold uppercase tracking-[.18em] text-[#5eb0ff]">Equipo activo</span>
+            <h2 className="text-[17px] font-semibold tracking-[-0.02em]">
+              {activeCards.length}/{MAX_ACTIVE_CARDS} titulares
             </h2>
           </div>
-          <p className="text-[13.5px] text-white/60">
-            Arrastra un personaje aquí para equiparlo, o sácalo fuera para quitarlo.
+          <p className="text-[12.5px] text-white/55">
+            Arrastra un personaje aquí para equiparlo, o sácalo abajo para quitarlo.
           </p>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div className="mx-auto mt-3.5 grid max-w-[620px] grid-cols-3 gap-3 sm:gap-4">
           {Array.from({ length: MAX_ACTIVE_CARDS }, (_, idx) => {
             const c = activeCards[idx];
             const isOver = overSlot === idx;
@@ -186,20 +186,20 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
                     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverSlot((s) => (s === idx ? null : s));
                   }}
                   onDrop={(e) => dropOnSlot(e, idx)}
-                  className={`flex min-h-[280px] flex-col items-center justify-center rounded-[26px] border-2 border-dashed p-6 text-center transition duration-200 sm:min-h-[340px] ${
+                  className={`flex min-h-[215px] flex-col items-center justify-center rounded-[20px] border-2 border-dashed p-3 text-center transition duration-200 sm:min-h-[245px] ${
                     isOver
-                      ? "scale-[1.02] border-[#0a72ef] bg-[#0a72ef]/20 text-white shadow-[0_0_40px_-8px_rgba(10,114,239,.75)]"
+                      ? "scale-[1.02] border-[#0a72ef] bg-[#0a72ef]/20 text-white shadow-[0_0_32px_-8px_rgba(10,114,239,.75)]"
                       : drag?.from === "bench"
                         ? "border-[#5eb0ff]/60 bg-[#0a72ef]/10 text-white/85"
                         : "border-white/15 bg-white/[.02] text-white/45"
                   }`}
                 >
-                  <span className="grid h-14 w-14 place-items-center rounded-full bg-white/[.06] text-[24px] ring-1 ring-white/10">
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-white/[.06] text-[18px] ring-1 ring-white/10">
                     {isOver ? "✨" : "+"}
                   </span>
-                  <span className="mt-3 text-[16px] font-semibold text-white/80">Titular {idx + 1} libre</span>
-                  <span className="mt-1 max-w-[200px] text-[13px] text-white/50">
-                    {isOver ? "Suelta aquí para equiparlo" : "Arrastra un personaje desde abajo o tócalo"}
+                  <span className="mt-2 text-[13px] font-semibold text-white/80">Hueco {idx + 1}</span>
+                  <span className="mt-0.5 text-[11.5px] text-white/50">
+                    {isOver ? "Suelta aquí" : "Arrastra o toca"}
                   </span>
                 </div>
               );
@@ -220,16 +220,16 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
                   if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverSlot((s) => (s === idx ? null : s));
                 }}
                 onDrop={(e) => dropOnSlot(e, idx)}
-                className={`group relative flex cursor-grab flex-col overflow-hidden rounded-[26px] bg-white/[.06] p-3.5 transition duration-200 active:cursor-grabbing ${ring(c.tier)} ${
+                className={`group relative flex cursor-grab flex-col overflow-hidden rounded-[20px] bg-white/[.06] p-2 transition duration-200 active:cursor-grabbing sm:p-2.5 ${ring(c.tier)} ${
                   isOver
-                    ? "scale-[1.02] bg-[#0a72ef]/20 ring-2 ring-[#0a72ef] shadow-[0_0_40px_-8px_rgba(10,114,239,.8)]"
+                    ? "scale-[1.02] bg-[#0a72ef]/20 ring-2 ring-[#0a72ef] shadow-[0_0_32px_-8px_rgba(10,114,239,.8)]"
                     : drag && !isDraggingThis
                       ? "ring-2 ring-[#5eb0ff]/45"
                       : ""
                 } ${isDraggingThis ? "scale-95 opacity-45" : ""}`}
               >
-                {/* Retrato grande del titular */}
-                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[20px] bg-white/[.05]">
+                {/* Retrato compacto pero más grande que la colección */}
+                <div className="relative h-[145px] w-full overflow-hidden rounded-[14px] bg-white/[.05] sm:h-[185px]">
                   <button
                     type="button"
                     onClick={() => setSel(c.id)}
@@ -241,18 +241,18 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
                         src={c.image}
                         alt={c.name}
                         fill
-                        sizes="(max-width: 640px) 90vw, 320px"
+                        sizes="(max-width: 640px) 32vw, 200px"
                         unoptimized
                         draggable={false}
                         className="object-cover transition duration-500 group-hover:scale-105"
                         style={{ objectPosition: POS }}
                       />
                     )}
-                    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                   </button>
 
-                  <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white/90 backdrop-blur-sm ring-1 ring-white/15">
-                    Titular {idx + 1}
+                  <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/90 backdrop-blur-sm ring-1 ring-white/15">
+                    #{idx + 1}
                   </span>
 
                   <button
@@ -264,30 +264,29 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
                     }}
                     title="Quitar del equipo activo"
                     aria-label={`Quitar a ${c.name}`}
-                    className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-black/65 text-[18px] leading-none text-white/85 backdrop-blur-sm ring-1 ring-white/20 transition hover:bg-[#ff453a] hover:text-white disabled:opacity-40"
+                    className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/65 text-[15px] leading-none text-white/85 backdrop-blur-sm ring-1 ring-white/20 transition hover:bg-[#ff453a] hover:text-white disabled:opacity-40"
                   >
                     ×
                   </button>
 
                   {isOver && drag && drag.id !== c.id && (
-                    <span className="pointer-events-none absolute inset-0 grid place-items-center bg-[#0a72ef]/45 text-[15px] font-bold text-white backdrop-blur-[2px]">
+                    <span className="pointer-events-none absolute inset-0 grid place-items-center bg-[#0a72ef]/45 text-[13px] font-bold text-white backdrop-blur-[2px]">
                       {drag.from === "slot" ? "⇄ Intercambiar" : "⇄ Sustituir"}
                     </span>
                   )}
                 </div>
 
-                {/* Datos del titular */}
-                <button type="button" onClick={() => setSel(c.id)} className="mt-3.5 min-w-0 px-1 text-left outline-none">
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[18px] font-semibold leading-tight text-white">{c.name}</span>
-                    <span className="shrink-0 text-[12px] font-semibold" style={{ color: TIERS[c.tier].color }}>
+                {/* Datos compactos del titular */}
+                <button type="button" onClick={() => setSel(c.id)} className="mt-2 min-w-0 px-0.5 text-left outline-none">
+                  <span className="flex items-center justify-between gap-1">
+                    <span className="truncate text-[13.5px] font-semibold leading-tight text-white sm:text-[14.5px]">{c.name}</span>
+                    <span className="shrink-0 text-[11px]" style={{ color: TIERS[c.tier].color }}>
                       {TIERS[c.tier].emoji}
                     </span>
                   </span>
-                  <span className="mt-1 block truncate text-[13.5px] font-semibold" style={{ color: KIND_COLOR[c.kind] }}>
+                  <span className="mt-0.5 block truncate text-[11.5px] font-semibold sm:text-[12px]" style={{ color: KIND_COLOR[c.kind] }}>
                     {KIND_EMOJI[c.kind]} {c.ability}
                   </span>
-                  <span className="mt-1 line-clamp-2 block text-[12.5px] leading-snug text-white/60">{sentence(c.text)}</span>
                 </button>
               </div>
             );

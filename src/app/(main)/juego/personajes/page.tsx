@@ -43,13 +43,12 @@ export default async function PersonajesPage() {
       };
     });
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
       <VmOverlays unlocks={[]} intros={intros} />
-      <div>
-        <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">Personajes</p>
-        <h1 className="mt-2 text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px]">Tus personajes</h1>
-        <p className="mt-3 max-w-[660px] text-[17px] text-white/60">
-          Equipa hasta <b className="text-white">{MAX_ACTIVE_CARDS} personajes activos</b> a la vez: solo cuentan sus habilidades y puedes cambiarlos cuando quieras según tu estrategia.
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-[30px] font-semibold leading-none tracking-[-0.03em] sm:text-[36px]">Tus personajes</h1>
+        <p className="text-[14px] text-white/60">
+          Equipa hasta <b className="text-white">{MAX_ACTIVE_CARDS} activos</b>: solo cuentan sus habilidades.
         </p>
       </div>
       <VmCards cards={cards} activeIds={activeIds} />
