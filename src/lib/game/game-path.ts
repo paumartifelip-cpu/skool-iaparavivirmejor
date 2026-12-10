@@ -17,8 +17,8 @@ export const PATH: Step[] = [
   { id: "mapa", emoji: "🌍", name: "Jugar", what: "Conquista países con tu equipo respondiendo preguntas de los cursos", href: "/juego", color: "#2f6bff" },
   { id: "pasaporte", emoji: "🛂", name: "Tu pasaporte", what: "Tu nivel del 01 al 100 y el premio de cada nivel", href: "/juego/pasaporte", color: "#c8a24a" },
   { id: "racha", emoji: "🔥", name: "La racha", what: "Cada día que aprendes o juegas, tu racha sube", href: "/juego/objetivos/racha", color: "#ff6b00" },
+  { id: "tienda", emoji: "🛒", name: "La tienda", what: "Abre sobres, compra personajes del juego y ventajas con tus monedas", href: "/juego/tienda", color: "#ffb400" },
   { id: "personajes", emoji: "🃏", name: "Mis personajes", what: "Equipa hasta 3 personajes activos con habilidades para el mapa", href: "/juego/personajes", color: "#bf5af2" },
-  { id: "tienda", emoji: "🛒", name: "La tienda", what: "Personajes del juego, sobres, el cofre gratis y más con tus monedas", href: "/juego/tienda", color: "#ffb400" },
   { id: "retos", emoji: "⚔️", name: "Retar a otros equipos", what: "Ataca países de otros equipos y róbaselos", href: "/juego", color: "#ff453a" },
   // Puzles: escondidos de momento (ya no hay copias repetidas que entregar). El código sigue en /juego/retos.
   { id: "ciudades", emoji: "🏙️", name: "Ciudades", what: "Compra ciudades en los países de tu equipo: dan monedas cada día", href: "/juego/ciudad", color: "#00c2a8" },
@@ -32,8 +32,8 @@ export type Reward = { coins?: number; packs?: number; card?: boolean };
 /** Los Primeros pasos, en orden. Cada uno enseña una sola cosa y abre la siguiente parte del juego. */
 export const GOALS: { id: GoalId; emoji: string; goal: string; how: string; href: string; go: string; reward: Reward; opens: StepId | null; need?: number }[] = [
   // Lo primero, jugar una vez (la bienvenida dice lo mismo: «toca un país»). El primer ataque es guiado y se gana seguro.
-  { id: "pais", emoji: "⚔️", goal: "Gana tu primer ataque", how: "Toca un país gris del mapa, pulsa Atacar y responde 3 preguntas. Este primero lo ganas seguro.", href: "/juego", go: "Jugar", reward: { card: true, packs: 1 }, opens: "personajes" },
-  { id: "sobre", emoji: "🎁", goal: "Abre tu sobre", how: "En Mis personajes, abre el sobre que te ha tocado.", href: "/juego/personajes", go: "Abrir", reward: { coins: 30 }, opens: "tienda" },
+  { id: "pais", emoji: "⚔️", goal: "Gana tu primer ataque", how: "Toca un país gris del mapa, pulsa Atacar y responde 3 preguntas. Este primero lo ganas seguro.", href: "/juego", go: "Jugar", reward: { card: true, packs: 1 }, opens: "tienda" },
+  { id: "sobre", emoji: "🎁", goal: "Abre tu sobre", how: "En la Tienda, abre el sobre que te ha tocado.", href: "/juego/tienda", go: "Abrir", reward: { coins: 30 }, opens: "personajes" },
   // Después, aprender: las preguntas del juego salen de las lecciones.
   { id: "primera", emoji: "📘", goal: "Haz tu primera lección", how: "Las preguntas del juego salen de los cursos: cuanto más aprendes, más aciertas. Empieza por la de «Tu siguiente paso», en Cursos.", href: "/classroom", go: "Aprender", reward: { coins: 20 }, opens: null },
   { id: "lecciones", emoji: "📘", goal: "Haz 3 lecciones", how: "Las preguntas del juego salen de los cursos: cuanto más aprendes, mejor juegas.", href: "/classroom", go: "Aprender", reward: { coins: 40 }, opens: "retos", need: 3 },

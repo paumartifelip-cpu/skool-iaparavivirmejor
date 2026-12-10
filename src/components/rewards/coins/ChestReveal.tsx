@@ -227,7 +227,7 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
 
             <div className="vm-up mt-8 flex flex-wrap items-center justify-center gap-3">
               {prize.kind === "sobre" && (
-                <Link href="/juego/personajes" className="vm-white rounded-full px-8 py-3.5 text-[17px] font-semibold">
+                <Link href="/juego/tienda" className="vm-white rounded-full px-8 py-3.5 text-[17px] font-semibold">
                   Abrir el sobre
                 </Link>
               )}

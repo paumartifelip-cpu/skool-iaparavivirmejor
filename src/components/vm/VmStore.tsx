@@ -1,15 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Coin from "@/components/rewards/coins/Coin";
-import { vmBuyBundle, vmBuyCharacter, vmBuyExtra, vmBuyPack, vmBuyProtector } from "@/lib/core/client-actions";
+import { vmBuyBundle, vmBuyCharacter, vmBuyExtra, vmBuyPack, vmBuyProtector, vmOpenPack } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { KIND_COLOR, KIND_NAME, TIERS, type Tier } from "@/lib/game/vm-rules";
 import type { ShopChar } from "@/lib/game/vm-cards";
+import VmPackReveal, { type Drop } from "./VmPackReveal";
 
 type Prices = {
   pack: number;
@@ -38,15 +38,29 @@ function Price({ n, size = 15, className = "" }: { n: number; size?: number; cla
   );
 }
 
-/** La tienda del juego, estilo tienda de consola: destacado, estantes por tipo y ficha de cada producto. */
-export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; coins: number; prices: Prices }) {
+/** La tienda del juego, estilo tienda de consola: sobres por abrir, destacado, estantes por tipo y ficha de cada producto. */
+export default function VmStore({ chars, coins, packs, prices }: { chars: ShopChar[]; coins: number; packs: number; prices: Prices }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [opening, setOpening] = useState<{ n: number; drop: Drop } | null>(null);
   const deals = chars.filter((c) => c.deal);
   const hero = [...deals].sort((a, b) => b.full - a.full)[0];
   const product = open ? chars.find((c) => c.id === open) : null;
+
+  function openPack() {
+    setToast(null);
+    start(async () => {
+      try {
+        const r = await vmOpenPack();
+        setOpening((o) => ({ n: (o?.n ?? 0) + 1, drop: r.drop }));
+      } catch (e) {
+        sounds.wrong();
+        setToast({ ok: false, text: (e as Error).message });
+      }
+    });
+  }
 
   function buy(fn: () => Promise<unknown>, ok: string) {
     setToast(null);
@@ -67,10 +81,22 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
 
   return (
     <div className="space-y-12">
+      {opening && (
+        <VmPackReveal
+          key={opening.n}
+          drop={opening.drop}
+          onClose={() => {
+            setOpening(null);
+            router.refresh();
+          }}
+        />
+      )}
+
       {/* Barra de la tienda: secciones y saldo */}
       <div className="sticky top-[110px] z-30 -mx-3 flex items-center gap-2 rounded-full px-3 py-2 backdrop-blur-xl [background:rgba(8,12,24,.75)] max-sm:top-[64px]">
         <nav className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
           {[
+            ...(packs > 0 ? [["#tus-sobres", `Tus sobres (${packs})`]] : []),
             ["#destacado", "Destacado"],
             ["#sobres", "Sobres y ventajas"],
             ...SHELVES.filter((b) => chars.some((c) => c.tier === b.id)).map((b) => [`#${b.id}`, b.title.slice(b.title.indexOf(" ") + 1)]),
@@ -84,6 +110,28 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
           <Price n={coins} size={16} />
         </span>
       </div>
+
+      {/* Tus sobres por abrir (siempre arriba cuando tienes alguno) */}
+      {packs > 0 && (
+        <section id="tus-sobres" className="scroll-mt-40">
+          <button
+            type="button"
+            onClick={openPack}
+            disabled={pending}
+            className="flex w-full items-center justify-between gap-4 rounded-[26px] bg-[linear-gradient(120deg,#1b2a55,#3b1d6e)] p-6 text-left ring-1 ring-white/15 transition enabled:hover:scale-[1.01] enabled:hover:shadow-[0_0_50px_-10px_rgba(123,47,247,.7)] disabled:opacity-70"
+          >
+            <span>
+              <span className="block text-[22px] font-semibold">
+                🎁 {packs === 1 ? "Tienes 1 sobre por abrir" : `Tienes ${packs} sobres por abrir`}
+              </span>
+              <span className="mt-1 block text-[15px] text-white/65">
+                Cada sobre trae un personaje del juego. Si ya lo tienes, va a tu montón de repetidas para Puzles.
+              </span>
+            </span>
+            <span className="shrink-0 rounded-full vm-white px-6 py-3 text-[16px] font-semibold">Abrir</span>
+          </button>
+        </section>
+      )}
 
       {/* Destacado: la gran oferta del día y las otras dos */}
       {hero && (
@@ -143,7 +191,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
           price={prices.pack}
           coins={coins}
           pending={pending}
-          onBuy={() => buy(() => vmBuyPack(), "🎁 ¡Sobre comprado! Ábrelo en Personajes.")}
+          onBuy={() => buy(() => vmBuyPack(), "🎁 ¡Sobre comprado!")}
         />
         <Item
           art={<span className="text-[64px]">📦</span>}
@@ -155,7 +203,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
           price={prices.big.price}
           coins={coins}
           pending={pending}
-          onBuy={() => buy(() => vmBuyBundle("lote"), `📦 ¡${prices.big.n} sobres comprados! Ábrelos en Personajes.`)}
+          onBuy={() => buy(() => vmBuyBundle("lote"), `📦 ¡${prices.big.n} sobres comprados!`)}
         />
         <Item
           art={<span className="text-[64px] drop-shadow-[0_0_24px_rgba(255,214,10,.8)]">✨</span>}
@@ -166,7 +214,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
           price={prices.gold}
           coins={coins}
           pending={pending}
-          onBuy={() => buy(() => vmBuyBundle("oro"), "✨ ¡Sobre dorado comprado! Ábrelo en Personajes.")}
+          onBuy={() => buy(() => vmBuyBundle("oro"), "✨ ¡Sobre dorado comprado!")}
         />
         <Item
           art={<span className="text-[64px]">⚔️</span>}
@@ -268,9 +316,17 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
         >
           {toast.text}
           {toast.ok && /sobre/i.test(toast.text) && (
-            <Link href="/juego/personajes" className="ml-2 underline">
-              Abrir
-            </Link>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                setToast(null);
+                openPack();
+              }}
+              className="ml-2.5 rounded-full bg-white px-3.5 py-1 text-[13px] font-bold text-[#070a17] transition hover:bg-white/90"
+            >
+              Abrir ahora
+            </button>
           )}
         </div>
       )}

@@ -122,12 +122,12 @@ async function hatchEgg(userId: string, runStart: string, k: number, reward: Egg
       .prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'templo', ?, ?) ON CONFLICT DO NOTHING")
       .run(userId, reward.coins, ref, `${reward.label} #${n + 1} abierto`);
     await db
-      .prepare("INSERT INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, '🥚', ?, ?, '/juego/personajes') ON CONFLICT DO NOTHING")
+      .prepare("INSERT INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, '🥚', ?, ?, '/juego/tienda') ON CONFLICT DO NOTHING")
       .run(
         userId,
         ref,
         `¡Se abrió un ${reward.label.toLowerCase()}!`,
-        `Ha salido ${reward.rewardText}. Entra en Mis personajes para abrir tu premio.`,
+        `Ha salido ${reward.rewardText}. Entra en la Tienda para abrir tu premio.`,
       );
   });
 }

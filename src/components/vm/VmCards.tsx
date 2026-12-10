@@ -3,12 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useState, useTransition, type DragEvent } from "react";
 import { createPortal } from "react-dom";
-import { vmOpenPack, vmSetSquad } from "@/lib/core/client-actions";
+import { vmSetSquad } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { KIND_COLOR, KIND_EMOJI, KIND_HINT, KIND_NAME, MAX_ACTIVE_CARDS, sentence, TIER_ORDER, TIERS, type AbilityKind, type Tier } from "@/lib/game/vm-rules";
-import VmPackReveal, { type Drop } from "./VmPackReveal";
 
 export type CardView = {
   id: string;
@@ -22,6 +21,8 @@ export type CardView = {
   beatenBy: string | null;
 };
 
+type DragItem = { id: string; from: "slot" | "bench"; slotIndex?: number };
+
 const ring = (t: Tier) =>
   t === "oro"
     ? "ring-2 ring-[#ffd60a] shadow-[0_0_30px_-6px_rgba(255,214,10,.65)]"
@@ -29,14 +30,20 @@ const ring = (t: Tier) =>
       ? "ring-2 ring-[#c9d4e2]/70"
       : "ring-1 ring-white/15";
 
-/** Mis personajes: sobres, equipo activo de 3 personajes y colección completa. */
-export default function VmCards({ cards, activeIds, packs }: { cards: CardView[]; activeIds: string[]; packs: number }) {
+const POS = "50% 14%";
+
+/** Mis personajes: equipo activo de 3 titulares (grandes y con drag & drop) y colección completa. */
+export default function VmCards({ cards, activeIds }: { cards: CardView[]; activeIds: string[] }) {
   const router = useRouter();
   const [sel, setSel] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const [opening, setOpening] = useState<{ n: number; drop: Drop } | null>(null);
   const [pending, start] = useTransition();
   const [squad, setOptimisticSquad] = useOptimistic(activeIds);
+
+  // Estado de drag & drop
+  const [drag, setDrag] = useState<DragItem | null>(null);
+  const [overSlot, setOverSlot] = useState<number | null>(null);
+  const [overBench, setOverBench] = useState(false);
 
   const byId = new Map(cards.map((c) => [c.id, c]));
   const activeCards = squad.map((id) => byId.get(id)).filter((c): c is CardView => !!c);
@@ -50,18 +57,6 @@ export default function VmCards({ cards, activeIds, packs }: { cards: CardView[]
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [sel]);
-
-  function open() {
-    setMsg(null);
-    start(async () => {
-      try {
-        const r = await vmOpenPack();
-        setOpening((o) => ({ n: (o?.n ?? 0) + 1, drop: r.drop }));
-      } catch (e) {
-        setMsg((e as Error).message);
-      }
-    });
-  }
 
   function saveSquad(next: string[]) {
     setMsg(null);
@@ -92,89 +87,204 @@ export default function VmCards({ cards, activeIds, packs }: { cards: CardView[]
     saveSquad(squad.map((x) => (x === oldId ? newId : x)));
   }
 
+  function clearDrag() {
+    setDrag(null);
+    setOverSlot(null);
+    setOverBench(false);
+  }
+
+  function startDrag(e: DragEvent, item: DragItem) {
+    if (pending) {
+      e.preventDefault();
+      return;
+    }
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", item.id);
+    setDrag(item);
+  }
+
+  function dropOnSlot(e: DragEvent, targetIdx: number) {
+    e.preventDefault();
+    const id = drag?.id || e.dataTransfer.getData("text/plain");
+    clearDrag();
+    if (!id || pending) return;
+    const c = byId.get(id);
+    if (!c?.have) return;
+
+    const existingIdx = squad.indexOf(id);
+    const targetId = squad[targetIdx];
+
+    if (existingIdx !== -1) {
+      // Reordenar entre huecos activos
+      if (existingIdx === targetIdx) return;
+      const next = [...squad];
+      if (targetId) {
+        next[existingIdx] = targetId;
+        next[targetIdx] = id;
+      } else {
+        next.splice(existingIdx, 1);
+        next.push(id);
+      }
+      saveSquad(next);
+      return;
+    }
+
+    // Viene de la colección: si el hueco está ocupado lo sustituye; si está libre lo añade
+    if (targetId) {
+      const next = [...squad];
+      next[targetIdx] = id;
+      saveSquad(next);
+    } else if (squad.length < MAX_ACTIVE_CARDS) {
+      saveSquad([...squad, id]);
+    }
+  }
+
+  function dropOnBench(e: DragEvent) {
+    e.preventDefault();
+    const id = drag?.id || e.dataTransfer.getData("text/plain");
+    const wasSlot = drag?.from === "slot" || (id ? activeSet.has(id) : false);
+    clearDrag();
+    if (!id || !wasSlot || pending) return;
+    unequip(id);
+  }
+
   return (
     <div className="space-y-10">
-      {opening && (
-        <VmPackReveal
-          key={opening.n}
-          drop={opening.drop}
-          onClose={() => {
-            setOpening(null);
-            router.refresh();
-          }}
-        />
-      )}
-
-      {/* Sobres */}
-      <div>
-        <button
-          type="button"
-          onClick={open}
-          disabled={pending || packs === 0}
-          className="flex w-full items-center justify-between gap-4 rounded-[26px] bg-[linear-gradient(120deg,#1b2a55,#3b1d6e)] p-6 text-left ring-1 ring-white/15 transition enabled:hover:scale-[1.01] enabled:hover:shadow-[0_0_50px_-10px_rgba(123,47,247,.7)] disabled:opacity-70"
-        >
-          <span>
-            <span className="block text-[22px] font-semibold">🎁 {packs === 0 ? "No tienes sobres" : packs === 1 ? "Tienes 1 sobre" : `Tienes ${packs} sobres`}</span>
-            <span className="mt-1 block text-[15px] text-white/65">
-              {packs === 0 ? "Ganas sobres jugando, aprendiendo, con el Huevo misterioso y subiendo de nivel." : "Cada sobre trae un personaje del juego. Si ya lo tienes, va a tu montón de repetidas para Puzles."}
-            </span>
-          </span>
-          {packs > 0 && <span className="shrink-0 rounded-full vm-white px-6 py-3 text-[16px] font-semibold">Abrir</span>}
-        </button>
-      </div>
-
-      {/* Equipo activo de 3 personajes */}
-      <section className="rounded-[28px] bg-white/[.045] p-5 ring-1 ring-white/12 sm:p-6">
+      {/* Equipo activo de 3 personajes (grandes + drag & drop) */}
+      <section className="rounded-[30px] bg-white/[.045] p-5 ring-1 ring-white/12 sm:p-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-[.2em] text-[#5eb0ff]">Equipo activo</p>
-            <h2 className="mt-1 text-[22px] font-semibold tracking-[-0.02em]">
+            <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">
               Tus {MAX_ACTIVE_CARDS} titulares ({activeCards.length}/{MAX_ACTIVE_CARDS})
             </h2>
           </div>
-          <p className="text-[13px] text-white/55">Solo cuentan las habilidades de estos {MAX_ACTIVE_CARDS}. Cámbialos cuando quieras.</p>
+          <p className="text-[13.5px] text-white/60">
+            Arrastra un personaje aquí para equiparlo, o sácalo fuera para quitarlo.
+          </p>
         </div>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+
+        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
           {Array.from({ length: MAX_ACTIVE_CARDS }, (_, idx) => {
             const c = activeCards[idx];
+            const isOver = overSlot === idx;
+            const isDraggingThis = drag?.id === c?.id && drag?.from === "slot";
+
             if (!c) {
               return (
                 <div
                   key={`empty-${idx}`}
-                  className="flex min-h-[104px] items-center justify-center rounded-[20px] border border-dashed border-white/15 bg-white/[.02] p-4 text-center text-[13px] text-white/45"
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "move";
+                    if (overSlot !== idx) setOverSlot(idx);
+                  }}
+                  onDragLeave={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverSlot((s) => (s === idx ? null : s));
+                  }}
+                  onDrop={(e) => dropOnSlot(e, idx)}
+                  className={`flex min-h-[280px] flex-col items-center justify-center rounded-[26px] border-2 border-dashed p-6 text-center transition duration-200 sm:min-h-[340px] ${
+                    isOver
+                      ? "scale-[1.02] border-[#0a72ef] bg-[#0a72ef]/20 text-white shadow-[0_0_40px_-8px_rgba(10,114,239,.75)]"
+                      : drag?.from === "bench"
+                        ? "border-[#5eb0ff]/60 bg-[#0a72ef]/10 text-white/85"
+                        : "border-white/15 bg-white/[.02] text-white/45"
+                  }`}
                 >
-                  Hueco {idx + 1} libre · toca un personaje abajo para equiparlo
+                  <span className="grid h-14 w-14 place-items-center rounded-full bg-white/[.06] text-[24px] ring-1 ring-white/10">
+                    {isOver ? "✨" : "+"}
+                  </span>
+                  <span className="mt-3 text-[16px] font-semibold text-white/80">Titular {idx + 1} libre</span>
+                  <span className="mt-1 max-w-[200px] text-[13px] text-white/50">
+                    {isOver ? "Suelta aquí para equiparlo" : "Arrastra un personaje desde abajo o tócalo"}
+                  </span>
                 </div>
               );
             }
+
             return (
               <div
                 key={c.id}
-                className="relative flex items-center gap-3.5 rounded-[20px] bg-white/[.07] p-3 ring-1 ring-white/15"
+                draggable={!pending}
+                onDragStart={(e) => startDrag(e, { id: c.id, from: "slot", slotIndex: idx })}
+                onDragEnd={clearDrag}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                  if (overSlot !== idx) setOverSlot(idx);
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverSlot((s) => (s === idx ? null : s));
+                }}
+                onDrop={(e) => dropOnSlot(e, idx)}
+                className={`group relative flex cursor-grab flex-col overflow-hidden rounded-[26px] bg-white/[.06] p-3.5 transition duration-200 active:cursor-grabbing ${ring(c.tier)} ${
+                  isOver
+                    ? "scale-[1.02] bg-[#0a72ef]/20 ring-2 ring-[#0a72ef] shadow-[0_0_40px_-8px_rgba(10,114,239,.8)]"
+                    : drag && !isDraggingThis
+                      ? "ring-2 ring-[#5eb0ff]/45"
+                      : ""
+                } ${isDraggingThis ? "scale-95 opacity-45" : ""}`}
               >
-                <button
-                  type="button"
-                  onClick={() => setSel(c.id)}
-                  className="relative h-20 w-16 shrink-0 overflow-hidden rounded-[14px] bg-white/[.05] ring-1 ring-white/20"
-                >
-                  {c.image && <Image src={c.image} alt={c.name} fill sizes="80px" unoptimized className="object-cover" />}
-                </button>
-                <button type="button" onClick={() => setSel(c.id)} className="min-w-0 flex-1 text-left">
-                  <span className="block truncate text-[15px] font-semibold text-white">{c.name}</span>
-                  <span className="mt-0.5 block truncate text-[12.5px] font-medium" style={{ color: KIND_COLOR[c.kind] }}>
+                {/* Retrato grande del titular */}
+                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[20px] bg-white/[.05]">
+                  <button
+                    type="button"
+                    onClick={() => setSel(c.id)}
+                    className="block h-full w-full text-left outline-none"
+                    aria-label={`Ver detalles de ${c.name}`}
+                  >
+                    {c.image && (
+                      <Image
+                        src={c.image}
+                        alt={c.name}
+                        fill
+                        sizes="(max-width: 640px) 90vw, 320px"
+                        unoptimized
+                        draggable={false}
+                        className="object-cover transition duration-500 group-hover:scale-105"
+                        style={{ objectPosition: POS }}
+                      />
+                    )}
+                    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                  </button>
+
+                  <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white/90 backdrop-blur-sm ring-1 ring-white/15">
+                    Titular {idx + 1}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      unequip(c.id);
+                    }}
+                    title="Quitar del equipo activo"
+                    aria-label={`Quitar a ${c.name}`}
+                    className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-black/65 text-[18px] leading-none text-white/85 backdrop-blur-sm ring-1 ring-white/20 transition hover:bg-[#ff453a] hover:text-white disabled:opacity-40"
+                  >
+                    ×
+                  </button>
+
+                  {isOver && drag && drag.id !== c.id && (
+                    <span className="pointer-events-none absolute inset-0 grid place-items-center bg-[#0a72ef]/45 text-[15px] font-bold text-white backdrop-blur-[2px]">
+                      {drag.from === "slot" ? "⇄ Intercambiar" : "⇄ Sustituir"}
+                    </span>
+                  )}
+                </div>
+
+                {/* Datos del titular */}
+                <button type="button" onClick={() => setSel(c.id)} className="mt-3.5 min-w-0 px-1 text-left outline-none">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[18px] font-semibold leading-tight text-white">{c.name}</span>
+                    <span className="shrink-0 text-[12px] font-semibold" style={{ color: TIERS[c.tier].color }}>
+                      {TIERS[c.tier].emoji}
+                    </span>
+                  </span>
+                  <span className="mt-1 block truncate text-[13.5px] font-semibold" style={{ color: KIND_COLOR[c.kind] }}>
                     {KIND_EMOJI[c.kind]} {c.ability}
                   </span>
-                  <span className="mt-0.5 line-clamp-1 block text-[12px] text-white/55">{sentence(c.text)}</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => unequip(c.id)}
-                  title="Quitar del equipo activo"
-                  aria-label={`Quitar a ${c.name}`}
-                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 text-[16px] text-white/75 transition hover:bg-white/20 hover:text-white disabled:opacity-40"
-                >
-                  ×
+                  <span className="mt-1 line-clamp-2 block text-[12.5px] leading-snug text-white/60">{sentence(c.text)}</span>
                 </button>
               </div>
             );
@@ -184,44 +294,103 @@ export default function VmCards({ cards, activeIds, packs }: { cards: CardView[]
 
       {msg && <p className="text-center text-[15px] text-[#ff6b6b]">{msg}</p>}
 
-      <p className="text-[15px] text-white/55">
-        Tienes <b className="text-white">{have}</b> de {cards.length}. Toca cualquier personaje que tengas para equiparlo o cambiarlo por otro titular.
-      </p>
-
-      {[...TIER_ORDER].reverse().map((t) => {
-        const list = cards.filter((c) => c.tier === t);
-        if (!list.length) return null;
-        const mine = list.filter((c) => c.have).length;
-        return (
-          <section key={t}>
-            <p className="text-[13px] font-medium uppercase tracking-[.2em]" style={{ color: TIERS[t].color }}>
-              {TIERS[t].emoji} {TIERS[t].name} · {mine} de {list.length}
+      {/* Zona de colección (también acepta soltar aquí un titular para quitarlo) */}
+      <div
+        onDragOver={(e) => {
+          if (drag?.from !== "slot") return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          if (!overBench) setOverBench(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverBench(false);
+        }}
+        onDrop={dropOnBench}
+        className={`space-y-8 rounded-[28px] transition duration-200 ${
+          drag?.from === "slot"
+            ? overBench
+              ? "bg-[#ff453a]/12 p-5 ring-2 ring-[#ff453a]/70"
+              : "bg-white/[.03] p-5 ring-2 ring-dashed ring-white/25"
+            : ""
+        }`}
+      >
+        {drag?.from === "slot" ? (
+          <div
+            className={`rounded-[18px] border border-dashed px-4 py-3 text-center text-[15px] font-semibold transition ${
+              overBench ? "border-[#ff453a] bg-[#ff453a]/20 text-white" : "border-white/25 bg-white/[.04] text-white/75"
+            }`}
+          >
+            {overBench ? "Suelta ahora para quitarlo del equipo activo" : "↓ Suelta aquí abajo para quitarlo del equipo activo"}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[15px] text-white/55">
+            <p>
+              Tienes <b className="text-white">{have}</b> de {cards.length}. Arrastra cualquiera que tengas al equipo activo o tócalo para ver su habilidad.
             </p>
-            <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-6">
-              {list.map((c) => {
-                const on = activeSet.has(c.id);
-                return (
-                  <button key={c.id} type="button" onClick={() => setSel(c.id)} className="ps-group group min-w-0 text-left outline-none">
-                    <span className={`ps-sel relative block aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] ${c.have ? ring(c.tier) : "ring-1 ring-white/10"}`}>
-                      {c.image && <Image src={c.image} alt={c.name} fill sizes="200px" unoptimized className={`object-cover ${c.have ? "" : "opacity-30 grayscale"}`} />}
-                      {on && (
-                        <span className="absolute left-2 top-2 rounded-full bg-[#30d158] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[#052e16] shadow">
-                          ✓ Activo
-                        </span>
-                      )}
-                      {!c.have && <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-white/70">Te falta</span>}
-                    </span>
-                    <b className={`mt-2 block truncate text-[14px] leading-tight ${c.have ? "" : "text-white/60"}`}>{c.name}</b>
-                    <span style={{ color: c.have ? KIND_COLOR[c.kind] : undefined }} className={`block truncate text-[12.5px] ${c.have ? "" : "text-white/40"}`}>
-                      {c.ability}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
+            <Link href="/juego/tienda" className="text-[14px] font-medium text-[#5eb0ff] hover:underline">
+              Abrir sobres en Tienda →
+            </Link>
+          </div>
+        )}
+
+        {[...TIER_ORDER].reverse().map((t) => {
+          const list = cards.filter((c) => c.tier === t);
+          if (!list.length) return null;
+          const mine = list.filter((c) => c.have).length;
+          return (
+            <section key={t}>
+              <p className="text-[13px] font-medium uppercase tracking-[.2em]" style={{ color: TIERS[t].color }}>
+                {TIERS[t].emoji} {TIERS[t].name} · {mine} de {list.length}
+              </p>
+              <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-6">
+                {list.map((c) => {
+                  const on = activeSet.has(c.id);
+                  const canDrag = c.have && !pending;
+                  const isDraggingThis = drag?.id === c.id && drag?.from === "bench";
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      draggable={canDrag}
+                      onDragStart={(e) => canDrag && startDrag(e, { id: c.id, from: "bench" })}
+                      onDragEnd={clearDrag}
+                      onClick={() => setSel(c.id)}
+                      className={`ps-group group min-w-0 text-left outline-none transition ${canDrag ? "cursor-grab active:cursor-grabbing" : ""} ${
+                        isDraggingThis ? "scale-95 opacity-45" : ""
+                      }`}
+                    >
+                      <span className={`ps-sel relative block aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] ${c.have ? ring(c.tier) : "ring-1 ring-white/10"}`}>
+                        {c.image && (
+                          <Image
+                            src={c.image}
+                            alt={c.name}
+                            fill
+                            sizes="200px"
+                            unoptimized
+                            draggable={false}
+                            className={`object-cover ${c.have ? "" : "opacity-30 grayscale"}`}
+                            style={{ objectPosition: POS }}
+                          />
+                        )}
+                        {on && (
+                          <span className="absolute left-2 top-2 rounded-full bg-[#30d158] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[#052e16] shadow">
+                            ✓ Activo
+                          </span>
+                        )}
+                        {!c.have && <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-white/70">Te falta</span>}
+                      </span>
+                      <b className={`mt-2 block truncate text-[14px] leading-tight ${c.have ? "" : "text-white/60"}`}>{c.name}</b>
+                      <span style={{ color: c.have ? KIND_COLOR[c.kind] : undefined }} className={`block truncate text-[12.5px] ${c.have ? "" : "text-white/40"}`}>
+                        {c.ability}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+      </div>
 
       {card &&
         createPortal(

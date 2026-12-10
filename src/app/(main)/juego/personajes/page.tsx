@@ -5,23 +5,22 @@ import VmOverlays from "@/components/vm/VmOverlays";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { activeSquadOf, ensureMember, myCards, powersOf } from "@/lib/game/vm";
-import { pendingIntros, unopenedPacks } from "@/lib/game/vm-cards";
+import { pendingIntros } from "@/lib/game/vm-cards";
 import { ABILITIES, abilityText, GAME_CHAR, MAX_ACTIVE_CARDS } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Personajes" };
 
-/** Tus personajes del juego (equipa hasta 3 activos a la vez) y tus sobres. */
+/** Tus personajes del juego (equipa hasta 3 activos a la vez arrastrando o tocando). */
 export default async function PersonajesPage() {
   const user = await requireUser();
   const gate = await pathGate(user, "personajes");
   if (gate) return <PathLocked step={gate} />;
   await ensureMember(user);
-  const [mine, activeIds, powers, all, packs, intros] = await Promise.all([
+  const [mine, activeIds, powers, all, intros] = await Promise.all([
     myCards(user.id),
     activeSquadOf(user.id),
     powersOf(user.id),
     db.prepare("SELECT id, name, image FROM cards WHERE active = 1 AND course_id IS NULL ORDER BY position").all() as Promise<{ id: string; name: string; image: string | null }[]>,
-    unopenedPacks(user.id),
     pendingIntros(user),
   ]);
   const have = new Set(mine.map((c) => c.id));
@@ -53,7 +52,7 @@ export default async function PersonajesPage() {
           Equipa hasta <b className="text-white">{MAX_ACTIVE_CARDS} personajes activos</b> a la vez: solo cuentan sus habilidades y puedes cambiarlos cuando quieras según tu estrategia.
         </p>
       </div>
-      <VmCards cards={cards} activeIds={activeIds} packs={packs} />
+      <VmCards cards={cards} activeIds={activeIds} />
     </div>
   );
 }

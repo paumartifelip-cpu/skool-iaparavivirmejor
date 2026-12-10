@@ -235,8 +235,8 @@ export default function FreeChest({
                 <>
                   <p className="text-[14px] font-bold uppercase tracking-wider text-[#8a5a00]">¡Un sobre!</p>
                   <p className="text-[22px] font-extrabold leading-tight text-[#5a3b00]">Trae un personaje del juego</p>
-                  <Link href="/juego/personajes" className="mt-2 inline-block rounded-full bg-[#5a3b00] px-4 py-2 text-[14px] font-semibold text-white">
-                    Abrirlo en Mis personajes ›
+                  <Link href="/juego/tienda" className="mt-2 inline-block rounded-full bg-[#5a3b00] px-4 py-2 text-[14px] font-semibold text-white">
+                    Abrirlo en la Tienda ›
                   </Link>
                 </>
               ) : result.card ? (

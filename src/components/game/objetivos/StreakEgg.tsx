@@ -72,7 +72,7 @@ export default function StreakEgg({ state, hatchedCount }: { state: EggVisualSta
         </div>
         {hatchedToday && (
           <Link
-            href="/juego/personajes"
+            href="/juego/tienda"
             className="ps-sel shrink-0 rounded-full bg-[#e8590c] px-5 py-2.5 text-[15px] font-semibold text-white"
           >
             Abrir mi premio →

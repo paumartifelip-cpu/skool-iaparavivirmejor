@@ -225,11 +225,11 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
                   {result.gold > 0 ? `✨ ${result.gold} sobre dorado` : `🎁 ${result.packs} ${result.packs === 1 ? "sobre" : "sobres"}`}
                 </p>
                 <Link
-                  href="/juego/personajes"
+                  href="/juego/tienda"
                   onClick={close}
                   className="inline-block rounded-full bg-white px-6 py-2.5 text-[15px] font-bold text-[#070a17]"
                 >
-                  Abrir en Mis personajes →
+                  Abrir en la Tienda →
                 </Link>
               </div>
             )}

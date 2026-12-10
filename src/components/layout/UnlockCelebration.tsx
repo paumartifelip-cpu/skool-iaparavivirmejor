@@ -430,7 +430,7 @@ export default function UnlockCelebration({
             </p>
             {result.reward && (
               <Link
-                href="/juego/personajes"
+                href="/juego/tienda"
                 className="cr-rise group flex w-full items-center gap-3 rounded-[20px] bg-[linear-gradient(120deg,#1b2a55,#3b1d6e)] p-3.5 text-left ring-1 ring-white/15 transition hover:scale-[1.02] hover:shadow-[0_0_40px_-8px_rgba(123,47,247,.8)]"
                 style={{ animationDelay: ".5s" }}
               >
