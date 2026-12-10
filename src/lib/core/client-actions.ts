@@ -90,6 +90,7 @@ export const vmAnswer = unwrap(V.vmAnswer);
 export const vmCut = unwrap(V.vmCut);
 export const vmOpenPack = unwrap(V.vmOpenPack);
 export const vmBuyPack = unwrap(V.vmBuyPack);
+export const vmSetSquad = unwrap(V.vmSetSquad);
 export const vmSeen = unwrap(V.vmSeen);
 export const vmReviewQuestion = unwrap(V.vmReviewQuestion);
 export const vmEditQuestion = unwrap(V.vmEditQuestion);

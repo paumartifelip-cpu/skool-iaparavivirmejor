@@ -63,7 +63,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
       }
     });
   }
-  const buyChar = (c: ShopChar) => buy(() => vmBuyCharacter(c.id), `¡${c.name} es tuyo! Su habilidad ya cuenta.`);
+  const buyChar = (c: ShopChar) => buy(() => vmBuyCharacter(c.id), `¡${c.name} es tuyo! Equípalo en Mis personajes.`);
 
   return (
     <div className="space-y-12">
@@ -205,7 +205,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
         );
       })}
 
-      <p className="text-center text-[14px] text-white/45">Su habilidad cuenta desde que lo compras. Los cromos del álbum no se venden: se consiguen acabando cursos.</p>
+      <p className="text-center text-[14px] text-white/45">Puedes llevar hasta 3 personajes activos a la vez en Mis personajes. Los cromos del álbum no se venden: se consiguen acabando cursos.</p>
 
       {/* Ficha del producto */}
       {product &&
@@ -232,7 +232,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
                   </p>
                   <p className="mt-1 text-[16px] text-white/85">{product.text}</p>
                 </div>
-                {product.state === "libre" && <p className="mt-4 text-[14px] text-white/60">Su habilidad cuenta desde que lo compras.</p>}
+                {product.state === "libre" && <p className="mt-4 text-[14px] text-white/60">Equípalo en tu equipo activo (hasta 3 personajes) desde Mis personajes.</p>}
                 <div className="mt-auto pt-6">
                   {product.state === "libre" && (
                     <>
@@ -251,7 +251,7 @@ export default function VmStore({ chars, coins, prices }: { chars: ShopChar[]; c
                       </button>
                     </>
                   )}
-                  {product.state === "tienes" && <p className="text-[15px] text-[#30d158]">✓ Ya es tuyo: su habilidad ya cuenta</p>}
+                  {product.state === "tienes" && <p className="text-[15px] text-[#30d158]">✓ Ya es tuyo (equípalo en Mis personajes)</p>}
                 </div>
               </div>
             </div>

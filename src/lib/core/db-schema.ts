@@ -5,7 +5,7 @@
 import { charId, charImage, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 18;
+export const SCHEMA_VERSION = 19;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -419,8 +419,10 @@ CREATE TABLE IF NOT EXISTS vm_members (
   joined_at TEXT NOT NULL DEFAULT datetime('now'),
   five TEXT NOT NULL DEFAULT '[]',
   pity BIGINT NOT NULL DEFAULT 0,
-  protectors BIGINT NOT NULL DEFAULT 0
+  protectors BIGINT NOT NULL DEFAULT 0,
+  active_cards TEXT
 );
+ALTER TABLE vm_members ADD COLUMN IF NOT EXISTS active_cards TEXT;
 CREATE TABLE IF NOT EXISTS vm_countries (
   country TEXT PRIMARY KEY,
   team TEXT NOT NULL,

@@ -4,20 +4,21 @@ import VmCards from "@/components/vm/VmCards";
 import VmOverlays from "@/components/vm/VmOverlays";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
-import { ensureMember, myCards, powersOf } from "@/lib/game/vm";
+import { activeSquadOf, ensureMember, myCards, powersOf } from "@/lib/game/vm";
 import { pendingIntros, unopenedPacks } from "@/lib/game/vm-cards";
-import { ABILITIES, abilityText, GAME_CHAR } from "@/lib/game/vm-rules";
+import { ABILITIES, abilityText, GAME_CHAR, MAX_ACTIVE_CARDS } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Personajes" };
 
-/** Tus personajes del juego (cuentan todos) y tus sobres. Las monedas de los cromos van en el álbum, no aquí. */
+/** Tus personajes del juego (equipa hasta 3 activos a la vez) y tus sobres. */
 export default async function PersonajesPage() {
   const user = await requireUser();
   const gate = await pathGate(user, "personajes");
   if (gate) return <PathLocked step={gate} />;
   await ensureMember(user);
-  const [mine, powers, all, packs, intros] = await Promise.all([
+  const [mine, activeIds, powers, all, packs, intros] = await Promise.all([
     myCards(user.id),
+    activeSquadOf(user.id),
     powersOf(user.id),
     db.prepare("SELECT id, name, image FROM cards WHERE active = 1 AND course_id IS NULL ORDER BY position").all() as Promise<{ id: string; name: string; image: string | null }[]>,
     unopenedPacks(user.id),
@@ -38,8 +39,8 @@ export default async function PersonajesPage() {
         ability: ABILITIES[g.ability].name,
         kind: ABILITIES[g.ability].kind,
         text: abilityText(g.ability, g.value),
-        // Si tienes otro con la misma habilidad más fuerte, cuenta ese
-        beatenBy: have.has(c.id) && best && best.card !== c.name && best.value > g.value ? best.card : null,
+        // Si tienes otro EQUIPADO con la misma habilidad más fuerte, cuenta ese
+        beatenBy: activeIds.includes(c.id) && best && best.card !== c.name && best.value > g.value ? best.card : null,
       };
     });
   return (
@@ -48,11 +49,11 @@ export default async function PersonajesPage() {
       <div>
         <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">Personajes</p>
         <h1 className="mt-2 text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px]">Tus personajes</h1>
-        <p className="mt-3 max-w-[640px] text-[17px] text-white/60">
-          Cada personaje del juego tiene una habilidad que te ayuda en el mapa, y <b className="text-white">cuentan todos</b>. Salen en sobres y en la tienda.
+        <p className="mt-3 max-w-[660px] text-[17px] text-white/60">
+          Equipa hasta <b className="text-white">{MAX_ACTIVE_CARDS} personajes activos</b> a la vez: solo cuentan sus habilidades y puedes cambiarlos cuando quieras según tu estrategia.
         </p>
       </div>
-      <VmCards cards={cards} packs={packs} />
+      <VmCards cards={cards} activeIds={activeIds} packs={packs} />
     </div>
   );
 }

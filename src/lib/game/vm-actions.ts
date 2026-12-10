@@ -7,7 +7,7 @@ import { balanceOf } from "@/lib/rewards/coins";
 import { db } from "@/lib/core/db";
 import { guard, UserError } from "@/lib/core/errors";
 import { limit } from "@/lib/auth/rate-limit";
-import { answerStep, currentStep, cutOption, requireUnlock, startAttack, vmTick } from "@/lib/game/vm";
+import { answerStep, currentStep, cutOption, requireUnlock, setActiveSquad, startAttack, vmTick } from "@/lib/game/vm";
 import { buyBundle, buyCharacter, buyExtraAttack, buyPack, buyProtector, markIntros, openOnePack } from "@/lib/game/vm-cards";
 import { claimAlbum } from "@/lib/game/vm-album";
 import { isTeam } from "@/lib/game/vm-rules";
@@ -69,6 +69,15 @@ async function vmBuyPackImpl() {
   await buyPack(user.id);
   revalidatePath("/juego", "layout");
   return { balance: await balanceOf(user.id) };
+}
+
+async function vmSetSquadImpl(ids: string[]) {
+  const user = await player();
+  await requireUnlock(user, "personajes");
+  const active = await setActiveSquad(user.id, ids);
+  revalidatePath("/juego", "layout");
+  revalidatePath("/album");
+  return { active };
 }
 
 async function vmBuyCharacterImpl(cardId: string) {
@@ -230,6 +239,9 @@ export async function vmBuyPack(...a: Parameters<typeof vmBuyPackImpl>) {
 }
 export async function vmBuyCharacter(...a: Parameters<typeof vmBuyCharacterImpl>) {
   return guard(vmBuyCharacterImpl, a);
+}
+export async function vmSetSquad(...a: Parameters<typeof vmSetSquadImpl>) {
+  return guard(vmSetSquadImpl, a);
 }
 export async function vmBuyBundle(...a: Parameters<typeof vmBuyBundleImpl>) {
   return guard(vmBuyBundleImpl, a);

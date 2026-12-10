@@ -22,6 +22,7 @@ import {
   DEFEND_HOURS,
   GRACE_MS,
   isTeam,
+  MAX_ACTIVE_CARDS,
   MAX_DAMAGE,
   maxDef,
   worldScale,
@@ -160,11 +161,70 @@ export async function myCards(userId: string): Promise<MyCard[]> {
     .sort((a, b) => TIER_ORDER.indexOf(tierOf(b.rarity)) - TIER_ORDER.indexOf(tierOf(a.rarity)) || a.name.localeCompare(b.name, "es"));
 }
 
-/** Las habilidades de todos tus personajes del juego. Si hay varias iguales, cuenta la más fuerte (no se suman). */
+/**
+ * IDs de los personajes del juego equipados actualmente (máx. MAX_ACTIVE_CARDS = 3).
+ * Si todavía no ha elegido equipo manualmente (`active_cards IS NULL`), se equipan automáticamente sus 3 mejores.
+ */
+export async function activeSquadOf(userId: string): Promise<string[]> {
+  const [mine, row] = await Promise.all([
+    myCards(userId),
+    db.prepare("SELECT active_cards FROM vm_members WHERE user_id = ?").get(userId) as Promise<{ active_cards: string | null } | undefined>,
+  ]);
+  const owned = new Set(mine.map((c) => c.id));
+  if (row?.active_cards != null) {
+    try {
+      const parsed = JSON.parse(row.active_cards);
+      if (Array.isArray(parsed)) {
+        const clean: string[] = [];
+        for (const id of parsed) {
+          if (typeof id === "string" && owned.has(id) && !clean.includes(id)) clean.push(id);
+          if (clean.length >= MAX_ACTIVE_CARDS) break;
+        }
+        return clean;
+      }
+    } catch {
+      // fallback to top 3
+    }
+  }
+  return mine.slice(0, MAX_ACTIVE_CARDS).map((c) => c.id);
+}
+
+/** Guarda el equipo activo de hasta 3 personajes del juego que el alumno posee. */
+export async function setActiveSquad(userId: string, ids: unknown): Promise<string[]> {
+  if (!Array.isArray(ids)) throw new UserError("Equipo no válido.");
+  const mine = new Set((await myCards(userId)).map((c) => c.id));
+  const clean: string[] = [];
+  for (const raw of ids) {
+    if (typeof raw !== "string") continue;
+    if (!GAME_CHAR[raw] || !mine.has(raw)) throw new UserError("Solo puedes equipar personajes que ya tienes.");
+    if (!clean.includes(raw)) clean.push(raw);
+    if (clean.length > MAX_ACTIVE_CARDS) throw new UserError(`Puedes equipar como mucho ${MAX_ACTIVE_CARDS} personajes a la vez.`);
+  }
+  await db.prepare("UPDATE vm_members SET active_cards = ? WHERE user_id = ?").run(JSON.stringify(clean), userId);
+  return clean;
+}
+
+/** Si el alumno tiene huecos libres en su equipo activo (< 3), equipa automáticamente el personaje nuevo. */
+export async function autoEquipIfRoom(userId: string, cardId: string) {
+  if (!GAME_CHAR[cardId]) return;
+  const row = (await db.prepare("SELECT active_cards FROM vm_members WHERE user_id = ?").get(userId)) as { active_cards: string | null } | undefined;
+  if (!row || row.active_cards == null) return;
+  try {
+    const parsed = JSON.parse(row.active_cards);
+    if (!Array.isArray(parsed) || parsed.includes(cardId) || parsed.length >= MAX_ACTIVE_CARDS) return;
+    await db.prepare("UPDATE vm_members SET active_cards = ? WHERE user_id = ?").run(JSON.stringify([...parsed, cardId]), userId);
+  } catch {
+    // ignore
+  }
+}
+
+/** Las habilidades de tus personajes EQUIPADOS (máx. 3). Si dos tienen la misma habilidad, cuenta la más fuerte. */
 export async function powersOf(userId: string): Promise<Powers> {
+  const [mine, active] = await Promise.all([myCards(userId), activeSquadOf(userId)]);
+  const activeSet = new Set(active);
   const out: Powers = {};
-  for (const c of await myCards(userId)) {
-    if (!c.ab) continue;
+  for (const c of mine) {
+    if (!activeSet.has(c.id) || !c.ab) continue;
     const value = abilityNum(c.id);
     if (!out[c.ab] || value > out[c.ab]!.value) out[c.ab] = { ability: c.ab, value, card: c.name };
   }

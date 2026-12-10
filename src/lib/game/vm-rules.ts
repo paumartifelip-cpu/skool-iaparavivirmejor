@@ -34,6 +34,8 @@ export const maxDef = (id: string, tier: number, scale = 1) => Math.max(1, Math.
 export const startDefense = (id: string, tier: number, scale = 1) => Math.ceil(maxDef(id, tier, scale) / 2);
 
 export const ATTACKS_PER_DAY = 3;
+/** Cuántos personajes del juego puedes llevar equipados a la vez (solo cuentan sus habilidades). */
+export const MAX_ACTIVE_CARDS = 3;
 // ---------- Tienda ----------
 /** Ofertas del día: 3 personajes con descuento, iguales para todos. */
 export const DEALS = 3;
@@ -370,6 +372,6 @@ export const UNLOCKS: Record<UnlockId, { emoji: string; title: string; text: str
   racha: { emoji: "🔥", title: "¡Se abre la racha!", text: "Cada día que hagas una lección o un ataque, tu racha sube." },
   tienda: { emoji: "🛒", title: "¡Se abre la tienda!", text: "Aquí compras sobres y personajes del juego." },
   retos: { emoji: "⚔️", title: "¡Ya puedes retar!", text: "Ataca países de otros equipos. Alguien de ese equipo tendrá 24 horas para defenderlo." },
-  personajes: { emoji: "🃏", title: "¡Tus personajes!", text: "Cada personaje del juego tiene una habilidad que te ayuda en el mapa, y cuentan todos. Aquí abres tus sobres." },
+  personajes: { emoji: "🃏", title: "¡Tus personajes!", text: "Cada personaje del juego tiene una habilidad. Equipa hasta 3 activos a la vez y cámbialos cuando quieras." },
   social: { emoji: "🤝", title: "¡Juega con tu equipo!", text: "Haz racha con un compañero de tu equipo." },
 };

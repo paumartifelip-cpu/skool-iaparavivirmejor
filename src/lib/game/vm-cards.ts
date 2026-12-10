@@ -25,7 +25,7 @@ import {
   type AbilityKind,
   type Tier,
 } from "@/lib/game/vm-rules";
-import { abilityNum, addExtra, extraToday, myCards, powersOf, teamOf } from "@/lib/game/vm";
+import { abilityNum, addExtra, autoEquipIfRoom, extraToday, myCards, powersOf, teamOf } from "@/lib/game/vm";
 
 /**
  * Personajes del juego (docs/juego-vuelta-al-mundo.md, 5 y 6): sobres, tienda y presentaciones.
@@ -93,6 +93,7 @@ async function openPackFor(userId: string, gold: boolean): Promise<Drop> {
     return dropOf(c, true);
   }
   await db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(newId(), userId, c.id);
+  await autoEquipIfRoom(userId, c.id);
   // Ya se presenta al abrir el sobre: no hace falta otra pantalla de «¡Nuevo!»
   await db.prepare("INSERT INTO vm_intro (user_id, card_id, seen_at) VALUES (?, ?, datetime('now')) ON CONFLICT DO NOTHING").run(userId, c.id);
   if (tier === "oro") await db.prepare("INSERT INTO vm_log (kind, country, team, user_id) VALUES ('leyenda', ?, ?, ?)").run(c.id, (await teamOf(userId)) ?? "", userId);
@@ -282,6 +283,7 @@ export function buyCharacter(userId: string, cardId: unknown) {
     if (await balanceOf(userId) < price) throw new UserError(`Te faltan monedas: cuesta ${price}.`);
     await coins(userId, -price, "mundo_tienda", `char:${cardId}:${Date.now()}`, `Tienda: ${c.name}`);
     await db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(newId(), userId, cardId);
+    await autoEquipIfRoom(userId, cardId);
     return { locked: false, name: c.name };
   });
 }

@@ -17,7 +17,7 @@ export const PATH: Step[] = [
   { id: "mapa", emoji: "🌍", name: "Jugar", what: "Conquista países con tu equipo respondiendo preguntas de los cursos", href: "/juego", color: "#2f6bff" },
   { id: "pasaporte", emoji: "🛂", name: "Tu pasaporte", what: "Tu nivel del 01 al 100 y el premio de cada nivel", href: "/juego/pasaporte", color: "#c8a24a" },
   { id: "racha", emoji: "🔥", name: "La racha", what: "Cada día que aprendes o juegas, tu racha sube", href: "/juego/objetivos/racha", color: "#ff6b00" },
-  { id: "personajes", emoji: "🃏", name: "Mis personajes", what: "Personajes con habilidades que te ayudan en el mapa: cuentan todos", href: "/juego/personajes", color: "#bf5af2" },
+  { id: "personajes", emoji: "🃏", name: "Mis personajes", what: "Equipa hasta 3 personajes activos con habilidades para el mapa", href: "/juego/personajes", color: "#bf5af2" },
   { id: "tienda", emoji: "🛒", name: "La tienda", what: "Personajes del juego, sobres, el cofre gratis y más con tus monedas", href: "/juego/tienda", color: "#ffb400" },
   { id: "retos", emoji: "⚔️", name: "Retar a otros equipos", what: "Ataca países de otros equipos y róbaselos", href: "/juego", color: "#ff453a" },
   // Puzles: escondidos de momento (ya no hay copias repetidas que entregar). El código sigue en /juego/retos.
