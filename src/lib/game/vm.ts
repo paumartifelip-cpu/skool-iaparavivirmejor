@@ -168,7 +168,7 @@ export async function myCards(userId: string): Promise<MyCard[]> {
 export async function activeSquadOf(userId: string): Promise<string[]> {
   const [mine, row] = await Promise.all([
     myCards(userId),
-    db.prepare("SELECT active_cards FROM vm_members WHERE user_id = ?").get(userId) as Promise<{ active_cards: string | null } | undefined>,
+    db.prepare("SELECT active_cards FROM users WHERE id = ?").get(userId) as Promise<{ active_cards: string | null } | undefined>,
   ]);
   const owned = new Set(mine.map((c) => c.id));
   if (row?.active_cards != null) {
@@ -200,19 +200,19 @@ export async function setActiveSquad(userId: string, ids: unknown): Promise<stri
     if (!clean.includes(raw)) clean.push(raw);
     if (clean.length > MAX_ACTIVE_CARDS) throw new UserError(`Puedes equipar como mucho ${MAX_ACTIVE_CARDS} personajes a la vez.`);
   }
-  await db.prepare("UPDATE vm_members SET active_cards = ? WHERE user_id = ?").run(JSON.stringify(clean), userId);
+  await db.prepare("UPDATE users SET active_cards = ? WHERE id = ?").run(JSON.stringify(clean), userId);
   return clean;
 }
 
 /** Si el alumno tiene huecos libres en su equipo activo (< 3), equipa automáticamente el personaje nuevo. */
 export async function autoEquipIfRoom(userId: string, cardId: string) {
   if (!GAME_CHAR[cardId]) return;
-  const row = (await db.prepare("SELECT active_cards FROM vm_members WHERE user_id = ?").get(userId)) as { active_cards: string | null } | undefined;
+  const row = (await db.prepare("SELECT active_cards FROM users WHERE id = ?").get(userId)) as { active_cards: string | null } | undefined;
   if (!row || row.active_cards == null) return;
   try {
     const parsed = JSON.parse(row.active_cards);
     if (!Array.isArray(parsed) || parsed.includes(cardId) || parsed.length >= MAX_ACTIVE_CARDS) return;
-    await db.prepare("UPDATE vm_members SET active_cards = ? WHERE user_id = ?").run(JSON.stringify([...parsed, cardId]), userId);
+    await db.prepare("UPDATE users SET active_cards = ? WHERE id = ?").run(JSON.stringify([...parsed, cardId]), userId);
   } catch {
     // ignore
   }

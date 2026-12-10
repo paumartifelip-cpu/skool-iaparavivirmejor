@@ -5,7 +5,7 @@
 import { charId, charImage, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 20;
+export const SCHEMA_VERSION = 21;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -51,9 +51,11 @@ CREATE TABLE IF NOT EXISTS users (
   goal TEXT,
   celebration TEXT,
   last_rank BIGINT NOT NULL DEFAULT 0,
-  email_alerts BIGINT NOT NULL DEFAULT 1
+  email_alerts BIGINT NOT NULL DEFAULT 1,
+  active_cards TEXT
 );
 ALTER TABLE users ADD COLUMN IF NOT EXISTS email_alerts BIGINT NOT NULL DEFAULT 1;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS active_cards TEXT;
 CREATE TABLE IF NOT EXISTS sessions (
   token TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,

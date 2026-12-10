@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useOptimistic, useState, useTransition, type DragEvent } from "react";
+import { useEffect, useState, useTransition, type DragEvent } from "react";
 import { createPortal } from "react-dom";
 import { vmSetSquad } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
@@ -38,7 +38,7 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
   const [sel, setSel] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const [squad, setOptimisticSquad] = useOptimistic(activeIds);
+  const [squad, setSquad] = useState<string[]>(activeIds);
 
   // Estado de drag & drop
   const [drag, setDrag] = useState<DragItem | null>(null);
@@ -59,14 +59,17 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
   }, [sel]);
 
   function saveSquad(next: string[]) {
+    const prev = squad;
     setMsg(null);
+    setSquad(next);
     sounds.pop();
     start(async () => {
-      setOptimisticSquad(next);
       try {
-        await vmSetSquad(next);
+        const res = await vmSetSquad(next);
+        setSquad(res.active);
         router.refresh();
       } catch (e) {
+        setSquad(prev);
         sounds.wrong();
         setMsg((e as Error).message);
       }

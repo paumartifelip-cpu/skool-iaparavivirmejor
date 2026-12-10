@@ -57,7 +57,7 @@ async function vmCutImpl(attackId: string, s: "a" | "d", idx: number) {
 
 async function vmOpenPackImpl() {
   const user = await player();
-  await requireUnlock(user, "personajes");
+  await requireUnlock(user, "tienda");
   const drop = await openOnePack(user.id);
   revalidatePath("/juego", "layout");
   return { drop, balance: await balanceOf(user.id) };
