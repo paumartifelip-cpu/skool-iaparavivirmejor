@@ -37,6 +37,7 @@ import {
   MAX_EXTRA_BUY,
   MAX_OPEN_RETOS,
   MAX_PENDING_DEFENSES,
+  MAX_ACTIVE_CARDS,
   NEW_DAYS,
   PACK_TIER_ODDS,
   PITY,
@@ -392,7 +393,7 @@ export default async function ComoPage() {
           <B>No valen lo mismo.</B> Cada personaje es Normal, Plata u Oro para siempre. Los Normales ayudan un poco, los Plata bastante y los Oro mucho. Por eso cuestan distinto en la tienda.
         </p>
         <p>
-          <B>Cuentan todos a la vez</B>: no hay que elegir ni equipar. Si tienes dos con la misma habilidad, cuenta la más fuerte (no se suman).
+          <B>Tu equipo de {MAX_ACTIVE_CARDS}.</B> Solo cuentan las habilidades de los {MAX_ACTIVE_CARDS} personajes que llevas en tu equipo (en Juego › Personajes). Los cambias cuando quieras: toca un hueco libre para elegir, o «Equipo recomendado» para poner tus mejores sin repetir habilidad. Los personajes nuevos entran solos si tienes un hueco libre. Si llevas dos con la misma habilidad, solo cuenta la más fuerte (no se suman).
         </p>
         {TIER_ORDER.map((t) => {
           const list = GAME_CHARACTERS.filter((c) => c.tier === t);

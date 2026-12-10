@@ -10,7 +10,7 @@ import { ABILITIES, abilityText, GAME_CHAR, MAX_ACTIVE_CARDS } from "@/lib/game/
 
 export const metadata = { title: "Personajes" };
 
-/** Tus personajes del juego (equipa hasta 3 activos a la vez arrastrando o tocando). */
+/** Tus personajes del juego: tu equipo de 3 titulares (solo cuentan esos) y tu colección. */
 export default async function PersonajesPage() {
   const user = await requireUser();
   const gate = await pathGate(user, "personajes");
@@ -48,7 +48,7 @@ export default async function PersonajesPage() {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-[30px] font-semibold leading-none tracking-[-0.03em] sm:text-[36px]">Tus personajes</h1>
         <p className="text-[14px] text-white/60">
-          Equipa hasta <b className="text-white">{MAX_ACTIVE_CARDS} activos</b>: solo cuentan sus habilidades.
+          Cada uno tiene una habilidad. Llevas <b className="text-white">{MAX_ACTIVE_CARDS} en tu equipo</b> y solo cuentan esos.
         </p>
       </div>
       <VmCards cards={cards} activeIds={activeIds} />

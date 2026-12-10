@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition, type DragEvent } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { vmSetSquad } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
@@ -21,44 +21,77 @@ export type CardView = {
   beatenBy: string | null;
 };
 
-type DragItem = { id: string; from: "slot" | "bench"; slotIndex?: number };
-
-const ring = (t: Tier) =>
-  t === "oro"
-    ? "ring-2 ring-[#ffd60a] shadow-[0_0_30px_-6px_rgba(255,214,10,.65)]"
-    : t === "plata"
-      ? "ring-2 ring-[#c9d4e2]/70"
-      : "ring-1 ring-white/15";
+type Owned = "todos" | "tengo" | "faltan";
 
 const POS = "50% 30%";
+const RANK: Record<Tier, number> = { oro: 3, plata: 2, comun: 1 };
+const KINDS = Object.keys(KIND_NAME) as AbilityKind[];
 
-/** Mis personajes: equipo activo de 3 titulares (grandes y con drag & drop) y colección completa. */
+const ring = (t: Tier) =>
+  t === "oro" ? "ring-2 ring-[#ffd60a] shadow-[0_0_30px_-8px_rgba(255,214,10,.6)]" : t === "plata" ? "ring-2 ring-[#c9d4e2]/70" : "ring-1 ring-white/15";
+
+/** Mejores primero: por forma (Oro, Plata, Normal) y luego por nombre. */
+const byBest = (a: CardView, b: CardView) => RANK[b.tier] - RANK[a.tier] || a.name.localeCompare(b.name, "es");
+
+/**
+ * Tus personajes: un equipo de 3 titulares (solo cuentan sus habilidades) y tu colección.
+ * Todo se hace tocando: el «+» de un hueco abre la lista para elegir, cada titular se cambia o se quita,
+ * y «Equipo recomendado» pone tus 3 mejores sin repetir habilidad.
+ */
 export default function VmCards({ cards, activeIds }: { cards: CardView[]; activeIds: string[] }) {
   const router = useRouter();
-  const [sel, setSel] = useState<string | null>(null);
+  const [squad, setSquad] = useState<string[]>(activeIds);
+  const [picker, setPicker] = useState<number | null>(null); // hueco que se está eligiendo
+  const [sel, setSel] = useState<string | null>(null); // ficha abierta
+  const [owned, setOwned] = useState<Owned>("todos");
+  const [kind, setKind] = useState<AbilityKind | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const [squad, setSquad] = useState<string[]>(activeIds);
 
-  // Estado de drag & drop
-  const [drag, setDrag] = useState<DragItem | null>(null);
-  const [overSlot, setOverSlot] = useState<number | null>(null);
-  const [overBench, setOverBench] = useState(false);
-
-  const byId = new Map(cards.map((c) => [c.id, c]));
-  const activeCards = squad.map((id) => byId.get(id)).filter((c): c is CardView => !!c);
-  const activeSet = new Set(squad);
+  const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
+  const mine = useMemo(() => cards.filter((c) => c.have).sort(byBest), [cards]);
+  const team = squad.map((id) => byId.get(id)).filter((c): c is CardView => !!c);
+  const inTeam = new Set(squad);
   const card = sel ? byId.get(sel) ?? null : null;
-  const have = cards.filter((c) => c.have).length;
+
+  // Si dos titulares tienen la misma habilidad, solo suma el más fuerte (el que va primero por forma)
+  const shadowed = useMemo(() => {
+    const out = new Map<string, string>();
+    const seen = new Map<string, CardView>();
+    for (const c of [...team].sort(byBest)) {
+      const first = seen.get(c.ability);
+      if (first) out.set(c.id, first.name);
+      else seen.set(c.ability, c);
+    }
+    return out;
+  }, [team]);
+
+  // Equipo recomendado: los mejores sin repetir habilidad
+  const recommended = useMemo(() => {
+    const out: string[] = [];
+    const used = new Set<string>();
+    for (const c of mine) {
+      if (used.has(c.ability)) continue;
+      used.add(c.ability);
+      out.push(c.id);
+      if (out.length === MAX_ACTIVE_CARDS) break;
+    }
+    return out;
+  }, [mine]);
+  const isRecommended = recommended.length > 0 && recommended.length === squad.length && recommended.every((id) => inTeam.has(id));
 
   useEffect(() => {
-    if (!sel) return;
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setSel(null);
+    if (!sel && picker === null) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setSel(null);
+      setPicker(null);
+    };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [sel]);
+  }, [sel, picker]);
 
-  function saveSquad(next: string[]) {
+  function save(next: string[], done?: string) {
     const prev = squad;
     setMsg(null);
     setSquad(next);
@@ -67,6 +100,7 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
       try {
         const res = await vmSetSquad(next);
         setSquad(res.active);
+        if (done) setMsg(done);
         router.refresh();
       } catch (e) {
         setSquad(prev);
@@ -76,324 +110,292 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
     });
   }
 
-  function equip(id: string) {
-    if (activeSet.has(id) || squad.length >= MAX_ACTIVE_CARDS) return;
-    saveSquad([...squad, id]);
+  /** Pone un personaje en un hueco: si ya estaba en el equipo, se cambian de sitio; si el hueco tiene a otro, lo sustituye. */
+  function put(id: string, slot: number) {
+    const next = [...squad];
+    const at = next.indexOf(id);
+    if (at !== -1) {
+      if (slot < next.length) [next[at], next[slot]] = [next[slot], next[at]];
+    } else if (slot < next.length) next[slot] = id;
+    else if (next.length < MAX_ACTIVE_CARDS) next.push(id);
+    else return;
+    setPicker(null);
+    setSel(null);
+    save(next, `${byId.get(id)?.name} está en tu equipo.`);
+  }
+  function remove(id: string) {
+    setSel(null);
+    save(
+      squad.filter((x) => x !== id),
+      `${byId.get(id)?.name} sale del equipo.`,
+    );
   }
 
-  function unequip(id: string) {
-    if (!activeSet.has(id)) return;
-    saveSquad(squad.filter((x) => x !== id));
-  }
-
-  function replace(oldId: string, newId: string) {
-    saveSquad(squad.map((x) => (x === oldId ? newId : x)));
-  }
-
-  function clearDrag() {
-    setDrag(null);
-    setOverSlot(null);
-    setOverBench(false);
-  }
-
-  function startDrag(e: DragEvent, item: DragItem) {
-    if (pending) {
-      e.preventDefault();
-      return;
-    }
-    e.dataTransfer.effectAllowed = "move";
-    e.dataTransfer.setData("text/plain", item.id);
-    setDrag(item);
-  }
-
-  function dropOnSlot(e: DragEvent, targetIdx: number) {
-    e.preventDefault();
-    const id = drag?.id || e.dataTransfer.getData("text/plain");
-    clearDrag();
-    if (!id || pending) return;
-    const c = byId.get(id);
-    if (!c?.have) return;
-
-    const existingIdx = squad.indexOf(id);
-    const targetId = squad[targetIdx];
-
-    if (existingIdx !== -1) {
-      // Reordenar entre huecos activos
-      if (existingIdx === targetIdx) return;
-      const next = [...squad];
-      if (targetId) {
-        next[existingIdx] = targetId;
-        next[targetIdx] = id;
-      } else {
-        next.splice(existingIdx, 1);
-        next.push(id);
-      }
-      saveSquad(next);
-      return;
-    }
-
-    // Viene de la colección: si el hueco está ocupado lo sustituye; si está libre lo añade
-    if (targetId) {
-      const next = [...squad];
-      next[targetIdx] = id;
-      saveSquad(next);
-    } else if (squad.length < MAX_ACTIVE_CARDS) {
-      saveSquad([...squad, id]);
-    }
-  }
-
-  function dropOnBench(e: DragEvent) {
-    e.preventDefault();
-    const id = drag?.id || e.dataTransfer.getData("text/plain");
-    const wasSlot = drag?.from === "slot" || (id ? activeSet.has(id) : false);
-    clearDrag();
-    if (!id || !wasSlot || pending) return;
-    unequip(id);
-  }
+  const shown = cards
+    .filter((c) => (owned === "tengo" ? c.have : owned === "faltan" ? !c.have : true))
+    .filter((c) => !kind || c.kind === kind);
 
   return (
-    <div className="space-y-6">
-      {/* Equipo activo de 3 personajes (caben enteros al entrar + drag & drop) */}
-      <section className="rounded-[24px] bg-white/[.045] p-4 ring-1 ring-white/12 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-baseline gap-2.5">
-            <span className="text-[11px] font-semibold uppercase tracking-[.18em] text-[#5eb0ff]">Equipo activo</span>
-            <h2 className="text-[17px] font-semibold tracking-[-0.02em]">
-              {activeCards.length}/{MAX_ACTIVE_CARDS} titulares
+    <div className="space-y-10">
+      {/* ---------- Tu equipo ---------- */}
+      <section className="rounded-[28px] bg-white/[.045] p-5 ring-1 ring-white/12 sm:p-7">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#5eb0ff]">Tu equipo</p>
+            <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">
+              {team.length === 0 ? "Elige a tus 3 titulares" : `${team.length} de ${MAX_ACTIVE_CARDS} titulares`}
             </h2>
+            <p className="mt-1 text-[14px] text-white/55">Solo cuentan las habilidades de los que lleves aquí. Cámbialos cuando quieras.</p>
           </div>
-          <p className="text-[12.5px] text-white/55">
-            Arrastra un personaje aquí para equiparlo, o sácalo abajo para quitarlo.
-          </p>
+          {mine.length > 0 && !isRecommended && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => save(recommended, "Listo: tus mejores personajes, sin repetir habilidad.")}
+              className="vm-white rounded-full px-5 py-2.5 text-[14px] font-semibold transition hover:scale-[1.03] disabled:opacity-50"
+            >
+              Equipo recomendado
+            </button>
+          )}
         </div>
 
-        <div className="mx-auto mt-3.5 grid max-w-[620px] grid-cols-3 gap-3 sm:gap-4">
-          {Array.from({ length: MAX_ACTIVE_CARDS }, (_, idx) => {
-            const c = activeCards[idx];
-            const isOver = overSlot === idx;
-            const isDraggingThis = drag?.id === c?.id && drag?.from === "slot";
-
-            if (!c) {
+        <div className="mt-5 grid gap-3 sm:grid-cols-3 sm:gap-4">
+          {Array.from({ length: MAX_ACTIVE_CARDS }, (_, i) => {
+            const c = team[i];
+            if (!c)
               return (
-                <div
-                  key={`empty-${idx}`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    e.dataTransfer.dropEffect = "move";
-                    if (overSlot !== idx) setOverSlot(idx);
-                  }}
-                  onDragLeave={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverSlot((s) => (s === idx ? null : s));
-                  }}
-                  onDrop={(e) => dropOnSlot(e, idx)}
-                  className={`flex min-h-[215px] flex-col items-center justify-center rounded-[20px] border-2 border-dashed p-3 text-center transition duration-200 sm:min-h-[245px] ${
-                    isOver
-                      ? "scale-[1.02] border-[#0a72ef] bg-[#0a72ef]/20 text-white shadow-[0_0_32px_-8px_rgba(10,114,239,.75)]"
-                      : drag?.from === "bench"
-                        ? "border-[#5eb0ff]/60 bg-[#0a72ef]/10 text-white/85"
-                        : "border-white/15 bg-white/[.02] text-white/45"
-                  }`}
+                <button
+                  key={`hueco-${i}`}
+                  type="button"
+                  disabled={pending}
+                  onClick={() => (mine.length > team.length ? setPicker(i) : setMsg("No tienes más personajes. Consíguelos en los sobres de la tienda."))}
+                  className="group flex min-h-[120px] items-center gap-4 rounded-[22px] border-2 border-dashed border-white/20 p-4 text-left transition hover:border-[#5eb0ff] hover:bg-[#0a72ef]/10 sm:min-h-[260px] sm:flex-col sm:justify-center sm:text-center"
                 >
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-white/[.06] text-[18px] ring-1 ring-white/10">
-                    {isOver ? "✨" : "+"}
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/[.08] text-[26px] leading-none text-white/80 ring-1 ring-white/15 transition group-hover:bg-[#0a72ef] group-hover:text-white">
+                    +
                   </span>
-                  <span className="mt-2 text-[13px] font-semibold text-white/80">Hueco {idx + 1}</span>
-                  <span className="mt-0.5 text-[11.5px] text-white/50">
-                    {isOver ? "Suelta aquí" : "Arrastra o toca"}
-                  </span>
-                </div>
-              );
-            }
-
-            return (
-              <div
-                key={c.id}
-                draggable={!pending}
-                onDragStart={(e) => startDrag(e, { id: c.id, from: "slot", slotIndex: idx })}
-                onDragEnd={clearDrag}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  e.dataTransfer.dropEffect = "move";
-                  if (overSlot !== idx) setOverSlot(idx);
-                }}
-                onDragLeave={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverSlot((s) => (s === idx ? null : s));
-                }}
-                onDrop={(e) => dropOnSlot(e, idx)}
-                className={`group relative flex cursor-grab flex-col overflow-hidden rounded-[20px] bg-white/[.06] p-2 transition duration-200 active:cursor-grabbing sm:p-2.5 ${ring(c.tier)} ${
-                  isOver
-                    ? "scale-[1.02] bg-[#0a72ef]/20 ring-2 ring-[#0a72ef] shadow-[0_0_32px_-8px_rgba(10,114,239,.8)]"
-                    : drag && !isDraggingThis
-                      ? "ring-2 ring-[#5eb0ff]/45"
-                      : ""
-                } ${isDraggingThis ? "scale-95 opacity-45" : ""}`}
-              >
-                {/* Retrato compacto pero más grande que la colección */}
-                <div className="relative h-[145px] w-full overflow-hidden rounded-[14px] bg-white/[.05] sm:h-[185px]">
-                  <button
-                    type="button"
-                    onClick={() => setSel(c.id)}
-                    className="block h-full w-full text-left outline-none"
-                    aria-label={`Ver detalles de ${c.name}`}
-                  >
-                    {c.image && (
-                      <Image
-                        src={c.image}
-                        alt={c.name}
-                        fill
-                        sizes="(max-width: 640px) 32vw, 200px"
-                        unoptimized
-                        draggable={false}
-                        className="object-cover transition duration-500 group-hover:scale-105"
-                        style={{ objectPosition: POS }}
-                      />
-                    )}
-                    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                  </button>
-
-                  <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/90 backdrop-blur-sm ring-1 ring-white/15">
-                    #{idx + 1}
-                  </span>
-
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      unequip(c.id);
-                    }}
-                    title="Quitar del equipo activo"
-                    aria-label={`Quitar a ${c.name}`}
-                    className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/65 text-[15px] leading-none text-white/85 backdrop-blur-sm ring-1 ring-white/20 transition hover:bg-[#ff453a] hover:text-white disabled:opacity-40"
-                  >
-                    ×
-                  </button>
-
-                  {isOver && drag && drag.id !== c.id && (
-                    <span className="pointer-events-none absolute inset-0 grid place-items-center bg-[#0a72ef]/45 text-[13px] font-bold text-white backdrop-blur-[2px]">
-                      {drag.from === "slot" ? "⇄ Intercambiar" : "⇄ Sustituir"}
-                    </span>
-                  )}
-                </div>
-
-                {/* Datos compactos del titular */}
-                <button type="button" onClick={() => setSel(c.id)} className="mt-2 min-w-0 px-0.5 text-left outline-none">
-                  <span className="flex items-center justify-between gap-1">
-                    <span className="truncate text-[13.5px] font-semibold leading-tight text-white sm:text-[14.5px]">{c.name}</span>
-                    <span className="shrink-0 text-[11px]" style={{ color: TIERS[c.tier].color }}>
-                      {TIERS[c.tier].emoji}
-                    </span>
-                  </span>
-                  <span className="mt-0.5 block truncate text-[11.5px] font-semibold sm:text-[12px]" style={{ color: KIND_COLOR[c.kind] }}>
-                    {KIND_EMOJI[c.kind]} {c.ability}
+                  <span>
+                    <span className="block text-[16px] font-semibold">Hueco {i + 1} libre</span>
+                    <span className="block text-[13px] text-white/50">{mine.length > team.length ? "Toca para elegir un personaje" : "Consigue más en la tienda"}</span>
                   </span>
                 </button>
+              );
+            const off = shadowed.get(c.id);
+            return (
+              <div key={c.id} className={`flex gap-4 rounded-[22px] bg-white/[.06] p-3 sm:flex-col sm:gap-0 ${ring(c.tier)}`}>
+                <button
+                  type="button"
+                  onClick={() => setSel(c.id)}
+                  className="relative aspect-[3/4] w-[96px] shrink-0 overflow-hidden rounded-[16px] bg-white/[.05] sm:aspect-[4/3] sm:w-full"
+                  aria-label={`Ver a ${c.name}`}
+                >
+                  {c.image && <Image src={c.image} alt={c.name} fill sizes="(max-width: 640px) 96px, 300px" unoptimized className="object-cover" style={{ objectPosition: POS }} />}
+                  <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-bold text-white/90">{i + 1}</span>
+                </button>
+                <div className="flex min-w-0 flex-1 flex-col sm:pt-3">
+                  <p className="flex items-center gap-1.5 text-[17px] font-semibold leading-tight">
+                    <span className="truncate">{c.name}</span>
+                    <span className="shrink-0 text-[12px]" style={{ color: TIERS[c.tier].color }}>
+                      {TIERS[c.tier].emoji}
+                    </span>
+                  </p>
+                  <p className="mt-1 text-[13px] font-semibold" style={{ color: KIND_COLOR[c.kind] }}>
+                    {KIND_EMOJI[c.kind]} {c.ability}
+                  </p>
+                  <p className="mt-1 line-clamp-3 text-[13px] leading-snug text-white/65">{sentence(c.text)}</p>
+                  {off && <p className="mt-1 text-[12px] text-[#ffb340]">No suma: {off} tiene la misma habilidad y es más fuerte.</p>}
+                  <div className="mt-auto flex gap-2 pt-3">
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => setPicker(i)}
+                      className="flex-1 rounded-full bg-white/10 px-3 py-2 text-[13px] font-semibold transition hover:bg-white/20 disabled:opacity-50"
+                    >
+                      Cambiar
+                    </button>
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => remove(c.id)}
+                      className="rounded-full px-3 py-2 text-[13px] font-medium text-white/60 transition hover:bg-[#ff453a]/20 hover:text-white disabled:opacity-50"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                </div>
               </div>
             );
           })}
         </div>
-      </section>
 
-      {msg && <p className="text-center text-[15px] text-[#ff6b6b]">{msg}</p>}
-
-      {/* Zona de colección (también acepta soltar aquí un titular para quitarlo) */}
-      <div
-        onDragOver={(e) => {
-          if (drag?.from !== "slot") return;
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "move";
-          if (!overBench) setOverBench(true);
-        }}
-        onDragLeave={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverBench(false);
-        }}
-        onDrop={dropOnBench}
-        className={`space-y-8 rounded-[28px] transition duration-200 ${
-          drag?.from === "slot"
-            ? overBench
-              ? "bg-[#ff453a]/12 p-5 ring-2 ring-[#ff453a]/70"
-              : "bg-white/[.03] p-5 ring-2 ring-dashed ring-white/25"
-            : ""
-        }`}
-      >
-        {drag?.from === "slot" ? (
-          <div
-            className={`rounded-[18px] border border-dashed px-4 py-3 text-center text-[15px] font-semibold transition ${
-              overBench ? "border-[#ff453a] bg-[#ff453a]/20 text-white" : "border-white/25 bg-white/[.04] text-white/75"
-            }`}
-          >
-            {overBench ? "Suelta ahora para quitarlo del equipo activo" : "↓ Suelta aquí abajo para quitarlo del equipo activo"}
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[15px] text-white/55">
-            <p>
-              Tienes <b className="text-white">{have}</b> de {cards.length}. Arrastra cualquiera que tengas al equipo activo o tócalo para ver su habilidad.
-            </p>
-            <Link href="/juego/tienda" className="text-[14px] font-medium text-[#5eb0ff] hover:underline">
-              Abrir sobres en Tienda →
-            </Link>
+        {/* Lo que te da el equipo, en limpio */}
+        {team.length > 0 && (
+          <div className="mt-6 rounded-[20px] bg-black/20 p-4 sm:p-5">
+            <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-white/50">Lo que suma tu equipo ahora</p>
+            <ul className="mt-3 space-y-2">
+              {team.map((c) => (
+                <li key={c.id} className={`flex items-start gap-3 text-[15px] ${shadowed.has(c.id) ? "opacity-45 line-through decoration-white/30" : ""}`}>
+                  <span className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: KIND_COLOR[c.kind] }} />
+                  <span>
+                    <b style={{ color: KIND_COLOR[c.kind] }}>{c.ability}</b> <span className="text-white/80">({c.name}): {c.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {team.length < MAX_ACTIVE_CARDS && mine.length > team.length && (
+              <p className="mt-3 text-[13px] text-[#5eb0ff]">{MAX_ACTIVE_CARDS - team.length === 1 ? "Te queda 1 hueco libre" : `Te quedan ${MAX_ACTIVE_CARDS - team.length} huecos libres`}: estás dejando habilidades sin usar.</p>
+            )}
           </div>
         )}
+        {msg && <p className="mt-4 text-center text-[14px] text-white/80">{msg}</p>}
+      </section>
 
-        {[...TIER_ORDER].reverse().map((t) => {
-          const list = cards.filter((c) => c.tier === t);
-          if (!list.length) return null;
-          const mine = list.filter((c) => c.have).length;
-          return (
-            <section key={t}>
-              <p className="text-[13px] font-medium uppercase tracking-[.2em]" style={{ color: TIERS[t].color }}>
-                {TIERS[t].emoji} {TIERS[t].name} · {mine} de {list.length}
-              </p>
-              <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-6">
-                {list.map((c) => {
-                  const on = activeSet.has(c.id);
-                  const canDrag = c.have && !pending;
-                  const isDraggingThis = drag?.id === c.id && drag?.from === "bench";
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      draggable={canDrag}
-                      onDragStart={(e) => canDrag && startDrag(e, { id: c.id, from: "bench" })}
-                      onDragEnd={clearDrag}
-                      onClick={() => setSel(c.id)}
-                      className={`ps-group group min-w-0 text-left outline-none transition ${canDrag ? "cursor-grab active:cursor-grabbing" : ""} ${
-                        isDraggingThis ? "scale-95 opacity-45" : ""
-                      }`}
-                    >
-                      <span className={`ps-sel relative block aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] ${c.have ? ring(c.tier) : "ring-1 ring-white/10"}`}>
-                        {c.image && (
-                          <Image
-                            src={c.image}
-                            alt={c.name}
-                            fill
-                            sizes="200px"
-                            unoptimized
-                            draggable={false}
-                            className={`object-cover ${c.have ? "" : "opacity-30 grayscale"}`}
-                            style={{ objectPosition: POS }}
-                          />
-                        )}
-                        {on && (
-                          <span className="absolute left-2 top-2 rounded-full bg-[#30d158] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[#052e16] shadow">
-                            ✓ Activo
-                          </span>
-                        )}
-                        {!c.have && <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-white/70">Te falta</span>}
-                      </span>
-                      <b className={`mt-2 block truncate text-[14px] leading-tight ${c.have ? "" : "text-white/60"}`}>{c.name}</b>
-                      <span style={{ color: c.have ? KIND_COLOR[c.kind] : undefined }} className={`block truncate text-[12.5px] ${c.have ? "" : "text-white/40"}`}>
-                        {c.ability}
-                      </span>
-                    </button>
-                  );
-                })}
+      {/* ---------- Tu colección ---------- */}
+      <section>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-[24px] font-semibold tracking-[-0.02em]">Tu colección</h2>
+            <p className="mt-1 text-[14px] text-white/55">
+              Tienes {mine.length} de {cards.length}. Toca uno para ver su habilidad y ponerlo en tu equipo.
+            </p>
+          </div>
+          <Link href="/juego/tienda" className="text-[14px] font-medium text-[#5eb0ff] hover:underline">
+            Conseguir más en la tienda →
+          </Link>
+        </div>
+
+        {/* Filtros */}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {(
+            [
+              ["todos", `Todos ${cards.length}`],
+              ["tengo", `Los tengo ${mine.length}`],
+              ["faltan", `Me faltan ${cards.length - mine.length}`],
+            ] as [Owned, string][]
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setOwned(k)}
+              className={`rounded-full px-4 py-1.5 text-[14px] font-medium transition ${owned === k ? "bg-white text-[#070a17]" : "bg-white/[.06] text-white/70 hover:bg-white/10"}`}
+            >
+              {label}
+            </button>
+          ))}
+          <span className="mx-1 h-5 w-px bg-white/15" />
+          {KINDS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setKind(kind === k ? null : k)}
+              className="rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition"
+              style={kind === k ? { background: KIND_COLOR[k], color: "#070a17" } : { background: "rgba(255,255,255,.06)", color: KIND_COLOR[k] }}
+            >
+              {KIND_NAME[k]}
+            </button>
+          ))}
+        </div>
+
+        {shown.length === 0 ? (
+          <p className="mt-8 text-center text-white/50">Ninguno con este filtro.</p>
+        ) : (
+          [...TIER_ORDER].reverse().map((t) => {
+            const list = shown.filter((c) => c.tier === t);
+            if (!list.length) return null;
+            return (
+              <div key={t} className="mt-7">
+                <p className="text-[13px] font-semibold uppercase tracking-[.18em]" style={{ color: TIERS[t].color }}>
+                  {TIERS[t].emoji} {TIERS[t].name} · {list.filter((c) => c.have).length} de {list.length}
+                </p>
+                <div className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-6">
+                  {list.map((c) => {
+                    const on = inTeam.has(c.id);
+                    return (
+                      <button key={c.id} type="button" onClick={() => setSel(c.id)} className="ps-group group min-w-0 text-left outline-none">
+                        <span className={`ps-sel relative block aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] ${c.have ? ring(c.tier) : "ring-1 ring-white/10"}`}>
+                          {c.image && (
+                            <Image src={c.image} alt={c.name} fill sizes="200px" unoptimized className={`object-cover ${c.have ? "" : "opacity-30 grayscale"}`} style={{ objectPosition: POS }} />
+                          )}
+                          {on && <span className="absolute left-2 top-2 rounded-full bg-[#30d158] px-2 py-0.5 text-[11px] font-bold text-[#052e16]">En tu equipo</span>}
+                          {!c.have && <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-white/70">Te falta</span>}
+                        </span>
+                        <b className={`mt-2 block truncate text-[14px] leading-tight ${c.have ? "" : "text-white/55"}`}>{c.name}</b>
+                        <span style={{ color: c.have ? KIND_COLOR[c.kind] : undefined }} className={`block truncate text-[12.5px] ${c.have ? "" : "text-white/40"}`}>
+                          {c.ability}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </section>
-          );
-        })}
-      </div>
+            );
+          })
+        )}
+      </section>
 
+      {/* ---------- Elegir para un hueco ---------- */}
+      {picker !== null &&
+        createPortal(
+          <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4" onClick={() => setPicker(null)}>
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Elegir personaje"
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-[88dvh] w-full max-w-[640px] flex-col overflow-hidden rounded-t-[28px] bg-[#0c1222] text-white ring-1 ring-white/15 sm:rounded-[28px]"
+            >
+              <div className="flex items-start justify-between gap-3 p-5 pb-3 sm:p-6 sm:pb-3">
+                <div>
+                  <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-[#5eb0ff]">Hueco {picker + 1}</p>
+                  <h3 className="mt-1 text-[22px] font-semibold">{team[picker] ? `Cambiar a ${team[picker].name} por…` : "Elige un personaje"}</h3>
+                </div>
+                <button type="button" onClick={() => setPicker(null)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-[22px] leading-none" aria-label="Cerrar">
+                  ×
+                </button>
+              </div>
+              <ul className="flex-1 space-y-2 overflow-y-auto px-3 pb-5 sm:px-4">
+                {mine
+                  // En un hueco libre, solo los que no están ya; al cambiar a uno, también los del equipo (se cambian de sitio)
+                  .filter((c) => c.id !== team[picker]?.id && (team[picker] || !inTeam.has(c.id)))
+                  .map((c) => {
+                    const on = inTeam.has(c.id);
+                    const dup = team.some((t) => t.id !== team[picker]?.id && t.ability === c.ability);
+                    return (
+                      <li key={c.id}>
+                        <button
+                          type="button"
+                          disabled={pending}
+                          onClick={() => put(c.id, picker)}
+                          className="flex w-full items-center gap-4 rounded-[18px] p-2.5 text-left transition hover:bg-white/[.07] disabled:opacity-50"
+                        >
+                          <span className={`relative aspect-[3/4] w-[58px] shrink-0 overflow-hidden rounded-[12px] bg-white/[.05] ${ring(c.tier)}`}>
+                            {c.image && <Image src={c.image} alt="" fill sizes="58px" unoptimized className="object-cover" style={{ objectPosition: POS }} />}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center gap-1.5 text-[16px] font-semibold">
+                              <span className="truncate">{c.name}</span>
+                              <span className="shrink-0 text-[12px]" style={{ color: TIERS[c.tier].color }}>
+                                {TIERS[c.tier].emoji} {TIERS[c.tier].name}
+                              </span>
+                            </span>
+                            <span className="block text-[13px] font-semibold" style={{ color: KIND_COLOR[c.kind] }}>
+                              {KIND_EMOJI[c.kind]} {c.ability}
+                            </span>
+                            <span className="block text-[13px] leading-snug text-white/60">{sentence(c.text)}</span>
+                            {on && <span className="mt-0.5 block text-[12px] text-[#30d158]">Ya está en tu equipo: se cambian de sitio</span>}
+                            {!on && dup && <span className="mt-0.5 block text-[12px] text-[#ffb340]">Ya llevas esta habilidad: solo sumaría la más fuerte</span>}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+              </ul>
+            </div>
+          </div>,
+          document.body,
+        )}
+
+      {/* ---------- Ficha de un personaje ---------- */}
       {card &&
         createPortal(
           <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={() => setSel(null)}>
@@ -407,7 +409,7 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
               <button type="button" onClick={() => setSel(null)} className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/50 text-[22px] leading-none" aria-label="Cerrar">
                 ×
               </button>
-              <div className="relative mx-auto aspect-[3/4] w-[200px] overflow-hidden rounded-[22px] sm:m-5 sm:w-auto sm:self-start">
+              <div className="relative mx-auto mt-5 aspect-[3/4] w-[200px] overflow-hidden rounded-[22px] sm:m-5 sm:w-auto sm:self-start">
                 {card.image && <Image src={card.image} alt={card.name} fill sizes="260px" unoptimized className={`object-cover ${card.have ? "" : "opacity-40 grayscale"}`} />}
               </div>
               <div className="p-6 pt-4 sm:pl-2 sm:pt-7">
@@ -434,46 +436,44 @@ export default function VmCards({ cards, activeIds }: { cards: CardView[]; activ
                       Ir a la tienda
                     </Link>
                   </>
-                ) : activeSet.has(card.id) ? (
+                ) : inTeam.has(card.id) ? (
                   <div className="mt-5 space-y-3">
                     <p className="text-[15px] text-[#30d158]">
-                      {card.beatenBy
-                        ? `Está en tu equipo activo, pero también llevas a ${card.beatenBy} con la misma habilidad más fuerte.`
-                        : "✓ Equipado en tu equipo activo: su habilidad está contando ahora."}
+                      {shadowed.get(card.id)
+                        ? `Está en tu equipo, pero no suma: ${shadowed.get(card.id)} tiene la misma habilidad y es más fuerte.`
+                        : "✓ Está en tu equipo: su habilidad cuenta ahora."}
                     </p>
                     <button
                       type="button"
                       disabled={pending}
-                      onClick={() => unequip(card.id)}
+                      onClick={() => remove(card.id)}
                       className="rounded-full bg-white/10 px-6 py-3 text-[15px] font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
                     >
-                      Quitar del equipo activo
+                      Quitar del equipo
                     </button>
                   </div>
-                ) : squad.length < MAX_ACTIVE_CARDS ? (
-                  <div className="mt-5">
-                    <button
-                      type="button"
-                      disabled={pending}
-                      onClick={() => equip(card.id)}
-                      className="vm-white rounded-full px-6 py-3 text-[15px] font-semibold disabled:opacity-50"
-                    >
-                      Equipar en mi equipo ({squad.length}/{MAX_ACTIVE_CARDS})
-                    </button>
-                  </div>
+                ) : team.length < MAX_ACTIVE_CARDS ? (
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => put(card.id, team.length)}
+                    className="vm-white mt-5 rounded-full px-6 py-3 text-[15px] font-semibold disabled:opacity-50"
+                  >
+                    Poner en mi equipo ({team.length + 1}/{MAX_ACTIVE_CARDS})
+                  </button>
                 ) : (
                   <div className="mt-5 space-y-2.5">
-                    <p className="text-[14px] text-white/70">Tu equipo activo está lleno ({MAX_ACTIVE_CARDS}/{MAX_ACTIVE_CARDS}). Elige a quién sustituir:</p>
+                    <p className="text-[14px] text-white/70">Tu equipo está lleno. ¿A quién sustituye?</p>
                     <div className="flex flex-wrap gap-2">
-                      {activeCards.map((a) => (
+                      {team.map((a, i) => (
                         <button
                           key={a.id}
                           type="button"
                           disabled={pending}
-                          onClick={() => replace(a.id, card.id)}
+                          onClick={() => put(card.id, i)}
                           className="rounded-full bg-white/12 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/15 transition hover:bg-white hover:text-[#070a17] disabled:opacity-50"
                         >
-                          Cambiar por {a.name}
+                          En lugar de {a.name}
                         </button>
                       ))}
                     </div>

@@ -11,13 +11,9 @@ import { getCertificateId } from "@/lib/rewards/cards";
 import CourseCinema from "@/components/courses/cinema/CourseCinema";
 import { courseLocked } from "@/lib/auth/access";
 import NextStep from "@/components/courses/NextStep";
-import Quests from "@/components/rewards/Quests";
 import ViewToggle from "@/components/courses/ViewToggle";
 import { getCourseView, isStudyMode } from "@/lib/courses/view";
 import { db } from "@/lib/core/db";
-
-const lessonsDone = async (userId: string) =>
-  ((await db.prepare("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ?").get(userId)) as { n: number }).n;
 
 export default async function ClassroomPage({ searchParams }: PageProps<"/classroom">) {
   const user = await requireUser();
@@ -25,18 +21,16 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
   const all = await listCourses(user.id, isAdmin);
   const visible = isAdmin ? all : all.filter((c) => c.access !== "private");
   // Todo a la vez: nada de esto depende de lo demás.
-  const [sp, rawView, studyMode, lockedList, done] = await Promise.all([
+  const [sp, rawView, studyMode, lockedList] = await Promise.all([
     searchParams,
     getCourseView(),
     isStudyMode(),
     Promise.all(visible.map(async (c) => ((await courseLocked(user, c)) ? c.id : null))),
-    isAdmin ? 3 : lessonsDone(user.id),
   ]);
   const view = studyMode ? "clasica" : rawView;
   const lockedIds = new Set(lockedList.filter(Boolean));
   const isLocked = (c: (typeof visible)[number]): boolean => lockedIds.has(c.id);
-  // Al principio, una sola lista: «Tu siguiente paso». Las misiones del día salen a partir de 3 lecciones.
-  const showQuests = done >= 3;
+  // Las misiones del día no van aquí: tienen su sitio en Objetivos › Misiones.
 
   // Modo edición (solo admin): todos los cursos a la vez, para ordenarlos y editarlos
   if (isAdmin && sp.editar === "1") {
@@ -96,13 +90,6 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
             <Suspense fallback={null}>
               <NextStep dark />
             </Suspense>
-          }
-          footer={
-            showQuests ? (
-              <Suspense fallback={null}>
-                <Quests />
-              </Suspense>
-            ) : null
           }
           courses={series}
           episodes={latest.filter((e) => {
@@ -183,13 +170,6 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
         <Suspense fallback={null}>
           <NextStep />
         </Suspense>
-      }
-      footer={
-        showQuests ? (
-          <Suspense fallback={null}>
-            <Quests />
-          </Suspense>
-        ) : null
       }
     />
   );
