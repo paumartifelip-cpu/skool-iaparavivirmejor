@@ -10,11 +10,11 @@ const field =
 
 /** Formulario corto para pedir plaza: nombre, email, la contraseña que usará para entrar y (si quiere) qué busca. */
 export default function JoinForm({ price }: { price: string | null }) {
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
   const [show, setShow] = useState(false);
   const [error, action, pending] = useActionState(async (prev: string | null, f: FormData) => {
     const r = await requestJoin(prev, f);
-    if (r === null) setSent(true);
+    if (r === null) setSent(String(f.get("email") ?? "").trim().toLowerCase());
     return r;
   }, null);
 
@@ -32,6 +32,15 @@ export default function JoinForm({ price }: { price: string | null }) {
         <h1 className="mt-7 text-[32px] font-semibold tracking-[-0.02em]">¡Solicitud enviada!</h1>
         <p className="mt-3 text-[17px] leading-snug text-white/75">
           Pau la verá muy pronto. Cuando te dé acceso, entra con tu email y la contraseña que acabas de elegir.
+        </p>
+        {/* Se enseña el email tal cual: si está mal escrito, es el momento de verlo (luego no podría entrar). */}
+        <p className="mt-4 rounded-2xl bg-white/[.07] px-4 py-3 text-[15px] text-white/80 ring-1 ring-white/10">
+          Tu email: <b className="break-all text-white">{sent}</b>
+          <br />
+          <span className="text-white/55">¿Está mal escrito? </span>
+          <button type="button" onClick={() => setSent(null)} className="font-semibold text-[#64b5ff] hover:underline">
+            Corrígelo y vuelve a enviar
+          </button>
         </p>
         <p className="mt-6 text-[14px] text-white/50">¿Ya eras alumno? Entonces no hace falta: entra con tu email.</p>
         <Link href="/login" className="ps-sel ps-big mt-6 w-full rounded-full bg-[rgb(255,255,255)] py-4 text-[17px] font-semibold text-[#0a0d1c] hover:bg-[rgb(229,229,234)]">

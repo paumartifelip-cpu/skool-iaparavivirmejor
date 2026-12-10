@@ -47,7 +47,10 @@ export async function loginAction(_prev: string | null, form: FormData): Promise
     | undefined;
   // Si el email no existe comprobamos igualmente contra un hash falso: así la respuesta tarda lo mismo
   // y no se puede averiguar quién es miembro midiendo el tiempo.
-  const ok = verifyPassword(password, user?.password_hash ?? DUMMY_HASH) && !!user;
+  // Al copiar la contraseña (del WhatsApp, de una nota…) se suele colar un espacio al principio o al final: también vale sin él.
+  const trimmed = password.trim();
+  const ok = !!user && (verifyPassword(password, user.password_hash) || (trimmed !== password && verifyPassword(trimmed, user.password_hash)));
+  if (!user) verifyPassword(password, DUMMY_HASH);
   if (!ok) {
     if (user && (await fails(keys[0])) === 5) await audit(user.id, "login-bloqueado", "5 contraseñas incorrectas seguidas");
     // ¿Ha pedido plaza y Pau aún no le ha dado acceso? Solo se dice si acierta la contraseña que eligió
