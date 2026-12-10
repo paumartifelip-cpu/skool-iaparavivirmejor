@@ -33,13 +33,15 @@ export default function CompleteButton({
   const [floats, setFloats] = useState<number[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [, start] = useTransition();
+  const [pending, start] = useTransition();
   const btn = useRef<HTMLButtonElement>(null);
   return (
     <>
       <button
         ref={btn}
         title={optimistic ? "Marcar como no completada" : "Marcar como completada"}
+        // Mientras se guarda no se puede volver a pulsar: un doble clic marcaba y desmarcaba a la vez.
+        disabled={pending}
         onClick={() =>
           start(async () => {
             setOptimistic(!optimistic);

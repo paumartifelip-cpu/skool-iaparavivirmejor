@@ -52,7 +52,6 @@ const nextConfig: NextConfig = {
     return [
       { source: "/tienda", destination: "/juego/tienda", permanent: false },
       { source: "/leaderboards", destination: "/juego/objetivos", permanent: false },
-      { source: "/juego/temporada", destination: "/juego/objetivos", permanent: false },
       { source: "/juego/division", destination: "/juego/objetivos", permanent: false },
       { source: "/juego/carta", destination: "/juego/pasaporte", permanent: false },
     ];
