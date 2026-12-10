@@ -17,7 +17,7 @@ export async function unlockState(user: Who): Promise<FeatureState[]> {
   const admin = user.role === "admin";
   // Se abre con los Primeros pasos (objetivos en orden)
   const path = new Map((await pathOf(user)).map((x) => [x.id, x]));
-  const STEP: Record<FeatureId, StepId> = { ciudad: "ciudades" };
+  const STEP = {} as Record<FeatureId, StepId>;
   return FEATURES.map((f) => {
     const st = path.get(STEP[f.id])!;
     const left = st.goal ? `Objetivo: ${st.goal.goal.toLowerCase()}` : "";

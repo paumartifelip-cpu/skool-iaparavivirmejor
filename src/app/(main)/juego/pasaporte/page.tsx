@@ -3,7 +3,7 @@ import Coin from "@/components/rewards/coins/Coin";
 import PassportLevels from "@/components/game/PassportLevels";
 import { requireUser } from "@/lib/auth/auth";
 import { passportView } from "@/lib/game/passport";
-import { LEVEL_IDLE_DAYS, LEVEL_MAX, levelLabel, levelPrize, XP } from "@/lib/game/vm-rules";
+import { ACTIVE_WEEK_DAYS, LEVEL_MAX, levelLabel, levelPrize, XP } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Tu pasaporte" };
 
@@ -71,21 +71,34 @@ export default async function PasaportePage() {
           )}
         </section>
 
-        {/* Bajar de nivel: avisar antes y decir cómo pararlo */}
-        {!admin && (p.warn || p.lostRecently) && (
+        {/* La semana activa: lecciones en 3 días distintos de la semana → Paúntos extra y un sobre */}
+        {!admin && (
           <Link
             href="/classroom"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] px-6 py-4 text-[#7a4100] transition hover:opacity-90"
-            style={{ background: "#fef7e0" }}
+            className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] px-6 py-4 transition hover:opacity-90"
+            style={{ background: p.weekDone ? "#e6f4ea" : "#fef7e0", color: p.weekDone ? "#0d652d" : "#7a4100" }}
           >
-            <span className="text-[15px]">
-              {p.lostRecently
-                ? `Has bajado del ${levelLabel(p.lostRecently)} por no aprender. Haz una lección y dejas de bajar.`
-                : p.idleLeft > 0
-                  ? `Llevas ${p.idle} días sin hacer ninguna lección. Si llegas a ${LEVEL_IDLE_DAYS}, empiezas a bajar un nivel cada semana.`
-                  : `Llevas ${p.idle} días sin aprender: cada semana bajas un nivel. Una lección lo para.`}
+            <span className="flex items-center gap-4">
+              <span className="flex gap-1.5" aria-hidden>
+                {Array.from({ length: ACTIVE_WEEK_DAYS }, (_, i) => (
+                  <span key={i} className="grid h-8 w-8 place-items-center rounded-full text-[15px] font-black" style={{ background: i < p.week ? (p.weekDone ? "#1e8e3e" : "#f29900") : "rgba(0,0,0,.08)", color: "#fff" }}>
+                    {i < p.week ? "✓" : ""}
+                  </span>
+                ))}
+              </span>
+              <span className="text-[15px]">
+                {p.weekDone ? (
+                  <>
+                    <b>¡Semana activa conseguida!</b> +{XP.week} Paúntos y un sobre. El lunes empieza otra.
+                  </>
+                ) : (
+                  <>
+                    <b>Semana activa: {p.week} de {ACTIVE_WEEK_DAYS} días.</b> Haz lecciones en {ACTIVE_WEEK_DAYS} días distintos esta semana y te llevas +{XP.week} Paúntos y un sobre.
+                  </>
+                )}
+              </span>
             </span>
-            <span className="shrink-0 font-semibold">Hacer una lección →</span>
+            {!p.weekDone && <span className="shrink-0 font-semibold">Hacer una lección →</span>}
           </Link>
         )}
 
@@ -98,6 +111,7 @@ export default async function PasaportePage() {
               ["🏆", "Gana una partida", XP.win + XP.played],
               ["🎮", "Juega una partida", XP.played],
               ["📅", "Entra cada día", XP.day],
+              ["🗓️", `Semana activa (lecciones ${ACTIVE_WEEK_DAYS} días de la semana)`, XP.week],
               ["⭐", "Te dan un Paúnto en la comunidad", XP.given],
               ["📤", "Compartes una publicación fuera", XP.share],
             ].map(([icon, what, n]) => (
@@ -111,7 +125,7 @@ export default async function PasaportePage() {
             ))}
           </div>
           <p className="mt-3 text-[14px] text-[#444746]">
-            Los Paúntos suben tu nivel del pasaporte, y lo que más da es aprender. Si pasas {LEVEL_IDLE_DAYS} días sin hacer ninguna lección, bajas un nivel cada semana; los premios que ya has recogido no se pierden nunca.
+            Los Paúntos suben tu nivel del pasaporte, y lo que más da es aprender. Tu nivel nunca baja: lo que ganas es tuyo para siempre.
           </p>
         </section>
 

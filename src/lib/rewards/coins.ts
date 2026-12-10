@@ -19,13 +19,14 @@ export async function balanceOf(userId: string): Promise<number> {
 
 export const CHEST_HOURS = 8;
 /**
- * Un solo cofre (sin madera, plata ni oro): al abrirlo sale una de estas tres cosas.
- * Lo normal son monedas; a veces un sobre para abrir en Mis personajes; y alguna vez, un personaje directamente.
+ * El cofre gratis, cada CHEST_HOURS horas: un premio pequeño que te da una razón para volver.
+ * Casi nunca trae personajes (para eso están las semanas activas, los huevos y la tienda): trae cosas para jugar hoy.
  */
 export const CHEST_PRIZES = [
-  { kind: "monedas", name: "Monedas", emoji: "🪙", pct: 85, min: 5, max: 15 },
-  { kind: "sobre", name: "Un sobre", emoji: "🎁", pct: 12, min: 0, max: 0 },
-  { kind: "personaje", name: "Un personaje", emoji: "🃏", pct: 3, min: 0, max: 0 },
+  { kind: "monedas", name: "Monedas", emoji: "🪙", pct: 65, min: 3, max: 8, hint: "De 3 a 8 monedas" },
+  { kind: "ataque", name: "Un ataque extra hoy", emoji: "⚔️", pct: 25, min: 0, max: 0, hint: "Un ataque más en el mapa, solo para hoy" },
+  { kind: "protector", name: "Un protector de racha", emoji: "🛡️", pct: 6, min: 0, max: 0, hint: "Salva tu racha un día que fallas (si ya tienes los que caben, 15 monedas)" },
+  { kind: "sobre", name: "Un sobre", emoji: "🎁", pct: 4, min: 0, max: 0, hint: "Trae un personaje: lo abres en la Tienda" },
 ] as const;
 export type ChestPrize = (typeof CHEST_PRIZES)[number]["kind"];
 

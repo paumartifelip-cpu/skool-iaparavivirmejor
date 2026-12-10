@@ -48,8 +48,7 @@ export const FRAMES: Record<FrameId, { name: string; ring: string }> = {
 };
 // ---------- Desbloquear poco a poco ----------
 
-export type FeatureId = "ciudad";
-export const FEATURES: { id: FeatureId; emoji: string; name: string; when: string; news: string; href: string }[] = [
-  { id: "ciudad", emoji: "🏙️", name: "Ciudades", when: "Cuando tu equipo conquiste un país", news: "En cada país que conquiste tu equipo podrás comprar sus ciudades: te dan monedas cada día.", href: "/juego/ciudad" },
-];
+// (Las ciudades se quitaron en diciembre de 2026: ahora mismo no hay nada que se abra aparte de los Primeros pasos.)
+export type FeatureId = never;
+export const FEATURES: { id: FeatureId; emoji: string; name: string; when: string; news: string; href: string }[] = [];
 

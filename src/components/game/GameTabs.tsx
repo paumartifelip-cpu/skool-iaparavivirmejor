@@ -9,7 +9,7 @@ import { TEAMS, type TeamId } from "@/lib/game/vm-rules";
 const TABS = [
   { id: "jugar", name: "Jugar", href: "/juego", also: ["/juego/ataque", "/juego/defender", "/juego/como", "/juego/admin"] },
   { id: "equipo", name: "Mis personajes", href: "/juego/personajes", also: [] },
-  { id: "tienda", name: "Tienda", href: "/juego/tienda", also: ["/juego/ciudad"] },
+  { id: "tienda", name: "Tienda", href: "/juego/tienda", also: [] },
 ] as const;
 
 const OBJ_PATHS = ["/juego/objetivos", "/juego/pasaporte", "/juego/retos", "/juego/temporada", "/logros"];

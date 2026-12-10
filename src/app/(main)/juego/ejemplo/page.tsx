@@ -6,9 +6,7 @@ import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { GOALS } from "@/lib/game/game-path";
 import { mapView, WORLD } from "@/lib/game/vm";
-import { citiesOf } from "@/lib/game/vm-city-names";
-import { abilityText, CHAR_PRICE, cityCoins, GAME_CHAR, TIER_ORDER, TIERS, PRIZE, prizeMult, rankFor, rankName, rankXp, scaled, TEAM_IDS, TEAMS, XP, type TeamId } from "@/lib/game/vm-rules";
-import { flag } from "@/lib/game/world-rules";
+import { abilityText, GAME_CHAR, TIER_ORDER, TIERS, PRIZE, prizeMult, rankFor, rankName, rankXp, scaled, TEAM_IDS, TEAMS, XP, type TeamId } from "@/lib/game/vm-rules";
 
 export const metadata = { title: "Ejemplo: un alumno a los 6 meses" };
 
@@ -60,7 +58,6 @@ export default async function EjemploPage() {
     return { ...c, owner, defense: owner ? 1 + (hash(c.id + "d") % c.max) : 0, progress: owner ? 0 : hash(c.id + "p") % 3 };
   });
   const score = TEAM_IDS.map((t) => ({ t, n: countries.filter((c) => c.owner === t).length })).sort((a, b) => b.n - a.n);
-  const mine = countries.filter((c) => c.owner === ME);
 
   // Su rango con la fórmula de verdad
   const xp = LESSONS * XP.lesson + WINS * XP.win + PLAYED * XP.played + DAYS * XP.day;
@@ -78,14 +75,6 @@ export default async function EjemploPage() {
     .map((c) => ({ ...c, g: GAME_CHAR[c.id], text: abilityText(GAME_CHAR[c.id].ability, GAME_CHAR[c.id].value) }))
     .sort((a, b) => TIER_ORDER.indexOf(b.g.tier) - TIER_ORDER.indexOf(a.g.tier));
   const best = owned.slice(0, 5);
-
-  // Sus ciudades (en países de su equipo)
-  const cities = mine
-    // Las que puede pagarse a los 6 meses: países medianos
-    .filter((c) => citiesOf(c.id).length && [2, 3].includes(byId.get(c.id)!.t))
-    .sort((a, b) => byId.get(b.id)!.t - byId.get(a.id)!.t || a.id.localeCompare(b.id))
-    .slice(0, 4)
-    .map((c) => ({ country: c.id, name: citiesOf(c.id)[0], coins: cityCoins(byId.get(c.id)!.t, 0) }));
 
   return (
     <div className="space-y-12">
@@ -198,28 +187,6 @@ export default async function EjemploPage() {
           ))}
         </div>
       </section>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Ciudades */}
-        <section className="rounded-[28px] bg-white/[.05] p-6 ring-1 ring-white/10">
-          <h2 className="text-[24px] font-bold">🏙️ Sus ciudades</h2>
-          <p className="mt-1 text-[14px] text-white/60">En países de su equipo. Dan monedas cada día mientras sean vuestros.</p>
-          <ul className="mt-4 space-y-2">
-            {cities.map((c) => (
-              <li key={c.country} className="flex items-center gap-3 rounded-[14px] bg-white/[.04] px-3 py-2.5">
-                <span className="text-[22px]">{flag(c.country)}</span>
-                <span className="flex-1 font-medium">{c.name}</span>
-                <span className="flex items-center gap-1 text-white/75">
-                  +{c.coins} <Coin size={14} /> al día
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-[14px] text-white/60">
-            Próximo objetivo grande: comprar a un personaje de Oro de {CHAR_PRICE.oro.toLocaleString("es-ES")} monedas (le faltan unas 3 semanas de juego).
-          </p>
-        </section>
-      </div>
     </div>
   );
 }

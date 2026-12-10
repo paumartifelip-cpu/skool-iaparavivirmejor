@@ -19,8 +19,12 @@ import {
   ALBUM_MAX_DAYS,
   ATTACKS_PER_DAY,
   BIG_PACK,
+  ACTIVE_WEEK_DAYS,
+  BAND_NAME,
+  bandOf,
   CHAR_PRICE,
-  CITY_MAX_DAYS,
+  DAILY_LESSON_COINS,
+  DAILY_WIN_COINS,
   DEAL_OFF,
   DEALS,
   DECAY_AFTER_DAYS,
@@ -35,9 +39,7 @@ import {
   KIND_NAME,
   LEVEL_COST_CAP,
   LEVEL_FRAMES,
-  LEVEL_IDLE_DAYS,
   LEVEL_MAX,
-  LEVEL_WARN_DAYS,
   MAX_DAMAGE,
   MAX_DEF,
   MAX_EXTRA_BUY,
@@ -62,8 +64,7 @@ import {
   XP,
   abilityText,
   charImage,
-  cityCoins,
-  cityPrice,
+  priceOf,
   levelPrize,
   levelXp,
   prizeMult,
@@ -95,7 +96,7 @@ const TOC: [string, string][] = [
   ["ataques", "Cuántas veces puedes jugar"],
   ["libres", "Países libres"],
   ["retos", "Retar y defender"],
-  ["mapa", "Continentes y trofeo del mes"],
+  ["mapa", "Continentes"],
   ["temporadas", "Las temporadas"],
   ["monedas", "Cuántas monedas ganas"],
   ["tienda", "La tienda"],
@@ -105,7 +106,6 @@ const TOC: [string, string][] = [
   ["pasaporte", "Tu pasaporte (niveles)"],
   ["pasos", "Primeros pasos"],
   ["racha", "La racha"],
-  ["ciudades", "Ciudades"],
   ["album", "El álbum de los cursos"],
   ["mas", "Más cosas"],
 ];
@@ -307,13 +307,12 @@ export default async function ComoPage() {
         </p>
       </Section>
 
-      <Section id="mapa" title="Continentes y trofeo del mes">
+      <Section id="mapa" title="Continentes">
         <List
           items={[
             "Un equipo controla un continente cuando tiene más de la mitad de sus países.",
-            "Cada lunes, quien jugó la semana anterior en un equipo que controla un continente recibe un sobre por cada continente.",
-            "Cada mes gana el trofeo el equipo que más países ha conquistado (si empatan, el que más lecciones ha hecho). Quien jugó ese mes en el equipo ganador recibe 3 sobres.",
-            "También se guarda quién ha ganado más partidas del mes.",
+            "Cada lunes, quien jugó la semana anterior en un equipo que controla al menos un continente recibe un sobre (uno, aunque sean varios continentes).",
+            "La gran competición de equipos es la temporada: ver abajo.",
           ]}
         />
       </Section>
@@ -337,7 +336,6 @@ export default async function ComoPage() {
         <List
           items={[
             "Los países vuelven a estar libres y el mapa empieza de cero.",
-            "Las ciudades se quitan y te devuelven todas las monedas que te costaron.",
             "Los equipos se igualan: si uno tiene muchos más jugadores activos, los últimos en llegar pasan al que tiene menos (te avisamos).",
             <>
               <B>Lo tuyo no se toca nunca:</B> pasaporte, personajes, colección, huecos del equipo, racha y monedas.
@@ -361,7 +359,7 @@ export default async function ComoPage() {
           head={["Tu nivel", "Victoria", "Participar (perder)", "Golpe final (conquistar)"]}
           rows={levelsShown.map((L) => [L, scaled(PRIZE.win, L - 1), scaled(PRIZE.lose, L - 1), scaled(PRIZE.conquer, L - 1)])}
         />
-        <p>Además, tu <B>primera victoria de cada día</B> en el mapa te da un sobre.</p>
+        <p>Además, tu <B>primera victoria de cada día</B> te da +{DAILY_WIN_COINS} monedas extra.</p>
         <p className="pt-2">Todas las formas de ganar monedas:</p>
         <Table
           head={["Qué haces", "Monedas"]}
@@ -370,16 +368,18 @@ export default async function ComoPage() {
             ["Perder (por participar)", "Según tu nivel"],
             ["Completar un país (golpe final)", "Según tu nivel"],
             ["Hacer una lección", `+${EARN.lesson}`],
+            ["Tu primera lección del día", `+${DAILY_LESSON_COINS} extra`],
+            ["Tu primera victoria del día", `+${DAILY_WIN_COINS} extra`],
             [`Aprobar el test de una lección (${Math.round(QUIZ_PASS * 100)} %)`, `+${XP_PASS} (pleno: +${XP_PASS + XP_PERFECT})`],
             ["Conseguir un cromo nuevo (acabar un curso)", `+${EARN.card}`],
             ["Dejar dorado un cromo (curso aprobado entero)", `+${EARN.holo}`],
             ["Recibir un «me gusta» (Paúnto) en la comunidad", `+${EARN.like}`],
-            [`Cofre gratis (cada ${CHEST_HOURS} h)`, `${chestCoins.min}–${chestCoins.max} (o un sobre, o un personaje)`],
+            [`Cofre gratis (cada ${CHEST_HOURS} h)`, `${chestCoins.min}–${chestCoins.max} (o un ataque extra, un protector o un sobre)`],
             ["Cofre de las misiones del día", `${DAILY_CHEST.min}–${DAILY_CHEST.big}`],
             ["Misión de la semana", `+${WEEKLY_REWARD}`],
             ["Subir de nivel", "Premio del nivel (ver Pasaporte)"],
             ["Primeros pasos", "Premio de cada paso"],
-            ["Cromos del álbum y ciudades", "Cada día (ver más abajo)"],
+            ["Cromos del álbum", "Cada día (ver más abajo)"],
             [`Volver tras ${WELCOME_DAYS} días o más sin entrar`, `+${WELCOME_COINS}`],
           ]}
         />
@@ -390,9 +390,12 @@ export default async function ComoPage() {
           head={["Qué", "Precio"]}
           rows={[
             ["Un sobre", `${PACK_PRICE} monedas`],
-            [`Lote de ${BIG_PACK.n} sobres`, `${BIG_PACK.price} monedas`],
-            ["Sobre dorado (trae un Oro seguro)", `${GOLD_PACK_PRICE} monedas`],
-            ...TIER_ORDER.map((t) => [`Personaje ${TIERS[t].name}`, `${n(CHAR_PRICE[t])} monedas`]),
+            [`Lote de ${BIG_PACK.n} sobres`, `${n(BIG_PACK.price)} monedas`],
+            ["Sobre dorado (trae un Oro seguro)", `${n(GOLD_PACK_PRICE)} monedas`],
+            ...TIER_ORDER.map((t) => [
+              `Personaje ${TIERS[t].name}`,
+              `${n(CHAR_PRICE[t].normal)} / ${n(CHAR_PRICE[t].fuerte)} / ${n(CHAR_PRICE[t].estrella)} monedas (normal / fuerte / ⭐ estrella)`,
+            ]),
             [`Ofertas del día (${DEALS} personajes, iguales para todos)`, `${Math.round(DEAL_OFF * 100)} % de descuento`],
             [`Ataque extra (hasta ${MAX_EXTRA_BUY} al día)`, `${EXTRA_ATTACK_PRICE} monedas`],
             [`Protector de racha (caben ${MAX_PROTECTORS})`, `${PROTECTOR_PRICE} monedas`],
@@ -413,7 +416,9 @@ export default async function ComoPage() {
             "El sobre dorado siempre trae un Oro.",
             "Si te sale uno que ya tienes, se guarda como repetido: en Juego › Puzles lo fusionas en uno mejor.",
             "Los personajes con Suerte hacen que salgan más Plata y Oro.",
-            "Sobres gratis: la primera victoria de cada día en el mapa, la primera lección de cada día, el cofre, los Primeros pasos, los niveles del pasaporte, los continentes, el trofeo del mes y las temporadas.",
+            "Las ⭐ estrellas (los mejores de cada forma) salen 3 veces menos que los demás. Lo seguro es ahorrar y comprarlas en la tienda.",
+            `Sobres gratis: la semana activa (lecciones ${ACTIVE_WEEK_DAYS} días de la semana), los Primeros pasos, los cursos que terminas, los huevos de la racha, los niveles del pasaporte, los continentes, los logros, a veces el cofre y las temporadas.`,
+            "Los personajes llegan poco a poco, para que tengas tiempo de conocerlos y encariñarte con tu equipo.",
           ]}
         />
       </Section>
@@ -448,7 +453,7 @@ export default async function ComoPage() {
           return (
             <div key={t} className="pt-3">
               <h3 className="text-[19px] font-semibold text-white" style={{ color: TIERS[t].color }}>
-                {TIERS[t].name} · {list.length} personajes · {n(CHAR_PRICE[t])} monedas en la tienda
+                {TIERS[t].name} · {list.length} personajes · de {n(CHAR_PRICE[t].normal)} a {n(CHAR_PRICE[t].estrella)} monedas en la tienda
               </h3>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {list.map((c) => (
@@ -461,6 +466,10 @@ export default async function ComoPage() {
                         {ABILITIES[c.ability].name} · {KIND_NAME[ABILITIES[c.ability].kind]}
                       </p>
                       <p className="mt-1 text-[14.5px] leading-snug text-white/75">{sentence(abilityText(c.ability, c.value))}</p>
+                      <p className="mt-1 text-[13px] text-white/50">
+                        {bandOf(c) === "estrella" ? "⭐ " : ""}
+                        {BAND_NAME[bandOf(c)]} · {n(priceOf(c))} monedas
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -506,6 +515,7 @@ export default async function ComoPage() {
             ["Ganar una partida", XP.win],
             ["Jugar una partida", XP.played],
             ["Entrar un día", XP.day],
+            [`Semana activa: lecciones en ${ACTIVE_WEEK_DAYS} días distintos de la semana`, XP.week],
             ["Recibir un Paúnto en la comunidad", XP.given],
             [`Compartir una publicación fuera (hasta ${SHARE_DAILY} al día)`, XP.share],
           ]}
@@ -524,7 +534,7 @@ export default async function ComoPage() {
         />
         <Table head={["Nivel", "Premio"]} rows={prizeLevels.map((L) => [L, levelPrize(L).label])} />
         <p>
-          <B>Se puede bajar.</B> Si pasas {LEVEL_IDLE_DAYS} días sin hacer ninguna lección, cada semana bajas un nivel (nunca por debajo del 1). Te avisamos a los {LEVEL_WARN_DAYS} días. Los premios ya recogidos no se pierden y una lección lo para.
+          <B>Tu nivel nunca baja.</B> Lo que ganas es tuyo para siempre. Para que te compense volver cada semana está la <B>semana activa</B>: si haces lecciones en {ACTIVE_WEEK_DAYS} días distintos de la misma semana (de lunes a domingo), te llevas +{XP.week} Paúntos y un sobre. La ves en tu pasaporte.
         </p>
         <p>Y lo más importante: tu nivel multiplica las monedas que ganas en el mapa.</p>
       </Section>
@@ -559,15 +569,6 @@ export default async function ComoPage() {
             </>,
           ]}
         />
-      </Section>
-
-      <Section id="ciudades" title="Ciudades">
-        <p>Cuando tu equipo tiene un país, puedes comprar sus ciudades (1 o 2 por país). Cada ciudad te da monedas cada día mientras el país sea de tu equipo. Al acabar la temporada se quitan y te devuelven lo que costaron.</p>
-        <Table
-          head={["Tamaño del país", "1.ª ciudad", "Da al día", "2.ª ciudad", "Da al día"]}
-          rows={MAX_DEF.slice(1).map((_, i) => [SIZES[i + 1], `${n(cityPrice(i + 1, 0))}`, cityCoins(i + 1, 0), `${n(cityPrice(i + 1, 1))}`, cityCoins(i + 1, 1)])}
-        />
-        <p className="text-white/55">Las monedas se guardan como mucho {CITY_MAX_DAYS} días: ven a recogerlas. Si tu equipo pierde el país, la ciudad deja de dar.</p>
       </Section>
 
       <Section id="album" title="El álbum de los cursos">

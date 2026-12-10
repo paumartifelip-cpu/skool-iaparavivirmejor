@@ -9,7 +9,10 @@ import {
   abilityText,
   albumCoins,
   BIG_PACK,
-  CHAR_PRICE,
+  bandOf,
+  type PriceBand,
+  priceOf,
+  STAR_PACK_WEIGHT,
 
   DEAL_OFF,
   DEALS,
@@ -34,7 +37,8 @@ import { abilityNum, addExtra, autoEquipIfRoom, extraToday, myCards, powersOf, t
  */
 
 type Who = { id: string; role: string };
-export const PACK_PRICE = 80;
+/** Lo que vale de media lo que trae (ver CHAR_PRICE): no es un atajo para llenar la colección. */
+export const PACK_PRICE = 200;
 
 type CardInfo = { id: string; name: string; image: string | null; focus: number; rarity: string };
 /** Los personajes del juego que salen en sobres y en la tienda (activos y de la lista de vm-rules; los exclusivos de temporada, no). */
@@ -85,8 +89,11 @@ async function openPackFor(userId: string, min: Tier): Promise<Drop> {
   let tier = rollTier(luck, min, pity + 1 >= PITY);
   // Si de esa forma no hay ninguno, la más cercana por debajo
   while (!all.some((c) => tierOf(c.rarity) === tier) && tier !== "comun") tier = TIER_ORDER[TIER_ORDER.indexOf(tier) - 1];
+  // Las estrellas salen 3 veces menos que los demás de su forma
   const list = all.filter((c) => tierOf(c.rarity) === tier);
-  const c = list[randomInt(list.length)];
+  const weight = (x: CardInfo) => (bandOf(GAME_CHAR[x.id]) === "estrella" ? STAR_PACK_WEIGHT : 1);
+  let r = (randomInt(1_000_000) / 1_000_000) * list.reduce((n, x) => n + weight(x), 0);
+  const c = list.find((x) => (r -= weight(x)) < 0) ?? list[list.length - 1];
   await db.prepare("UPDATE vm_members SET pity = ? WHERE user_id = ?").run(tier === "oro" ? 0 : pity + 1, userId);
   if (await db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, c.id)) {
     // Las copias repetidas de personajes del juego van al montón de repetidas para intercambiarlas en Puzles.
@@ -101,8 +108,6 @@ async function openPackFor(userId: string, min: Tier): Promise<Drop> {
   return dropOf(c, false);
 }
 
-/** Un personaje al momento, como si abriera un sobre normal (el premio gordo del cofre gratis). */
-export const characterNow = (userId: string) => openPackFor(userId, "comun");
 
 /** Un sobre sin abrir para Mis personajes. */
 export async function givePack(userId: string, source: string, ref: string) {
@@ -227,8 +232,8 @@ async function dealIds(day = dayKey()): Promise<Set<string>> {
       .map((c) => c.id),
   );
 }
-const fullPrice = (rarity: string) => CHAR_PRICE[tierOf(rarity) as keyof typeof CHAR_PRICE] ?? CHAR_PRICE.comun;
-const charPrice = (rarity: string, deal: boolean) => Math.round(fullPrice(rarity) * (deal ? 1 - DEAL_OFF : 1));
+const fullPrice = (id: string) => priceOf(GAME_CHAR[id]);
+const charPrice = (id: string, deal: boolean) => Math.round((fullPrice(id) * (deal ? 1 - DEAL_OFF : 1)) / 10) * 10;
 
 export type ShopChar = {
   id: string;
@@ -244,6 +249,8 @@ export type ShopChar = {
   price: number;
   full: number;
   deal: boolean;
+  /** Estrella, fuerte o normal dentro de su forma: por eso no todos cuestan lo mismo. */
+  band: PriceBand;
 };
 
 /** Los personajes del juego que se venden, con lo que cuestan para ti. */
@@ -265,9 +272,10 @@ export async function shopCatalog(userId: string): Promise<ShopChar[]> {
         kind: ABILITIES[g.ability].kind,
         text: abilityText(g.ability, abilityNum(c.id)),
         state: mine.has(c.id) ? ("tienes" as const) : ("libre" as const),
-        price: charPrice(c.rarity, deal),
-        full: fullPrice(c.rarity),
+        price: charPrice(c.id, deal),
+        full: fullPrice(c.id),
         deal,
+        band: bandOf(g),
       };
     })
     .sort((a, b) => a.full - b.full || a.name.localeCompare(b.name, "es"));
@@ -280,7 +288,7 @@ export function buyCharacter(userId: string, cardId: unknown) {
     const c = (await shopPool()).find((x) => x.id === cardId);
     if (!c) throw new UserError("Ese personaje no está en la tienda.");
     if (await db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, cardId)) throw new UserError("Ya lo tienes.");
-    const price = charPrice(c.rarity, (await dealIds()).has(c.id));
+    const price = charPrice(c.id, (await dealIds()).has(c.id));
     if (await balanceOf(userId) < price) throw new UserError(`Te faltan monedas: cuesta ${price}.`);
     await coins(userId, -price, "mundo_tienda", `char:${cardId}:${Date.now()}`, `Tienda: ${c.name}`);
     await db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(newId(), userId, cardId);

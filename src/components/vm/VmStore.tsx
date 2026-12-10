@@ -253,7 +253,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
         );
       })}
 
-      <p className="text-center text-[14px] text-white/45">Puedes llevar hasta 3 personajes activos a la vez en Mis personajes. Los cromos del álbum no se venden: se consiguen acabando cursos.</p>
+      <p className="text-center text-[14px] text-white/45">Cuanto más fuerte es un personaje, más vale: las ⭐ estrellas son los mejores de su forma. Tu equipo empieza con 1 hueco y se abren hasta 5. Los cromos del álbum no se venden: se consiguen acabando cursos.</p>
 
       {/* Ficha del producto */}
       {product &&
@@ -272,6 +272,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
                 </button>
                 <p className="text-[13px] font-medium uppercase tracking-[.18em]" style={{ color: TIERS[product.tier].color }}>
                   {TIERS[product.tier].emoji} Personaje {TIERS[product.tier].name}
+                  {product.band === "estrella" && " · ⭐ Estrella"}
                 </p>
                 <h2 className="mt-2 text-[34px] font-semibold leading-[1.05] tracking-[-0.03em]">{product.name}</h2>
                 <div className="mt-5 rounded-[18px] bg-white/[.06] p-4 ring-1 ring-white/10">
@@ -280,7 +281,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
                   </p>
                   <p className="mt-1 text-[16px] text-white/85">{product.text}</p>
                 </div>
-                {product.state === "libre" && <p className="mt-4 text-[14px] text-white/60">Equípalo en tu equipo activo (hasta 3 personajes) desde Mis personajes.</p>}
+                {product.state === "libre" && <p className="mt-4 text-[14px] text-white/60">Equípalo en tu equipo desde Mis personajes (empiezas con 1 hueco y se abren hasta 5).</p>}
                 <div className="mt-auto pt-6">
                   {product.state === "libre" && (
                     <>
@@ -398,6 +399,7 @@ function CharTile({ c, off, onOpen }: { c: ShopChar; off: number; onOpen: () => 
             style={{ objectPosition: POS }}
           />
         )}
+        {c.band === "estrella" && <span className="absolute right-2 top-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[12px] font-bold">⭐ Estrella</span>}
         {c.deal && c.state === "libre" && <span className="absolute left-2 top-2 rounded-md bg-[#0a72ef] px-1.5 py-0.5 text-[12px] font-bold">−{Math.round(off * 100)} %</span>}
       </span>
       <span className="mt-2.5 block truncate text-[15px] font-medium">{c.name}</span>

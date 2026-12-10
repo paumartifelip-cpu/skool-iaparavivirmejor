@@ -7,7 +7,6 @@ export const GAME_NAV: GameNav[] = [
   { href: "/juego/tienda", name: "Tienda", emoji: "🎁", bg: "linear-gradient(160deg,#ffcd2e,#c77700)" },
   { href: "/juego/pasaporte", name: "Tu pasaporte", emoji: "🛂", bg: "linear-gradient(160deg,#c8a24a,#3a2a08)" },
   { href: "/logros", name: "Logros", emoji: "🏅", bg: "linear-gradient(160deg,#bf5af2,#3a0b5a)" },
-  { href: "/juego/ciudad", name: "Ciudades", emoji: "🏙️", bg: "linear-gradient(160deg,#00c2a8,#04384a)" },
 ];
 
 export const gameNavFor = (path: string) => GAME_NAV.find((g) => path === g.href || (g.href !== "/juego" && path.startsWith(g.href + "/")));

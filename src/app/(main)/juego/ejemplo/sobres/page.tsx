@@ -23,9 +23,10 @@ export default async function EjemploSobresPage() {
     { group: "sobre", label: "Sobre: sale uno de Plata", drop: { tier: "plata", repeat: false, card: card(plata) } },
     { group: "sobre", label: "Sobre: sale uno de Oro", drop: { tier: "oro", repeat: false, card: card(oro) } },
     { group: "sobre", label: "Sobre: sale uno repetido", drop: { tier: "comun", repeat: true, coins: 5, card: card(normal) } },
-    { group: "cofre", label: "Cofre: monedas", prize: { kind: "monedas", coins: 15 } },
+    { group: "cofre", label: "Cofre: monedas", prize: { kind: "monedas", coins: 6 } },
+    { group: "cofre", label: "Cofre: ataque extra", prize: { kind: "ataque", coins: 0 } },
+    { group: "cofre", label: "Cofre: protector", prize: { kind: "protector", coins: 0 } },
     { group: "cofre", label: "Cofre: un sobre", prize: { kind: "sobre", coins: 0 } },
-    { group: "cofre", label: "Cofre: personaje de Oro", prize: { kind: "personaje", coins: 0, card: { ...card(oro), tier: "oro", repeat: false } } },
   ];
   return (
     <div className="space-y-8">

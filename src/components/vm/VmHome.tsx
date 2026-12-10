@@ -1,6 +1,5 @@
 "use client";
 
-import { citiesOf } from "@/lib/game/vm-city-names";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -246,11 +245,6 @@ export default function VmHome({
                   </button>
                 </div>
                 <p className="mt-2 text-[15px] leading-snug text-white/75">{status}</p>
-                {c.owner && c.owner === myTeam && (
-                  <a href={`/juego/ciudad?pais=${c.id}#pais-${c.id}`} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-[14px] font-medium transition hover:bg-white/20">
-                    🏙️ Comprar {citiesOf(c.id).join(" o ")}
-                  </a>
-                )}
                 {(c.owner || c.progress > 0) && !c.capital && (
                   <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-white/10">
                     <span

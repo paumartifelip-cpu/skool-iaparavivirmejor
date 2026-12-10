@@ -4,7 +4,6 @@ import { balanceOf } from "@/lib/rewards/coins";
 import { pathOf } from "@/lib/game/game-path";
 import { rankOf, xpOf } from "@/lib/game/game-rank";
 import { levelFor } from "@/lib/rewards/levels";
-import { passDecay } from "@/lib/game/passport";
 import { db, tx } from "@/lib/core/db";
 import { defer } from "@/lib/core/defer";
 import { notifyUserByEmail } from "@/lib/core/email";
@@ -17,6 +16,10 @@ import {
   abilityText,
   EQUIPO_DAY_MAX,
   ACTIVE_DAYS,
+  ACTIVE_WEEK_DAYS,
+  DAILY_LESSON_COINS,
+  DAILY_WIN_COINS,
+  XP,
   ATTACKS_PER_DAY,
   CAPITALS,
   DECAY_AFTER_DAYS,
@@ -550,8 +553,16 @@ export async function onLessonDone(userId: string, lessonId: string) {
   if (!team) return;
   const first = await db.prepare("INSERT INTO vm_lesson_credit (user_id, lesson_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, lessonId);
   if (!first.changes) return;
-  // Sobre gratis del día: el primer día que hace una lección
-  await givePack(userId, "diario", dayKey());
+  // La primera lección del día da monedas (antes, un sobre: salían demasiados personajes)
+  await coins(userId, DAILY_LESSON_COINS, `leccion:${dayKey()}`, "Tu primera lección del día");
+  // Semana activa: lecciones en 3 días distintos de esta semana → un sobre (los Paúntos los cuenta el pasaporte)
+  const wk = (await db
+    .prepare("SELECT to_char(date_trunc('week', now() AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS w, COUNT(DISTINCT substr(completed_at, 1, 10)) AS n FROM lesson_progress WHERE user_id = ? AND completed_at::timestamp >= date_trunc('week', now() AT TIME ZONE 'UTC')")
+    .get(userId)) as { w: string; n: number };
+  if (Number(wk.n) >= ACTIVE_WEEK_DAYS) {
+    const got = await db.prepare("INSERT INTO vm_packs (id, user_id, source, ref) VALUES (?, ?, 'semana', ?) ON CONFLICT DO NOTHING").run(uid(), userId, wk.w);
+    if (Number(got.changes)) await notice(userId, `semana:${wk.w}`, "🗓️", "¡Semana activa!", `Has aprendido ${ACTIVE_WEEK_DAYS} días esta semana: +${XP.week} Paúntos y un sobre.`, "/juego/tienda");
+  }
   let left = Math.max(1, pv(await powersOf(userId), "estudio"));
   const scale = await scaleNow();
   while (left > 0) {
@@ -598,7 +609,6 @@ async function tick() {
     db.prepare("SELECT id FROM vm_attacks WHERE status = 'esperando' AND deadline <= ? AND def_by IS NULL").all(sql(now)) as Promise<{ id: string }[]>,
     db.prepare(lateSql).all(sql(now + RESCUE_HOURS * 36e5)) as Promise<Late[]>,
     db.prepare("SELECT value FROM vm_meta WHERE key = ?").get("week"),
-    db.prepare("SELECT value FROM vm_meta WHERE key = ?").get("month"),
     db.prepare("SELECT value FROM vm_meta WHERE key = 'decay_day'").get(),
   ]);
   for (const r of [...dueNoOne, ...due]) {
@@ -617,8 +627,6 @@ async function tick() {
     await noticeTeam(r.defender_team, `sos:${r.id}`, "🆘", `${countryName(r.country)} está a punto de caer: defiéndelo tú`, "", `/juego/defender/${r.id}`, r.defender_id);
   }
   await settlePeriods();
-  // Pasaporte: quien lleva 2 semanas sin aprender baja un nivel (una vez por semana)
-  await passDecay();
   // Desgaste: una vez por día
   const today = dayKey();
   const last = (await db.prepare("SELECT value FROM vm_meta WHERE key = 'decay_day'").get() as { value: string } | undefined)?.value;
@@ -689,7 +697,7 @@ export const mondayOf = (day: string) => {
   return new Date(d.getTime() - wd * 864e5).toISOString().slice(0, 10);
 };
 
-/** Lo de cada lunes (sobres de continente) y cada mes (trofeos). Una sola vez por periodo. */
+/** Lo de cada lunes (sobre de continente) y el fin de cada temporada. Una sola vez por periodo. */
 async function settlePeriods() {
   const today = dayKey();
   const week = mondayOf(today);
@@ -701,14 +709,14 @@ async function settlePeriods() {
             const first = !await meta("week");
             await setMeta("week", week);
             if (first) return;
-            // Sobre extra para quien ha jugado la semana pasada en un equipo que controla un continente
+            // Un sobre (uno solo, aunque sean varios continentes) para quien ha jugado la semana pasada en un equipo que controla alguno
             const prev = new Date(Date.parse(week) - 7 * 864e5).toISOString().slice(0, 10);
-            for (const c of await continentControl()) {
-              if (!c.team) continue;
+            const teams = new Set((await continentControl()).map((c) => c.team).filter((t): t is TeamId => !!t));
+            for (const t of teams) {
               const players = await db
                         .prepare("SELECT DISTINCT a.user_id FROM vm_attacks a JOIN vm_members m ON m.user_id = a.user_id WHERE m.team = ? AND a.day >= ? AND a.day < ?")
-                        .all(c.team, prev, week) as { user_id: string }[];
-              for (const p of players) await givePack(p.user_id, "continente", `${week}:${c.id}`);
+                        .all(t, prev, week) as { user_id: string }[];
+              for (const p of players) await givePack(p.user_id, "continente", week);
             }
           });
   }
@@ -721,41 +729,6 @@ async function settlePeriods() {
       await setMeta("season", season);
       if (last && Number(last) > 0) await closeSeason(Number(last));
     });
-  }
-  const month = today.slice(0, 7);
-  if (await meta("month") !== month) {
-    await tx(async () => {
-            if (await meta("month") === month) return;
-            const last = await meta("month");
-            await setMeta("month", month);
-            if (!last) return;
-            const from = `${last}-01`;
-            const to = `${month}-01`;
-            // Trofeo de equipo: el que más países ha conquistado ese mes (si empatan, el de más lecciones)
-            const rows: { t: TeamId; n: number; l: number }[] = [];
-            for (const t of TEAM_IDS) rows.push({
-              t,
-              n: (await db.prepare("SELECT COUNT(*) AS n FROM vm_log WHERE team = ? AND kind IN ('conquista', 'robo') AND at >= ? AND at < ?").get(t, from, to) as { n: number }).n,
-              l: (
-                await db
-                              .prepare("SELECT COUNT(*) AS n FROM lesson_progress p JOIN vm_members m ON m.user_id = p.user_id WHERE m.team = ? AND p.completed_at >= ? AND p.completed_at < ?")
-                              .get(t, from, to) as { n: number }
-              ).n,
-            });
-            rows.sort((a, b) => b.n - a.n || b.l - a.l);
-            const winner = rows[0]?.n > 0 ? rows[0].t : null;
-            if (winner) {
-              const players = await db
-                        .prepare("SELECT DISTINCT a.user_id FROM vm_attacks a JOIN vm_members m ON m.user_id = a.user_id WHERE m.team = ? AND a.day >= ? AND a.day < ?")
-                        .all(winner, from, to) as { user_id: string }[];
-              // Aún no hay personaje del mes: 3 sobres a cada uno
-              for (const p of players) for (let i = 1; i <= 3; i++) await givePack(p.user_id, "mes", `${last}:${i}`);
-            }
-            const best = await db
-                    .prepare("SELECT user_id, COUNT(*) AS n FROM vm_attacks WHERE won = 1 AND kind <> 'guiado' AND day >= ? AND day < ? AND user_id IS NOT NULL GROUP BY user_id ORDER BY n DESC LIMIT 1")
-                    .get(from, to) as { user_id: string; n: number } | undefined;
-            await setMeta(`trofeo:${last}`, JSON.stringify({ team: winner, user: best?.user_id ?? null, wins: best?.n ?? 0 }));
-          });
   }
 }
 
@@ -793,7 +766,7 @@ export async function seasonLeaders(n: number) {
   return out;
 }
 
-/** Gran final de la temporada n: premios, exclusivos, 🏆, reinicio del mapa, ciudades devueltas y equipos igualados. */
+/** Gran final de la temporada n: premios, exclusivos, 🏆, reinicio del mapa y equipos igualados. */
 async function closeSeason(n: number) {
   const { from, to } = seasonRange(n);
   const ref = `temporada:${n}`;
@@ -843,14 +816,7 @@ async function closeSeason(n: number) {
   }
   await db.prepare("INSERT INTO vm_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(`temporada:${n}`, JSON.stringify({ standings, champion }));
 
-  // 4. Las ciudades devuelven lo que costaron y el mapa vuelve a empezar
-  const cities = (await db
-    .prepare(
-      `SELECT c.user_id, c.country, c.kind, COALESCE((SELECT -l.amount FROM coin_ledger l WHERE l.user_id = c.user_id AND l.kind = 'mundo_tienda' AND l.ref = 'city:' || c.country || ':' || c.kind LIMIT 1), 0) AS paid FROM vm_cities c`,
-    )
-    .all()) as { user_id: string; country: string; kind: string; paid: number }[];
-  for (const c of cities) if (Number(c.paid) > 0) await money(c.user_id, Number(c.paid), `${ref}:ciudad:${c.country}:${c.kind}`, `Temporada ${n}: te devolvemos ${c.kind}`);
-  await db.prepare("DELETE FROM vm_cities").run();
+  // 4. El mapa vuelve a empezar
   await db.prepare("DELETE FROM vm_countries").run();
   await db.prepare("DELETE FROM vm_progress").run();
 
@@ -1213,8 +1179,8 @@ async function prize(userId: string | null, won: boolean, ref: string, powers: P
   // Madrugador: la primera partida del día da monedas, ganes o pierdas (una vez al día)
   if (pv(powers, "madrugador")) await coins(userId, pv(powers, "madrugador"), `madru:${dayKey()}`, "Madrugador: tu primera partida del día");
   if (!won) return coins(userId, scaled(PRIZE.lose, rank), `lose:${ref}`, `Has participado: ${what}`);
-  // Sobre solo en la primera victoria del día (las demás dan monedas): así los Oros no llegan todos de golpe
-  await givePack(userId, "victoria", `dia:${dayKey()}`);
+  // La primera victoria del día da monedas extra (antes, un sobre: salían demasiados personajes)
+  await coins(userId, DAILY_WIN_COINS, `primera:${dayKey()}`, "Tu primera victoria del día");
   // Ruleta: multiplica las monedas de la victoria (a veces nada, a veces mucho)
   const spin = pv(powers, "ruleta") ? ruletaSlots(pv(powers, "ruleta"))[roll(`ruleta:${ref}`, 4)] : 1;
   const won$ = scaled(PRIZE.win, rank) * spin + pv(powers, "botin");

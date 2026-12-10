@@ -102,7 +102,7 @@ export default async function ObjetivosPage() {
       href: "/juego/objetivos/cofre",
       title: "Cofre gratis",
       value: !o.shopOpen ? "Cerrado" : o.chest ? <ChestCountdown readyAt={o.chest} serverNow={serverTime()} /> : "Listo",
-      line: !o.shopOpen ? `Se abre con el paso ${o.shopStep} de los Primeros pasos.` : o.chest ? "Falta para el siguiente." : "Ábrelo: monedas, un sobre o un personaje.",
+      line: !o.shopOpen ? `Se abre con el paso ${o.shopStep} de los Primeros pasos.` : o.chest ? "Falta para el siguiente." : "Ábrelo: monedas, un ataque extra, un protector o un sobre.",
       hot: o.chestReady ? "Ábrelo" : undefined,
       bg: "linear-gradient(155deg,#f59e0b,#b45309)",
       bar: "#d97706",

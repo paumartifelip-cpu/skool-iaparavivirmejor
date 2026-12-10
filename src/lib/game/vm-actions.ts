@@ -12,7 +12,6 @@ import { buyBundle, buyCharacter, buyExtraAttack, buyPack, buyProtector, markInt
 import { claimAlbum } from "@/lib/game/vm-album";
 import { isTeam } from "@/lib/game/vm-rules";
 import { duoAnswer, duoInvite, duoLeave } from "@/lib/game/vm-duo";
-import { buyCity, claimCities } from "@/lib/game/vm-cities";
 
 /**
  * Acciones de «La vuelta al mundo». Cada una comprueba quién llama y si tiene abierto lo que intenta usar.
@@ -103,21 +102,6 @@ async function vmBuyExtraImpl() {
   await buyExtraAttack(user.id);
   revalidatePath("/juego", "layout");
   return { balance: await balanceOf(user.id) };
-}
-
-async function vmBuyCityImpl(country: string, city: string) {
-  const user = await player();
-  if (user.role === "admin") throw new UserError("Los administradores no juegan: solo miran.");
-  const r = await buyCity(user.id, country, city);
-  revalidatePath("/juego");
-  return { ...r, balance: await balanceOf(user.id) };
-}
-
-async function vmClaimCitiesImpl() {
-  const user = await player();
-  const r = await claimCities(user.id);
-  revalidatePath("/juego");
-  return { ...r, balance: await balanceOf(user.id) };
 }
 
 async function vmBuyProtectorImpl() {
@@ -248,12 +232,6 @@ export async function vmBuyBundle(...a: Parameters<typeof vmBuyBundleImpl>) {
 }
 export async function vmBuyExtra(...a: Parameters<typeof vmBuyExtraImpl>) {
   return guard(vmBuyExtraImpl, a);
-}
-export async function vmBuyCity(...a: Parameters<typeof vmBuyCityImpl>) {
-  return guard(vmBuyCityImpl, a);
-}
-export async function vmClaimCities(...a: Parameters<typeof vmClaimCitiesImpl>) {
-  return guard(vmClaimCitiesImpl, a);
 }
 export async function vmClaimAlbum(...a: Parameters<typeof vmClaimAlbumImpl>) {
   return guard(vmClaimAlbumImpl, a);

@@ -57,22 +57,13 @@ export const MAX_ACTIVE_CARDS = SQUAD_SLOTS.length;
 /** Ofertas del día: 3 personajes con descuento, iguales para todos. */
 export const DEALS = 3;
 export const DEAL_OFF = 0.4;
-export const BIG_PACK = { n: 5, price: 350 };
-export const GOLD_PACK_PRICE = 500;
+/** Los sobres de la tienda valen lo que traen de media: no son un atajo para llenar la colección. */
+export const BIG_PACK = { n: 5, price: 900 };
+/** Un Oro al azar cuesta lo mismo que el Oro más barato elegido: lo compras por la ilusión de que salga uno mejor. */
+export const GOLD_PACK_PRICE = 1200;
 export const EXTRA_ATTACK_PRICE = 40;
 export const MAX_EXTRA_BUY = 2;
 
-// ---------- Ciudades ----------
-/**
- * Cuando tu equipo conquista un país, puedes comprar sus ciudades (1 o 2 por país, vm-city-names.ts).
- * Cada ciudad te da monedas cada día mientras el país sea de tu equipo. Se guardan hasta 3 días: ven a recogerlas.
- * Precio según el tamaño del país (1 pequeño … 5 enorme); la segunda ciudad cuesta y da un 30 % menos.
- */
-const CITY_BASE = [0, 60, 120, 250, 500, 1000];
-export const cityPrice = (tier: number, index: number) => Math.round((CITY_BASE[tier] * (index ? 0.7 : 1)) / 10) * 10;
-/** Lo que da al día: un extra pequeño (la más grande, 10 al día; jugar da más). Se paga sola en unos 100 días. */
-export const cityCoins = (tier: number, index: number) => Math.max(1, Math.round(cityPrice(tier, index) / 100));
-export const CITY_MAX_DAYS = 3;
 export const MAX_OPEN_RETOS = 5;
 export const QUESTIONS = 5;
 export const QUESTION_MS = 20_000;
@@ -107,7 +98,12 @@ export const PRIZE = { win: 2, lose: 1, conquer: 5 };
 // ---------- Tu pasaporte: niveles del 01 al 100 (docs/juego-vuelta-al-mundo.md, 9.5) ----------
 /** Experiencia: 10 por lección, 3 por victoria, 1 por partida jugada y 2 por cada día que entras. */
 /** Paúntos: lección, partida ganada/jugada, día que entras, Paúnto que te dan en la comunidad y publicación que compartes fuera. */
-export const XP = { lesson: 10, win: 3, played: 1, day: 2, given: 1, share: 1 };
+export const XP = { lesson: 10, win: 3, played: 1, day: 2, given: 1, share: 1, week: 30 };
+/** Semana activa: si haces lecciones en tantos días distintos de una semana (de lunes a domingo), +XP.week Paúntos y un sobre. */
+export const ACTIVE_WEEK_DAYS = 3;
+/** Lo que dan la primera lección y la primera victoria de cada día (antes daban un sobre cada una). */
+export const DAILY_LESSON_COINS = 20;
+export const DAILY_WIN_COINS = 20;
 /** Como mucho, estas veces al día se gana un Paúnto por compartir (para que no se pueda hacer trampa a base de clics). */
 export const SHARE_DAILY = 5;
 /** El nivel más alto. Nadie pasa de aquí. */
@@ -133,13 +129,7 @@ export function levelOf(xp: number) {
 /** «07», «42», «100». */
 export const levelLabel = (L: number) => `Nivel ${String(L).padStart(2, "0")}`;
 
-/**
- * Bajar de nivel: si pasas DECAY_IDLE_DAYS sin hacer ninguna lección, cada semana bajas un nivel
- * (nunca por debajo del 1). Los premios ya recogidos no se pierden. Aprender un día lo para.
- */
-export const LEVEL_IDLE_DAYS = 14;
-/** A partir de cuántos días sin aprender se avisa antes de bajar. */
-export const LEVEL_WARN_DAYS = 10;
+// El pasaporte ya no baja de nivel: en su lugar, la semana activa (ACTIVE_WEEK_DAYS) da Paúntos y un sobre.
 
 // Compatibilidad: el resto del código habla de «rango» (0 = nivel 1).
 export const rankFor = (xp: number) => levelOf(xp) - 1;
@@ -375,7 +365,7 @@ export const GAME_CHAR: Record<string, GameChar> = Object.fromEntries([...GAME_C
  * El mapa va por temporadas de 13 semanas (unos 3 meses): un mes para repartirse el mundo y dos de guerra.
  * Al acabar, gran final: premios por puesto a todos los que han jugado la temporada, 3 premios individuales
  * (cada uno con un personaje exclusivo), el campeón luce 🏆 toda la temporada siguiente y queda en el Salón de la fama.
- * Después los países vuelven a ser libres, las ciudades devuelven lo que costaron y los equipos se igualan.
+ * Después los países vuelven a ser libres y los equipos se igualan.
  * Lo personal (pasaporte, personajes, colección, huecos, racha) no se reinicia nunca.
  */
 export const SEASON_START = "2026-12-14";
@@ -413,7 +403,28 @@ export const PACK_TIER_ODDS: Record<Tier, number> = { comun: 72, plata: 24, oro:
 /** Si abres tantos sobres seguidos sin Oro, el siguiente lo trae seguro. */
 export const PITY = 30;
 /** Precio en la tienda. */
-export const CHAR_PRICE: Record<Tier, number> = { comun: 80, plata: 300, oro: 850 };
+export type PriceBand = "estrella" | "fuerte" | "normal";
+/** Lo que cuesta cada personaje en la tienda: depende de su forma y de lo fuerte que es (no todos los Oros valen lo mismo). */
+export const CHAR_PRICE: Record<Tier, Record<PriceBand, number>> = {
+  comun: { estrella: 150, fuerte: 80, normal: 50 },
+  plata: { estrella: 600, fuerte: 400, normal: 250 },
+  oro: { estrella: 5000, fuerte: 2500, normal: 1200 },
+};
+/** Los más fuertes de cada forma («estrella») y los más flojos («normal»); el resto, «fuerte». */
+const BAND_OF: Record<string, PriceBand> = {
+  "mazo-lina": "estrella", "mil-manos": "estrella",
+  "gol-azo": "normal", "escu-dero": "normal", "lenta-mente": "normal", "don-dinero": "normal", "profe-sora": "normal", "ladri-llo": "normal",
+  "otto-vez": "estrella", "lola-pista": "estrella", "fortu-nata": "estrella",
+  "salva-dora": "normal", "bumeran-ramon": "normal",
+  "dani-dado": "estrella", "paco-ciencia": "estrella",
+  "pepe-seta": "fuerte", "ramiro-todo": "fuerte", "juan-todos": "fuerte", "tic-tac": "fuerte", "madru-gada": "fuerte", "imanol": "fuerte",
+  "vigi-lante": "normal", "burli-ta": "normal",
+};
+export const BAND_NAME: Record<PriceBand, string> = { estrella: "Estrella", fuerte: "Fuerte", normal: "Normal" };
+export const bandOf = (c: GameChar): PriceBand => BAND_OF[c.slug] ?? "fuerte";
+export const priceOf = (c: GameChar) => CHAR_PRICE[c.tier][bandOf(c)];
+/** Las estrellas salen 3 veces menos en los sobres que los demás de su forma: lo seguro es ahorrar para comprarlas. */
+export const STAR_PACK_WEIGHT = 1 / 3;
 
 // ---------- El álbum da monedas (5.1) ----------
 /**

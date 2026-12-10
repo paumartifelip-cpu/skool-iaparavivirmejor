@@ -1,7 +1,6 @@
 "use client";
 
 import Coin from "@/components/rewards/coins/Coin";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -11,7 +10,8 @@ import ChestReveal from "./ChestReveal";
 
 type Prizes = readonly { kind: string; name: string; emoji: string }[];
 type Result = Awaited<ReturnType<typeof openFreeChest>>;
-const TIER_NAME: Record<string, string> = { comun: "Normal", plata: "Plata", oro: "Oro" };
+const CHEST_EMOJI: Record<string, string> = { monedas: "🪙", ataque: "⚔️", protector: "🛡️", sobre: "🎁" };
+const CHEST_TITLE: Record<string, string> = { ataque: "Un ataque extra en el mapa, para hoy", protector: "Un protector de racha" };
 
 function parts(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -161,17 +161,16 @@ export default function FreeChest({
         setResult(r);
         setPhase("open");
         sounds.impact();
-        if (r.kind === "personaje") {
-          sounds.legendary();
-          rain(["✨", "⭐", "coin"], 50, 3000);
-          setTimeout(() => fireworks(8), 400);
-        } else if (r.kind === "sobre") {
+        if (r.kind === "sobre") {
           sounds.fanfare();
           rain(["🎁", "✨"], 30);
           setTimeout(() => fireworks(4), 400);
-        } else {
+        } else if (r.kind === "monedas" || r.coins > 0) {
           sounds.coins();
           rain(["coin"], 40, 2500);
+        } else {
+          sounds.fanfare();
+          rain(["✨"], 25);
         }
         haptic([30, 40, 60]);
         // Contador que sube de 0 a las monedas ganadas
@@ -218,7 +217,7 @@ export default function FreeChest({
           >
             {clean ? (
               <Chest3D open={phase === "open"} ready={ready} />
-            ) : phase === "open" && result ? (result.kind === "monedas" ? "🪙" : result.kind === "sobre" ? "🎁" : "🃏") : "🎁"}
+            ) : phase === "open" && result ? (CHEST_EMOJI[result.kind] ?? "🎁") : "🎁"}
           </span>
         </button>
         <div className="min-w-0 flex-1 text-center sm:text-left">
@@ -239,36 +238,17 @@ export default function FreeChest({
                     Abrirlo en la Tienda ›
                   </Link>
                 </>
-              ) : result.card ? (
-                <div className="flex items-center justify-center gap-4 sm:justify-start">
-                  {result.card.image && (
-                    <span className="relative block aspect-[3/4] w-[72px] shrink-0 overflow-hidden rounded-[12px] shadow-md">
-                      <Image src={result.card.image} alt="" fill sizes="72px" unoptimized className="object-cover" />
-                    </span>
+              ) : (
+                <>
+                  <p className="text-[14px] font-bold uppercase tracking-wider text-[#8a5a00]">{CHEST_EMOJI[result.kind]} ¡Premio!</p>
+                  <p className="text-[22px] font-extrabold leading-tight text-[#5a3b00]">{CHEST_TITLE[result.kind]}</p>
+                  {result.coins > 0 && (
+                    <p className="text-[14px] text-[#8a5a00]">
+                      Ya tenías los protectores que caben: te damos +{result.coins} <Coin size={13} />
+                    </p>
                   )}
-                  <span className="min-w-0 text-left">
-                    <span className="block text-[14px] font-bold uppercase tracking-wider text-[#8a5a00]">
-                      {result.card.repeat ? "Ya lo tenías" : "¡Un personaje nuevo!"} · {TIER_NAME[result.card.tier] ?? ""}
-                    </span>
-                    <span className="block text-[24px] font-extrabold leading-tight text-[#5a3b00]">{result.card.name}</span>
-                    <span className="block text-[14px] text-[#8a5a00]">
-                      {result.card.repeat ? (
-                        result.coins > 0 ? (
-                          <>
-                            Te da +{result.coins} <Coin size={13} />
-                          </>
-                        ) : (
-                          <>🧩 Guardado en tu montón de repetidas para Puzles</>
-                        )
-                      ) : (
-                        <>
-                          <b>{result.card.ability}</b>: {result.card.text}
-                        </>
-                      )}
-                    </span>
-                  </span>
-                </div>
-              ) : null}
+                </>
+              )}
               <p className="mt-2 text-[14px] text-[#8a5a00]">
                 El siguiente cofre estará listo en {left((next ?? now) - now)}.
               </p>

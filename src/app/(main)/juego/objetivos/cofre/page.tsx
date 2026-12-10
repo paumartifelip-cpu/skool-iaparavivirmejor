@@ -12,7 +12,7 @@ export default async function CofrePage() {
   return (
     <ObjPage
       title="Cofre gratis"
-      text={`Cada ${hours} horas tienes un cofre gratis. Ábrelo y te llevas monedas, un sobre o, con suerte, un personaje.`}
+      text={`Cada ${hours} horas tienes un cofre gratis. Ábrelo y te llevas monedas, un ataque extra para hoy, un protector de racha o, con suerte, un sobre.`}
       emoji="🎁"
       accent="linear-gradient(155deg,#f59e0b,#b45309)"
     >
@@ -36,10 +36,10 @@ export default async function CofrePage() {
             <div key={p.kind} className="flex items-center justify-between gap-4 px-6 py-5" style={{ borderTop: i ? `1px solid ${LINE}` : undefined }}>
               <div>
                 <p className="text-[16px] font-semibold" style={{ color: INK }}>
-                  {p.name}
+                  {p.emoji} {p.name}
                 </p>
                 <p className="mt-0.5 text-[14px]" style={{ color: MUTE }}>
-                  {p.kind === "monedas" ? `De ${p.min} a ${p.max} monedas` : p.kind === "sobre" ? "Lo abres en Mis personajes" : "Un personaje del juego, directo a tu colección"}
+                  {p.hint}
                 </p>
               </div>
               <span className="text-[22px] font-semibold tabular-nums" style={{ color: INK }}>

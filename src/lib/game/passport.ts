@@ -2,38 +2,36 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { db, tx } from "@/lib/core/db";
 import { UserError } from "@/lib/core/errors";
-import { dayKey } from "@/lib/game/game";
 import { rankView, xpSql } from "@/lib/game/game-rank";
-import { LEVEL_IDLE_DAYS, LEVEL_MAX, LEVEL_WARN_DAYS, levelCost, levelLabel, levelOf, levelPrize, type LevelPrize } from "@/lib/game/vm-rules";
+import { ACTIVE_WEEK_DAYS, LEVEL_MAX, levelLabel, levelOf, levelPrize, type LevelPrize } from "@/lib/game/vm-rules";
 import { MAX_PROTECTORS, PROTECTOR_PRICE } from "@/lib/game/vm-cards";
 
 /**
  * El pasaporte (docs/juego-vuelta-al-mundo.md, 9.5): tu nivel del 01 al 100 y el premio de cada nivel.
  * - Se sube con XP: lecciones, partidas y días que entras.
  * - Cada nivel trae un premio que se recoge una sola vez (aunque bajes y vuelvas a subir).
- * - Si pasas LEVEL_IDLE_DAYS sin aprender, cada semana bajas un nivel. Lo recogido no se pierde.
+ * - Nunca se baja de nivel. Para que la gente vuelva, la semana activa: lecciones en ACTIVE_WEEK_DAYS días distintos
+ *   de una semana dan Paúntos extra (XP.week) y un sobre (en vm.ts, onLessonDone).
  */
 
 const uid = () => randomBytes(8).toString("hex");
 
-/** Días desde tu última lección (o desde que entraste en la escuela, si aún no has hecho ninguna). */
-async function idleDays(userId: string) {
+/** Cuántos días distintos has hecho lecciones esta semana (de lunes a domingo). */
+export async function weekDays(userId: string) {
   const r = (await db
-    .prepare("SELECT COALESCE((SELECT MAX(completed_at) FROM lesson_progress WHERE user_id = ?1), (SELECT created_at FROM users WHERE id = ?1)) AS last")
-    .get(userId)) as { last: string | null };
-  if (!r.last) return 0;
-  return Math.max(0, Math.floor((Date.now() - Date.parse(r.last.replace(" ", "T") + "Z")) / 864e5));
+    .prepare("SELECT COUNT(DISTINCT substr(completed_at, 1, 10)) AS n FROM lesson_progress WHERE user_id = ? AND completed_at::timestamp >= date_trunc('week', now() AT TIME ZONE 'UTC')")
+    .get(userId)) as { n: number };
+  return Number(r.n);
 }
 
 export type PassLevel = { level: number; prize: LevelPrize; state: "recogido" | "listo" | "cerrado" };
 
 /** Todo para enseñar el pasaporte de un alumno. */
 export async function passportView(userId: string) {
-  const [rank, claimedRows, idle, lost] = await Promise.all([
+  const [rank, claimedRows, week] = await Promise.all([
     rankView(userId),
     db.prepare("SELECT level FROM pass_claims WHERE user_id = ?").all(userId) as Promise<{ level: number }[]>,
-    idleDays(userId),
-    db.prepare("SELECT from_level, at FROM pass_decay WHERE user_id = ? ORDER BY at DESC LIMIT 1").get(userId) as Promise<{ from_level: number; at: string } | undefined>,
+    weekDays(userId),
   ]);
   const claimed = new Set(claimedRows.map((r) => Number(r.level)));
   const levels: PassLevel[] = [];
@@ -43,11 +41,9 @@ export async function passportView(userId: string) {
     ...rank,
     levels,
     ready: levels.filter((l) => l.state === "listo").length,
-    idle,
-    /** Días que quedan antes de empezar a bajar (0 = ya está bajando cada semana). */
-    idleLeft: Math.max(0, LEVEL_IDLE_DAYS - idle),
-    warn: idle >= LEVEL_WARN_DAYS && rank.level > 1,
-    lostRecently: lost && Date.now() - Date.parse(lost.at.replace(" ", "T") + "Z") < 8 * 864e5 ? Number(lost.from_level) : null,
+    /** Días con lección esta semana (para la semana activa) y si ya la tienes. */
+    week: Math.min(week, ACTIVE_WEEK_DAYS),
+    weekDone: week >= ACTIVE_WEEK_DAYS,
   };
 }
 
@@ -96,44 +92,4 @@ export async function claimLevels(user: { id: string; role: string }, which: num
     }
   });
   return got;
-}
-
-/**
- * Bajar de nivel por no aprender: una vez por semana (la llama el mantenimiento del juego).
- * A quien lleva LEVEL_IDLE_DAYS o más sin hacer ninguna lección le quita la XP de un nivel (nunca baja del 1).
- */
-export async function passDecay() {
-  const today = dayKey();
-  const d = new Date(today + "T12:00:00Z");
-  const week = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
-  const done = (await db.prepare("SELECT value FROM vm_meta WHERE key = 'pass_week'").get()) as { value: string } | undefined;
-  if (done?.value === week) return;
-  await tx(async () => {
-    const r = await db
-      .prepare("INSERT INTO vm_meta (key, value) VALUES ('pass_week', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE vm_meta.value <> excluded.value")
-      .run(week);
-    if (!Number(r.changes)) return; // otra visita ya lo está haciendo
-    const idle = (await db
-      .prepare(
-        `SELECT u.id, ${xpSql("u.id")} AS xp FROM users u
-         WHERE u.role <> 'admin'
-           AND COALESCE((SELECT MAX(completed_at) FROM lesson_progress WHERE user_id = u.id), u.created_at) < datetime('now', ?)`,
-      )
-      .all(`-${LEVEL_IDLE_DAYS} days`)) as { id: string; xp: number }[];
-    for (const u of idle) {
-      const L = levelOf(Number(u.xp));
-      if (L <= 1) continue;
-      const lose = Math.min(Number(u.xp), levelCost(L - 1));
-      const ins = await db.prepare("INSERT INTO pass_decay (user_id, week, xp, from_level) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING").run(u.id, week, lose, L);
-      if (!Number(ins.changes)) continue;
-      await db
-        .prepare("INSERT INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, '📉', ?, ?, '/classroom') ON CONFLICT DO NOTHING")
-        .run(
-          u.id,
-          `pass:down:${week}`,
-          `Has bajado al ${levelLabel(levelOf(Number(u.xp) - lose))}`,
-          `Llevas más de ${LEVEL_IDLE_DAYS} días sin hacer ninguna lección. Haz una y dejas de bajar.`,
-        );
-    }
-  });
 }

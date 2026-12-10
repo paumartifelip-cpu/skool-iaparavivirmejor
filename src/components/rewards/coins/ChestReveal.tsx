@@ -1,7 +1,6 @@
 "use client";
 
 import Coin from "@/components/rewards/coins/Coin";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -9,13 +8,12 @@ import { createPortal } from "react-dom";
 export type ChestPrize = {
   kind: string;
   coins: number;
-  card?: { name: string; image: string | null; tier: string; repeat: boolean; ability: string; text: string } | null;
 };
 
-const TIER: Record<string, { name: string; color: string }> = {
-  comun: { name: "Normal", color: "#ffffff" },
-  plata: { name: "Plata", color: "#c9d4e2" },
-  oro: { name: "Oro", color: "#ffd60a" },
+/** Los premios que no son monedas ni sobre: su emoji, su color y lo que dicen. */
+const OTHER: Record<string, { emoji: string; color: string; label: string; title: string }> = {
+  ataque: { emoji: "⚔️", color: "#30d158", label: "Ataque extra", title: "Un ataque más en el mapa, solo para hoy" },
+  protector: { emoji: "🛡️", color: "#3b8bff", label: "Protector de racha", title: "Salva tu racha un día que fallas" },
 };
 
 /**
@@ -130,8 +128,8 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
     return () => window.removeEventListener("keydown", key);
   }, [burst, onClose]);
 
-  const card = prize?.kind === "personaje" ? prize.card : null;
-  const color = card ? (TIER[card.tier]?.color ?? "#ffd60a") : "#ffb020";
+  const other = prize ? OTHER[prize.kind] : undefined;
+  const color = other?.color ?? "#ffb020";
 
   return createPortal(
     <div className="fixed inset-0 z-[200] flex h-[100dvh] touch-none flex-col items-center justify-center overflow-hidden bg-[#0b0702] px-6 text-white" role="dialog" aria-modal aria-label="Cofre gratis">
@@ -199,29 +197,20 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
                 <p className="vm-up mt-6 text-[14px] font-semibold uppercase tracking-[.25em] text-[#c9a7ff]">¡Un sobre!</p>
                 <p className="vm-up mt-1 text-[30px] font-bold leading-tight">Trae un personaje del juego</p>
               </>
-            ) : card ? (
+            ) : other ? (
               <>
-                <span
-                  className="chest-prize-pop relative block aspect-[3/4] h-[min(46dvh,340px)] overflow-hidden rounded-[24px]"
-                  style={{ boxShadow: `0 0 70px -6px ${color}`, outline: `3px solid ${color}` }}
-                >
-                  {card.image && <Image src={card.image} alt={card.name} fill sizes="260px" unoptimized className="object-cover" />}
+                <span className="chest-prize-pop block text-[150px] leading-none" style={{ filter: `drop-shadow(0 0 40px ${other.color})` }}>
+                  {other.emoji}
                 </span>
-                <p className="vm-up mt-6 text-[14px] font-semibold uppercase tracking-[.25em]" style={{ color }}>
-                  {TIER[card.tier]?.name ?? ""} · {card.repeat ? "ya lo tenías" : "¡personaje nuevo!"}
+                <p className="vm-up mt-6 text-[14px] font-semibold uppercase tracking-[.25em]" style={{ color: other.color }}>
+                  {other.label}
                 </p>
-                <p className="vm-up mt-1 text-[34px] font-bold leading-tight tracking-[-0.02em]">{card.name}</p>
-                <p className="vm-up mt-2 text-[17px] text-white/75">
-                  {card.repeat ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      Te llevas +{prize.coins} <Coin size={16} />
-                    </span>
-                  ) : (
-                    <>
-                      <b className="text-white">{card.ability}:</b> {card.text}.
-                    </>
-                  )}
-                </p>
+                <p className="vm-up mt-1 text-[30px] font-bold leading-tight">{other.title}</p>
+                {prize.coins > 0 && (
+                  <p className="vm-up mt-2 inline-flex items-center gap-1.5 text-[17px] text-white/75">
+                    Ya tenías los que caben: te llevas +{prize.coins} <Coin size={16} />
+                  </p>
+                )}
               </>
             ) : null}
 

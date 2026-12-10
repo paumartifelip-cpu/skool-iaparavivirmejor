@@ -67,7 +67,6 @@ export type Stats = {
   charsComun: number;
   charsPlata: number;
   charsOro: number;
-  cities: number;
   shopBuys: number;
   duo: boolean;
   level: number;
@@ -142,7 +141,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { code: "coleccionista", emoji: "🎴", name: "Coleccionista", desc: "Consigue 5 cromos del álbum", xp: 25, tier: "plata", progress: n((s) => s.cards, 5) },
   { code: "album-lleno", emoji: "🏆", name: "Medio álbum", desc: "Consigue 25 cromos del álbum", xp: 100, tier: "diamante", gift: { gold: 1 }, progress: n((s) => s.cards, 25) },
   { code: "abrecajas", emoji: "🎁", name: "Abrecajas", desc: "Abre 10 sobres", xp: 10, tier: "bronce", progress: n((s) => s.packsOpened, 10) },
-  { code: "sobres-100", emoji: "📦", name: "Adicto a los sobres", desc: "Abre 100 sobres", xp: 50, tier: "oro", gift: { gold: 1 }, progress: n((s) => s.packsOpened, 100) },
+  { code: "sobres-100", emoji: "📦", name: "Adicto a los sobres", desc: "Abre 100 sobres", xp: 50, tier: "oro", gift: { packs: 2 }, progress: n((s) => s.packsOpened, 100) },
   { code: "plantilla", emoji: "🃏", name: "Plantilla", desc: "Consigue 10 personajes distintos del juego", xp: 20, tier: "plata", gift: { packs: 1 }, progress: n((s) => s.chars, 10) },
   { code: "toque-dorado", emoji: "🌟", name: "Toque dorado", desc: "Consigue tu primer personaje Oro", xp: 20, tier: "plata", progress: n((s) => s.charsOro, 1) },
   { code: "lluvia-oro", emoji: "💫", name: "Lluvia de oro", desc: "Consigue 5 personajes Oro", xp: 60, tier: "oro", gift: { extra: 2 }, progress: n((s) => s.charsOro, 5) },
@@ -160,7 +159,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { code: "francotirador", emoji: "🎯", name: "Francotirador", desc: "Haz 25 partidas perfectas", xp: 50, tier: "oro", gift: { packs: 2 }, progress: n((s) => s.perfects, 25) },
   { code: "se-aprende", emoji: "🌱", name: "Se aprende perdiendo", desc: "Pierde 25 partidas (también cuenta)", xp: 10, tier: "bronce", gift: { extra: 1 }, progress: n((s) => s.losses, 25) },
   { code: "primer-asalto", emoji: "⚔️", name: "Primer asalto", desc: "Gana tu primer reto a otro equipo", xp: 10, tier: "plata", gift: { packs: 1 }, progress: n((s) => s.retoWins, 1) },
-  { code: "azote", emoji: "🗡️", name: "Azote de equipos", desc: "Gana 25 retos", xp: 60, tier: "oro", gift: { gold: 1 }, progress: n((s) => s.retoWins, 25) },
+  { code: "azote", emoji: "🗡️", name: "Azote de equipos", desc: "Gana 25 retos", xp: 60, tier: "oro", gift: { packs: 2 }, progress: n((s) => s.retoWins, 25) },
   { code: "golpe-final", emoji: "🚩", name: "Golpe final", desc: "Da la victoria que hace un país vuestro", xp: 15, tier: "plata", gift: { packs: 1 }, progress: n((s) => s.conquests, 1) },
   { code: "pintor", emoji: "🎨", name: "Pintor del mapa", desc: "Da el golpe final en 10 países", xp: 50, tier: "oro", gift: { packs: 1, protector: 1 }, progress: n((s) => s.conquests, 10) },
   { code: "guante-blanco", emoji: "🦊", name: "Guante blanco", desc: "Quítale un país a otro equipo con tu golpe final", xp: 30, tier: "oro", gift: { badge: "astuto" }, progress: n((s) => s.steals, 1) },
@@ -170,8 +169,6 @@ export const ACHIEVEMENTS: Achievement[] = [
   { code: "trotamundos", emoji: "🧭", name: "Trotamundos", desc: "Juega en 50 países distintos", xp: 30, tier: "plata", gift: { packs: 1 }, progress: n((s) => s.countries, 50) },
   { code: "vuelta-al-mundo", emoji: "🌍", name: "La vuelta al mundo", desc: "Juega en 120 países distintos", xp: 200, tier: "diamante", gift: { gold: 2, badge: "brujula" }, progress: n((s) => s.countries, 120) },
   { code: "seis-continentes", emoji: "🗾", name: "Todos los continentes", desc: `Juega en los ${CONTINENT_COUNT} continentes`, xp: 40, tier: "oro", gift: { packs: 2 }, progress: n((s) => s.continents, CONTINENT_COUNT) },
-  { code: "alcalde", emoji: "🏙️", name: "Alcalde", desc: "Compra tu primera ciudad", xp: 15, tier: "plata", progress: n((s) => s.cities, 1) },
-  { code: "magnate", emoji: "🌆", name: "Magnate", desc: "Ten 10 ciudades", xp: 60, tier: "oro", gift: { packs: 2 }, progress: n((s) => s.cities, 10) },
   { code: "buen-cliente", emoji: "🛍️", name: "Buen cliente", desc: "Haz 10 compras en la tienda del juego", xp: 20, tier: "plata", gift: { packs: 1 }, progress: n((s) => s.shopBuys, 10) },
   { code: "hucha", emoji: "🐷", name: "Hucha llena", desc: "Ten 1.000 monedas a la vez", xp: 25, tier: "oro", gift: { badge: "hucha" }, progress: n((s) => s.coinsNow, 1000) },
   { code: "nivel-10", emoji: "🛂", name: "Sello en el pasaporte", desc: "Llega al nivel 10", xp: 10, tier: "bronce", progress: n((s) => s.level, 10) },
@@ -211,7 +208,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   // ---------- Secretos: no se dice cómo se consiguen hasta tenerlos ----------
   { code: "midas", emoji: "✨", name: "Toque de Midas", desc: "Te salió una lección dorada", xp: 10, tier: "oro", secret: true, progress: n((s) => s.goldens, 1) },
   { code: "rey-midas", emoji: "👑", name: "Rey Midas", desc: "Has encontrado 5 lecciones doradas", xp: 40, tier: "diamante", secret: true, gift: { frame: "midas" }, progress: n((s) => s.goldens, 5) },
-  { code: "trebol", emoji: "🍀", name: "Trébol de cuatro hojas", desc: "Entraste justo el día de suerte que te tocaba (1 entre 150)", xp: 15, tier: "oro", secret: true, gift: { gold: 1 }, progress: b((s) => s.lucky) },
+  { code: "trebol", emoji: "🍀", name: "Trébol de cuatro hojas", desc: "Entraste justo el día de suerte que te tocaba (1 entre 150)", xp: 15, tier: "oro", secret: true, gift: { packs: 1 }, progress: b((s) => s.lucky) },
   { code: "madrugador", emoji: "🌅", name: "Madrugador", desc: "Completaste una lección entre las 5 y las 7 de la mañana", xp: 5, tier: "plata", secret: true, progress: b((s) => s.earlyBird) },
   { code: "aniversario", emoji: "🎂", name: "Un año juntos", desc: "Cumpliste un año en la comunidad", xp: 30, tier: "diamante", secret: true, gift: { gold: 1 }, progress: b((s) => s.daysMember >= 365) },
   { code: "dos-anos", emoji: "🎉", name: "Dos años juntos", desc: "Cumpliste dos años en la comunidad", xp: 60, tier: "diamante", secret: true, gift: { gold: 2 }, progress: b((s) => s.daysMember >= 730) },
@@ -349,7 +346,6 @@ export async function statsOf(userId: string): Promise<Stats> {
       (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.id LIKE 'esp-%' AND k.id NOT IN (${EXCL_SQL}) AND k.rarity = 'comun') AS "charsComun",
       (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.id LIKE 'esp-%' AND k.id NOT IN (${EXCL_SQL}) AND k.rarity = 'plata') AS "charsPlata",
       (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.id LIKE 'esp-%' AND k.id NOT IN (${EXCL_SQL}) AND k.rarity = 'oro') AS "charsOro",
-      (SELECT COUNT(*) FROM vm_cities WHERE user_id = ?1) AS cities,
       (SELECT COUNT(*) FROM coin_ledger WHERE user_id = ?1 AND kind = 'mundo_tienda') AS "shopBuys",
       (SELECT COUNT(*) FROM vm_duos WHERE (a = ?1 OR b = ?1) AND status = 'activa') AS duo`,
       userId,
@@ -411,7 +407,6 @@ export async function statsOf(userId: string): Promise<Stats> {
     charsComun: num(g.charsComun),
     charsPlata: num(g.charsPlata),
     charsOro: num(g.charsOro),
-    cities: num(g.cities),
     shopBuys: num(g.shopBuys),
     duo: num(g.duo) > 0,
     level: rank + 1,

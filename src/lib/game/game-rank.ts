@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/core/db";
-import { LEVEL_MAX, prizeMult, rankFor, rankName, rankXp, XP } from "@/lib/game/vm-rules";
+import { ACTIVE_WEEK_DAYS, LEVEL_MAX, prizeMult, rankFor, rankName, rankXp, XP } from "@/lib/game/vm-rules";
 
 /**
  * Tu nivel del pasaporte (docs/juego-vuelta-al-mundo.md, 9.5): del 01 al 100, sube con lo que aprendes y juegas.
@@ -19,7 +19,8 @@ export const xpSql = (who: string) => `GREATEST(0,
   + (SELECT COUNT(*) FROM user_days WHERE user_id = ${who}) * ${XP.day}
   + (SELECT COUNT(*) FROM likes WHERE author_id = ${who}) * ${XP.given}
   + (SELECT COUNT(*) FROM post_shares WHERE user_id = ${who}) * ${XP.share}
-  - (SELECT COALESCE(SUM(xp), 0) FROM pass_decay WHERE user_id = ${who}))`;
+  + (SELECT COUNT(*) FROM (SELECT 1 FROM lesson_progress WHERE user_id = ${who}
+       GROUP BY date_trunc('week', completed_at::timestamp) HAVING COUNT(DISTINCT substr(completed_at, 1, 10)) >= ${ACTIVE_WEEK_DAYS}) w) * ${XP.week})`;
 
 export const rankOf = async (userId: string) => rankFor(await xpOf(userId));
 

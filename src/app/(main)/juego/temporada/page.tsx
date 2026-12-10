@@ -113,7 +113,6 @@ export default async function TemporadaPage() {
         <ul className="list-disc space-y-1.5 pl-5" style={{ color: INK2 }}>
           <li>Se reparten los premios y el equipo ganador entra en el Salón de la fama.</li>
           <li>Los países vuelven a estar libres y el mapa empieza de cero.</li>
-          <li>Las ciudades te devuelven todas las monedas que te costaron.</li>
           <li>Los equipos se igualan: si uno tiene muchos más jugadores, alguno pasa al que tiene menos (te avisamos).</li>
           <li>
             <b>Lo tuyo no se toca nunca:</b> pasaporte, personajes, colección, huecos del equipo, racha y monedas.
