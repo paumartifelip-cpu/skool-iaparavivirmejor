@@ -15,17 +15,17 @@ export async function balanceOf(userId: string): Promise<number> {
   return sum("SELECT COALESCE(SUM(coins), 0) AS n FROM coin_events WHERE user_id = ?", userId);
 }
 
-// ---------- Cofre gratis (cada 4 horas, como en los juegos de cartas) ----------
+// ---------- Cofre gratis (cada 8 horas) ----------
 
-export const CHEST_HOURS = 4;
+export const CHEST_HOURS = 8;
 /**
  * Un solo cofre (sin madera, plata ni oro): al abrirlo sale una de estas tres cosas.
  * Lo normal son monedas; a veces un sobre para abrir en Mis personajes; y alguna vez, un personaje directamente.
  */
 export const CHEST_PRIZES = [
-  { kind: "monedas", name: "Monedas", emoji: "🪙", pct: 75, min: 5, max: 20 },
-  { kind: "sobre", name: "Un sobre", emoji: "🎁", pct: 20, min: 0, max: 0 },
-  { kind: "personaje", name: "Un personaje", emoji: "🃏", pct: 5, min: 0, max: 0 },
+  { kind: "monedas", name: "Monedas", emoji: "🪙", pct: 85, min: 5, max: 15 },
+  { kind: "sobre", name: "Un sobre", emoji: "🎁", pct: 12, min: 0, max: 0 },
+  { kind: "personaje", name: "Un personaje", emoji: "🃏", pct: 3, min: 0, max: 0 },
 ] as const;
 export type ChestPrize = (typeof CHEST_PRIZES)[number]["kind"];
 

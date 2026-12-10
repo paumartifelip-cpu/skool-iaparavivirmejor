@@ -40,8 +40,8 @@ export const MAX_ACTIVE_CARDS = 3;
 /** Ofertas del día: 3 personajes con descuento, iguales para todos. */
 export const DEALS = 3;
 export const DEAL_OFF = 0.4;
-export const BIG_PACK = { n: 5, price: 250 };
-export const GOLD_PACK_PRICE = 450;
+export const BIG_PACK = { n: 5, price: 350 };
+export const GOLD_PACK_PRICE = 500;
 export const EXTRA_ATTACK_PRICE = 40;
 export const MAX_EXTRA_BUY = 2;
 
@@ -125,9 +125,10 @@ export const LEVEL_WARN_DAYS = 10;
 // Compatibilidad: el resto del código habla de «rango» (0 = nivel 1).
 export const rankFor = (xp: number) => levelOf(xp) - 1;
 export const rankXp = (r: number) => levelXp(r + 1);
-/** Cada nivel multiplica tus premios del juego por 1,033 (nivel 25: ×2,2; nivel 50: ×5; nivel 100: ×25). */
-export const RANK_GROWTH = 1.033;
-export const prizeMult = (rank: number) => Math.pow(RANK_GROWTH, Math.max(0, rank));
+/** Cada nivel multiplica tus premios del juego por 1,02 con tope en ×4 (progresa bien sin romper la economía). */
+export const RANK_GROWTH = 1.02;
+export const MAX_PRIZE_MULT = 4;
+export const prizeMult = (rank: number) => Math.min(MAX_PRIZE_MULT, Math.pow(RANK_GROWTH, Math.max(0, rank)));
 export const scaled = (base: number, rank: number) => Math.max(1, Math.round(base * prizeMult(rank)));
 /** El color del nivel cambia cada 20 niveles. */
 export const LEVEL_BANDS = [
@@ -343,11 +344,11 @@ export const GAME_CHAR: Record<string, GameChar> = Object.fromEntries(GAME_CHARA
 /** Si te sale uno que ya tienes: monedas al momento (5.4). */
 export const REPEAT_COINS: Record<Tier, number> = { comun: 5, plata: 15, oro: 40 };
 /** Qué forma trae un sobre (en %). */
-export const PACK_TIER_ODDS: Record<Tier, number> = { comun: 60, plata: 28, oro: 12 };
+export const PACK_TIER_ODDS: Record<Tier, number> = { comun: 70, plata: 24, oro: 6 };
 /** Si abres tantos sobres seguidos sin Oro, el siguiente lo trae seguro. */
 export const PITY = 20;
 /** Precio en la tienda. */
-export const CHAR_PRICE: Record<Tier, number> = { comun: 80, plata: 300, oro: 1500 };
+export const CHAR_PRICE: Record<Tier, number> = { comun: 80, plata: 300, oro: 850 };
 
 // ---------- El álbum da monedas (5.1) ----------
 /**

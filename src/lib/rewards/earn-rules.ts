@@ -4,7 +4,7 @@
  */
 export const EARN = {
   /** Cada lección completada. */
-  lesson: 2,
+  lesson: 4,
   /** Cada cromo nuevo del álbum (de curso o de temporada). */
   card: 10,
   /** Curso dorado: todos sus tests aprobados. */
