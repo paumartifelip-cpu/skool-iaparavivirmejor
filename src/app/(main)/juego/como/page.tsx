@@ -378,7 +378,7 @@ export default async function ComoPage() {
             [`Aprobar el test de una lección (${Math.round(QUIZ_PASS * 100)} %)`, `+${XP_PASS} (pleno: +${XP_PASS + XP_PERFECT})`],
             ["Conseguir un cromo nuevo (acabar un curso)", `+${EARN.card}`],
             ["Dejar dorado un cromo (curso aprobado entero)", `+${EARN.holo}`],
-            ["Recibir un «me gusta» (Paúnto) en la comunidad", `+${EARN.like}`],
+            ["Recibir un Paúnto en la comunidad", `+${EARN.like}`],
             [`Cofre gratis (cada ${CHEST_HOURS} h)`, `${chestCoins.min}–${chestCoins.max} (o un ataque extra, un protector o un sobre)`],
             ["Cofre de las misiones del día", `${DAILY_CHEST.min}–${DAILY_CHEST.big}`],
             ["Misión de la semana", `+${WEEKLY_REWARD}`],

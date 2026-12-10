@@ -40,10 +40,15 @@ export default function Celebrations({ items }: { items: Celebration[] }) {
     if (last) ackCelebrations().catch(() => {});
     setI((x) => x + 1);
   }
+  // La × (o tocar fuera) cierra todas las que quedan: con varios logros a la vez no hay que cerrarlos uno a uno.
+  function closeAll() {
+    ackCelebrations().catch(() => {});
+    setI(items.length);
+  }
   return (
     <Modal
       title={c.type === "level" ? "¡Has subido de nivel! 🎉" : c.secret ? "🤫 ¡Has descubierto un secreto!" : "¡Logro desbloqueado! 🏅"}
-      onClose={next}
+      onClose={closeAll}
     >
       <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
         {Array.from({ length: 50 }, (_, k) => (

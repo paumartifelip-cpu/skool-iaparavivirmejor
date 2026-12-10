@@ -65,7 +65,7 @@ export default function NotificationBell({ unread }: { unread: number }) {
             {items === null ? (
               <p className="p-6 text-center text-sm text-mute">Cargando…</p>
             ) : items.length === 0 ? (
-              <p className="p-6 text-center text-sm text-mute">Nada nuevo por aquí. Cuando alguien comente o dé «me gusta» a lo tuyo, lo verás aquí.</p>
+              <p className="p-6 text-center text-sm text-mute">Nada nuevo por aquí. Cuando alguien comente o te dé un Paúnto, lo verás aquí.</p>
             ) : (
               items.map((n) => (
                 <Link
