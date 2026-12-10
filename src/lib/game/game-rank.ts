@@ -1,11 +1,12 @@
 import "server-only";
 import { db } from "@/lib/core/db";
+import { distinctLessonsSql } from "@/lib/courses/copies";
 import { ACTIVE_WEEK_DAYS, LEVEL_MAX, prizeMult, rankFor, rankName, rankXp, XP } from "@/lib/game/vm-rules";
 
 /**
  * Tu nivel del pasaporte (docs/juego-vuelta-al-mundo.md, 9.5): del 01 al 100, sube con lo que aprendes y juegas.
  * Multiplica los premios del juego, así que al principio ganas poquitas monedas y cada vez más.
- * Se calcula al momento: XP ganada menos la que se pierde por pasar semanas sin aprender (pass_decay).
+ * Se calcula al momento. Una lección copiada en dos cursos cuenta una sola vez.
  */
 export async function xpOf(userId: string) {
   return (await db.prepare(`SELECT ${xpSql("?1")} AS xp`).get(userId) as { xp: number }).xp;
@@ -13,7 +14,7 @@ export async function xpOf(userId: string) {
 
 /** La XP del rango como expresión SQL, para listas (comunidad, miembros…): `who` es la columna o el parámetro con el id. */
 export const xpSql = (who: string) => `GREATEST(0,
-  (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ${who}) * ${XP.lesson}
+  ${distinctLessonsSql(who)} * ${XP.lesson}
   + (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ${who} AND status = 'terminado' AND won = 1) * ${XP.win}
   + (SELECT COUNT(*) FROM vm_attacks WHERE user_id = ${who} AND status = 'terminado') * ${XP.played}
   + (SELECT COUNT(*) FROM user_days WHERE user_id = ${who}) * ${XP.day}

@@ -513,7 +513,7 @@ export default async function ComoPage() {
         <Table
           head={["Qué haces", "Paúntos"]}
           rows={[
-            ["Hacer una lección", XP.lesson],
+            ["Hacer una lección (si está en dos cursos, cuenta una vez y queda hecha en los dos)", XP.lesson],
             ["Ganar una partida", XP.win],
             ["Jugar una partida", XP.played],
             ["Entrar un día", XP.day],

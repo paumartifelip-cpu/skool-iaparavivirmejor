@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/core/db";
+import { LESSON_KEY } from "@/lib/courses/copies";
 
 // Misiones diarias y reto semanal. Los días y semanas se cuentan en UTC (igual que las rachas).
 
@@ -11,7 +12,8 @@ type Counter = (userId: string, since: string) => Promise<number>;
 const count = (sql: string): Counter => async (userId, since) => (await db.prepare(sql).get(userId, since) as { n: number }).n;
 
 const C = {
-  lessons: count("SELECT COUNT(*) AS n FROM lesson_progress WHERE user_id = ? AND completed_at >= ?"),
+  // Las lecciones copiadas en dos cursos cuentan una vez
+  lessons: count(`SELECT COUNT(DISTINCT ${LESSON_KEY("l")}) AS n FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id WHERE p.user_id = ? AND p.completed_at >= ?`),
   comments: count("SELECT COUNT(*) AS n FROM comments WHERE user_id = ? AND created_at >= ?"),
   posts: count("SELECT COUNT(*) AS n FROM posts WHERE user_id = ? AND created_at >= ?"),
   likesGiven: count("SELECT COUNT(*) AS n FROM likes WHERE user_id = ? AND created_at >= ?"),

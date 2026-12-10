@@ -15,6 +15,7 @@ import { clientIp } from "@/lib/auth/client-ip";
 import { tryHoloCard } from "@/lib/rewards/holo";
 import { createSession, destroySession, requireAdmin, requireUser } from "@/lib/auth/auth";
 import { hashPassword, needsRehash, verifyPassword } from "@/lib/auth/password";
+import { copiesOf } from "@/lib/courses/copies";
 
 const DUMMY_HASH = hashPassword("contraseña-que-nadie-usa");
 
@@ -387,10 +388,24 @@ async function toggleLessonCompleteImpl(lessonId: string): Promise<CompleteResul
   const done = await db.prepare("SELECT 1 FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").get(user.id, lessonId);
   if (done) await db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").run(user.id, lessonId);
   else await db.prepare("INSERT INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").run(user.id, lessonId);
+  // Si la lección está copiada en otro curso que puede abrir, allí también queda hecha (o deshecha)
+  const copyCourses: string[] = [];
+  for (const c of await copiesOf(lessonId)) {
+    if ((await lessonCourseFor(user, c.id)) === null) continue;
+    if (done) await db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").run(user.id, c.id);
+    else await db.prepare("INSERT INTO lesson_progress (user_id, lesson_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, c.id);
+    if (c.course_id !== courseId && !copyCourses.includes(c.course_id)) copyCourses.push(c.course_id);
+  }
   const unlocked = done ? null : await unlockCourseCard(user.id, courseId);
   // Además del cromo, sobres para el juego según la dificultad del curso (una sola vez por curso)
   const reward = done ? null : await courseReward(user.id, courseId);
   if (unlocked && reward) unlocked.reward = reward;
+  // Los cursos donde estaba la copia también pueden quedar terminados
+  if (!done)
+    for (const id of copyCourses) {
+      await unlockCourseCard(user.id, id);
+      await courseReward(user.id, id);
+    }
   // La vuelta al mundo: la primera vez que completa la lección, defiende los países de su equipo
   if (!done) await onLessonDone(user.id, lessonId);
   // Huevo de pascua: algunas lecciones salen doradas (+XP), solo la primera vez.

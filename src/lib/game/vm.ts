@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
 import { balanceOf } from "@/lib/rewards/coins";
+import { copiesOf } from "@/lib/courses/copies";
 import { pathOf } from "@/lib/game/game-path";
 import { rankOf, xpOf } from "@/lib/game/game-rank";
 import { levelFor } from "@/lib/rewards/levels";
@@ -553,6 +554,12 @@ export async function worldNews(limit = 8) {
 export async function onLessonDone(userId: string, lessonId: string) {
   const team = await teamOf(userId);
   if (!team) return;
+  // Si ya cobró una copia de esta lección (está en dos cursos), no cuenta otra vez
+  const copies = await copiesOf(lessonId);
+  if (copies.length) {
+    const ids = [lessonId, ...copies.map((c) => c.id)];
+    if (await db.prepare(`SELECT 1 FROM vm_lesson_credit WHERE user_id = ? AND lesson_id IN (${ids.map(() => "?").join(", ")}) LIMIT 1`).get(userId, ...ids)) return;
+  }
   const first = await db.prepare("INSERT INTO vm_lesson_credit (user_id, lesson_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, lessonId);
   if (!first.changes) return;
   // La primera lección del día da monedas (antes, un sobre: salían demasiados personajes)

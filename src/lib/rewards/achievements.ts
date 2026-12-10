@@ -11,6 +11,7 @@ import { EXCLUSIVE_IDS, GAME_CHARACTERS, QUESTIONS } from "@/lib/game/vm-rules";
 import { CONTINENTS } from "@/lib/game/world-rules";
 import { BADGES } from "@/lib/rewards/card-designs";
 import WORLD_DATA from "@/lib/game/world-data.json";
+import { distinctLessonsSql, LESSON_KEY } from "@/lib/courses/copies";
 
 /** Los personajes exclusivos de temporada no cuentan para completar la colección. */
 const EXCL_SQL = [...EXCLUSIVE_IDS].map((id) => `'${id}'`).join(", ");
@@ -297,9 +298,9 @@ export async function statsOf(userId: string): Promise<Stats> {
   const [c, g, s, places, rank, coinsNow] = await Promise.all([
     q<Record<string, number>>(
       `SELECT
-      (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1) AS lessons,
-      (SELECT COUNT(*) FROM lesson_progress WHERE user_id = ?1 AND sqldate(completed_at) = sqldate('now')) AS "lessonsToday",
-      (SELECT COALESCE(MAX(k), 0) FROM (SELECT COUNT(*) AS k FROM lesson_progress WHERE user_id = ?1 GROUP BY sqldate(completed_at)) x) AS "maxLessonsDay",
+      ${distinctLessonsSql("?1")} AS lessons,
+      ${distinctLessonsSql("?1", " AND sqldate(p.completed_at) = sqldate('now')")} AS "lessonsToday",
+      (SELECT COALESCE(MAX(k), 0) FROM (SELECT COUNT(DISTINCT ${LESSON_KEY("l")}) AS k FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id WHERE p.user_id = ?1 GROUP BY sqldate(p.completed_at)) x) AS "maxLessonsDay",
       (SELECT COUNT(*) FROM user_cards uc JOIN cards k ON k.id = uc.card_id WHERE uc.user_id = ?1 AND k.course_id IS NOT NULL AND uc.earned_at IS NOT NULL) AS courses,
       (SELECT COUNT(*) FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ?1 AND (k.course_id IS NOT NULL OR k.season IS NOT NULL)) AS cards,
       (SELECT COUNT(*) FROM posts WHERE user_id = ?1) AS posts,
