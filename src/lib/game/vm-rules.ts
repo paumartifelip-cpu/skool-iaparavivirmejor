@@ -172,7 +172,7 @@ const FRAME_NAME: Record<string, string> = { bronce: "de bronce", plata: "de pla
 
 /**
  * Qué te da cada nivel. Siempre algo distinto, para que den ganas de subir el siguiente:
- * - cada 10: un marco de foto nuevo y sobres dorados (los grandes momentos);
+ * - cada 10: un marco de foto nuevo y sobres dorados (los grandes momentos; el 10 da sobres normales y el primer dorado llega al 15);
  * - cada 5: sobres;
  * - acabados en 3: un protector de racha;
  * - acabados en 7: una bolsa grande de monedas;
@@ -180,6 +180,9 @@ const FRAME_NAME: Record<string, string> = { bronce: "de bronce", plata: "de pla
  */
 export function levelPrize(L: number): LevelPrize {
   if (L === 100) return { emoji: "👑", label: "Marco galaxia + 5 sobres dorados + 1.000 monedas", frame: "galaxia", gold: 5, coins: 1000 };
+  // El primer sobre dorado, al 15 (no al 10): el primer Oro se gana, no llega el primer día
+  if (L === 10) return { emoji: "🖼️", label: "Marco de bronce + 2 sobres", frame: "bronce", packs: 2 };
+  if (L === 15) return { emoji: "✨", label: "1 sobre dorado", gold: 1 };
   if (L % 10 === 0) {
     const f = FRAME_AT.get(L)!;
     const gold = L >= 70 ? 2 : 1;
@@ -445,7 +448,7 @@ export const SEASON_AWARD_REPEAT = { gold: 2, label: "2 sobres dorados" };
 /** Si te sale uno que ya tienes: monedas al momento (5.4). */
 export const REPEAT_COINS: Record<Tier, number> = { comun: 5, plata: 15, oro: 40 };
 /** Qué forma trae un sobre (en %). */
-export const PACK_TIER_ODDS: Record<Tier, number> = { comun: 72, plata: 24, oro: 4 };
+export const PACK_TIER_ODDS: Record<Tier, number> = { comun: 74, plata: 24, oro: 2 };
 /** Si abres tantos sobres seguidos sin Oro, el siguiente lo trae seguro. */
 export const PITY = 30;
 /** Precio en la tienda. */

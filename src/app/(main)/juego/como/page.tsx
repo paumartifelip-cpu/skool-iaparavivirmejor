@@ -166,7 +166,7 @@ export default async function ComoPage() {
   await requireUser();
   const secs = QUESTION_MS / 1000;
   const levelsShown = [1, 5, 10, 25, 50, 75, 100];
-  const prizeLevels = [1, 2, 3, 5, 7, 10, 13, 17, 20, 50, 100];
+  const prizeLevels = [1, 2, 3, 5, 7, 10, 13, 15, 17, 20, 50, 100];
   const teamNames = Object.values(TEAMS).map((t) => t.name);
   const chestCoins = CHEST_PRIZES.find((p) => p.kind === "monedas")!;
   const firstFrame = Math.min(...Object.values(LEVEL_FRAMES));
