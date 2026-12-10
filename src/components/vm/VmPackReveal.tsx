@@ -132,8 +132,14 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
                 <div className="grid h-full place-items-center bg-[radial-gradient(circle,#5a4500,#0d1224_70%)]"><Coin size={96} /></div>
               )}
               {drop.repeat && (
-                <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-black/70 py-3 text-[22px] font-semibold">
-                  +<Coin size={22} /> {drop.coins}
+                <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-black/75 py-3 text-[18px] font-semibold">
+                  {drop.coins ? (
+                    <>
+                      +<Coin size={20} /> {drop.coins}
+                    </>
+                  ) : (
+                    <>🧩 +1 repetida para Puzles</>
+                  )}
                 </span>
               )}
             </div>
@@ -144,7 +150,11 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
       <div className={`relative mt-6 min-h-[150px] max-w-[440px] text-center ${phase === "done" ? "vm-up" : "invisible"}`}>
         <h2 className="text-[30px] font-semibold leading-tight tracking-[-0.03em]">{drop.card.name}</h2>
         {drop.repeat ? (
-          <p className="mt-2 text-[16px] text-white/70">Ya lo tenías: te llevas {drop.coins} monedas.</p>
+          <p className="mt-2 text-[16px] text-white/70">
+            {drop.coins
+              ? `Ya lo tenías: te llevas ${drop.coins} monedas.`
+              : "Ya lo tenías: se guarda en tu montón de repetidas para intercambiarlo en Puzles."}
+          </p>
         ) : (
           <p className="mt-2 text-[16px] text-white/70">
             <b className="text-white">{drop.card.ability}:</b> {drop.card.text}.

@@ -1,10 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import Coin from "@/components/rewards/coins/Coin";
-import { PackOpening } from "@/components/rewards/coins/PackShop";
-import type { PackDrop } from "@/lib/rewards/card-power";
 import { submitSbc } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { fitsSbc, sbcChecks, type Sbc } from "@/lib/rewards/sbc-rules";
@@ -21,18 +20,14 @@ export type Copy = {
 };
 
 const RARITY_COLOR: Record<string, string> = { comun: "#c9ced6", plata: "#e4ecf7", oro: "#ffc928" };
-const PACK_INFO = {
-  normal: { id: "normal", name: "Sobre normal", emoji: "🎴", price: 0, cards: 3, odds: {} },
-  grande: { id: "grande", name: "Sobre grande", emoji: "🎁", price: 0, cards: 8, odds: {} },
-};
 
-/** Puzles: eliges uno, pones las copias que te sobran y te llevas el premio. */
+/** Puzles: eliges uno, pones las copias repetidas de tus personajes del juego y te llevas monedas o sobres. */
 export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: string[]; copies: Copy[] }) {
   const router = useRouter();
   const [on, setOn] = useState<string | null>(null);
   const [picks, setPicks] = useState<Record<string, number>>({});
   const [pending, start] = useTransition();
-  const [result, setResult] = useState<{ sbc: Sbc; coins: number; drops: PackDrop[] } | null>(null);
+  const [result, setResult] = useState<{ sbc: Sbc; coins: number; packs: number; gold: number } | null>(null);
   const sbc = sbcs.find((s) => s.id === on) ?? null;
   const totalCopies = copies.reduce((a, c) => a + c.copies, 0);
 
@@ -90,7 +85,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
     start(async () => {
       try {
         const r = await submitSbc(sbc.id, Object.fromEntries(Object.entries(picks).filter(([, n]) => n > 0)));
-        setResult({ sbc, coins: r.coins, drops: r.drops });
+        setResult({ sbc, coins: r.coins, packs: r.packs, gold: r.gold });
         setOn(null);
         setPicks({});
       } catch (e) {
@@ -209,21 +204,36 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
         </div>
       )}
 
-      {result && result.sbc.reward.kind === "pack" && result.drops.length > 0 && (
-        <PackOpening pack={PACK_INFO[result.sbc.reward.pack]} drops={result.drops} onClose={close} />
-      )}
-      {result && result.sbc.reward.kind !== "pack" && (
+      {result && (
         <Walkout
           color="#ffc928"
           clues={[
-            { small: "Reto completado", big: result.sbc.name },
+            { small: "Puzle completado", big: result.sbc.name },
             { small: "Tu premio", big: result.sbc.reward.label },
           ]}
           onDone={close}
         >
-          <p className="text-[72px] font-black text-[#ffd76a]">
-            +{result.coins} <Coin size={60} />
-          </p>
+          <div className="space-y-4 text-center">
+            {result.coins > 0 && (
+              <p className="text-[64px] font-black text-[#ffd76a]">
+                +{result.coins} <Coin size={52} />
+              </p>
+            )}
+            {(result.packs > 0 || result.gold > 0) && (
+              <div className="space-y-2">
+                <p className="text-[36px] font-black text-white">
+                  {result.gold > 0 ? `✨ ${result.gold} sobre dorado` : `🎁 ${result.packs} ${result.packs === 1 ? "sobre" : "sobres"}`}
+                </p>
+                <Link
+                  href="/juego/personajes"
+                  onClick={close}
+                  className="inline-block rounded-full bg-white px-6 py-2.5 text-[15px] font-bold text-[#070a17]"
+                >
+                  Abrir en Mis personajes →
+                </Link>
+              </div>
+            )}
+          </div>
         </Walkout>
       )}
     </section>

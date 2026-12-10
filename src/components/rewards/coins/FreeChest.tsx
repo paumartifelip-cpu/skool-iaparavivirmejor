@@ -253,9 +253,13 @@ export default function FreeChest({
                     <span className="block text-[24px] font-extrabold leading-tight text-[#5a3b00]">{result.card.name}</span>
                     <span className="block text-[14px] text-[#8a5a00]">
                       {result.card.repeat ? (
-                        <>
-                          Te da +{result.coins} <Coin size={13} />
-                        </>
+                        result.coins > 0 ? (
+                          <>
+                            Te da +{result.coins} <Coin size={13} />
+                          </>
+                        ) : (
+                          <>🧩 Guardado en tu montón de repetidas para Puzles</>
+                        )
                       ) : (
                         <>
                           <b>{result.card.ability}</b>: {result.card.text}

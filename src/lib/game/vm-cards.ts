@@ -19,7 +19,6 @@ import {
   MAX_EXTRA_BUY,
   PACK_TIER_ODDS,
   PITY,
-  REPEAT_COINS,
   TIER_ORDER,
   TIERS,
   tierOf,
@@ -89,9 +88,9 @@ async function openPackFor(userId: string, gold: boolean): Promise<Drop> {
   const c = list[randomInt(list.length)];
   await db.prepare("UPDATE vm_members SET pity = ? WHERE user_id = ?").run(tier === "oro" ? 0 : pity + 1, userId);
   if (await db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, c.id)) {
-    const n = REPEAT_COINS[tier];
-    await coins(userId, n, "mundo", `rep:${c.id}:${Date.now()}:${randomInt(1e9)}`, `Repetido: ${c.name}`);
-    return dropOf(c, true, n);
+    // Las copias repetidas de personajes del juego van al montón de repetidas para intercambiarlas en Puzles.
+    await db.prepare("UPDATE user_cards SET copies = copies + 1 WHERE user_id = ? AND card_id = ?").run(userId, c.id);
+    return dropOf(c, true);
   }
   await db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(newId(), userId, c.id);
   // Ya se presenta al abrir el sobre: no hace falta otra pantalla de «¡Nuevo!»

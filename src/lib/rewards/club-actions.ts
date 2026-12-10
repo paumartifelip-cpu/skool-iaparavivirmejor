@@ -1,8 +1,8 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/auth";
-import { grantPack, packDropsFor, type PackDrop } from "@/lib/rewards/card-power";
 import { balanceOf, weekWindow } from "@/lib/rewards/coins";
 import { db, tx } from "@/lib/core/db";
 import { guard, UserError } from "@/lib/core/errors";
@@ -10,6 +10,7 @@ import { ITEMS, priceOf, type Slot } from "@/lib/rewards/market-items";
 import { ownedItems, SLOT_COLUMN } from "@/lib/rewards/market";
 import { limit } from "@/lib/auth/rate-limit";
 import { SBCS, sbcChecks, type Pick } from "@/lib/rewards/sbc-rules";
+import { ABILITIES, GAME_CHAR, KIND_NAME } from "@/lib/game/vm-rules";
 
 /**
  * Acciones de «tu carta», el mercado, los retos de plantilla y las recompensas de la semana.
@@ -73,41 +74,52 @@ async function submitSbcImpl(sbcId: string, picks: Record<string, number>) {
     throw new UserError(sbc.repeat === "week" ? "Ya has hecho este reto esta semana. Vuelve el lunes." : "Ya has hecho este reto.");
 
   const info = db.prepare(
-    `SELECT u.copies, k.rarity, COALESCE(NULLIF(c.shelf, ''), k.id) AS family FROM user_cards u
-     JOIN cards k ON k.id = u.card_id LEFT JOIN courses c ON c.id = k.course_id WHERE u.user_id = ? AND u.card_id = ? AND k.active = 1`,
+    `SELECT u.copies, k.rarity FROM user_cards u
+     JOIN cards k ON k.id = u.card_id
+     WHERE u.user_id = ? AND u.card_id = ? AND k.active = 1 AND k.course_id IS NULL`,
   );
   const list: Pick[] = [];
   for (const cardId of entries) {
     const n = picks[cardId];
     if (!Number.isInteger(n) || n < 1 || n > 99) throw new UserError("Número de copias no válido.");
-    const r = await info.get(user.id, cardId) as { copies: number; rarity: string; family: string } | undefined;
+    const g = GAME_CHAR[cardId];
+    if (!g) throw new UserError("Solo valen personajes repetidos del juego.");
+    const r = (await info.get(user.id, cardId)) as { copies: number; rarity: string } | undefined;
     if (!r) throw new UserError("Ese personaje no es tuyo.");
-    if (r.copies < n) throw new UserError("No tienes tantas copias de ese personaje.");
-    list.push({ card_id: cardId, rarity: r.rarity, family: r.family, n });
+    if (r.copies < n) throw new UserError("No tienes tantas copias repetidas de ese personaje.");
+    const kind = KIND_NAME[ABILITIES[g.ability].kind];
+    list.push({ card_id: cardId, rarity: g.tier, family: kind, n });
   }
   const failed = sbcChecks(sbc, list).find((c) => !c.ok);
-  if (failed) throw new UserError(`Aún no cumples el reto: ${failed.text.toLowerCase()}.`);
+  if (failed) throw new UserError(`Aún no cumples el puzle: ${failed.text.toLowerCase()}.`);
 
-  let drops: PackDrop[] = [];
   let coins = 0;
+  let packs = 0;
+  let gold = 0;
   await tx(async () => {
-        await db.prepare("INSERT INTO sbc_claims (user_id, sbc_id, period) VALUES (?, ?, ?)").run(user.id, sbc.id, period);
-        const take = db.prepare("UPDATE user_cards SET copies = copies - ? WHERE user_id = ? AND card_id = ? AND copies >= ?");
-        for (const p of list) {
-          if (!(await take.run(p.n, user.id, p.card_id, p.n)).changes) throw new UserError("Tus copias han cambiado. Vuelve a intentarlo.");
-        }
-        const r = sbc.reward;
-        const ref = `${sbc.id}:${period}`;
-        if (r.kind === "coins") {
-          coins = r.amount;
-          await ledger.run(user.id, r.amount, "sbc", ref, sbc.name);
-        } else {
-          const ids = await grantPack(user.id, r.pack);
-          drops = await packDropsFor(user.id, ids);
-        }
-      });
+    await db.prepare("INSERT INTO sbc_claims (user_id, sbc_id, period) VALUES (?, ?, ?)").run(user.id, sbc.id, period);
+    const take = db.prepare("UPDATE user_cards SET copies = copies - ? WHERE user_id = ? AND card_id = ? AND copies >= ?");
+    for (const p of list) {
+      if (!(await take.run(p.n, user.id, p.card_id, p.n)).changes) throw new UserError("Tus copias han cambiado. Vuelve a intentarlo.");
+    }
+    const r = sbc.reward;
+    const ref = `${sbc.id}:${period}`;
+    if (r.coins) {
+      coins = r.coins;
+      await ledger.run(user.id, r.coins, "sbc", ref, `Puzle: ${sbc.name}`);
+    }
+    const give = db.prepare("INSERT INTO vm_packs (id, user_id, source, ref) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING");
+    if (r.packs) {
+      packs = r.packs;
+      for (let i = 1; i <= r.packs; i++) await give.run(randomUUID(), user.id, "sbc", `${ref}:p${i}`);
+    }
+    if (r.gold) {
+      gold = r.gold;
+      for (let i = 1; i <= r.gold; i++) await give.run(randomUUID(), user.id, "oro", `${ref}:g${i}`);
+    }
+  });
   revalidatePath("/", "layout");
-  return { reward: sbc.reward, coins, drops, balance: await balanceOf(user.id) };
+  return { reward: sbc.reward, coins, packs, gold, balance: await balanceOf(user.id) };
 }
 
 // ---------- Recompensas de la semana ----------

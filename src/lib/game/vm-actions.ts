@@ -59,7 +59,7 @@ async function vmOpenPackImpl() {
   const user = await player();
   await requireUnlock(user, "personajes");
   const drop = await openOnePack(user.id);
-  revalidatePath("/juego");
+  revalidatePath("/juego", "layout");
   return { drop, balance: await balanceOf(user.id) };
 }
 
@@ -67,7 +67,7 @@ async function vmBuyPackImpl() {
   const user = await player();
   await requireUnlock(user, "tienda");
   await buyPack(user.id);
-  revalidatePath("/juego");
+  revalidatePath("/juego", "layout");
   return { balance: await balanceOf(user.id) };
 }
 
@@ -75,7 +75,7 @@ async function vmBuyCharacterImpl(cardId: string) {
   const user = await player();
   await requireUnlock(user, "tienda");
   const r = await buyCharacter(user.id, cardId);
-  revalidatePath("/juego");
+  revalidatePath("/juego", "layout");
   return { ...r, balance: await balanceOf(user.id) };
 }
 
@@ -83,7 +83,7 @@ async function vmBuyBundleImpl(what: "lote" | "oro") {
   const user = await player();
   await requireUnlock(user, "tienda");
   const n = await buyBundle(user.id, what);
-  revalidatePath("/juego");
+  revalidatePath("/juego", "layout");
   return { n, balance: await balanceOf(user.id) };
 }
 
@@ -92,7 +92,7 @@ async function vmBuyExtraImpl() {
   await requireUnlock(user, "tienda");
   if (user.role === "admin") throw new UserError("Los administradores no atacan: solo miran.");
   await buyExtraAttack(user.id);
-  revalidatePath("/juego");
+  revalidatePath("/juego", "layout");
   return { balance: await balanceOf(user.id) };
 }
 
