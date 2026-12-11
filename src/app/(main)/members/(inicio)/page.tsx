@@ -1,6 +1,8 @@
 import MembersSwitch from "@/components/members/MembersSwitch";
 import MemberList from "@/components/members/MemberList";
 import JoinRequests from "@/components/members/JoinRequests";
+import InviteLink from "@/components/members/InviteLink";
+import { inviteCode, recentInviteJoins } from "@/lib/auth/invite";
 import { listJoinRequests } from "@/lib/auth/join";
 import { requireUser } from "@/lib/auth/auth";
 import { levelFor, levelName } from "@/lib/rewards/levels";
@@ -10,7 +12,9 @@ import { isOnline, listMembers, memberEmails, timeAgo } from "@/lib/community/so
 export default async function MembersPage() {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
-  const [emails, requests] = isAdmin ? await Promise.all([memberEmails(), listJoinRequests()]) : [null, []];
+  const [emails, requests, invite, joins] = isAdmin
+    ? await Promise.all([memberEmails(), listJoinRequests(), inviteCode(true), recentInviteJoins()])
+    : [null, [], "", []];
   const members = (await listMembers()).map((m) => ({
     id: m.id,
     name: m.name,
@@ -28,6 +32,7 @@ export default async function MembersPage() {
   }));
   return (
     <>
+      {isAdmin && <InviteLink code={invite} joins={joins} />}
       {isAdmin && <JoinRequests requests={requests} />}
       <MemberList members={members} isAdmin={isAdmin} meId={user.id} switcher={<MembersSwitch on="list" />} />
     </>
