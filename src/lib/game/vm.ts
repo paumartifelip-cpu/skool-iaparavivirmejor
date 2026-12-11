@@ -123,7 +123,7 @@ export async function ensureMember(user: Who): Promise<TeamId | null> {
     // Los personajes que ya tenía no se presentan uno a uno (9.3)
     await db.prepare("INSERT INTO vm_intro (user_id, card_id, seen_at) SELECT user_id, card_id, datetime('now') FROM user_cards WHERE user_id = ? ON CONFLICT DO NOTHING").run(user.id);
     return team;
-  });
+  }, "vm", "u:" + user.id);
 }
 
 export async function teamMembers(team: TeamId) {
@@ -623,7 +623,7 @@ async function tick() {
   ]);
   for (const r of [...dueNoOne, ...due]) {
     try {
-      await tx(() => finishReto(r.id, true));
+      await tx(() => finishReto(r.id, true), "atk:" + r.id, "vm");
     } catch (e) {
       console.error("[vm] cerrar reto", r.id, e);
     }
@@ -659,7 +659,7 @@ async function tick() {
           if (lessons > 0) continue;
           await db.prepare("UPDATE vm_countries SET defense = GREATEST(1, defense - ?) WHERE team = ? AND defense IS NOT NULL").run(nights, t);
         }
-      });
+      }, "vm");
 }
 
 /**
@@ -728,7 +728,7 @@ async function settlePeriods() {
                         .all(t, prev, week) as { user_id: string }[];
               for (const p of players) await givePack(p.user_id, "continente", week);
             }
-          });
+          }, "vm");
   }
   // Fin de temporada del mapa (cada 13 semanas): una sola vez
   const season = String(seasonOf(today));
@@ -738,7 +738,7 @@ async function settlePeriods() {
       const last = await meta("season");
       await setMeta("season", season);
       if (last && Number(last) > 0) await closeSeason(Number(last));
-    });
+    }, "vm");
   }
 }
 
@@ -927,7 +927,7 @@ export async function startAttack(user: Who, countryId: string): Promise<string>
             "INSERT INTO vm_attacks (id, user_id, team, country, kind, day, questions, powers, defender_team) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
           ).run(id, user.id, team, country.id, kind, dayKey(), JSON.stringify(qs), JSON.stringify(await powersOf(user.id)), own?.team ?? null);
     return id;
-  });
+  }, "vm", "u:" + user.id);
 }
 
 type AttackRow = {
@@ -1071,7 +1071,8 @@ export function currentStep(user: Who, attackId: string, side: "a" | "d"): Promi
       // Remate: la última, si la aciertas, cuenta doble (o triple)
       const last = after[after.length - 1];
       const hits = after.filter((r) => r.correct).length + (last?.correct ? pv(p, "remate") : 0);
-      await finishSide(fresh, side, score, hits);
+      // Cerrar la partida cambia el mapa (países de todos): se coge también la llave del mapa
+      await tx(() => finishSide(fresh, side, score, hits), "vm");
       return { done: true, total: ids.length, score, hits };
     }
     const q = await questionById(ids[idx]) ?? await replaceQuestion(a.id, side, idx, ids);
@@ -1091,7 +1092,7 @@ export function currentStep(user: Who, attackId: string, side: "a" | "d"): Promi
       bonus: idx === ids.length - 1 ? pv(p, "remate") : 0,
       lesson: await lessonOf(user.id, q.lesson_id),
     };
-  });
+  }, "atk:" + attackId);
 }
 
 export type Answer = { correct: boolean; right: number; points: number; explanation: string; late: boolean };
@@ -1131,7 +1132,7 @@ export function answerStep(user: Who, attackId: string, side: "a" | "d", idx: nu
             idx,
           );
     return { correct: ok, right: q.correct, points, explanation: q.explanation, late };
-  });
+  }, "atk:" + attackId);
 }
 
 /** Descarte: quita una respuesta mala de la pregunta que toca. Devuelve las quitadas y cuántas quedan. */
@@ -1154,7 +1155,7 @@ export function cutOption(user: Who, attackId: string, side: "a" | "d", idx: num
     removed.push(wrong[randomInt(wrong.length)]);
     await db.prepare("UPDATE vm_answers SET removed = ? WHERE attack_id = ? AND side = ? AND idx = ?").run(JSON.stringify(removed), a.id, side, idx);
     return { removed, cuts: await cutsLeft(a, side, p) };
-  });
+  }, "atk:" + attackId);
 }
 
 /** ¿El equipo atacado va primero en el mapa y le saca al equipo atacante LEADER_GAP países o más? */

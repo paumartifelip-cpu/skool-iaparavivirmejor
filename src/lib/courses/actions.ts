@@ -386,40 +386,43 @@ async function toggleWatchlistImpl(courseId: string): Promise<boolean> {
 async function toggleLessonCompleteImpl(lessonId: string): Promise<CompleteResult> {
   const user = await requireUser();
   // Solo lecciones que el usuario puede abrir: si no, se podría conseguir el certificado de un curso cerrado.
-  const courseId = await lessonCourseFor(user, lessonId);
+  // Lo que no depende de lo anterior va a la vez (cada viaje a la base de datos son ~20 ms).
+  const [courseId, , copies] = await Promise.all([lessonCourseFor(user, lessonId), limit(user, "lesson"), copiesOf(lessonId)]);
   if (!courseId) throw new UserError("Esta lección no está disponible.");
-  await limit(user, "lesson");
-  const done = await db.prepare("SELECT 1 FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").get(user.id, lessonId);
+  // Marcar es lo normal: se intenta apuntar y, si ya estaba, es que la quiere desmarcar (un viaje en vez de dos)
+  const added = await db.prepare("INSERT INTO lesson_progress (user_id, lesson_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, lessonId);
+  const done = !added.changes;
   if (done) await db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").run(user.id, lessonId);
-  else await db.prepare("INSERT INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)").run(user.id, lessonId);
   // Si la lección está copiada en otro curso que puede abrir, allí también queda hecha (o deshecha)
   const copyCourses: string[] = [];
-  for (const c of await copiesOf(lessonId)) {
+  for (const c of copies) {
     if ((await lessonCourseFor(user, c.id)) === null) continue;
     if (done) await db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").run(user.id, c.id);
     else await db.prepare("INSERT INTO lesson_progress (user_id, lesson_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, c.id);
     if (c.course_id !== courseId && !copyCourses.includes(c.course_id)) copyCourses.push(c.course_id);
   }
-  const unlocked = done ? null : await unlockCourseCard(user.id, courseId);
-  // Además del cromo, sobres para el juego según la dificultad del curso (una sola vez por curso)
-  const reward = done ? null : await courseReward(user.id, courseId);
-  if (unlocked && reward) unlocked.reward = reward;
-  // Los cursos donde estaba la copia también pueden quedar terminados
-  if (!done)
-    for (const id of copyCourses) {
-      await unlockCourseCard(user.id, id);
-      await courseReward(user.id, id);
-    }
-  // La vuelta al mundo: la primera vez que completa la lección, defiende los países de su equipo
-  if (!done) await onLessonDone(user.id, lessonId);
-  // Huevo de pascua: algunas lecciones salen doradas (+XP), solo la primera vez.
-  let golden = 0;
-  if (!done && isGolden(user.id, lessonId)) {
-    const r = await db
-          .prepare("INSERT INTO rewards (user_id, kind, period, xp) VALUES (?, 'golden', ?, ?) ON CONFLICT DO NOTHING")
-          .run(user.id, lessonId, GOLDEN_XP);
-    if (r.changes) golden = GOLDEN_XP;
+  if (done) {
+    revalidatePath("/", "layout");
+    return { unlock: null, golden: 0, reward: null };
   }
+  // Todo lo que da completar una lección es independiente entre sí: va a la vez.
+  const [unlocked, reward, , , golden] = await Promise.all([
+    unlockCourseCard(user.id, courseId),
+    // Además del cromo, sobres para el juego según la dificultad del curso (una sola vez por curso)
+    courseReward(user.id, courseId),
+    // Los cursos donde estaba la copia también pueden quedar terminados
+    Promise.all(copyCourses.map((id) => unlockCourseCard(user.id, id).then(() => courseReward(user.id, id)))),
+    // La vuelta al mundo: la primera vez que completa la lección, defiende los países de su equipo
+    onLessonDone(user.id, lessonId),
+    // Huevo de pascua: algunas lecciones salen doradas (+XP), solo la primera vez.
+    isGolden(user.id, lessonId)
+      ? db
+          .prepare("INSERT INTO rewards (user_id, kind, period, xp) VALUES (?, 'golden', ?, ?) ON CONFLICT DO NOTHING")
+          .run(user.id, lessonId, GOLDEN_XP)
+          .then((g) => (g.changes ? GOLDEN_XP : 0))
+      : 0,
+  ]);
+  if (unlocked && reward) unlocked.reward = reward;
   revalidatePath("/", "layout");
   return { unlock: unlocked, golden, reward };
 }
@@ -454,7 +457,7 @@ async function courseReward(userId: string, courseId: string): Promise<CoursePac
         // Monedas extra que el admin le haya puesto al curso
         if (p.bonus_coins > 0)
           await db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'curso', ?, 'Premio por terminar un curso') ON CONFLICT DO NOTHING").run(userId, p.bonus_coins, courseId);
-      });
+      }, "u:" + userId);
   return { packs, difficulty: d.name, coins: p.bonus_coins + extra };
 }
 

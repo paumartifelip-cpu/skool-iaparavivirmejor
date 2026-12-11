@@ -130,7 +130,7 @@ export function openOnePack(userId: string): Promise<Drop> {
     const r = await db.prepare("UPDATE vm_packs SET opened_at = datetime('now'), result = ? WHERE id = ? AND opened_at IS NULL").run(JSON.stringify(drop), p.id);
     if (!r.changes) throw new UserError("Ese sobre ya estaba abierto.");
     return drop;
-  });
+  }, "u:" + userId);
 }
 
 export function buyPack(userId: string) {
@@ -139,7 +139,7 @@ export function buyPack(userId: string) {
     const ref = `${Date.now()}-${randomInt(1e9)}`;
     await coins(userId, -PACK_PRICE, "mundo_tienda", ref, "Tienda: sobre");
     await db.prepare("INSERT INTO vm_packs (id, user_id, source, ref) VALUES (?, ?, 'tienda', ?)").run(newId(), userId, ref);
-  });
+  }, "u:" + userId);
 }
 
 /** Personajes nuevos que aún no se le han presentado (9.3): los del juego con su habilidad; los del álbum, con lo que dan. */
@@ -201,7 +201,7 @@ export async function applyProtectors(userId: string, week: string) {
         if (!offer || await protectorsOf(userId) < 1) return;
         const used = await db.prepare("UPDATE vm_members SET protectors = protectors - 1 WHERE user_id = ? AND protectors >= 1").run(userId);
         if (used.changes) await db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, offer.day);
-      });
+      }, "u:" + userId);
 }
 
 export function buyProtector(userId: string) {
@@ -210,7 +210,7 @@ export function buyProtector(userId: string) {
     if (await balanceOf(userId) < PROTECTOR_PRICE) throw new UserError(`Te faltan monedas: un protector cuesta ${PROTECTOR_PRICE}.`);
     await coins(userId, -PROTECTOR_PRICE, "mundo_tienda", `prot:${Date.now()}:${randomInt(1e9)}`, "Tienda: protector de racha");
     await db.prepare("UPDATE vm_members SET protectors = protectors + 1 WHERE user_id = ?").run(userId);
-  });
+  }, "u:" + userId);
 }
 
 // ---------- Tienda: personajes del juego, ofertas del día y más ----------
@@ -294,7 +294,7 @@ export function buyCharacter(userId: string, cardId: unknown) {
     await db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(newId(), userId, cardId);
     await autoEquipIfRoom(userId, cardId);
     return { locked: false, name: c.name };
-  });
+  }, "u:" + userId);
 }
 
 
@@ -310,7 +310,7 @@ export function buyBundle(userId: string, what: unknown) {
     const n = what === "lote" ? BIG_PACK.n : 1;
     for (let i = 0; i < n; i++) await db.prepare("INSERT INTO vm_packs (id, user_id, source, ref) VALUES (?, ?, ?, ?)").run(newId(), userId, what === "oro" ? "oro" : "tienda", `${ref}:${i}`);
     return n;
-  });
+  }, "u:" + userId);
 }
 
 /** Un ataque más para hoy (como mucho 2 comprados al día). */
@@ -320,5 +320,5 @@ export function buyExtraAttack(userId: string) {
     if (await balanceOf(userId) < EXTRA_ATTACK_PRICE) throw new UserError(`Te faltan monedas: cuesta ${EXTRA_ATTACK_PRICE}.`);
     await coins(userId, -EXTRA_ATTACK_PRICE, "mundo_tienda", `extra:${Date.now()}-${randomInt(1e9)}`, "Tienda: ataque extra");
     await addExtra(userId, "bought", 1);
-  });
+  }, "u:" + userId);
 }

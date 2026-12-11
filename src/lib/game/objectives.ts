@@ -108,5 +108,5 @@ export function claimGoal(userId: string, goalId: unknown) {
       await db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'objetivo', ?, ?) ON CONFLICT DO NOTHING").run(userId, g.reward.coins, g.id, `Objetivo: ${g.goal}`);
     if (g.opens) await db.prepare("INSERT INTO path_open (user_id, step) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, g.opens);
     return { reward: card ? g.rewardText.replace("un personaje", card) : g.rewardText, opens: g.opensName, emoji: g.opensEmoji, href: g.opens ? stepOf(g.opens).href : "/juego" };
-  });
+  }, "u:" + userId);
 }

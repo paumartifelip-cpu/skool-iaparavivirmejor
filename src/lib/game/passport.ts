@@ -91,6 +91,6 @@ export async function claimLevels(user: { id: string; role: string }, which: num
           .run(user.id, coins, String(L), `Pasaporte: ${levelLabel(L)}`);
       got.push(`${p.emoji} ${levelLabel(L)}: ${label}`);
     }
-  });
+  }, "u:" + user.id);
   return got;
 }

@@ -36,11 +36,14 @@ async function buyItemImpl(itemId: string) {
   const price = priceOf(item, today());
   if (await balanceOf(user.id) < price) throw new UserError(`Te faltan monedas: cuesta ${price}.`);
   await tx(async () => {
+        // Otra vez dentro de la fila del alumno: dos clics a la vez no pueden cobrar dos veces con el mismo saldo
+        if ((await ownedItems(user.id)).has(item.id)) throw new UserError("Ya lo tienes.");
+        if (await balanceOf(user.id) < price) throw new UserError(`Te faltan monedas: cuesta ${price}.`);
         await db.prepare("INSERT INTO user_items (user_id, item_id) VALUES (?, ?)").run(user.id, item.id);
         await ledger.run(user.id, -price, "market", item.id, item.name);
         // Lo que compras te lo pones al momento
         await db.prepare(`UPDATE users SET ${SLOT_COLUMN[item.slot]} = ? WHERE id = ?`).run(item.ref, user.id);
-      });
+      }, "u:" + user.id);
   revalidatePath("/", "layout");
   return { balance: await balanceOf(user.id) };
 }
@@ -123,7 +126,7 @@ async function submitSbcImpl(sbcId: string, picks: Record<string, number>) {
       silver = r.silver;
       for (let i = 1; i <= r.silver; i++) await give.run(randomUUID(), user.id, "plata", `${ref}:s${i}`);
     }
-  });
+  }, "u:" + user.id);
   revalidatePath("/", "layout");
   return { reward: sbc.reward, coins, packs, gold, silver, balance: await balanceOf(user.id) };
 }

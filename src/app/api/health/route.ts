@@ -13,7 +13,7 @@ export async function GET() {
   try {
     await tx(async () => {
       await db.prepare("SELECT 1").get();
-    });
+    }, "salud");
   } catch {
     problems.push("escritura");
   }

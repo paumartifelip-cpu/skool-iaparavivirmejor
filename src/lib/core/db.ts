@@ -123,23 +123,51 @@ const profile = !!process.env.DB_PROFILE;
 
 /**
  * Un viaje en vez de dos: si cada valor lleva su tipo (texto o número), Postgres no tiene que «describir» la
- * consulta antes de ejecutarla. Con la base de datos lejos (40 ms por viaje) es la mitad del tiempo.
+ * consulta antes de ejecutarla. Con la base de datos lejos (20–40 ms por viaje) es la mitad del tiempo, y además
+ * las consultas que se lanzan a la vez pueden ir juntas por la misma conexión.
  * Si una consulta no acepta los tipos (p. ej. un texto donde la columna es un número), se repite sin tipos
- * y se recuerda para la próxima. Dentro de una transacción no se prueba (un error la anularía entera).
+ * y se recuerda para la próxima.
+ * Dentro de una transacción un error la anularía entera: allí solo van con tipos las consultas que ya se sabe que
+ * los aceptan. Las nuevas van como siempre y, aparte (fuera de la transacción), se le pregunta a Postgres si las
+ * aceptaría, sin ejecutarlas; desde entonces ya van directas.
  */
 const untyped = new Set<string>();
+const typedOk = new Set<string>();
 const TYPE_ERRORS = new Set(["42883", "42804", "42725", "42P18"]);
 const typed = (c: Sql, params: Param[]) =>
   params.map((p) => (typeof p === "string" ? c.typed(p, 25) : typeof p === "number" ? c.typed(p, Number.isInteger(p) ? 20 : 701) : p));
+const isTypeError = (e: unknown) => TYPE_ERRORS.has((e as { code?: string }).code ?? "");
+const remember = (set: Set<string>, sql: string) => set.size < 5000 && set.add(sql);
+
+const learning = new Set<string>();
+async function learnTypes(sql: string, text: string, params: Param[]) {
+  if (learning.has(sql)) return;
+  learning.add(sql);
+  try {
+    const c = await client();
+    await c.unsafe(text, typed(c, params) as never[]).describe();
+    remember(typedOk, sql);
+  } catch (e) {
+    if (isTypeError(e)) remember(untyped, sql);
+  } finally {
+    learning.delete(sql);
+  }
+}
 
 async function run(c: Sql, sql: string, params: Param[], inTx: boolean) {
   const text = toPg(sql);
-  if (inTx || !params.length || untyped.has(sql)) return c.unsafe(text, params as never[]);
+  if (!params.length || untyped.has(sql)) return c.unsafe(text, params as never[]);
+  if (inTx && !typedOk.has(sql)) {
+    void learnTypes(sql, text, params);
+    return c.unsafe(text, params as never[]);
+  }
   try {
-    return await c.unsafe(text, typed(c, params) as never[]);
+    const r = await c.unsafe(text, typed(c, params) as never[]);
+    if (!inTx) remember(typedOk, sql);
+    return r;
   } catch (e) {
-    if (!TYPE_ERRORS.has((e as { code?: string }).code ?? "")) throw e;
-    untyped.add(sql);
+    if (inTx || !isTypeError(e)) throw e;
+    remember(untyped, sql);
     return c.unsafe(text, params as never[]);
   }
 }
@@ -211,21 +239,52 @@ export const db = {
 
 /**
  * Todo o nada: si algo falla a mitad, no queda nada a medias (ni monedas cobradas sin premio).
- * Como antes (BEGIN IMMEDIATE), las transacciones van de una en una: un candado de la base de datos lo garantiza
- * aunque haya muchas copias de la web a la vez, así que dos cobros del mismo premio no se pueden cruzar.
- * Si ya estamos dentro de una, se reutiliza.
+ *
+ * Quién espera a quién (candados de la base de datos, valen aunque haya muchas copias de la web a la vez):
+ * - Con «llaves», solo esperan las transacciones que comparten alguna: «u:<id>» para lo de un alumno (sus monedas,
+ *   sobres, cofres…), «vm» para el mapa del juego (países, equipos, temporadas) y «atk:<id>» para una partida.
+ *   Así 30 alumnos abriendo cofres a la vez no hacen cola entre ellos; dos cobros del mismo alumno, sí.
+ * - Sin llaves, la transacción va sola: espera a que acaben todas las demás y las demás la esperan a ella
+ *   (como antes con BEGIN IMMEDIATE). Para lo del administrador y lo raro.
+ * Las llaves se cogen siempre en el mismo orden (partida → mapa → alumnos) para que nunca se crucen dos esperas.
+ * Si ya estamos dentro de una, se reutiliza y se cogen las llaves que falten.
  */
-export async function tx<T>(fn: () => Promise<T>): Promise<T> {
-  if (current.getStore()) return fn();
+const LOCKS = 7071;
+const keyNum = (k: string) => {
+  let h = 2166136261;
+  for (const ch of k) h = Math.imul(h ^ ch.codePointAt(0)!, 16777619);
+  return h | 0;
+};
+const rank = (k: string) => (k.startsWith("atk:") ? 0 : k === "vm" ? 1 : 2);
+const ordered = (keys: string[]) => [...new Set(keys)].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
+const lockList = (keys: string[]) => keys.map((k) => `pg_advisory_xact_lock(${LOCKS}, ${keyNum(k)})`).join(", ");
+const held = new WeakMap<object, Set<string>>();
+
+export async function tx<T>(fn: () => Promise<T>, ...keys: string[]): Promise<T> {
+  const open = current.getStore();
+  if (open) {
+    const have = held.get(open)!;
+    const need = have.has("*") ? [] : ordered(keys).filter((k) => !have.has(k));
+    if (need.length) {
+      await open.unsafe(`SELECT ${lockList(need)}`);
+      for (const k of need) have.add(k);
+    }
+    return fn();
+  }
   await ready();
   const c = await client();
   const state = requestState();
   const before = state.gen;
+  const want = ordered(keys);
   return (await c.begin(async (t) => {
     // Nadie se queda esperando para siempre: si algo se atasca, se cancela y el alumno ve «vuelve a intentarlo».
-    await t.unsafe("SET LOCAL lock_timeout = '10s'; SET LOCAL statement_timeout = '15s'; SET LOCAL idle_in_transaction_session_timeout = '20s'");
-    if (profile) console.log(`[db] tx (fila de la escuela) ${new Error().stack?.split("\n")[3]?.trim() ?? ""}`);
-    await t.unsafe("SELECT pg_advisory_xact_lock(7071)");
+    // Todo en un solo viaje a la base de datos.
+    await t.unsafe(
+      "SET LOCAL lock_timeout = '10s'; SET LOCAL statement_timeout = '15s'; SET LOCAL idle_in_transaction_session_timeout = '20s'; " +
+        (want.length ? `SELECT pg_advisory_xact_lock_shared(${LOCKS}), ${lockList(want)}` : `SELECT pg_advisory_xact_lock(${LOCKS})`),
+    );
+    if (profile) console.log(`[db] tx [${want.join(" ") || "sola"}] ${new Error().stack?.split("\n")[3]?.trim() ?? ""}`);
+    held.set(t, new Set(want.length ? want : ["*"]));
     return current.run(t as unknown as Sql, fn);
     // Al terminar (o deshacerse) se vuelve a invalidar, por si esta petición leyó algo entre medias. Si no cambió nada, no hace falta.
   }).finally(() => state.gen !== before && state.gen++)) as T;

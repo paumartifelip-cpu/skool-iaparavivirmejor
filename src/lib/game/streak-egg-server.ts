@@ -145,5 +145,5 @@ async function hatchEgg(userId: string, runStart: string, k: number, reward: Egg
         `¡Se abrió un ${reward.label.toLowerCase()}!`,
         `Ha salido ${reward.rewardText}. Entra en la Tienda para abrir tu premio.`,
       );
-  });
+  }, "u:" + userId);
 }

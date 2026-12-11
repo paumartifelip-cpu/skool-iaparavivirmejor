@@ -8,6 +8,7 @@ import * as G from "@/lib/game/game-actions";
 import * as M from "@/lib/rewards/quest-actions";
 import * as Q from "@/lib/courses/quiz-actions";
 import * as S from "@/lib/community/social-actions";
+import * as L from "@/lib/auth/login-link-actions";
 
 function unwrap<Args extends unknown[], R>(fn: (...a: Args) => Promise<R>) {
   return async (...a: Args): Promise<Exclude<R, ActionFailure>> => {
@@ -59,6 +60,7 @@ export const changePassword = unwrap(S.changePassword);
 export const addMember = unwrap(S.addMember);
 export const setRole = unwrap(S.setRole);
 export const resetMemberPassword = unwrap(S.resetMemberPassword);
+export const memberLoginLink = unwrap(L.memberLoginLink);
 export const removeMember = unwrap(S.removeMember);
 export const updateAbout = unwrap(S.updateAbout);
 export const ackCelebrations = unwrap(S.ackCelebrations);

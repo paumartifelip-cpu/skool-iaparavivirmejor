@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import Avatar from "@/components/ui/Avatar";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
-import { addMember, removeMember, resetMemberPassword, setRole } from "@/lib/core/client-actions";
+import { addMember, memberLoginLink, removeMember, resetMemberPassword, setRole } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 
 export type MemberView = {
@@ -193,6 +193,7 @@ function Showcase({ m, isMe, isAdmin }: { m: MemberView; isMe: boolean; isAdmin:
 function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: boolean; isAdmin: boolean; isMe: boolean; onHover: () => void }) {
   const [menu, setMenu] = useState(false);
   const [newPass, setNewPass] = useState<string | null>(null);
+  const [link, setLink] = useState<string | null>(null);
   const [, start] = useTransition();
   const run = (fn: () => Promise<unknown>) =>
     start(async () => {
@@ -236,6 +237,14 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
               {m.role !== "admin" && (
                 <button
                   className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
+                  onClick={() => (setMenu(false), run(async () => setLink(await memberLoginLink(m.id))))}
+                >
+                  🔗 Enlace para entrar
+                </button>
+              )}
+              {m.role !== "admin" && (
+                <button
+                  className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
                   onClick={() => {
                     setMenu(false);
                     if (confirm(`¿Poner una contraseña nueva a ${m.name}? La de ahora dejará de servir.`)) run(async () => setNewPass(await resetMemberPassword(m.id)));
@@ -258,7 +267,38 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
         </div>
       )}
       {newPass && <NewPassword name={m.name} email={m.email ?? ""} pass={newPass} onClose={() => setNewPass(null)} />}
+      {link && <LoginLink name={m.name} token={link} onClose={() => setLink(null)} />}
     </li>
+  );
+}
+
+/** El enlace para entrar de un miembro (sin contraseña): se ve una sola vez, para mandárselo por WhatsApp. */
+function LoginLink({ name, token, onClose }: { name: string; token: string; onClose: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const url = typeof window !== "undefined" ? `${window.location.origin}/acceso/${token}` : `/acceso/${token}`;
+  const first = name.trim().split(/\s+/)[0] || name;
+  const text = `Hola ${first}, toca este enlace para entrar (sin contraseña):\n${url}\nSolo sirve una vez y dura 48 horas.`;
+  return (
+    <Modal title={`Enlace para entrar · ${name}`} onClose={onClose}>
+      <div className="space-y-4">
+        <p className="text-[15px]">
+          Mándaselo por WhatsApp: con un toque está dentro, sin escribir email ni contraseña. Después puede ponerse una contraseña nueva si quiere.
+          Si le haces otro, este deja de valer.
+        </p>
+        <pre className="whitespace-pre-wrap break-all rounded-lg bg-page p-4 text-sm">{text}</pre>
+        <div className="flex flex-wrap justify-end gap-2">
+          <button className={btnGhost} onClick={() => (navigator.clipboard.writeText(text), setCopied(true))}>
+            {copied ? "Copiado ✓" : "Copiar"}
+          </button>
+          <a className={btnGhost} href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
+            Enviar por WhatsApp
+          </a>
+          <button className={btnPrimary} onClick={onClose}>
+            Hecho
+          </button>
+        </div>
+      </div>
+    </Modal>
   );
 }
 

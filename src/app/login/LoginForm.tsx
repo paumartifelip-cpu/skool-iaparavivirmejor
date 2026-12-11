@@ -158,7 +158,7 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
       >
         {pending ? "Entrando…" : "Entrar"}
       </button>
-      {/* Sin correo automático: quien la olvida pide una nueva al administrador (Miembros → ⋯ → Nueva contraseña). */}
+      {/* Sin correo automático: quien la olvida le pide a Pau un enlace para entrar (Miembros → ⋯ → Enlace para entrar). */}
       <button type="button" onClick={() => setForgot((x) => !x)} className="mt-4 text-[14px] text-[#64b5ff] hover:underline">
         ¿Has olvidado tu contraseña?
       </button>
@@ -174,7 +174,7 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
               )
             </>
           )}{" "}
-          y te pone una contraseña nueva al momento.
+          y te manda un enlace para entrar con un solo toque, sin contraseña.
         </p>
       )}
       <div className="mt-6 flex gap-6 text-[14px] text-white/55">

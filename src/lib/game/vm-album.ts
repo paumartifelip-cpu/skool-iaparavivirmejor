@@ -44,5 +44,5 @@ export function claimAlbum(userId: string) {
       .run(userId, p.coins, `album:${today}`);
     await db.prepare("INSERT INTO vm_album_claim (user_id, day) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET day = excluded.day").run(userId, today);
     return { coins: p.coins };
-  });
+  }, "u:" + userId);
 }

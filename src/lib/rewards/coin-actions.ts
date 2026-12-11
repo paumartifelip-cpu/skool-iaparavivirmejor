@@ -44,7 +44,7 @@ async function openFreeChestImpl(): Promise<ChestResult> {
     if (prize.kind === "sobre") await givePack(user.id, "cofre", ref);
     if (prize.kind === "ataque") await addExtra(user.id, "won", 1);
     return { kind: prize.kind, coins };
-  });
+  }, "u:" + user.id);
   revalidatePath("/", "layout");
   return result;
 }
@@ -56,6 +56,8 @@ async function buyRescueImpl() {
   if (!offer) throw new UserError("Ahora mismo no tienes ninguna racha que rescatar.");
   if (await balanceOf(user.id) < RESCUE_PRICE) throw new UserError(`Te faltan monedas: cuesta ${RESCUE_PRICE} monedas.`);
   await tx(async () => {
+        // Otra vez dentro de la fila del alumno: dos clics a la vez no pueden cobrar dos veces con el mismo saldo
+        if (await balanceOf(user.id) < RESCUE_PRICE) throw new UserError(`Te faltan monedas: cuesta ${RESCUE_PRICE} monedas.`);
         await db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, offer.day);
         await db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'buy_rescue', ?, ?)").run(
                 user.id,
@@ -63,7 +65,7 @@ async function buyRescueImpl() {
                 offer.day,
                 `Racha de ${offer.streak} días`,
               );
-      });
+      }, "u:" + user.id);
   revalidatePath("/", "layout");
   return { streak: offer.streak };
 }
