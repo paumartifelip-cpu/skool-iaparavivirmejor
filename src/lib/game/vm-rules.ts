@@ -416,8 +416,10 @@ export const GAME_CHAR: Record<string, GameChar> = Object.fromEntries([...GAME_C
  * (cada uno con un personaje exclusivo), el campeón luce 🏆 toda la temporada siguiente y queda en el Salón de la fama.
  * Después los países vuelven a ser libres y los equipos se igualan.
  * Lo personal (pasaporte, personajes, colección, huecos, racha) no se reinicia nunca.
+ * Antes de SEASON_START es pretemporada: se puede jugar para practicar y el primer día de la temporada 1 el mapa
+ * vuelve a empezar de cero (sin premios).
  */
-export const SEASON_START = "2026-12-14";
+export const SEASON_START = "2027-01-01";
 export const SEASON_DAYS = 91;
 const dayNum = (d: string) => Math.floor(Date.parse(d + "T12:00:00Z") / 864e5);
 /** Número de temporada de un día (0 = antes de la primera). */

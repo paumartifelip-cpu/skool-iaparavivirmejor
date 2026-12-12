@@ -101,7 +101,7 @@ export default async function JuegoPage() {
   const season = seasonOf(today);
   const seasonEnd = season > 0 ? seasonRange(season).to : SEASON_START;
   const seasonDays = Math.max(0, Math.ceil((Date.parse(seasonEnd) - Date.parse(today)) / 864e5));
-  const seasonChip = season > 0 ? `T${season} · ${seasonDays} d` : `en ${seasonDays} d`;
+  const seasonChip = season > 0 ? `T${season} · ${seasonDays} d` : `Pretemporada · ${seasonDays} d`;
   const hud = team ? (
     <>
       <span className="vm-chip" title={left === 1 ? "Te queda 1 ataque hoy" : `Te quedan ${left} ataques hoy`}>

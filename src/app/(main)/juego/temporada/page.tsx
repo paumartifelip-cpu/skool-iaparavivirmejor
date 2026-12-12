@@ -38,7 +38,7 @@ export default async function TemporadaPage() {
       text={
         n > 0
           ? `Del ${fmt(from)} al ${fmt(seasonRange(n + 1).from)}. Cada temporada dura 13 semanas: gana el equipo con más países al final.`
-          : `Empieza el ${fmt(SEASON_START)}. Cada temporada dura 13 semanas: gana el equipo con más países al final.`
+          : `Empieza el ${fmt(SEASON_START)}. Hasta entonces es pretemporada: puedes jugar para practicar, pero ese día el mapa vuelve a empezar de cero (tus personajes, tu pasaporte y tu colección se quedan). Cada temporada dura 13 semanas: gana el equipo con más países al final.`
       }
       emoji="🏆"
       accent="linear-gradient(155deg,#a855f7,#6d28d9)"

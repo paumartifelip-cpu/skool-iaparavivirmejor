@@ -324,7 +324,7 @@ export default async function ComoPage() {
 
       <Section id="temporadas" title="Las temporadas">
         <p>
-          El mapa se juega por <B>temporadas de 13 semanas</B> (unos 3 meses). La primera empieza el {new Date(SEASON_START + "T12:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone: "UTC" })}. Gana el equipo que tenga <B>más países el último día</B> (si empatan, el que más ha conquistado en la temporada).
+          El mapa se juega por <B>temporadas de 13 semanas</B> (unos 3 meses). La primera empieza el {new Date(SEASON_START + "T12:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. Hasta entonces es <B>pretemporada</B>: puedes jugar para practicar, pero ese día el mapa vuelve a empezar de cero y lo conquistado antes no da premios (tus personajes, tu pasaporte y tu colección se quedan). Gana el equipo que tenga <B>más países el último día</B> (si empatan, el que más ha conquistado en la temporada).
         </p>
         <p>Premio para cada persona que haya jugado al menos una partida en ese equipo durante la temporada:</p>
         <Table head={["Puesto", "Premio"]} rows={SEASON_PRIZES.map((p, i) => [`${i + 1}.º`, p.label])} />

@@ -46,6 +46,11 @@ export default function ConsoleBackdrop({
         </div>
       </header>
       <div className="relative z-10 flex flex-1 flex-col">{children}</div>
+      <footer className="relative z-10 flex flex-wrap justify-center gap-x-5 gap-y-1 px-6 pb-5 text-[12px] text-white/40">
+        <Link href="/legal/aviso" className="hover:text-white/80">Aviso legal</Link>
+        <Link href="/legal/privacidad" className="hover:text-white/80">Privacidad</Link>
+        <Link href="/legal/cookies" className="hover:text-white/80">Cookies</Link>
+      </footer>
     </div>
   );
 }

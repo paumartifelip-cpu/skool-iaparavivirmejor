@@ -738,6 +738,11 @@ async function settlePeriods() {
       const last = await meta("season");
       await setMeta("season", season);
       if (last && Number(last) > 0) await closeSeason(Number(last));
+      // Fin de la pretemporada: lo conquistado para practicar no cuenta, el mapa empieza de cero
+      else if (last === "0" && Number(season) > 0) {
+        await db.prepare("DELETE FROM vm_countries").run();
+        await db.prepare("DELETE FROM vm_progress").run();
+      }
     }, "vm");
   }
 }

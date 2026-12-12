@@ -103,6 +103,10 @@ export default function JoinForm({ price }: { price: string | null }) {
       >
         {pending ? "Enviando…" : "Pedir mi plaza"}
       </button>
+      <p className="mt-3 w-full text-center text-[12px] leading-snug text-white/45">
+        Al continuar aceptas el <Link href="/legal/aviso" className="underline hover:text-white">aviso legal</Link> y la{" "}
+        <Link href="/legal/privacidad" className="underline hover:text-white">política de privacidad</Link>.
+      </p>
       <div className="mt-6 flex flex-col items-center gap-2 text-[14px] text-white/55">
         <Link href="/login" className="hover:text-white">
           ¿Ya eres alumno? <span className="font-semibold text-[#64b5ff]">Entra aquí</span>
