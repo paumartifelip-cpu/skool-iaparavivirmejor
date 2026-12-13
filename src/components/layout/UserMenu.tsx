@@ -94,18 +94,27 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
               <span className={`absolute top-[2px] h-[18px] w-[18px] rounded-full bg-white shadow transition-all ${sound ? "left-[18px]" : "left-[2px]"}`} />
             </span>
           </button>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={toggleStudy}
-            title="Solo escuela (vista Máster, comunidad, calendario y miembros), sin juego"
-            className="flex w-full items-center justify-between px-4 py-2 text-left text-[15px] hover:bg-page disabled:opacity-60"
-          >
-            Modo estudio
-            <span className={`relative h-[22px] w-[38px] rounded-full transition ${study ? "bg-[#1a73e8]" : "bg-[#d1d1d6]"}`}>
-              <span className={`absolute top-[2px] h-[18px] w-[18px] rounded-full bg-white shadow transition-all ${study ? "left-[18px]" : "left-[2px]"}`} />
-            </span>
-          </button>
+          {/* Cómo ver la escuela: Aventura (con juego) o Master (solo estudio) */}
+          <div className="px-4 py-2">
+            <div className="mb-1.5 text-[13px] text-mute">Cómo aprendes</div>
+            <div className="grid grid-cols-2 rounded-full bg-page p-1 text-[14px] font-semibold">
+              {([
+                ["Aventura", false],
+                ["Master", true],
+              ] as const).map(([label, on]) => (
+                <button
+                  key={label}
+                  type="button"
+                  disabled={pending}
+                  aria-pressed={study === on}
+                  onClick={() => study !== on && toggleStudy()}
+                  className={`rounded-full py-1.5 transition disabled:opacity-60 ${study === on ? (on ? "bg-[#0b0a08] text-[#e9cf8f] shadow" : "bg-white text-ink shadow") : "text-mute hover:text-ink"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
           <form action={logoutAction}>
             <button className="w-full px-4 py-2 text-left text-[15px] text-ink hover:bg-page">Cerrar sesión</button>
           </form>

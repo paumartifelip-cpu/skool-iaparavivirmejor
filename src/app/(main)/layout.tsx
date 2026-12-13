@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import Celebrations from "@/components/layout/Celebrations";
 import EasterEggs from "@/components/layout/EasterEggs";
@@ -12,7 +13,9 @@ import { checkAchievements, pendingCelebrations } from "@/lib/rewards/achievemen
 import { requireUser, type User } from "@/lib/auth/auth";
 import { touchUser } from "@/lib/community/social";
 import { defer } from "@/lib/core/defer";
-import { isStudyMode } from "@/lib/courses/view";
+import { viewModeCookie, type ViewMode } from "@/lib/courses/view";
+import { db } from "@/lib/core/db";
+import ViewModeSync from "@/components/layout/ViewModeSync";
 import { xpOf } from "@/lib/game/game-rank";
 import { pendingNotices, syncUnlocks, welcomeBack } from "@/lib/game/unlocks";
 import { shouldCheckProgress } from "@/lib/core/progress-check";
@@ -44,7 +47,15 @@ async function LayoutActivity({ user }: { user: User }) {
 }
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
-  const [user, studyMode] = await Promise.all([requireUser(), isStudyMode()]);
+  const [user, cookieMode] = await Promise.all([requireUser(), viewModeCookie()]);
+  // Aventura o Master: si este navegador no lo sabe, lo mira en la cuenta; si nunca lo ha elegido, a elegirlo
+  let mode: ViewMode | null = cookieMode;
+  if (!mode) {
+    const row = (await db.prepare("SELECT view_mode FROM users WHERE id = ?").get(user.id)) as { view_mode: string | null } | undefined;
+    mode = row?.view_mode === "master" || row?.view_mode === "aventura" ? row.view_mode : null;
+    if (!mode) redirect("/elige");
+  }
+  const studyMode = mode === "master";
   if (studyMode) defer(() => touchUser(user.id));
   return (
     <>
@@ -55,9 +66,10 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       {/* Las dos pestañas más usadas, listas antes de tocarlas (sobre todo en el móvil) */}
       <Preload hrefs={["/community", "/classroom"]} delay={2500} />
       <EmbedResizer />
+      {!cookieMode && <ViewModeSync />}
       <InstallAppBanner />
       <ProfileSaver email={user.email} name={user.name} avatar={user.avatar} />
-      {/* En Modo estudio no salen avisos del juego ni celebraciones. */}
+      {/* En Master no salen avisos del juego ni celebraciones. */}
       {!studyMode && (
         <Suspense fallback={null}>
           <LayoutActivity user={user} />

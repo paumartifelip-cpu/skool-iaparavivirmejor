@@ -13,9 +13,18 @@ export async function getCourseView(): Promise<CourseView> {
   return v === "clasica" || v === "ilustrada" ? v : "cine";
 }
 
-/** Modo estudio: solo escuela (vista Máster, comunidad, calendario y miembros), sin juego ni cromos. */
+/** Las dos formas de ver la escuela: Aventura (con juego, personajes y cromos) y Master (solo estudio). */
+export type ViewMode = "aventura" | "master";
+
+/** Master: solo escuela (vista Máster, comunidad, calendario y miembros), sin juego ni cromos. */
 export async function isStudyMode(): Promise<boolean> {
   return (await cookies()).get(STUDY_COOKIE)?.value === "1";
+}
+
+/** Lo elegido en este navegador («1» Master, «0» Aventura); null si aquí todavía no consta. */
+export async function viewModeCookie(): Promise<ViewMode | null> {
+  const v = (await cookies()).get(STUDY_COOKIE)?.value;
+  return v === "1" ? "master" : v === "0" ? "aventura" : null;
 }
 
 /** Título que se muestra según la vista («clasica» es la vista Máster: título del plan de estudios). */
