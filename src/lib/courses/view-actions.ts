@@ -1,7 +1,6 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { STUDY_COOKIE, type ViewMode } from "@/lib/courses/view";
@@ -35,12 +34,12 @@ export async function setStudyMode(on: boolean) {
   await saveViewMode(on ? "master" : "aventura", user.id);
 }
 
-/** La elección de la pantalla de bienvenida: guarda y entra (Aventura al juego, Master a los cursos). */
-export async function chooseViewMode(mode: string) {
+/** La elección de la pantalla de bienvenida: la guarda y dice adónde entrar (Aventura al juego, Master a los cursos). */
+export async function chooseViewMode(mode: string): Promise<string> {
   const user = await requireUser();
   const m: ViewMode = mode === "master" ? "master" : "aventura";
   await saveViewMode(m, user.id);
-  redirect(m === "master" ? "/classroom" : "/juego");
+  return m === "master" ? "/classroom" : "/juego";
 }
 
 /** Este navegador aún no lo sabía pero la cuenta sí: lo copia a la cookie sin que se note. */

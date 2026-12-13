@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Clock from "@/components/layout/Clock";
 import { chooseViewMode } from "@/lib/courses/view-actions";
 import { sounds } from "@/lib/core/fx";
@@ -28,14 +28,14 @@ function useWide() {
  * Pantalla partida: Aventura a un lado y Master al otro.
  * La línea del medio hace de barrera: el lado elegido no cambia hasta que la cruzas y la pasas un poco;
  * entonces salta al otro lado de golpe, con una curva exponencial. Solo se mueven la línea y los bloques enteros
- * (nada se recoloca), por eso va fluido. Con el dedo: el primer toque elige el lado y el segundo entra.
+ * (nada se recoloca), por eso va fluido. Un clic o un toque en un lado entra directamente.
  */
 export default function ModeChooser({ name, avatar, chars }: { name: string; avatar: string | null; chars: { src: string; name: string }[] }) {
   const wide = useWide();
   const [active, setActive] = useState<Side | null>(null);
   const [picked, setPicked] = useState<Side | null>(null);
-  const [touch, setTouch] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState(false);
+  const pending = picked !== null;
 
   useEffect(() => {
     if (active) sounds.pop();
@@ -46,7 +46,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
   const d = picked ? (picked === "aventura" ? 100 : 0) : active === "aventura" ? 50 + grow : active === "master" ? 50 - grow : 50;
 
   function follow(e: React.PointerEvent<HTMLDivElement>) {
-    if (e.pointerType !== "mouse" || pending || picked) return;
+    if (e.pointerType !== "mouse" || picked) return;
     const pos = wide ? (e.clientX / window.innerWidth) * 100 : (e.clientY / window.innerHeight) * 100;
     const margin = 3; // lo que hay que pasar la línea para que cambie: la «barrera»
     if (active === null) {
@@ -56,20 +56,23 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
     else if (active === "master" && pos < d - margin) setActive("aventura");
   }
 
-  function choose(side: Side) {
-    if (pending || picked) return;
-    if (touch && active !== side) {
-      setActive(side);
-      return;
-    }
+  // Un clic o un toque entra: se abre la puerta hacia ese lado y, en cuanto está guardado, a dentro
+  async function choose(side: Side) {
+    if (picked) return;
+    setError(false);
     setActive(side);
     setPicked(side);
-    startTransition(() => chooseViewMode(side));
+    try {
+      const go = await chooseViewMode(side);
+      window.location.assign(go);
+    } catch {
+      setPicked(null);
+      setError(true);
+    }
   }
 
   const layer = (side: Side) => ({
     type: "button" as const,
-    onPointerDown: (e: React.PointerEvent) => setTouch(e.pointerType !== "mouse"),
     onFocus: () => !picked && setActive(side),
     onClick: () => choose(side),
     onKeyDown: (e: React.KeyboardEvent) => {
@@ -234,6 +237,11 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
       <div className="mc-fade pointer-events-none absolute inset-x-0 bottom-0 z-30 hidden justify-center p-5 md:flex">
         <p className="text-[13px] text-white/55">Puedes cambiarlo cuando quieras desde tu foto, arriba a la derecha.</p>
       </div>
+      {error && (
+        <div role="alert" className="pointer-events-none absolute inset-x-0 bottom-16 z-40 flex justify-center px-5">
+          <p className="rounded-full bg-white px-5 py-2 text-[14px] font-semibold text-[#c62828] shadow-lg">No se ha podido guardar. Vuelve a intentarlo.</p>
+        </div>
+      )}
     </div>
   );
 }
