@@ -15,5 +15,5 @@ export default async function EligePage() {
   const chars = FEATURED.map((slug) => GAME_CHARACTERS.find((g) => g.slug === slug))
     .filter((g): g is (typeof GAME_CHARACTERS)[number] => !!g)
     .map((g) => ({ src: charImage(g), name: g.name }));
-  return <ModeChooser name={c.name} chars={chars} />;
+  return <ModeChooser name={c.name} avatar={c.avatar} chars={chars} />;
 }
