@@ -7,7 +7,7 @@ import { setCourseView } from "@/lib/courses/view-actions";
 const OPTIONS = [
   { key: "cine", label: "Cine", icon: "▶", title: "Portada destacada y filas de series para deslizar" },
   { key: "ilustrada", label: "Ilustrada", icon: "▦", title: "Portadas con imagen y títulos creativos" },
-  { key: "clasica", label: "Máster", icon: "☰", title: "Plan de estudios: módulos, asignaturas y sesiones con títulos de máster" },
+  { key: "clasica", label: "Plan de estudios", icon: "☰", title: "Módulos, asignaturas y sesiones ordenados como un plan de estudios" },
 ] as const;
 
 export default function ViewToggle({ view, dark = false }: { view: "ilustrada" | "clasica" | "cine"; dark?: boolean }) {
