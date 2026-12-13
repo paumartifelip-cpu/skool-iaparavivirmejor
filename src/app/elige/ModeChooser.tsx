@@ -1,181 +1,221 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import Clock from "@/components/layout/Clock";
 import { chooseViewMode } from "@/lib/courses/view-actions";
 import { sounds } from "@/lib/core/fx";
 
 type Side = "aventura" | "master";
 
+/** Curva exponencial de entrada y salida: arranca suave, cruza rápido y frena suave («clac»). */
+const EASE = "cubic-bezier(.87,0,.13,1)";
+const DUR = "0.9s";
+
+/** Pantalla ancha (lado a lado) o estrecha (arriba y abajo). */
+function useWide() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia("(min-width: 768px)");
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia("(min-width: 768px)").matches,
+    () => true,
+  );
+}
+
 /**
- * Pantalla partida: Aventura a un lado y Master al otro. El lado hacia el que vas crece un poco
- * (con el ratón, poco a poco según lo cerca que estés; con el dedo, al tocarlo). Un clic, o un segundo toque, elige.
+ * Pantalla partida: Aventura a un lado y Master al otro.
+ * La línea del medio hace de barrera: el lado elegido no cambia hasta que la cruzas y la pasas un poco;
+ * entonces salta al otro lado de golpe, con una curva exponencial. Solo se mueven la línea y los bloques enteros
+ * (nada se recoloca), por eso va fluido. Con el dedo: el primer toque elige el lado y el segundo entra.
  */
 export default function ModeChooser({ name, avatar, chars }: { name: string; avatar: string | null; chars: { src: string; name: string }[] }) {
-  // -1 = todo hacia Aventura, 1 = todo hacia Master, 0 = en el medio
-  const [lean, setLean] = useState(0);
-  const [pending, startTransition] = useTransition();
+  const wide = useWide();
+  const [active, setActive] = useState<Side | null>(null);
   const [picked, setPicked] = useState<Side | null>(null);
   const [touch, setTouch] = useState(false);
+  const [pending, startTransition] = useTransition();
 
-  const active: Side | null = lean < -0.15 ? "aventura" : lean > 0.15 ? "master" : null;
   useEffect(() => {
     if (active) sounds.pop();
   }, [active]);
 
+  // Dónde está la línea (en % desde la izquierda, o desde arriba en el móvil)
+  const grow = wide ? 10 : 5;
+  const d = picked ? (picked === "aventura" ? 100 : 0) : active === "aventura" ? 50 + grow : active === "master" ? 50 - grow : 50;
+
   function follow(e: React.PointerEvent<HTMLDivElement>) {
-    if (e.pointerType !== "mouse" || pending) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const wide = r.width >= 768;
-    const t = wide ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
-    setLean(Math.max(-1, Math.min(1, (t - 0.5) * 2.4)));
+    if (e.pointerType !== "mouse" || pending || picked) return;
+    const pos = wide ? (e.clientX / window.innerWidth) * 100 : (e.clientY / window.innerHeight) * 100;
+    const margin = 3; // lo que hay que pasar la línea para que cambie: la «barrera»
+    if (active === null) {
+      if (pos < 50 - margin) setActive("aventura");
+      else if (pos > 50 + margin) setActive("master");
+    } else if (active === "aventura" && pos > d + margin) setActive("master");
+    else if (active === "master" && pos < d - margin) setActive("aventura");
   }
 
   function choose(side: Side) {
-    if (pending) return;
-    // Con el dedo: el primer toque enseña el lado (crece) y el segundo lo elige
+    if (pending || picked) return;
     if (touch && active !== side) {
-      setLean(side === "aventura" ? -1 : 1);
+      setActive(side);
       return;
     }
+    setActive(side);
     setPicked(side);
-    setLean(side === "aventura" ? -1.6 : 1.6);
     startTransition(() => chooseViewMode(side));
   }
 
-  // Cuánto crece cada lado: de 0,8 a 1,2 (y algo más al elegir, como si abriera la puerta)
-  const grow = (side: Side) => Math.max(0.35, 1 + (side === "aventura" ? -lean : lean) * 0.2);
-
-  const half = (side: Side) => ({
-    style: { flexGrow: grow(side) },
+  const layer = (side: Side) => ({
+    type: "button" as const,
     onPointerDown: (e: React.PointerEvent) => setTouch(e.pointerType !== "mouse"),
-    onFocus: () => setLean(side === "aventura" ? -1 : 1),
+    onFocus: () => !picked && setActive(side),
     onClick: () => choose(side),
     onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.key === "ArrowLeft" || e.key === "ArrowUp") setLean(-1);
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") setLean(1);
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") setActive("aventura");
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") setActive("master");
     },
     disabled: pending,
     "aria-pressed": picked === side,
+    style: {
+      clipPath:
+        side === "aventura"
+          ? wide
+            ? `inset(0 ${100 - d}% 0 0)`
+            : `inset(0 0 ${100 - d}% 0)`
+          : wide
+            ? `inset(0 0 0 ${d}%)`
+            : `inset(${d}% 0 0 0)`,
+      transition: `clip-path ${DUR} ${EASE}`,
+    },
   });
 
-  const dim = (side: Side) => (active && active !== side ? 0.55 : 1);
+  // Cada bloque se desliza entero para quedar dentro de su lado (sin recolocar el texto)
+  const unit = wide ? "vw" : "vh";
+  const shift = (side: Side) => (side === "aventura" ? (d > 50 ? (d - 50) / 2 : 0) : d > 50 ? d - 50 : (d - 50) / 2);
+  const block = (side: Side) => {
+    const on = active === side || active === null;
+    const s = Math.min(Math.max(shift(side), -50), 50);
+    return {
+      transform: wide ? `translateX(${s}${unit}) scale(${on ? 1 : 0.96})` : `translateY(${s}${unit}) scale(${on ? 1 : 0.96})`,
+      opacity: on ? 1 : 0.4,
+      transition: `transform ${DUR} ${EASE}, opacity .6s ease`,
+      transformOrigin: side === "aventura" ? "left center" : "left center",
+    };
+  };
+  // El ancho del texto cabe en el lado pequeño: así nunca se corta ni se recoloca
+  const inner = wide ? "max-w-[min(520px,calc(40vw-6rem))]" : "max-w-[520px]";
 
   return (
-    <div
-      className="mc-root fixed inset-0 flex flex-col overflow-hidden bg-black md:flex-row"
-      onPointerMove={follow}
-      onPointerLeave={(e) => e.pointerType === "mouse" && !pending && setLean(0)}
-    >
+    <div className="fixed inset-0 overflow-hidden bg-black" onPointerMove={follow}>
       <style>{`
-        .mc-half { transition: flex-grow .85s cubic-bezier(.22,1,.36,1); flex-basis: 0; min-width: 0; min-height: 0; }
-        .mc-in-l { animation: mcInL .9s cubic-bezier(.22,1,.36,1) both; }
-        .mc-in-r { animation: mcInR .9s cubic-bezier(.22,1,.36,1) .08s both; }
+        .mc-in-l { animation: mcInL .9s ${EASE} both; }
+        .mc-in-r { animation: mcInR .9s ${EASE} .08s both; }
         .mc-fade { animation: mcFade .8s ease .55s both; }
         .mc-bob { animation: mcBob 5s ease-in-out infinite; }
         .mc-glow { animation: mcGlow 8s ease-in-out infinite alternate; }
         .mc-sheen { animation: mcSheen 7s ease-in-out 1.2s infinite; }
-        .mc-silver { background: linear-gradient(120deg,#ffffff 0%,#c9d1dc 40%,#ffffff 60%,#aeb8c6 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mcGold 7s ease-in-out infinite; }
-        @keyframes mcInL { from { transform: translateX(-12%); opacity: 0 } to { transform: none; opacity: 1 } }
-        @keyframes mcInR { from { transform: translateX(12%); opacity: 0 } to { transform: none; opacity: 1 } }
-        @media (max-width: 767px) {
-          @keyframes mcInL { from { transform: translateY(-10%); opacity: 0 } to { transform: none; opacity: 1 } }
-          @keyframes mcInR { from { transform: translateY(10%); opacity: 0 } to { transform: none; opacity: 1 } }
-        }
-        @keyframes mcFade { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+        .mc-silver { background: linear-gradient(120deg,#ffffff 0%,#c9d1dc 40%,#ffffff 60%,#aeb8c6 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mcSilver 7s ease-in-out infinite; }
+        @keyframes mcInL { from { transform: translateX(-8%); opacity: 0 } to { transform: none; opacity: 1 } }
+        @keyframes mcInR { from { transform: translateX(8%); opacity: 0 } to { transform: none; opacity: 1 } }
+        @keyframes mcFade { from { opacity: 0 } to { opacity: 1 } }
         @keyframes mcBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
         @keyframes mcSheen { 0% { transform: translateX(0) skewX(-20deg) } 45%,100% { transform: translateX(450%) skewX(-20deg) } }
-        @keyframes mcGold { 0%,100% { background-position: 0% 0 } 50% { background-position: 100% 0 } }
+        @keyframes mcSilver { 0%,100% { background-position: 0% 0 } 50% { background-position: 100% 0 } }
         @keyframes mcGlow { from { transform: translate(-6%, -4%) scale(1) } to { transform: translate(6%, 5%) scale(1.15) } }
-        @media (prefers-reduced-motion: reduce) { .mc-half, .mc-in-l, .mc-in-r, .mc-fade, .mc-bob, .mc-glow, .mc-sheen, .mc-silver { animation: none !important; transition: none !important; } }
+        @media (prefers-reduced-motion: reduce) { .mc-in-l, .mc-in-r, .mc-fade, .mc-bob, .mc-glow, .mc-sheen, .mc-silver { animation: none !important; } }
       `}</style>
 
       {/* ---------- AVENTURA ---------- */}
-      <button
-        type="button"
-        {...half("aventura")}
-        className="mc-half mc-in-l group relative flex items-end overflow-hidden bg-[#080b22] text-left text-white outline-none md:items-center"
-      >
-        <span aria-hidden className="mc-glow pointer-events-none absolute -left-1/4 -top-1/4 h-[90%] w-[90%] rounded-full bg-[radial-gradient(closest-side,rgba(64,93,255,.55),transparent)] blur-3xl" />
-        <span aria-hidden className="mc-glow pointer-events-none absolute -bottom-1/3 -right-1/4 h-[90%] w-[90%] rounded-full bg-[radial-gradient(closest-side,rgba(168,85,247,.45),transparent)] blur-3xl [animation-delay:-4s]" />
-        <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.08)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:radial-gradient(closest-side,#000,transparent)]" />
-        <span className="relative z-10 block w-full px-6 pb-7 pt-16 transition-opacity duration-500 md:p-14 md:pb-20" style={{ opacity: dim("aventura") }}>
-          {/* Los personajes, flotando como cartas */}
-          <span
-            aria-hidden
-            className="mb-4 flex items-end gap-3 transition-transform duration-700 md:mb-8"
-            style={{ transform: `translateX(${lean * -14}px) scale(${active === "aventura" ? 1.05 : 1})`, transformOrigin: "left bottom" }}
-          >
-            {chars.map((c, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={c.src}
-                src={c.src}
-                alt=""
-                className="mc-bob h-[8vh] w-auto rounded-xl shadow-[0_18px_30px_-10px_rgba(0,0,0,.7)] ring-1 ring-white/20 md:h-[17vh]"
-                style={{ animationDelay: `${i * -1.6}s`, marginBottom: i === 1 ? "2vh" : 0 }}
-              />
-            ))}
-          </span>
-          <span className="flex flex-wrap items-center gap-3">
-            <span className="text-[12px] font-semibold uppercase tracking-[.28em] text-white/60">Aprende jugando</span>
-            <span className="rounded-full bg-[#0a72ef] px-3 py-1 text-[12px] font-bold uppercase tracking-[.12em] text-white shadow-[0_8px_20px_-8px_rgba(10,114,239,.9)]">
-              ★ Recomendado
+      <button {...layer("aventura")} className="group absolute inset-0 z-10 overflow-hidden bg-[#080b22] text-left text-white outline-none">
+        <span aria-hidden className="mc-glow pointer-events-none absolute -left-[15%] -top-1/4 h-[90%] w-[60%] rounded-full bg-[radial-gradient(closest-side,rgba(64,93,255,.55),transparent)] blur-3xl" />
+        <span aria-hidden className="mc-glow pointer-events-none absolute -bottom-1/3 left-[15%] h-[90%] w-[55%] rounded-full bg-[radial-gradient(closest-side,rgba(168,85,247,.45),transparent)] blur-3xl [animation-delay:-4s]" />
+        <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.08)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:linear-gradient(90deg,#000,transparent_60%)]" />
+        <span className="absolute left-0 top-0 flex h-1/2 w-full items-start px-6 pt-20 md:h-full md:w-1/2 md:items-center md:p-14 md:pb-20">
+          <span className="mc-in-l block">
+            <span className={`block ${inner}`} style={block("aventura")}>
+              <span aria-hidden className="mb-4 flex items-end gap-3 md:mb-8">
+                {chars.map((c, i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={c.src}
+                    src={c.src}
+                    alt=""
+                    className="mc-bob h-[8vh] w-auto rounded-xl shadow-[0_18px_30px_-10px_rgba(0,0,0,.7)] ring-1 ring-white/20 md:h-[15vh]"
+                    style={{ animationDelay: `${i * -1.6}s`, marginBottom: i === 1 ? "2vh" : 0 }}
+                  />
+                ))}
+              </span>
+              <span className="flex flex-wrap items-center gap-3">
+                <span className="text-[12px] font-semibold uppercase tracking-[.28em] text-white/60">Aprende jugando</span>
+                <span className="rounded-full bg-[#0a72ef] px-3 py-1 text-[12px] font-bold uppercase tracking-[.12em] text-white shadow-[0_8px_20px_-8px_rgba(10,114,239,.9)]">
+                  ★ Recomendado
+                </span>
+              </span>
+              <span className="mt-2 block whitespace-nowrap text-[44px] font-semibold leading-none tracking-[-0.04em] md:text-[clamp(44px,5.2vw,80px)]">Aventura</span>
+              <span className="mt-3 block text-[15px] leading-snug text-white/75 md:mt-4 md:text-[18px]">
+                Cada lección te lleva más lejos: conquista países con tu equipo, colecciona personajes y gana premios.
+              </span>
+              <span className="mt-5 hidden flex-wrap gap-2 text-[13px] text-white/80 sm:flex">
+                {["🗺️ Mapa por equipos", "🃏 Personajes", "🔥 Racha diaria", "🏆 Temporadas"].map((x) => (
+                  <span key={x} className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15">
+                    {x}
+                  </span>
+                ))}
+              </span>
+              <span
+                data-on={active === "aventura"}
+                className="ps-sel mt-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] md:mt-7"
+              >
+                {picked === "aventura" ? "Entrando…" : "Empezar la Aventura"} <span aria-hidden>›</span>
+              </span>
             </span>
           </span>
-          <span className="mt-2 block whitespace-nowrap text-[44px] font-semibold leading-none tracking-[-0.04em] md:text-[clamp(44px,5.6vw,80px)]">Aventura</span>
-          <span className="mt-3 block max-w-[440px] text-[15px] leading-snug md:mt-4 text-white/75 md:text-[19px]">
-            Cada lección te lleva más lejos: conquista países con tu equipo, colecciona personajes y gana premios.
-          </span>
-          <span className="mt-5 hidden flex-wrap gap-2 text-[13px] text-white/80 sm:flex">
-            {["🗺️ Mapa por equipos", "🃏 Personajes", "🔥 Racha diaria", "🏆 Temporadas"].map((x) => (
-              <span key={x} className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15 backdrop-blur">
-                {x}
-              </span>
-            ))}
-          </span>
-          <span
-            data-on={active === "aventura"}
-            className="ps-sel mt-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] md:mt-7"
-          >
-            {picked === "aventura" ? "Entrando…" : "Empezar la Aventura"} <span aria-hidden>›</span>
-          </span>
         </span>
       </button>
-
-      {/* La línea que separa, con el brillo que sigue al lado elegido */}
-      <span aria-hidden className="relative z-20 h-px w-full shrink-0 bg-[linear-gradient(180deg,transparent,rgba(255,255,255,.35),transparent)] md:h-full md:w-px" />
 
       {/* ---------- MASTER: negro y luz blanca, como la web de PS5 ---------- */}
-      <button
-        type="button"
-        {...half("master")}
-        className="mc-half mc-in-r group relative flex items-end overflow-hidden bg-[#030405] text-left text-white outline-none md:items-center"
-      >
-        <span aria-hidden className="mc-glow pointer-events-none absolute -right-1/4 -top-1/3 h-[95%] w-[95%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,.16),transparent)] blur-3xl" />
-        <span aria-hidden className="mc-glow pointer-events-none absolute -bottom-1/2 left-0 h-[80%] w-[80%] rounded-full bg-[radial-gradient(closest-side,rgba(120,140,170,.18),transparent)] blur-3xl [animation-delay:-4s]" />
-        <span aria-hidden className="mc-sheen pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 skew-x-[-20deg] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent)]" />
-        <span className="relative z-10 block w-full px-6 pb-7 pt-16 transition-opacity duration-500 md:p-14 md:pb-20" style={{ opacity: dim("master") }}>
-          <span className="block text-[12px] font-semibold uppercase tracking-[.28em] text-white/55">Programa profesional</span>
-          <span className="mc-silver mt-2 block whitespace-nowrap text-[44px] font-semibold leading-none tracking-[-0.04em] md:text-[clamp(44px,5.6vw,80px)]">Master</span>
-          <span className="mt-3 block max-w-[440px] text-[15px] leading-snug text-white/70 md:mt-4 md:text-[19px]">
-            Formación en IA sin distracciones: plan de estudios ordenado, clases en directo y comunidad. A tu ritmo.
-          </span>
-          <span className="mt-5 hidden flex-wrap gap-2 text-[13px] text-white/75 sm:flex">
-            {["Plan de estudios", "Clases en directo", "Certificados"].map((x) => (
-              <span key={x} className="rounded-full bg-white/[.06] px-3 py-1 ring-1 ring-white/10">
-                {x}
+      <button {...layer("master")} className="group absolute inset-0 z-10 overflow-hidden bg-[#030405] text-left text-white outline-none">
+        <span aria-hidden className="mc-glow pointer-events-none absolute -right-[15%] -top-1/3 h-[95%] w-[60%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,.16),transparent)] blur-3xl" />
+        <span aria-hidden className="mc-glow pointer-events-none absolute -bottom-1/2 right-[20%] h-[80%] w-[45%] rounded-full bg-[radial-gradient(closest-side,rgba(120,140,170,.18),transparent)] blur-3xl [animation-delay:-4s]" />
+        <span aria-hidden className="mc-sheen pointer-events-none absolute inset-y-0 left-1/4 w-1/5 skew-x-[-20deg] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent)]" />
+        <span className="absolute bottom-0 left-0 flex h-1/2 w-full items-start px-6 pt-8 md:left-1/2 md:top-0 md:h-full md:w-1/2 md:items-center md:p-14 md:pb-20">
+          <span className="mc-in-r block">
+            <span className={`block ${inner}`} style={block("master")}>
+              <span className="block text-[12px] font-semibold uppercase tracking-[.28em] text-white/55">Programa profesional</span>
+              <span className="mc-silver mt-2 block whitespace-nowrap text-[44px] font-semibold leading-none tracking-[-0.04em] md:text-[clamp(44px,5.2vw,80px)]">Master</span>
+              <span className="mt-3 block text-[15px] leading-snug text-white/70 md:mt-4 md:text-[18px]">
+                Formación en IA sin distracciones: plan de estudios ordenado, clases en directo y comunidad. A tu ritmo.
               </span>
-            ))}
-          </span>
-          <span
-            data-on={active === "master"}
-            className="ps-sel mt-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#030405] md:mt-7"
-          >
-            {picked === "master" ? "Entrando…" : "Entrar en Master"} <span aria-hidden>›</span>
+              <span className="mt-5 hidden flex-wrap gap-2 text-[13px] text-white/75 sm:flex">
+                {["Plan de estudios", "Clases en directo", "Certificados"].map((x) => (
+                  <span key={x} className="rounded-full bg-white/[.06] px-3 py-1 ring-1 ring-white/10">
+                    {x}
+                  </span>
+                ))}
+              </span>
+              <span
+                data-on={active === "master"}
+                className="ps-sel mt-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#030405] md:mt-7"
+              >
+                {picked === "master" ? "Entrando…" : "Entrar en Master"} <span aria-hidden>›</span>
+              </span>
+            </span>
           </span>
         </span>
       </button>
+
+      {/* La línea que separa: se mueve con la misma curva */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute z-20 bg-white/30"
+        style={
+          wide
+            ? { top: 0, bottom: 0, width: 1, left: `${d}%`, transition: `left ${DUR} ${EASE}` }
+            : { left: 0, right: 0, height: 1, top: `${d}%`, transition: `top ${DUR} ${EASE}` }
+        }
+      />
 
       {/* Arriba, como en la entrada: logo y nombre, la pregunta y la hora */}
       <header className="mc-fade pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-6 py-5 sm:px-10 sm:py-7">
@@ -184,7 +224,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatar} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover ring-1 ring-white/15" />
           )}
-          <span className="hidden truncate text-[16px] font-semibold text-white/85 sm:block">{name}</span>
+          <span className="hidden truncate text-[16px] font-semibold text-white/85 lg:block">{name}</span>
         </span>
         <span className="text-center text-[15px] font-semibold text-white md:text-[17px]">¿Cómo quieres aprender?</span>
         <span className="hidden text-white/85 sm:block">
@@ -192,9 +232,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
         </span>
       </header>
       <div className="mc-fade pointer-events-none absolute inset-x-0 bottom-0 z-30 hidden justify-center p-5 md:flex">
-        <p className="text-[13px] text-white/55">
-          Puedes cambiarlo cuando quieras desde tu foto, arriba a la derecha.
-        </p>
+        <p className="text-[13px] text-white/55">Puedes cambiarlo cuando quieras desde tu foto, arriba a la derecha.</p>
       </div>
     </div>
   );
