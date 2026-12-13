@@ -42,8 +42,8 @@ export default function ModeChooser({ name, chars }: { name: string; chars: { sr
     startTransition(() => chooseViewMode(side));
   }
 
-  // Cuánto crece cada lado: de 0,7 a 1,3 (y algo más al elegir, como si abriera la puerta)
-  const grow = (side: Side) => Math.max(0.35, 1 + (side === "aventura" ? -lean : lean) * 0.3);
+  // Cuánto crece cada lado: de 0,8 a 1,2 (y algo más al elegir, como si abriera la puerta)
+  const grow = (side: Side) => Math.max(0.35, 1 + (side === "aventura" ? -lean : lean) * 0.2);
 
   const half = (side: Side) => ({
     style: { flexGrow: grow(side) },
@@ -99,7 +99,7 @@ export default function ModeChooser({ name, chars }: { name: string; chars: { sr
         <span aria-hidden className="mc-glow pointer-events-none absolute -left-1/4 -top-1/4 h-[90%] w-[90%] rounded-full bg-[radial-gradient(closest-side,rgba(64,93,255,.55),transparent)] blur-3xl" />
         <span aria-hidden className="mc-glow pointer-events-none absolute -bottom-1/3 -right-1/4 h-[90%] w-[90%] rounded-full bg-[radial-gradient(closest-side,rgba(168,85,247,.45),transparent)] blur-3xl [animation-delay:-4s]" />
         <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.08)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:radial-gradient(closest-side,#000,transparent)]" />
-        <span className="relative z-10 block w-full px-6 pb-7 pt-16 transition-opacity duration-500 md:p-14" style={{ opacity: dim("aventura") }}>
+        <span className="relative z-10 block w-full px-6 pb-7 pt-16 transition-opacity duration-500 md:p-14 md:pb-20" style={{ opacity: dim("aventura") }}>
           {/* Los personajes, flotando como cartas */}
           <span
             aria-hidden
@@ -123,7 +123,7 @@ export default function ModeChooser({ name, chars }: { name: string; chars: { sr
               ★ Recomendado
             </span>
           </span>
-          <span className="mt-2 block text-[44px] font-semibold leading-none tracking-[-0.04em] md:text-[76px]">Aventura</span>
+          <span className="mt-2 block whitespace-nowrap text-[44px] font-semibold leading-none tracking-[-0.04em] md:text-[clamp(44px,5.6vw,80px)]">Aventura</span>
           <span className="mt-3 block max-w-[440px] text-[15px] leading-snug md:mt-4 text-white/75 md:text-[19px]">
             Cada lección te lleva más lejos: conquista países con tu equipo, colecciona personajes y gana premios.
           </span>
@@ -134,7 +134,7 @@ export default function ModeChooser({ name, chars }: { name: string; chars: { sr
               </span>
             ))}
           </span>
-          <span className="mt-5 inline-flex items-center gap-2 rounded-full md:mt-7 bg-white px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] shadow-[0_18px_40px_-14px_rgba(80,110,255,.9)] transition group-hover:gap-3">
+          <span className="mt-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full md:mt-7 bg-white px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] shadow-[0_18px_40px_-14px_rgba(80,110,255,.9)] transition group-hover:gap-3">
             {picked === "aventura" ? "Entrando…" : "Empezar la Aventura"} <span aria-hidden>›</span>
           </span>
         </span>
@@ -162,9 +162,9 @@ export default function ModeChooser({ name, chars }: { name: string; chars: { sr
         </span>
         {/* Marco de oro fino, como una tarjeta de socio */}
         <span aria-hidden className="pointer-events-none absolute inset-4 rounded-[28px] border border-[#c9a25a]/25 md:inset-8" />
-        <span className="relative z-10 block w-full px-6 pb-7 pt-16 transition-opacity duration-500 md:p-14" style={{ opacity: dim("master") }}>
+        <span className="relative z-10 block w-full px-6 pb-7 pt-16 transition-opacity duration-500 md:p-14 md:pb-20" style={{ opacity: dim("master") }}>
           <span className="block text-[12px] font-semibold uppercase tracking-[.32em] text-[#c9a25a]">Programa profesional</span>
-          <span className="mc-gold mt-2 block font-serif text-[50px] leading-none tracking-[-0.01em] md:text-[86px]">Master</span>
+          <span className="mc-gold mt-2 block whitespace-nowrap font-serif text-[50px] leading-none tracking-[-0.01em] md:text-[clamp(50px,6.2vw,90px)]">Master</span>
           <span className="mt-3 block max-w-[440px] text-[15px] leading-snug md:mt-4 text-[#f3ead7]/70 md:text-[19px]">
             Formación en IA sin distracciones: plan de estudios ordenado, clases en directo y comunidad. A tu ritmo.
           </span>
@@ -175,7 +175,7 @@ export default function ModeChooser({ name, chars }: { name: string; chars: { sr
             <span className="h-1 w-1 rounded-full bg-[#c9a25a]" />
             <span>Certificados</span>
           </span>
-          <span className="mt-5 inline-flex items-center gap-2 rounded-full md:mt-7 bg-[linear-gradient(135deg,#f1d79a,#c9a25a_55%,#9c7a3c)] px-6 py-3 text-[16px] font-semibold text-[#0b0a08] shadow-[0_18px_40px_-14px_rgba(201,162,90,.8)] transition group-hover:gap-3">
+          <span className="mt-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full md:mt-7 bg-[linear-gradient(135deg,#f1d79a,#c9a25a_55%,#9c7a3c)] px-6 py-3 text-[16px] font-semibold text-[#0b0a08] shadow-[0_18px_40px_-14px_rgba(201,162,90,.8)] transition group-hover:gap-3">
             {picked === "master" ? "Entrando…" : "Entrar en Master"} <span aria-hidden>›</span>
           </span>
         </span>
