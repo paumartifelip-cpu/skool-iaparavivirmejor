@@ -35,7 +35,8 @@ export default async function WatchPage({ params }: PageProps<"/ver/[lessonId]">
     if (first >= 0 && idx > first) redirect(`/classroom/${course.id}?md=${episodes[first].id}`);
   }
   const hasQuiz = (await publicQuiz(lesson.id)).length > 0;
-  const quizPassed = hasQuiz && ((await getQuizResult(user.id, lesson.id))?.xp ?? 0) > 0;
+  // Sin aprobar el test (y sin la lección completada), el episodio no se da por visto
+  const quizPassed = hasQuiz && (completed.has(lesson.id) || ((await getQuizResult(user.id, lesson.id))?.xp ?? 0) > 0);
 
   return (
     <CinemaPlayer

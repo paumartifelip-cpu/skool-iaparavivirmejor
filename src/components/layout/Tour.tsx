@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import { QUIZ_PASS } from "@/lib/rewards/earn-rules";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { GAME_TABS, ICONS, isActive, TABS } from "@/components/layout/NavTabs";
 import { saveTourStep } from "@/lib/community/tour-actions";
@@ -93,8 +94,10 @@ function info(href: string, study: boolean): Info[] {
             </>,
             "En cada lección ves un vídeo corto o lees un texto.",
             <>
-              Al acabar, pulsa <b>«Completar» ✓</b>: tu barra de progreso avanza
-              {study ? "" : " y ganas monedas"}.
+              Al acabar, haz el <b>test de 10 preguntas</b> de debajo: si
+              aciertas {Math.round(QUIZ_PASS * 10)}, la lección queda completada,
+              tu barra avanza{study ? "" : " y ganas monedas"}. Termina todas las
+              de un curso y te llevas su <b>personaje</b>.
             </>,
             <>
               Arriba puedes elegir cómo verlo: <b>Ilustrada</b>, <b>Cine</b> o{" "}

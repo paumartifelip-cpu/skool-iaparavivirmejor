@@ -199,6 +199,9 @@ export default async function ComoPage() {
         <ol className="list-decimal space-y-2 pl-6">
           <li>Haz lecciones en Cursos: las preguntas del juego salen de ahí.</li>
           <li>
+            Debajo de cada lección hay un <B>test de 10 preguntas</B>. Acierta {Math.round(QUIZ_PASS * 10)} y la lección queda <B>completada</B> (puedes repetirlo las veces que quieras). Completa todas las lecciones de un curso y consigues su <B>personaje</B>. Las lecciones que aún no tienen test se completan con el botón «Completar».
+          </li>
+          <li>
             Toca un país del mapa y responde {QUESTIONS} preguntas. Si aciertas, ayudas a tu equipo a ganarlo.
           </li>
           <li>Ganas monedas, sobres y personajes. Los personajes tienen habilidades que te ayudan a jugar.</li>
@@ -375,7 +378,7 @@ export default async function ComoPage() {
             ["Hacer una lección", `+${EARN.lesson}`],
             ["Tu primera lección del día", `+${DAILY_LESSON_COINS} extra`],
             ["Tu primera victoria del día", `+${DAILY_WIN_COINS} extra`],
-            [`Aprobar el test de una lección (${Math.round(QUIZ_PASS * 100)} %)`, `+${XP_PASS} (pleno: +${XP_PASS + XP_PERFECT})`],
+            [`Aprobar el test de una lección (${Math.round(QUIZ_PASS * 10)} de 10; la completa)`, `+${XP_PASS} (pleno: +${XP_PASS + XP_PERFECT})`],
             ["Conseguir un cromo nuevo (acabar un curso)", `+${EARN.card}`],
             ["Dejar dorado un cromo (curso aprobado entero)", `+${EARN.holo}`],
             ["Recibir un Paúnto en la comunidad", `+${EARN.like}`],

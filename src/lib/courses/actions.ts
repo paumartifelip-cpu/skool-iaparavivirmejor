@@ -18,6 +18,7 @@ import { hashPassword, needsRehash, verifyPassword } from "@/lib/auth/password";
 import { copiesOf } from "@/lib/courses/copies";
 import { completePendingFor } from "@/lib/billing/membership";
 import { COURSE_PACK_COINS, COURSE_PACKS_WEEK } from "@/lib/game/vm-rules";
+import { QUIZ_PASS } from "@/lib/rewards/earn-rules";
 
 const DUMMY_HASH = hashPassword("contraseña-que-nadie-usa");
 
@@ -397,19 +398,30 @@ const ORDER_SQL = `SELECT 1 FROM lessons l JOIN modules m ON m.id = l.module_id 
 const MARK_SQL =
   "INSERT INTO lesson_progress (user_id, lesson_id, completed_at) VALUES (?, ?, COALESCE((SELECT at FROM lesson_first WHERE user_id = ? AND lesson_id = ?), datetime('now'))) ON CONFLICT DO NOTHING";
 
-async function toggleLessonCompleteImpl(lessonId: string): Promise<CompleteResult> {
+/** Si la lección tiene test: cuántas preguntas, la mejor nota del alumno (0 a 1) y si ya está completada. */
+const TEST_SQL = `SELECT (SELECT COUNT(*) FROM quiz_questions WHERE lesson_id = ?)::int AS n,
+  (SELECT best_score::float / NULLIF(total, 0) FROM quiz_results WHERE user_id = ? AND lesson_id = ?) AS pct,
+  EXISTS (SELECT 1 FROM lesson_progress WHERE user_id = ? AND lesson_id = ?) AS done`;
+
+/** `onlyMark`: solo completa (si ya lo estaba, no la desmarca). Es lo que hace el test al aprobarlo. */
+async function toggleLessonCompleteImpl(lessonId: string, onlyMark = false): Promise<CompleteResult> {
   const user = await requireUser();
   // Solo lecciones que el usuario puede abrir: si no, se podría conseguir el certificado de un curso cerrado.
   // Lo que no depende de lo anterior va a la vez (cada viaje a la base de datos son ~20 ms).
-  const [courseId, , copies, outOfOrder] = await Promise.all([
+  const [courseId, , copies, outOfOrder, test] = await Promise.all([
     lessonCourseFor(user, lessonId),
     limit(user, "lesson"),
     copiesOf(lessonId),
     user.role === "admin" ? null : db.prepare(ORDER_SQL).get(lessonId, user.id, user.id),
+    db.prepare(TEST_SQL).get(lessonId, user.id, lessonId, user.id, lessonId) as Promise<{ n: number; pct: number | null; done: boolean }>,
   ]);
   if (!courseId) throw new UserError("Esta lección no está disponible.");
+  if (test.done && onlyMark === true) return { unlock: null, golden: 0, reward: null };
   // Cursos con lecciones en orden: no se puede marcar una lección si antes hay alguna sin hacer (desmarcar, sí)
   if (outOfOrder) throw new UserError("Este curso va en orden: primero termina la lección anterior.");
+  // Lección con test: se completa aprobándolo (así sabemos que la ha visto). Desmarcar, sí se puede.
+  if (!test.done && test.n > 0 && user.role !== "admin" && !((test.pct ?? 0) >= QUIZ_PASS - 1e-9))
+    throw new UserError("Para completar esta lección, aprueba su test (está debajo de la lección).");
   // Marcar es lo normal: se intenta apuntar y, si ya estaba, es que la quiere desmarcar (un viaje en vez de dos)
   // Al volver a marcar una lección ya hecha antes, cuenta la fecha de la primera vez (si no, desmarcar y marcar
   // una lección vieja contaría como «lección de hoy» para misiones, racha y Paúntos de la semana)
@@ -684,6 +696,10 @@ export async function moveLesson(...args: Parameters<typeof moveLessonImpl>) {
 }
 export async function toggleWatchlist(...args: Parameters<typeof toggleWatchlistImpl>) {
   return guard(toggleWatchlistImpl, args);
+}
+/** La completa sin desmarcar nunca (al aprobar el test). Comprueba igual que el test está aprobado. */
+export async function completeLesson(lessonId: string) {
+  return guard(toggleLessonCompleteImpl, [lessonId, true]);
 }
 export async function toggleLessonComplete(...args: Parameters<typeof toggleLessonCompleteImpl>) {
   return guard(toggleLessonCompleteImpl, args);

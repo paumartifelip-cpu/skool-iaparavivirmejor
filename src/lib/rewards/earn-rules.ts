@@ -16,7 +16,7 @@ export const EARN = {
 /** El cofre sorpresa de las misiones del día: casi siempre de `min` a `max`; a veces `mid`, y muy de vez en cuando `big`. */
 export const DAILY_CHEST = { min: 5, max: 12, mid: 20, midPct: 15, big: 40, bigPct: 5 } as const;
 
-/** Tests de las lecciones: se aprueba con el 70 %; aprobar da `XP_PASS` monedas y hacer pleno, `XP_PERFECT` más. */
-export const QUIZ_PASS = 0.7;
+/** Tests de las lecciones: se aprueba con el 80 % (8 de 10) y aprobarlo completa la lección; aprobar da `XP_PASS` monedas y hacer pleno, `XP_PERFECT` más. */
+export const QUIZ_PASS = 0.8;
 export const XP_PASS = 3;
 export const XP_PERFECT = 3;

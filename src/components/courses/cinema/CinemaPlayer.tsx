@@ -86,7 +86,8 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
   }, []);
 
   const markDone = useCallback(async () => {
-    if (marked.current) return;
+    // Con test: el episodio se completa aprobando el test, no al acabar el vídeo
+    if (marked.current || quiz) return;
     marked.current = true;
     setDone(true);
     setToast(`+${EARN.lesson} monedas · Episodio visto`);
@@ -113,7 +114,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
       marked.current = false;
       setDone(false);
     }
-  }, [lesson.id]);
+  }, [lesson.id, quiz]);
 
   const onEnded = useCallback(() => {
     setPlaying(false);
@@ -352,6 +353,10 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
             <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-line pt-6">
               {done ? (
                 <span className="font-bold text-[#16a34a]">✓ Episodio visto</span>
+              ) : quiz ? (
+                <Link href={`/classroom/${courseId}?md=${lesson.id}#test`} className="rounded-md bg-black px-6 py-3 font-bold text-white hover:bg-black/80">
+                  🧠 Haz el test para completarlo
+                </Link>
               ) : (
                 <button onClick={() => void markDone()} className="rounded-md bg-black px-6 py-3 font-bold text-white hover:bg-black/80">
                   ✓ Marcar como visto
@@ -406,7 +411,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
               className="block rounded-lg bg-[#f8d481] px-5 py-4 font-bold text-black shadow-xl hover:bg-[#f5c95c]"
               onClick={() => setCountdown(null)}
             >
-              📝 Haz el test de este episodio y gana monedas
+              📝 Haz el test para completar el episodio
             </Link>
           )}
           {next && (

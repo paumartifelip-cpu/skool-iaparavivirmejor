@@ -231,9 +231,10 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
                   ? `${subject ? subject.code + " · " : ""}Unidad ${modules.findIndex((m) => m.lessons.some((l) => l.id === lesson.id)) + 1} · Sesión ${idx + 1}`
                   : undefined
               }
+              needsTest={quizQuestions.length > 0 && !doneSet.has(lesson.id)}
               quiz={
                 quizQuestions.length > 0 && (
-                  <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={previousQuiz} />
+                  <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={previousQuiz} done={doneSet.has(lesson.id)} />
                 )
               }
             />

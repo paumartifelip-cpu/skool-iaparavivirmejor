@@ -15,6 +15,7 @@ export default function LessonView({
   route,
   celebration,
   quiz,
+  needsTest = false,
   modern = false,
   kicker,
   prevHref,
@@ -31,6 +32,8 @@ export default function LessonView({
   /** Si es un paso de su ruta: el siguiente paso de la ruta (o null si es el último). */
   route?: { goal: string; win: string; step: number; total: number; next: { href: string; title: string } | null };
   quiz?: React.ReactNode;
+  /** La lección tiene test y aún no está completada: se completa aprobándolo (el botón lleva al test). */
+  needsTest?: boolean;
   lesson: Lesson;
   done: boolean;
   isAdmin: boolean;
@@ -64,7 +67,17 @@ export default function LessonView({
               <PencilIcon className="h-4 w-4" /> Editar lección
             </Link>
           )}
-          <CompleteButton lessonId={lesson.id} done={done} celebration={celebration} />
+          {needsTest && !isAdmin ? (
+            <a
+              href="#test"
+              title="Aprueba el test de abajo para completar la lección"
+              className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,.06)] ring-1 ring-black/10 transition hover:ring-black/25"
+            >
+              🧠 Haz el test
+            </a>
+          ) : (
+            <CompleteButton lessonId={lesson.id} done={done} celebration={celebration} />
+          )}
         </div>
       </div>
       {!lesson.published && (

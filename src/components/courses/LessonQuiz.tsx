@@ -4,7 +4,10 @@ import { EARN, QUIZ_PASS, XP_PASS, XP_PERFECT } from "@/lib/rewards/earn-rules";
 import Coin from "@/components/rewards/coins/Coin";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { checkAnswer, submitQuiz } from "@/lib/core/client-actions";
+import { checkAnswer, completeLesson, submitQuiz } from "@/lib/core/client-actions";
+import type { UnlockResult } from "@/lib/courses/actions";
+import UnlockCelebration from "@/components/layout/UnlockCelebration";
+import { celebrateGolden } from "@/components/courses/CompleteButton";
 import type { PublicQuestion, QuizResult } from "@/lib/courses/quiz";
 import { burst, fireworks, haptic, sounds } from "@/lib/core/fx";
 
@@ -31,11 +34,18 @@ export default function LessonQuiz({
   lessonId,
   questions,
   previous,
+  done = false,
 }: {
   lessonId: string;
   questions: PublicQuestion[];
   previous: QuizResult | null;
+  /** Si la lección ya está completada. */
+  done?: boolean;
 }) {
+  const [unlocked, setUnlocked] = useState<UnlockResult>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [completeError, setCompleteError] = useState<string | null>(null);
+  const [justDone, setJustDone] = useState(false);
   const [started, setStarted] = useState(false);
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -90,6 +100,22 @@ export default function LessonQuiz({
           sounds.fanfare();
           fireworks(4);
         } else if (f.passed) sounds.done();
+        // Aprobar el test es lo que completa la lección (y, si era la última del curso, da su personaje)
+        if (f.passed && !done) {
+          try {
+            const r = await completeLesson(lessonId);
+            setJustDone(true);
+            if (r.golden) celebrateGolden(r.golden, setNote);
+            if (r.unlock) setUnlocked(r.unlock);
+            else if (r.reward) {
+              sounds.coins();
+              setNote(`🎁 ¡Curso terminado! +${r.reward.packs} ${r.reward.packs === 1 ? "sobre" : "sobres"} para el juego${r.reward.coins ? ` y +${r.reward.coins} monedas` : ""}`);
+              setTimeout(() => setNote(null), 5000);
+            }
+          } catch (e) {
+            setCompleteError((e as Error).message);
+          }
+        }
       } catch (e) {
         alert((e as Error).message);
       }
@@ -115,12 +141,12 @@ export default function LessonQuiz({
           <div className="text-4xl">🧠</div>
           <div className="min-w-0 flex-1">
             <h3 className="text-lg font-bold">
-              Pon a prueba lo que has aprendido
+              {done ? "Test de la lección" : "Test para completar la lección"}
             </h3>
             <p className="text-[14px] text-ink-2">
               {questions.length}{" "}
-              {questions.length === 1 ? "pregunta" : "preguntas"} · Aprueba con
-              el {Math.round(QUIZ_PASS * 100)} % y gana +{XP_PASS} <Coin /> · Pleno +{XP_PASS + XP_PERFECT} <Coin />
+              {questions.length === 1 ? "pregunta" : "preguntas"} · Acierta{" "}
+              {Math.ceil(QUIZ_PASS * questions.length - 1e-9)} y la lección queda completada · +{XP_PASS} <Coin /> · Pleno +{XP_PASS + XP_PERFECT} <Coin />
               {best && (
                 <span className="ml-1 font-medium">
                   · Tu mejor nota: {best}
@@ -175,8 +201,12 @@ export default function LessonQuiz({
             ? "¡Pleno! Lo dominas."
             : final.passed
               ? "¡Aprobado! Muy bien."
-              : "Casi… repasa la lección y vuelve a intentarlo."}
+              : `Casi… necesitas ${Math.ceil(QUIZ_PASS * final.total - 1e-9)} de ${final.total}. Repasa la lección y vuelve a intentarlo.`}
         </p>
+        {justDone && (
+          <p className="mt-2 font-semibold text-[#166534]">✓ Lección completada</p>
+        )}
+        {completeError && <p className="mt-2 text-[14px] font-medium text-[#9a2b1f]">{completeError}</p>}
         {final.gained > 0 && (
           <div className="mx-auto mt-3 w-fit rounded-full bg-[#e8f1fc] px-4 py-1.5 font-bold text-[#8a5a00]">
             +{final.gained} <Coin />
@@ -203,6 +233,12 @@ export default function LessonQuiz({
         >
           Repetir
         </button>
+        {note && (
+          <p role="status" className="toast-in fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#f7d774] via-[#ffe9a8] to-[#e8b730] px-5 py-2.5 text-sm font-semibold text-[#5a3d00] shadow-lg md:bottom-6">
+            {note}
+          </p>
+        )}
+        {unlocked && <UnlockCelebration result={unlocked} onClose={() => setUnlocked(null)} />}
       </section>
     );
   }

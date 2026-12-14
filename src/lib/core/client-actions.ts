@@ -35,6 +35,7 @@ export const deleteModule = unwrap(A.deleteModule);
 export const addLesson = unwrap(A.addLesson);
 export const deleteLesson = unwrap(A.deleteLesson);
 export const toggleLessonComplete = unwrap(A.toggleLessonComplete);
+export const completeLesson = unwrap(A.completeLesson);
 export const toggleWatchlist = unwrap(A.toggleWatchlist);
 export const reorderCourses = unwrap(A.reorderCourses);
 export const reorderCourseTree = unwrap(A.reorderCourseTree);
