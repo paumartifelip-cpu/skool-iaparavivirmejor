@@ -15,7 +15,7 @@ export default function EnterForm({ token, name }: { token: string; name: string
     <form action={action} className="mx-auto flex w-full max-w-[420px] flex-col items-center text-center">
       <span className="grid h-20 w-20 place-items-center rounded-full bg-[linear-gradient(160deg,#0a84ff,#5b2be0)] text-[38px] shadow-[0_20px_50px_-15px_rgba(10,114,239,.7)]">👋</span>
       <h1 className="mt-6 text-[32px] font-semibold tracking-[-0.02em]">Hola, {first}</h1>
-      <p className="mt-2 text-[17px] leading-snug text-white/65">Pau te ha preparado un enlace para entrar. Sin email ni contraseña: pulsa el botón y ya estás dentro.</p>
+      <p className="mt-2 text-[17px] leading-snug text-white/65">Este es tu enlace para entrar. Sin email ni contraseña: pulsa el botón y ya estás dentro.</p>
       <input type="hidden" name="token" value={token} />
       {error && <p className="mt-5 text-[15px] text-[#ff6961]">{error}</p>}
       <button

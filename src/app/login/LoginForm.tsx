@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { loginAction } from "@/lib/courses/actions";
+import { emailLoginLinkAction } from "@/lib/auth/login-link-actions";
 import { sounds } from "@/lib/core/fx";
 import { PROFILES_KEY, type SavedProfile } from "@/components/layout/ProfileSaver";
 
@@ -31,13 +32,14 @@ function Avatar({ p, size }: { p: { name: string; avatar: string | null }; size:
 }
 
 /** Entrada estilo consola: eliges tu perfil (guardado en este dispositivo) y pones la contraseña. */
-export default function LoginForm({ contactUrl }: { contactUrl?: string | null }) {
+export default function LoginForm({ contactUrl, canEmail = false }: { contactUrl?: string | null; canEmail?: boolean }) {
   const raw = useSyncExternalStore(subscribe, readProfiles, () => "[]");
   let profiles: SavedProfile[] = [];
   try {
     profiles = JSON.parse(raw);
   } catch {}
   const [error, action, pending] = useActionState(loginAction, null);
+  const [sent, linkAction, sending] = useActionState(emailLoginLinkAction, null);
   // null: elegir perfil · "nuevo": email y contraseña · un email: contraseña de ese perfil
   const [pick, setPick] = useState<string | null>(null);
   const step = pick ?? (profiles.length ? null : "nuevo");
@@ -181,11 +183,35 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
       >
         {pending ? "Entrando…" : "Entrar"}
       </button>
-      {/* Sin correo automático: quien la olvida le pide a Pau un enlace para entrar (Miembros → ⋯ → Enlace para entrar). */}
       <button type="button" onClick={() => setForgot((x) => !x)} className="mt-4 text-[14px] text-[#64b5ff] hover:underline">
         ¿Has olvidado tu contraseña?
       </button>
-      {forgot && (
+      {/* Con correo: le llega el enlace para entrar sin contraseña (el mismo que Pau hace en Miembros → ⋯). */}
+      {forgot && canEmail && (
+        <div className="mt-2 w-full rounded-2xl bg-white/[.07] px-4 py-4 text-center text-[14px] leading-snug text-white/75 ring-1 ring-white/10">
+          {sent?.ok ? (
+            <p className="text-white">📬 {sent.msg}</p>
+          ) : (
+            <>
+              <p>
+                Te mandamos un enlace {me ? <>a <b className="text-white">{me.email}</b></> : "a tu email"} para entrar sin contraseña. Luego puedes ponerte una nueva.
+              </p>
+              {!me && !email.trim() && <p className="mt-1 text-white/55">Escribe arriba tu email.</p>}
+              {/* Usa el mismo formulario (el email ya está en él); formNoValidate: no pide la contraseña */}
+              <button
+                formAction={linkAction}
+                formNoValidate
+                disabled={sending || (!me && !email.trim())}
+                className="ps-sel mt-3 rounded-full bg-white px-5 py-2.5 text-[15px] font-semibold text-[#0a0d1c] hover:bg-[rgb(229,229,234)] disabled:opacity-50"
+              >
+                {sending ? "Enviando…" : "Enviarme un enlace"}
+              </button>
+              {sent && !sent.ok && <p className="mt-2 text-[#ff6961]">{sent.msg}</p>}
+            </>
+          )}
+        </div>
+      )}
+      {forgot && !canEmail && (
         <p className="mt-2 rounded-2xl bg-white/[.07] px-4 py-3 text-center text-[14px] leading-snug text-white/75 ring-1 ring-white/10">
           Escribe a Pau por donde habláis siempre
           {contactUrl && (

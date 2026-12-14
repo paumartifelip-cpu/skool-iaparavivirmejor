@@ -14,12 +14,17 @@ export type EmailMessage = {
   body: string;
   ctaLabel: string;
   ctaPath: string;
+  /** Correo de servicio (p. ej. el enlace para entrar): sin el pie de «desactivar avisos». */
+  service?: boolean;
 };
 
 /**
  * Envía un aviso por email usando Resend (gratis hasta 3.000/mes, compatible con Cloudflare Workers).
  * Si falta RESEND_API_KEY no hace nada y devuelve false sin romper ninguna acción.
  */
+/** ¿Se pueden mandar correos? (hay clave de Resend) */
+export const canEmail = () => !!process.env.RESEND_API_KEY?.trim();
+
 export async function sendEmail(msg: EmailMessage): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey || !msg.to || msg.to.endsWith("@local")) return false;
@@ -32,10 +37,10 @@ export async function sendEmail(msg: EmailMessage): Promise<boolean> {
     <p style="margin:0 0 22px;font-size:15px;line-height:1.55;color:#424245">${esc(msg.body)}</p>
     <a href="${esc(href)}" style="display:inline-block;background:#1d1d1f;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:11px 22px;border-radius:999px">${esc(msg.ctaLabel)}</a>
     <p style="margin:24px 0 0;padding-top:16px;border-top:1px solid rgba(0,0,0,.06);font-size:12px;color:#86868b">
-      Puedes desactivar estos avisos en cualquier momento desde <a href="${esc(SITE_URL + "/perfil")}" style="color:#6e6e73">Mi perfil</a>.
+      ${msg.service ? "Si no lo has pedido tú, no hagas nada: sin pulsar el botón nadie puede entrar." : `Puedes desactivar estos avisos en cualquier momento desde <a href="${esc(SITE_URL + "/perfil")}" style="color:#6e6e73">Mi perfil</a>.`}
     </p>
   </div></body></html>`;
-  const text = `${msg.title}\n\n${msg.body}\n\n${msg.ctaLabel}: ${href}\n\nDesactivar avisos: ${SITE_URL}/perfil`;
+  const text = `${msg.title}\n\n${msg.body}\n\n${msg.ctaLabel}: ${href}\n\n${msg.service ? "Si no lo has pedido tú, no hagas nada." : `Desactivar avisos: ${SITE_URL}/perfil`}`;
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
