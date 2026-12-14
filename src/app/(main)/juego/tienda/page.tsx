@@ -22,7 +22,7 @@ export default async function TiendaJuegoPage() {
     unopenedPacks(user.id),
   ]);
   return (
-    <div className="space-y-8">
+    <div data-tour-spot="juego-sub" className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h1 className="text-[40px] font-semibold leading-none tracking-[-0.04em] sm:text-[48px]">Tienda</h1>
         <p className="text-[14px] text-white/50">Todo con monedas de la escuela, nunca con dinero real.</p>

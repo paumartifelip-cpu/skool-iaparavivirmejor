@@ -48,7 +48,7 @@ export default async function PersonajesPage() {
       };
     });
   return (
-    <div className="space-y-5">
+    <div data-tour-spot="juego-sub" className="space-y-5">
       {/* Durante el recorrido por la escuela no salen: se ven al terminarlo */}
       {(user.tour_step ?? 99) >= 99 && <VmOverlays unlocks={[]} intros={intros} />}
       <div className="flex flex-wrap items-baseline justify-between gap-2">

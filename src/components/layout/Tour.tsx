@@ -27,6 +27,8 @@ type Info = {
   label?: string;
   /** Lo que se ilumina en la página (la página baja hasta ahí y el alumno lo toca para seguir). */
   spot?: string;
+  /** La pantalla donde está (si el alumno no está ahí, se ilumina su botón para que lo toque él). */
+  path?: string;
 };
 
 /** Qué aprendes en cada curso de El camino (por su número), dicho fácil. */
@@ -143,6 +145,7 @@ function info(href: string, study: boolean): Info[] {
           title: "Las 3 partes del juego",
           like: "El juego es el recreo: el premio por aprender. Arriba tienes sus 3 partes:",
           spot: '[data-tour-spot="juego-menu"]',
+          path: "/juego",
           items: [
             <>
               <b>Jugar</b>: el mapa del mundo, donde juegas con tu equipo.
@@ -161,6 +164,7 @@ function info(href: string, study: boolean): Info[] {
           title: "Tus datos",
           like: "Aquí ves siempre cómo vas:",
           spot: '[data-tour-spot="juego-datos"]',
+          path: "/juego",
           items: [
             "El color de tu equipo. Juegas con él toda la temporada.",
             <>
@@ -180,6 +184,7 @@ function info(href: string, study: boolean): Info[] {
           title: "Tu siguiente paso",
           like: "Te dice qué hacer ahora. Cada paso que haces tiene premio y abre algo nuevo del juego.",
           spot: '[data-tour-spot="juego-paso"]',
+          path: "/juego",
           items: [],
         },
         {
@@ -187,6 +192,7 @@ function info(href: string, study: boolean): Info[] {
           title: "El mapa del mundo",
           like: "Aquí se juega. Cuatro equipos se reparten los países:",
           spot: '[data-tour-spot="juego-mapa"]',
+          path: "/juego",
           items: [
             "Los países grises no son de nadie. Los de color, de cada equipo.",
             <>
@@ -201,6 +207,7 @@ function info(href: string, study: boolean): Info[] {
           title: "El marcador",
           like: "Cuántos países tiene cada equipo. Al final de la temporada gana el que tenga más.",
           spot: '[data-tour-spot="juego-marcador"]',
+          path: "/juego",
           items: [],
         },
         {
@@ -208,11 +215,37 @@ function info(href: string, study: boolean): Info[] {
           title: "Lo último",
           like: "Toca aquí para ver qué ha pasado: países conquistados, ataques a tu equipo y tus partidas.",
           spot: '[data-tour-spot="juego-ultimo"]',
+          path: "/juego",
           items: [],
+        },
+        {
+          emoji: "🃏",
+          title: "Mis personajes",
+          like: "Tus cartas de personajes. Cada uno tiene una habilidad que te ayuda en el mapa.",
+          spot: '[data-tour-spot="juego-sub"]',
+          path: "/juego/personajes",
+          items: [
+            "Los consigues abriendo sobres: Normal, Plata u Oro.",
+            "Empiezas con 1 hueco para llevar personajes y se abren hasta 5 a medida que avanzas.",
+            "Si te salen repetidos, júntalos y mejoran: 5 repetidos dan uno de Plata y 3 de Plata, uno de Oro.",
+          ],
+          tip: "Al principio está cerrado: se abre solo, siguiendo tus Primeros pasos.",
+        },
+        {
+          emoji: "🛒",
+          title: "Tienda",
+          like: "Aquí gastas tus monedas (nunca dinero real).",
+          spot: '[data-tour-spot="juego-sub"]',
+          path: "/juego/tienda",
+          items: [
+            "Sobres de personajes.",
+            "Ataques extra, para jugar más ese día.",
+            "Protectores, para que no te quiten tus países.",
+          ],
           tip: (
             <>
-              <b>Primero aprende, luego juega.</b> El juego te lo irá enseñando
-              paso a paso.
+              Se abre al ganar tu primer ataque. <b>Primero aprende, luego juega</b>: el
+              juego te lo irá enseñando paso a paso.
             </>
           ),
         },
@@ -387,7 +420,10 @@ export default function Tour({
       : info(tab.href, studyMode);
   // Lo que no está en la página (por ejemplo, sin «siguiente paso» porque ya los has hecho todos) no se enseña
   const [missing, setMissing] = useState<string[]>([]);
-  const spotKey = allPages.map((x) => x.spot ?? "").join("|");
+  const spotKey = allPages
+    .filter((x) => !x.path || x.path === pathname)
+    .map((x) => x.spot ?? "")
+    .join("|");
   useEffect(() => {
     if (!here || !spotKey) return;
     const t = setTimeout(() => {
@@ -397,20 +433,29 @@ export default function Tour({
   }, [here, spotKey]);
   const pages = allPages.filter((x) => !x.spot || !missing.includes(x.spot));
   const p = pages[page];
-  const shelfSel = here && p?.spot ? p.spot : null;
+  // Si esta parte está en otra pantalla (Mis personajes, Tienda), primero se ilumina su botón y el alumno lo toca
+  const away = !!(here && p?.path && pathname !== p.path);
+  const tapRect = useRect(away ? `[data-tour-sub="${p!.path}"]` : null);
+  const shelfSel = here && !away && p?.spot ? p.spot : null;
   const shelfRect = useRect(shelfSel);
 
   // Cada apartado: la página baja sola hasta él (y al empezar Cursos, arriba del todo)
   useEffect(() => {
     if (!here || !tab) return;
-    if (tab.href === "/classroom" && page === 0) {
+    // Al empezar Cursos, o para tocar el botón de otra pantalla del juego (está arriba): arriba del todo
+    if ((tab.href === "/classroom" && page === 0) || away) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     if (!shelfSel) return;
     const el = document.querySelector<HTMLElement>(shelfSel);
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (window.innerWidth < 768 ? 76 : 124), behavior: "smooth" });
-  }, [here, tab, page, shelfSel]);
+    if (!el) return;
+    // En el juego la parte puede estar ya a la vista: solo se baja si hace falta
+    const top = el.getBoundingClientRect().top;
+    const head = window.innerWidth < 768 ? 76 : 124;
+    if (pathname === "/juego" && top >= head && top < window.innerHeight * 0.4) return;
+    window.scrollTo({ top: top + window.scrollY - head, behavior: "smooth" });
+  }, [here, tab, page, shelfSel, away, pathname]);
 
   // Al llegar a la pestaña: un «clac»
   useEffect(() => {
@@ -633,6 +678,73 @@ export default function Tour({
               onClick={skip}
               className="text-white/40 hover:text-white/80"
             >
+              Saltar recorrido
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- Toca el botón de otra pantalla del juego ----------
+  if (away && p) {
+    const vw = typeof window === "undefined" ? 400 : window.innerWidth;
+    const w = Math.min(380, vw - 24);
+    const left = tapRect
+      ? Math.min(Math.max(12, tapRect.left + tapRect.width / 2 - w / 2), vw - w - 12)
+      : (vw - w) / 2;
+    const go = () => {
+      sounds.select();
+      haptic(10);
+      router.push(p.path!);
+    };
+    return (
+      <div className="fixed inset-0 z-[80]" onClick={() => sounds.tick()}>
+        {tapRect ? (
+          <button
+            aria-label={`Abrir ${p.title}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              go();
+            }}
+            className="tour-hole absolute rounded-full"
+            style={{
+              left: tapRect.left - 6,
+              top: tapRect.top - 6,
+              width: tapRect.width + 12,
+              height: tapRect.height + 12,
+            }}
+          />
+        ) : (
+          <div className="absolute inset-0 bg-[#05070f]/75" />
+        )}
+        <div
+          key={`${step}-${page}`}
+          className={`${card} absolute p-5`}
+          style={{ width: w, left, top: tapRect ? tapRect.bottom + 20 : "35%" }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <span className="text-[12px] font-semibold uppercase tracking-[.14em] text-[#64b5ff]">{tab.label}</span>
+          <p className="mt-2 text-[21px] font-semibold leading-snug">
+            Ahora, <span className="text-[#64b5ff]">{p.title}</span>.
+          </p>
+          <p className="mt-1 text-[16px] text-white/70">Tócalo tú {tapRect ? "arriba ☝️" : ""}</p>
+          {!tapRect && (
+            <button onClick={go} className={`${primary} mt-4 w-full`}>
+              Ir a {p.title} →
+            </button>
+          )}
+          <div className="mt-4 flex items-center justify-between text-[13px]">
+            <button
+              onClick={() => {
+                sounds.tick();
+                if (page > 0) setPage(page - 1);
+              }}
+              className="text-white/50 hover:text-white"
+            >
+              ‹ Atrás
+            </button>
+            <button onClick={skip} className="text-white/40 hover:text-white/80">
               Saltar recorrido
             </button>
           </div>

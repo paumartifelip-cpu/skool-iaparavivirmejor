@@ -67,6 +67,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
           <Link
             key={t.id}
             href={t.href}
+            data-tour-sub={t.href}
             className={`relative flex items-center rounded-full px-4 py-2 text-[15px] font-medium transition sm:px-5 ${current === t.id ? "vm-white" : "text-white/70 hover:text-white"}`}
           >
             {t.name}

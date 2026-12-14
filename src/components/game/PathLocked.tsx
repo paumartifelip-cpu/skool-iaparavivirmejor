@@ -5,7 +5,7 @@ import type { PathStep } from "@/lib/game/game-path";
 export default function PathLocked({ step }: { step: PathStep }) {
   const g = step.goal;
   return (
-    <div className="flex flex-col items-center rounded-[32px] bg-white/[.05] px-6 py-14 text-center ring-1 ring-white/10">
+    <div data-tour-spot="juego-sub" className="flex flex-col items-center rounded-[32px] bg-white/[.05] px-6 py-14 text-center ring-1 ring-white/10">
       <span className="relative grid h-[120px] w-[120px] place-items-center rounded-full text-[56px]" style={{ background: `radial-gradient(circle at 30% 25%, ${step.color}, #0b1020 120%)` }}>
         <span className="opacity-60 grayscale">{step.emoji}</span>
         <span className="absolute -bottom-1 -right-1 grid h-11 w-11 place-items-center rounded-full bg-[#1a1d2b] text-[22px] ring-2 ring-white/20">🔒</span>
