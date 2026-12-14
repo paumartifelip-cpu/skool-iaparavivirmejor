@@ -56,6 +56,17 @@ const nextConfig: NextConfig = {
       { source: "/juego/carta", destination: "/juego/pasaporte", permanent: false },
       // La dirección antigua (workers.dev) manda a la nueva, con la misma página. Los avisos de Stripe
       // se siguen aceptando en la antigua por si alguno llega tarde.
+      // Quien escribe la dirección con «http://» va a la versión segura (sin ella no se puede entrar:
+      // la sesión solo viaja por https).
+      {
+        source: "/:path*",
+        has: [
+          { type: "host", value: "escuela.paumartifelip.com" },
+          { type: "header", key: "x-forwarded-proto", value: "http" },
+        ],
+        destination: "https://escuela.paumartifelip.com/:path*",
+        permanent: true,
+      },
       {
         source: "/:path((?!api/stripe/webhook).*)",
         has: [{ type: "host", value: "escuela.paumartifelip.workers.dev" }],
