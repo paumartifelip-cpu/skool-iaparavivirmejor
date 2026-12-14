@@ -181,16 +181,21 @@ export async function protectorsOf(userId: string) {
 }
 
 /** Cada semana, Salvavidas da protectores; y si ayer no jugó, se gasta uno solo y la racha sigue. */
-export async function applyProtectors(userId: string, week: string) {
-  // Antes de ponerse en la fila de la escuela, se mira (solo leyendo) si hay algo que hacer. Casi nunca lo hay:
-  // así abrir el juego no hace esperar a nadie. Dentro se vuelve a comprobar todo.
-  const [salv, offer, have] = await Promise.all([
+/** Solo leyendo: ¿hay protectores o salvavidas que aplicar? Casi nunca: así abrir el juego no hace esperar a nadie.
+ *  Se puede lanzar a la vez que el resto de la carga de la página (todo va en una sola ola). */
+export async function protectorsDue(userId: string, week: string): Promise<boolean> {
+  const [salv, offer, have, done] = await Promise.all([
     powersOf(userId).then((p) => p.salvavidas?.value ?? 0),
     rescueOffer(userId),
     protectorsOf(userId),
+    db.prepare("SELECT 1 FROM vm_meta WHERE key = ?").get(`salv:${userId}:${week}`),
   ]);
-  const salvDue = salv > 0 && !(await db.prepare("SELECT 1 FROM vm_meta WHERE key = ?").get(`salv:${userId}:${week}`));
-  if (!salvDue && !(offer && have >= 1)) return;
+  return (salv > 0 && !done) || (!!offer && have >= 1);
+}
+
+export async function applyProtectors(userId: string, week: string, due?: boolean) {
+  // Antes de ponerse en la fila de la escuela, se mira (solo leyendo) si hay algo que hacer. Dentro se vuelve a comprobar todo.
+  if (!(due ?? (await protectorsDue(userId, week)))) return;
   await tx(async () => {
         const salv = (await powersOf(userId)).salvavidas?.value ?? 0;
         if (salv) {

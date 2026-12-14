@@ -750,15 +750,13 @@ async function settlePeriods() {
 /** El ranking de equipos de una temporada: países que tiene al final (si empatan, los que más ha conquistado en la temporada). */
 export async function seasonStandings(n: number) {
   const { from, to } = seasonRange(n);
-  const rows: { team: TeamId; countries: number; conquered: number }[] = [];
-  for (const t of TEAM_IDS)
-    rows.push({
-      team: t,
-      countries: Number(((await db.prepare("SELECT COUNT(*) AS n FROM vm_countries WHERE team = ?").get(t)) as { n: number }).n),
-      conquered: Number(
-        ((await db.prepare("SELECT COUNT(*) AS n FROM vm_log WHERE team = ? AND kind IN ('conquista', 'robo') AND at >= ? AND at < ?").get(t, from, to)) as { n: number }).n,
-      ),
-    });
+  // Dos consultas a la vez (antes, dos por equipo una detrás de otra)
+  const [have, won] = (await Promise.all([
+    db.prepare("SELECT team, COUNT(*) AS n FROM vm_countries GROUP BY team").all(),
+    db.prepare("SELECT team, COUNT(*) AS n FROM vm_log WHERE kind IN ('conquista', 'robo') AND at >= ? AND at < ? GROUP BY team").all(from, to),
+  ])) as { team: string; n: number }[][];
+  const count = (list: { team: string; n: number }[], t: TeamId) => Number(list.find((r) => r.team === t)?.n ?? 0);
+  const rows = TEAM_IDS.map((t) => ({ team: t, countries: count(have, t), conquered: count(won, t) }));
   return rows.sort((a, b) => b.countries - a.countries || b.conquered - a.conquered);
 }
 
@@ -772,12 +770,16 @@ export async function seasonLeaders(n: number) {
       "SELECT p.user_id, COUNT(*) AS n FROM lesson_progress p JOIN vm_members m ON m.user_id = p.user_id WHERE p.completed_at >= ? AND p.completed_at < ? GROUP BY p.user_id ORDER BY n DESC, MIN(p.completed_at) LIMIT 1",
   };
   const out: { id: (typeof SEASON_AWARDS)[number]["id"]; user_id: string; name: string; n: number }[] = [];
-  for (const a of SEASON_AWARDS) {
-    const r = (await db.prepare(q[a.id]).get(from, to)) as { user_id: string; n: number } | undefined;
-    if (!r || Number(r.n) <= 0) continue;
-    const u = (await db.prepare("SELECT name FROM users WHERE id = ?").get(r.user_id)) as { name: string } | undefined;
-    out.push({ id: a.id, user_id: r.user_id, name: u?.name ?? "", n: Number(r.n) });
-  }
+  // Todos los premios a la vez (antes, uno detrás de otro)
+  const found = await Promise.all(
+    SEASON_AWARDS.map(async (a) => {
+      const r = (await db.prepare(q[a.id]).get(from, to)) as { user_id: string; n: number } | undefined;
+      if (!r || Number(r.n) <= 0) return null;
+      const u = (await db.prepare("SELECT name FROM users WHERE id = ?").get(r.user_id)) as { name: string } | undefined;
+      return { id: a.id, user_id: r.user_id, name: u?.name ?? "", n: Number(r.n) };
+    }),
+  );
+  for (const f of found) if (f) out.push(f);
   return out;
 }
 
@@ -855,12 +857,10 @@ async function closeSeason(n: number) {
 export async function mondaySheet() {
   const week = mondayOf(dayKey());
   const prev = new Date(Date.parse(week) - 7 * 864e5).toISOString().slice(0, 10);
-  const teams: { team: TeamId; conquered: number }[] = [];
-  for (const t of TEAM_IDS)
-    teams.push({
-      team: t,
-      conquered: (await db.prepare("SELECT COUNT(*) AS n FROM vm_log WHERE team = ? AND kind IN ('conquista', 'robo') AND at >= ? AND at < ?").get(t, prev, week) as { n: number }).n,
-    });
+  const won = (await db
+    .prepare("SELECT team, COUNT(*) AS n FROM vm_log WHERE kind IN ('conquista', 'robo') AND at >= ? AND at < ? GROUP BY team")
+    .all(prev, week)) as { team: string; n: number }[];
+  const teams = TEAM_IDS.map((t) => ({ team: t, conquered: Number(won.find((r) => r.team === t)?.n ?? 0) }));
   teams.sort((a, b) => b.conquered - a.conquered);
   const top = await db
       .prepare(

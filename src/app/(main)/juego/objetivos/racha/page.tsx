@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth/auth";
 import Coin from "@/components/rewards/coins/Coin";
 import RescueButton from "@/components/rewards/coins/RescueButton";
 import ObjPage, { BlockTitle, Card, INK, INK2, MUTE } from "@/components/game/objetivos/ObjPage";
@@ -14,11 +15,13 @@ const ORANGE = "#e8590c";
 
 /** Racha: los días seguidos, el huevo misterioso, el calendario de las últimas 5 semanas, el rescate y los protectores. */
 export default async function RachaPage() {
-  const o = await objetivosOf();
-  const [protectors, eggState, hatched] = await Promise.all([
-    protectorsOf(o.user.id),
-    eggStateOf(o.user.id),
-    hatchedEggsOf(o.user.id),
+  // Todo a la vez: lo común de Objetivos y lo propio de la racha (antes, lo segundo esperaba a lo primero)
+  const me = await requireUser();
+  const [o, protectors, eggState, hatched] = await Promise.all([
+    objetivosOf(),
+    protectorsOf(me.id),
+    eggStateOf(me.id),
+    hatchedEggsOf(me.id),
   ]);
   const active = new Set(o.streak.days);
   const today = new Date(schoolDay() + "T00:00:00Z");

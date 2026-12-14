@@ -303,6 +303,8 @@ async function chooseGoalImpl(goal: string) {
   const user = await requireUser();
   if (goal !== "none" && !routeFor(goal)) throw new UserError("Ese objetivo no existe.");
   await db.prepare("UPDATE users SET goal = ? WHERE id = ?").run(goal, user.id);
+  // El objetivo viaja con la sesión: se actualiza también aquí para que la página que se repinta ya lo vea
+  user.goal = goal;
   revalidatePath("/classroom", "layout");
 }
 

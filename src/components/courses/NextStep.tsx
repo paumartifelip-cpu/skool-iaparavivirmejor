@@ -9,7 +9,7 @@ import NextStepCard, { type NextStepData } from "@/components/courses/NextStepCa
  */
 export default async function NextStep({ dark = false }: { dark?: boolean }) {
   const user = await requireUser();
-  const goal = await goalOf(user.id);
+  const goal = user.goal !== undefined ? user.goal : await goalOf(user.id);
   const route = routeFor(goal);
   const steps = route ? await routeSteps(user, route) : [];
   const routes = ROUTES.map(({ key, emoji, goal, win, bg }) => ({ key, emoji, goal, win, bg }));

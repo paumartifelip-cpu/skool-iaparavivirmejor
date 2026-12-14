@@ -18,19 +18,25 @@ export default async function TemporadaPage() {
   const live = n > 0 ? n : 1;
   const { from, to } = seasonRange(live);
   const left = Math.max(0, Math.ceil((Date.parse(n > 0 ? to : SEASON_START) - Date.parse(today)) / 864e5));
-  const standings = await seasonStandings(live);
-  const leaders = n > 0 ? await seasonLeaders(n) : [];
-  const me = (await db.prepare("SELECT team FROM vm_members WHERE user_id = ?").get(user.id)) as { team: TeamId } | undefined;
-
-  const fame: { n: number; champion: TeamId | null; awards: { award: string; name: string; value: number }[] }[] = [];
-  for (let k = live - 1; k >= 1; k--) {
-    const m = (await db.prepare("SELECT value FROM vm_meta WHERE key = ?").get(`temporada:${k}`)) as { value: string } | undefined;
-    if (!m) continue;
-    const awards = (await db
-      .prepare("SELECT a.award, u.name, a.value FROM vm_season_awards a JOIN users u ON u.id = a.user_id WHERE a.season = ? AND a.award <> 'campeon'")
-      .all(k)) as { award: string; name: string; value: number }[];
-    fame.push({ n: k, champion: (JSON.parse(m.value) as { champion: TeamId | null }).champion, awards });
-  }
+  type Fame = { n: number; champion: TeamId | null; awards: { award: string; name: string; value: number }[] };
+  // Todo a la vez: clasificación, premios, tu equipo y el Salón de la fama (antes, uno detrás de otro)
+  const [standings, leaders, me, fameAll] = await Promise.all([
+    seasonStandings(live),
+    n > 0 ? seasonLeaders(n) : Promise.resolve([]),
+    db.prepare("SELECT team FROM vm_members WHERE user_id = ?").get(user.id) as Promise<{ team: TeamId } | undefined>,
+    Promise.all(
+      Array.from({ length: Math.max(0, live - 1) }, (_, i) => live - 1 - i).map(async (k): Promise<Fame | null> => {
+        const [m, awards] = await Promise.all([
+          db.prepare("SELECT value FROM vm_meta WHERE key = ?").get(`temporada:${k}`) as Promise<{ value: string } | undefined>,
+          db
+            .prepare("SELECT a.award, u.name, a.value FROM vm_season_awards a JOIN users u ON u.id = a.user_id WHERE a.season = ? AND a.award <> 'campeon'")
+            .all(k) as Promise<{ award: string; name: string; value: number }[]>,
+        ]);
+        return m ? { n: k, champion: (JSON.parse(m.value) as { champion: TeamId | null }).champion, awards } : null;
+      }),
+    ),
+  ]);
+  const fame = fameAll.filter((f): f is Fame => !!f);
 
   return (
     <ObjPage

@@ -156,9 +156,10 @@ export async function latestEpisodes(limit = 24): Promise<NewEpisode[]> {
 
 /** Datos extra para la vista Cine: última vez que viste cada curso, popularidad, episodios nuevos y siguiente lección. */
 export async function cinemaExtras(userId: string): Promise<Record<string, CinemaExtra>> {
+  // Una sola consulta: los títulos y vídeos de la siguiente lección van unidos aquí mismo (antes, un segundo viaje).
   const rows = await db
       .prepare(
-        `SELECT c.id,
+        `SELECT x.*, nl.title AS "nextTitle", nl.video_url AS "nextVideo", fv.video_url AS "firstVideo" FROM (SELECT c.id,
         (SELECT MAX(p.completed_at) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
            WHERE l.course_id = c.id AND p.user_id = ?) AS lastAt,
         (SELECT COUNT(DISTINCT p.user_id) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
@@ -173,23 +174,15 @@ export async function cinemaExtras(userId: string): Promise<Record<string, Cinem
            WHERE l.course_id = c.id AND l.published = 1 AND l.video_url IS NOT NULL AND l.video_url != ''
            ORDER BY m.position, l.position LIMIT 1) AS firstVideoLesson,
         EXISTS (SELECT 1 FROM watchlist w WHERE w.course_id = c.id AND w.user_id = ?) AS inList
-       FROM courses c`
+       FROM courses c) x
+       LEFT JOIN lessons nl ON nl.id = x."nextLesson"
+       LEFT JOIN lessons fv ON fv.id = x."firstVideoLesson"`
       )
-      .all(userId, userId, userId) as ({ id: string; firstVideoLesson: string | null } & Omit<CinemaExtra, "nextTitle" | "nextVideo" | "firstVideo">)[];
-  // Títulos y vídeos de todas esas lecciones en UNA consulta (antes era una por lección: 80 viajes a la base de datos).
-  const ids = [...new Set(rows.flatMap((r) => [r.nextLesson, r.firstVideoLesson]).filter((x): x is string => !!x))];
-  const info = new Map<string, { title: string; video_url: string | null }>();
-  if (ids.length) {
-    const found = (await db
-      .prepare(`SELECT id, title, video_url FROM lessons WHERE id IN (${ids.map(() => "?").join(",")})`)
-      .all(...ids)) as { id: string; title: string; video_url: string | null }[];
-    for (const l of found) info.set(l.id, l);
-  }
-  const get = (id: string | null) => (id ? info.get(id) : undefined);
+      .all(userId, userId, userId) as ({ id: string; firstVideoLesson: string | null } & CinemaExtra)[];
   const out: [string, CinemaExtra][] = [];
-  for (const { id, firstVideoLesson, ...rest } of rows) {
-    const next = get(rest.nextLesson);
-    out.push([id, { ...rest, nextTitle: next?.title ?? null, nextVideo: next?.video_url ?? null, firstVideo: get(firstVideoLesson)?.video_url ?? null }]);
+  for (const { id, firstVideoLesson: _first, ...rest } of rows) {
+    void _first;
+    out.push([id, { ...rest, nextTitle: rest.nextTitle ?? null, nextVideo: rest.nextVideo ?? null, firstVideo: rest.firstVideo ?? null }]);
   }
   return Object.fromEntries(out);
 }

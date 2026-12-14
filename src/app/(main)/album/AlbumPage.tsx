@@ -13,8 +13,16 @@ export default async function AlbumPage({ userId }: { userId?: string }) {
   const ownerId = userId ?? me.id;
   const owner = await db.prepare("SELECT id, name FROM users WHERE id = ?").get(ownerId) as { id: string; name: string } | undefined;
   if (!owner) notFound();
-  const tests = await allTestStatus(owner.id);
-  const cards = (await getAlbum(owner.id)).map(({ unlocked_at, holo_at, earned_at, ...c }) => ({
+  const isMe = owner.id === me.id;
+  // Todo a la vez (antes, uno detrás de otro)
+  const [tests, album, balance, coins, baseUrl] = await Promise.all([
+    allTestStatus(owner.id),
+    getAlbum(owner.id),
+    isMe ? balanceOf(me.id) : Promise.resolve(0),
+    isMe ? albumPending(me.id) : Promise.resolve(null),
+    siteUrl(),
+  ]);
+  const cards = album.map(({ unlocked_at, holo_at, earned_at, ...c }) => ({
     ...c,
     earned: !!earned_at,
     holo: !!holo_at,
@@ -26,11 +34,11 @@ export default async function AlbumPage({ userId }: { userId?: string }) {
     <AlbumView
       cards={cards}
       ownerName={owner.name}
-      isMe={owner.id === me.id}
+      isMe={isMe}
       isAdmin={me.role === "admin"}
-      balance={owner.id === me.id ? await balanceOf(me.id) : 0}
-      coins={owner.id === me.id ? await albumPending(me.id) : null}
-      baseUrl={await siteUrl()}
+      balance={balance}
+      coins={coins}
+      baseUrl={baseUrl}
     />
   );
 }

@@ -215,7 +215,7 @@ async function send(sql: string, params: Param[]) {
   try {
     return await run(c, sql, params, inTx);
   } finally {
-    console.log(`[db] ${(performance.now() - t0).toFixed(1)}ms ${sql.replace(/\s+/g, " ").trim().slice(0, 140)}`);
+    console.log(`[db] ${(performance.now() - t0).toFixed(1)}ms @${t0.toFixed(0)} ${sql.replace(/\s+/g, " ").trim().slice(0, 140)}`);
   }
 }
 

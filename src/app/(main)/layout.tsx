@@ -14,7 +14,6 @@ import { requireUser, type User } from "@/lib/auth/auth";
 import { touchUser } from "@/lib/community/social";
 import { defer } from "@/lib/core/defer";
 import { viewModeCookie, type ViewMode } from "@/lib/courses/view";
-import { db } from "@/lib/core/db";
 import ViewModeSync from "@/components/layout/ViewModeSync";
 import { xpOf } from "@/lib/game/game-rank";
 import { pendingNotices, syncUnlocks, welcomeBack } from "@/lib/game/unlocks";
@@ -51,8 +50,9 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   // Aventura o Master: si este navegador no lo sabe, lo mira en la cuenta; si nunca lo ha elegido, a elegirlo
   let mode: ViewMode | null = cookieMode;
   if (!mode) {
-    const row = (await db.prepare("SELECT view_mode FROM users WHERE id = ?").get(user.id)) as { view_mode: string | null } | undefined;
-    mode = row?.view_mode === "master" || row?.view_mode === "aventura" ? row.view_mode : null;
+    // Viene con la sesión (sin otro viaje a la base de datos)
+    const vm = user.view_mode;
+    mode = vm === "master" || vm === "aventura" ? vm : null;
     if (!mode) redirect("/elige");
   }
   const studyMode = mode === "master";

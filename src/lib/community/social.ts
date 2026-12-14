@@ -221,12 +221,13 @@ export function isOnline(lastSeen: string | null): boolean {
 }
 
 export async function communityStats() {
-  const members = (await db.prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number }).n;
-  const admins = (await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'").get() as { n: number }).n;
-  const online = (
-    await db.prepare("SELECT COUNT(*) AS n FROM users WHERE last_seen_at >= datetime('now', '-5 minutes')").get() as { n: number }
-  ).n;
-  return { members, admins, online };
+  // Una sola consulta (antes, tres una detrás de otra)
+  const r = (await db
+    .prepare(
+      "SELECT COUNT(*) AS members, COUNT(*) FILTER (WHERE role = 'admin') AS admins, COUNT(*) FILTER (WHERE last_seen_at >= datetime('now', '-5 minutes')) AS online FROM users",
+    )
+    .get()) as { members: number; admins: number; online: number };
+  return { members: Number(r.members), admins: Number(r.admins), online: Number(r.online) };
 }
 
 // ---------- Calendario ----------
@@ -265,31 +266,33 @@ export type SearchResults = {
 export async function search(q: string, isAdmin: boolean): Promise<SearchResults> {
   const like = `%${q.replace(/[\\%_]/g, (m) => "\\" + m)}%`;
   const pub = isAdmin ? "" : "AND c.published = 1 AND c.access != 'private'";
-  return {
-    posts: await db
+  // Las cuatro búsquedas a la vez (antes, una detrás de otra)
+  const [posts, courses, lessons, members] = await Promise.all([
+    db
             .prepare(
               `SELECT p.id, p.title, p.body, u.name AS user_name, p.created_at FROM posts p JOIN users u ON u.id = p.user_id
          WHERE p.title ILIKE ?1 ESCAPE '\\' OR p.body ILIKE ?1 ESCAPE '\\' ORDER BY p.created_at DESC LIMIT 20`
             )
-            .all(like) as SearchResults["posts"],
-    courses: await db
+            .all(like) as Promise<SearchResults["posts"]>,
+    db
           .prepare(
             `SELECT c.id, c.title, c.description, c.cover FROM courses c
          WHERE (c.title ILIKE ?1 ESCAPE '\\' OR c.description ILIKE ?1 ESCAPE '\\') ${pub} ORDER BY c.position LIMIT 12`
           )
-          .all(like) as SearchResults["courses"],
-    lessons: await db
+          .all(like) as Promise<SearchResults["courses"]>,
+    db
           .prepare(
             `SELECT l.id, l.title, l.course_id, c.title AS course_title FROM lessons l JOIN courses c ON c.id = l.course_id
          WHERE (l.title ILIKE ?1 ESCAPE '\\' OR l.content ILIKE ?1 ESCAPE '\\') ${isAdmin ? "" : "AND l.published = 1"} ${pub}
          ORDER BY c.position, l.position LIMIT 20`
           )
-          .all(like) as SearchResults["lessons"],
-    members: await db
+          .all(like) as Promise<SearchResults["lessons"]>,
+    db
           .prepare(
             `SELECT u.id, u.name, u.avatar, u.bio, ${xpSql("u.id")} AS points FROM users u
          WHERE u.name ILIKE ?1 ESCAPE '\\' OR u.bio ILIKE ?1 ESCAPE '\\' OR u.location ILIKE ?1 ESCAPE '\\' LIMIT 12`
           )
-          .all(like) as SearchResults["members"],
-  };
+          .all(like) as Promise<SearchResults["members"]>,
+  ]);
+  return { posts, courses, lessons, members };
 }
