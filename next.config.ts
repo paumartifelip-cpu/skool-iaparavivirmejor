@@ -54,6 +54,14 @@ const nextConfig: NextConfig = {
       { source: "/leaderboards", destination: "/juego/objetivos", permanent: false },
       { source: "/juego/division", destination: "/juego/objetivos", permanent: false },
       { source: "/juego/carta", destination: "/juego/pasaporte", permanent: false },
+      // La dirección antigua (workers.dev) manda a la nueva, con la misma página. Los avisos de Stripe
+      // se siguen aceptando en la antigua por si alguno llega tarde.
+      {
+        source: "/:path((?!api/stripe/webhook).*)",
+        has: [{ type: "host", value: "escuela.paumartifelip.workers.dev" }],
+        destination: "https://escuela.paumartifelip.com/:path",
+        permanent: true,
+      },
     ];
   },
   async headers() {
