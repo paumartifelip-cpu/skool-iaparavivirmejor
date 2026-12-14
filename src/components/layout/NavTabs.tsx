@@ -33,12 +33,12 @@ function useIntent() {
   return on;
 }
 
-const isActive = (t: (typeof TABS)[number], pathname: string) => {
+export const isActive = (t: (typeof TABS)[number], pathname: string) => {
   if (t.href === "/juego" && inObjetivos(pathname)) return false;
   return [t.href, ...t.also].some((h) => pathname === h || pathname.startsWith(h + "/"));
 };
 
-const GAME_TABS = new Set(["/album", "/juego", "/juego/objetivos"]);
+export const GAME_TABS = new Set(["/album", "/juego", "/juego/objetivos"]);
 
 export default function NavTabs({ dots = [], studyMode = false }: { dots?: string[]; studyMode?: boolean }) {
   const pathname = usePathname();
@@ -52,6 +52,7 @@ export default function NavTabs({ dots = [], studyMode = false }: { dots?: strin
           <Link
             key={t.href}
             href={t.href}
+            data-tour={t.href}
             {...intent(t.href)}
             aria-current={active ? "page" : undefined}
             className={`whitespace-nowrap rounded-full px-3.5 py-1.5 font-medium ${
@@ -74,7 +75,7 @@ const ic = (d: ReactNode) => (
     {d}
   </svg>
 );
-const ICONS: Record<string, ReactNode> = {
+export const ICONS: Record<string, ReactNode> = {
   "/community": ic(<path d="M4 5h16v11H9l-5 4z" />),
   "/classroom": ic(<><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z" /><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z" /></>),
   "/album": ic(<><rect x="4" y="3" width="11" height="15" rx="2" /><path d="M18 6.5 20 7a1.5 1.5 0 0 1 1 1.8l-2.7 10.6a1.5 1.5 0 0 1-1.8 1.1L10 19" /></>),
@@ -102,6 +103,7 @@ export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; 
             <Link
               key={t.href}
               href={t.href}
+              data-tour={t.href}
               {...intent(t.href)}
               aria-current={active ? "page" : undefined}
               className={`relative flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[10.5px] font-medium ${active ? "text-[#0a84ff]" : "text-ink-2"}`}

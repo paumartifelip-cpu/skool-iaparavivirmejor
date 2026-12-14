@@ -39,6 +39,8 @@ export async function chooseViewMode(mode: string): Promise<string> {
   const user = await requireUser();
   const m: ViewMode = mode === "master" ? "master" : "aventura";
   await saveViewMode(m, user.id);
+  // Quien acaba de llegar empieza el recorrido por la primera pestaña, la Comunidad
+  if ((user.tour_step ?? 99) < 99) return "/community";
   return m === "master" ? "/classroom" : "/juego";
 }
 

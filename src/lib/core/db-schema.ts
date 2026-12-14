@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 24;
+export const SCHEMA_VERSION = 25;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -58,6 +58,10 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS email_alerts BIGINT NOT NULL DEFAULT 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS active_cards TEXT;
 -- Cómo quiere ver la escuela: aventura (con juego) o master (solo estudio). NULL = todavía no lo ha elegido.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS view_mode TEXT;
+-- Recorrido por la escuela al entrar (0 = sin empezar … 99 = hecho). Los que ya estaban, por hecho.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS tour_step INTEGER;
+UPDATE users SET tour_step = 99 WHERE tour_step IS NULL;
+ALTER TABLE users ALTER COLUMN tour_step SET DEFAULT 0;
 -- Membresía (Stripe). access: «libre» (cuentas de antes, invitaciones y las que da Pau) o «pago» (entra mientras pague).
 ALTER TABLE users ADD COLUMN IF NOT EXISTS access TEXT NOT NULL DEFAULT 'libre';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer TEXT;

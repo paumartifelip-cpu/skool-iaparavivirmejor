@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { logoutAction } from "@/lib/courses/actions";
 import { setStudyMode } from "@/lib/courses/view-actions";
+import { restartTour } from "@/lib/community/tour-actions";
 import type { User } from "@/lib/auth/auth";
 import { setSound, soundOn, sounds } from "@/lib/core/fx";
 import { FRAMES, type FrameId } from "@/lib/game/game-rules";
@@ -75,6 +76,20 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
               </Link>
             </>
           )}
+          <button
+            type="button"
+            onClick={() =>
+              startTransition(async () => {
+                await restartTour();
+                setOpen(false);
+                router.push("/community");
+                router.refresh();
+              })
+            }
+            className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
+          >
+            🧭 Ver el recorrido por la escuela
+          </button>
           <Link href="/about" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
             Acerca de la escuela
           </Link>

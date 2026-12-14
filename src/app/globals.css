@@ -592,3 +592,29 @@ body:has([data-cine]) header [class~="bg-white"] {
   color: revert-layer;
   --tw-ring-color: revert-layer;
 }
+
+/* Recorrido por la escuela: foco sobre la pestaña (todo lo demás en penumbra) y tarjetas que entran con «clac» */
+.tour-hole {
+  box-shadow: 0 0 0 9999px rgba(5, 7, 15, 0.78), 0 0 0 3px #0a84ff, 0 0 28px 6px rgba(10, 132, 255, 0.55);
+  transition: left 0.45s cubic-bezier(0.87, 0, 0.13, 1), top 0.45s cubic-bezier(0.87, 0, 0.13, 1), width 0.45s cubic-bezier(0.87, 0, 0.13, 1);
+}
+.tour-hole::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 20px;
+  border: 2px solid #64b5ff;
+  animation: tour-pulse 1.4s cubic-bezier(0.87, 0, 0.13, 1) infinite;
+}
+@keyframes tour-pulse {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+@keyframes tour-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.tour-in { animation: tour-in 0.45s cubic-bezier(0.87, 0, 0.13, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .tour-hole::after, .tour-in { animation: none; }
+}

@@ -214,7 +214,8 @@ export default async function JuegoPage() {
   const bar = "flex min-h-[52px] items-center justify-between gap-4 rounded-[18px] px-5 py-2.5 text-[15px] ring-1 transition";
   return (
     <GameStage>
-      <VmOverlays unlocks={screens} intros={intros} />
+      {/* Durante el recorrido por la escuela no salen: se ven al terminarlo */}
+      {(user.tour_step ?? 99) >= 99 && <VmOverlays unlocks={screens} intros={intros} />}
       <h1 className="sr-only">La vuelta al mundo</h1>
 
       {goal && <NextGoal goal={goal} total={GOALS.length} />}

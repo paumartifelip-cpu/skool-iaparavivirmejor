@@ -1,0 +1,595 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { GAME_TABS, ICONS, isActive, TABS } from "@/components/layout/NavTabs";
+import { saveTourStep } from "@/lib/community/tour-actions";
+import { haptic, rain, sounds } from "@/lib/core/fx";
+
+/**
+ * Recorrido por la escuela para quien acaba de entrar.
+ * Paso 0: bienvenida. Pasos 1…n: se ilumina una pestaña, el alumno la toca él mismo y una tarjeta le explica,
+ * muy fácil, qué es y qué puede hacer allí. Último paso: a su primera lección (primero se aprende, luego se juega).
+ * Se guarda en la cuenta: si cierra o cambia de móvil, sigue donde lo dejó.
+ */
+
+type Info = {
+  emoji: string;
+  title: string;
+  like: string;
+  items: ReactNode[];
+  tip?: ReactNode;
+};
+
+const ROUTE: [string, string, string][] = [
+  ["👉", "Empieza aquí", "Cómo funciona la escuela. 4 vídeos cortos."],
+  [
+    "🌅",
+    "01 · El Despertar",
+    "Piensa qué quieres en tu vida y para qué te sirve la IA.",
+  ],
+  [
+    "🚀",
+    "02 · Lanza tu marca",
+    "Muéstrate al mundo: tu perfil, tus redes, tu primera publicación.",
+  ],
+  [
+    "🗣️",
+    "03 · El lenguaje del poder",
+    "Aprende a hablar con la IA (ChatGPT y compañía) para que te entienda bien.",
+  ],
+  [
+    "🧪",
+    "04 · El laboratorio creativo",
+    "Crea con IA: imágenes, vídeos, música, webs, apps y automatizaciones.",
+  ],
+  [
+    "💰",
+    "05 · Monetiza y vive libre",
+    "Convierte lo que sabes en dinero y cuida tus ahorros.",
+  ],
+];
+
+function info(href: string, study: boolean): Info[] {
+  switch (href) {
+    case "/community":
+      return [
+        {
+          emoji: "💬",
+          title: "Comunidad",
+          like: "Es la plaza del pueblo: aquí hablamos todos.",
+          items: [
+            "Pau cuenta aquí las novedades de la IA y los avisos importantes.",
+            "Si te atascas, pregunta: te responden Pau y los compañeros.",
+            "Comparte lo que vas consiguiendo: a todos nos anima.",
+          ],
+          tip: (
+            <>
+              El botón <b>«+1 Paúnto»</b> es como un aplauso. Pruébalo: dale uno
+              al post de bienvenida de Pau.
+            </>
+          ),
+        },
+      ];
+    case "/classroom":
+      return [
+        {
+          emoji: "📚",
+          title: "Cursos",
+          like: "Es la biblioteca: aquí está todo lo que vas a aprender.",
+          items: [
+            <>
+              Cada curso es como una <b>serie de televisión</b>: tiene{" "}
+              <b>bloques</b> (como temporadas) y <b>lecciones</b> (como
+              capítulos).
+            </>,
+            "En cada lección ves un vídeo corto o lees un texto.",
+            <>
+              Al acabar, pulsa <b>«Completar» ✓</b>: tu barra de progreso avanza
+              {study ? "" : " y ganas monedas"}.
+            </>,
+            <>
+              Arriba puedes elegir cómo verlo: <b>Cine</b>, <b>Ilustrada</b> o{" "}
+              <b>Plan de estudios</b> (una lista).
+            </>,
+          ],
+        },
+        {
+          emoji: "🧭",
+          title: "Tu camino, en orden",
+          like: "No tienes que verlo todo de golpe. Ve en este orden, a tu ritmo:",
+          items: [],
+          tip: (
+            <>
+              Y además hay muchos cursos extra para cuando quieras (Google,
+              Claude, vídeo, salud, impuestos…) y las clases de cada lunes,
+              grabadas. ¿Tienes una meta concreta? Pulsa{" "}
+              <b>«🧭 Tu ruta personalizada»</b> y te dice qué cursos hacer.
+            </>
+          ),
+        },
+      ];
+    case "/album":
+      return [
+        {
+          emoji: "🃏",
+          title: "Álbum",
+          like: "Es tu colección de cromos, como los de fútbol.",
+          items: [
+            "Cada curso que acabas te da su cromo.",
+            "Cada cromo te da monedas todos los días, aunque no entres.",
+            "Si apruebas el curso entero, el cromo se vuelve dorado y da el doble.",
+          ],
+          tip: "Las monedas se recogen aquí, en el álbum, y sirven para el juego.",
+        },
+      ];
+    case "/juego":
+      return [
+        {
+          emoji: "🎮",
+          title: "Juego",
+          like: "Es el recreo: el premio por aprender.",
+          items: [
+            "Estás en un equipo de color. Entre todos conquistáis países del mapa.",
+            "Para atacar un país respondes preguntas de los cursos: cuanto más aprendes, más aciertas.",
+            "Tienes 3 ataques al día. Con las monedas abres sobres de personajes que te ayudan.",
+          ],
+          tip: (
+            <>
+              <b>Primero aprende, luego juega.</b> El juego te lo irá enseñando
+              paso a paso.
+            </>
+          ),
+        },
+      ];
+    case "/juego/objetivos":
+      return [
+        {
+          emoji: "🎯",
+          title: "Objetivos",
+          like: "Es tu lista de tareas con premio.",
+          items: [
+            <>
+              <b>Primeros pasos</b>: lo que te toca hacer ahora, uno detrás de
+              otro.
+            </>,
+            <>
+              La <b>racha 🔥</b>: entra y aprende un poco cada día para no
+              perderla.
+            </>,
+            "Misiones del día, medallas y un cofre gratis cada pocas horas.",
+          ],
+          tip: "¿No sabes qué hacer? Mira aquí: siempre te dice el siguiente paso.",
+        },
+      ];
+    case "/calendar":
+      return [
+        {
+          emoji: "📅",
+          title: "Calendario",
+          like: "Es la agenda de la escuela.",
+          items: [
+            "Aquí ves las clases en directo con Pau, como la de cada lunes.",
+            "Las horas ya salen en tu hora, estés donde estés.",
+            "Si no puedes ir, la clase queda grabada en Cursos.",
+          ],
+          tip: "Mira cuándo es la próxima clase y apúntatela.",
+        },
+      ];
+    case "/members":
+      return [
+        {
+          emoji: "👥",
+          title: "Miembros",
+          like: "Son tus compañeros de clase.",
+          items: [
+            "Ves quién está en la escuela y quién está conectado ahora.",
+            "En «Mapa» ves de dónde es cada uno.",
+            "Pulsa en alguien para ver su perfil.",
+          ],
+          tip: (
+            <>
+              Pon tu foto y tu ciudad en <b>Mi perfil</b> (toca tu inicial,
+              arriba a la derecha) para que te conozcan.
+            </>
+          ),
+        },
+      ];
+  }
+  return [];
+}
+
+/** Dónde está la pestaña en la pantalla (la del móvil o la del ordenador, la que se vea). */
+function useTabRect(href: string | null) {
+  const [rect, setRect] = useState<DOMRect | null>(null);
+  useEffect(() => {
+    if (!href) return;
+    let id = 0;
+    const tick = () => {
+      const el = Array.from(
+        document.querySelectorAll<HTMLElement>(`[data-tour="${href}"]`),
+      ).find((e) => {
+        const b = e.getBoundingClientRect();
+        return b.width > 0 && b.height > 0;
+      });
+      const b = el?.getBoundingClientRect() ?? null;
+      setRect((prev) =>
+        prev &&
+        b &&
+        prev.x === b.x &&
+        prev.y === b.y &&
+        prev.width === b.width &&
+        prev.height === b.height
+          ? prev
+          : b,
+      );
+      id = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(id);
+  }, [href]);
+  return href ? rect : null;
+}
+
+const primary =
+  "ps-sel rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] hover:bg-[rgb(229,229,234)]";
+const card =
+  "tour-in rounded-[28px] bg-[#0b1020]/[.97] text-white shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] ring-1 ring-white/10 backdrop-blur-xl";
+
+export default function Tour({
+  start,
+  name,
+  studyMode,
+}: {
+  start: number;
+  name: string;
+  studyMode: boolean;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const tabs = studyMode ? TABS.filter((t) => !GAME_TABS.has(t.href)) : TABS;
+  const n = tabs.length;
+  const [step, setStepState] = useState(Math.min(Math.max(0, start), n + 1));
+  const [page, setPage] = useState(0);
+  const [, startSave] = useTransition();
+  const [closed, setClosed] = useState(false);
+
+  function setStep(s: number) {
+    setStepState(s);
+    setPage(0);
+    startSave(() => saveTourStep(s));
+  }
+
+  const tab = step >= 1 && step <= n ? tabs[step - 1] : null;
+  const here = tab ? isActive(tab, pathname) : false;
+  const rect = useTabRect(tab && !here ? tab.href : null);
+  const pages = tab ? info(tab.href, studyMode) : [];
+  const p = pages[page];
+
+  // Al llegar a la pestaña: un «clac»
+  useEffect(() => {
+    if (here) sounds.select();
+  }, [here, step]);
+
+  // El último paso, con confeti
+  useEffect(() => {
+    if (step === n + 1) {
+      sounds.coins();
+      haptic([10, 30, 10]);
+      rain(["🎉", "✨", "📚", "⭐"], 40, 2400);
+    }
+  }, [step, n]);
+
+  function finish(go: string) {
+    sounds.done();
+    setClosed(true);
+    startSave(async () => {
+      await saveTourStep(99);
+      router.push(go);
+      router.refresh();
+    });
+  }
+
+  function skip() {
+    if (
+      confirm(
+        "¿Saltar el recorrido? Puedes verlo cuando quieras tocando tu inicial, arriba a la derecha.",
+      )
+    )
+      finish(pathname);
+  }
+
+  function next() {
+    sounds.tick();
+    if (page < pages.length - 1) setPage(page + 1);
+    else setStep(step + 1);
+  }
+
+  if (closed) return null;
+
+  // ---------- Bienvenida ----------
+  if (step === 0) {
+    return (
+      <div className="fixed inset-0 z-[80] grid place-items-center bg-[#05070f]/80 p-4 backdrop-blur-sm">
+        <div className={`${card} w-full max-w-[460px] p-7 text-center sm:p-9`}>
+          <div className="text-[52px] leading-none">👋</div>
+          <h2 className="mt-4 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
+            ¡Hola, {name.split(" ")[0]}!
+          </h2>
+          <p className="mt-3 text-[17px] leading-snug text-white/75">
+            Antes de nada, te enseño la escuela. Tarda{" "}
+            <b className="text-white">2 minutos</b>. Tiene {n} pestañas, como
+            las habitaciones de una casa:
+          </p>
+          <div
+            className={`mt-6 grid gap-2 ${n > 4 ? "grid-cols-4" : "grid-cols-4"}`}
+          >
+            {tabs.map((t, i) => (
+              <div
+                key={t.href}
+                className="flex flex-col items-center gap-1 rounded-2xl bg-white/[.06] px-1 py-3 text-white/85 ring-1 ring-white/10"
+              >
+                {ICONS[t.href]}
+                <span className="text-[11.5px] font-medium">
+                  {i + 1}. {t.label}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-5 text-[15px] text-white/60">
+            Tú mismo irás tocando cada una. Yo te digo para qué sirve.
+          </p>
+          <button
+            onClick={() => {
+              sounds.select();
+              setStep(1);
+            }}
+            className={`${primary} mt-6 w-full py-4 text-[17px]`}
+            autoFocus
+          >
+            Empezamos →
+          </button>
+          <button
+            onClick={skip}
+            className="mt-4 text-[14px] text-white/45 hover:text-white/80"
+          >
+            Ya la conozco, saltar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- Final ----------
+  if (step > n) {
+    return (
+      <div className="fixed inset-0 z-[80] grid place-items-center bg-[#05070f]/80 p-4 backdrop-blur-sm">
+        <div className={`${card} w-full max-w-[460px] p-7 text-center sm:p-9`}>
+          <div className="text-[56px] leading-none">🎉</div>
+          <h2 className="mt-4 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
+            ¡Ya conoces la escuela!
+          </h2>
+          <p className="mt-3 text-[17px] leading-snug text-white/75">
+            Ahora, tu primer paso de verdad: la primera lección de{" "}
+            <b className="text-white">«Empieza aquí»</b>. Son 4 vídeos cortos.
+          </p>
+          <button
+            onClick={() => finish("/classroom")}
+            className={`${primary} mt-7 w-full py-4 text-[17px]`}
+            autoFocus
+          >
+            Ver mi primera lección →
+          </button>
+          <button
+            onClick={() => setStep(1)}
+            className="mt-4 text-[14px] text-white/50 hover:text-white/80"
+          >
+            Repetir el recorrido
+          </button>
+          <p className="mt-4 text-[13px] text-white/40">
+            Puedes volver a verlo cuando quieras tocando tu inicial, arriba a la
+            derecha.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!tab) return null;
+  const counter = (
+    <div className="flex items-center gap-2">
+      <span className="text-[12px] font-semibold uppercase tracking-[.14em] text-[#64b5ff]">
+        Paso {step} de {n}
+      </span>
+      <span className="flex gap-1">
+        {tabs.map((t, i) => (
+          <span
+            key={t.href}
+            className={`h-1.5 rounded-full ${i + 1 < step ? "w-1.5 bg-[#64b5ff]" : i + 1 === step ? "w-4 bg-white" : "w-1.5 bg-white/25"}`}
+          />
+        ))}
+      </span>
+    </div>
+  );
+
+  // ---------- Toca la pestaña ----------
+  if (!here) {
+    const vh = typeof window === "undefined" ? 800 : window.innerHeight;
+    const vw = typeof window === "undefined" ? 400 : window.innerWidth;
+    const below = rect ? rect.top < vh / 2 : false;
+    const w = Math.min(360, vw - 24);
+    const left = rect
+      ? Math.min(Math.max(12, rect.left + rect.width / 2 - w / 2), vw - w - 12)
+      : (vw - w) / 2;
+    const go = () => {
+      sounds.select();
+      haptic(10);
+      router.push(tab.href);
+    };
+    return (
+      <div className="fixed inset-0 z-[80]" onClick={() => sounds.tick()}>
+        {rect ? (
+          <button
+            aria-label={`Abrir ${tab.label}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              go();
+            }}
+            className="tour-hole absolute rounded-2xl"
+            style={{
+              left: rect.left - 6,
+              top: rect.top - 6,
+              width: rect.width + 12,
+              height: rect.height + 12,
+            }}
+          />
+        ) : (
+          <div className="absolute inset-0 bg-[#05070f]/75" />
+        )}
+        <div
+          className={`${card} absolute p-5`}
+          style={{
+            width: w,
+            left,
+            ...(rect
+              ? below
+                ? { top: rect.bottom + 20 }
+                : { bottom: vh - rect.top + 20 }
+              : { top: "35%" }),
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {counter}
+          <p className="mt-3 text-[21px] font-semibold leading-snug">
+            {step === 1 ? "Empezamos por la " : "Ahora, "}
+            <span className="text-[#64b5ff]">{tab.label}</span>.
+          </p>
+          <p className="mt-1 text-[16px] text-white/70">
+            Tócala tú {rect ? (below ? "arriba ☝️" : "abajo 👇") : ""}
+          </p>
+          {!rect && (
+            <button onClick={go} className={`${primary} mt-4 w-full`}>
+              Ir a {tab.label} →
+            </button>
+          )}
+          <div className="mt-4 flex items-center justify-between text-[13px]">
+            {step > 1 ? (
+              <button
+                onClick={() => setStep(step - 1)}
+                className="text-white/50 hover:text-white"
+              >
+                ‹ Atrás
+              </button>
+            ) : (
+              <span />
+            )}
+            <button
+              onClick={skip}
+              className="text-white/40 hover:text-white/80"
+            >
+              Saltar recorrido
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- Qué es esta pestaña ----------
+  const isRoute = tab.href === "/classroom" && page === 1;
+  return (
+    <div
+      key={`${step}-${page}`}
+      className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-[80] flex ${isRoute ? "max-h-[76vh]" : "max-h-[64vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[430px] md:max-h-[80vh]`}
+    >
+      {/* El texto se desplaza dentro; los botones de abajo siempre se ven */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-1 pt-5 md:px-6 md:pt-6">
+        {counter}
+        <div className="mt-3 flex items-center gap-3">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/[.08] text-[28px] ring-1 ring-white/10">
+            {p.emoji}
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.01em]">
+              {p.title}
+            </h2>
+            {pages.length > 1 && (
+              <p className="text-[12px] text-white/45">
+                {page + 1} de {pages.length}
+              </p>
+            )}
+          </div>
+        </div>
+        <p className="mt-3 text-[16.5px] font-medium leading-snug text-white">
+          {p.like}
+        </p>
+        {isRoute ? (
+          <ol className="mt-3 space-y-1">
+            {ROUTE.map(([e, t, d], i) => (
+              <li
+                key={t}
+                className="flex items-center gap-3 rounded-2xl bg-white/[.05] px-3 py-2 ring-1 ring-white/[.07]"
+              >
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0a72ef] text-[12.5px] font-bold">
+                  {i === 0 ? "0" : i}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[14.5px] font-semibold leading-tight">
+                    {e} {t}
+                  </span>
+                  <span className="block text-[12.5px] leading-snug text-white/60">
+                    {d}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {p.items.map((it, i) => (
+              <li
+                key={i}
+                className="flex gap-2.5 text-[15px] leading-snug text-white/80"
+              >
+                <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#64b5ff]" />
+                <span>{it}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {p.tip && (
+          <p className="mt-4 rounded-2xl bg-[#0a72ef]/15 px-4 py-3 text-[14.5px] leading-snug text-white/85 ring-1 ring-[#0a72ef]/30">
+            👉 {p.tip}
+          </p>
+        )}
+      </div>
+      <div className="shrink-0 border-t border-white/[.07] px-5 pb-3 pt-3 md:px-6">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => {
+              sounds.tick();
+              if (page > 0) setPage(page - 1);
+              else setStep(step - 1);
+            }}
+            className="ps-sel rounded-full px-4 py-3 text-[15px] text-white/60 ring-1 ring-white/15 hover:text-white"
+          >
+            ‹
+          </button>
+          <button onClick={next} className={`${primary} flex-1`}>
+            {page < pages.length - 1
+              ? "Seguir →"
+              : step === n
+                ? "Terminar →"
+                : `Siguiente: ${tabs[step].label} →`}
+          </button>
+        </div>
+        <button
+          onClick={skip}
+          className="mt-2 block w-full text-center text-[13px] text-white/35 hover:text-white/70"
+        >
+          Saltar recorrido
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -49,7 +49,8 @@ export default async function PersonajesPage() {
     });
   return (
     <div className="space-y-5">
-      <VmOverlays unlocks={[]} intros={intros} />
+      {/* Durante el recorrido por la escuela no salen: se ven al terminarlo */}
+      {(user.tour_step ?? 99) >= 99 && <VmOverlays unlocks={[]} intros={intros} />}
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-[30px] font-semibold leading-none tracking-[-0.03em] sm:text-[36px]">Tus personajes</h1>
         <p className="text-[14px] text-white/60">

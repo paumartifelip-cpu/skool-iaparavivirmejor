@@ -9,6 +9,7 @@ import ProfileSaver from "@/components/layout/ProfileSaver";
 import Preload from "@/components/ui/Preload";
 import EmbedResizer from "@/components/ui/EmbedResizer";
 import GameNotices from "@/components/game/GameNotices";
+import Tour from "@/components/layout/Tour";
 import { checkAchievements, pendingCelebrations } from "@/lib/rewards/achievements";
 import { requireUser, type User } from "@/lib/auth/auth";
 import { touchUser } from "@/lib/community/social";
@@ -56,6 +57,8 @@ export default async function MainLayout({ children }: { children: React.ReactNo
     if (!mode) redirect("/elige");
   }
   const studyMode = mode === "master";
+  // Recorrido por la escuela: mientras dura, no salen avisos ni celebraciones (llegan al terminarlo)
+  const touring = (user.tour_step ?? 99) < 99;
   if (studyMode) defer(() => touchUser(user.id));
   return (
     <>
@@ -70,7 +73,8 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       <InstallAppBanner />
       <ProfileSaver email={user.email} name={user.name} avatar={user.avatar} />
       {/* En Master no salen avisos del juego ni celebraciones. */}
-      {!studyMode && (
+      {touring && <Tour start={user.tour_step ?? 0} name={user.name} studyMode={studyMode} />}
+      {!studyMode && !touring && (
         <Suspense fallback={null}>
           <LayoutActivity user={user} />
         </Suspense>

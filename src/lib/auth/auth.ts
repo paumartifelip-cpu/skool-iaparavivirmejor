@@ -32,6 +32,8 @@ export type User = {
   /** Objetivo de la ruta y modo Aventura/Master: vienen con la sesión para no preguntarlos en cada página. */
   goal?: string | null;
   view_mode?: string | null;
+  /** Recorrido por la escuela: 0 sin empezar … 99 hecho */
+  tour_step?: number | null;
 };
 
 /** Con estos estados de Stripe se entra («past_due»: el cobro ha fallado y Stripe lo reintenta, aún no se corta). */
@@ -92,7 +94,7 @@ export async function userFromToken(token: string | undefined): Promise<User | n
   const hashed = hashToken(token);
   const row = await db
       .prepare(
-        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, u.frame, u.access, u.sub_status, u.goal, u.view_mode, s.expires_at, s.last_used_at
+        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, u.frame, u.access, u.sub_status, u.goal, u.view_mode, u.tour_step, s.expires_at, s.last_used_at
        FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?`
       )
       .get(hashed) as (User & { expires_at: string; last_used_at: string | null }) | undefined;
