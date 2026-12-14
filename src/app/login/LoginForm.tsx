@@ -87,8 +87,6 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
               type="button"
               autoFocus={i === 0}
               onClick={() => choose(p.email)}
-              onMouseEnter={() => sounds.pop()}
-              onFocus={() => sounds.pop()}
               className="ps-group flex w-[150px] flex-col items-center gap-4 outline-none"
             >
               <span className="ps-sel rounded-full shadow-[0_14px_40px_-14px_rgba(0,0,0,.7)]">
@@ -100,8 +98,6 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
           <button
             type="button"
             onClick={() => choose("nuevo")}
-            onMouseEnter={() => sounds.pop()}
-            onFocus={() => sounds.pop()}
             className="ps-group flex w-[150px] flex-col items-center gap-4 outline-none"
           >
             <span className="ps-sel grid h-[132px] w-[132px] place-items-center rounded-full bg-white/[.07] text-[56px] font-light text-white/60 shadow-[0_12px_40px_-14px_rgba(0,0,0,.7)] ring-1 ring-white/15">+</span>
@@ -181,7 +177,6 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
       )}
       <button
         disabled={pending}
-        onMouseEnter={() => sounds.pop()}
         className="ps-sel ps-big mt-6 w-full rounded-full bg-[#0a72ef] py-4 text-[17px] font-semibold text-white transition hover:bg-[#1f84ff] disabled:opacity-60"
       >
         {pending ? "Entrando…" : "Entrar"}

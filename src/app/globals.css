@@ -424,6 +424,13 @@ body:has([data-cine]) header [class~="bg-white"] {
 .ps-group:focus-visible { outline: none; }
 .ps-sel.ps-big:hover, .ps-sel.ps-big:focus-visible { transform: scale(1.02); }
 @media (prefers-reduced-motion: reduce) { .ps-sel { transition: none; } }
+/* Tarjetas que van una al lado de otra (planes de pago): se marcan sin crecer, así el borde azul de una
+   nunca se monta encima de la de al lado */
+.ps-sel.ps-flat:hover, .ps-sel.ps-flat:focus-visible, .ps-sel.ps-flat[data-on="true"] { transform: none; outline-offset: 3px; }
+/* Entrada (portada, login, pago): cada pantalla aparece con un «clac» suave en vez de saltar de golpe */
+@keyframes entry-in { from { opacity: 0; transform: translateY(14px); } }
+.entry-in { animation: entry-in 0.45s cubic-bezier(0.87, 0, 0.13, 1) both; }
+@media (prefers-reduced-motion: reduce) { .entry-in { animation: none; } }
 /* Filas (vista clásica): crecen poco, que son anchas */
 .game-tile.tile-row:hover, .game-tile.tile-row:focus-visible, .game-tile.tile-row[data-on="true"] { transform: scale(1.015); outline-offset: 2px; }
 

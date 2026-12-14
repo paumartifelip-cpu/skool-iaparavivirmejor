@@ -141,6 +141,13 @@ export const sounds = {
     [784, 988, 1175, 1568].forEach((f) => note(f, 0.5, 1.1, 0.035, "triangle"));
     [1319, 1568, 1976, 2093, 2637].forEach((f, i) => note(f, 0.7 + i * 0.07, 0.18, 0.03, "square"));
   },
+  /** «Tic» muy suave al pasar por algo que se puede elegir (estilo consola). */
+  tick: () => note(1760, 0, 0.05, 0.018),
+  /** «Clac» al pulsar: dos notas cortas que suben. */
+  select: () => {
+    note(988, 0, 0.07, 0.04, "triangle");
+    note(1480, 0.045, 0.11, 0.035, "triangle");
+  },
   /** «Pop» al dar me gusta. */
   pop: () => {
     note(880, 0, 0.09, 0.05);

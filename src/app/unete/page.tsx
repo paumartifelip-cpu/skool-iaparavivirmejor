@@ -23,23 +23,22 @@ export default async function JoinPage() {
   const media = c.about_media;
   const isImage = !!media && /\.(png|jpe?g|webp|gif|avif)$/i.test(media);
   const isVideo = !!media && !isImage && !!toEmbed(media);
-  const art = isImage ? media : c.avatar;
 
   return (
     <ConsoleBackdrop
       name={c.name}
-      avatar={c.avatar}
-      art={art}
+      cover="full"
       right={
         <Link href="/login" className="hidden rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/15 backdrop-blur hover:bg-white/15 sm:block">
           Ya soy alumno · Entrar
         </Link>
       }
     >
-      <section className="mx-auto flex w-full max-w-[1200px] flex-1 items-end px-6 pb-16 pt-[34vh] sm:px-10 md:items-center md:pt-10">
+      <section className="mx-auto flex w-full max-w-[1200px] flex-1 items-end px-6 pb-12 pt-[18vh] sm:px-10 md:items-center md:pt-10">
         <div className="max-w-[680px]">
           <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/55">
-            Comunidad privada · {s.members} {s.members === 1 ? "miembro" : "miembros"}
+            {/* El número de alumnos solo se enseña cuando ya es grande (con pocos, resta en vez de sumar) */}
+            Escuela privada{s.members >= 50 ? ` · ${s.members} alumnos` : ""}
           </p>
           <h1 className="mt-4 text-[44px] font-semibold leading-[1] tracking-[-0.04em] [text-shadow:0_4px_30px_rgba(0,0,0,.5)] sm:text-[68px]">
             {c.name}
@@ -47,7 +46,7 @@ export default async function JoinPage() {
           {c.description && <p className="mt-5 text-[19px] leading-snug text-white/80 sm:text-[21px]">{c.description}</p>}
           {/* La pregunta de entrada, clara: ¿ya eres alumno o todavía no? */}
           <p className="mt-9 text-[15px] font-medium text-white/70">¿Ya eres alumno de la escuela?</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid gap-5 sm:grid-cols-2">
             <Link
               href="/login"
               autoFocus

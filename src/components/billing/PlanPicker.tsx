@@ -15,7 +15,7 @@ export default function PlanPicker({ plans, value, onChange }: { plans: PlanView
   const yearly = plans.find((p) => p.plan === "anual");
   const saving = monthly && yearly ? monthly.amount * 12 - yearly.amount : 0;
   return (
-    <div role="radiogroup" aria-label="Elige tu plan" className="grid gap-3 sm:grid-cols-2">
+    <div role="radiogroup" aria-label="Elige tu plan" className="grid gap-5 sm:grid-cols-2">
       {[monthly, yearly].filter((p): p is PlanView => !!p).map((p) => {
         const on = value === p.plan;
         return (
@@ -26,7 +26,7 @@ export default function PlanPicker({ plans, value, onChange }: { plans: PlanView
             aria-checked={on}
             data-on={on}
             onClick={() => onChange(p.plan)}
-            className={`ps-sel relative rounded-3xl p-5 text-left transition ${on ? "bg-[rgb(255,255,255)] text-[#0a0d1c]" : "bg-white/[.07] text-white ring-1 ring-white/15 hover:bg-white/[.11]"}`}
+            className={`ps-sel ps-flat relative rounded-3xl p-5 text-left transition ${on ? "bg-[rgb(255,255,255)] text-[#0a0d1c]" : "bg-white/[.07] text-white ring-1 ring-white/15 hover:bg-white/[.11]"}`}
           >
             <span className="flex items-center justify-between gap-2">
               <span className="text-[15px] font-semibold uppercase tracking-[.12em] opacity-70">{p.plan === "mensual" ? "Mensual" : "Anual"}</span>
