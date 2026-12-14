@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 23;
+export const SCHEMA_VERSION = 24;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -58,6 +58,34 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS email_alerts BIGINT NOT NULL DEFAULT 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS active_cards TEXT;
 -- Cómo quiere ver la escuela: aventura (con juego) o master (solo estudio). NULL = todavía no lo ha elegido.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS view_mode TEXT;
+-- Membresía (Stripe). access: «libre» (cuentas de antes, invitaciones y las que da Pau) o «pago» (entra mientras pague).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS access TEXT NOT NULL DEFAULT 'libre';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sub_id TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sub_status TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sub_plan TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sub_until TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sub_cancel BIGINT NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS idx_users_stripe_customer ON users(stripe_customer);
+-- Cada pago empezado en la web: quién es, con qué contraseña entrará y si ya ha entrado con él.
+CREATE TABLE IF NOT EXISTS stripe_checkouts (
+  session_id TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  name TEXT NOT NULL,
+  password_hash TEXT,
+  plan TEXT NOT NULL,
+  user_id TEXT,
+  created_user BIGINT NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT datetime('now'),
+  completed_at TEXT,
+  login_used_at TEXT
+);
+-- Avisos de Stripe ya procesados (Stripe puede mandar el mismo dos veces).
+CREATE TABLE IF NOT EXISTS stripe_events (
+  id TEXT PRIMARY KEY,
+  type TEXT NOT NULL,
+  at TEXT NOT NULL DEFAULT datetime('now')
+);
 CREATE TABLE IF NOT EXISTS sessions (
   token TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,

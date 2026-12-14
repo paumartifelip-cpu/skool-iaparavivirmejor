@@ -26,7 +26,15 @@ export type User = {
   bio: string | null;
   /** Marco del avatar (tienda del juego). Viene con la sesión para no preguntarlo otra vez en la cabecera. */
   frame?: string | null;
+  /** Membresía: «libre» (entra siempre) o «pago» (entra mientras su suscripción de Stripe esté activa). */
+  access?: string | null;
+  sub_status?: string | null;
 };
+
+/** Con estos estados de Stripe se entra («past_due»: el cobro ha fallado y Stripe lo reintenta, aún no se corta). */
+const ACTIVE_SUB = new Set(["active", "trialing", "past_due"]);
+export const canEnter = (u: Pick<User, "role" | "access" | "sub_status">) =>
+  u.role === "admin" || u.access !== "pago" || (!!u.sub_status && ACTIVE_SUB.has(u.sub_status));
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
@@ -81,7 +89,7 @@ export async function userFromToken(token: string | undefined): Promise<User | n
   const hashed = hashToken(token);
   const row = await db
       .prepare(
-        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, u.frame, s.expires_at, s.last_used_at
+        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, u.frame, u.access, u.sub_status, s.expires_at, s.last_used_at
        FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?`
       )
       .get(hashed) as (User & { expires_at: string; last_used_at: string | null }) | undefined;
@@ -153,6 +161,8 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
 export async function requireUser(): Promise<User> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  // Quien entra pagando y ha dejado de pagar va a «Mi suscripción» (desde ahí renueva en un clic)
+  if (!canEnter(user)) redirect("/suscripcion");
   await noteAction(user.id);
   return user;
 }

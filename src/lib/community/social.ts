@@ -201,6 +201,12 @@ export async function memberEmails(): Promise<Map<string, string>> {
   return new Map(rows.map((r) => [r.id, r.email]));
 }
 
+/** Cómo entra cada miembro (solo para el admin): «libre», o de pago con su plan y estado de Stripe. */
+export async function memberBilling(): Promise<Map<string, { access: string; status: string | null; plan: string | null }>> {
+  const rows = (await db.prepare("SELECT id, access, sub_status, sub_plan FROM users").all()) as { id: string; access: string; sub_status: string | null; sub_plan: string | null }[];
+  return new Map(rows.map((r) => [r.id, { access: r.access, status: r.sub_status, plan: r.sub_plan }]));
+}
+
 export async function listMembers(): Promise<Member[]> {
   return await db.prepare(`SELECT ${MEMBER_SELECT} FROM users u ORDER BY u.role = 'admin' DESC, u.created_at`).all() as Member[];
 }

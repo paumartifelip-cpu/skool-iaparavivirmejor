@@ -1,0 +1,142 @@
+import "server-only";
+import { audit } from "@/lib/auth/audit";
+import { db, newId, tx } from "@/lib/core/db";
+import { planOfPrice, stripe, type Plan } from "@/lib/billing/stripe";
+
+/**
+ * La membresía de cada alumno según Stripe. La verdad siempre la tiene Stripe: cada aviso vuelve a leer la
+ * suscripción entera (así da igual el orden en que lleguen los avisos o si llega alguno repetido).
+ */
+
+/** Con estos estados se entra. «past_due» = el cobro ha fallado y Stripe lo está reintentando: no se corta todavía. */
+export const ACTIVE = new Set(["active", "trialing", "past_due"]);
+export const isActiveStatus = (s: string | null | undefined) => !!s && ACTIVE.has(s);
+
+
+type StripeSub = {
+  id: string;
+  status: string;
+  customer: string | { id: string };
+  cancel_at_period_end: boolean;
+  current_period_end?: number;
+  metadata?: Record<string, string>;
+  items: { data: { price: { id: string }; current_period_end?: number }[] };
+};
+type StripeCheckout = {
+  id: string;
+  status: string;
+  payment_status: string;
+  mode: string;
+  customer: string | { id: string } | null;
+  subscription: string | StripeSub | null;
+  customer_details?: { email?: string | null; name?: string | null } | null;
+  metadata?: Record<string, string>;
+};
+
+const idOf = (x: string | { id: string } | null | undefined) => (typeof x === "string" ? x : (x?.id ?? null));
+const iso = (sec?: number) => (sec ? new Date(sec * 1000).toISOString().slice(0, 19).replace("T", " ") : null);
+
+/** Guarda el estado de una suscripción en la cuenta del alumno (buscado por cliente de Stripe o por la marca de la web). */
+export async function applySubscription(sub: StripeSub, userIdHint?: string | null): Promise<string | null> {
+  const customer = idOf(sub.customer);
+  const byMeta = sub.metadata?.user_id || userIdHint || null;
+  const row = ((byMeta && (await db.prepare("SELECT id, sub_id FROM users WHERE id = ?").get(byMeta))) ||
+    (customer && (await db.prepare("SELECT id, sub_id FROM users WHERE stripe_customer = ?").get(customer)))) as { id: string; sub_id: string | null } | undefined;
+  if (!row) return null;
+  // Si el alumno tiene otra suscripción activa más nueva, una vieja que se cancela no le quita el acceso
+  if (row.sub_id && row.sub_id !== sub.id && !isActiveStatus(sub.status)) {
+    const cur = (await db.prepare("SELECT sub_status FROM users WHERE id = ?").get(row.id)) as { sub_status: string | null };
+    if (isActiveStatus(cur.sub_status)) return row.id;
+  }
+  const item = sub.items?.data?.[0];
+  const plan: Plan | null = await planOfPrice(item?.price?.id);
+  await db
+    .prepare(
+      `UPDATE users SET access = 'pago', stripe_customer = COALESCE(?, stripe_customer), sub_id = ?, sub_status = ?,
+         sub_plan = COALESCE(?, sub_plan), sub_until = ?, sub_cancel = ? WHERE id = ?`,
+    )
+    .run(customer, sub.id, sub.status, plan, iso(item?.current_period_end ?? sub.current_period_end), sub.cancel_at_period_end ? 1 : 0, row.id);
+  return row.id;
+}
+
+/** Vuelve a leer una suscripción en Stripe y la guarda. */
+export async function refreshSubscription(subId: string, userIdHint?: string | null) {
+  const sub = await stripe<StripeSub>("GET", `/v1/subscriptions/${encodeURIComponent(subId)}`);
+  return applySubscription(sub, userIdHint);
+}
+
+/**
+ * Un pago terminado: crea la cuenta (con el nombre y la contraseña que puso en la web) o la encuentra, y le
+ * activa la membresía. Se puede llamar varias veces (aviso de Stripe y vuelta del alumno): solo hace el trabajo una vez.
+ * Devuelve la cuenta y si la ha creado este pago (solo entonces se puede entrar directamente).
+ */
+export async function completeCheckout(sessionId: string): Promise<{ userId: string; created: boolean } | null> {
+  const cs = await stripe<StripeCheckout>("GET", `/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, { expand: ["subscription"] });
+  if (cs.mode !== "subscription" || cs.status !== "complete" || (cs.payment_status !== "paid" && cs.payment_status !== "no_payment_required")) return null;
+
+  const userId = await tx(async () => {
+    const pending = (await db.prepare("SELECT * FROM stripe_checkouts WHERE session_id = ?").get(cs.id)) as
+      | { email: string; name: string; password_hash: string | null; user_id: string | null; created_user: number }
+      | undefined;
+    if (pending?.user_id) return { userId: pending.user_id, created: !!pending.created_user, fresh: false };
+
+    const email = (pending?.email || cs.customer_details?.email || "").trim().toLowerCase();
+    const name = (pending?.name || cs.metadata?.name || cs.customer_details?.name || email.split("@")[0] || "Alumno").slice(0, 80);
+    const metaUser = cs.metadata?.user_id || null;
+    let found = ((metaUser && (await db.prepare("SELECT id FROM users WHERE id = ?").get(metaUser))) ||
+      (email && (await db.prepare("SELECT id FROM users WHERE email = ?").get(email)))) as { id: string } | undefined;
+    let created = false;
+    if (!found) {
+      if (!email) return null;
+      const id = newId();
+      // Sin contraseña elegida (no debería pasar): una imposible; entrará con «Enlace para entrar».
+      await db
+        .prepare("INSERT INTO users (id, email, name, password_hash, role, access) VALUES (?, ?, ?, ?, 'member', 'pago')")
+        .run(id, email, name, pending?.password_hash || `!sin-clave-${newId()}`);
+      found = { id };
+      created = true;
+    }
+    await db
+      .prepare("UPDATE users SET access = 'pago', stripe_customer = COALESCE(?, stripe_customer) WHERE id = ?")
+      .run(idOf(cs.customer), found.id);
+    if (pending)
+      await db
+        .prepare("UPDATE stripe_checkouts SET user_id = ?, created_user = ?, completed_at = datetime('now'), password_hash = NULL WHERE session_id = ?")
+        .run(found.id, created ? 1 : 0, cs.id);
+    else
+      await db
+        .prepare("INSERT INTO stripe_checkouts (session_id, email, name, plan, user_id, created_user, completed_at) VALUES (?, ?, ?, ?, ?, ?, datetime('now')) ON CONFLICT DO NOTHING")
+        .run(cs.id, email, name, cs.metadata?.plan === "anual" ? "anual" : "mensual", found.id, created ? 1 : 0);
+    return { userId: found.id, created, fresh: true };
+  }, "checkout:" + cs.id);
+  if (!userId) return null;
+
+  if (cs.subscription) {
+    if (typeof cs.subscription === "string") await refreshSubscription(cs.subscription, userId.userId);
+    else await applySubscription(cs.subscription, userId.userId);
+  }
+  if (userId.fresh) await audit(userId.userId, userId.created ? "alta-con-pago" : "pago-membresia", cs.id);
+  return { userId: userId.userId, created: userId.created };
+}
+
+export type Membership = {
+  access: "libre" | "pago";
+  status: string | null;
+  plan: string | null;
+  until: string | null;
+  cancel: boolean;
+  customer: string | null;
+};
+export async function membershipOf(userId: string): Promise<Membership> {
+  const r = (await db.prepare("SELECT access, sub_status, sub_plan, sub_until, sub_cancel, stripe_customer FROM users WHERE id = ?").get(userId)) as
+    | { access: string; sub_status: string | null; sub_plan: string | null; sub_until: string | null; sub_cancel: number; stripe_customer: string | null }
+    | undefined;
+  return {
+    access: r?.access === "pago" ? "pago" : "libre",
+    status: r?.sub_status ?? null,
+    plan: r?.sub_plan ?? null,
+    until: r?.sub_until ?? null,
+    cancel: !!r?.sub_cancel,
+    customer: r?.stripe_customer ?? null,
+  };
+}

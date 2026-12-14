@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import Avatar from "@/components/ui/Avatar";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
-import { addMember, memberLoginLink, removeMember, resetMemberPassword, setRole } from "@/lib/core/client-actions";
+import { addMember, memberLoginLink, removeMember, resetMemberPassword, setMemberAccess, setRole } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 
 export type MemberView = {
   id: string;
   name: string;
   email: string | null;
+  /** Solo para el admin: cómo entra (libre o de pago, con su plan y estado en Stripe). */
+  pay?: { access: string; status: string | null; plan: string | null } | null;
   role: string;
   avatar: string | null;
   bio: string | null;
@@ -220,6 +222,7 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
         <span className="mt-1 block truncate text-[12px] text-mute">
           {m.online ? <span className="text-[#16a34a]">● En línea</span> : m.location ? `📍 ${m.location}` : m.seen ? `Activo ${m.seen}` : `Desde el ${m.joined}`}
         </span>
+        {isAdmin && m.pay && m.role !== "admin" && <PayBadge pay={m.pay} />}
       </Link>
       {isAdmin && !isMe && (
         <div className="absolute right-2 top-2">
@@ -234,6 +237,19 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
               >
                 {m.role === "admin" ? "Quitar de admin" : "Hacer admin"}
               </button>
+              {m.role !== "admin" && m.pay && (
+                <button
+                  className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
+                  onClick={() => {
+                    setMenu(false);
+                    const toFree = m.pay!.access === "pago";
+                    if (confirm(toFree ? `¿Dar acceso libre a ${m.name}? Entrará siempre, pague o no.` : `¿Quitar el acceso libre a ${m.name}? Solo entrará mientras tenga la suscripción pagada.`))
+                      run(() => setMemberAccess(m.id, toFree ? "libre" : "pago"));
+                  }}
+                >
+                  {m.pay.access === "pago" ? "🎁 Dar acceso libre" : "💳 Quitar acceso libre"}
+                </button>
+              )}
               {m.role !== "admin" && (
                 <button
                   className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
@@ -384,5 +400,21 @@ function AddMember({ onClose }: { onClose: () => void }) {
         </form>
       )}
     </Modal>
+  );
+}
+
+const STATUS: Record<string, string> = { active: "", trialing: "prueba", past_due: "cobro fallido", canceled: "cancelada", unpaid: "sin pagar", incomplete: "pago a medias", incomplete_expired: "pago caducado", paused: "en pausa" };
+
+/** Solo para el admin: quién paga, con qué plan, y a quién se le ha cortado. */
+function PayBadge({ pay }: { pay: { access: string; status: string | null; plan: string | null } }) {
+  if (pay.access !== "pago") return <span className="mt-2 inline-block rounded-full bg-[#34c759]/12 px-2.5 py-0.5 text-[12px] font-semibold text-[#1e7d3a]">🎁 Acceso libre</span>;
+  const ok = pay.status === "active" || pay.status === "trialing" || pay.status === "past_due";
+  const plan = pay.plan === "anual" ? "Anual" : pay.plan === "mensual" ? "Mensual" : "Pago";
+  const st = STATUS[pay.status ?? ""] ?? pay.status ?? "sin suscripción";
+  return (
+    <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${ok ? (pay.status === "past_due" ? "bg-[#ff9f0a]/15 text-[#a35a00]" : "bg-[#0a84ff]/10 text-[#0060c7]") : "bg-[#ff3b30]/10 text-[#c62828]"}`}>
+      💳 {plan}
+      {st ? ` · ${st}` : ""}
+    </span>
   );
 }

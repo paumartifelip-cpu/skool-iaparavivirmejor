@@ -66,8 +66,8 @@ export default async function JoinPage() {
             >
               <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(160deg,#34c759,#0a8f3c)] text-[24px] font-light">+</span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[19px] font-semibold leading-tight">Todavía no soy alumno</span>
-                <span className="mt-0.5 block text-[14px] text-white/65">Pide tu plaza en un minuto</span>
+                <span className="block text-[19px] font-semibold leading-tight">Quiero hacerme alumno</span>
+                <span className="mt-0.5 block text-[14px] text-white/65">Desde $59 al mes · Cancelas cuando quieras</span>
               </span>
               <span aria-hidden className="text-[22px] text-white/70 transition group-hover:translate-x-0.5">›</span>
             </Link>

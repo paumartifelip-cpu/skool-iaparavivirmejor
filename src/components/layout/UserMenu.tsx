@@ -62,6 +62,9 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
           <Link href="/perfil" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
             Mi perfil
           </Link>
+          <Link href="/suscripcion" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+            Mi suscripción
+          </Link>
           {!study && (
             <>
               <Link href="/juego/objetivos/logros" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">

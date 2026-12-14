@@ -6,6 +6,7 @@ import { LEGAL } from "@/lib/legal";
 
 const DOCS = {
   aviso: "Aviso legal",
+  condiciones: "Condiciones de la suscripción",
   privacidad: "Política de privacidad",
   cookies: "Política de cookies",
 } as const;
@@ -78,6 +79,43 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
           </>
         )}
 
+        {doc === "condiciones" && (
+          <>
+            <H>Qué contratas</H>
+            <P>
+              Una suscripción a {site}: acceso a todos los cursos, a las clases en directo y sus grabaciones, a la comunidad y al juego, mientras la
+              suscripción esté activa. El contenido va creciendo y puede cambiar con el tiempo.
+            </P>
+            <H>Precio y cobro</H>
+            <P>
+              El precio es el que ves al apuntarte (mensual o anual), con los impuestos que correspondan. Se cobra por adelantado con tarjeta a través de
+              Stripe, y se renueva sola cada mes o cada año, el mismo día en que te apuntaste, hasta que la canceles. Stripe te manda el recibo por email.
+            </P>
+            <H>Cancelar</H>
+            <P>
+              Puedes cancelar cuando quieras desde tu foto → «Mi suscripción» → «Gestionar mi suscripción», en dos clics y sin dar explicaciones. Sigues
+              teniendo acceso hasta el final del periodo que ya has pagado y no se te vuelve a cobrar. Lo ya pagado no se devuelve por los días que
+              queden.
+            </P>
+            <H>Desistimiento</H>
+            <P>
+              Como el acceso a los cursos es inmediato, al apuntarte pides expresamente empezar ya y aceptas que, por eso, no se aplica el derecho de
+              desistimiento de 14 días (art. 103.m de la Ley General para la Defensa de los Consumidores y Usuarios).
+            </P>
+            <H>Si un cobro falla</H>
+            <P>
+              Stripe lo vuelve a intentar durante unos días y te avisa. Mientras tanto sigues entrando. Si al final no se puede cobrar, la suscripción se
+              para y, cuando vuelvas a suscribirte, tu progreso, tus personajes y tu colección siguen ahí.
+            </P>
+            <H>Cambios de precio</H>
+            <P>Si el precio cambia, te avisamos antes de que afecte a tu suscripción, y puedes cancelar si no te encaja.</P>
+            <H>Uso de la cuenta</H>
+            <P>La cuenta es personal: no la compartas. Si se usa para copiar o difundir el contenido, se puede cerrar sin devolver lo pagado.</P>
+            <H>Contacto</H>
+            <P>Para cualquier duda o problema con tu suscripción, {contact}.</P>
+          </>
+        )}
+
         {doc === "privacidad" && (
           <>
             <H>Responsable</H>
@@ -90,7 +128,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
             </ul>
             <H>Para qué y con qué base legal</H>
             <ul className="mt-3 list-disc space-y-1 pl-5">
-              <li>Darte acceso a la comunidad, los cursos y el juego, y guardar tu progreso: porque es el servicio que pides (art. 6.1.b RGPD).</li>
+              <li>Darte acceso a la comunidad, los cursos y el juego, guardar tu progreso y cobrar tu suscripción: porque es el servicio que contratas (art. 6.1.b RGPD).</li>
               <li>Proteger las cuentas y la web: interés legítimo (art. 6.1.f RGPD).</li>
               <li>Mandarte avisos por email: solo si los tienes activados en tu perfil, y los puedes quitar cuando quieras (art. 6.1.a RGPD).</li>
             </ul>
@@ -104,6 +142,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li>Supabase: la base de datos, en servidores de Irlanda (Unión Europea).</li>
               <li>Cloudflare: la web y los archivos subidos. Es una empresa de EE. UU. adherida al Marco de Privacidad de Datos UE-EE. UU.</li>
+              <li>Stripe: los pagos y las facturas. Los datos de tu tarjeta los guarda Stripe; nosotros nunca los vemos.</li>
               <li>Resend: el envío de emails, si están activados.</li>
               <li>YouTube y Vimeo: los vídeos de algunas lecciones se ven con su reproductor.</li>
             </ul>

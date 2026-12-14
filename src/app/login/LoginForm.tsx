@@ -46,6 +46,20 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
   const [forgot, setForgot] = useState(false);
   const [show, setShow] = useState(false);
   const [caps, setCaps] = useState(false);
+  // El email se guarda en el estado: si la contraseña falla, no hay que volver a escribirlo.
+  // Si viene de «Ya eres alumno… Entrar» (al apuntarse o tras pagar), llega ya escrito.
+  const [email, setEmail] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const e = sessionStorage.getItem("login_email");
+      if (!e) return;
+      sessionStorage.removeItem("login_email");
+      setEmail(e);
+      setPick("nuevo");
+      setTimeout(() => pass.current?.focus(), 50);
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     if (error) sounds.wrong();
@@ -95,7 +109,7 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
           </button>
         </div>
         <Link href="/apuntate" className="mt-12 text-[15px] text-white/60 hover:text-white">
-          ¿Todavía no eres alumno? <span className="font-semibold text-[#34c759]">Pide tu plaza</span>
+          ¿Todavía no eres alumno? <span className="font-semibold text-[#34c759]">Hazte alumno</span>
         </Link>
       </div>
     );
@@ -116,7 +130,18 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
           <span className="mb-6 grid h-20 w-20 place-items-center rounded-full bg-[#0a72ef] text-[36px] shadow-[0_20px_50px_-15px_rgba(10,114,239,.7)]">✓</span>
           <h1 className="text-[32px] font-semibold tracking-[-0.02em]">Ya soy alumno</h1>
           <p className="mt-1 text-[16px] text-white/55">Entra con tu email y tu contraseña</p>
-          <input name="email" type="email" required placeholder="Email" autoComplete="email" autoFocus className={`${field} mt-8`} />
+          <input
+            name="email"
+            type="email"
+            required
+            placeholder="Email"
+            autoComplete="email"
+            inputMode="email"
+            autoFocus={!email}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={`${field} mt-8`}
+          />
         </>
       )}
       <div className={`relative w-full ${me ? "mt-8" : "mt-3"}`}>
@@ -151,6 +176,9 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
       </div>
       {caps && <p className="mt-2 text-[14px] text-[#ffd60a]">⇪ Tienes las mayúsculas activadas</p>}
       {error && <p className="mt-3 text-[15px] text-[#ff6961]">{error}</p>}
+      {error && /incorrect/.test(error) && !show && (
+        <p className="mt-1 text-center text-[14px] text-white/60">Pulsa el ojo 👁 para ver lo que escribes y revisa mayúsculas y espacios.</p>
+      )}
       <button
         disabled={pending}
         onMouseEnter={() => sounds.pop()}
@@ -191,7 +219,7 @@ export default function LoginForm({ contactUrl }: { contactUrl?: string | null }
       </div>
       {!me && (
         <Link href="/apuntate" className="mt-8 w-full rounded-2xl bg-white/[.06] px-5 py-4 text-center text-[15px] text-white/70 ring-1 ring-white/10 hover:bg-white/[.1] hover:text-white">
-          ¿Todavía no eres alumno? <span className="font-semibold text-[#34c759]">Pide tu plaza ›</span>
+          ¿Todavía no eres alumno? <span className="font-semibold text-[#34c759]">Hazte alumno ›</span>
         </Link>
       )}
     </form>
