@@ -5,7 +5,7 @@ import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { GAME_TABS, ICONS, isActive, TABS } from "@/components/layout/NavTabs";
 import { saveTourStep } from "@/lib/community/tour-actions";
 import { haptic, rain, sounds } from "@/lib/core/fx";
-import type { TourMap } from "@/lib/courses/tour-map";
+import type { TourMap, TourShelf } from "@/lib/courses/tour-map";
 
 /**
  * Recorrido por la escuela para quien acaba de entrar.
@@ -21,7 +21,10 @@ type Info = {
   items: ReactNode[];
   tip?: ReactNode;
   /** Páginas especiales de Cursos: cómo está montada la escuela y el camino en orden. */
-  kind?: "map" | "route";
+  kind?: "map" | "route" | "shelf";
+  /** En las páginas «shelf»: el apartado de Cursos que se ilumina. */
+  shelf?: TourShelf;
+  label?: string;
 };
 
 /** Qué aprendes en cada curso de El camino (por su número), dicho fácil. */
@@ -207,15 +210,15 @@ function info(href: string, study: boolean): Info[] {
   return [];
 }
 
-/** Dónde está la pestaña en la pantalla (la del móvil o la del ordenador, la que se vea). */
-function useTabRect(href: string | null) {
+/** Dónde está en la pantalla lo que se ilumina (la pestaña del móvil o la del ordenador, la que se vea; o un apartado). */
+function useRect(selector: string | null) {
   const [rect, setRect] = useState<DOMRect | null>(null);
   useEffect(() => {
-    if (!href) return;
+    if (!selector) return;
     let id = 0;
     const tick = () => {
       const el = Array.from(
-        document.querySelectorAll<HTMLElement>(`[data-tour="${href}"]`),
+        document.querySelectorAll<HTMLElement>(selector),
       ).find((e) => {
         const b = e.getBoundingClientRect();
         return b.width > 0 && b.height > 0;
@@ -235,8 +238,8 @@ function useTabRect(href: string | null) {
     };
     tick();
     return () => cancelAnimationFrame(id);
-  }, [href]);
-  return href ? rect : null;
+  }, [selector]);
+  return selector ? rect : null;
 }
 
 const primary =
@@ -272,9 +275,51 @@ export default function Tour({
 
   const tab = step >= 1 && step <= n ? tabs[step - 1] : null;
   const here = tab ? isActive(tab, pathname) : false;
-  const rect = useTabRect(tab && !here ? tab.href : null);
-  const pages = tab ? info(tab.href, studyMode) : [];
+  const rect = useRect(tab && !here ? `[data-tour="${tab.href}"]` : null);
+  // En Cursos (Aventura) no va todo en una lista: la página baja apartado por apartado y cada uno se ilumina
+  const shelves = [...map.main, ...map.extras];
+  const live = shelves[0]?.name === "Lunes de Skool";
+  const pages: Info[] = !tab
+    ? []
+    : tab.href === "/classroom" && !studyMode && shelves.length
+      ? [
+          ...info(tab.href, studyMode).filter((x) => !x.kind),
+          ...shelves.map((sh, i) => {
+            const [emoji, like] = SHELVES[sh.name] ?? ["📚", ""];
+            return {
+              emoji,
+              title: sh.name,
+              like,
+              items: [],
+              kind: "shelf" as const,
+              shelf: sh,
+              label: sh.name === "Apps" ? "Herramientas" : `Bloque ${String(live ? i : i + 1).padStart(2, "0")}`,
+              tip:
+                i === shelves.length - 1 ? (
+                  <>
+                    ¿Tienes una meta concreta? Arriba, pulsa{" "}
+                    <b>«🧭 Tu ruta personalizada»</b> y te dice qué cursos hacer.
+                  </>
+                ) : undefined,
+            };
+          }),
+        ]
+      : info(tab.href, studyMode);
   const p = pages[page];
+  const shelfSel = here && p?.kind === "shelf" ? `[data-tour-shelf="${p.shelf!.name}"]` : null;
+  const shelfRect = useRect(shelfSel);
+
+  // Cada apartado: la página baja sola hasta él (y al empezar Cursos, arriba del todo)
+  useEffect(() => {
+    if (!here || !tab) return;
+    if (tab.href === "/classroom" && page === 0) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (!shelfSel) return;
+    const el = document.querySelector<HTMLElement>(shelfSel);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (window.innerWidth < 768 ? 76 : 124), behavior: "smooth" });
+  }, [here, tab, page, shelfSel]);
 
   // Al llegar a la pestaña: un «clac»
   useEffect(() => {
@@ -502,6 +547,126 @@ export default function Tour({
           </div>
         </div>
       </div>
+    );
+  }
+
+  // ---------- Cursos: un apartado iluminado ----------
+  if (p?.kind === "shelf" && p.shelf) {
+    const sh = p.shelf;
+    const vh = typeof window === "undefined" ? 800 : window.innerHeight;
+    const vw = typeof window === "undefined" ? 400 : window.innerWidth;
+    const mobile = vw < 768;
+    // El hueco no baja más allá de la tarjeta (en el móvil, la tarjeta ocupa la mitad de abajo)
+    const camino = sh.name === "El camino";
+    // El camino es lo importante: su tarjeta es más alta (para ver del 0 al 5) y el hueco, más bajo
+    const limit = mobile ? vh * (camino ? 0.4 : 0.56) - 84 : vh - 24;
+    const hole = shelfRect
+      ? {
+          left: Math.max(6, shelfRect.left - 10),
+          top: Math.max(6, shelfRect.top - 10),
+          width: Math.min(vw - 12, shelfRect.width + 20),
+          height: Math.max(60, Math.min(shelfRect.height + 20, limit - Math.max(6, shelfRect.top - 10))),
+        }
+      : null;
+    const last = page === pages.length - 1;
+    return (
+      <>
+        <div className="fixed inset-0 z-[79]" onClick={() => sounds.tick()}>
+          {hole ? (
+            <button
+              aria-label={`Siguiente apartado`}
+              onClick={(e) => {
+                e.stopPropagation();
+                haptic(10);
+                next();
+              }}
+              className="tour-hole absolute rounded-[22px]"
+              style={hole}
+            />
+          ) : (
+            <div className="absolute inset-0 bg-[#05070f]/70" />
+          )}
+        </div>
+        <div
+          key={`${step}-${page}`}
+          className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-[80] flex ${camino ? "max-h-[60vh]" : "max-h-[44vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[400px] md:max-h-[70vh]`}
+        >
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-1 pt-4 md:px-6 md:pt-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-semibold uppercase tracking-[.14em] text-[#64b5ff]">
+                Cursos · {p.label}
+              </span>
+              <span className="text-[12px] text-white/45">
+                {page} de {pages.length - 1}
+              </span>
+            </div>
+            <h2 className="mt-2 text-[21px] font-semibold leading-tight tracking-[-0.01em]">
+              {p.emoji} {sh.name}
+              <span className="ml-2 text-[13px] font-normal text-white/45">
+                {sh.courses.length} {sh.name === "Apps" ? (sh.courses.length === 1 ? "app" : "apps") : sh.courses.length === 1 ? "curso" : "cursos"}
+              </span>
+            </h2>
+            {p.like && <p className="mt-1.5 text-[15.5px] leading-snug text-white/85">{p.like}</p>}
+            {camino ? (
+              <ol className="mt-3 space-y-1">
+                {sh.courses.map((c, i) => {
+                  const [e, d] = ROUTE[c.num ?? -1] ?? ["📘", c.description];
+                  return (
+                    <li key={c.title} className="flex items-center gap-2.5 rounded-xl bg-white/[.05] px-2.5 py-1.5 ring-1 ring-white/[.07]">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#0a72ef] text-[12px] font-bold">
+                        {c.num ?? i}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[14px] font-semibold leading-tight">
+                          {e} {c.title}
+                        </span>
+                        <span className="block text-[12.5px] leading-snug text-white/60">{d}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : (
+              !(sh.courses.length === 1 && sh.courses[0].title === sh.name) && (
+                <p className="mt-2 text-[13.5px] leading-snug text-white/55">
+                  {sh.courses.map((c) => c.title).join(" · ")}
+                </p>
+              )
+            )}
+            {p.tip && (
+              <p className="mt-3 rounded-2xl bg-[#0a72ef]/15 px-4 py-2.5 text-[14px] leading-snug text-white/85 ring-1 ring-[#0a72ef]/30">
+                👉 {p.tip}
+              </p>
+            )}
+          </div>
+          <div className="shrink-0 border-t border-white/[.07] px-5 pb-3 pt-3 md:px-6">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => {
+                  sounds.tick();
+                  setPage(page - 1);
+                }}
+                className="ps-sel rounded-full px-4 py-3 text-[15px] text-white/60 ring-1 ring-white/15 hover:text-white"
+              >
+                ‹
+              </button>
+              <button onClick={next} className={`${primary} flex-1`}>
+                {last
+                  ? step === n
+                    ? "Terminar →"
+                    : `Siguiente: ${tabs[step].label} →`
+                  : `Siguiente: ${pages[page + 1].title} ↓`}
+              </button>
+            </div>
+            <button
+              onClick={skip}
+              className="mt-2 block w-full text-center text-[13px] text-white/35 hover:text-white/70"
+            >
+              Saltar recorrido
+            </button>
+          </div>
+        </div>
+      </>
     );
   }
 

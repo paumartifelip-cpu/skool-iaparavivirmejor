@@ -27,7 +27,8 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
     isStudyMode(),
     Promise.all(visible.map(async (c) => ((await courseLocked(user, c)) ? c.id : null))),
   ]);
-  const view = studyMode ? "clasica" : rawView;
+  // Durante el recorrido de bienvenida, Cursos se enseña en la vista Ilustrada
+  const view = studyMode ? "clasica" : (user.tour_step ?? 99) < 99 ? "ilustrada" : rawView;
   const lockedIds = new Set(lockedList.filter(Boolean));
   const isLocked = (c: (typeof visible)[number]): boolean => lockedIds.has(c.id);
   // Las misiones del día no van aquí: tienen su sitio en Objetivos › Misiones.

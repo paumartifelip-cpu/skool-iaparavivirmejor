@@ -170,7 +170,7 @@ export default function CourseConsole({
           {groups.map((g, gi) => {
             const num = hasLiveBlock ? gi : gi + 1;
             return (
-              <section key={g.name} id={`bloque-${num}`} className="scroll-mt-24">
+              <section key={g.name} id={`bloque-${num}`} data-tour-shelf={g.name} className="scroll-mt-24">
                 <div className="mb-5 flex items-end justify-between gap-4 border-b border-black/[.08] pb-3">
                   <div>
                     <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-mute">Bloque {String(num).padStart(2, "0")}</p>
@@ -230,7 +230,7 @@ export default function CourseConsole({
             );
           })}
           {apps.length > 0 && (
-            <section id="apps" className="scroll-mt-24">
+            <section id="apps" data-tour-shelf={APPS_SHELF} className="scroll-mt-24">
               <div className="mb-6 flex items-end justify-between gap-4 border-b border-black/[.08] pb-3">
                 <div>
                   <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-mute">Herramientas</p>

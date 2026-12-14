@@ -30,8 +30,8 @@ export async function tourMap(isAdmin: boolean): Promise<TourMap> {
   }
   const all = [...shelves].map(([name, courses]) => ({ name, courses }));
   const main = all.filter((s) => !EXTRAS.has(s.name));
-  // El camino primero y, justo después, los directos de cada lunes; el resto, en el orden de la escuela
-  const rank = (s: TourShelf) => (s.name === "El camino" ? 0 : s.name === "Lunes de Skool" ? 1 : 2);
+  // Como en la vista Ilustrada: primero los directos de cada lunes (Bloque 00), luego El camino; el resto, en el orden de la escuela
+  const rank = (s: TourShelf) => (s.name === "Lunes de Skool" ? 0 : s.name === "El camino" ? 1 : 2);
   main.sort((a, b) => rank(a) - rank(b));
   return { main, extras: all.filter((s) => EXTRAS.has(s.name)) };
 }
