@@ -3,6 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect, useRef } from "react";
+import { initial } from "@/lib/core/initial";
 
 export type Pin = { id: string; name: string; avatar: string | null; location: string | null; lat: number; lng: number; me?: boolean };
 
@@ -15,7 +16,7 @@ function avatarIcon(p: Pin) {
     img.alt = "";
     el.appendChild(img);
   } else {
-    el.textContent = p.name.trim()[0]?.toUpperCase() ?? "?";
+    el.textContent = initial(p.name);
   }
   return L.divIcon({ html: el, className: "", iconSize: [40, 40], iconAnchor: [20, 20], popupAnchor: [0, -22] });
 }

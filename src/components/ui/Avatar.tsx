@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FRAMES, type FrameId } from "@/lib/game/game-rules";
 import { levelName } from "@/lib/rewards/levels";
+import { initial } from "@/lib/core/initial";
 
 /** Foto de perfil redonda con el nivel en una insignia (como en Skool). */
 export default function Avatar({
@@ -34,7 +35,7 @@ export default function Avatar({
           className="grid h-full w-full place-items-center rounded-full bg-[#ececf0] font-bold text-ink-2"
           style={{ fontSize: size * 0.42 }}
         >
-          {user.name.trim()[0]?.toUpperCase() ?? "?"}
+          {initial(user.name)}
         </span>
       )}
       {level !== undefined && (

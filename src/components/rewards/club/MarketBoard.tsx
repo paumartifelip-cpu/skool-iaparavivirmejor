@@ -8,6 +8,7 @@ import { buyItem, equipItem } from "@/lib/core/client-actions";
 import { celebrate, fireworks, haptic, sounds } from "@/lib/core/fx";
 import { FRAMES, type FrameId } from "@/lib/game/game-rules";
 import { DEAL_OFF, shelfOf, SHELVES, type Item, type Slot } from "@/lib/rewards/market-items";
+import { initial } from "@/lib/core/initial";
 
 type Me = { name: string; avatar: string | null };
 
@@ -45,7 +46,7 @@ function Preview({ item, me, big = false }: { item: Item; me: Me; big?: boolean 
         // eslint-disable-next-line @next/next/no-img-element
         <img loading="lazy" decoding="async" src={me.avatar} alt="" className="h-full w-full rounded-full object-cover" />
       ) : (
-        <span className="grid h-full w-full place-items-center rounded-full bg-[#1b1f33] text-[32px] font-bold">{me.name[0]}</span>
+        <span className="grid h-full w-full place-items-center rounded-full bg-[#1b1f33] text-[32px] font-bold">{initial(me.name)}</span>
       )}
     </span>
   );

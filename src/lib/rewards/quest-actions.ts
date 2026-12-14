@@ -44,12 +44,29 @@ async function claimWeeklyImpl() {
   return { xp: s.reward, already: false };
 }
 
+/** ¿Es ahora 11:11, 3:33, martes 13 o 14 de marzo en algún lugar del mundo? (husos de −12 h a +14 h, en saltos de 15 min) */
+function eggTimeOk(code: string, now: Date): boolean {
+  const checks: Record<string, (d: Date) => boolean> = {
+    "once-once": (d) => d.getUTCHours() === 11 && d.getUTCMinutes() === 11,
+    "hora-bruja": (d) => d.getUTCHours() === 3 && d.getUTCMinutes() === 33,
+    "martes-13": (d) => d.getUTCDay() === 2 && d.getUTCDate() === 13,
+    "dia-pi": (d) => d.getUTCMonth() === 2 && d.getUTCDate() === 14,
+  };
+  const ok = checks[code];
+  if (!ok) return true;
+  for (let q = -48; q <= 56; q++)
+    for (const slack of [-60e3, 0, 60e3]) if (ok(new Date(now.getTime() + q * 15 * 60e3 + slack))) return true;
+  return false;
+}
+
 /** Huevo de pascua descubierto en el navegador: da su logro secreto (una sola vez). */
 async function foundEggImpl(code: string) {
   // Sin sesión (por ejemplo, en la página de error) no hay logro, pero tampoco se manda a iniciar sesión.
   if (!(await getCurrentUser())) return { isNew: false };
   const user = await player();
   if (typeof code !== "string" || !EGG_CODES.has(code)) return { isNew: false };
+  // Los de hora o fecha se comprueban aquí: tiene que ser verdad en algún huso horario del mundo (no vale con pedirlo)
+  if (!eggTimeOk(code, new Date())) return { isNew: false };
   const a = ACHIEVEMENTS.find((x) => x.code === code)!;
   const isNew = await grantAchievement(user.id, a);
   if (isNew) revalidatePath("/", "layout");

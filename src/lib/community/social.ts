@@ -283,7 +283,7 @@ export async function search(q: string, isAdmin: boolean): Promise<SearchResults
     db
           .prepare(
             `SELECT l.id, l.title, l.course_id, c.title AS course_title FROM lessons l JOIN courses c ON c.id = l.course_id
-         WHERE (l.title ILIKE ?1 ESCAPE '\\' OR l.content ILIKE ?1 ESCAPE '\\') ${isAdmin ? "" : "AND l.published = 1"} ${pub}
+         WHERE (l.title ILIKE ?1 ESCAPE '\\' OR (l.content ILIKE ?1 ESCAPE '\\' ${isAdmin ? "" : "AND c.access = 'open'"})) ${isAdmin ? "" : "AND l.published = 1"} ${pub}
          ORDER BY c.position, l.position LIMIT 20`
           )
           .all(like) as Promise<SearchResults["lessons"]>,

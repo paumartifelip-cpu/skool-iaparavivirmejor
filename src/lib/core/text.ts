@@ -13,7 +13,8 @@ export function htmlToText(html: string): string {
 
 export function excerpt(html: string, max = 180): string {
   const t = htmlToText(html);
-  return t.length > max ? t.slice(0, max).replace(/\s+\S*$/, "") + "…" : t;
+  // Sin dejar medio emoji al final (se pintaría distinto en el servidor y en el navegador)
+  return t.length > max ? t.slice(0, max).replace(/[\uD800-\uDBFF]$/, "").replace(/\s+\S*$/, "") + "…" : t;
 }
 
 /** Primera imagen o miniatura de vídeo de YouTube que aparezca en el HTML. */
@@ -70,8 +71,13 @@ export function linkify(html: string): string {
       }
       if (inLink) return part;
       return part.replace(/\bhttps?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'»]/gi, (raw) => {
-        const url = raw.replace(/&amp;/g, "&");
-        return `<a href="${esc(url)}">${raw}</a>`;
+        // El enlace acaba donde empieza otra entidad que no sea &amp; (por ejemplo el espacio «&nbsp;» que pone el editor
+        // al escribir un espacio detrás del enlace): si no, el enlace se guardaba roto, con «&nbsp» pegado
+        const cut = raw.search(/&(?!amp;)/);
+        const head = cut >= 0 ? raw.slice(0, cut) : raw;
+        const link = head.replace(/[.,;:!?)\]'»]+$/, "");
+        if (!/^https?:\/\/[^/]/i.test(link)) return raw;
+        return `<a href="${esc(link.replace(/&amp;/g, "&"))}">${link}</a>${raw.slice(link.length)}`;
       });
     })
     .join("");

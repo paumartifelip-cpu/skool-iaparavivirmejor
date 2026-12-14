@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { sounds } from "@/lib/core/fx";
 import type { Slide, Story } from "@/lib/community/stories";
+import { initial } from "@/lib/core/initial";
 
 const KEY = "historias-vistas";
 const DURATION = 6000;
@@ -37,7 +38,7 @@ function Circle({ story, seen, onOpen }: { story: Story; seen: boolean; onOpen: 
             <img loading="lazy" decoding="async" src={story.avatar} alt="" className="h-[66px] w-[66px] rounded-full object-cover" />
           ) : (
             <span className="grid h-[66px] w-[66px] place-items-center rounded-full bg-[linear-gradient(150deg,#0a84ff,#5e2bff)] text-[30px]">
-              {story.emoji ?? story.name.trim()[0]?.toUpperCase()}
+              {story.emoji ?? initial(story.name)}
             </span>
           )}
         </span>
@@ -75,7 +76,7 @@ export default function Stories({ stories, me }: { stories: Story[]; me: { name:
                   // eslint-disable-next-line @next/next/no-img-element
                   <img loading="lazy" decoding="async" src={me.avatar} alt="" className="h-[66px] w-[66px] rounded-full object-cover" />
                 ) : (
-                  <span className="grid h-[66px] w-[66px] place-items-center rounded-full bg-[#e8e8ed] text-[26px] font-bold text-ink-2">{me.name.trim()[0]?.toUpperCase()}</span>
+                  <span className="grid h-[66px] w-[66px] place-items-center rounded-full bg-[#e8e8ed] text-[26px] font-bold text-ink-2">{initial(me.name)}</span>
                 )}
               </span>
               <span className="absolute bottom-0.5 right-0.5 grid h-6 w-6 place-items-center rounded-full border-[3px] border-white bg-[#0a84ff] text-[16px] font-bold leading-none text-white">+</span>

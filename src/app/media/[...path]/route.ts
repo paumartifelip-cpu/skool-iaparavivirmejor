@@ -26,7 +26,8 @@ async function canOpen(user: User, url: string): Promise<boolean> {
   if (hit && Date.now() - hit.at < 60_000) return hit.ok;
   const like = `%${url.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
   const lessons = await db
-      .prepare("SELECT id FROM lessons WHERE video_url = ? OR content LIKE ? ESCAPE '\\' LIMIT 50")
+      // Sin distinguir mayúsculas: en un disco que no las distingue, /media/VIDEO.MP4 abriría video.mp4
+      .prepare("SELECT id FROM lessons WHERE lower(video_url) = lower(?) OR content ILIKE ? ESCAPE '\\' LIMIT 50")
       .all(url, like) as { id: string }[];
   let ok = lessons.length === 0;
   for (const l of lessons) if (!ok && (await lessonCourseFor(user, l.id)) !== null) ok = true;

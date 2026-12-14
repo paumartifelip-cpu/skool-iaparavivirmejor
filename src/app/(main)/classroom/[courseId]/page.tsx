@@ -76,9 +76,11 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   let doneIds = completed;
   let subject: { code: string; title: string } | null = null;
   if (master) {
-    const visibleIds = (
-      (await db.prepare(`SELECT id FROM courses ${isAdmin ? "" : "WHERE published = 1 AND access <> 'private'"}`).all()) as { id: string }[]
-    ).map((r) => r.id);
+    // Solo cursos que puede abrir: los cerrados (por nivel, fecha, tiempo o «después de») no enseñan sus lecciones ni sus vídeos
+    const rowsC = (await db
+      .prepare(`SELECT id, access, min_level, unlock_days, after_course, premiere_at FROM courses ${isAdmin ? "" : "WHERE published = 1 AND access <> 'private'"}`)
+      .all()) as { id: string; access: string; min_level: number; unlock_days: number | null; after_course: string | null; premiere_at: string | null }[];
+    const visibleIds = (await Promise.all(rowsC.map(async (c) => ((await courseLocked(user, c)) ? null : c.id)))).filter((x): x is string => !!x);
     const [plan, rows] = await Promise.all([
       loadMasterPlan(visibleIds, isAdmin),
       db.prepare("SELECT lesson_id FROM lesson_progress WHERE user_id = ?").all(user.id) as Promise<{ lesson_id: string }[]>,
@@ -103,7 +105,15 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const doneSet = new Set(doneIds);
   const firstOpen = course.sequential && !isAdmin && !subject ? lessons.findIndex((l) => l.published && !doneSet.has(l.id)) : -1;
   const lockedFrom = firstOpen >= 0 ? firstOpen + 1 : null;
-  const blockedBy = lockedFrom !== null && lesson && lessons.findIndex((l) => l.id === lesson.id) >= lockedFrom ? lessons[firstOpen] : null;
+  // En la vista Máster la lista es la asignatura, pero el orden obligatorio sigue siendo el del propio curso
+  const own = tree.flatMap((m) => m.lessons);
+  const ownFirst = course.sequential && !isAdmin && subject ? own.findIndex((l) => l.published && !doneSet.has(l.id)) : -1;
+  const blockedBy =
+    lockedFrom !== null && lesson && lessons.findIndex((l) => l.id === lesson.id) >= lockedFrom
+      ? lessons[firstOpen]
+      : ownFirst >= 0 && lesson && own.findIndex((l) => l.id === lesson.id) > ownFirst
+        ? own[ownFirst]
+        : null;
   // El administrador ve la lección como un alumno; con «Editar lección» (?edit=1) aparece el editor.
   const editing = isAdmin && sp.edit === "1" && !!lesson;
   // Herramientas del índice (ordenar, añadir…) solo al editar, o si el curso aún está vacío.

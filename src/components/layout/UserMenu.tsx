@@ -9,6 +9,7 @@ import { restartTour } from "@/lib/community/tour-actions";
 import type { User } from "@/lib/auth/auth";
 import { setSound, soundOn, sounds } from "@/lib/core/fx";
 import { FRAMES, type FrameId } from "@/lib/game/game-rules";
+import { initial } from "@/lib/core/initial";
 
 const GAME_PATHS = ["/juego", "/album", "/logros", "/tienda"];
 
@@ -51,7 +52,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
           // eslint-disable-next-line @next/next/no-img-element
           <img src={user.avatar} alt="" className="h-full w-full object-cover" />
         ) : (
-          <span className="grid h-full w-full place-items-center font-medium">{user.name[0]}</span>
+          <span className="grid h-full w-full place-items-center font-medium">{initial(user.name)}</span>
         )}
       </button>
       {open && (

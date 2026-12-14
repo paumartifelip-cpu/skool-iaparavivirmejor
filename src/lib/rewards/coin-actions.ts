@@ -58,7 +58,9 @@ async function buyRescueImpl() {
   await tx(async () => {
         // Otra vez dentro de la fila del alumno: dos clics a la vez no pueden cobrar dos veces con el mismo saldo
         if (await balanceOf(user.id) < RESCUE_PRICE) throw new UserError(`Te faltan monedas: cuesta ${RESCUE_PRICE} monedas.`);
-        await db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, offer.day);
+        const filled = await db.prepare("INSERT INTO user_days (user_id, day) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, offer.day);
+        // Si ese día ya estaba (otro clic, o un protector lo acaba de cubrir), no se cobra nada
+        if (!filled.changes) throw new UserError("Tu racha ya está a salvo: no hace falta rescatarla.");
         await db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'buy_rescue', ?, ?)").run(
                 user.id,
                 -RESCUE_PRICE,

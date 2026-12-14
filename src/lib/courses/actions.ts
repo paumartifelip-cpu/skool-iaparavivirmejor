@@ -385,22 +385,47 @@ async function toggleWatchlistImpl(courseId: string): Promise<boolean> {
   return !del.changes;
 }
 
+/** Hay una lección publicada anterior sin hacer en un curso «en orden» (y esta aún no está marcada). */
+const ORDER_SQL = `SELECT 1 FROM lessons l JOIN modules m ON m.id = l.module_id JOIN courses c ON c.id = l.course_id
+  WHERE l.id = ? AND c.sequential = 1
+    AND NOT EXISTS (SELECT 1 FROM lesson_progress p0 WHERE p0.user_id = ? AND p0.lesson_id = l.id)
+    AND EXISTS (SELECT 1 FROM lessons l2 JOIN modules m2 ON m2.id = l2.module_id
+      WHERE l2.course_id = l.course_id AND l2.published = 1 AND (m2.position, m2.id, l2.position, l2.id) < (m.position, m.id, l.position, l.id)
+        AND NOT EXISTS (SELECT 1 FROM lesson_progress p WHERE p.user_id = ? AND p.lesson_id = l2.id))
+  LIMIT 1`;
+
+const MARK_SQL =
+  "INSERT INTO lesson_progress (user_id, lesson_id, completed_at) VALUES (?, ?, COALESCE((SELECT at FROM lesson_first WHERE user_id = ? AND lesson_id = ?), datetime('now'))) ON CONFLICT DO NOTHING";
+
 async function toggleLessonCompleteImpl(lessonId: string): Promise<CompleteResult> {
   const user = await requireUser();
   // Solo lecciones que el usuario puede abrir: si no, se podría conseguir el certificado de un curso cerrado.
   // Lo que no depende de lo anterior va a la vez (cada viaje a la base de datos son ~20 ms).
-  const [courseId, , copies] = await Promise.all([lessonCourseFor(user, lessonId), limit(user, "lesson"), copiesOf(lessonId)]);
+  const [courseId, , copies, outOfOrder] = await Promise.all([
+    lessonCourseFor(user, lessonId),
+    limit(user, "lesson"),
+    copiesOf(lessonId),
+    user.role === "admin" ? null : db.prepare(ORDER_SQL).get(lessonId, user.id, user.id),
+  ]);
   if (!courseId) throw new UserError("Esta lección no está disponible.");
+  // Cursos con lecciones en orden: no se puede marcar una lección si antes hay alguna sin hacer (desmarcar, sí)
+  if (outOfOrder) throw new UserError("Este curso va en orden: primero termina la lección anterior.");
   // Marcar es lo normal: se intenta apuntar y, si ya estaba, es que la quiere desmarcar (un viaje en vez de dos)
-  const added = await db.prepare("INSERT INTO lesson_progress (user_id, lesson_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, lessonId);
+  // Al volver a marcar una lección ya hecha antes, cuenta la fecha de la primera vez (si no, desmarcar y marcar
+  // una lección vieja contaría como «lección de hoy» para misiones, racha y Paúntos de la semana)
+  const added = await db.prepare(MARK_SQL).run(user.id, lessonId, user.id, lessonId);
   const done = !added.changes;
+  if (!done) void db.prepare("INSERT INTO lesson_first (user_id, lesson_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, lessonId).catch(() => {});
   if (done) await db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").run(user.id, lessonId);
   // Si la lección está copiada en otro curso que puede abrir, allí también queda hecha (o deshecha)
   const copyCourses: string[] = [];
   for (const c of copies) {
     if ((await lessonCourseFor(user, c.id)) === null) continue;
     if (done) await db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").run(user.id, c.id);
-    else await db.prepare("INSERT INTO lesson_progress (user_id, lesson_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, c.id);
+    else {
+      await db.prepare(MARK_SQL).run(user.id, c.id, user.id, c.id);
+      await db.prepare("INSERT INTO lesson_first (user_id, lesson_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, c.id);
+    }
     if (c.course_id !== courseId && !copyCourses.includes(c.course_id)) copyCourses.push(c.course_id);
   }
   if (done) {
@@ -446,7 +471,11 @@ async function courseReward(userId: string, courseId: string): Promise<CoursePac
   const d = difficultyOf(p.difficulty, p.total);
   let packs = 0;
   let extra = 0;
+  let paid = false;
   await tx(async () => {
+        // Otra vez dentro de la fila del alumno: dos clics a la vez (dos lecciones marcadas a la vez) no cobran dos veces
+        if (await db.prepare("SELECT 1 FROM vm_packs WHERE user_id = ? AND source = 'curso' AND substr(ref, 1, ?) = ? LIMIT 1").get(userId, courseId.length + 1, `${courseId}:`)) return (paid = true);
+        if (await db.prepare("SELECT 1 FROM coin_ledger WHERE user_id = ? AND kind = 'curso' AND ref = ?").get(userId, `${courseId}:extra`)) return (paid = true);
         // Tope semanal de sobres por cursos (salen cursos nuevos cada semana): los que pasen, en monedas
         const week = (await db
           .prepare("SELECT COUNT(*)::int AS n FROM vm_packs WHERE user_id = ? AND source = 'curso' AND created_at::timestamp >= date_trunc('week', now() AT TIME ZONE 'UTC')")
@@ -460,6 +489,7 @@ async function courseReward(userId: string, courseId: string): Promise<CoursePac
         if (p.bonus_coins > 0)
           await db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'curso', ?, 'Premio por terminar un curso') ON CONFLICT DO NOTHING").run(userId, p.bonus_coins, courseId);
       }, "u:" + userId);
+  if (paid) return null;
   return { packs, difficulty: d.name, coins: p.bonus_coins + extra };
 }
 

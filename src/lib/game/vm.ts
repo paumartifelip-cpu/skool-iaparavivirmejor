@@ -1413,10 +1413,16 @@ async function pique(a: AttackRow, powers: Powers, victim: string | null, what: 
   const name = async (id: string | null) => (id ? ((await db.prepare("SELECT name FROM users WHERE id = ?").get(id) as { name: string } | undefined)?.name ?? "Alguien") : "Alguien");
   const steal = pv(powers, "ladron");
   if (steal && victim && a.user_id) {
-    const take = Math.min(steal, Math.max(0, await balanceOf(victim)));
+    // Con la fila del robado bloqueada: si a la vez está comprando algo, no se le roba lo que ya ha gastado
+    const take = await tx(async () => {
+      const t = Math.min(steal, Math.max(0, await balanceOf(victim)));
+      if (t > 0) {
+        await db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'mundo', ?, ?) ON CONFLICT DO NOTHING").run(victim, -t, `robo:${a.id}`, `Te han robado en ${what}`.slice(0, 120));
+        await coins(a.user_id!, t, `robado:${a.id}`, `Robo en ${what}`);
+      }
+      return t;
+    }, "u:" + victim);
     if (take > 0) {
-      await db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'mundo', ?, ?) ON CONFLICT DO NOTHING").run(victim, -take, `robo:${a.id}`, `Te han robado en ${what}`.slice(0, 120));
-      await coins(a.user_id, take, `robado:${a.id}`, `Robo en ${what}`);
       await notice(victim, `robo:${a.id}`, "🦹", `${await name(a.user_id)} te ha robado ${take} monedas`, `Ha ganado el reto en ${what}. ¡Devuélvesela!`, "/juego");
       out += ` · 🦹 ${take} monedas robadas`;
     }

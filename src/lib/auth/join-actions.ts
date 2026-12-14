@@ -40,8 +40,7 @@ export async function requestJoin(_prev: string | null, form: FormData): Promise
   await db
     .prepare(
       `INSERT INTO join_requests (email, name, message, ip, created_at, password_hash) VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT (email) DO UPDATE SET name = excluded.name, message = excluded.message, ip = excluded.ip,
-         created_at = excluded.created_at, password_hash = excluded.password_hash`
+       ON CONFLICT (email) DO NOTHING`
     )
     .run(email, name, message, ip.slice(0, 64), new Date().toISOString(), hashPassword(password));
   revalidatePath("/members");

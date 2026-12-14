@@ -26,6 +26,16 @@ function ownImage(v: string): string | null {
   return /^\/(media\/public|seed)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i.test(v) ? v : null;
 }
 
+function postImageOk(src: string): boolean {
+  if (/^\/(media|seed)\//.test(src) && !src.includes("..")) return true;
+  try {
+    const u = new URL(src);
+    return u.protocol === "https:" && ["i.ytimg.com", "img.youtube.com"].includes(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function cleanHtml(html: string) {
   return sanitizeHtml(linkify(html), {
     allowedTags: [
@@ -38,6 +48,8 @@ function cleanHtml(html: string) {
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesByTag: { img: ["https"], iframe: ["https"] },
     allowProtocolRelative: false,
+    // Imágenes solo de la escuela (o miniaturas de YouTube): una imagen de otra web avisaría a esa web de quién lee el post
+    exclusiveFilter: (f) => f.tag === "img" && !postImageOk(f.attribs.src ?? ""),
     transformTags: { a: sanitizeHtml.simpleTransform("a", { target: "_blank", rel: "noopener noreferrer" }) },
   });
 }

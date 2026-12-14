@@ -155,6 +155,8 @@ async function learnTypes(sql: string, text: string, params: Param[]) {
 }
 
 async function run(c: Sql, sql: string, params: Param[], inTx: boolean) {
+  // Postgres no admite el carácter nulo (\0) en un texto: se quita siempre (si no, una búsqueda o un formulario raro rompe la página)
+  if (params.some((x) => typeof x === "string" && x.includes("\0"))) params = params.map((x) => (typeof x === "string" ? x.replaceAll("\0", "") : x));
   const text = toPg(sql);
   if (!params.length || untyped.has(sql)) return c.unsafe(text, params as never[]);
   if (inTx && !typedOk.has(sql)) {

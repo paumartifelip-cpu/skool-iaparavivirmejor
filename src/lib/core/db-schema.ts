@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 25;
+export const SCHEMA_VERSION = 26;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -511,6 +511,13 @@ CREATE TABLE IF NOT EXISTS vm_answers (
   removed TEXT,
   PRIMARY KEY (attack_id, side, idx)
 );
+CREATE TABLE IF NOT EXISTS lesson_first (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+  lesson_id TEXT NOT NULL,
+  at TEXT NOT NULL DEFAULT datetime('now'),
+  PRIMARY KEY (user_id, lesson_id)
+);
+INSERT INTO lesson_first (user_id, lesson_id, at) SELECT user_id, lesson_id, completed_at FROM lesson_progress ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS vm_lesson_credit (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
   lesson_id TEXT NOT NULL,

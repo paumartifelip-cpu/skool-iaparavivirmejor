@@ -6,6 +6,7 @@ import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import { savePost } from "@/lib/core/client-actions";
 import type { Category } from "@/lib/community/social";
+import { initial } from "@/lib/core/initial";
 
 export type EditablePost = { id: string; title: string; body: string; category_id: string | null };
 
@@ -66,7 +67,7 @@ export default function PostComposer({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={user.avatar} alt="" className="h-11 w-11 rounded-full object-cover" />
           ) : (
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-[#ececf0] font-bold text-ink-2">{user.name[0]}</span>
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-[#ececf0] font-bold text-ink-2">{initial(user.name)}</span>
           )}
           <span className="flex-1 text-[17px] text-mute">¿Qué has aprendido hoy, {user.name.split(" ")[0]}?</span>
           <span className="rounded-full bg-ink px-5 py-2 text-[15px] font-semibold text-white transition group-hover:scale-[1.03]">Publicar</span>
