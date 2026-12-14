@@ -3,7 +3,7 @@
 import { EARN, QUIZ_PASS, XP_PASS, XP_PERFECT } from "@/lib/rewards/earn-rules";
 import Coin from "@/components/rewards/coins/Coin";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { checkAnswer, completeLesson, submitQuiz } from "@/lib/core/client-actions";
 import type { UnlockResult } from "@/lib/courses/actions";
 import UnlockCelebration from "@/components/layout/UnlockCelebration";
@@ -53,6 +53,14 @@ export default function LessonQuiz({
   const [final, setFinal] = useState<Final | null>(null);
   const [pending, start] = useTransition();
   const q = questions[i];
+  const top = useRef<HTMLElement>(null);
+  // Al empezar, al pasar de pregunta y al ver la nota: que la pregunta quede a la vista (si no, se queda abajo)
+  useEffect(() => {
+    const el = top.current;
+    if (!started || !el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 70 || r.top > window.innerHeight * 0.4) window.scrollTo({ top: window.scrollY + r.top - 84, behavior: "smooth" });
+  }, [started, i, final]);
 
   function choose(k: number, el?: HTMLElement) {
     if (feedback || pending) return;
@@ -136,7 +144,7 @@ export default function LessonQuiz({
   if (!started) {
     const best = previous ? `${previous.best_score}/${previous.total}` : null;
     return (
-      <section id="test" className={`${box} scroll-mt-24`}>
+      <section ref={top} id="test" className={`${box} scroll-mt-24`}>
         <div className="flex flex-wrap items-center gap-4">
           <div className="text-4xl">🧠</div>
           <div className="min-w-0 flex-1">
@@ -170,6 +178,7 @@ export default function LessonQuiz({
     const pct = Math.round((final.score / final.total) * 100);
     return (
       <section
+        ref={top}
         id="test"
         className={`${box} relative scroll-mt-24 overflow-hidden text-center`}
       >
@@ -244,7 +253,7 @@ export default function LessonQuiz({
   }
 
   return (
-    <section id="test" className={`${box} scroll-mt-24`}>
+    <section ref={top} id="test" className={`${box} scroll-mt-24`}>
       <div className="mb-4 flex items-center gap-1.5">
         {questions.map((x, k) => (
           <span
