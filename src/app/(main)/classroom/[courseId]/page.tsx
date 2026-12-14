@@ -210,8 +210,15 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
             </div>
           ) : editing ? (
             <>
-              <LessonInlineEditor key={lesson.id} lesson={lesson} done={doneSet.has(lesson.id)} />
-              <QuizEditor key={`quiz-${lesson.id}`} lessonId={lesson.id} initial={await getQuiz(lesson.id)} />
+              {await (async () => {
+                const quiz = await getQuiz(lesson.id);
+                return (
+                  <>
+                    <LessonInlineEditor key={lesson.id} lesson={lesson} done={doneSet.has(lesson.id)} hasTest={quiz.length > 0} />
+                    <QuizEditor key={`quiz-${lesson.id}`} lessonId={lesson.id} initial={quiz} />
+                  </>
+                );
+              })()}
             </>
           ) : (
             <LessonView

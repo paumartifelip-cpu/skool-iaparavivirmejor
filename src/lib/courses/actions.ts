@@ -420,7 +420,7 @@ async function toggleLessonCompleteImpl(lessonId: string, onlyMark = false): Pro
   // Cursos con lecciones en orden: no se puede marcar una lección si antes hay alguna sin hacer (desmarcar, sí)
   if (outOfOrder) throw new UserError("Este curso va en orden: primero termina la lección anterior.");
   // Lección con test: se completa aprobándolo (así sabemos que la ha visto). Desmarcar, sí se puede.
-  if (!test.done && test.n > 0 && user.role !== "admin" && !((test.pct ?? 0) >= QUIZ_PASS - 1e-9))
+  if (!test.done && test.n > 0 && !((test.pct ?? 0) >= QUIZ_PASS - 1e-9))
     throw new UserError("Para completar esta lección, aprueba su test (está debajo de la lección).");
   // Marcar es lo normal: se intenta apuntar y, si ya estaba, es que la quiere desmarcar (un viaje en vez de dos)
   // Al volver a marcar una lección ya hecha antes, cuenta la fecha de la primera vez (si no, desmarcar y marcar

@@ -15,7 +15,8 @@ type Status = "idle" | "saving" | "saved" | "error";
 type Patch = Parameters<typeof patchLesson>[1];
 
 /** Lección editable directamente en la página, con guardado automático. */
-export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; done: boolean }) {
+/** `hasTest`: la lección tiene test; entonces se completa aprobándolo, no con el botón. */
+export default function LessonInlineEditor({ lesson, done, hasTest = false }: { lesson: Lesson; done: boolean; hasTest?: boolean }) {
   const [status, setStatus] = useState<Status>("idle");
   const [video, setVideo] = useState(lesson.video_url ?? "");
   const [published, setPublished] = useState(lesson.published === 1);
@@ -127,7 +128,7 @@ export default function LessonInlineEditor({ lesson, done }: { lesson: Lesson; d
           onFocus={(e) => lesson.title === "Nueva lección" && e.currentTarget.select()}
           className="-mx-2 min-w-0 flex-1 resize-none overflow-hidden rounded-[14px] bg-transparent px-2 py-1 text-[30px] font-semibold leading-tight tracking-[-0.03em] outline-none hover:bg-black/[.03] focus:bg-black/[.03] sm:text-[34px]"
         />
-        <CompleteButton lessonId={lesson.id} done={done} />
+        {!hasTest && <CompleteButton lessonId={lesson.id} done={done} />}
       </div>
 
       {/* Vídeo */}

@@ -578,7 +578,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
               <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4.9 19a9 9 0 1 1 14.2 0" /><path d="m12 13 4-5" /><circle cx="12" cy="13" r="1.5" fill="currentColor" /></svg>
             </CtrlButton>
           )}
-          {!done && !controllable && video && (
+          {!done && !quiz && !controllable && video && (
             <button onClick={() => void markDone()} className="rounded-md bg-white/15 px-4 py-2 text-[15px] font-medium hover:bg-white/25">
               ✓ Marcar como visto
             </button>

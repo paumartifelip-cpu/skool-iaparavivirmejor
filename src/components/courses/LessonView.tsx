@@ -67,7 +67,7 @@ export default function LessonView({
               <PencilIcon className="h-4 w-4" /> Editar lección
             </Link>
           )}
-          {needsTest && !isAdmin ? (
+          {needsTest ? (
             <a
               href="#test"
               title="Aprueba el test de abajo para completar la lección"
