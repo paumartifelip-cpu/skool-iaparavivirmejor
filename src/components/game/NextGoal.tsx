@@ -50,6 +50,7 @@ export default function NextGoal({ goal, total, big = false }: { goal: GoalView;
 
   return (
     <div
+      data-tour-spot="juego-paso"
       className={`flex shrink-0 items-center gap-3 rounded-[22px] p-3.5 ring-1 sm:flex-wrap sm:gap-5 sm:rounded-[28px] sm:p-7 ${ready ? "bg-[linear-gradient(135deg,rgba(48,209,88,.25),rgba(10,132,255,.2))] ring-[#30d158]/50" : "bg-white/[.06] ring-white/10"}`}
     >
       <span className={`grid shrink-0 place-items-center rounded-[16px] bg-white/10 sm:rounded-[22px] ${big ? "h-12 w-12 text-[26px] sm:h-20 sm:w-20 sm:text-[44px]" : "h-12 w-12 text-[26px] sm:h-16 sm:w-16 sm:text-[34px]"}`}>{goal.emoji}</span>

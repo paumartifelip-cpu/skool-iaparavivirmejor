@@ -36,7 +36,7 @@ const OBJ_MENU = [
 /** El submenú de Objetivos: barra de píldoras estilo PS5. */
 function ObjetivosMenu({ path }: { path: string }) {
   return (
-    <nav className="inline-flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10 backdrop-blur-md" aria-label="Objetivos">
+    <nav data-tour-spot="obj-menu" className="inline-flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10 backdrop-blur-md" aria-label="Objetivos">
       {OBJ_MENU.map((m) => (
         <Link
           key={m.href}
@@ -62,7 +62,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
   }
   return (
     <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <nav className="flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10" aria-label="Juego">
+      <nav data-tour-spot="juego-menu" className="flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10" aria-label="Juego">
         {TABS.map((t) => (
           <Link
             key={t.id}
@@ -74,7 +74,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         ))}
       </nav>
       {claimable && <span className="sr-only">Tienes un premio de objetivo por reclamar</span>}
-      <div className="flex items-center gap-3 text-[15px]">
+      <div data-tour-spot="juego-datos" className="flex items-center gap-3 text-[15px]">
         {team && (
           <span className="flex items-center gap-2 rounded-full bg-white/[.06] px-4 py-2 ring-1 ring-white/10">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: TEAMS[team].color, boxShadow: `0 0 12px ${TEAMS[team].color}` }} />

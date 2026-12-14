@@ -154,6 +154,7 @@ export default function VmHome({
                     setOpen((o) => !o);
                   }}
                   aria-expanded={open}
+                  data-tour-spot="juego-ultimo"
                   className={`vm-chip relative ${open ? "vm-white" : ""}`}
                 >
                   📰<span className="hidden sm:inline"> Lo último</span>
@@ -198,7 +199,7 @@ export default function VmHome({
               </aside>
             )}
             {/* Marcador: cuántos países tiene cada equipo */}
-            <div className="pointer-events-none absolute left-3 right-32 top-3 flex flex-wrap gap-1.5 sm:left-4 sm:right-auto sm:top-4 sm:flex-col">
+            <div data-tour-spot="juego-marcador" className="pointer-events-none absolute left-3 right-32 top-3 flex flex-wrap gap-1.5 sm:left-4 sm:right-auto sm:top-4 sm:flex-col">
               {score.map(({ t, n }, i) => (
                 <div
                   key={t}
@@ -278,7 +279,7 @@ export default function VmHome({
         return full ? (
           createPortal(<div className="vm-sky fixed inset-0 z-[150] h-[100dvh] overflow-hidden text-white">{map}</div>, document.body)
         ) : (
-          <section id="mapa" className="vm-sky relative min-h-[240px] flex-1 scroll-mt-4 overflow-hidden rounded-[28px] ring-1 ring-white/15 shadow-[0_40px_120px_-40px_rgba(59,139,255,.55)]">{map}</section>
+          <section id="mapa" data-tour-spot="juego-mapa" className="vm-sky relative min-h-[240px] flex-1 scroll-mt-4 overflow-hidden rounded-[28px] ring-1 ring-white/15 shadow-[0_40px_120px_-40px_rgba(59,139,255,.55)]">{map}</section>
         );
       })()}
     </>

@@ -25,6 +25,8 @@ type Info = {
   /** En las páginas «shelf»: el apartado de Cursos que se ilumina. */
   shelf?: TourShelf;
   label?: string;
+  /** Lo que se ilumina en la página (la página baja hasta ahí y el alumno lo toca para seguir). */
+  spot?: string;
 };
 
 /** Qué aprendes en cada curso de El camino (por su número), dicho fácil. */
@@ -138,13 +140,75 @@ function info(href: string, study: boolean): Info[] {
       return [
         {
           emoji: "🎮",
-          title: "Juego",
-          like: "Es el recreo: el premio por aprender.",
+          title: "Las 3 partes del juego",
+          like: "El juego es el recreo: el premio por aprender. Arriba tienes sus 3 partes:",
+          spot: '[data-tour-spot="juego-menu"]',
           items: [
-            "Estás en un equipo de color. Entre todos conquistáis países del mapa.",
-            "Para atacar un país respondes preguntas de los cursos: cuanto más aprendes, más aciertas.",
-            "Tienes 3 ataques al día. Con las monedas abres sobres de personajes que te ayudan.",
+            <>
+              <b>Jugar</b>: el mapa del mundo, donde juegas con tu equipo.
+            </>,
+            <>
+              <b>Mis personajes</b>: tus cartas. Cada una tiene un poder que
+              te ayuda.
+            </>,
+            <>
+              <b>Tienda</b>: con tus monedas abres sobres de personajes.
+            </>,
           ],
+        },
+        {
+          emoji: "📊",
+          title: "Tus datos",
+          like: "Aquí ves siempre cómo vas:",
+          spot: '[data-tour-spot="juego-datos"]',
+          items: [
+            "El color de tu equipo. Juegas con él toda la temporada.",
+            <>
+              🔥 <b>Racha</b>: los días seguidos que entras y aprendes.
+            </>,
+            <>
+              ⭐ <b>Paúntos</b>: suben con cada lección y cada partida. Con
+              ellos subes de nivel.
+            </>,
+            <>
+              🪙 <b>Monedas</b>: para gastar en la tienda.
+            </>,
+          ],
+        },
+        {
+          emoji: "👣",
+          title: "Tu siguiente paso",
+          like: "Te dice qué hacer ahora. Cada paso que haces tiene premio y abre algo nuevo del juego.",
+          spot: '[data-tour-spot="juego-paso"]',
+          items: [],
+        },
+        {
+          emoji: "🌍",
+          title: "El mapa del mundo",
+          like: "Aquí se juega. Cuatro equipos se reparten los países:",
+          spot: '[data-tour-spot="juego-mapa"]',
+          items: [
+            "Los países grises no son de nadie. Los de color, de cada equipo.",
+            <>
+              Toca un país, pulsa <b>Atacar</b> y responde preguntas de los
+              cursos. Cuanto más aprendes, más aciertas.
+            </>,
+            "Tienes 3 ataques al día.",
+          ],
+        },
+        {
+          emoji: "🏁",
+          title: "El marcador",
+          like: "Cuántos países tiene cada equipo. Al final de la temporada gana el que tenga más.",
+          spot: '[data-tour-spot="juego-marcador"]',
+          items: [],
+        },
+        {
+          emoji: "📰",
+          title: "Lo último",
+          like: "Toca aquí para ver qué ha pasado: países conquistados, ataques a tu equipo y tus partidas.",
+          spot: '[data-tour-spot="juego-ultimo"]',
+          items: [],
           tip: (
             <>
               <b>Primero aprende, luego juega.</b> El juego te lo irá enseñando
@@ -158,20 +222,35 @@ function info(href: string, study: boolean): Info[] {
         {
           emoji: "🎯",
           title: "Objetivos",
-          like: "Es tu lista de tareas con premio.",
-          items: [
-            <>
-              <b>Primeros pasos</b>: lo que te toca hacer ahora, uno detrás de
-              otro.
-            </>,
-            <>
-              La <b>racha 🔥</b>: entra y aprende un poco cada día para no
-              perderla.
-            </>,
-            "Misiones del día, medallas y un cofre gratis cada pocas horas.",
-          ],
-          tip: "¿No sabes qué hacer? Mira aquí: siempre te dice el siguiente paso.",
+          like: "Es tu lista de tareas con premio. Este menú te lleva a cada parte.",
+          spot: '[data-tour-spot="obj-menu"]',
+          items: [],
         },
+        {
+          emoji: "▶️",
+          title: "Siguiente jugada",
+          like: "¿No sabes qué hacer? Mira aquí: siempre te dice lo siguiente.",
+          spot: '[data-tour-spot="obj-siguiente"]',
+          items: [],
+        },
+        ...(
+          [
+            ["01", "🧭", "Primeros pasos", "Lo que te toca hacer ahora, uno detrás de otro. Cada uno abre algo nuevo del juego."],
+            ["02", "🎯", "Misiones de hoy", "Tareas pequeñas cada día. Si las haces todas, se abre un cofre sorpresa."],
+            ["03", "🎁", "Cofre gratis", "Un regalo cada pocas horas: monedas, un ataque extra o un sobre."],
+            ["04", "🥚", "Racha y huevo", "Entra y aprende un poco cada día. Con la racha cuidas un huevo sorpresa: cuanto más aguantas, mejor premio."],
+            ["05", "🏅", "Logros", "Medallas por aprender, coleccionar, mantener la racha y ayudar en la comunidad."],
+            ["06", "🛂", "Pasaporte", "Tu nivel en la escuela. Sube con los Paúntos de cada lección y partida."],
+            ["07", "🧩", "Puzles", "Cambia tus cartas repetidas por monedas o sobres."],
+            ["08", "🏆", "Temporada", "Cada temporada gana el equipo con más países. Hay premios para todo el equipo."],
+          ] as const
+        ).map(([n, emoji, title, like]) => ({
+          emoji,
+          title,
+          like,
+          spot: `[data-tour-spot="obj-${n}"]`,
+          items: [],
+        })),
       ];
     case "/calendar":
       return [
@@ -279,7 +358,7 @@ export default function Tour({
   // En Cursos (Aventura) no va todo en una lista: la página baja apartado por apartado y cada uno se ilumina
   const shelves = [...map.main, ...map.extras];
   const live = shelves[0]?.name === "Lunes de Skool";
-  const pages: Info[] = !tab
+  const allPages: Info[] = !tab
     ? []
     : tab.href === "/classroom" && !studyMode && shelves.length
       ? [
@@ -293,6 +372,7 @@ export default function Tour({
               items: [],
               kind: "shelf" as const,
               shelf: sh,
+              spot: `[data-tour-shelf="${sh.name}"]`,
               label: sh.name === "Apps" ? "Herramientas" : `Bloque ${String(live ? i : i + 1).padStart(2, "0")}`,
               tip:
                 i === shelves.length - 1 ? (
@@ -305,8 +385,19 @@ export default function Tour({
           }),
         ]
       : info(tab.href, studyMode);
+  // Lo que no está en la página (por ejemplo, sin «siguiente paso» porque ya los has hecho todos) no se enseña
+  const [missing, setMissing] = useState<string[]>([]);
+  const spotKey = allPages.map((x) => x.spot ?? "").join("|");
+  useEffect(() => {
+    if (!here || !spotKey) return;
+    const t = setTimeout(() => {
+      setMissing(spotKey.split("|").filter((sel) => sel && !document.querySelector(sel)));
+    }, 500);
+    return () => clearTimeout(t);
+  }, [here, spotKey]);
+  const pages = allPages.filter((x) => !x.spot || !missing.includes(x.spot));
   const p = pages[page];
-  const shelfSel = here && p?.kind === "shelf" ? `[data-tour-shelf="${p.shelf!.name}"]` : null;
+  const shelfSel = here && p?.spot ? p.spot : null;
   const shelfRect = useRect(shelfSel);
 
   // Cada apartado: la página baja sola hasta él (y al empezar Cursos, arriba del todo)
@@ -550,14 +641,15 @@ export default function Tour({
     );
   }
 
-  // ---------- Cursos: un apartado iluminado ----------
-  if (p?.kind === "shelf" && p.shelf) {
+  // ---------- Una parte de la página iluminada (apartados de Cursos, partes del Juego y de Objetivos) ----------
+  if (p?.spot) {
     const sh = p.shelf;
+    const spots = pages.filter((x) => x.spot);
     const vh = typeof window === "undefined" ? 800 : window.innerHeight;
     const vw = typeof window === "undefined" ? 400 : window.innerWidth;
     const mobile = vw < 768;
     // El hueco no baja más allá de la tarjeta (en el móvil, la tarjeta ocupa la mitad de abajo)
-    const camino = sh.name === "El camino";
+    const camino = sh?.name === "El camino";
     // El camino es lo importante: su tarjeta es más alta (para ver del 0 al 5) y el hueco, más bajo
     const limit = mobile ? vh * (camino ? 0.4 : 0.56) - 84 : vh - 24;
     const hole = shelfRect
@@ -594,20 +686,33 @@ export default function Tour({
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-1 pt-4 md:px-6 md:pt-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-semibold uppercase tracking-[.14em] text-[#64b5ff]">
-                Cursos · {p.label}
+                {tab.label}
+                {p.label ? ` · ${p.label}` : ""}
               </span>
               <span className="text-[12px] text-white/45">
-                {page} de {pages.length - 1}
+                {spots.indexOf(p) + 1} de {spots.length}
               </span>
             </div>
             <h2 className="mt-2 text-[21px] font-semibold leading-tight tracking-[-0.01em]">
-              {p.emoji} {sh.name}
-              <span className="ml-2 text-[13px] font-normal text-white/45">
-                {sh.courses.length} {sh.name === "Apps" ? (sh.courses.length === 1 ? "app" : "apps") : sh.courses.length === 1 ? "curso" : "cursos"}
-              </span>
+              {p.emoji} {p.title}
+              {sh && (
+                <span className="ml-2 text-[13px] font-normal text-white/45">
+                  {sh.courses.length} {sh.name === "Apps" ? (sh.courses.length === 1 ? "app" : "apps") : sh.courses.length === 1 ? "curso" : "cursos"}
+                </span>
+              )}
             </h2>
             {p.like && <p className="mt-1.5 text-[15.5px] leading-snug text-white/85">{p.like}</p>}
-            {camino ? (
+            {p.items.length > 0 && (
+              <ul className="mt-2.5 space-y-1.5">
+                {p.items.map((it, i) => (
+                  <li key={i} className="flex gap-2.5 text-[14.5px] leading-snug text-white/80">
+                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#64b5ff]" />
+                    <span>{it}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!sh ? null : camino ? (
               <ol className="mt-3 space-y-1">
                 {sh.courses.map((c, i) => {
                   const [e, d] = ROUTE[c.num ?? -1] ?? ["📘", c.description];
@@ -644,7 +749,8 @@ export default function Tour({
               <button
                 onClick={() => {
                   sounds.tick();
-                  setPage(page - 1);
+                  if (page > 0) setPage(page - 1);
+                  else setStep(step - 1);
                 }}
                 className="ps-sel rounded-full px-4 py-3 text-[15px] text-white/60 ring-1 ring-white/15 hover:text-white"
               >
@@ -655,7 +761,7 @@ export default function Tour({
                   ? step === n
                     ? "Terminar →"
                     : `Siguiente: ${tabs[step].label} →`
-                  : `Siguiente: ${pages[page + 1].title} ↓`}
+                  : `Siguiente: ${pages[page + 1].title} ${tab.href === "/juego" ? "→" : "↓"}`}
               </button>
             </div>
             <button

@@ -25,6 +25,7 @@ function TileCard({ t }: { t: Tile }) {
   return (
     <Link
       href={t.href}
+      data-tour-spot={`obj-${t.n}`}
       className="game-tile group relative flex flex-col overflow-hidden rounded-[26px] bg-white p-6 shadow-[0_14px_34px_-16px_rgba(15,23,42,.15)] ring-1 ring-black/[.07]"
     >
       <span className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ background: t.bg }} />
@@ -169,6 +170,7 @@ export default async function ObjetivosPage() {
       emoji="🎯"
       accent="linear-gradient(155deg,#0a84ff,#6366f1)"
     >
+      <div data-tour-spot="obj-siguiente">
       <Card
         className="relative flex flex-wrap items-center justify-between gap-6 overflow-hidden p-7 sm:p-8"
         tone="linear-gradient(135deg, #0a84ff 0%, #3b5bdb 100%)"
@@ -185,6 +187,7 @@ export default async function ObjetivosPage() {
           {o.next.go}
         </Link>
       </Card>
+      </div>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {tiles.map((t) => (
