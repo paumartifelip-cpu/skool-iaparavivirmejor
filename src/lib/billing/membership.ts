@@ -119,6 +119,28 @@ export async function completeCheckout(sessionId: string): Promise<{ userId: str
   return { userId: userId.userId, created: userId.created };
 }
 
+/**
+ * Para la entrada: alguien que acaba de pagar y entra antes de que llegue el aviso de Stripe (o si el aviso
+ * nunca llega, por ejemplo tras cambiar de dominio). Si ese email tiene un pago reciente sin terminar, se le
+ * pregunta a Stripe y, si está pagado, se crea la cuenta en ese momento. Devuelve si ha creado alguna.
+ */
+export async function completePendingFor(email: string): Promise<boolean> {
+  const rows = (await db
+    .prepare(
+      "SELECT session_id FROM stripe_checkouts WHERE email = ? AND user_id IS NULL AND password_hash IS NOT NULL AND created_at >= datetime('now', '-7 days') ORDER BY created_at DESC LIMIT 3",
+    )
+    .all(email)) as { session_id: string }[];
+  let done = false;
+  for (const r of rows) {
+    try {
+      if (await completeCheckout(r.session_id)) done = true;
+    } catch (e) {
+      console.error("[stripe] completar al entrar", (e as Error).message);
+    }
+  }
+  return done;
+}
+
 export type Membership = {
   access: "libre" | "pago";
   status: string | null;

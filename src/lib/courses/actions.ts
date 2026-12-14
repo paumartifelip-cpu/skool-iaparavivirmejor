@@ -16,6 +16,7 @@ import { tryHoloCard } from "@/lib/rewards/holo";
 import { createSession, destroySession, requireAdmin, requireUser } from "@/lib/auth/auth";
 import { hashPassword, needsRehash, verifyPassword } from "@/lib/auth/password";
 import { copiesOf } from "@/lib/courses/copies";
+import { completePendingFor } from "@/lib/billing/membership";
 import { COURSE_PACK_COINS, COURSE_PACKS_WEEK } from "@/lib/game/vm-rules";
 
 const DUMMY_HASH = hashPassword("contraseña-que-nadie-usa");
@@ -42,9 +43,10 @@ export async function loginAction(_prev: string | null, form: FormData): Promise
     return "Demasiados intentos. Espera 15 minutos y vuelve a probar.";
   }
 
-  const user = await db.prepare("SELECT id, password_hash FROM users WHERE email = ?").get(email) as
-    | { id: string; password_hash: string }
-    | undefined;
+  const findUser = async () =>
+    (await db.prepare("SELECT id, password_hash FROM users WHERE email = ?").get(email)) as { id: string; password_hash: string } | undefined;
+  // Acaba de pagar y entra antes de que llegue el aviso de Stripe: se termina el alta ahora mismo.
+  const user = (await findUser()) ?? ((await completePendingFor(email)) ? await findUser() : undefined);
   // Si el email no existe comprobamos igualmente contra un hash falso: así la respuesta tarda lo mismo
   // y no se puede averiguar quién es miembro midiendo el tiempo.
   // Al copiar la contraseña (del WhatsApp, de una nota…) se suele colar un espacio al principio o al final: también vale sin él.

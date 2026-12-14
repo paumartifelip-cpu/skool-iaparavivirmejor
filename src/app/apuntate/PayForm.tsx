@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import PlanPicker, { money, type PlanView } from "@/components/billing/PlanPicker";
 import { startCheckout, type CheckoutResult } from "@/lib/billing/billing-actions";
 import { sounds } from "@/lib/core/fx";
-import { emailTypo } from "@/lib/auth/email-typo";
+import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
+
+const DRAFT = "apuntate";
 
 const field =
   "w-full rounded-2xl bg-white/[.07] px-5 py-4 text-[17px] text-white placeholder-white/40 outline-none ring-1 ring-white/15 transition focus:ring-2 focus:ring-[#0a72ef]";
@@ -22,15 +24,31 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [ok, setOk] = useState(false);
-  const typo = emailTypo(email);
+  const check = useEmailCheck(email);
+
+  // Si vuelve atrás desde Stripe (o recarga), lo que ya había escrito sigue ahí (menos la contraseña).
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        const d = JSON.parse(sessionStorage.getItem(DRAFT) || "null") as { name?: string; email?: string; plan?: string } | null;
+        if (!d) return;
+        if (d.name) setName(d.name);
+        if (d.email) setEmail(d.email);
+        if (d.plan === "anual" || d.plan === "mensual") setPlan(d.plan);
+      } catch {}
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
   const [state, action, pending] = useActionState(async (prev: CheckoutResult | null, f: FormData) => {
     f.set("plan", plan);
     // Avisos claros en vez de los del navegador («Aumenta la longitud del texto…»)
     const mail = email.trim().replace(/\s+/g, "");
     if (!name.trim()) return { error: "Escribe tu nombre." };
     if (!/^[^@]+@[^@]+\.[^@]+$/.test(mail)) return { error: "Revisa tu email: le falta algo (por ejemplo, la @ o el «.com»)." };
+    if (check.stop()) return null; // email que parece mal escrito: se lo preguntamos antes de seguir
     if (password.length < 8) return { error: `La contraseña necesita al menos 8 letras o números (ahora tiene ${password.length}).` };
     if (!ok) return { error: "Marca la casilla de las condiciones para poder seguir." };
+    sessionStorage.setItem(DRAFT, JSON.stringify({ name, email: mail, plan }));
     const r = await startCheckout(prev, f);
     if ("url" in r) window.location.assign(r.url);
     return r;
@@ -44,7 +62,15 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
   }, [error]);
 
   return (
-    <form action={action} noValidate className="mx-auto w-full max-w-[560px]">
+    <form
+      // Sin «action={…}»: React vaciaría el formulario tras cada aviso (y la casilla aparecería sin marcar).
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        startTransition(() => action(f));
+      }}
+      noValidate
+      className="mx-auto w-full max-w-[560px]">
       <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.03em] sm:text-[42px]">Hazte alumno</h1>
       <p className="mt-2 text-[17px] leading-snug text-white/70">Cursos, clases en directo y comunidad. Cancelas cuando quieras, en dos clics.</p>
 
@@ -60,17 +86,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
       <p className="mb-3 mt-7 text-[15px] font-semibold text-white/80">2. Tus datos para entrar</p>
       <div className="grid gap-3">
         <input name="name" required autoComplete="name" placeholder="Tu nombre" value={name} onChange={(e) => setName(e.target.value)} className={field} />
-        <input
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          inputMode="email"
-          placeholder="Tu email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className={field}
-        />
+        <EmailField value={email} onChange={setEmail} check={check} className={field} />
         <div className="relative">
           <input
             name="password"
@@ -92,20 +108,6 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
           </button>
         </div>
       </div>
-      {typo && (
-        <button
-          type="button"
-          onClick={() => setEmail(typo)}
-          className="mt-2 w-full rounded-2xl bg-[#ffd60a]/15 px-4 py-3 text-left text-[15px] text-[#ffe27a] ring-1 ring-[#ffd60a]/30 hover:bg-[#ffd60a]/25"
-        >
-          ¿Quisiste decir <b className="break-all text-white">{typo}</b>? <span className="font-semibold underline">Sí, corrígelo</span>
-        </button>
-      )}
-      {email.includes("@") && !typo && (
-        <p className="mt-2 px-2 text-[14px] text-white/55">
-          Entrarás con: <b className="break-all text-white/90">{email.trim().toLowerCase()}</b>. Revisa que esté bien escrito.
-        </p>
-      )}
       <p className="mt-1 px-2 text-[13px] text-white/45">Apúntate la contraseña: es la que usarás para entrar desde cualquier móvil u ordenador.</p>
 
       <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl bg-white/[.05] p-4 text-[14px] leading-snug text-white/75 ring-1 ring-white/10">

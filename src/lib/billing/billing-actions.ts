@@ -10,7 +10,7 @@ import { completeCheckout, isActiveStatus, membershipOf } from "@/lib/billing/me
 import { planPrices, stripe, stripeReady, StripeError, type Plan } from "@/lib/billing/stripe";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PER_IP_HOUR = 12;
+const PER_IP_HOUR = 40;
 
 /** La dirección de la web tal como la ve el alumno (para volver de Stripe al sitio correcto). */
 async function site() {

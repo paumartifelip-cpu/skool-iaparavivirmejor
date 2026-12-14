@@ -13,8 +13,8 @@ import { db, newId } from "@/lib/core/db";
 import { guard } from "@/lib/core/errors";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/** Como mucho tantas cuentas nuevas por conexión cada hora (si el enlace acaba en manos de un robot, no puede crear cientos). */
-const PER_IP_HOUR = 5;
+/** Como mucho tantas cuentas nuevas por conexión cada hora: si el enlace acaba en manos de un robot no puede crear cientos, pero en una charla con 15 personas en el mismo wifi entran todas. */
+const PER_IP_HOUR = 20;
 
 /** Alta con el enlace de invitación: se crea la cuenta y entra al momento. Devuelve el error para la pantalla, si lo hay. */
 export async function joinWithInvite(_prev: string | null, form: FormData): Promise<string | null> {

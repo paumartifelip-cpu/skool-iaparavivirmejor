@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { joinWithInvite } from "@/lib/auth/invite-actions";
 import { sounds } from "@/lib/core/fx";
+import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 
 const field =
   "w-full rounded-2xl bg-white/[.07] px-5 py-4 text-[17px] text-white placeholder-white/40 shadow-[0_8px_30px_-12px_rgba(0,0,0,.6)] outline-none ring-1 ring-white/15 backdrop-blur transition focus:ring-2 focus:ring-[#34c759]";
@@ -11,20 +12,52 @@ const field =
 /** Crear la cuenta con el enlace de invitación: nombre, email y contraseña, y dentro. */
 export default function InviteForm({ code, community }: { code: string; community: string }) {
   const [show, setShow] = useState(false);
-  const [error, action, pending] = useActionState(joinWithInvite, null);
+  // Todo controlado: si algo falla no se borra lo escrito. Avisos claros en vez de los del navegador.
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const check = useEmailCheck(email);
+  const [error, action, pending] = useActionState(async (prev: string | null, f: FormData) => {
+    if (!name.trim()) return "Escribe tu nombre.";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim().replace(/\s+/g, ""))) return "Revisa tu email: le falta algo (por ejemplo, la @ o el «.com»).";
+    if (password.length < 8) return `La contraseña necesita al menos 8 letras o números (ahora tiene ${password.length}).`;
+    if (check.stop()) return null;
+    f.set("email", email.trim().replace(/\s+/g, ""));
+    return joinWithInvite(prev, f);
+  }, null);
   useEffect(() => {
     if (error) sounds.wrong();
   }, [error]);
 
   return (
-    <form action={action} className="mx-auto flex w-full max-w-[420px] flex-col items-center">
+    <form
+      // Sin «action={…}»: React vaciaría el formulario tras cada aviso (y la casilla aparecería sin marcar).
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        startTransition(() => action(f));
+      }}
+      noValidate
+      className="mx-auto flex w-full max-w-[420px] flex-col items-center">
       <span className="grid h-20 w-20 place-items-center rounded-full bg-[linear-gradient(160deg,#34c759,#0a8f3c)] text-[38px] shadow-[0_20px_50px_-15px_rgba(52,199,89,.6)]">🎟️</span>
       <h1 className="mt-6 text-center text-[32px] font-semibold tracking-[-0.02em]">¡Te han invitado!</h1>
       <p className="mt-1 text-center text-[16px] text-white/60">Crea tu cuenta en {community} y entra ahora mismo.</p>
 
       <input type="hidden" name="code" value={code} />
-      <input name="name" required maxLength={80} placeholder="Tu nombre" autoComplete="name" autoFocus className={`${field} mt-8`} />
-      <input name="email" type="email" required maxLength={200} placeholder="Tu email" autoComplete="email" className={`${field} mt-3`} />
+      <input
+        name="name"
+        required
+        maxLength={80}
+        placeholder="Tu nombre"
+        autoComplete="name"
+        autoFocus
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        className={`${field} mt-8`}
+      />
+      <div className="mt-3 w-full">
+        <EmailField value={email} onChange={setEmail} check={check} className={field} />
+      </div>
       <div className="relative mt-3 w-full">
         <input
           name="password"
@@ -34,6 +67,8 @@ export default function InviteForm({ code, community }: { code: string; communit
           maxLength={200}
           placeholder="Elige tu contraseña (mín. 8 caracteres)"
           autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           className={`${field} pr-14`}
         />
         <button
