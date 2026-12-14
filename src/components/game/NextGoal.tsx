@@ -50,15 +50,15 @@ export default function NextGoal({ goal, total, big = false }: { goal: GoalView;
 
   return (
     <div
-      className={`flex flex-wrap items-center gap-5 rounded-[28px] p-6 ring-1 sm:p-7 ${ready ? "bg-[linear-gradient(135deg,rgba(48,209,88,.25),rgba(10,132,255,.2))] ring-[#30d158]/50" : "bg-white/[.06] ring-white/10"}`}
+      className={`flex shrink-0 items-center gap-3 rounded-[22px] p-3.5 ring-1 sm:flex-wrap sm:gap-5 sm:rounded-[28px] sm:p-7 ${ready ? "bg-[linear-gradient(135deg,rgba(48,209,88,.25),rgba(10,132,255,.2))] ring-[#30d158]/50" : "bg-white/[.06] ring-white/10"}`}
     >
-      <span className={`grid shrink-0 place-items-center rounded-[22px] bg-white/10 ${big ? "h-20 w-20 text-[44px]" : "h-16 w-16 text-[34px]"}`}>{goal.emoji}</span>
+      <span className={`grid shrink-0 place-items-center rounded-[16px] bg-white/10 sm:rounded-[22px] ${big ? "h-12 w-12 text-[26px] sm:h-20 sm:w-20 sm:text-[44px]" : "h-12 w-12 text-[26px] sm:h-16 sm:w-16 sm:text-[34px]"}`}>{goal.emoji}</span>
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-white/55">
-          {ready ? "¡Objetivo cumplido!" : `Siguiente objetivo · paso ${goal.n} de ${total}`}
+        <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-white/55 sm:text-[13px] sm:tracking-[.2em]">
+          {ready ? "¡Objetivo cumplido!" : `Paso ${goal.n} de ${total}`}
         </p>
-        <p className={`mt-1 font-bold leading-tight ${big ? "text-[28px]" : "text-[22px]"}`}>{goal.goal}</p>
-        <p className="mt-1 text-[15px] text-white/65">
+        <p className={`font-bold leading-tight sm:mt-1 ${big ? "text-[18px] sm:text-[28px]" : "text-[18px] sm:text-[22px]"}`}>{goal.goal}</p>
+        <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-white/65 sm:mt-1 sm:line-clamp-none sm:text-[15px]">
           {ready ? "" : `${goal.how} `}Premio: <b className="text-white">{goal.rewardText}</b>
           {goal.opensName ? ` · abre ${goal.opensEmoji} ${goal.opensName}` : ""}
         </p>
@@ -75,11 +75,11 @@ export default function NextGoal({ goal, total, big = false }: { goal: GoalView;
         {error && <p className="mt-2 text-[14px] text-[#ff8a80]">{error}</p>}
       </div>
       {ready ? (
-        <button type="button" disabled={pending} onClick={claim} className="ps-sel ps-big rounded-full bg-[#30d158] px-7 py-3.5 text-[17px] font-bold text-black disabled:opacity-60">
+        <button type="button" disabled={pending} onClick={claim} className="ps-sel ps-big shrink-0 rounded-full bg-[#30d158] px-4 py-2.5 text-[15px] font-bold text-black disabled:opacity-60 sm:px-7 sm:py-3.5 sm:text-[17px]">
           {pending ? "Reclamando…" : "Reclamar premio"}
         </button>
       ) : (
-        <Link href={goal.href} className="ps-sel rounded-full vm-white px-6 py-3 text-[16px] font-semibold">
+        <Link href={goal.href} className="ps-sel shrink-0 rounded-full vm-white px-4 py-2.5 text-[15px] font-semibold sm:px-6 sm:py-3 sm:text-[16px]">
           {goal.go} →
         </Link>
       )}

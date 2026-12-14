@@ -20,17 +20,21 @@ export default function GameStage({ children }: { children: React.ReactNode }) {
     const fit = () => {
       const tabs = document.querySelector<HTMLElement>("[data-bottom-tabs]");
       const below = tabs && tabs.offsetParent !== null ? tabs.offsetHeight : 0;
-      const top = el.getBoundingClientRect().top + window.scrollY;
+      // Desde donde empieza en pantalla ahora mismo (si la página ha bajado, el escenario crece hasta abajo)
+      const top = Math.max(0, el.getBoundingClientRect().top);
       el.style.height = `${Math.max(420, window.innerHeight - top - below - 12)}px`;
     };
     fit();
     window.addEventListener("resize", fit);
+    // Si se baja al mapa («Jugar →»), el escenario vuelve a llegar hasta abajo (sin franja vacía)
+    window.addEventListener("scroll", fit, { passive: true });
     const ro = new ResizeObserver(fit);
     ro.observe(document.body);
     return () => {
       html.style.overflow = prev.overflow;
       html.style.overscrollBehavior = prev.overscroll;
       window.removeEventListener("resize", fit);
+      window.removeEventListener("scroll", fit);
       ro.disconnect();
     };
   }, []);

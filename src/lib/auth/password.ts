@@ -54,7 +54,7 @@ export function passwordProblem(password: string, email = ""): string | null {
   const low = password.toLowerCase();
   if (COMMON.has(low) || /^(.)\1+$/.test(password)) return "Esa contraseña es de las más usadas: elige otra más personal.";
   const user = email.split("@")[0]?.toLowerCase();
-  if (user && user.length >= 4 && low.includes(user)) return "La contraseña no puede contener tu email.";
+  if (user && user.length >= 4 && low.includes(user)) return `Tu contraseña lleva «${user}», que es lo que va antes de la @ de tu email: es lo primero que probaría alguien. Cambia esa parte.`;
   if (/^\d+$/.test(password) && password.length < 12) return "Solo números es fácil de adivinar: mezcla letras y números (o usa 12+ cifras).";
   return null;
 }

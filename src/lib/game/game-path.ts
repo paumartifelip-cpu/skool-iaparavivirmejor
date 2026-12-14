@@ -31,14 +31,14 @@ export type Reward = { coins?: number; packs?: number; card?: boolean };
 /** Los Primeros pasos, en orden. Cada uno enseña una sola cosa y abre la siguiente parte del juego. */
 export const GOALS: { id: GoalId; emoji: string; goal: string; how: string; href: string; go: string; reward: Reward; opens: StepId | null; need?: number }[] = [
   // Lo primero, jugar una vez (la bienvenida dice lo mismo: «toca un país»). El primer ataque es guiado y se gana seguro.
-  { id: "pais", emoji: "⚔️", goal: "Gana tu primer ataque", how: "Toca un país gris del mapa, pulsa Atacar y responde 3 preguntas. Este primero lo ganas seguro.", href: "/juego", go: "Jugar", reward: { card: true, packs: 1 }, opens: "tienda" },
+  { id: "pais", emoji: "⚔️", goal: "Gana tu primer ataque", how: "Toca un país gris del mapa, pulsa Atacar y responde 3 preguntas. Este primero lo ganas seguro.", href: "/juego#mapa", go: "Jugar", reward: { card: true, packs: 1 }, opens: "tienda" },
   { id: "sobre", emoji: "🎁", goal: "Abre tu sobre", how: "En la Tienda, abre el sobre que te ha tocado.", href: "/juego/tienda", go: "Abrir", reward: { coins: 30 }, opens: "personajes" },
   // Después, aprender: las preguntas del juego salen de las lecciones.
   { id: "primera", emoji: "📘", goal: "Haz tu primera lección", how: "Las preguntas del juego salen de los cursos: cuanto más aprendes, más aciertas. Empieza por la de «Tu siguiente paso», en Cursos.", href: "/classroom", go: "Aprender", reward: { coins: 20 }, opens: null },
   { id: "lecciones", emoji: "📘", goal: "Haz 3 lecciones", how: "Las preguntas del juego salen de los cursos: cuanto más aprendes, mejor juegas.", href: "/classroom", go: "Aprender", reward: { coins: 40 }, opens: "retos", need: 3 },
-  { id: "reto", emoji: "🔥", goal: "Reta a otro equipo", how: "Ataca un país de otro equipo. Si ganas, es vuestro.", href: "/juego", go: "Jugar", reward: { packs: 1 }, opens: null },
+  { id: "reto", emoji: "🔥", goal: "Reta a otro equipo", how: "Ataca un país de otro equipo. Si ganas, es vuestro.", href: "/juego#mapa", go: "Jugar", reward: { packs: 1 }, opens: null },
   { id: "curso", emoji: "🎓", goal: "Termina tu primer curso", how: "Acaba todas sus lecciones: te llevas su cromo para el álbum (da monedas cada día) y su certificado.", href: "/classroom", go: "Aprender", reward: { packs: 2 }, opens: null },
-  { id: "partidas", emoji: "🎮", goal: "Juega 10 partidas", how: "Ganes o pierdas, cada partida cuenta.", href: "/juego", go: "Jugar", reward: { coins: 80 }, opens: "social", need: 10 },
+  { id: "partidas", emoji: "🎮", goal: "Juega 10 partidas", how: "Ganes o pierdas, cada partida cuenta.", href: "/juego#mapa", go: "Jugar", reward: { coins: 80 }, opens: "social", need: 10 },
   { id: "nivel", emoji: "🥇", goal: "Consigue un personaje de Oro", how: "Sale en sobres (el sobre dorado lo trae seguro) o cómpralo en la tienda.", href: "/juego/personajes", go: "Mis personajes", reward: { packs: 3 }, opens: null },
 ];
 

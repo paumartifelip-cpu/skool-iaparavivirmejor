@@ -142,16 +142,22 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
     let cancelled = false;
     const el = document.createElement("div");
     mount.current.appendChild(el);
+    let player: YTPlayer | null = null;
     void loadYouTube().then((YT) => {
       if (cancelled) return;
-      yt.current = new YT.Player(el, {
+      // Solo se usa cuando ya está listo: antes no tiene getCurrentTime y el reloj fallaba.
+      player = new YT.Player(el, {
         videoId: video.id,
         host: "https://www.youtube-nocookie.com",
         width: "100%",
         height: "100%",
         playerVars: { autoplay: 1, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, iv_load_policy: 3, playsinline: 1, fs: 0, start: video.start },
         events: {
-          onReady,
+          onReady: () => {
+            if (cancelled) return;
+            yt.current = player;
+            onReady();
+          },
           onStateChange: (e: { data: number }) => {
             if (e.data === 1) {
               setPlaying(true);
@@ -166,7 +172,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
     });
     return () => {
       cancelled = true;
-      yt.current?.destroy();
+      player?.destroy();
       yt.current = null;
     };
   }, [video, onReady, onEnded]);

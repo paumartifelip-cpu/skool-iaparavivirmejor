@@ -74,7 +74,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
         </label>
 
         <div id="ubicacion" className="scroll-mt-24 space-y-2">
-          <span className="block text-sm font-medium text-ink-2">Dónde vives (aparece en el mapa de la comunidad)</span>
+          <span className="block text-sm font-medium text-ink-2">Tu ciudad (la ven todos en tu perfil y en el mapa: pon solo ciudad y país, nunca tu calle)</span>
           <div className="flex gap-2">
             <input
               name="location"
