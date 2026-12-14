@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { GAME_TABS, ICONS, isActive, TABS } from "@/components/layout/NavTabs";
 import { saveTourStep } from "@/lib/community/tour-actions";
 import { haptic, rain, sounds } from "@/lib/core/fx";
+import type { TourMap } from "@/lib/courses/tour-map";
 
 /**
  * Recorrido por la escuela para quien acaba de entrar.
@@ -19,36 +20,36 @@ type Info = {
   like: string;
   items: ReactNode[];
   tip?: ReactNode;
+  /** Páginas especiales de Cursos: cómo está montada la escuela y el camino en orden. */
+  kind?: "map" | "route";
 };
 
-const ROUTE: [string, string, string][] = [
-  ["👉", "Empieza aquí", "Cómo funciona la escuela. 4 vídeos cortos."],
-  [
-    "🌅",
-    "01 · El Despertar",
-    "Piensa qué quieres en tu vida y para qué te sirve la IA.",
-  ],
-  [
-    "🚀",
-    "02 · Lanza tu marca",
-    "Muéstrate al mundo: tu perfil, tus redes, tu primera publicación.",
-  ],
-  [
-    "🗣️",
-    "03 · El lenguaje del poder",
-    "Aprende a hablar con la IA (ChatGPT y compañía) para que te entienda bien.",
-  ],
-  [
-    "🧪",
-    "04 · El laboratorio creativo",
-    "Crea con IA: imágenes, vídeos, música, webs, apps y automatizaciones.",
-  ],
-  [
-    "💰",
-    "05 · Monetiza y vive libre",
-    "Convierte lo que sabes en dinero y cuida tus ahorros.",
-  ],
-];
+/** Qué aprendes en cada curso de El camino (por su número), dicho fácil. */
+const ROUTE: Record<number, [string, string]> = {
+  0: ["👉", "Cómo funciona la escuela. Vídeos cortos para empezar con buen pie."],
+  1: ["🌅", "Piensa qué quieres en tu vida y para qué te sirve la IA."],
+  2: ["🚀", "Muéstrate al mundo: tu perfil, tus redes, tu primera publicación."],
+  3: ["🗣️", "Aprende a hablar con la IA (ChatGPT y compañía) para que te entienda bien."],
+  4: ["🧪", "Crea con IA: imágenes, vídeos, música, webs, apps y automatizaciones."],
+  5: ["💰", "Convierte lo que sabes en dinero y cuida tus ahorros."],
+};
+
+/** Qué es cada apartado de la escuela, dicho fácil. Un apartado nuevo sale igual, con sus cursos. */
+const SHELVES: Record<string, [string, string]> = {
+  "El camino": ["🧭", "El paso a paso principal. Se hace en orden, del 0 al 5. Empiezas por aquí."],
+  "Lunes de Skool": ["📺", "Las clases en directo de cada lunes con Pau. Todas quedan grabadas."],
+  ChatGPT: ["💬", "IA básica: ChatGPT, la IA más conocida, a fondo."],
+  Gemini: ["✨", "La IA de Google y todas sus herramientas."],
+  Claude: ["🧡", "Claude, la IA que mejor escribe y piensa contigo."],
+  Avanzada: ["🧠", "IA avanzada: un paso más, para sacarle todo el jugo."],
+  "Monetización": ["💰", "Ganar dinero con lo que sabes y cuidarlo."],
+  Audiovisual: ["🎬", "Vídeos, contenido para redes y tu avatar con IA."],
+  Ventas: ["🤝", "Vender mejor, sin vergüenza y sin agobiar."],
+  "Diseño": ["🎨", "Que todo lo que haces se vea bonito."],
+  Automatizaciones: ["⚙️", "Que la máquina trabaje por ti mientras descansas."],
+  Biblioteca: ["📖", "De todo un poco: salud, impuestos, viajes, historias…"],
+  Apps: ["📱", "Las herramientas y apps de Pau, con su guía."],
+};
 
 function info(href: string, study: boolean): Info[] {
   switch (href) {
@@ -89,21 +90,28 @@ function info(href: string, study: boolean): Info[] {
               {study ? "" : " y ganas monedas"}.
             </>,
             <>
-              Arriba puedes elegir cómo verlo: <b>Cine</b>, <b>Ilustrada</b> o{" "}
+              Arriba puedes elegir cómo verlo: <b>Ilustrada</b>, <b>Cine</b> o{" "}
               <b>Plan de estudios</b> (una lista).
             </>,
           ],
         },
         {
+          emoji: "🗺️",
+          title: "Cómo está montada la escuela",
+          like: "Los cursos van por apartados, de lo más básico a lo más avanzado:",
+          items: [],
+          kind: "map",
+        },
+        {
           emoji: "🧭",
           title: "Tu camino, en orden",
-          like: "No tienes que verlo todo de golpe. Ve en este orden, a tu ritmo:",
+          like: "No tienes que verlo todo de golpe. Empieza por El camino, en este orden y a tu ritmo:",
           items: [],
+          kind: "route",
           tip: (
             <>
-              Y además hay muchos cursos extra para cuando quieras (Google,
-              Claude, vídeo, salud, impuestos…) y las clases de cada lunes,
-              grabadas. ¿Tienes una meta concreta? Pulsa{" "}
+              Cuando acabes, sigue por los demás apartados: los que más te
+              interesen. ¿Tienes una meta concreta? Pulsa{" "}
               <b>«🧭 Tu ruta personalizada»</b> y te dice qué cursos hacer.
             </>
           ),
@@ -240,10 +248,12 @@ export default function Tour({
   start,
   name,
   studyMode,
+  map,
 }: {
   start: number;
   name: string;
   studyMode: boolean;
+  map: TourMap;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -496,11 +506,13 @@ export default function Tour({
   }
 
   // ---------- Qué es esta pestaña ----------
-  const isRoute = tab.href === "/classroom" && page === 1;
+  const isRoute = p.kind === "route";
+  const isMap = p.kind === "map";
+  const path = map.main.find((sh) => sh.name === "El camino")?.courses ?? [];
   return (
     <div
       key={`${step}-${page}`}
-      className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-[80] flex ${isRoute ? "max-h-[76vh]" : "max-h-[64vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[430px] md:max-h-[80vh]`}
+      className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-[80] flex ${isRoute || isMap ? "max-h-[76vh]" : "max-h-[64vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[430px] md:max-h-[80vh]`}
     >
       {/* El texto se desplaza dentro; los botones de abajo siempre se ven */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-1 pt-5 md:px-6 md:pt-6">
@@ -523,26 +535,81 @@ export default function Tour({
         <p className="mt-3 text-[16.5px] font-medium leading-snug text-white">
           {p.like}
         </p>
-        {isRoute ? (
+        {isMap ? (
+          <>
+            <ol className="mt-3 space-y-1">
+              {map.main.map((sh, i) => {
+                const [e, d] = SHELVES[sh.name] ?? ["📚", ""];
+                const camino = sh.name === "El camino";
+                return (
+                  <li
+                    key={sh.name}
+                    className={`flex gap-3 rounded-2xl px-3 py-2 ring-1 ${camino ? "bg-[#0a72ef]/20 ring-[#0a72ef]/40" : "bg-white/[.05] ring-white/[.07]"}`}
+                  >
+                    <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0a72ef] text-[12.5px] font-bold">
+                      {i + 1}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[14.5px] font-semibold leading-tight">
+                        {e} {sh.name}
+                        <span className="ml-1.5 text-[12px] font-normal text-white/45">
+                          {sh.courses.length === 1 ? "1 curso" : `${sh.courses.length} cursos`}
+                        </span>
+                      </span>
+                      {d && (
+                        <span className="block text-[12.5px] leading-snug text-white/70">
+                          {d}
+                        </span>
+                      )}
+                      {!(sh.courses.length === 1 && sh.courses[0].title === sh.name) && (
+                      <span className="mt-0.5 block text-[12px] leading-snug text-white/45">
+                        {camino
+                          ? "Te lo enseño en orden en la página siguiente →"
+                          : sh.courses.map((c) => c.title).join(" · ")}
+                      </span>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+            {map.extras.length > 0 && (
+              <p className="mt-3 text-[13.5px] leading-snug text-white/70">
+                <b className="text-white">Y además, para cuando quieras:</b>{" "}
+                {map.extras
+                  .map((sh) => {
+                    const [e, d] = SHELVES[sh.name] ?? ["📚", ""];
+                    return `${e} ${sh.name} (${sh.courses.length} cursos${d ? `: ${d.replace(/\.$/, "").toLowerCase()}` : ""})`;
+                  })
+                  .join(" y ")}
+                .
+              </p>
+            )}
+          </>
+        ) : isRoute ? (
           <ol className="mt-3 space-y-1">
-            {ROUTE.map(([e, t, d], i) => (
-              <li
-                key={t}
-                className="flex items-center gap-3 rounded-2xl bg-white/[.05] px-3 py-2 ring-1 ring-white/[.07]"
-              >
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0a72ef] text-[12.5px] font-bold">
-                  {i === 0 ? "0" : i}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[14.5px] font-semibold leading-tight">
-                    {e} {t}
+            {path.map((c, i) => {
+              const [e, d] = ROUTE[c.num ?? -1] ?? ["📘", c.description];
+              return (
+                <li
+                  key={c.title}
+                  className="flex items-center gap-3 rounded-2xl bg-white/[.05] px-3 py-2 ring-1 ring-white/[.07]"
+                >
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0a72ef] text-[12.5px] font-bold">
+                    {c.num ?? i}
                   </span>
-                  <span className="block text-[12.5px] leading-snug text-white/60">
-                    {d}
+                  <span className="min-w-0">
+                    <span className="block text-[14.5px] font-semibold leading-tight">
+                      {e} {c.num ? `${String(c.num).padStart(2, "0")} · ` : ""}
+                      {c.title}
+                    </span>
+                    <span className="block text-[12.5px] leading-snug text-white/60">
+                      {d}
+                    </span>
                   </span>
-                </span>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ol>
         ) : (
           <ul className="mt-3 space-y-2">

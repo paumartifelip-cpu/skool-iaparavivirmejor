@@ -7,10 +7,10 @@ export type CourseView = "ilustrada" | "clasica" | "cine";
 export const VIEW_COOKIE = "vista";
 export const STUDY_COOKIE = "modo_estudio";
 
-/** Vista de los cursos elegida por cada persona (se recuerda en una cookie). Si no ha elegido, cine. */
+/** Vista de los cursos elegida por cada persona (se recuerda en una cookie). Si no ha elegido, ilustrada. */
 export async function getCourseView(): Promise<CourseView> {
   const v = (await cookies()).get(VIEW_COOKIE)?.value;
-  return v === "clasica" || v === "ilustrada" ? v : "cine";
+  return v === "clasica" || v === "cine" ? v : "ilustrada";
 }
 
 /** Las dos formas de ver la escuela: Aventura (con juego, personajes y cromos) y Master (solo estudio). */

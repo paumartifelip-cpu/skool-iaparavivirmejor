@@ -10,6 +10,7 @@ import Preload from "@/components/ui/Preload";
 import EmbedResizer from "@/components/ui/EmbedResizer";
 import GameNotices from "@/components/game/GameNotices";
 import Tour from "@/components/layout/Tour";
+import { tourMap } from "@/lib/courses/tour-map";
 import { checkAchievements, pendingCelebrations } from "@/lib/rewards/achievements";
 import { requireUser, type User } from "@/lib/auth/auth";
 import { touchUser } from "@/lib/community/social";
@@ -73,7 +74,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       <InstallAppBanner />
       <ProfileSaver email={user.email} name={user.name} avatar={user.avatar} />
       {/* En Master no salen avisos del juego ni celebraciones. */}
-      {touring && <Tour start={user.tour_step ?? 0} name={user.name} studyMode={studyMode} />}
+      {touring && <Tour start={user.tour_step ?? 0} name={user.name} studyMode={studyMode} map={await tourMap(user.role === "admin")} />}
       {!studyMode && !touring && (
         <Suspense fallback={null}>
           <LayoutActivity user={user} />

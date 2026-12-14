@@ -5,9 +5,9 @@ import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { STUDY_COOKIE, type ViewMode } from "@/lib/courses/view";
 
-/** Guarda la vista de cursos elegida (cine, ilustrada o máster) durante un año. */
+/** Guarda la vista de cursos elegida (ilustrada, cine o máster) durante un año. */
 export async function setCourseView(view: string) {
-  (await cookies()).set("vista", ["ilustrada", "clasica"].includes(view) ? view : "cine", {
+  (await cookies()).set("vista", ["cine", "clasica"].includes(view) ? view : "ilustrada", {
     path: "/",
     maxAge: 365 * 86400,
     sameSite: "lax",

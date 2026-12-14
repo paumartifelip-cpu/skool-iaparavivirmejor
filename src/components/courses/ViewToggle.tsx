@@ -5,8 +5,8 @@ import { useTransition } from "react";
 import { setCourseView } from "@/lib/courses/view-actions";
 
 const OPTIONS = [
-  { key: "cine", label: "Cine", icon: "▶", title: "Portada destacada y filas de series para deslizar" },
   { key: "ilustrada", label: "Ilustrada", icon: "▦", title: "Portadas con imagen y títulos creativos" },
+  { key: "cine", label: "Cine", icon: "▶", title: "Portada destacada y filas de series para deslizar" },
   { key: "clasica", label: "Plan de estudios", icon: "☰", title: "Módulos, asignaturas y sesiones ordenados como un plan de estudios" },
 ] as const;
 
