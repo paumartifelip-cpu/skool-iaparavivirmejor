@@ -7,3 +7,6 @@
 
 /covers/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/entrada-portadas.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
