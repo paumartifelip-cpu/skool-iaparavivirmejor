@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/core/db";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://escuela.paumartifelip.workers.dev").replace(/\/+$/, "");
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://escuela.paumartifelip.com").replace(/\/+$/, "");
 
 function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

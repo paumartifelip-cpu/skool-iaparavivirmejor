@@ -23,5 +23,9 @@
   "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "escuela-uploads" }],
   // Las variables que pongas en el panel de Cloudflare (CONTACT_URL…) no se borran al subir una versión nueva.
   "keep_vars": true,
+  // Dirección de la escuela: escuela.paumartifelip.com (Cloudflare crea solo el registro DNS).
+  // La antigua escuela.paumartifelip.workers.dev sigue viva y manda a la nueva (ver next.config.ts).
+  "routes": [{ "pattern": "escuela.paumartifelip.com", "custom_domain": true }],
+  "workers_dev": true,
   "observability": { "enabled": true }
 }
