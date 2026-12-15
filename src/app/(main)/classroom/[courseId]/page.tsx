@@ -8,7 +8,7 @@ import LessonQuiz from "@/components/courses/LessonQuiz";
 import LessonView from "@/components/courses/LessonView";
 import QuizEditor from "@/components/courses/QuizEditor";
 import { getQuiz, getQuizResult, publicQuiz, quizWait } from "@/lib/courses/quiz";
-import { goalOf, routeFor, routeSteps } from "@/lib/courses/first-route";
+import { routeFor, routeSteps } from "@/lib/courses/first-route";
 import { CELEBRATIONS } from "@/lib/rewards/card-designs";
 import { equipped } from "@/lib/rewards/market";
 import { ArrowLeftIcon } from "@/components/ui/icons";
@@ -19,20 +19,38 @@ import { lockLabel } from "@/lib/courses/course-lock";
 import { courseTitle, getCourseView } from "@/lib/courses/view";
 import { levelName } from "@/lib/rewards/levels";
 import Preload from "@/components/ui/Preload";
-import { findSubject, loadMasterPlan, masterLessonTitle, masterModuleTitle, subjectOfLesson } from "@/lib/courses/master";
+import { findSubject, loadMasterPlan, masterLessonTitle, masterPlanRows, masterModuleTitle, subjectOfLesson } from "@/lib/courses/master";
 import { db } from "@/lib/core/db";
+
+/** Cursos publicados (todos, para el administrador) con lo que hace falta para saber si están cerrados. */
+const openCourses = (isAdmin: boolean) =>
+  db
+    .prepare(`SELECT id, access, min_level, unlock_days, after_course, premiere_at FROM courses ${isAdmin ? "" : "WHERE published = 1 AND access <> 'private'"}`)
+    .all() as Promise<{ id: string; access: string; min_level: number; unlock_days: number | null; after_course: string | null; premiere_at: string | null }[]>;
+const doneLessons = (userId: string) => db.prepare("SELECT lesson_id FROM lesson_progress WHERE user_id = ?").all(userId) as Promise<{ lesson_id: string }[]>;
 
 export default async function CoursePage({ params, searchParams }: PageProps<"/classroom/[courseId]">) {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
   const [{ courseId }, sp] = await Promise.all([params, searchParams]);
   // Todo lo que no depende de nada se pide a la vez (si el curso está cerrado, simplemente no se usa).
-  const [course, tree, completed, view, goal, gear] = await Promise.all([
+  const goal = user.goal ?? null;
+  const route = routeFor(goal);
+  const stepsSoon = route ? routeSteps(user, route) : Promise.resolve([]);
+  stepsSoon.catch(() => {});
+  // La lección que se pide en la dirección: su test se va leyendo ya. Solo se enseña si de verdad puede abrirla;
+  // luego se vuelve a pedir y sale de la memoria de esta visita, sin otro viaje a la base de datos.
+  if (typeof sp.md === "string" && sp.edit !== "1")
+    void Promise.all([getQuiz(sp.md), getQuizResult(user.id, sp.md), quizWait(user.id, sp.md)]).catch(() => {});
+  const viewSoon = getCourseView();
+  // Lo mismo con el plan de estudios, en la vista Máster
+  const masterRows = viewSoon.then((v) => (v === "clasica" ? Promise.all([openCourses(isAdmin), masterPlanRows(isAdmin), doneLessons(user.id)]) : null));
+  masterRows.catch(() => {});
+  const [course, tree, completed, view, gear] = await Promise.all([
     getCourse(courseId),
     getCourseTree(courseId, isAdmin),
     getCompletedLessonIds(user.id, courseId),
-    getCourseView(),
-    goalOf(user.id),
+    viewSoon,
     equipped(user.id),
   ]);
   if (!course || (!isAdmin && (!course.published || course.access === "private"))) notFound();
@@ -77,13 +95,11 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   let subject: { code: string; title: string } | null = null;
   if (master) {
     // Solo cursos que puede abrir: los cerrados (por nivel, fecha, tiempo o «después de») no enseñan sus lecciones ni sus vídeos
-    const rowsC = (await db
-      .prepare(`SELECT id, access, min_level, unlock_days, after_course, premiere_at FROM courses ${isAdmin ? "" : "WHERE published = 1 AND access <> 'private'"}`)
-      .all()) as { id: string; access: string; min_level: number; unlock_days: number | null; after_course: string | null; premiere_at: string | null }[];
+    const rowsC = await openCourses(isAdmin);
     const visibleIds = (await Promise.all(rowsC.map(async (c) => ((await courseLocked(user, c)) ? null : c.id)))).filter((x): x is string => !!x);
     const [plan, rows] = await Promise.all([
       loadMasterPlan(visibleIds, isAdmin),
-      db.prepare("SELECT lesson_id FROM lesson_progress WHERE user_id = ?").all(user.id) as Promise<{ lesson_id: string }[]>,
+      doneLessons(user.id),
     ]);
     const target = typeof sp.md === "string" ? sp.md : tree.flatMap((m) => m.lessons)[0]?.id;
     const inSubject = (s: { units: { lessons: { id: string }[] }[] }) => !!target && s.units.some((u) => u.lessons.some((l) => l.id === target));
@@ -121,10 +137,9 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const idx = lesson ? lessons.findIndex((l) => l.id === lesson.id) : -1;
   const publishedIds = new Set(lessons.filter((l) => l.published).map((l) => l.id));
   const doneCount = doneIds.filter((id) => publishedIds.has(id)).length;
-  const route = routeFor(goal);
   const [quizQuestions, steps, previousQuiz] = await Promise.all([
     lesson && !editing ? publicQuiz(lesson.id) : [],
-    route && lesson ? routeSteps(user, route) : [],
+    lesson ? stepsSoon : [],
     lesson && !editing ? getQuizResult(user.id, lesson.id) : null,
   ]);
   const pct = publishedIds.size ? (doneCount / publishedIds.size) * 100 : 0;
@@ -179,7 +194,11 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
       <div className={`flex min-h-0 flex-1 flex-col md:flex-row ${modern ? "gap-10 md:items-start" : "gap-8"}`}>
         <CourseSidebar
           course={{ id: course.id, title }}
-          modules={modules}
+          // Solo lo que enseña el índice: ni el texto ni los vídeos de las demás lecciones viajan al navegador
+          modules={modules.map((m) => ({
+            ...m,
+            lessons: m.lessons.map(({ id, course_id, module_id, title, position, published, video_url }) => ({ id, course_id, module_id, title, position, published, content: "", video_url: video_url ? "1" : null })),
+          }))}
           completed={doneIds}
           linkSuffix={asQ}
           currentLessonId={lesson?.id}

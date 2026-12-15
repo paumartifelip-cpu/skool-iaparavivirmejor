@@ -42,10 +42,10 @@ const nextConfig: NextConfig = {
     mcpServer: false,
     // Lo máximo que puede enviar una acción (texto de una publicación, test…). Los archivos grandes van por /api/upload.
     serverActions: { bodySizeLimit: "1mb" },
-    // Volver a una pestaña vista hace menos de 30 s es instantáneo. Lo que cambia una acción (completar,
+    // Volver a una pestaña vista hace menos de 1 minuto es instantáneo. Lo que cambia una acción (completar,
     // comprar, publicar…) se actualiza igual al momento, porque las acciones borran esta memoria.
-    // Lo que se precarga al pasar el ratón por una pestaña vale 30 s (no 5 min): así nunca ves datos viejos.
-    staleTimes: { dynamic: 30, static: 30 },
+    // Lo que se precarga (al pasar el ratón o solo) vale 2 minutos, no 5: así no ves datos viejos.
+    staleTimes: { dynamic: 60, static: 120 },
   },
   // Direcciones antiguas: se mandan a su sitio nuevo sin cargar ninguna página.
   async redirects() {

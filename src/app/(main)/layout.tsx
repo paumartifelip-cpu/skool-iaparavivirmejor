@@ -7,6 +7,7 @@ import InstallAppBanner from "@/components/layout/InstallAppBanner";
 import LightBackdrop from "@/components/layout/LightBackdrop";
 import ProfileSaver from "@/components/layout/ProfileSaver";
 import Preload from "@/components/ui/Preload";
+import IntentPrefetch from "@/components/layout/IntentPrefetch";
 import EmbedResizer from "@/components/ui/EmbedResizer";
 import GameNotices from "@/components/game/GameNotices";
 import Tour from "@/components/layout/Tour";
@@ -67,8 +68,9 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       <Header user={user} studyMode={studyMode} />
       <main className="mx-auto max-w-[1120px] px-5 pb-28 pt-8 md:py-10">{children}</main>
       {!studyMode && <EasterEggs />}
-      {/* Las dos pestañas más usadas, listas antes de tocarlas (sobre todo en el móvil) */}
-      <Preload hrefs={["/community", "/classroom"]} delay={2500} />
+      {/* Las pestañas más usadas, listas antes de tocarlas (sobre todo en el móvil), y cualquier enlace en cuanto lo apuntas */}
+      <Preload hrefs={studyMode ? ["/classroom", "/community"] : ["/classroom", "/community", "/juego"]} delay={1200} />
+      <IntentPrefetch />
       <EmbedResizer />
       {!cookieMode && <ViewModeSync />}
       <InstallAppBanner />

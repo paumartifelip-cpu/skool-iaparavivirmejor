@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import CourseConsole from "@/components/courses/CourseConsole";
 import MasterPlan from "@/components/courses/MasterPlan";
-import { loadMasterPlan, masterAbout } from "@/lib/courses/master";
+import { loadMasterPlan, masterAbout, masterPlanRows } from "@/lib/courses/master";
 import CourseGrid from "@/components/courses/CourseGrid";
 import { requireUser } from "@/lib/auth/auth";
 import { cinemaExtras, latestEpisodes, getCompletedLessonIds, getCourseTree, listCourses } from "@/lib/courses/queries";
@@ -15,9 +15,16 @@ import ViewToggle from "@/components/courses/ViewToggle";
 import { getCourseView, isStudyMode } from "@/lib/courses/view";
 import { db } from "@/lib/core/db";
 
+const lessonsWithQuiz = () => db.prepare("SELECT DISTINCT lesson_id FROM quiz_questions").all() as Promise<{ lesson_id: string }[]>;
+const doneLessons = (userId: string) => db.prepare("SELECT lesson_id FROM lesson_progress WHERE user_id = ?").all(userId) as Promise<{ lesson_id: string }[]>;
+
 export default async function ClassroomPage({ searchParams }: PageProps<"/classroom">) {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
+  // En la vista Máster, el plan se pide a la vez que los cursos (luego sale de la memoria de esta visita)
+  void isStudyMode()
+    .then((on) => (on ? Promise.all([masterPlanRows(isAdmin), lessonsWithQuiz(), doneLessons(user.id)]) : null))
+    .catch(() => {});
   const all = await listCourses(user.id, isAdmin);
   const visible = isAdmin ? all : all.filter((c) => c.access !== "private");
   // Todo a la vez: nada de esto depende de lo demás.
@@ -137,8 +144,8 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
     const ids = visible.filter((c) => isAdmin || c.published).map((c) => c.id);
     const [plan, quizRows, doneRows] = await Promise.all([
       loadMasterPlan(ids, isAdmin),
-      db.prepare("SELECT DISTINCT lesson_id FROM quiz_questions").all() as Promise<{ lesson_id: string }[]>,
-      db.prepare("SELECT lesson_id FROM lesson_progress WHERE user_id = ?").all(user.id) as Promise<{ lesson_id: string }[]>,
+      lessonsWithQuiz(),
+      doneLessons(user.id),
     ]);
     const doneIds = new Set(doneRows.map((r) => r.lesson_id));
     const quizIds = new Set(quizRows.map((r) => r.lesson_id));

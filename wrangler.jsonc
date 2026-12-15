@@ -3,7 +3,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "escuela",
-  "main": ".open-next/worker.js",
+  // worker.mjs = la web que genera OpenNext + el «despertador» que la mantiene siempre encendida
+  "main": "worker.mjs",
+  // Código más pequeño: arranca antes
+  "minify": true,
+  // Cada minuto la web se visita a sí misma (si no, Cloudflare la apaga y la primera visita tarda 1 s o más)
+  "triggers": { "crons": ["* * * * *"] },
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },

@@ -106,14 +106,9 @@ export type MasterModule = { id: string; phase: string; label: string; title: st
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
 
-/**
- * El plan completo con sus bloques y sesiones reales (sin el texto de las lecciones, que pesa).
- * `visibleCourses`: cursos que esta persona puede ver; los bloques de otros cursos no salen.
- * Bloques nuevos que aún no están en el plan aparecen al final, en «Otras asignaturas», para que no se pierda nada.
- */
-export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: boolean): Promise<MasterModule[]> => {
-  const visible = new Set(visibleCourses);
-  const [mods, lessons, courseRows] = await Promise.all([
+/** Lo que hace falta de la base de datos para montar el plan (igual para todos): se puede pedir por adelantado. */
+export const masterPlanRows = (isAdmin: boolean) =>
+  Promise.all([
     db.prepare("SELECT id, course_id, title, position FROM modules ORDER BY position, id").all() as Promise<Omit<Module, "lessons">[]>,
     db
       .prepare(
@@ -122,6 +117,15 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
       .all() as Promise<LightLesson[]>,
     db.prepare("SELECT id, title, shelf FROM courses ORDER BY position, id").all() as Promise<{ id: string; title: string; shelf: string | null }[]>,
   ]);
+
+/**
+ * El plan completo con sus bloques y sesiones reales (sin el texto de las lecciones, que pesa).
+ * `visibleCourses`: cursos que esta persona puede ver; los bloques de otros cursos no salen.
+ * Bloques nuevos que aún no están en el plan aparecen al final, en «Otras asignaturas», para que no se pierda nada.
+ */
+export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: boolean): Promise<MasterModule[]> => {
+  const visible = new Set(visibleCourses);
+  const [mods, lessons, courseRows] = await masterPlanRows(isAdmin);
   const courseById = new Map(courseRows.map((c) => [c.id, c]));
   /** Los bloques de unos cursos, curso a curso y en su orden. */
   const blocksOf = (ids: string[]) => ids.flatMap((id) => mods.filter((m) => m.course_id === id).map((m) => m.id));

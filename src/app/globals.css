@@ -618,3 +618,6 @@ body:has([data-cine]) header [class~="bg-white"] {
 @media (prefers-reduced-motion: reduce) {
   .tour-hole::after, .tour-in { animation: none; }
 }
+
+/* La moneda de oro (la misma que coin-svg.ts, que se usa en la lluvia de monedas) */
+.coin { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='96' height='96'%3E%3Cdefs%3E%3CradialGradient id='coin-face' cx='35%25' cy='30%25' r='80%25'%3E%3Cstop offset='0' stop-color='%23fff4b0'/%3E%3Cstop offset='.45' stop-color='%23ffcd2e'/%3E%3Cstop offset='1' stop-color='%23e09a00'/%3E%3C/radialGradient%3E%3ClinearGradient id='coin-rim' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f0b400'/%3E%3Cstop offset='1' stop-color='%23a86800'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='12' cy='12' r='11.2' fill='url(%23coin-rim)'/%3E%3Ccircle cx='12' cy='12' r='9.3' fill='url(%23coin-face)'/%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%23c68400' stroke-opacity='.5' stroke-width='.9'/%3E%3Cpath d='M12 7.6 13.1 10.5 16.2 10.7 13.8 12.6 14.6 15.6 12 13.9 9.4 15.6 10.2 12.6 7.8 10.7 10.9 10.5Z' fill='%23e39e00' stroke='%23b97800' stroke-width='.4' stroke-linejoin='round'/%3E%3Cellipse cx='8.6' cy='7.4' rx='3.2' ry='1.5' fill='%23fff' opacity='.5' transform='rotate(-35 8.6 7.4)'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
