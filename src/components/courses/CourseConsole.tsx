@@ -13,6 +13,7 @@ import WarmImages from "@/components/ui/WarmImages";
 import Cover from "@/components/ui/Cover";
 import AppCircles from "@/components/courses/AppCircles";
 import { APPS_SHELF, isAppsShelf } from "@/lib/courses/apps";
+import { phaseOf, PHASES, shelfRank } from "@/lib/courses/phases";
 
 type Item = Course & { locked: boolean };
 type Filter = "todos" | "curso" | "nuevo" | "hecho";
@@ -20,7 +21,6 @@ type Filter = "todos" | "curso" | "nuevo" | "hecho";
 const pctOf = (c: Course) => (c.total ? Math.round((c.done / c.total) * 100) : 0);
 const stateOf = (c: Course): Exclude<Filter, "todos"> => (c.total > 0 && c.done >= c.total ? "hecho" : c.done > 0 ? "curso" : "nuevo");
 const nameOf = (c: Course, classic: boolean) => (classic ? c.formal_title || formalTitle(c.title) : c.title);
-const isLiveShelf = (name: string) => /^lunes de skool$/i.test(name);
 
 /**
  * Vista ilustrada de los cursos, como la biblioteca de una consola:
@@ -56,20 +56,18 @@ export default function CourseConsole({
   const focus = courses.find((c) => c.id === focusId) ?? start;
   const shown = filter === "todos" ? courses : courses.filter((c) => stateOf(c) === filter);
   const count = (f: Exclude<Filter, "todos">) => courses.filter((c) => stateOf(c) === f).length;
-  // Por bloques (el apartado de cada curso): primero «Lunes de Skool» (Bloque 00), luego El camino (Bloque 01), …, Biblioteca
-  const groups = useMemo(() => {
+  // Por pasos (las fases de phases.ts, las mismas del Plan de estudios) y, dentro, por apartados
+  const phases = useMemo(() => {
     const m = new Map<string, Item[]>();
     for (const c of shown) {
       if (isAppsShelf(c.shelf)) continue; // las apps van aparte, al final
       const name = c.shelf?.trim() || "Biblioteca";
       (m.get(name) ?? m.set(name, []).get(name)!).push(c);
     }
-    return [...m]
-      .map(([name, items]) => ({ name, items }))
-      .sort((a, b) => (isLiveShelf(b.name) ? 1 : 0) - (isLiveShelf(a.name) ? 1 : 0));
+    const groups = [...m].map(([name, items]) => ({ name, items })).sort((a, b) => shelfRank(a.name) - shelfRank(b.name));
+    return PHASES.map((p) => ({ ...p, groups: groups.filter((g) => phaseOf(g.name).key === p.key) })).filter((p) => p.groups.length);
   }, [shown]);
   const apps = shown.filter((c) => isAppsShelf(c.shelf));
-  const hasLiveBlock = groups.length > 0 && isLiveShelf(groups[0].name);
   const finished = count("hecho");
 
   function hover(c: Item) {
@@ -167,16 +165,24 @@ export default function CourseConsole({
         </ul>
       ) : (
         <div className="mt-8 space-y-14">
-          {groups.map((g, gi) => {
-            const num = hasLiveBlock ? gi : gi + 1;
+          {phases.map((p) => {
+            // Un solo apartado con el nombre del paso: basta un título. Varios: el paso arriba y cada apartado debajo.
+            const single = p.groups.length === 1 && p.groups[0].name === p.fun.title;
+            const head = (
+              <div>
+                <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-[#0071e3]">{p.fun.label}</p>
+                <h2 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.02em]">{p.fun.title}</h2>
+                <p className="mt-1 text-[15px] text-mute">{p.fun.summary}</p>
+              </div>
+            );
             return (
-              <section key={g.name} id={`bloque-${num}`} data-tour-shelf={g.name} className="scroll-mt-24">
+              <div key={p.key} id={`paso-${p.key}`} className="scroll-mt-32 space-y-10">
+                {!single && head}
+                {p.groups.map((g) => (
+              <section key={g.name} data-tour-shelf={g.name} className="scroll-mt-24">
                 <div className="mb-5 flex items-end justify-between gap-4 border-b border-black/[.08] pb-3">
-                  <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-mute">Bloque {String(num).padStart(2, "0")}</p>
-                    <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">{g.name}</h2>
-                  </div>
-                <span className="pb-1 text-[14px] text-mute">
+                  {single ? head : <h3 className="text-[21px] font-semibold tracking-[-0.02em]">{g.name}</h3>}
+                <span className="shrink-0 whitespace-nowrap pb-1 text-[14px] text-mute">
                   {g.items.length} {g.items.length === 1 ? "curso" : "cursos"}
                 </span>
               </div>
@@ -227,6 +233,8 @@ export default function CourseConsole({
           })}
                 </div>
               </section>
+                ))}
+              </div>
             );
           })}
           {apps.length > 0 && (
@@ -236,7 +244,7 @@ export default function CourseConsole({
                   <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-mute">Herramientas</p>
                   <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">{APPS_SHELF}</h2>
                 </div>
-                <span className="pb-1 text-[14px] text-mute">
+                <span className="shrink-0 whitespace-nowrap pb-1 text-[14px] text-mute">
                   {apps.length} {apps.length === 1 ? "app" : "apps"}
                 </span>
               </div>

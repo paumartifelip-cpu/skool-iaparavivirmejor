@@ -14,6 +14,7 @@ import WarmImages from "@/components/ui/WarmImages";
 import Cover from "@/components/ui/Cover";
 import AppCircles from "@/components/courses/AppCircles";
 import { APPS_SHELF, isAppsShelf } from "@/lib/courses/apps";
+import { shelfRank } from "@/lib/courses/phases";
 
 type Course = CourseCard & CinemaExtra;
 
@@ -64,7 +65,6 @@ export default function CourseCinema({
     const name = c.shelf?.trim() || (isPath(c.title) ? PATH_SHELF : DEFAULT_SHELF);
     shelves.set(name, [...(shelves.get(name) ?? []), c]);
   }
-  const shelfRank = (name: string) => (/^lunes de skool$/i.test(name) ? 0 : name === PATH_SHELF ? 1 : name === DEFAULT_SHELF ? 3 : 2);
   const shelfList = [...shelves].sort(([a], [b]) => shelfRank(a) - shelfRank(b));
 
   const hero = watching[0] ?? open.find((c) => c.done === 0 && c.total > 0) ?? open[0] ?? courses[0];

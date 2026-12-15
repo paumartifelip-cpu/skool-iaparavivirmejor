@@ -135,13 +135,18 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
   // Vista Máster: el programa como plan de estudios (módulos → asignaturas)
   if (view === "clasica") {
     const ids = visible.filter((c) => isAdmin || c.published).map((c) => c.id);
-    const [plan, doneRows] = await Promise.all([
+    const [plan, quizRows, doneRows] = await Promise.all([
       loadMasterPlan(ids, isAdmin),
+      db.prepare("SELECT DISTINCT lesson_id FROM quiz_questions").all() as Promise<{ lesson_id: string }[]>,
       db.prepare("SELECT lesson_id FROM lesson_progress WHERE user_id = ?").all(user.id) as Promise<{ lesson_id: string }[]>,
     ]);
     const doneIds = new Set(doneRows.map((r) => r.lesson_id));
+    const quizIds = new Set(quizRows.map((r) => r.lesson_id));
+    const about = new Map(visible.map((c) => [c.id, c.description]));
     const modules = plan.map((m) => ({
-      roman: m.roman,
+      id: m.id,
+      phase: m.phase,
+      label: m.label,
       title: m.title,
       summary: m.summary,
       courses: m.subjects.map((s) => {
@@ -151,7 +156,8 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
           code: s.code,
           title: s.title,
           character: s.character,
-          units: s.units.length,
+          about: about.get(s.courseIds[0]) ?? "",
+          tests: ls.filter((l) => quizIds.has(l.id)).length,
           total: ls.length,
           done: ls.filter((l) => doneIds.has(l.id)).length,
           locked: s.courseIds.every((id) => lockedIds.has(id)),
@@ -159,7 +165,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
         };
       }),
     }));
-    return <MasterPlan modules={modules} toolbar={toolbar} />;
+    return <MasterPlan modules={modules} isAdmin={isAdmin} toolbar={toolbar} />;
   }
 
   // Vista ilustrada: biblioteca estilo consola (el admin puede pasar a ordenar y editar)

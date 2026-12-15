@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { db } from "@/lib/core/db";
+import { phaseOf, PHASES, shelfRank } from "@/lib/courses/phases";
 import titles from "@/lib/courses/master-titles.json";
 import type { Lesson, Module } from "@/lib/courses/queries";
 
@@ -26,28 +27,35 @@ export type Character = "Obligatoria" | "Optativa" | "Complementaria";
  * Sin `title`, usa el título de máster del curso (master-titles.json).
  */
 type SubjectDef = { title?: string; character: Character; blocks?: string[]; courses?: string[] };
-type ModuleDef = { title: string; summary: string; subjects: SubjectDef[]; zero?: boolean };
+/** `title` es el apartado (la «fila» de los cursos): dice en qué fase va (phases.ts). `code`: módulo sin número (bienvenida, seminarios). */
+type ModuleDef = { title: string; summary: string; subjects: SubjectDef[]; code?: string };
 
 const ob = (...courses: string[]): SubjectDef => ({ character: "Obligatoria", courses });
 const op = (...courses: string[]): SubjectDef => ({ character: "Optativa", courses });
 
 /**
  * El plan de estudios, por apartados (los mismos que en las demás vistas):
- * primero el camino (cursos 01 a 05), después IA básica, ChatGPT, Gemini, Claude e IA avanzada (cada uno su módulo)
- * y luego un módulo por apartado. Los cursos que no están aquí salen al final, agrupados por su apartado.
+ * bienvenida, el camino (cursos 01 a 05), IA básica, ChatGPT, Gemini, Claude, IA avanzada y un módulo por especialidad.
+ * Las fases que los agrupan y el orden en que se ven están en phases.ts. Los Lunes van los primeros aquí solo para que
+ * sus copias en otros cursos no se repitan; se ven al final, con la Biblioteca y las Apps. Los cursos que no están aquí salen al final, agrupados por su apartado.
  */
 const PLAN: ModuleDef[] = [
   {
-    zero: true,
+    code: "S",
     title: "Lunes de Skool",
     summary: "Las clases en directo de cada lunes: grabaciones de todo lo que se enseña en vivo.",
-    subjects: [{ title: "Lunes de Skool", character: "Obligatoria", courses: ["cfbefd671f29456e"] }],
+    subjects: [{ title: "Lunes de Skool", character: "Complementaria", courses: ["cfbefd671f29456e"] }],
+  },
+  {
+    code: "B",
+    title: "Bienvenida",
+    summary: "Cómo funciona la escuela y por dónde empezar.",
+    subjects: [ob("587173b6ef444d97")],
   },
   {
     title: "El camino",
     summary: "Los cinco cursos del camino, en orden: la columna vertebral del programa.",
     subjects: [
-      ob("587173b6ef444d97"),
       ob("7ce5fd0a82b24680"),
       ob("d4f62babd0414a14"),
       ob("dd3a1a2910c948dd"),
@@ -60,7 +68,7 @@ const PLAN: ModuleDef[] = [
     summary: "Todo lo básico de la IA desde cero: qué es un prompt, una skill, un agente… Antes de entrar en cada herramienta.",
     subjects: [{ title: "De Cero a Torero", character: "Obligatoria", courses: ["380e292683294036"] }],
   },
-  { title: "ChatGPT", summary: "La IA más conocida, a fondo.", subjects: [ob("634b666d9d194c92")] },
+  { title: "ChatGPT", summary: "La IA más conocida, a fondo.", subjects: [ob("9451dc63176b127e"), ob("634b666d9d194c92")] },
   {
     title: "Gemini",
     summary: "La IA de Google y todas sus herramientas.",
@@ -91,7 +99,8 @@ export type MasterSubject = {
   units: MasterUnit[];
   courseIds: string[];
 };
-export type MasterModule = { roman: string; title: string; summary: string; subjects: MasterSubject[] };
+/** `label`: «Módulo III» (vacío en bienvenida, seminarios y recursos). `id`: para los enlaces dentro de la página. */
+export type MasterModule = { id: string; phase: string; label: string; title: string; summary: string; subjects: MasterSubject[] };
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
 
@@ -148,7 +157,7 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
     };
   };
 
-  const build = (defs: SubjectDef[], mi: number) =>
+  const build = (defs: SubjectDef[], prefix: string) =>
     defs
       .map((s) => ({
         ...s,
@@ -157,7 +166,7 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
       }))
       .filter((s) => s.units.length)
       .map((s, k) => ({
-        code: `M${mi}.${String(k + 1).padStart(2, "0")}`,
+        code: `${prefix}.${String(k + 1).padStart(2, "0")}`,
         title: s.title,
         character: s.character,
         units: s.units,
@@ -167,10 +176,11 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
   const out: MasterModule[] = [];
   let seq = 0;
   PLAN.forEach((m) => {
-    const num = m.zero ? 0 : ++seq;
-    const subjects = build(m.subjects, num);
-    if (subjects.length) out.push({ roman: m.zero ? "0" : roman(num), title: m.title, summary: m.summary, subjects });
-    else if (!m.zero) seq--;
+    const code = m.code ?? `M${seq + 1}`;
+    const subjects = build(m.subjects, code);
+    if (!subjects.length) return;
+    if (!m.code) seq++;
+    out.push({ id: code, phase: phaseOf(m.title).key, label: m.code ? "" : `Módulo ${roman(seq)}`, title: m.title, summary: m.summary, subjects });
   });
   // Cursos que no están en el plan (o creados después): al final, un módulo por apartado y una asignatura por curso
   const leftovers = new Map<string, string[]>();
@@ -179,13 +189,14 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
     const shelf = c.shelf?.trim() || "Otras asignaturas";
     (leftovers.get(shelf) ?? leftovers.set(shelf, []).get(shelf)!).push(c.id);
   }
+  let extra = 0;
   for (const [shelf, ids] of leftovers) {
     const defs = ids.map((id) => ({
       character: "Complementaria" as Character,
       blocks: mods.filter((m) => m.course_id === id && !used.has(m.id)).map((m) => m.id),
       title: masterCourseTitle(id) ?? courseById.get(id)?.title,
     }));
-    const subjects = build(defs, seq + 1);
+    const subjects = build(defs, `R${extra + 1}`);
     const summary =
       shelf === "Biblioteca"
         ? "Todo lo demás para seguir aprendiendo: comunidad, finanzas, bienestar y herramientas."
@@ -193,11 +204,12 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
           ? "Las aplicaciones de la escuela: cómo usar cada una en tu día a día."
           : "";
     if (subjects.length) {
-      seq++;
-      out.push({ roman: roman(seq), title: shelf, summary, subjects });
+      extra++;
+      out.push({ id: `R${extra}`, phase: phaseOf(shelf).key, label: "", title: shelf, summary, subjects });
     }
   }
-  return out;
+  const phaseRank = (m: MasterModule) => PHASES.findIndex((p) => p.key === m.phase);
+  return out.sort((a, b) => phaseRank(a) - phaseRank(b) || shelfRank(a.title) - shelfRank(b.title));
 });
 
 /** Busca una asignatura por su código (M5.01…). */

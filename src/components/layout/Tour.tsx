@@ -7,6 +7,7 @@ import { GAME_TABS, ICONS, isActive, TABS } from "@/components/layout/NavTabs";
 import { saveTourStep } from "@/lib/community/tour-actions";
 import { haptic, rain, sounds } from "@/lib/core/fx";
 import type { TourMap, TourShelf } from "@/lib/courses/tour-map";
+import { phaseOf } from "@/lib/courses/phases";
 
 /**
  * Recorrido por la escuela para quien acaba de entrar.
@@ -44,7 +45,8 @@ const ROUTE: Record<number, [string, string]> = {
 
 /** Qué es cada apartado de la escuela, dicho fácil. Un apartado nuevo sale igual, con sus cursos. */
 const SHELVES: Record<string, [string, string]> = {
-  "El camino": ["🧭", "El paso a paso principal. Se hace en orden, del 0 al 5. Empiezas por aquí."],
+  Bienvenida: ["👋", "Cómo funciona la escuela. Vídeos cortos: empiezas por aquí."],
+  "El camino": ["🧭", "El paso a paso principal. Se hace en orden, del 1 al 5."],
   "Lunes de Skool": ["📺", "Las clases en directo de cada lunes con Pau. Todas quedan grabadas."],
   "IA básica": ["🌱", "Lo básico desde cero: qué es la IA, un prompt, un agente… Para que lo entienda hasta tu abuela."],
   ChatGPT: ["💬", "ChatGPT, la IA más conocida, a fondo."],
@@ -417,7 +419,6 @@ export default function Tour({
   const rect = useRect(tab && !here ? `[data-tour="${tab.href}"]` : null);
   // En Cursos (Aventura) no va todo en una lista: la página baja apartado por apartado y cada uno se ilumina
   const shelves = [...map.main, ...map.extras];
-  const live = shelves[0]?.name === "Lunes de Skool";
   const allPages: Info[] = !tab
     ? []
     : tab.href === "/classroom" && !studyMode && shelves.length
@@ -433,7 +434,7 @@ export default function Tour({
               kind: "shelf" as const,
               shelf: sh,
               spot: `[data-tour-shelf="${sh.name}"]`,
-              label: sh.name === "Apps" ? "Herramientas" : `Bloque ${String(live ? i : i + 1).padStart(2, "0")}`,
+              label: phaseOf(sh.name).fun.label,
               tip:
                 i === shelves.length - 1 ? (
                   <>
@@ -789,7 +790,7 @@ export default function Tour({
     const mobile = vw < 768;
     // El hueco no baja más allá de la tarjeta (en el móvil, la tarjeta ocupa la mitad de abajo)
     const camino = sh?.name === "El camino";
-    // El camino es lo importante: su tarjeta es más alta (para ver del 0 al 5) y el hueco, más bajo
+    // El camino es lo importante: su tarjeta es más alta (para ver del 1 al 5) y el hueco, más bajo
     const limit = mobile ? vh * (camino ? 0.4 : 0.56) - 84 : vh - 24;
     const hole = shelfRect
       ? {
@@ -918,7 +919,7 @@ export default function Tour({
   // ---------- Qué es esta pestaña ----------
   const isRoute = p.kind === "route";
   const isMap = p.kind === "map";
-  const path = map.main.find((sh) => sh.name === "El camino")?.courses ?? [];
+  const path = map.main.filter((sh) => sh.name === "Bienvenida" || sh.name === "El camino").flatMap((sh) => sh.courses);
   return (
     <div
       key={`${step}-${page}`}
@@ -991,7 +992,7 @@ export default function Tour({
                     const [e, d] = SHELVES[sh.name] ?? ["📚", ""];
                     return `${e} ${sh.name} (${sh.courses.length} cursos${d ? `: ${d.replace(/\.$/, "").toLowerCase()}` : ""})`;
                   })
-                  .join(" y ")}
+                  .join("; ")}
                 .
               </p>
             )}

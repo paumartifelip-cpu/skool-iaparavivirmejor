@@ -1,17 +1,18 @@
 import "server-only";
 import { db } from "@/lib/core/db";
 import { formalTitle } from "@/lib/core/text";
+import { shelfRank } from "@/lib/courses/phases";
 
 /**
  * Cómo está montada la escuela, para el recorrido de bienvenida: los apartados (la «fila» de cada curso)
  * en el orden de la escuela, con sus cursos. Sale de la base de datos: si Pau añade un curso o un apartado
- * nuevo al recorrido principal, el recorrido lo enseña solo. Biblioteca y Apps van aparte, como extras.
+ * nuevo al recorrido principal, el recorrido lo enseña solo. Los Lunes, la Biblioteca y las Apps van aparte, como extras.
  */
 export type TourCourse = { num: number | null; title: string; description: string };
 export type TourShelf = { name: string; courses: TourCourse[] };
 export type TourMap = { main: TourShelf[]; extras: TourShelf[] };
 
-const EXTRAS = new Set(["Biblioteca", "Apps"]);
+const EXTRAS = new Set(["Lunes de Skool", "Biblioteca", "Apps"]);
 
 export async function tourMap(isAdmin: boolean): Promise<TourMap> {
   const rows = (await db
@@ -28,10 +29,8 @@ export async function tourMap(isAdmin: boolean): Promise<TourMap> {
     if (!shelves.has(name)) shelves.set(name, []);
     shelves.get(name)!.push({ num, title: formalTitle(r.title), description: r.description });
   }
-  const all = [...shelves].map(([name, courses]) => ({ name, courses }));
+  // En el mismo orden que la vista Ilustrada (phases.ts)
+  const all = [...shelves].map(([name, courses]) => ({ name, courses })).sort((a, b) => shelfRank(a.name) - shelfRank(b.name));
   const main = all.filter((s) => !EXTRAS.has(s.name));
-  // Como en la vista Ilustrada: primero los directos de cada lunes (Bloque 00), luego El camino; el resto, en el orden de la escuela
-  const rank = (s: TourShelf) => (s.name === "Lunes de Skool" ? 0 : s.name === "El camino" ? 1 : 2);
-  main.sort((a, b) => rank(a) - rank(b));
   return { main, extras: all.filter((s) => EXTRAS.has(s.name)) };
 }
