@@ -48,11 +48,13 @@ export async function applySubscription(sub: StripeSub, userIdHint?: string | nu
     const cur = (await db.prepare("SELECT sub_status FROM users WHERE id = ?").get(row.id)) as { sub_status: string | null };
     if (isActiveStatus(cur.sub_status)) return row.id;
   }
+  // «access» no se toca aquí: lo pone en «pago» el propio pago (completeCheckout) y Pau puede pasarlo a «libre».
+  // Si un aviso de Stripe lo volviera a «pago», quien tiene acceso libre se quedaría fuera al cancelar.
   const item = sub.items?.data?.[0];
   const plan: Plan | null = await planOfPrice(item?.price?.id);
   await db
     .prepare(
-      `UPDATE users SET access = 'pago', stripe_customer = COALESCE(?, stripe_customer), sub_id = ?, sub_status = ?,
+      `UPDATE users SET stripe_customer = COALESCE(?, stripe_customer), sub_id = ?, sub_status = ?,
          sub_plan = COALESCE(?, sub_plan), sub_until = ?, sub_cancel = ? WHERE id = ?`,
     )
     .run(customer, sub.id, sub.status, plan, iso(item?.current_period_end ?? sub.current_period_end), sub.cancel_at_period_end ? 1 : 0, row.id);
