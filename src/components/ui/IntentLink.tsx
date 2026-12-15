@@ -12,7 +12,7 @@ export default function IntentLink({ onMouseEnter, onTouchStart, onFocus, ...pro
   return (
     <Link
       {...props}
-      prefetch={hot ? true : null}
+      prefetch={hot ? true : false}
       onMouseEnter={(e) => {
         setHot(true);
         onMouseEnter?.(e);

@@ -45,7 +45,7 @@ export default function PostCard({
         <Avatar user={{ id: post.user_id, name: post.user_name, avatar: post.user_avatar, frame: post.user_frame }} size={40} level={levelFor(post.user_points)} />
         <div className="min-w-0 text-[15px] leading-tight">
           <div className="flex items-center gap-1.5">
-            <Link href={`/members/${post.user_id}`} className="truncate font-semibold hover:underline">
+            <Link prefetch={false} href={`/members/${post.user_id}`} className="truncate font-semibold hover:underline">
               <UserName name={post.user_name} color={post.user_color} badge={post.user_badge} />
             </Link>
           </div>
@@ -70,7 +70,7 @@ export default function PostCard({
 
       {/* Lo que ha escrito: título (si tiene) y texto, sobre blanco */}
       {(post.title || text) && (
-        <Link href={link} className="block px-5 pt-3">
+        <Link prefetch={false} href={link} className="block px-5 pt-3">
           {post.title && <h2 className="text-[20px] font-bold leading-snug tracking-[-0.015em] text-ink">{post.title}</h2>}
           {text && <p className={`line-clamp-4 text-[16px] leading-relaxed text-ink-2 ${post.title ? "mt-1" : ""}`}>{text}</p>}
         </Link>
@@ -78,7 +78,7 @@ export default function PostCard({
 
       {/* La foto o el vídeo, si hay */}
       {thumb && (
-        <Link href={link} className="group mx-5 mt-3 block overflow-hidden rounded-[16px] bg-black/[.03] ring-1 ring-black/[.05]" aria-label={post.title || "Ver la publicación"}>
+        <Link prefetch={false} href={link} className="group mx-5 mt-3 block overflow-hidden rounded-[16px] bg-black/[.03] ring-1 ring-black/[.05]" aria-label={post.title || "Ver la publicación"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img loading="lazy" decoding="async" src={thumb} alt="" className="max-h-[460px] w-full object-cover transition duration-500 group-hover:scale-[1.015]" />
         </Link>
@@ -87,7 +87,7 @@ export default function PostCard({
       {/* Acciones */}
       <div className="mt-3 flex items-center justify-between gap-0 border-t border-black/[.06] px-2 py-2 sm:justify-start sm:gap-1 sm:px-3">
         <LikeButton kind="post" id={post.id} count={post.likes} liked={!!post.liked} own={mine} />
-        <Link href={`${link}#comentarios`} className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[14px] text-mute hover:bg-black/[.05] hover:text-ink sm:px-2.5 sm:text-[15px]" aria-label="Comentar">
+        <Link prefetch={false} href={`${link}#comentarios`} className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[14px] text-mute hover:bg-black/[.05] hover:text-ink sm:px-2.5 sm:text-[15px]" aria-label="Comentar">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12Z" strokeLinejoin="round" />
           </svg>
@@ -98,7 +98,7 @@ export default function PostCard({
       </div>
 
       {post.comments > 0 && (
-        <Link href={`${link}#comentarios`} className="flex items-center gap-2 border-t border-black/[.06] px-5 py-3 text-[14px] text-mute hover:text-ink">
+        <Link prefetch={false} href={`${link}#comentarios`} className="flex items-center gap-2 border-t border-black/[.06] px-5 py-3 text-[14px] text-mute hover:text-ink">
           {commenters.length > 0 && (
             <span className="flex -space-x-2">
               {commenters.map((c, i) => (

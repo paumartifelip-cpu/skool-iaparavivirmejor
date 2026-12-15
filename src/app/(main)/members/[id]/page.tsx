@@ -151,7 +151,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
               <ul className="divide-y divide-line">
                 {posts.map((p) => (
                   <li key={p.id}>
-                    <Link href={`/community/${p.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:underline">
+                    <Link prefetch={false} href={`/community/${p.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:underline">
                       <span className="truncate text-[15px] font-medium">{p.title}</span>
                       <span className="shrink-0 text-[13px] text-mute">{timeAgo(p.created_at)}</span>
                     </Link>

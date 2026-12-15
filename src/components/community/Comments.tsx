@@ -67,7 +67,7 @@ function CommentItem({
       <div className="min-w-0 flex-1">
         <div className="rounded-xl bg-[#f3f2ef] px-4 py-2.5">
           <div className="text-[14px]">
-            <Link href={`/members/${c.user_id}`} className="font-bold hover:underline">
+            <Link prefetch={false} href={`/members/${c.user_id}`} className="font-bold hover:underline">
               {c.user_name}
             </Link>
             <span className="ml-2 text-mute">{c.when}</span>

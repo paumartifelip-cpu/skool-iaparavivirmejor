@@ -81,7 +81,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
             {r.posts.map((p) => (
               <li key={p.id}>
-                <Link href={`/community/${p.id}`} className="block px-4 py-3 hover:bg-page">
+                <Link prefetch={false} href={`/community/${p.id}`} className="block px-4 py-3 hover:bg-page">
                   <div className="font-medium">{p.title}</div>
                   <div className="line-clamp-1 text-[13px] text-mute">
                     {p.user_name} · {timeAgo(p.created_at)} · {excerpt(p.body, 120)}
@@ -97,7 +97,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         <Section title="Miembros">
           <div className="grid gap-3 sm:grid-cols-2">
             {r.members.map((m) => (
-              <Link key={m.id} href={`/members/${m.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 hover:shadow-sm">
+              <Link key={m.id} prefetch={false} href={`/members/${m.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 hover:shadow-sm">
                 <Avatar user={m} size={44} level={levelFor(m.points)} link={false} />
                 <div className="min-w-0">
                   <div className="font-bold">{m.name}</div>

@@ -27,6 +27,7 @@ async function HeaderStatus({ user }: { user: User }) {
   return (
     <>
       <Link
+        prefetch={false}
         href="/juego/objetivos/racha"
         title={
           s
@@ -39,6 +40,7 @@ async function HeaderStatus({ user }: { user: User }) {
         {s}
       </Link>
       <Link
+        prefetch={false}
         href={chestReady ? "/juego/objetivos/cofre" : "/juego/tienda"}
         title={
           chestReady

@@ -70,7 +70,7 @@ export default function NotificationBell({ unread }: { unread: number }) {
               items.map((n) => (
                 <Link
                   key={n.id}
-                  href={`/community/${n.post_id}${n.kind === "like_post" ? "" : "#comentarios"}`}
+                  prefetch={false} href={`/community/${n.post_id}${n.kind === "like_post" ? "" : "#comentarios"}`}
                   onClick={() => setOpen(false)}
                   className={`flex gap-3 px-4 py-3 text-[14px] leading-snug text-ink hover:bg-page ${n.read ? "" : "bg-[#e8f1fc]"}`}
                 >

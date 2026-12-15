@@ -25,7 +25,7 @@ export default async function PerfilPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageTitle eyebrow="Tu cuenta" title="Mi perfil">
-        <Link href={`/members/${user.id}`} className="text-[15px] font-medium text-[#0071e3] hover:underline">
+        <Link prefetch={false} href={`/members/${user.id}`} className="text-[15px] font-medium text-[#0071e3] hover:underline">
           Ver mi perfil público ›
         </Link>
       </PageTitle>

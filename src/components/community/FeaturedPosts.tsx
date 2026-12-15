@@ -61,7 +61,7 @@ export default function FeaturedPosts({ posts }: { posts: Featured[] }) {
               <span className="ml-2 rounded-full bg-black/[.05] px-3 py-1 font-medium">❤️ {focus.likes}</span>
               <span className="rounded-full bg-black/[.05] px-3 py-1 font-medium">💬 {focus.comments}</span>
             </div>
-            <Link href={`/community/${focus.id}`} className="mt-6 inline-flex rounded-full bg-ink px-7 py-3 text-[17px] font-semibold text-white transition hover:scale-[1.03]">
+            <Link prefetch={false} href={`/community/${focus.id}`} className="mt-6 inline-flex rounded-full bg-ink px-7 py-3 text-[17px] font-semibold text-white transition hover:scale-[1.03]">
               Leer y comentar ›
             </Link>
           </div>
@@ -90,7 +90,7 @@ export default function FeaturedPosts({ posts }: { posts: Featured[] }) {
             {posts.map((p) => (
               <Link
                 key={p.id}
-                href={`/community/${p.id}`}
+                prefetch={false} href={`/community/${p.id}`}
                 onMouseEnter={() => hover(p)}
                 onFocus={() => hover(p)}
                 data-on={p.id === focus.id}

@@ -83,7 +83,7 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
           <div className="-mx-5 mt-3 overflow-x-auto px-5 pb-3 pt-3 [scrollbar-width:none]">
             <div className="flex w-max gap-6">
               {online.map((m) => (
-                <Link key={m.id} href={`/members/${m.id}`} onMouseEnter={() => hover(m)} onFocus={() => hover(m)} className="group w-[84px] text-center">
+                <Link key={m.id} prefetch={false} href={`/members/${m.id}`} onMouseEnter={() => hover(m)} onFocus={() => hover(m)} className="group w-[84px] text-center">
                   <span data-on={m.id === focus?.id} className="game-tile inline-block rounded-full">
                     <Avatar user={m} size={76} online link={false} />
                   </span>
@@ -172,7 +172,7 @@ function Showcase({ m, isMe, isAdmin }: { m: MemberView; isMe: boolean; isAdmin:
             <p className="mt-4 text-[16px] text-mute">{isMe ? "Aún no has escrito nada sobre ti." : "Aún no ha escrito nada sobre sí."}</p>
           )}
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href={`/members/${m.id}`} className="rounded-full bg-ink px-7 py-3 text-[17px] font-semibold text-white transition hover:scale-[1.03]">
+            <Link prefetch={false} href={`/members/${m.id}`} className="rounded-full bg-ink px-7 py-3 text-[17px] font-semibold text-white transition hover:scale-[1.03]">
               Ver perfil ›
             </Link>
             {isMe && (
@@ -207,7 +207,7 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
     });
   return (
     <li onMouseEnter={onHover} data-on={on} className="game-tile relative rounded-[22px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5">
-      <Link href={`/members/${m.id}`} onFocus={onHover} className="block px-4 pb-5 pt-6 text-center">
+      <Link prefetch={false} href={`/members/${m.id}`} onFocus={onHover} className="block px-4 pb-5 pt-6 text-center">
         <span className="inline-block">
           <Avatar user={m} size={88} level={m.level} online={m.online} link={false} />
         </span>

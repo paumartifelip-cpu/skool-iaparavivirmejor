@@ -13,7 +13,7 @@ export default function PeopleRow({ people, compact = false }: { people: Person[
     return (
       <div className="flex flex-wrap gap-2.5">
         {people.map((p) => (
-          <Link key={p.id} href={`/members/${p.id}`} title={p.name} className="relative transition hover:scale-110">
+          <Link key={p.id} prefetch={false} href={`/members/${p.id}`} title={p.name} className="relative transition hover:scale-110">
             {p.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img loading="lazy" decoding="async" src={p.avatar} alt={p.name} className="h-10 w-10 rounded-full object-cover" />
@@ -33,7 +33,7 @@ export default function PeopleRow({ people, compact = false }: { people: Person[
           return (
             <Link
               key={p.id}
-              href={`/members/${p.id}`}
+              prefetch={false} href={`/members/${p.id}`}
               onMouseEnter={() => sounds.pop()}
               className="group flex w-[76px] flex-col items-center gap-1.5 text-center"
             >

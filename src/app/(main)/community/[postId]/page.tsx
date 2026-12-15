@@ -28,7 +28,7 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
           <div className="flex items-center gap-3">
             <Avatar user={{ id: post.user_id, name: post.user_name, avatar: post.user_avatar }} size={44} level={levelFor(post.user_points)} />
             <div className="min-w-0 flex-1 text-[15px] leading-tight">
-              <Link href={`/members/${post.user_id}`} className="font-bold hover:underline">
+              <Link prefetch={false} href={`/members/${post.user_id}`} className="font-bold hover:underline">
                 {post.user_name}
               </Link>
               <div className="text-[13px] text-mute">

@@ -108,7 +108,7 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
           {joins.map((j, i) => (
             <span key={j.id}>
               {i > 0 && ", "}
-              <Link href={`/members/${j.id}`} className="font-semibold text-ink hover:underline">
+              <Link prefetch={false} href={`/members/${j.id}`} className="font-semibold text-ink hover:underline">
                 {j.name}
               </Link>{" "}
               ({when(j.at)})

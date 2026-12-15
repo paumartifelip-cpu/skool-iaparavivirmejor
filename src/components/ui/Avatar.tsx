@@ -50,5 +50,5 @@ export default function Avatar({
       {online && <span className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-white bg-[#22c55e]" title="Conectado" />}
     </span>
   );
-  return link && user.id ? <Link href={`/members/${user.id}`}>{inner}</Link> : inner;
+  return link && user.id ? <Link prefetch={false} href={`/members/${user.id}`}>{inner}</Link> : inner;
 }
