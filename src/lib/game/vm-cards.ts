@@ -159,7 +159,7 @@ export async function pendingIntros(user: Who) {
       const g = GAME_CHAR[r.id];
       if (g) return { id: r.id, name: r.name, image: r.image, focus: r.focus, rarity: g.tier, tier: TIERS[g.tier].name, text: abilityText(g.ability, g.value) };
       if (!r.course_id) return null;
-      const n = albumCoins(r.lessons, !!r.holo);
+      const n = albumCoins(r.lessons);
       return { id: r.id, name: r.name, image: r.image, focus: r.focus, rarity: r.rarity, tier: "Álbum", text: `te da ${n} ${n === 1 ? "moneda" : "monedas"} al día (recógelas en tu álbum)` };
     })
     .filter((x): x is NonNullable<typeof x> => !!x);

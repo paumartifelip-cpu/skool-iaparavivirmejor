@@ -7,7 +7,6 @@ import { requireAdmin, requireUser } from "@/lib/auth/auth";
 import { db, newId, tx } from "@/lib/core/db";
 import { audit } from "@/lib/auth/audit";
 import { guard, UserError } from "@/lib/core/errors";
-import { tryHoloCard } from "@/lib/rewards/holo";
 import { getQuiz, getTry, QUIZ_PASS, RETRY_MS, waitLeft, XP_PASS, XP_PERFECT, type QuizQuestion } from "@/lib/courses/quiz";
 
 const clip = (s: string, max: number) => String(s ?? "").trim().slice(0, max);
@@ -103,10 +102,8 @@ async function submitQuizImpl(lessonId: string) {
     await db.prepare("UPDATE quiz_try SET answers = '{}', failed_at = CASE WHEN ? = 1 THEN NULL ELSE datetime('now') END WHERE user_id = ? AND lesson_id = ?").run(passed ? 1 : 0, user.id, lessonId);
     out = { score, total, passed, perfect, gained };
   }, "u:" + user.id);
-  // Al aprobar el último test del curso (con el curso ya terminado), su cromo se vuelve holográfico.
-  const holo = out.passed ? await tryHoloCard(user.id, courseId) : null;
   revalidatePath("/", "layout");
-  return { ...out, holo, retryMs: out.passed ? 0 : RETRY_MS };
+  return { ...out, retryMs: out.passed ? 0 : RETRY_MS };
 }
 
 export async function saveQuiz(...args: Parameters<typeof saveQuizImpl>) {

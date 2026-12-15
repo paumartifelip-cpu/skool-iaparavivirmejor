@@ -1,8 +1,7 @@
 "use client";
 
-import { EARN, QUIZ_PASS, XP_PASS, XP_PERFECT } from "@/lib/rewards/earn-rules";
+import { QUIZ_PASS, XP_PASS, XP_PERFECT } from "@/lib/rewards/earn-rules";
 import Coin from "@/components/rewards/coins/Coin";
-import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { checkAnswer, completeLesson, submitQuiz } from "@/lib/core/client-actions";
 import type { UnlockResult } from "@/lib/courses/actions";
@@ -18,7 +17,6 @@ type Final = {
   passed: boolean;
   perfect: boolean;
   gained: number;
-  holo: { name: string; ability: string } | null;
 };
 
 const COLORS = [
@@ -130,7 +128,7 @@ export default function LessonQuiz({
           setUntil(Date.now() + f.retryMs);
           setNow(Date.now());
         }
-        if (f.perfect || f.holo) {
+        if (f.perfect) {
           sounds.fanfare();
           fireworks(4);
         } else if (f.passed) sounds.done();
@@ -247,21 +245,6 @@ export default function LessonQuiz({
         {final.gained > 0 && (
           <div className="mx-auto mt-3 w-fit rounded-full bg-[#e8f1fc] px-4 py-1.5 font-bold text-[#8a5a00]">
             +{final.gained} <Coin />
-          </div>
-        )}
-        {final.holo && (
-          <div className="badge-pop mx-auto mt-5 max-w-md rounded-2xl bg-[linear-gradient(135deg,#ffd6ef,#fff4c2,#d2ffee,#d6ebff,#ecd9ff)] p-4 text-left text-[#3b2a55] shadow-[0_8px_30px_rgba(160,130,255,0.4)]">
-            <div className="text-[13px] font-bold uppercase tracking-wider">
-              ✦ ¡Tu cromo ya es dorado! · +{EARN.holo} <Coin />
-            </div>
-            <div className="mt-1 text-lg font-bold">{final.holo.name}</div>
-            <p className="mt-1 text-[15px]">Ahora te da el doble de monedas al día en tu álbum.</p>
-            <Link
-              href="/album"
-              className="mt-2 inline-block text-[14px] font-semibold underline"
-            >
-              Verlo en tu álbum →
-            </Link>
           </div>
         )}
         {!final.passed && left > 0 && (

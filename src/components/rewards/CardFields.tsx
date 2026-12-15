@@ -134,8 +134,7 @@ export default function CardFields({
               className={inputCls}
             />
             <span className="text-xs font-normal text-mute">
-              Se descubre cuando el cromo sale dorado (curso terminado y todos
-              sus tests aprobados).
+              Se descubre al conseguir el cromo (curso terminado).
             </span>
           </label>
         )}

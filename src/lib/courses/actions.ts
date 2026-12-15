@@ -12,7 +12,6 @@ import { courseVisibleTo, lessonCourseFor } from "@/lib/auth/access";
 import { limit } from "@/lib/auth/rate-limit";
 import { audit } from "@/lib/auth/audit";
 import { clientIp } from "@/lib/auth/client-ip";
-import { tryHoloCard } from "@/lib/rewards/holo";
 import { createSession, destroySession, requireAdmin, requireUser } from "@/lib/auth/auth";
 import { hashPassword, needsRehash, verifyPassword } from "@/lib/auth/password";
 import { copiesOf } from "@/lib/courses/copies";
@@ -543,8 +542,6 @@ async function unlockCourseCard(userId: string, courseId: string): Promise<Unloc
   const unlockedId = had?.id ?? newId();
   if (had) await db.prepare("UPDATE user_cards SET earned_at = datetime('now') WHERE id = ?").run(unlockedId);
   else await db.prepare("INSERT INTO user_cards (id, user_id, card_id, earned_at) VALUES (?, ?, ?, datetime('now'))").run(unlockedId, userId, card.id);
-  // Si ya había aprobado todos los tests del curso, sale holográfico desde el principio.
-  await tryHoloCard(userId, courseId);
   const { id: _id, ...rest } = card;
   void _id;
   return { unlockedId, card: rest };

@@ -26,7 +26,7 @@ export async function albumPending(userId: string) {
     powersOf(userId),
   ]);
   // Con tope: salen cursos nuevos cada semana y el álbum no puede crecer sin fin
-  const base = Math.min(ALBUM_DAY_MAX, rows.reduce((n, r) => n + albumCoins(r.lessons, !!r.holo), 0));
+  const base = Math.min(ALBUM_DAY_MAX, rows.reduce((n, r) => n + albumCoins(r.lessons), 0));
   const iman = powers.iman?.value ?? 0;
   const perDay = Math.round(base * (1 + iman / 100));
   const days = Math.min(ALBUM_MAX_DAYS, Math.max(0, daysBetween(last?.day ?? yesterday(), dayKey())));

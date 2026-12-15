@@ -1,6 +1,5 @@
 "use client";
 
-import { EARN } from "@/lib/rewards/earn-rules";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -26,9 +25,6 @@ export type AlbumItem = {
   focus: number;
   rarity: string;
   number: number;
-  holo: boolean; // holográfico: terminó el curso y aprobó todos sus tests
-  tests: number; // lecciones con test del curso
-  tests_passed: number; // tests aprobados
   unlocked_id: string | null;
   unlocked_date: string | null;
   earned?: boolean; // curso acabado (su certificado); se puede tener el personaje sin acabarlo (comprado)
@@ -89,10 +85,9 @@ export default function AlbumView({
   const shown = cards.filter((c) =>
     filter === "tengo" ? c.unlocked_id : filter === "faltan" ? !c.unlocked_id : true,
   );
-  const holos = owned.filter((c) => c.holo).length;
   // El cromo destacado arriba: al principio, tu mejor cromo (o el que tienes más cerca de conseguir)
   const best = useMemo(() => {
-    const mine = cards.filter((c) => c.unlocked_id).sort((a, b) => (RANK[b.rarity] ?? 0) + (b.holo ? 4 : 0) - ((RANK[a.rarity] ?? 0) + (a.holo ? 4 : 0)))[0];
+    const mine = cards.filter((c) => c.unlocked_id).sort((a, b) => (RANK[b.rarity] ?? 0) - (RANK[a.rarity] ?? 0))[0];
     const near = cards.filter((c) => !c.unlocked_id && c.total > 0).sort((a, b) => b.done / b.total - a.done / a.total)[0];
     return mine ?? near ?? cards[0];
   }, [cards]);
@@ -122,7 +117,6 @@ export default function AlbumView({
           <div className="mt-3 flex flex-wrap gap-2">
             {[
               { n: owned.length, label: owned.length === 1 ? "cromo" : "cromos", color: "#1d1d1f" },
-              { n: holos, label: "dorados (curso aprobado entero: dan el doble)", color: "#c99400" },
             ].map((x) => (
               <span key={x.label} className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] ring-1 ring-line">
                 <span
@@ -146,7 +140,7 @@ export default function AlbumView({
 
       {/* Los personajes de tus cromos trabajan y dan las monedas del álbum */}
       <AlbumCrew
-        workers={cards.map((c) => ({ id: c.id, name: c.name, image: c.image, focus: c.focus, holo: c.holo, owned: !!c.unlocked_id }))}
+        workers={cards.map((c) => ({ id: c.id, name: c.name, image: c.image, focus: c.focus, holo: false, owned: !!c.unlocked_id }))}
         isMe={isMe}
         ownerName={ownerName}
         coins={coins}
@@ -233,15 +227,13 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
         <div key={card.id} className="cr-rise min-w-0 flex-1">
           <p className="text-[13px] font-semibold uppercase tracking-[.22em]" style={{ color }}>
             📗 Cromo del álbum
-            {got && card.holo ? " · ✨ Dorado" : ""}
             {card.number ? ` · Nº ${String(card.number).padStart(2, "0")}` : ""}
           </p>
           <h2 className="mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{got ? card.name : "Cromo por descubrir"}</h2>
           <p className="mt-2 text-[17px] text-ink-2">{card.course_title ?? "Cromo especial"}</p>
           {card.course_id && (
             <p className="mt-4 flex items-center gap-1.5 text-[16px] text-ink">
-              {got ? "Te da" : "Da"} <Coin size={16} /> {albumCoins(card.total, got && card.holo)} {albumCoins(card.total, got && card.holo) === 1 ? "moneda" : "monedas"} al día
-              {got && card.holo ? " (dorado: el doble)" : ""}
+              {got ? "Te da" : "Da"} <Coin size={16} /> {albumCoins(card.total)} {albumCoins(card.total) === 1 ? "moneda" : "monedas"} al día
             </p>
           )}
 
@@ -328,7 +320,7 @@ function CardModal({
         <div className="flex flex-col gap-4">
           <div>
             <span className="inline-block rounded-full bg-page px-3 py-1 text-sm font-bold ring-1 ring-line">
-              📗 Cromo del álbum{unlocked && card.holo ? " · ✨ Dorado" : ""}
+              📗 Cromo del álbum
             </span>
             <p className="mt-3 text-ink-2">
               {card.course_title ? (
@@ -415,27 +407,13 @@ function CardModal({
   );
 }
 
-/** Lo que da en monedas cada día; aprobando todos los tests del curso, el doble (5.1). */
-function AbilityBox({ card, isMe }: { card: AlbumItem; isMe: boolean }) {
-  const base = albumCoins(card.total, false);
-  if (card.holo) {
-    return (
-      <div className="rounded-xl bg-[linear-gradient(135deg,#ffe3f4,#fff6d6,#ddfff2,#e0efff,#f0e3ff)] p-4 text-[#3b2a55]">
-        <p className="text-[13px] font-bold uppercase tracking-wider">✨ Dorado · curso aprobado entero</p>
-        <p className="mt-1 text-[16px] font-medium">Da {base * 2} monedas al día (el doble).</p>
-      </div>
-    );
-  }
-  const who = isMe ? "Aprueba" : "Cuando apruebe";
+/** Lo que da en monedas cada día (5.1). */
+function AbilityBox({ card }: { card: AlbumItem; isMe: boolean }) {
+  const base = albumCoins(card.total);
   return (
     <div className="rounded-xl border border-dashed border-[#e2b54a] bg-[#fffbeb] p-4">
       <p className="text-[13px] font-bold uppercase tracking-wider text-[#b8740b]">🪙 Da {base} {base === 1 ? "moneda" : "monedas"} al día</p>
-      {card.tests > 0 && (
-        <p className="mt-1 text-[15px] text-ink-2">
-          {`${who} todos los tests del curso (${card.tests_passed} de ${card.tests}) y se vuelve dorado: da el doble y +${EARN.holo} monedas.`}
-          {!card.unlocked_id && " Primero hay que terminar el curso."}
-        </p>
-      )}
+      {!card.unlocked_id && <p className="mt-1 text-[15px] text-ink-2">Termina todas las lecciones del curso (las que tienen test, aprobándolo) y es tuyo.</p>}
     </div>
   );
 }

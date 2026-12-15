@@ -380,7 +380,6 @@ export default async function ComoPage() {
             ["Tu primera victoria del día", `+${DAILY_WIN_COINS} extra`],
             [`Aprobar el test de una lección (${Math.round(QUIZ_PASS * 10)} de 10; la completa)`, `+${XP_PASS} (pleno: +${XP_PASS + XP_PERFECT})`],
             ["Conseguir un cromo nuevo (acabar un curso)", `+${EARN.card}`],
-            ["Dejar dorado un cromo (curso aprobado entero)", `+${EARN.holo}`],
             ["Recibir un Paúnto en la comunidad", `+${EARN.like}`],
             [`Cofre gratis (cada ${CHEST_HOURS} h)`, `${chestCoins.min}–${chestCoins.max} (o un ataque extra, un protector o un sobre)`],
             ["Cofre de las misiones del día", `${DAILY_CHEST.min}–${DAILY_CHEST.big}`],
@@ -585,15 +584,14 @@ export default async function ComoPage() {
           <B>Todos trabajan.</B> Cada cromo que tienes es un personaje más trabajando. Cada uno da según las lecciones de su curso:
         </p>
         <Table
-          head={["Lecciones del curso", "Monedas al día", "Con el cromo dorado"]}
+          head={["Lecciones del curso", "Monedas al día"]}
           rows={ALBUM_BANDS.map((b, i) => [
             b.upTo === Infinity ? `más de ${ALBUM_BANDS[i - 1].upTo}` : `${i ? ALBUM_BANDS[i - 1].upTo + 1 : 1}–${b.upTo}`,
             b.coins,
-            b.coins * 2,
           ])}
         />
         <p className="text-white/55">
-          El cromo se vuelve dorado cuando apruebas el curso entero. Entre todos dan como mucho <B>{ALBUM_DAY_MAX} monedas al día</B> (salen cursos nuevos cada semana, y así las monedas siguen valiendo). Lo que ganan se guarda como mucho {ALBUM_MAX_DAYS} días y se recoge en el álbum (no en el juego). Los personajes del juego con Imán hacen que el álbum dé más, también por encima del tope.
+          El cromo se consigue al completar todas las lecciones del curso: las que tienen test, aprobándolo; las que no, con «Completar». Entre todos dan como mucho <B>{ALBUM_DAY_MAX} monedas al día</B> (salen cursos nuevos cada semana, y así las monedas siguen valiendo). Lo que ganan se guarda como mucho {ALBUM_MAX_DAYS} días y se recoge en el álbum (no en el juego). Los personajes del juego con Imán hacen que el álbum dé más, también por encima del tope.
         </p>
       </Section>
 

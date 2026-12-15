@@ -130,7 +130,6 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
                       key={c.id}
                       card={{
                         ...c,
-                        holo: !!c.holo_at,
                         level: c.level ?? undefined,
                       }}
                       size="sm"

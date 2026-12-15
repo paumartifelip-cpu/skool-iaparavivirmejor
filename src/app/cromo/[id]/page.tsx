@@ -29,7 +29,7 @@ export default async function CromoPage({ params }: PageProps<"/cromo/[id]">) {
     <PublicShell>
       <div className="grid items-center gap-10 md:grid-cols-[minmax(0,340px)_1fr]">
         <div className="mx-auto w-full max-w-[340px]">
-          <Cromo size="lg" card={{ ...c, holo: !!c.holo_at, subtitle: c.course_title ?? "Cromo especial" }} />
+          <Cromo size="lg" card={{ ...c, subtitle: c.course_title ?? "Cromo especial" }} />
         </div>
         <div>
           <span className="inline-block rounded-full bg-page px-3 py-1 text-sm font-bold ring-1 ring-line">📗 Cromo del álbum</span>

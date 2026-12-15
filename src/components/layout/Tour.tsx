@@ -136,7 +136,7 @@ function info(href: string, study: boolean): Info[] {
           items: [
             "Cada curso que acabas te da su cromo.",
             "Cada cromo te da monedas todos los días, aunque no entres.",
-            "Si apruebas el curso entero, el cromo se vuelve dorado y da el doble.",
+            "Para conseguirlo, completa todas las lecciones del curso: las que tienen test, aprobándolo.",
           ],
           tip: "Las monedas se recogen aquí, en el álbum, y sirven para el juego.",
         },

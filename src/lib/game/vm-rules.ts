@@ -480,7 +480,7 @@ export const STAR_PACK_WEIGHT = 1 / 3;
 // ---------- El álbum da monedas (5.1) ----------
 /**
  * Monedas al día de cada personaje del álbum, según las lecciones de su curso: más curso, más monedas.
- * (No por rareza: hay cursos de oro con 1 lección y comunes con 75.) Con el curso aprobado entero (dorado), el doble.
+ * (No por rareza: hay cursos de oro con 1 lección y comunes con 75.)
  */
 export const ALBUM_BANDS = [
   { upTo: 5, coins: 1 },
@@ -489,7 +489,7 @@ export const ALBUM_BANDS = [
   { upTo: 60, coins: 4 },
   { upTo: Infinity, coins: 5 },
 ];
-export const albumCoins = (lessons: number, holo: boolean) => (ALBUM_BANDS.find((b) => lessons <= b.upTo)?.coins ?? 1) * (holo ? 2 : 1);
+export const albumCoins = (lessons: number) => ALBUM_BANDS.find((b) => lessons <= b.upTo)?.coins ?? 1;
 /** Se guardan como mucho 3 días: hay que venir a recogerlas. */
 export const ALBUM_MAX_DAYS = 3;
 /**

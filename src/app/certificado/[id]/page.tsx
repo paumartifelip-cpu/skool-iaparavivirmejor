@@ -115,7 +115,7 @@ export default async function CertificatePage({ params }: PageProps<"/certificad
 
           <div className="relative ml-[4%] hidden w-[26%] shrink-0 items-center sm:flex">
             <div className="w-full">
-              <Cromo size="md" interactive={false} card={{ ...c, holo: !!c.holo_at, subtitle: courseName }} />
+              <Cromo size="md" interactive={false} card={{ ...c, subtitle: courseName }} />
             </div>
           </div>
         </div>
