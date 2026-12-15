@@ -46,10 +46,11 @@ const ROUTE: Record<number, [string, string]> = {
 const SHELVES: Record<string, [string, string]> = {
   "El camino": ["🧭", "El paso a paso principal. Se hace en orden, del 0 al 5. Empiezas por aquí."],
   "Lunes de Skool": ["📺", "Las clases en directo de cada lunes con Pau. Todas quedan grabadas."],
-  ChatGPT: ["💬", "IA básica: ChatGPT, la IA más conocida, a fondo."],
+  "IA básica": ["🌱", "Lo básico desde cero: qué es la IA, un prompt, un agente… Para que lo entienda hasta tu abuela."],
+  ChatGPT: ["💬", "ChatGPT, la IA más conocida, a fondo."],
   Gemini: ["✨", "La IA de Google y todas sus herramientas."],
   Claude: ["🧡", "Claude, la IA que mejor escribe y piensa contigo."],
-  Avanzada: ["🧠", "IA avanzada: un paso más, para sacarle todo el jugo."],
+  "IA avanzada": ["🧠", "Un paso más, para sacarle todo el jugo."],
   "Monetización": ["💰", "Ganar dinero con lo que sabes y cuidarlo."],
   Audiovisual: ["🎬", "Vídeos, contenido para redes y tu avatar con IA."],
   Ventas: ["🤝", "Vender mejor, sin vergüenza y sin agobiar."],

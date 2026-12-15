@@ -8,8 +8,8 @@ import type { Lesson, Module } from "@/lib/courses/queries";
  * Vista «Máster»: el programa organizado como el plan de estudios de un máster universitario
  * (módulos → asignaturas → unidades → sesiones), con títulos formales.
  *
- * Va por apartados, como las demás vistas (el camino, formación básica, avanzada, monetización…, y al final la Biblioteca).
- * Una asignatura puede juntar varios cursos (Gemini junta los cuatro de Google),
+ * Va por apartados, como las demás vistas (el camino, IA básica, ChatGPT, Gemini, Claude, IA avanzada, monetización…, y al final la Biblioteca).
+ * Una asignatura puede juntar varios cursos,
  * y las lecciones repetidas (copias en otros cursos) salen una sola vez.
  * Los cursos y títulos de Skool no cambian: todo esto solo se ve en esta vista.
  */
@@ -33,7 +33,7 @@ const op = (...courses: string[]): SubjectDef => ({ character: "Optativa", cours
 
 /**
  * El plan de estudios, por apartados (los mismos que en las demás vistas):
- * primero el camino (cursos 01 a 05), después la formación básica con sus tres asignaturas (ChatGPT, Gemini y Claude)
+ * primero el camino (cursos 01 a 05), después IA básica, ChatGPT, Gemini, Claude e IA avanzada (cada uno su módulo)
  * y luego un módulo por apartado. Los cursos que no están aquí salen al final, agrupados por su apartado.
  */
 const PLAN: ModuleDef[] = [
@@ -56,24 +56,27 @@ const PLAN: ModuleDef[] = [
     ],
   },
   {
-    title: "Formación básica",
-    summary: "Las tres grandes inteligencias artificiales: ChatGPT, Gemini y Claude.",
-    subjects: [
-      { title: "ChatGPT", character: "Obligatoria", courses: ["634b666d9d194c92"] },
-      { title: "Gemini", character: "Obligatoria", courses: ["cbe0a5b903f3435a", "ccff90975fc24296", "35d7916947c64110", "7a9c3a330d8f4683"] },
-      { title: "Claude", character: "Obligatoria", courses: ["12d4dbce2b844e5b"] },
-    ],
+    title: "IA básica",
+    summary: "Todo lo básico de la IA desde cero: qué es un prompt, una skill, un agente… Antes de entrar en cada herramienta.",
+    subjects: [{ title: "De Cero a Torero", character: "Obligatoria", courses: ["380e292683294036"] }],
   },
-  { title: "Avanzada", summary: "Para ir un paso más allá con la IA.", subjects: [op("ff7acd1dd8934c0f")] },
+  { title: "ChatGPT", summary: "La IA más conocida, a fondo.", subjects: [ob("634b666d9d194c92")] },
+  {
+    title: "Gemini",
+    summary: "La IA de Google y todas sus herramientas.",
+    subjects: [ob("cbe0a5b903f3435a"), ob("ccff90975fc24296"), ob("35d7916947c64110"), ob("7a9c3a330d8f4683"), ob("c016194dc0eb4ae0")],
+  },
+  { title: "Claude", summary: "La IA que mejor escribe y piensa contigo.", subjects: [ob("12d4dbce2b844e5b")] },
+  { title: "IA avanzada", summary: "Para ir un paso más allá con la IA.", subjects: [op("ff7acd1dd8934c0f")] },
   {
     title: "Monetización",
     summary: "Ganar dinero con lo que sabes y con la IA, y cuidar tu foco.",
     subjects: [op("0ebac5164a964ba3"), op("7075847a1d5240c0"), op("1dc5ff91aa9447d2"), op("d7a796065b5e4ee7")],
   },
   { title: "Audiovisual", summary: "Imagen, vídeo y contenido para redes con IA.", subjects: [op("89d12381368c404e"), op("f7fef6471cd94bdb"), op("8711416bb25d4d80")] },
-  { title: "Ventas", summary: "Vender con IA y convertir desconocidos en clientes.", subjects: [op("fc51934250d14fb0"), op("d49c7cd7b8e14d9b")] },
-  { title: "Diseño", summary: "Diseño web e interfaces con aspecto profesional.", subjects: [op("f6ac1ce289ab4cbc")] },
-  { title: "Automatizaciones", summary: "Que la máquina trabaje por ti.", subjects: [op("80e9e0a25fdf4d18"), op("c20590ba75024649")] },
+  { title: "Ventas", summary: "Vender con IA y convertir desconocidos en clientes.", subjects: [op("fc51934250d14fb0"), op("d49c7cd7b8e14d9b"), op("b24f792ef3914652")] },
+  { title: "Diseño", summary: "Diseño web e interfaces con aspecto profesional.", subjects: [op("f6ac1ce289ab4cbc"), op("10e1505f793b4183")] },
+  { title: "Automatizaciones", summary: "Que la máquina trabaje por ti.", subjects: [op("80e9e0a25fdf4d18"), op("c20590ba75024649"), op("1ec5747735f5454e")] },
 ];
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"];
