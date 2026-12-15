@@ -8,7 +8,7 @@ import { db, newId, tx } from "@/lib/core/db";
 import { audit } from "@/lib/auth/audit";
 import { guard, UserError } from "@/lib/core/errors";
 import { tryHoloCard } from "@/lib/rewards/holo";
-import { getQuiz, QUIZ_PASS, XP_PASS, XP_PERFECT, type QuizQuestion } from "@/lib/courses/quiz";
+import { getQuiz, getTry, QUIZ_PASS, RETRY_MS, waitLeft, XP_PASS, XP_PERFECT, type QuizQuestion } from "@/lib/courses/quiz";
 
 const clip = (s: string, max: number) => String(s ?? "").trim().slice(0, max);
 
@@ -36,50 +36,77 @@ async function saveQuizImpl(lessonId: string, questions: Omit<QuizQuestion, "id"
   revalidatePath(`/classroom/${lesson.course_id}`);
 }
 
-/** Corrige una respuesta (para dar feedback al momento). */
+/**
+ * Corrige una respuesta (para dar feedback al momento). El intento lo guarda el servidor: cada pregunta se
+ * contesta una sola vez por intento, y si fallas no se dice cuál era la buena (si no, se aprobaba probando).
+ */
 async function checkAnswerImpl(questionId: string, choice: number) {
   const user = await requireUser();
-  const q = await db.prepare("SELECT correct, explanation, lesson_id FROM quiz_questions WHERE id = ?").get(questionId) as
+  const q = await db.prepare("SELECT correct, explanation, lesson_id FROM quiz_questions WHERE id = ?").get(String(questionId)) as
     | { correct: number; explanation: string; lesson_id: string }
     | undefined;
   await limit(user, "quiz");
   if (!q || !await lessonCourseFor(user, q.lesson_id)) throw new UserError("Esta pregunta ya no existe. Recarga la página.");
-  return { correct: q.correct === choice, correctIndex: q.correct, explanation: q.explanation };
+  if (!Number.isInteger(choice) || choice < 0 || choice > 3) throw new UserError("Elige una de las respuestas.");
+  let picked = choice;
+  await tx(async () => {
+    const t = await getTry(user.id, q.lesson_id);
+    const wait = waitLeft(t);
+    if (wait > 0) throw new UserError(`Repasa la lección: podrás repetir el test en ${Math.ceil(wait / 60_000)} min.`);
+    const answers = t?.answers ?? {};
+    if (questionId in answers) picked = answers[questionId];
+    else answers[questionId] = choice;
+    await db
+      .prepare(
+        `INSERT INTO quiz_try (user_id, lesson_id, answers, failed_at) VALUES (?, ?, ?, NULL)
+         ON CONFLICT (user_id, lesson_id) DO UPDATE SET answers = EXCLUDED.answers, failed_at = NULL`
+      )
+      .run(user.id, q.lesson_id, JSON.stringify(answers));
+  }, "u:" + user.id);
+  const correct = q.correct === picked;
+  return { correct, choice: picked, correctIndex: correct ? q.correct : null, explanation: correct ? q.explanation : "" };
 }
 
-/** Corrige el test entero, guarda el mejor resultado y da el XP (solo una vez). */
-async function submitQuizImpl(lessonId: string, answers: Record<string, number>) {
+/** Corrige el test entero con lo que ha contestado (guardado en el servidor), guarda la mejor nota y da el XP (solo una vez). */
+async function submitQuizImpl(lessonId: string) {
   const user = await requireUser();
   const courseId = await lessonCourseFor(user, lessonId);
   if (!courseId) throw new UserError("Esta lección no está disponible.");
   await limit(user, "quiz");
   const quiz = await getQuiz(lessonId);
   if (!quiz.length) throw new UserError("Esta lección no tiene test.");
-  const score = quiz.filter((q) => answers[q.id] === q.correct).length;
-  const total = quiz.length;
-  const passed = score / total >= QUIZ_PASS;
-  const perfect = score === total;
-  const prev = await db.prepare("SELECT best_score, xp FROM quiz_results WHERE user_id = ? AND lesson_id = ?").get(user.id, lessonId) as
-    | { best_score: number; xp: number }
-    | undefined;
-  const xpNow = (passed ? XP_PASS : 0) + (perfect ? XP_PERFECT : 0);
-  const xp = Math.max(prev?.xp ?? 0, xpNow);
-  const gained = xp - (prev?.xp ?? 0);
-  if (prev) {
-    await db.prepare(
-            `UPDATE quiz_results SET best_score = GREATEST(best_score, ?), total = ?, attempts = attempts + 1, xp = ?,
-         updated_at = CASE WHEN ? > 0 THEN datetime('now') ELSE updated_at END
-       WHERE user_id = ? AND lesson_id = ?`
-          ).run(score, total, xp, gained, user.id, lessonId);
-  } else {
-    await db.prepare("INSERT INTO quiz_results (user_id, lesson_id, best_score, total, xp) VALUES (?, ?, ?, ?, ?)").run(
-            user.id, lessonId, score, total, xp
-          );
-  }
+  let out = { score: 0, total: quiz.length, passed: false, perfect: false, gained: 0 };
+  await tx(async () => {
+    const t = await getTry(user.id, lessonId);
+    if (!t || !Object.keys(t.answers).length) throw new UserError("Empieza el test otra vez: no hay respuestas guardadas.");
+    const score = quiz.filter((q) => t.answers[q.id] === q.correct).length;
+    const total = quiz.length;
+    const passed = score / total >= QUIZ_PASS - 1e-9;
+    const perfect = score === total;
+    const prev = await db.prepare("SELECT best_score, total, xp FROM quiz_results WHERE user_id = ? AND lesson_id = ?").get(user.id, lessonId) as
+      | { best_score: number; total: number; xp: number }
+      | undefined;
+    const xpNow = (passed ? XP_PASS : 0) + (perfect ? XP_PERFECT : 0);
+    const xp = Math.max(prev?.xp ?? 0, xpNow);
+    const gained = xp - (prev?.xp ?? 0);
+    // Si el test ha cambiado de tamaño, la nota vieja no vale para el nuevo
+    await db
+      .prepare(
+        `INSERT INTO quiz_results (user_id, lesson_id, best_score, total, xp) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT (user_id, lesson_id) DO UPDATE SET
+           best_score = CASE WHEN quiz_results.total <> EXCLUDED.total THEN EXCLUDED.best_score ELSE GREATEST(quiz_results.best_score, EXCLUDED.best_score) END,
+           total = EXCLUDED.total, attempts = quiz_results.attempts + 1, xp = GREATEST(quiz_results.xp, EXCLUDED.xp),
+           updated_at = CASE WHEN ? > 0 OR ? = 1 THEN datetime('now') ELSE quiz_results.updated_at END`
+      )
+      .run(user.id, lessonId, score, total, xp, gained, passed ? 1 : 0);
+    // Nuevo intento: respuestas a cero; si ha suspendido, a repasar un rato
+    await db.prepare("UPDATE quiz_try SET answers = '{}', failed_at = CASE WHEN ? = 1 THEN NULL ELSE datetime('now') END WHERE user_id = ? AND lesson_id = ?").run(passed ? 1 : 0, user.id, lessonId);
+    out = { score, total, passed, perfect, gained };
+  }, "u:" + user.id);
   // Al aprobar el último test del curso (con el curso ya terminado), su cromo se vuelve holográfico.
-  const holo = passed ? await tryHoloCard(user.id, courseId) : null;
+  const holo = out.passed ? await tryHoloCard(user.id, courseId) : null;
   revalidatePath("/", "layout");
-  return { score, total, passed, perfect, gained, holo };
+  return { ...out, holo, retryMs: out.passed ? 0 : RETRY_MS };
 }
 
 export async function saveQuiz(...args: Parameters<typeof saveQuizImpl>) {

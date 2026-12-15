@@ -29,3 +29,22 @@ export async function getQuizResult(userId: string, lessonId: string): Promise<Q
       | undefined) ?? null
   );
 }
+
+/** Tras suspender, hay que esperar esto para repetir (tiempo de repasar la lección; y así no se aprueba probando). */
+export const RETRY_MS = 3 * 60_000;
+
+export type Try = { answers: Record<string, number>; failed_at: string | null };
+const utc = (t: string) => Date.parse(t.replace(" ", "T") + "Z");
+export const waitLeft = (t: Try | undefined) => (t?.failed_at ? Math.max(0, utc(t.failed_at) + RETRY_MS - Date.now()) : 0);
+export async function getTry(userId: string, lessonId: string): Promise<Try | undefined> {
+  const r = (await db.prepare("SELECT answers, failed_at FROM quiz_try WHERE user_id = ? AND lesson_id = ?").get(userId, lessonId)) as
+    | { answers: string; failed_at: string | null }
+    | undefined;
+  return r && { answers: JSON.parse(r.answers || "{}"), failed_at: r.failed_at };
+}
+
+/** Cuánto le falta para poder repetir el test (0 si ya puede). */
+export async function quizWait(userId: string, lessonId: string) {
+  return waitLeft(await getTry(userId, lessonId));
+}
+

@@ -7,7 +7,7 @@ import LessonInlineEditor from "@/components/courses/LessonInlineEditor";
 import LessonQuiz from "@/components/courses/LessonQuiz";
 import LessonView from "@/components/courses/LessonView";
 import QuizEditor from "@/components/courses/QuizEditor";
-import { getQuiz, getQuizResult, publicQuiz } from "@/lib/courses/quiz";
+import { getQuiz, getQuizResult, publicQuiz, quizWait } from "@/lib/courses/quiz";
 import { goalOf, routeFor, routeSteps } from "@/lib/courses/first-route";
 import { CELEBRATIONS } from "@/lib/rewards/card-designs";
 import { equipped } from "@/lib/rewards/market";
@@ -241,7 +241,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
               needsTest={quizQuestions.length > 0 && !doneSet.has(lesson.id)}
               quiz={
                 quizQuestions.length > 0 && (
-                  <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={previousQuiz} done={doneSet.has(lesson.id)} />
+                  <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={previousQuiz} done={doneSet.has(lesson.id)} waitMs={await quizWait(user.id, lesson.id)} />
                 )
               }
             />

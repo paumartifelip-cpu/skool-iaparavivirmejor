@@ -11,7 +11,7 @@ import { celebrateGolden } from "@/components/courses/CompleteButton";
 import type { PublicQuestion, QuizResult } from "@/lib/courses/quiz";
 import { burst, fireworks, haptic, sounds } from "@/lib/core/fx";
 
-type Feedback = { correct: boolean; correctIndex: number; explanation: string };
+type Feedback = { correct: boolean; choice: number; correctIndex: number | null; explanation: string };
 type Final = {
   score: number;
   total: number;
@@ -35,17 +35,32 @@ export default function LessonQuiz({
   questions,
   previous,
   done = false,
+  waitMs = 0,
 }: {
   lessonId: string;
   questions: PublicQuestion[];
   previous: QuizResult | null;
   /** Si la lección ya está completada. */
   done?: boolean;
+  /** Tras suspender hay que esperar un poco para repetir: lo que falta (ms) al cargar la página. */
+  waitMs?: number;
 }) {
+  const [until, setUntil] = useState(() => (waitMs > 0 ? Date.now() + waitMs : 0));
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!until) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [until]);
+  const left = until ? Math.max(0, until - now) : 0;
+  const secs = Math.ceil(left / 1000);
+  const leftLabel = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
   const [unlocked, setUnlocked] = useState<UnlockResult>(null);
   const [note, setNote] = useState<string | null>(null);
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [justDone, setJustDone] = useState(false);
+  // Error al corregir (sin conexión, demasiadas respuestas…): se avisa dentro del test y se puede reintentar
+  const [err, setErr] = useState<string | null>(null);
   const [started, setStarted] = useState(false);
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -64,10 +79,13 @@ export default function LessonQuiz({
 
   function choose(k: number, el?: HTMLElement) {
     if (feedback || pending) return;
+    setErr(null);
     setAnswers((a) => ({ ...a, [q.id]: k }));
     start(async () => {
       try {
         const f = await checkAnswer(q.id, k);
+        // Si ya la había contestado en este intento (p. ej. tras recargar), vale la que eligió entonces
+        setAnswers((a) => ({ ...a, [q.id]: f.choice }));
         setFeedback(f);
         if (f.correct) {
           sounds.correct();
@@ -92,18 +110,26 @@ export default function LessonQuiz({
           );
         }
       } catch (e) {
-        alert((e as Error).message);
+        setErr((e as Error).message);
       }
     });
   }
 
   function next() {
-    setFeedback(null);
-    if (i < questions.length - 1) return setI(i + 1);
+    setErr(null);
+    if (i < questions.length - 1) {
+      setFeedback(null);
+      return setI(i + 1);
+    }
+    // En la última, la respuesta se queda a la vista hasta tener la nota: si falla el envío, se puede reintentar
     start(async () => {
       try {
-        const f = await submitQuiz(lessonId, answers);
+        const f = await submitQuiz(lessonId);
         setFinal(f);
+        if (f.retryMs) {
+          setUntil(Date.now() + f.retryMs);
+          setNow(Date.now());
+        }
         if (f.perfect || f.holo) {
           sounds.fanfare();
           fireworks(4);
@@ -125,7 +151,7 @@ export default function LessonQuiz({
           }
         }
       } catch (e) {
-        alert((e as Error).message);
+        setErr((e as Error).message);
       }
     });
   }
@@ -135,6 +161,7 @@ export default function LessonQuiz({
     setAnswers({});
     setFeedback(null);
     setFinal(null);
+    setErr(null);
     setStarted(true);
   }
 
@@ -165,9 +192,10 @@ export default function LessonQuiz({
           </div>
           <button
             onClick={restart}
-            className="rounded-lg bg-[#0071e3] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110"
+            disabled={left > 0}
+            className="rounded-lg bg-[#0071e3] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-50"
           >
-            {previous ? "Repetir test" : "Empezar test"}
+            {left > 0 ? `Repítelo en ${leftLabel}` : previous ? "Repetir test" : "Empezar test"}
           </button>
         </div>
       </section>
@@ -236,11 +264,15 @@ export default function LessonQuiz({
             </Link>
           </div>
         )}
+        {!final.passed && left > 0 && (
+          <p className="mt-3 text-[14px] text-ink-2">Podrás repetirlo en {leftLabel}.</p>
+        )}
         <button
           onClick={restart}
-          className="mt-5 rounded-full border border-line bg-white px-5 py-2.5 text-[15px] hover:bg-page"
+          disabled={left > 0}
+          className="mt-5 rounded-full border border-line bg-white px-5 py-2.5 text-[15px] hover:bg-page disabled:opacity-50"
         >
-          Repetir
+          {left > 0 ? `Repetir en ${leftLabel}` : "Repetir"}
         </button>
         {note && (
           <p role="status" className="toast-in fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#f7d774] via-[#ffe9a8] to-[#e8b730] px-5 py-2.5 text-sm font-semibold text-[#5a3d00] shadow-lg md:bottom-6">
@@ -269,6 +301,7 @@ export default function LessonQuiz({
       <div className="mt-4 grid gap-2.5">
         {q.options.map((o, k) => {
           const picked = answers[q.id] === k;
+          // Si falla no se dice cuál era la buena (si no, se aprobaría repitiendo sin estudiar)
           const state = !feedback
             ? ""
             : k === feedback.correctIndex
@@ -310,11 +343,13 @@ export default function LessonQuiz({
           className={`mt-4 rounded-xl px-4 py-3 text-[15px] ${feedback.correct ? "bg-[#effaf2] text-[#166534]" : "bg-[#fdf0ee] text-[#9a2b1f]"}`}
         >
           <b>{feedback.correct ? "¡Correcto! 🎉" : "No es esa 🙈"}</b>
+          {!feedback.correct && <span className="ml-1">Sigue: al final verás tu nota.</span>}
           {feedback.explanation && (
             <span className="ml-1">{feedback.explanation}</span>
           )}
         </div>
       )}
+      {err && <p role="alert" className="mt-4 rounded-xl bg-[#fdf0ee] px-4 py-3 text-[15px] text-[#9a2b1f]">{err} Vuelve a intentarlo.</p>}
       <div className="mt-5 flex justify-end">
         <button
           onClick={next}

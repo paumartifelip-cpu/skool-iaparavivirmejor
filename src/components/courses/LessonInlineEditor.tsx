@@ -128,7 +128,7 @@ export default function LessonInlineEditor({ lesson, done, hasTest = false }: { 
           onFocus={(e) => lesson.title === "Nueva lección" && e.currentTarget.select()}
           className="-mx-2 min-w-0 flex-1 resize-none overflow-hidden rounded-[14px] bg-transparent px-2 py-1 text-[30px] font-semibold leading-tight tracking-[-0.03em] outline-none hover:bg-black/[.03] focus:bg-black/[.03] sm:text-[34px]"
         />
-        {!hasTest && <CompleteButton lessonId={lesson.id} done={done} />}
+        {(!hasTest || done) && <CompleteButton lessonId={lesson.id} done={done} />}
       </div>
 
       {/* Vídeo */}

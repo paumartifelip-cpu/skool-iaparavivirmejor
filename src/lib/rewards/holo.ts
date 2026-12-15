@@ -7,7 +7,7 @@ export const schoolHasTests = async () => !!(await db.prepare("SELECT 1 FROM qui
 
 export type TestStatus = { tests: number; passed: number };
 
-/** Cuántas lecciones publicadas del curso tienen test y cuántas ha aprobado el usuario (≥ 70 %). */
+/** Cuántas lecciones publicadas del curso tienen test y cuántas ha aprobado el usuario (≥ QUIZ_PASS, el 80 %). */
 export async function courseTestStatus(userId: string, courseId: string): Promise<TestStatus> {
   return await db
       .prepare(

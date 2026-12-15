@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 26;
+export const SCHEMA_VERSION = 28;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -518,6 +518,13 @@ CREATE TABLE IF NOT EXISTS lesson_first (
   PRIMARY KEY (user_id, lesson_id)
 );
 INSERT INTO lesson_first (user_id, lesson_id, at) SELECT user_id, lesson_id, completed_at FROM lesson_progress ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS quiz_try (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+  lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+  answers TEXT NOT NULL DEFAULT '{}',
+  failed_at TEXT,
+  PRIMARY KEY (user_id, lesson_id)
+);
 CREATE TABLE IF NOT EXISTS vm_lesson_credit (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
   lesson_id TEXT NOT NULL,
@@ -686,7 +693,12 @@ CREATE INDEX IF NOT EXISTS idx_vm_duos_a ON vm_duos(a, status);
 CREATE INDEX IF NOT EXISTS idx_vm_duos_b ON vm_duos(b, status);
 CREATE OR REPLACE VIEW xp_events WITH (security_invoker = true) AS
       SELECT author_id AS user_id, ${EARN.like} AS xp, created_at AS at, 'like' AS source FROM likes
-      UNION ALL SELECT user_id, ${EARN.lesson}, completed_at, 'lesson' FROM lesson_progress
+      -- Una lección copiada en varios cursos paga una vez (mismo vídeo o, sin vídeo, mismo título). Lo cobrado antes
+      -- del 15-12-2026 se queda como estaba (si no, a quien ya lo gastó le quedaría saldo negativo).
+      UNION ALL SELECT user_id, ${EARN.lesson}, MIN(completed_at), 'lesson' FROM (
+        SELECT p.user_id, p.completed_at, COALESCE(NULLIF(l.video_url, ''), lower(trim(l.title))) AS k,
+          CASE WHEN p.completed_at < '2026-12-15 00:00:00' THEN p.lesson_id ELSE '' END AS old
+        FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id) x GROUP BY user_id, k, old
       -- +10 por cada personaje del álbum (de curso); los del juego no dan (se sacan en sobres o se compran)
       UNION ALL SELECT u.user_id, ${EARN.card}, u.unlocked_at, 'card' FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE k.course_id IS NOT NULL OR k.season IS NOT NULL
       UNION ALL SELECT user_id, ${EARN.holo}, holo_at, 'holo' FROM user_cards WHERE holo_at IS NOT NULL

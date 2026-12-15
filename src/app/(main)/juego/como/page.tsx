@@ -199,7 +199,7 @@ export default async function ComoPage() {
         <ol className="list-decimal space-y-2 pl-6">
           <li>Haz lecciones en Cursos: las preguntas del juego salen de ahí.</li>
           <li>
-            Debajo de cada lección hay un <B>test de 10 preguntas</B>. Acierta {Math.round(QUIZ_PASS * 10)} y la lección queda <B>completada</B> (puedes repetirlo las veces que quieras). Completa todas las lecciones de un curso y consigues su <B>personaje</B>. Las lecciones que aún no tienen test se completan con el botón «Completar».
+            Debajo de cada lección hay un <B>test de 10 preguntas</B>. Acierta {Math.round(QUIZ_PASS * 10)} y la lección queda <B>completada</B>. Si fallas una pregunta no se dice cuál era la buena: al final ves tu nota. Si suspendes, repasa la lección y podrás repetirlo a los 3 minutos, las veces que quieras. Completa todas las lecciones de un curso y consigues su <B>personaje</B>. Las lecciones que aún no tienen test se completan con el botón «Completar».
           </li>
           <li>
             Toca un país del mapa y responde {QUESTIONS} preguntas. Si aciertas, ayudas a tu equipo a ganarlo.

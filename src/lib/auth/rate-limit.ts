@@ -15,7 +15,7 @@ export const LIMITS = {
   comment: { max: 30, windowMs: 10 * 60_000, message: "Vas muy rápido comentando. Espera un par de minutos." },
   like: { max: 120, windowMs: 10 * 60_000, message: "Demasiados Paúntos seguidos. Espera un momento." },
   lesson: { max: 120, windowMs: 10 * 60_000, message: "Demasiadas lecciones marcadas seguidas. Espera un momento." },
-  quiz: { max: 120, windowMs: 10 * 60_000, message: "Demasiadas respuestas seguidas. Espera un momento." },
+  quiz: { max: 300, windowMs: 10 * 60_000, message: "Demasiadas respuestas seguidas. Espera un momento." },
   watchlist: { max: 60, windowMs: 10 * 60_000, message: "Demasiados cambios en «Mi lista». Espera un momento." },
   profile: { max: 20, windowMs: 60 * 60_000, message: "Has cambiado tu perfil muchas veces. Inténtalo más tarde." },
   password: { max: 5, windowMs: 15 * 60_000, message: "Demasiados intentos de cambiar la contraseña. Espera 15 minutos." },

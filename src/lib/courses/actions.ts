@@ -426,13 +426,25 @@ async function toggleLessonCompleteImpl(lessonId: string, onlyMark = false): Pro
   // Al volver a marcar una lección ya hecha antes, cuenta la fecha de la primera vez (si no, desmarcar y marcar
   // una lección vieja contaría como «lección de hoy» para misiones, racha y Paúntos de la semana)
   const added = await db.prepare(MARK_SQL).run(user.id, lessonId, user.id, lessonId);
+  // Solo completar: si otra pestaña la acaba de marcar, no la desmarcamos
+  if (onlyMark === true && !added.changes) return { unlock: null, golden: 0, reward: null };
   const done = !added.changes;
+  const passedHere = test.n > 0 && (test.pct ?? 0) >= QUIZ_PASS - 1e-9;
   if (!done) void db.prepare("INSERT INTO lesson_first (user_id, lesson_id) VALUES (?, ?) ON CONFLICT DO NOTHING").run(user.id, lessonId).catch(() => {});
   if (done) await db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").run(user.id, lessonId);
   // Si la lección está copiada en otro curso que puede abrir, allí también queda hecha (o deshecha)
   const copyCourses: string[] = [];
   for (const c of copies) {
     if ((await lessonCourseFor(user, c.id)) === null) continue;
+    if (!done) {
+      // La copia también respeta su test (salvo que acabe de aprobar el de esta, que es la misma lección) y el orden de su curso
+      const [t, out] = (await Promise.all([
+        db.prepare(TEST_SQL).get(c.id, user.id, c.id, user.id, c.id),
+        db.prepare(ORDER_SQL).get(c.id, user.id, user.id),
+      ])) as [{ n: number; pct: number | null }, unknown];
+      if (out && user.role !== "admin") continue;
+      if (t.n > 0 && !passedHere && !((t.pct ?? 0) >= QUIZ_PASS - 1e-9)) continue;
+    }
     if (done) await db.prepare("DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id = ?").run(user.id, c.id);
     else {
       await db.prepare(MARK_SQL).run(user.id, c.id, user.id, c.id);
