@@ -260,9 +260,9 @@ export type ShopChar = {
 
 /** Los personajes del juego que se venden, con lo que cuestan para ti. */
 export async function shopCatalog(userId: string): Promise<ShopChar[]> {
-  const mine = new Set((await myCards(userId)).map((c) => c.id));
-  const deals = await dealIds();
-  return (await shopPool())
+  const [cards, deals, pool] = await Promise.all([myCards(userId), dealIds(), shopPool()]);
+  const mine = new Set(cards.map((c) => c.id));
+  return pool
     .map((c) => {
       const g = GAME_CHAR[c.id];
       const deal = deals.has(c.id);

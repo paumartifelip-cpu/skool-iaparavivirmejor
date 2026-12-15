@@ -112,12 +112,13 @@ export async function weeklyState(userId: string): Promise<WeeklyState> {
   const left = monday.getTime() + 7 * 864e5 - Date.now();
   const days = Math.floor(left / 864e5);
   const hours = Math.floor((left % 864e5) / 36e5);
+  const [quest, claimedXp] = await Promise.all([toQuest(weeklyDef(key), userId, since), claimed(userId, "weekly", key)]);
   return {
     week: key,
-    quest: await toQuest(weeklyDef(key), userId, since),
+    quest,
     reward: WEEKLY_REWARD,
     endsIn: days > 0 ? `${days} d ${hours} h` : `${hours} h`,
-    claimedXp: await claimed(userId, "weekly", key),
+    claimedXp,
   };
 }
 

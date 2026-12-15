@@ -42,6 +42,8 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   // luego se vuelve a pedir y sale de la memoria de esta visita, sin otro viaje a la base de datos.
   if (typeof sp.md === "string" && sp.edit !== "1")
     void Promise.all([getQuiz(sp.md), getQuizResult(user.id, sp.md), quizWait(user.id, sp.md)]).catch(() => {});
+  // El botón «Editar curso» (solo administradores) necesita la lista de cursos
+  if (isAdmin) void listCourses(user.id, true).catch(() => {});
   const viewSoon = getCourseView();
   // Lo mismo con el plan de estudios, en la vista Máster
   const masterRows = viewSoon.then((v) => (v === "clasica" ? Promise.all([openCourses(isAdmin), masterPlanRows(isAdmin), doneLessons(user.id)]) : null));

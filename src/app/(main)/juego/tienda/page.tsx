@@ -12,17 +12,18 @@ export const metadata = { title: "Tienda" };
 /** La única tienda de la escuela: sobres por abrir, personajes, sobres y ventajas. (El cofre gratis y el rescate de racha, en Objetivos.) */
 export default async function TiendaJuegoPage() {
   const user = await requireUser();
-  const gate = await pathGate(user, "tienda");
-  // En el recorrido se enseña por dentro aunque esté cerrada (con un aviso); fuera de él, el candado
-  const touring = (user.tour_step ?? 99) < 99;
-  if (gate && !touring) return <PathLocked step={gate} />;
-  const [coins, chars, extra, protectors, packs] = await Promise.all([
+  // Todo a la vez (son solo lecturas): si la tienda está cerrada, simplemente no se usa
+  const [gate, coins, chars, extra, protectors, packs] = await Promise.all([
+    pathGate(user, "tienda"),
     balanceOf(user.id),
     shopCatalog(user.id),
     extraToday(user.id),
     protectorsOf(user.id),
     unopenedPacks(user.id),
   ]);
+  // En el recorrido se enseña por dentro aunque esté cerrada (con un aviso); fuera de él, el candado
+  const touring = (user.tour_step ?? 99) < 99;
+  if (gate && !touring) return <PathLocked step={gate} />;
   return (
     <div data-tour-spot="juego-sub" className="space-y-8">
       {gate && <PathPreviewNote step={gate} />}

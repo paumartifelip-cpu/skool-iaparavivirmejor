@@ -2,6 +2,7 @@ import "server-only";
 import type { User } from "@/lib/auth/auth";
 import { lessonCourseFor } from "@/lib/auth/access";
 import { db } from "@/lib/core/db";
+import { cached } from "@/lib/core/memo";
 
 /**
  * La primera semana: al entrar, cada alumno elige qué quiere conseguir y le sale una ruta corta
@@ -100,11 +101,14 @@ export const routeFor = (key: string | null | undefined) => ROUTES.find((r) => r
 
 export type Step = { lessonId: string; courseId: string; course: string; title: string; done: boolean };
 
-const findLesson = () =>
-  db.prepare(
+/** Igual para todos y casi nunca cambia: se recuerda un minuto (y se olvida al editar cursos o lecciones). */
+const findLesson = () => {
+  const q = db.prepare(
     `SELECT l.id, l.course_id FROM lessons l JOIN courses c ON c.id = l.course_id
       WHERE c.title = ? AND l.title = ? AND l.published = 1 AND c.published = 1 LIMIT 1`
   );
+  return { get: (course: string, title: string) => cached(`paso:${course}|${title}`, 60_000, () => q.get(course, title), ["lessons", "courses"]) };
+};
 
 /** Los pasos de la ruta que este alumno puede abrir, con los que ya ha hecho. */
 export async function routeSteps(user: Pick<User, "id" | "role">, route: Route): Promise<Step[]> {
@@ -141,13 +145,15 @@ export async function nextLessonFor(user: Pick<User, "id" | "role">): Promise<Ne
      WHERE l.course_id = ? AND l.published = 1
        AND NOT EXISTS (SELECT 1 FROM lesson_progress p WHERE p.lesson_id = l.id AND p.user_id = ?)
      ORDER BY m.position, l.position LIMIT 1`;
-  const recent = await db
+  const [recent, path] = await Promise.all([
+    db
       .prepare(
         `SELECT l.course_id AS id FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id JOIN courses c ON c.id = l.course_id
         WHERE p.user_id = ? AND ${open} GROUP BY l.course_id ORDER BY MAX(p.completed_at) DESC LIMIT 5`
       )
-      .all(user.id) as { id: string }[];
-  const path = await db.prepare(`SELECT c.id FROM courses c WHERE ${open} ORDER BY c.position LIMIT 12`).all() as { id: string }[];
+      .all(user.id) as Promise<{ id: string }[]>,
+    db.prepare(`SELECT c.id FROM courses c WHERE ${open} ORDER BY c.position LIMIT 12`).all() as Promise<{ id: string }[]>,
+  ]);
   const q = db.prepare(pending);
   for (const { id } of [...recent, ...path]) {
     const n = await q.get(id, user.id) as NextLesson | undefined;

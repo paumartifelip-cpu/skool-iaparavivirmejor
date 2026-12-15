@@ -10,7 +10,9 @@ import { albumPending } from "@/lib/game/vm-album";
 export default async function AlbumPage({ userId }: { userId?: string }) {
   const me = await requireUser();
   const ownerId = userId ?? me.id;
-  const owner = await db.prepare("SELECT id, name FROM users WHERE id = ?").get(ownerId) as { id: string; name: string } | undefined;
+  // Tu propio álbum ya sabe de quién es; y las cartas se van pidiendo a la vez
+  void getAlbum(ownerId).catch(() => {});
+  const owner = ownerId === me.id ? { id: me.id, name: me.name } : ((await db.prepare("SELECT id, name FROM users WHERE id = ?").get(ownerId)) as { id: string; name: string } | undefined);
   if (!owner) notFound();
   const isMe = owner.id === me.id;
   // Todo a la vez (antes, uno detrás de otro)
