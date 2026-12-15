@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import CourseConsole from "@/components/courses/CourseConsole";
 import MasterPlan from "@/components/courses/MasterPlan";
-import { loadMasterPlan } from "@/lib/courses/master";
+import { loadMasterPlan, masterAbout } from "@/lib/courses/master";
 import CourseGrid from "@/components/courses/CourseGrid";
 import { requireUser } from "@/lib/auth/auth";
 import { cinemaExtras, latestEpisodes, getCompletedLessonIds, getCourseTree, listCourses } from "@/lib/courses/queries";
@@ -142,7 +142,6 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
     ]);
     const doneIds = new Set(doneRows.map((r) => r.lesson_id));
     const quizIds = new Set(quizRows.map((r) => r.lesson_id));
-    const about = new Map(visible.map((c) => [c.id, c.description]));
     const modules = plan.map((m) => ({
       id: m.id,
       phase: m.phase,
@@ -156,7 +155,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
           code: s.code,
           title: s.title,
           character: s.character,
-          about: about.get(s.courseIds[0]) ?? "",
+          about: masterAbout(s.courseIds[0]),
           tests: ls.filter((l) => quizIds.has(l.id)).length,
           total: ls.length,
           done: ls.filter((l) => doneIds.has(l.id)).length,

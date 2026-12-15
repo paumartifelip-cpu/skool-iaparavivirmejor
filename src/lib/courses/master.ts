@@ -14,10 +14,12 @@ import type { Lesson, Module } from "@/lib/courses/queries";
  * y las lecciones repetidas (copias en otros cursos) salen una sola vez.
  * Los cursos y títulos de Skool no cambian: todo esto solo se ve en esta vista.
  */
-type Titles = { courses: Record<string, string>; modules: Record<string, string>; lessons: Record<string, string> };
+type Titles = { courses: Record<string, string>; modules: Record<string, string>; lessons: Record<string, string>; about: Record<string, string> };
 const T = titles as Titles;
 
 export const masterCourseTitle = (id: string) => T.courses[id];
+/** De qué va la asignatura, en tono formal (la descripción del curso es más informal y no se usa aquí). */
+export const masterAbout = (id: string) => T.about[id] ?? "";
 export const masterModuleTitle = (id: string) => T.modules[id];
 export const masterLessonTitle = (id: string) => T.lessons[id];
 
@@ -66,7 +68,7 @@ const PLAN: ModuleDef[] = [
   {
     title: "IA básica",
     summary: "Todo lo básico de la IA desde cero: qué es un prompt, una skill, un agente… Antes de entrar en cada herramienta.",
-    subjects: [{ title: "De Cero a Torero", character: "Obligatoria", courses: ["380e292683294036"] }],
+    subjects: [ob("380e292683294036")],
   },
   { title: "ChatGPT", summary: "La IA más conocida, a fondo.", subjects: [ob("9451dc63176b127e"), ob("634b666d9d194c92")] },
   {
