@@ -1,4 +1,4 @@
-import PathLocked from "@/components/game/PathLocked";
+import PathLocked, { PathPreviewNote } from "@/components/game/PathLocked";
 import { pathGate } from "@/lib/game/game-path";
 import VmCards from "@/components/vm/VmCards";
 import VmOverlays from "@/components/vm/VmOverlays";
@@ -14,7 +14,9 @@ export const metadata = { title: "Personajes" };
 export default async function PersonajesPage() {
   const user = await requireUser();
   const gate = await pathGate(user, "personajes");
-  if (gate) return <PathLocked step={gate} />;
+  // En el recorrido se enseña por dentro aunque esté cerrada (con un aviso); fuera de él, el candado
+  const touring = (user.tour_step ?? 99) < 99;
+  if (gate && !touring) return <PathLocked step={gate} />;
   await ensureMember(user);
   const [mine, activeIds, powers, all, intros, slots] = await Promise.all([
     myCards(user.id),
@@ -49,6 +51,7 @@ export default async function PersonajesPage() {
     });
   return (
     <div data-tour-spot="juego-sub" className="space-y-5">
+      {gate && <PathPreviewNote step={gate} />}
       {/* Durante el recorrido por la escuela no salen: se ven al terminarlo */}
       {(user.tour_step ?? 99) >= 99 && <VmOverlays unlocks={[]} intros={intros} />}
       <div className="flex flex-wrap items-baseline justify-between gap-2">

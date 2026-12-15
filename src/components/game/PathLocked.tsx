@@ -23,3 +23,13 @@ export default function PathLocked({ step }: { step: PathStep }) {
     </div>
   );
 }
+
+/** Durante el recorrido, la parte se enseña de verdad aunque esté cerrada: este aviso dice cuándo se abre. */
+export function PathPreviewNote({ step }: { step: PathStep }) {
+  const g = step.goal;
+  return (
+    <p className="rounded-[18px] bg-white/[.06] px-4 py-3 text-[15px] text-white/80 ring-1 ring-white/12">
+      🔒 Así es por dentro. Aún está cerrada{g ? `: se abre con el paso ${step.goalIndex + 1} de los Primeros pasos (${g.emoji} ${g.goal})` : ""}.
+    </p>
+  );
+}

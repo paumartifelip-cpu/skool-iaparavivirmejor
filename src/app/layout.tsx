@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import NewVersionWatch from "@/components/layout/NewVersionWatch";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
@@ -26,7 +27,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es" className={inter.variable} suppressHydrationWarning>
-      <body className="min-h-screen font-sans antialiased" suppressHydrationWarning>{children}</body>
+      <body className="min-h-screen font-sans antialiased" suppressHydrationWarning>
+        <NewVersionWatch />
+        {children}
+      </body>
     </html>
   );
 }

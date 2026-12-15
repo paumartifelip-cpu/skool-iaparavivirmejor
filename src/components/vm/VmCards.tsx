@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { vmSetSquad } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
@@ -42,8 +42,10 @@ export type SlotView = { id: string; emoji: string; text: string; href: string; 
 /**
  * Tus personajes: tu equipo (solo cuentan sus habilidades) y tu colección.
  * Empiezas con 1 hueco; los demás salen con candado y se abren en partes distintas del juego.
- * Todo se hace tocando: el «+» de un hueco abre la lista para elegir, cada titular se cambia o se quita,
- * y «Equipo recomendado» pone tus mejores sin repetir habilidad.
+ * Se puede tocar (el «+» de un hueco abre la lista para elegir, cada titular se cambia o se quita)
+ * o arrastrar: un personaje de tu colección a un hueco, o un titular a otro hueco para cambiarlos de sitio.
+ * Con el dedo, se mantiene pulsado un momento y luego se arrastra (así la página sigue bajando con normalidad).
+ * «Equipo recomendado» pone tus mejores sin repetir habilidad.
  */
 export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]; activeIds: string[]; slots: SlotView[] }) {
   const size = slots.filter((s) => s.open).length;
@@ -56,6 +58,9 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
   const [kind, setKind] = useState<AbilityKind | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // Arrastrar y soltar: qué personaje va en la mano, dónde está el dedo y sobre qué hueco
+  const [drag, setDrag] = useState<{ id: string; x: number; y: number; over: number | null } | null>(null);
+  const noClick = useRef(false); // tras soltar, el clic que llega después no abre la ficha
 
   const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const mine = useMemo(() => cards.filter((c) => c.have).sort(byBest), [cards]);
@@ -130,6 +135,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
     else return;
     setPicker(null);
     setSel(null);
+    if (next.join() === squad.join()) return; // lo ha soltado donde ya estaba
     save(next, `${byId.get(id)?.name} está en tu equipo.`);
   }
   function remove(id: string) {
@@ -140,6 +146,95 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
     );
   }
 
+  /** El hueco que hay bajo el dedo (o null). */
+  function slotAt(x: number, y: number): number | null {
+    const el = document.elementFromPoint(x, y)?.closest("[data-slot]");
+    return el ? Number(el.getAttribute("data-slot")) : null;
+  }
+
+  /** Empieza a arrastrar: con ratón al mover un poco; con el dedo, al mantener pulsado. */
+  function press(e: React.PointerEvent, id: string) {
+    if (pending || e.button !== 0 || size === 0) return;
+    const touch = e.pointerType !== "mouse";
+    if (!touch) e.preventDefault(); // con ratón, que no se seleccione texto al arrastrar (el clic sigue llegando)
+    const sx = e.clientX;
+    const sy = e.clientY;
+    let x = sx;
+    let y = sy;
+    let on = false;
+    let raf = 0;
+    const begin = () => {
+      on = true;
+      noClick.current = true;
+      setDrag({ id, x, y, over: slotAt(x, y) });
+      try {
+        navigator.vibrate?.(12);
+      } catch {}
+      // Si el dedo está cerca del borde de la pantalla, la página se mueve sola
+      const tick = () => {
+        // Arriba está la cabecera (y en el móvil, abajo, las pestañas): la zona que mueve la página empieza después
+        const small = window.innerWidth < 768;
+        const top = small ? 140 : 170;
+        const bottom = window.innerHeight - (small ? 150 : 90);
+        if (y < top) window.scrollBy(0, -Math.ceil((top - y) / 5));
+        else if (y > bottom) window.scrollBy(0, Math.ceil((y - bottom) / 5));
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const timer = touch ? window.setTimeout(begin, 260) : 0;
+    const move = (ev: PointerEvent) => {
+      x = ev.clientX;
+      y = ev.clientY;
+      if (!on) {
+        const d = Math.hypot(x - sx, y - sy);
+        if (touch) {
+          if (d > 10) end(false); // se mueve antes de tiempo: quiere bajar la página
+        } else if (d > 6) begin();
+        return;
+      }
+      setDrag((p) => p && { ...p, x, y, over: slotAt(x, y) });
+    };
+    // Mientras se arrastra con el dedo, la página no se desplaza
+    const block = (ev: TouchEvent) => {
+      if (on) ev.preventDefault();
+    };
+    const end = (drop: boolean) => {
+      clearTimeout(timer);
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("touchmove", block);
+      if (on) {
+        const over = slotAt(x, y);
+        setDrag(null);
+        if (drop && over !== null) put(id, over);
+        setTimeout(() => (noClick.current = false), 50);
+      }
+      on = false;
+    };
+    const up = () => end(true);
+    const cancel = () => end(false);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+    window.addEventListener("touchmove", block, { passive: false });
+  }
+  const dragProps = (id: string) => ({
+    onPointerDown: (e: React.PointerEvent) => press(e, id),
+    onClickCapture: (e: React.MouseEvent) => {
+      if (noClick.current) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    onDragStart: (e: React.DragEvent) => e.preventDefault(),
+    style: { WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" } as React.CSSProperties,
+  });
+  const dragged = drag ? byId.get(drag.id) ?? null : null;
+
   const shown = cards
     .filter((c) => (owned === "tengo" ? c.have : owned === "faltan" ? !c.have : true))
     .filter((c) => !kind || c.kind === kind);
@@ -147,14 +242,14 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
   return (
     <div className="space-y-10">
       {/* ---------- Tu equipo ---------- */}
-      <section className="rounded-[28px] bg-white/[.045] p-5 ring-1 ring-white/12 sm:p-7">
+      <section data-tour-spot="pj-equipo" className="rounded-[28px] bg-white/[.045] p-5 ring-1 ring-white/12 sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#5eb0ff]">Tu equipo</p>
             <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">
               {team.length === 0 ? (size === 1 ? "Elige a tu titular" : `Elige a tus ${size} titulares`) : `${team.length} de ${size} ${size === 1 ? "titular" : "titulares"}`}
             </h2>
-            <p className="mt-1 text-[14px] text-white/55">Solo cuentan las habilidades de los que lleves aquí. Cámbialos cuando quieras.</p>
+            <p className="mt-1 text-[14px] text-white/55">Solo cuentan las habilidades de los que lleves aquí. Toca un hueco para elegir, o arrastra un personaje de tu colección hasta un hueco.</p>
           </div>
           {mine.length > 0 && !isRecommended && (
             <button
@@ -176,24 +271,30 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                 <button
                   key={`hueco-${i}`}
                   type="button"
+                  data-slot={i}
                   disabled={pending}
                   onClick={() => (mine.length > team.length ? setPicker(i) : setMsg("No tienes más personajes. Consíguelos en los sobres de la tienda."))}
-                  className="group flex min-h-[120px] items-center gap-4 rounded-[22px] border-2 border-dashed border-white/20 p-4 text-left transition hover:border-[#5eb0ff] hover:bg-[#0a72ef]/10 sm:min-h-[260px] sm:flex-col sm:justify-center sm:text-center"
+                  className={`group flex min-h-[120px] items-center gap-4 rounded-[22px] border-2 border-dashed p-4 text-left transition hover:border-[#5eb0ff] hover:bg-[#0a72ef]/10 sm:min-h-[260px] sm:flex-col sm:justify-center sm:text-center ${drag?.over === i ? "scale-[1.02] border-[#5eb0ff] bg-[#0a72ef]/20" : drag ? "border-[#5eb0ff]/60" : "border-white/20"}`}
                 >
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/[.08] text-[26px] leading-none text-white/80 ring-1 ring-white/15 transition group-hover:bg-[#0a72ef] group-hover:text-white">
                     +
                   </span>
                   <span>
                     <span className="block text-[16px] font-semibold">Hueco {i + 1} libre</span>
-                    <span className="block text-[13px] text-white/50">{mine.length > team.length ? "Toca para elegir un personaje" : "Consigue más en la tienda"}</span>
+                    <span className="block text-[13px] text-white/50">{drag ? "Suéltalo aquí" : mine.length > team.length ? "Toca para elegir, o arrastra uno aquí" : "Consigue más en la tienda"}</span>
                   </span>
                 </button>
               );
             const off = shadowed.get(c.id);
             return (
-              <div key={c.id} className={`flex gap-4 rounded-[22px] bg-white/[.06] p-3 sm:flex-col sm:gap-0 ${ring(c.tier)}`}>
+              <div
+                key={c.id}
+                data-slot={i}
+                className={`flex gap-4 rounded-[22px] bg-white/[.06] p-3 transition sm:flex-col sm:gap-0 ${drag?.over === i && drag.id !== c.id ? "scale-[1.02] ring-2 ring-[#5eb0ff]" : ring(c.tier)} ${drag?.id === c.id ? "opacity-40" : ""}`}
+              >
                 <button
                   type="button"
+                  {...dragProps(c.id)}
                   onClick={() => setSel(c.id)}
                   className="relative aspect-[3/4] w-[96px] shrink-0 overflow-hidden rounded-[16px] bg-white/[.05] sm:aspect-[4/3] sm:w-full"
                   aria-label={`Ver a ${c.name}`}
@@ -282,12 +383,12 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
       </section>
 
       {/* ---------- Tu colección ---------- */}
-      <section>
+      <section data-tour-spot="pj-coleccion">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-[24px] font-semibold tracking-[-0.02em]">Tu colección</h2>
             <p className="mt-1 text-[14px] text-white/55">
-              Tienes {mine.length} de {cards.length}. Toca uno para ver su habilidad y ponerlo en tu equipo.
+              Tienes {mine.length} de {cards.length}. Toca uno para ver su habilidad, o arrástralo hasta un hueco de tu equipo.
             </p>
           </div>
           <Link href="/juego/tienda" className="text-[14px] font-medium text-[#5eb0ff] hover:underline">
@@ -342,7 +443,13 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                   {list.map((c) => {
                     const on = inTeam.has(c.id);
                     return (
-                      <button key={c.id} type="button" onClick={() => setSel(c.id)} className="ps-group group min-w-0 text-left outline-none">
+                      <button
+                        key={c.id}
+                        type="button"
+                        {...(c.have ? dragProps(c.id) : {})}
+                        onClick={() => setSel(c.id)}
+                        className={`ps-group group min-w-0 text-left outline-none ${drag?.id === c.id ? "opacity-40" : ""}`}
+                      >
                         <span className={`ps-sel relative block aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] ${c.have ? ring(c.tier) : "ring-1 ring-white/10"}`}>
                           {c.image && (
                             <Image src={c.image} alt={c.name} fill sizes="200px" unoptimized className={`object-cover ${c.have ? "" : "opacity-30 grayscale"}`} style={{ objectPosition: POS }} />
@@ -363,6 +470,21 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
           })
         )}
       </section>
+
+      {/* ---------- El personaje que se está arrastrando ---------- */}
+      {drag &&
+        dragged &&
+        createPortal(
+          <div
+            aria-hidden
+            className={`pointer-events-none fixed z-[80] aspect-[3/4] w-[92px] -translate-x-1/2 -translate-y-1/2 rotate-[-4deg] overflow-hidden rounded-[16px] bg-[#0c1222] shadow-[0_20px_50px_rgba(0,0,0,.6)] ${ring(dragged.tier)}`}
+            style={{ left: drag.x, top: drag.y }}
+          >
+            {dragged.image && <Image src={dragged.image} alt="" fill sizes="92px" unoptimized className="object-cover" style={{ objectPosition: POS }} />}
+            <span className="absolute inset-x-0 bottom-0 bg-black/65 px-1.5 py-1 text-center text-[11px] font-semibold text-white">{dragged.name}</span>
+          </div>,
+          document.body,
+        )}
 
       {/* ---------- Elegir para un hueco ---------- */}
       {picker !== null &&

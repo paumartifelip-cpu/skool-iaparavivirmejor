@@ -216,35 +216,58 @@ function info(href: string, study: boolean): Info[] {
         {
           emoji: "📰",
           title: "Lo último",
-          like: "Toca aquí para ver qué ha pasado: países conquistados, ataques a tu equipo y tus partidas.",
+          like: "Aquí verás lo que ha pasado: países conquistados, ataques a tu equipo y tus partidas.",
           spot: '[data-tour-spot="juego-ultimo"]',
           path: "/juego",
           items: [],
+          tip: "Cuando acabe el recorrido, tócalo para abrirlo.",
         },
         {
           emoji: "🃏",
-          title: "Mis personajes",
-          like: "Tus cartas de personajes. Cada uno tiene una habilidad que te ayuda en el mapa.",
-          spot: '[data-tour-spot="juego-sub"]',
+          title: "Mis personajes: tu equipo",
+          like: "Tus personajes te ayudan en el mapa, pero solo los que llevas en tu equipo.",
+          spot: '[data-tour-spot="pj-equipo"]',
           path: "/juego/personajes",
           items: [
+            "Empiezas con 1 hueco y se abren hasta 5 a medida que avanzas.",
+            <>
+              Para poner uno, toca el <b>+</b> de un hueco y elígelo. También
+              puedes arrastrarlo hasta el hueco.
+            </>,
+            "Cada uno tiene una habilidad: te ayuda a responder, a atacar, a defender tus países o a ganar más monedas.",
+          ],
+        },
+        {
+          emoji: "🗂️",
+          title: "Mis personajes: tu colección",
+          like: "Todos los personajes del juego. Los que tienes, en color; los que te faltan, en gris.",
+          spot: '[data-tour-spot="pj-coleccion"]',
+          path: "/juego/personajes",
+          items: [
+            "Toca uno para ver qué hace y ponerlo en tu equipo.",
             "Los consigues abriendo sobres: Normal, Plata u Oro.",
-            "Empiezas con 1 hueco para llevar personajes y se abren hasta 5 a medida que avanzas.",
-            "Si te salen repetidos, júntalos y mejoran: 5 repetidos dan uno de Plata y 3 de Plata, uno de Oro.",
           ],
           tip: "Al principio está cerrado: se abre solo, siguiendo tus Primeros pasos.",
         },
         {
           emoji: "🛒",
-          title: "Tienda",
+          title: "Tienda: sobres y ventajas",
           like: "Aquí gastas tus monedas (nunca dinero real).",
-          spot: '[data-tour-spot="juego-sub"]',
+          spot: "#sobres",
           path: "/juego/tienda",
           items: [
-            "Sobres de personajes.",
+            "Sobres: cada uno trae un personaje. Con suerte, un Oro.",
             "Ataques extra, para jugar más ese día.",
             "Protectores, para que no te quiten tus países.",
           ],
+        },
+        {
+          emoji: "🃏",
+          title: "Tienda: personajes",
+          like: "Si quieres uno en concreto, aquí lo compras directamente.",
+          spot: "#sobres ~ section",
+          path: "/juego/tienda",
+          items: ["Hay Normales, de Plata y de Oro: los de Oro son los más fuertes y los más caros."],
           tip: (
             <>
               Se abre al ganar tu primer ataque. <b>Primero aprende, luego juega</b>: el

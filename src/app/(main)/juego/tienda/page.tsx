@@ -1,4 +1,4 @@
-import PathLocked from "@/components/game/PathLocked";
+import PathLocked, { PathPreviewNote } from "@/components/game/PathLocked";
 import { pathGate } from "@/lib/game/game-path";
 import VmStore from "@/components/vm/VmStore";
 import { requireUser } from "@/lib/auth/auth";
@@ -13,7 +13,9 @@ export const metadata = { title: "Tienda" };
 export default async function TiendaJuegoPage() {
   const user = await requireUser();
   const gate = await pathGate(user, "tienda");
-  if (gate) return <PathLocked step={gate} />;
+  // En el recorrido se enseña por dentro aunque esté cerrada (con un aviso); fuera de él, el candado
+  const touring = (user.tour_step ?? 99) < 99;
+  if (gate && !touring) return <PathLocked step={gate} />;
   const [coins, chars, extra, protectors, packs] = await Promise.all([
     balanceOf(user.id),
     shopCatalog(user.id),
@@ -23,6 +25,7 @@ export default async function TiendaJuegoPage() {
   ]);
   return (
     <div data-tour-spot="juego-sub" className="space-y-8">
+      {gate && <PathPreviewNote step={gate} />}
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h1 className="text-[40px] font-semibold leading-none tracking-[-0.04em] sm:text-[48px]">Tienda</h1>
         <p className="text-[14px] text-white/50">Todo con monedas de la escuela, nunca con dinero real.</p>

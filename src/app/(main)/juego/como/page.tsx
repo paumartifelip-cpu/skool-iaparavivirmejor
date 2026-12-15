@@ -450,7 +450,7 @@ export default async function ComoPage() {
           {SQUAD_SLOTS.slice(1)
             .map((x) => x.text.charAt(0).toLowerCase() + x.text.slice(1))
             .join(", ")}
-          . Puedes llenarlos con quien quieras, también todos de Oro. Los cambias cuando quieras: toca un hueco libre para elegir, o «Equipo recomendado» para poner tus mejores sin repetir habilidad. Los personajes nuevos entran solos si tienes un hueco libre. Si llevas dos con la misma habilidad, solo cuenta la más fuerte (no se suman).
+          . Puedes llenarlos con quien quieras, también todos de Oro. Los cambias cuando quieras: toca un hueco libre para elegir, arrastra un personaje de tu colección hasta un hueco (con el dedo, mantenlo pulsado un momento y luego arrástralo), o «Equipo recomendado» para poner tus mejores sin repetir habilidad. Los personajes nuevos entran solos si tienes un hueco libre. Si llevas dos con la misma habilidad, solo cuenta la más fuerte (no se suman).
         </p>
         <p>
           <B>Fusiones.</B> Los personajes repetidos que te salen en los sobres se guardan, y en Juego › Puzles los fusionas en uno mejor, cuantas veces quieras: 5 repetidas cualesquiera dan un sobre plateado (Plata seguro, a veces Oro) y 3 repetidas de Plata u Oro dan un sobre dorado (Oro seguro). Así ningún personaje Normal sobra: todos te acercan a un Oro.

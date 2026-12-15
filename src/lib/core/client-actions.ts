@@ -10,6 +10,7 @@ import * as Q from "@/lib/courses/quiz-actions";
 import * as S from "@/lib/community/social-actions";
 import * as L from "@/lib/auth/login-link-actions";
 import * as B from "@/lib/billing/admin-actions";
+import { isStaleVersion, reloadForNewVersion } from "@/lib/core/stale-version";
 
 function unwrap<Args extends unknown[], R>(fn: (...a: Args) => Promise<R>) {
   return async (...a: Args): Promise<Exclude<R, ActionFailure>> => {
@@ -18,6 +19,11 @@ function unwrap<Args extends unknown[], R>(fn: (...a: Args) => Promise<R>) {
       r = await fn(...a);
     } catch (e) {
       // Sin conexión el navegador da un error en inglés («Failed to fetch»): mejor uno que se entienda
+      // Hay una versión nueva publicada y esta página es de la anterior: se recarga sola
+      if (isStaleVersion(e)) {
+        reloadForNewVersion();
+        throw new Error("Hay una versión nueva de la escuela. Recargando la página…");
+      }
       if (e instanceof TypeError) throw new Error("Se ha cortado la conexión a internet. Comprueba la red y vuelve a intentarlo.");
       throw e;
     }
