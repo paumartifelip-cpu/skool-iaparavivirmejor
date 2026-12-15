@@ -27,8 +27,9 @@ export type Character = "Obligatoria" | "Optativa" | "Complementaria";
 /**
  * Una asignatura: o bien cursos enteros (`courses`, todos sus bloques en orden) o bloques sueltos (`blocks`).
  * Sin `title`, usa el título de máster del curso (master-titles.json).
+ * `full`: sale con todas sus lecciones aunque estén también en otro curso.
  */
-type SubjectDef = { title?: string; character: Character; blocks?: string[]; courses?: string[] };
+type SubjectDef = { title?: string; character: Character; blocks?: string[]; courses?: string[]; full?: boolean };
 /** `title` es el apartado (la «fila» de los cursos): dice en qué fase va (phases.ts). `code`: módulo sin número (bienvenida, seminarios). */
 type ModuleDef = { title: string; summary: string; subjects: SubjectDef[]; code?: string };
 
@@ -74,7 +75,7 @@ const PLAN: ModuleDef[] = [
   {
     title: "Gemini",
     summary: "La IA de Google y todas sus herramientas.",
-    subjects: [ob("ad1e89cc3bfeba3b"), ob("cbe0a5b903f3435a"), ob("ccff90975fc24296"), ob("35d7916947c64110"), ob("7a9c3a330d8f4683"), ob("c016194dc0eb4ae0")],
+    subjects: [ob("ad1e89cc3bfeba3b"), ob("cbe0a5b903f3435a"), ob("ccff90975fc24296"), ob("35d7916947c64110"), ob("7a9c3a330d8f4683"), { ...ob("c016194dc0eb4ae0"), full: true }],
   },
   { title: "Claude", summary: "La IA que mejor escribe y piensa contigo.", subjects: [ob("e1b6ae5154f50464"), ob("12d4dbce2b844e5b")] },
   { title: "IA avanzada", summary: "Para ir un paso más allá con la IA.", subjects: [op("ff7acd1dd8934c0f")] },
@@ -139,11 +140,11 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
    *  está en el camino 05) sale igualmente en su apartado, con todas sus lecciones. */
   const unitsOf = (s: SubjectDef): MasterUnit[] => {
     const ids = [...(s.blocks ?? []), ...blocksOf(s.courses ?? [])];
-    const units = ids.map((b) => unitOf(b)).filter((u): u is MasterUnit => !!u);
+    const units = ids.map((b) => unitOf(b, false, s.full)).filter((u): u is MasterUnit => !!u);
     if (units.length || !s.courses?.length || s.blocks?.length) return units;
     return ids.map((b) => unitOf(b, true)).filter((u): u is MasterUnit => !!u);
   };
-  const unitOf = (blockId: string, force = false): MasterUnit | null => {
+  const unitOf = (blockId: string, force = false, full = false): MasterUnit | null => {
     const m = modById.get(blockId);
     if (!m || !visible.has(m.course_id)) return null;
     used.add(blockId);
@@ -154,7 +155,7 @@ export const loadMasterPlan = cache(async (visibleCourses: string[], isAdmin: bo
       keys.forEach((k) => seen.add(k));
       return true;
     });
-    if (!ls.length && force) ls = all;
+    if (full || (!ls.length && force)) ls = all;
     if (!ls.length) return null;
     return {
       ...m,
