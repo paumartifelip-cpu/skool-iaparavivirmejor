@@ -66,7 +66,8 @@
   "9a18dcd21daddb08": "El proceso de venta: de la prospección al seguimiento",
   "84d278de95b4003f": "Generación de vídeo con IA mediante Kling",
   "4d89c00ab000b7e1": "Generación y edición de imágenes con IA mediante Nano Banana",
-  "4090d6ed4f1be23f": "Creación multimodal con Google Omni"
+  "4090d6ed4f1be23f": "Creación multimodal con Google Omni",
+  "35f0aec192ad1276": "Composición y producción musical con inteligencia artificial"
  },
  "modules": {
   "2157c8e46d68b90f": "Bienvenida y funcionamiento de la comunidad",
@@ -205,7 +206,8 @@
   "8f19b76984bb0809": "Gestión e inversión del patrimonio personal",
   "66414202ed2e0a3c": "Generación de vídeo con Kling",
   "ad6139336c990320": "Imagen generativa con Nano Banana",
-  "8dd53e1da7b41eec": "Vídeo generativo con Gemini Omni"
+  "8dd53e1da7b41eec": "Vídeo generativo con Gemini Omni",
+  "1fc89b8e64d6782c": "Música generativa: de la idea al vídeo"
  },
  "lessons": {
   "d9914582a1415d79": "Bienvenida al programa y primeros pasos",
@@ -992,7 +994,10 @@
   "be9fae574b9bb538": "Nuevas funciones de Google Flow con Gemini Omni 1.2 Flash",
   "4376809de973865c": "Edición de vídeo con Google Omni",
   "a63447ce68f74106": "Nuevas capacidades de Gemini Omni 1.2 Flash",
-  "1962550bdc37da66": "Comparativa de modelos de vídeo: Gemini Omni, Veo, Kling y Seedance"
+  "1962550bdc37da66": "Comparativa de modelos de vídeo: Gemini Omni, Veo, Kling y Seedance",
+  "b0be060885bb58c9": "Composición de canciones con Lyria 3.5",
+  "9753fcf34b5e3fef": "Producción musical con Suno: guía completa",
+  "e6476bd3a1f626ba": "Publicación de canciones en YouTube: del MP3 al vídeo"
  },
  "about": {
   "587173b6ef444d97": "Funcionamiento de la escuela y primeros pasos del programa.",
@@ -1059,6 +1064,7 @@
   "9a18dcd21daddb08": "Las etapas de la venta: prospección, diagnóstico, propuesta, cierre y seguimiento.",
   "84d278de95b4003f": "Creación de escenas de vídeo con Kling: referencias, planos, sonido y edición.",
   "4d89c00ab000b7e1": "Creación y edición de imágenes con Nano Banana y su conversión en vídeo.",
-  "4090d6ed4f1be23f": "Creación y edición de vídeo con Gemini Omni y Google Flow, y comparación con otros modelos."
+  "4090d6ed4f1be23f": "Creación y edición de vídeo con Gemini Omni y Google Flow, y comparación con otros modelos.",
+  "35f0aec192ad1276": "Creación de canciones con Lyria y Suno y su conversión en vídeos para YouTube."
  }
 }
