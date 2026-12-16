@@ -91,16 +91,23 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
               El precio es el que ves al apuntarte (mensual o anual), con los impuestos que correspondan. Se cobra por adelantado con tarjeta a través de
               Stripe, y se renueva sola cada mes o cada año, el mismo día en que te apuntaste, hasta que la canceles. Stripe te manda el recibo por email.
             </P>
+            <H>Garantía de 7 días</H>
+            <P>
+              Tienes 7 días, contados desde tu primer pago, para probar la escuela. Si no te gusta, dínoslo dentro de esos 7 días, {contact}, y te
+              devolvemos todo el dinero en la misma tarjeta, sin preguntas. Al devolvértelo se cierra la suscripción. Vale para el plan mensual y para
+              el anual, una vez por persona.
+            </P>
             <H>Cancelar</H>
             <P>
               Puedes cancelar cuando quieras desde tu foto → «Mi suscripción» → «Gestionar mi suscripción», en dos clics y sin dar explicaciones. Sigues
-              teniendo acceso hasta el final del periodo que ya has pagado y no se te vuelve a cobrar. Lo ya pagado no se devuelve por los días que
-              queden.
+              teniendo acceso hasta el final del periodo que ya has pagado y no se te vuelve a cobrar. Pasados los 7 días de
+              garantía, lo ya pagado no se devuelve por los días que queden.
             </P>
             <H>Desistimiento</H>
             <P>
               Como el acceso a los cursos es inmediato, al apuntarte pides expresamente empezar ya y aceptas que, por eso, no se aplica el derecho de
-              desistimiento de 14 días (art. 103.m de la Ley General para la Defensa de los Consumidores y Usuarios).
+              desistimiento de 14 días (art. 103.m de la Ley General para la Defensa de los Consumidores y Usuarios). En su lugar tienes la garantía de 7
+              días de arriba.
             </P>
             <H>Si un cobro falla</H>
             <P>

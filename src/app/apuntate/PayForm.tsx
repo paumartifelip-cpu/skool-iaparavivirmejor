@@ -74,6 +74,21 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
       <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.03em] sm:text-[42px]">Hazte alumno</h1>
       <p className="mt-2 text-[17px] leading-snug text-white/70">Cursos, clases en directo y comunidad. Cancelas cuando quieras, en dos clics.</p>
 
+      {/* La garantía, en grande: lo importante es que nadie tenga miedo de probar. Lo mismo dicen las condiciones (/legal/condiciones). */}
+      <section aria-label="Garantía de 7 días" className="mt-6 rounded-[28px] bg-[#34c759]/[.14] p-6 ring-2 ring-[#34c759]/60 sm:p-7">
+        <p className="text-[15px] font-semibold text-[#7ee29a]">🛡️ Garantía de 7 días</p>
+        <h2 className="mt-2 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[34px]">Pruébalo 7 días. Si no te gusta, te devolvemos todo el dinero.</h2>
+        <p className="mt-3 text-[18px] leading-snug text-white/85">Solo tienes que decírnoslo en esos 7 días, por el motivo que sea.</p>
+        <ul className="mt-4 grid gap-2 text-[18px] font-semibold">
+          {["Todo el dinero, hasta el último céntimo", "Sin preguntas", "Sin complicaciones"].map((t) => (
+            <li key={t} className="flex items-start gap-3">
+              <span aria-hidden className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#34c759] text-[14px] font-bold text-[#04210d]">✓</span>
+              {t}
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {cancelled && (
         <p className="mt-5 rounded-2xl bg-white/[.08] px-4 py-3 text-[15px] text-white/85 ring-1 ring-white/15">
           No se ha hecho ningún cobro. Puedes volver a intentarlo cuando quieras.
@@ -94,7 +109,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
             required
             minLength={8}
             autoComplete="new-password"
-            placeholder="Elige una contraseña (mínimo 8 letras o números)"
+            placeholder="Elige una contraseña"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={`${field} pr-24`}
@@ -108,14 +123,14 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
           </button>
         </div>
       </div>
-      <p className="mt-1 px-2 text-[13px] text-white/45">Apúntate la contraseña: es la que usarás para entrar desde cualquier móvil u ordenador.</p>
+      <p className="mt-1 px-2 text-[13px] text-white/45">Mínimo 8 letras o números. Apúntatela: es la que usarás para entrar desde cualquier móvil u ordenador.</p>
 
       <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl bg-white/[.05] p-4 text-[14px] leading-snug text-white/75 ring-1 ring-white/10">
         <input type="checkbox" name="acepto" required checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#0a72ef]" />
         <span>
           Acepto las <Link href="/legal/condiciones" target="_blank" className="underline hover:text-white">condiciones</Link> y la{" "}
-          <Link href="/legal/privacidad" target="_blank" className="underline hover:text-white">privacidad</Link>, y quiero entrar ya. Al tener acceso
-          inmediato a los cursos, no se aplica el desistimiento de 14 días; puedes cancelar cuando quieras y no se te vuelve a cobrar.
+          <Link href="/legal/privacidad" target="_blank" className="underline hover:text-white">privacidad</Link>, y quiero entrar ya. Tengo 7
+          días para pedir que me devuelvan todo el dinero. Al entrar al momento, esa garantía es la que vale, y no el desistimiento legal de 14 días.
         </span>
       </label>
 
@@ -143,7 +158,8 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
       >
         {going ? "Abriendo el pago seguro…" : `Ir a pagar ${chosen ? money(chosen.amount, chosen.currency) : ""} ›`}
       </button>
-      <p className="mt-3 text-center text-[13px] text-white/50">🔒 Pago seguro con Stripe · Tarjeta, Apple Pay o Google Pay</p>
+      <p className="mt-4 text-center text-[17px] font-semibold text-[#7ee29a]">🛡️ 7 días para probarlo. Si no te gusta, te devolvemos todo el dinero.</p>
+      <p className="mt-2 text-center text-[13px] text-white/50">🔒 Pago seguro con Stripe · Tarjeta, Apple Pay o Google Pay</p>
       <p className="mt-6 text-center text-[15px] text-white/60">
         ¿Ya eres alumno?{" "}
         <Link href="/login" className="font-semibold text-[#64b5ff] hover:underline">
