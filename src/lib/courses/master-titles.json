@@ -60,7 +60,10 @@
   "86cc14840c18d5eb": "Producción de vídeo con IA sin grabación",
   "6d6c96874abbce5e": "Herramientas de IA: cursos intensivos",
   "e1b6ae5154f50464": "Claude: interfaz, funciones y configuración",
-  "ad1e89cc3bfeba3b": "Gemini: interfaz, funciones y configuración"
+  "ad1e89cc3bfeba3b": "Gemini: interfaz, funciones y configuración",
+  "efe6a875a3de3fb0": "Fundamentos de monetización y diseño de la oferta",
+  "95d633703ec3d175": "Finanzas personales e inversión",
+  "9a18dcd21daddb08": "El proceso de venta: de la prospección al seguimiento"
  },
  "modules": {
   "2157c8e46d68b90f": "Bienvenida y funcionamiento de la comunidad",
@@ -191,7 +194,12 @@
   "d76c0e2fe3c1f410": "Unidad 3 · Organización de las conversaciones",
   "e72071e7261c0a98": "Unidad 4 · Entrada de información y modelos",
   "61c9056cc10c2a87": "Unidad 5 · Cuenta y configuración",
-  "f4b25036a50e2ae3": "Unidad 6 · Planes, atajos y síntesis"
+  "f4b25036a50e2ae3": "Unidad 6 · Planes, atajos y síntesis",
+  "1b5d2d90ef1cfd49": "Fundamentos de la generación de ingresos",
+  "66b3f45062edfd69": "Identificación del cliente y del problema",
+  "ef1f53f2dc47512b": "Diseño y optimización de la oferta",
+  "3255e6cd8667c5ab": "El proceso de venta",
+  "8f19b76984bb0809": "Gestión e inversión del patrimonio personal"
  },
  "lessons": {
   "d9914582a1415d79": "Bienvenida al programa y primeros pasos",
@@ -936,7 +944,37 @@
   "1265e42c9d56b90b": "17.2. Configuración de Gemini: datos, privacidad y ubicación",
   "2a23f371d3231e29": "18. Planes y precios de Google AI",
   "7d603e244e7ef47e": "19. Atajos de teclado en Gemini",
-  "1cdb09adb9760d6e": "20. Síntesis: qué función de Gemini usar en cada caso"
+  "1cdb09adb9760d6e": "20. Síntesis: qué función de Gemini usar en cada caso",
+  "80e7393282a4406f": "El primer paso hacia la libertad financiera",
+  "c6aaf9c9214b0257": "La mentalidad ante el dinero",
+  "edcfff884eb75f7a": "El valor como ayuda: por qué se cobra",
+  "423b3ae345473062": "El coste de oportunidad de no empezar",
+  "93c0fbe660714348": "Los tres caminos financieros y cómo acelerar",
+  "20933356d0ae402a": "La perseverancia y el efecto acumulativo",
+  "1bc0ada21e947091": "Los motivos de compra del cliente",
+  "8a2d2e4de8605429": "Identificación del problema que resuelves",
+  "91632bacd0de0947": "Prospección: selección del cliente adecuado",
+  "d3b8b9314f1cd3fd": "Ventaja competitiva y foso económico",
+  "a2db26e3db2044c9": "El anclaje de precios",
+  "f2d8733889e4f728": "La escasez y la urgencia en la decisión de compra",
+  "13a5b0a0e63277ed": "La prueba social",
+  "130046608bf8ffb5": "El principio de reciprocidad",
+  "2b22f1df95d01e0b": "Venta consultiva sin presión",
+  "d766ffccabd837c3": "Las siete fases de la venta",
+  "8efe276afef6f2fe": "Búsqueda de clientes potenciales",
+  "694d340aa86aa307": "El primer contacto",
+  "f39270d69c1fbb57": "La fase de preguntas y diagnóstico",
+  "34320af378abf1e7": "Presentación de la solución",
+  "07b76a850aabd940": "Comunicación del contenido y del precio de la oferta",
+  "6a6f0ea198658edb": "El cierre: solicitud de una decisión",
+  "5afcfc822c5262e0": "El seguimiento posterior",
+  "f58844156f2b57b9": "Construcción de la libertad financiera",
+  "9a80ff26421e73fe": "Construcción progresiva de la riqueza",
+  "7e635e77aa6f9fc0": "La escalabilidad del negocio",
+  "d2d19dfdfa76011f": "El interés compuesto",
+  "ad6b99d26ecb6c6b": "Inversión en acciones frente a fondos indexados",
+  "b90b6d32f1f8850d": "Deuda productiva y deuda improductiva",
+  "6fe38febc13f8f7c": "Estrategias financieras y fiscales de los grandes patrimonios"
  },
  "about": {
   "587173b6ef444d97": "Funcionamiento de la escuela y primeros pasos del programa.",
@@ -997,6 +1035,9 @@
   "86cc14840c18d5eb": "Creación de anuncios y vídeos para redes con IA, sin cámara.",
   "6d6c96874abbce5e": "Formación breve en herramientas concretas.",
   "e1b6ae5154f50464": "Estudio de cada función de Claude: para qué sirve y cuándo conviene usarla.",
-  "ad1e89cc3bfeba3b": "Estudio de cada función de Gemini: para qué sirve y cuándo conviene usarla."
+  "ad1e89cc3bfeba3b": "Estudio de cada función de Gemini: para qué sirve y cuándo conviene usarla.",
+  "efe6a875a3de3fb0": "De la generación de ingresos a la oferta: cliente, problema, precio y pruebas.",
+  "95d633703ec3d175": "Ahorro, interés compuesto, inversión a largo plazo y gestión de la deuda.",
+  "9a18dcd21daddb08": "Las etapas de la venta: prospección, diagnóstico, propuesta, cierre y seguimiento."
  }
 }
