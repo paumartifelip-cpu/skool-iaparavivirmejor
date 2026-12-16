@@ -246,7 +246,7 @@ export function buildHome(f: HomeFacts): Home {
   } else {
     const n = nextCourse(open, null, new Set());
     if (n) {
-      learn = startOf(n, "Empieza por aquí", `Tu primera lección: «${short(pending(n).title)}». Son vídeos cortos, a tu ritmo.`, "Ver mi primera lección");
+      learn = startOf(n, "Empieza por aquí", `Tu primera lección: «${short(pending(n).title)}». Son lecciones cortas, a tu ritmo.`, "Ver mi primera lección");
       learn.kind = "primera";
       heroId = n.c.id;
     }

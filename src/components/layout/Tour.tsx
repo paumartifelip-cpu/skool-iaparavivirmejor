@@ -647,7 +647,7 @@ export default function Tour({
           </h2>
           <p className="mt-3 text-[17px] leading-snug text-white/75">
             Ahora, tu primer paso de verdad: la primera lección de{" "}
-            <b className="text-white">«Empieza aquí»</b>. Son 4 vídeos cortos.
+            <b className="text-white">«Empieza aquí»</b>. Son 4 lecciones cortas.
           </p>
           <button
             onClick={() => finish(map.first)}
