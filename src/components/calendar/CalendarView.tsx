@@ -313,7 +313,7 @@ function Hero({ o, now, onOpen }: { o: Occ; now: number; onOpen: () => void }) {
           <div className="mt-7 flex flex-wrap gap-3">
             {live && o.ev.link ? (
               <a href={o.ev.link} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#34c759] px-7 py-3 text-[17px] font-bold text-white transition hover:scale-[1.03]">
-                🔴 Entrar ahora
+                🔴 Unirme al directo
               </a>
             ) : (
               <button onClick={onOpen} className="rounded-full bg-ink text-white px-7 py-3 text-[17px] font-semibold transition hover:scale-[1.03]">
@@ -344,9 +344,10 @@ function EventDetail({ o, isAdmin, onClose, onEdit }: { o: Occ; isAdmin: boolean
     d.innerHTML = o.ev.description;
     return d.innerText.trim();
   }, [o.ev.description]);
-  const [live] = useState(() => {
+  const [{ live, ended }] = useState(() => {
     const now = Date.now();
-    return now >= o.start.getTime() - 15 * 60e3 && now <= o.end.getTime();
+    const ended = now > o.end.getTime();
+    return { live: !ended && now >= o.start.getTime() - 15 * 60e3, ended };
   });
   return (
     <Modal title={o.ev.title} onClose={onClose}>
@@ -367,7 +368,7 @@ function EventDetail({ o, isAdmin, onClose, onEdit }: { o: Occ; isAdmin: boolean
             rel="noopener noreferrer"
             className={`rounded-full px-4 py-2.5 text-[15px] font-semibold ${live ? "bg-[#22c55e] text-white" : "bg-ink text-white"}`}
           >
-            {live ? "🔴 Entrar ahora" : "Enlace del evento"}
+            {live ? "🔴 Unirme al directo" : ended ? "Enlace del evento" : "Unirme al directo"}
           </a>
         )}
         <a href={gcalUrl(o, text)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line px-4 py-2.5 text-[15px] hover:bg-page">
