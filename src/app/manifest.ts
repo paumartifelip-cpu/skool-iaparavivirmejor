@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "IA para Vivir Mejor",
     short_name: "IA Vivir Mejor",
     description: "La escuela y comunidad de IA para Vivir Mejor",
-    start_url: "/classroom",
+    start_url: "/inicio",
     display: "standalone",
     background_color: "#f5f5f7",
     theme_color: "#ffffff",

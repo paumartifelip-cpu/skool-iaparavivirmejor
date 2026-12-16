@@ -14,7 +14,7 @@ export default function NotFound() {
       <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Error 404</p>
       <h1 className="-mt-2 text-[34px] font-bold tracking-[-0.03em]">Esta página no existe</h1>
       <p className="text-ink-2">Puede que el enlace esté mal escrito o que el contenido ya no esté disponible para ti.</p>
-      <Link href="/community" className="ps-sel rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-white">
+      <Link href="/inicio" className="ps-sel rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-white">
         Ir al inicio
       </Link>
       <EggOnView code="perdido" fx={["🧭", "🗺️", "❓"]} />

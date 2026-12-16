@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { db } from "@/lib/core/db";
 import { defer } from "@/lib/core/defer";
 import { cached } from "@/lib/core/memo";
@@ -28,8 +29,12 @@ export async function levelOf(userId: string): Promise<number> {
 // Lo que ya se apuntó en esta copia de la web (cada página no tiene que volver a escribirlo).
 const touched = new Map<string, { day: string; at: number }>();
 
-/** Apunta el día (para la racha) y la última visita, como mucho una vez por minuto. Devuelve si es la primera visita del día aquí. */
-export async function touchUser(userId: string): Promise<boolean> {
+/**
+ * Apunta el día (para la racha) y la última visita, como mucho una vez por minuto. Devuelve si es la primera visita del día aquí.
+ * Con cache(): la cabecera, los avisos y el Inicio lo llaman a la vez y los tres esperan a que el día esté apuntado
+ * (si no, uno leería la racha de ayer).
+ */
+export const touchUser = cache(async (userId: string): Promise<boolean> => {
   const day = schoolDay();
   const now = Date.now();
   const last = touched.get(userId);
@@ -47,7 +52,7 @@ export async function touchUser(userId: string): Promise<boolean> {
     return true;
   }
   return false;
-}
+});
 
 // ---------- Comunidad ----------
 

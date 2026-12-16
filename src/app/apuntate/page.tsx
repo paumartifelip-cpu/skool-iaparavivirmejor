@@ -18,7 +18,7 @@ const FALLBACK: PlanView[] = [
 
 /** Para quien todavía no es alumno: elige plan, pone sus datos y paga con Stripe. Al volver ya está dentro. */
 export default async function ApuntatePage({ searchParams }: { searchParams: Promise<{ plan?: string; cancelado?: string }> }) {
-  if (await getCurrentUser()) redirect("/classroom");
+  if (await getCurrentUser()) redirect("/inicio");
   const [c, sp, prices] = await Promise.all([getCommunity(), searchParams, planPrices().catch(() => [])]);
   const plans: PlanView[] = prices.length === 2 ? prices.map((p) => ({ plan: p.plan, amount: p.amount, currency: p.currency })) : FALLBACK;
   return (

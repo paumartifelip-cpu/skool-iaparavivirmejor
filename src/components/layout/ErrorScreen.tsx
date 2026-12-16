@@ -20,7 +20,7 @@ export default function ErrorScreen({ error, retry }: { error: unknown; retry: (
         <button type="button" onClick={() => retry()} className="rounded-full bg-ink text-white px-5 py-2.5 text-sm font-semibold">
           Volver a intentarlo
         </button>
-        <Link href="/community" className="rounded-full border border-line bg-white px-5 py-2.5 text-sm font-bold hover:bg-page">
+        <Link href="/inicio" className="rounded-full border border-line bg-white px-5 py-2.5 text-sm font-bold hover:bg-page">
           Ir al inicio
         </Link>
       </div>

@@ -34,6 +34,7 @@ export default function VmHome({
   hud,
   panel,
   panelDot = false,
+  start: startAt = null,
 }: {
   countries: GlobeCountry[];
   myTeam: TeamId | null;
@@ -47,10 +48,12 @@ export default function VmHome({
   /** Lo que se abre con «Lo último»: noticias y demás, encima del mapa */
   panel?: ReactNode;
   panelDot?: boolean;
+  /** País con el que se abre el mapa */
+  start?: string | null;
 }) {
   const router = useRouter();
-  const [sel, setSel] = useState<string | null>(null);
-  const [focus, setFocus] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(startAt);
+  const [focus, setFocus] = useState<string | null>(startAt);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [full, setFull] = useState(false);

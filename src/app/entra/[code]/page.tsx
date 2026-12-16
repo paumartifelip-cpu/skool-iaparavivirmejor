@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Crea tu cuenta", robots: { index: fa
 
 /** La puerta del enlace de invitación: crea tu cuenta y entras al momento (sin esperar a que Pau te acepte). */
 export default async function InvitePage({ params }: PageProps<"/entra/[code]">) {
-  if (await getCurrentUser()) redirect("/classroom");
+  if (await getCurrentUser()) redirect("/inicio");
   const { code } = await params;
   const [c, ok] = await Promise.all([getCommunity(), inviteValid(code)]);
   return (

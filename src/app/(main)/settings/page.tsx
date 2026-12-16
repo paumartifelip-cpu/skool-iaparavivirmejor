@@ -25,7 +25,7 @@ const LABEL: Record<string, string> = {
 
 export default async function SettingsPage() {
   const user = await requireUser();
-  if (user.role !== "admin") redirect("/classroom");
+  if (user.role !== "admin") redirect("/inicio");
   const log = await recentAudit(60);
   return (
     <div className="mx-auto max-w-2xl space-y-6">

@@ -92,7 +92,7 @@ export default async function Header({ user, studyMode = false }: { user: User; 
       <header className="sticky top-0 z-10 border-b border-black/[.06] bg-white/80 backdrop-blur-md backdrop-saturate-150">
         <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-3 px-4 sm:gap-5 sm:px-5">
           <Link
-            href="/classroom"
+            href="/inicio"
             data-egg="logo"
             className="flex min-w-0 shrink-0 items-center gap-2.5"
           >

@@ -69,7 +69,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       <main className="mx-auto max-w-[1120px] px-5 pb-28 pt-8 md:py-10">{children}</main>
       {!studyMode && <EasterEggs />}
       {/* Las pestañas más usadas, listas antes de tocarlas (sobre todo en el móvil), y cualquier enlace en cuanto lo apuntas */}
-      <Preload hrefs={studyMode ? ["/classroom", "/community"] : ["/classroom", "/community", "/juego"]} delay={1200} />
+      <Preload hrefs={studyMode ? ["/inicio", "/classroom"] : ["/inicio", "/classroom", "/juego"]} delay={1200} />
       <IntentPrefetch />
       <EmbedResizer />
       {!cookieMode && <ViewModeSync />}

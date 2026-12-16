@@ -35,7 +35,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
       await setStudyMode(next);
       setOpen(false);
       if (next && GAME_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
-        router.push("/classroom");
+        router.push("/inicio");
       }
       router.refresh();
     });
@@ -45,6 +45,8 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
+        aria-label="Tu menú"
+        aria-expanded={open}
         className="block h-9 w-9 overflow-hidden rounded-full bg-line [&>img]:rounded-full"
         style={ring ? { padding: 2.5, background: ring } : undefined}
       >
@@ -69,6 +71,10 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
           </Link>
           {!study && (
             <>
+              {/* En el móvil no cabe en la barra de abajo */}
+              <Link href="/members" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page md:hidden">
+                Miembros
+              </Link>
               <Link href="/juego/objetivos/logros" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
                 Mis logros y racha
               </Link>
@@ -83,7 +89,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
               startTransition(async () => {
                 await restartTour();
                 setOpen(false);
-                router.push("/community");
+                router.push("/inicio");
                 router.refresh();
               })
             }

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 /** Páginas que se pueden cargar por adelantado: verlas no cambia nada. Las partidas y lo del administrador, no. */
-const OK = /^\/(community|classroom|members|album|calendar|perfil|settings|logros|about|map|juego)(\/|\?|$)/;
+const OK = /^\/(inicio|community|classroom|members|album|calendar|perfil|settings|logros|about|map|juego)(\/|\?|$)/;
 const NO = /^\/juego\/(ataque|defender|ejemplo|admin)|\/gestionar|[?&](editar|edit)=/;
 
 /**

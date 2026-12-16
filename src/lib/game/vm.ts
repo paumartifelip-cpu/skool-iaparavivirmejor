@@ -1451,6 +1451,7 @@ export async function attackSummary(a: AttackRow) {
     team: a.team,
     defenderTeam: a.defender_team,
     attacker: a.user_id ? (n.get(a.user_id) ?? null) : null,
+    defenderId: a.def_by ?? a.defender_id,
     defender: a.def_by ? (n.get(a.def_by) ?? null) : a.defender_id ? (n.get(a.defender_id) ?? null) : null,
     score: a.score,
     hits: a.hits,

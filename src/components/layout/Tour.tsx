@@ -64,6 +64,36 @@ const SHELVES: Record<string, [string, string]> = {
 
 function info(href: string, study: boolean): Info[] {
   switch (href) {
+    case "/inicio":
+      return [
+        {
+          emoji: "🏠",
+          title: "Inicio",
+          like: "Es tu portada: lo primero que ves al entrar. A cada uno le sale lo suyo.",
+          items: [],
+        },
+        {
+          emoji: "▶️",
+          title: "Lo que te toca ahora",
+          like: "Si dejas un curso a medias, aquí lo sigues justo donde lo dejaste. Solo tienes que pulsar el botón.",
+          spot: '[data-tour-spot="inicio-ahora"]',
+          items: [],
+        },
+        {
+          emoji: "✨",
+          title: "Para ti, hoy",
+          like: study ? "Lo que más te interesa hoy: la próxima clase, una novedad de Pau, tu avance…" : "Lo que más te interesa hoy: un premio por recoger, un país que atacar, tu racha, la próxima clase…",
+          spot: '[data-tour-spot="inicio-senales"]',
+          items: [],
+        },
+        {
+          emoji: "📚",
+          title: "Tus cursos",
+          like: "Los que tienes a medias y el que viene después. Así nunca te pierdes.",
+          spot: '[data-tour-spot="inicio-cursos"]',
+          items: [],
+        },
+      ];
     case "/community":
       return [
         {
@@ -585,7 +615,7 @@ export default function Tour({
             <b className="text-white">«Empieza aquí»</b>. Son 4 vídeos cortos.
           </p>
           <button
-            onClick={() => finish("/classroom")}
+            onClick={() => finish("/inicio")}
             className={`${primary} mt-7 w-full py-4 text-[17px]`}
             autoFocus
           >
@@ -672,11 +702,11 @@ export default function Tour({
         >
           {counter}
           <p className="mt-3 text-[21px] font-semibold leading-snug">
-            {step === 1 ? "Empezamos por la " : "Ahora, "}
+            {step === 1 ? "Empezamos por " : "Ahora, "}
             <span className="text-[#64b5ff]">{tab.label}</span>.
           </p>
           <p className="mt-1 text-[16px] text-white/70">
-            Tócala tú {rect ? (below ? "arriba ☝️" : "abajo 👇") : ""}
+            {rect ? `Tócala tú ${below ? "arriba ☝️" : "abajo 👇"}` : "La encuentras tocando tu inicial, arriba a la derecha."}
           </p>
           {!rect && (
             <button onClick={go} className={`${primary} mt-4 w-full`}>

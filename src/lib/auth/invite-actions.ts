@@ -17,7 +17,7 @@ const PER_IP_HOUR = 20;
 
 /** Alta con el enlace de invitación: se crea la cuenta y entra al momento. Devuelve el error para la pantalla, si lo hay. */
 export async function joinWithInvite(_prev: string | null, form: FormData): Promise<string | null> {
-  if (await getCurrentUser()) redirect("/classroom");
+  if (await getCurrentUser()) redirect("/inicio");
   const code = String(form.get("code") ?? "");
   if (!(await inviteValid(code))) return "Este enlace ya no vale. Pídele a Pau el nuevo.";
   // Campo trampa invisible: las personas lo dejan vacío, los robots lo rellenan.
@@ -49,7 +49,7 @@ export async function joinWithInvite(_prev: string | null, form: FormData): Prom
   await audit(id, "alta-con-enlace", email);
   await createSession(id);
   revalidatePath("/members");
-  redirect("/classroom");
+  redirect("/inicio");
 }
 
 /** Pau cambia el enlace (el viejo deja de valer) o lo apaga. Devuelve el código nuevo («» si lo ha apagado). */

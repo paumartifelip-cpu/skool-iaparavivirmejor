@@ -40,8 +40,8 @@ import { nextGoal } from "@/lib/game/objectives";
 export const metadata = { title: "La vuelta al mundo" };
 
 /** La vuelta al mundo: cuatro equipos se pelean por el mapa respondiendo preguntas de los cursos. */
-export default async function JuegoPage() {
-  const user = await requireUser();
+export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
+  const [user, sp] = await Promise.all([requireUser(), searchParams]);
   const admin = user.role === "admin";
   // El mantenimiento del juego y tu equipo/desbloqueos no dependen uno de otro: a la vez.
   const member = ensureMember(user);
@@ -270,6 +270,8 @@ export default async function JuegoPage() {
         admin={admin}
         hud={hud}
         panel={panel}
+        // Desde el Inicio se llega con un país ya elegido (?pais=FR): el mapa abre su ficha
+        start={view.countries.some((c) => c.id === sp.pais) ? String(sp.pais) : null}
         panelDot={notices.length > 0 || waiting.length > 0}
       />
     </GameStage>

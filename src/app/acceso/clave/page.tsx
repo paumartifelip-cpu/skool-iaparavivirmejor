@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Tu contraseña", robots: { index: fa
 export default async function NewPasswordPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!(await canSetPasswordFromLink(user.id))) redirect("/classroom");
+  if (!(await canSetPasswordFromLink(user.id))) redirect("/inicio");
   const c = await getCommunity();
   return (
     <ConsoleBackdrop name={c.name} avatar={c.avatar}>

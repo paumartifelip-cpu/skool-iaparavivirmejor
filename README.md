@@ -51,6 +51,14 @@ quién la pide (lo vigila `npm run check:actions`).
 
 ## Qué hay hecho
 
+- **Inicio** (`/inicio`): la primera pestaña y lo primero que se ve al entrar; a cada alumno le sale lo suyo.
+  - Arriba, lo que le toca: seguir su lección, repetir un test suspendido, la última que le falta, el curso siguiente o la primera
+    lección. Solo se le adelanta una clase en directo a punto de empezar o un país suyo que se pierde en menos de 3 horas.
+  - «Para ti, hoy»: hasta 3 señales, una por tema, las más importantes para él (premio, país, racha y huevo, clase, avisos…).
+    En Master no sale nada del juego.
+  - «Tus cursos»: otro a medias, el que sigue, el de su lista, un curso nuevo de algo que le interesa.
+  - Qué sale y en qué orden se decide en `src/lib/home/home-rules.ts` (sin base de datos); los datos los junta `home-data.ts`.
+  - En el móvil, «Miembros» está en el menú de la foto (en la barra de abajo no caben más).
 - **Cursos** (`/classroom`): tarjetas con portada, descripción y progreso; 30 por página.
   - Admin: «Nuevo curso», menú ⋯ en cada tarjeta (editar, mover, eliminar), portada subida desde la web,
     borrador/publicado y acceso (abierto, por nivel, privado).

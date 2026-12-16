@@ -77,7 +77,7 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
 
       <div className="mt-8 flex items-center justify-center gap-6 text-[15px]">
         {canEnter && (
-          <Link href="/classroom" className="font-semibold text-[#64b5ff] hover:underline">
+          <Link href="/inicio" className="font-semibold text-[#64b5ff] hover:underline">
             ‹ Volver a la escuela
           </Link>
         )}

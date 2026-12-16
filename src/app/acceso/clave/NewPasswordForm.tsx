@@ -56,7 +56,7 @@ export default function NewPasswordForm({ name }: { name: string }) {
       >
         {pending ? "Guardando…" : "Guardar contraseña"}
       </button>
-      <Link href="/classroom" className="mt-5 text-[15px] font-semibold text-white/70 hover:text-white">
+      <Link href="/inicio" className="mt-5 text-[15px] font-semibold text-white/70 hover:text-white">
         Ahora no, seguir ›
       </Link>
     </form>

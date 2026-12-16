@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type BeforeInstallPromptEvent = Event & {
@@ -11,9 +12,10 @@ const DISMISS_KEY = "pwa_install_dismissed_v1";
 
 /**
  * Aviso discreto solo en móvil para añadir la escuela a la pantalla de inicio como app.
- * No aparece si ya está instalada en modo standalone o si el alumno lo cerró.
+ * No aparece si ya está instalada en modo standalone, si el alumno lo cerró, ni en el Inicio (taparía el botón principal).
  */
 export default function InstallAppBanner() {
+  const onHome = usePathname() === "/inicio";
   const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [ios, setIos] = useState(false);
   const [dismissed, setDismissed] = useState(true);
@@ -44,7 +46,7 @@ export default function InstallAppBanner() {
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
-  if (dismissed || (!prompt && !ios)) return null;
+  if (onHome || dismissed || (!prompt && !ios)) return null;
 
   function close() {
     setDismissed(true);

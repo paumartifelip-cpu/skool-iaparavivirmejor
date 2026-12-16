@@ -34,14 +34,12 @@ export async function setStudyMode(on: boolean) {
   await saveViewMode(on ? "master" : "aventura", user.id);
 }
 
-/** La elección de la pantalla de bienvenida: la guarda y dice adónde entrar (Aventura al juego, Master a los cursos). */
+/** La elección de la pantalla de bienvenida: la guarda y dice adónde entrar (el Inicio, que se adapta a cada uno). */
 export async function chooseViewMode(mode: string): Promise<string> {
   const user = await requireUser();
   const m: ViewMode = mode === "master" ? "master" : "aventura";
   await saveViewMode(m, user.id);
-  // Quien acaba de llegar empieza el recorrido por la primera pestaña, la Comunidad
-  if ((user.tour_step ?? 99) < 99) return "/community";
-  return m === "master" ? "/classroom" : "/juego";
+  return "/inicio";
 }
 
 /** Este navegador aún no lo sabía pero la cuenta sí: lo copia a la cookie sin que se note. */

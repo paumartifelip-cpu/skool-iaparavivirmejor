@@ -33,7 +33,7 @@ export async function enterWithLink(_prev: string | null, form: FormData): Promi
   const userId = await spendLoginLink(String(form.get("token") ?? ""));
   if (!userId) {
     // Dos toques seguidos: el primero ya le ha dejado dentro
-    if (await getCurrentUser()) redirect("/classroom");
+    if (await getCurrentUser()) redirect("/inicio");
     return "Este enlace ya se ha usado o ha caducado. Pide otro en la entrada, en «¿Has olvidado tu contraseña?».";
   }
   await createSession(userId);
@@ -53,7 +53,7 @@ export async function setPasswordFromLink(_prev: string | null, form: FormData):
   // Como al cambiarla en Ajustes: los demás dispositivos tendrán que entrar con la nueva
   await revokeOtherSessions(user.id);
   await audit(user.id, "contraseña-con-enlace");
-  redirect("/classroom");
+  redirect("/inicio");
 }
 
 /**

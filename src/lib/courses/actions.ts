@@ -65,7 +65,7 @@ export async function loginAction(_prev: string | null, form: FormData): Promise
   await db.prepare("DELETE FROM login_attempts WHERE key = ?").run(keys[0]);
   await createSession(user.id);
   await audit(user.id, "login");
-  redirect("/classroom");
+  redirect("/inicio");
 }
 
 export async function logoutAction() {

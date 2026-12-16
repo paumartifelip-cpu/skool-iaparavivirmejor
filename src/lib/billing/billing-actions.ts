@@ -153,7 +153,7 @@ export async function finishCheckout(sessionId: string): Promise<FinishResult> {
   if (me?.id === done.userId) {
     // Ya había elegido cómo aprender (vuelve a suscribirse): directo a lo suyo, sin volver a preguntar.
     const vm = ((await db.prepare("SELECT view_mode FROM users WHERE id = ?").get(me.id)) as { view_mode: string | null } | undefined)?.view_mode;
-    return { go: vm === "master" ? "/classroom" : vm === "aventura" ? "/juego" : "/elige" };
+    return { go: vm === "master" || vm === "aventura" ? "/inicio" : "/elige" };
   }
   const row = (await db.prepare("SELECT email, created_user, login_used_at, created_at FROM stripe_checkouts WHERE session_id = ?").get(sessionId)) as
     | { email: string; created_user: number; login_used_at: string | null; created_at: string }

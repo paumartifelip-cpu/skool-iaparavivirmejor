@@ -7,7 +7,7 @@ import { canEmail } from "@/lib/core/email";
 
 /** Entrada estilo consola: fondo oscuro con luces, tu perfil y la contraseña. */
 export default async function LoginPage() {
-  if (await getCurrentUser()) redirect("/classroom");
+  if (await getCurrentUser()) redirect("/inicio");
   const community = await getCommunity();
   return (
     <ConsoleBackdrop name={community.name} avatar={community.avatar}>
