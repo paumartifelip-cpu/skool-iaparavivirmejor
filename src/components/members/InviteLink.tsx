@@ -16,7 +16,7 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
-  const url = code ? `${origin}/entra/${code}` : "";
+  const url = code ? `${origin}/invitacion/${code}` : "";
   const message = `¡Hola! 👋 Ya tienes tu sitio en la nueva escuela IA para Vivir Mejor 🎓\nToca el enlace, crea tu cuenta y entra:\n${url}`;
 
   function change(on: boolean) {

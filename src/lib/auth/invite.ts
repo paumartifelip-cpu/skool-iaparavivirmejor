@@ -11,12 +11,11 @@ import { db } from "@/lib/core/db";
  */
 const KEY = "invite_code";
 
-// Sin tildes ni eñes: el enlace se ve igual en cualquier móvil y se puede dictar por teléfono.
-const WORDS =
-  "abeja aceituna acuarela almendra amapola arcoiris ardilla arena aurora avellana bicicleta bosque brujula caballo calabaza campana canela canguro caramelo castillo cereza cerezo chocolate cohete colibri cometa conejo coral delfin diamante dibujo elefante erizo esmeralda espiga estrella faro farola fuente galleta gaviota girasol guitarra helado jazmin jirafa koala laguna lavanda libreta limon linterna luciernaga maleta manzana margarita marinero mariposa melon molino montana naranja nube olivo palmera paraguas piano pimiento pincel pinguino planeta playa pradera puente reloj roble romero sandia satelite sendero sombrero tambor teatro tesoro tomate tomillo tortuga tostada velero ventana violin volcan zanahoria".split(" ");
+/** El código anterior: sigue abriendo la puerta (por si ya se ha mandado) hasta que Pau pulse «Cambiar» o «Apagar». */
+const OLD = "invite_code_old";
 
-/** Corto y fácil de leer: «girasol-4827». Que nadie lo adivine probando lo frena FAILS_PER_HOUR. */
-export const newInviteCode = () => `${WORDS[randomInt(WORDS.length)]}-${randomInt(1000, 10000)}`;
+/** Seis cifras: serio, corto y fácil de dictar («…/invitacion/482715»). Que nadie lo adivine probando lo frena FAILS_PER_HOUR. */
+export const newInviteCode = () => String(randomInt(100000, 1000000));
 
 /** Enlaces equivocados que se aguantan por conexión cada hora. Pasados esos, desde ahí no abre ninguno hasta que pase el rato. */
 const FAILS_PER_HOUR = 30;
@@ -33,18 +32,19 @@ export async function inviteCode(createIfMissing = false): Promise<string> {
 
 export async function setInviteCode(code: string) {
   await db.prepare("INSERT INTO app_meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").run(KEY, code);
+  await db.prepare("DELETE FROM app_meta WHERE key = ?").run(OLD);
 }
 
 /** ¿Este código abre la puerta? (comparación en tiempo constante; da igual si lo escriben en mayúsculas) */
 export async function inviteValid(raw: unknown): Promise<boolean> {
   if (typeof raw !== "string" || raw.length > 64) return false;
   const code = Buffer.from(raw.trim().toLowerCase());
-  const cur = Buffer.from(await inviteCode());
-  if (!cur.length) return false;
+  const good = ((await db.prepare("SELECT value FROM app_meta WHERE key IN (?, ?) AND value <> ''").all(KEY, OLD)) as { value: string }[]).map((r) => Buffer.from(r.value));
+  if (!good.length) return false;
   const key = `invite-fail:${clientIp(await headers())}`;
   const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM rate_hits WHERE key = ? AND at >= datetime('now', '-3600 seconds')").get(key)) as { n: number };
   if (Number(n) >= FAILS_PER_HOUR) return false;
-  if (cur.length === code.length && timingSafeEqual(cur, code)) return true;
+  if (good.some((g) => g.length === code.length && timingSafeEqual(g, code))) return true;
   await db.prepare("INSERT INTO rate_hits (key) VALUES (?)").run(key);
   return false;
 }
