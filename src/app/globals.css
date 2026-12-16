@@ -647,33 +647,33 @@ body:has([data-cine]) header [class~="bg-white"] {
 /*
  * EN EL MÓVIL, LETRA GRANDE. Todos los tamaños de la escuela suben un escalón aquí, en un solo sitio:
  * en el código se sigue escribiendo el tamaño del ordenador (text-[14px]) y en el móvil sale más grande.
- * Nada baja de 13 px. Los titulares (24 px o más) se quedan igual.
+ * Lo que se lee no baja de 16 px (solo los numeritos de las chapas). Los titulares (24 px o más) se quedan igual.
  */
 @media (max-width: 639px) {
-  :root { --color-mute: #66666b; }
-  .text-\[10px\] { font-size: 13px; }
-  .text-\[11px\] { font-size: 13.5px; }
-  .text-\[11\.5px\] { font-size: 14px; }
-  .text-\[12px\] { font-size: 14.5px; }
-  .text-\[12\.5px\] { font-size: 15.5px; }
-  .text-\[13px\] { font-size: 15.5px; }
-  .text-\[13\.5px\] { font-size: 16px; }
-  .text-\[14px\] { font-size: 16.5px; }
-  .text-\[14\.5px\] { font-size: 17px; }
-  .text-\[15px\] { font-size: 17.5px; }
-  .text-\[15\.5px\] { font-size: 18px; }
-  .text-\[16px\] { font-size: 18px; }
-  .text-\[16\.5px\] { font-size: 18.5px; }
-  .text-\[17px\] { font-size: 19.5px; }
-  .text-\[18px\] { font-size: 20px; }
-  .text-\[19px\] { font-size: 21px; }
-  .text-\[20px\] { font-size: 22px; }
-  .text-\[21px\] { font-size: 23px; }
-  .text-\[22px\] { font-size: 24px; }
-  .text-xs { font-size: 14.5px; }
-  .text-sm { font-size: 16.5px; }
-  .text-base { font-size: 18px; }
-  .text-lg { font-size: 20px; }
+  :root { --color-mute: #56565b; }
+  .text-\[10px\] { font-size: 14.5px; }
+  .text-\[11px\] { font-size: 15px; }
+  .text-\[11\.5px\] { font-size: 15.5px; }
+  .text-\[12px\] { font-size: 16px; }
+  .text-\[12\.5px\] { font-size: 16px; }
+  .text-\[13px\] { font-size: 16.5px; }
+  .text-\[13\.5px\] { font-size: 17px; }
+  .text-\[14px\] { font-size: 17px; }
+  .text-\[14\.5px\] { font-size: 17.5px; }
+  .text-\[15px\] { font-size: 18px; }
+  .text-\[15\.5px\] { font-size: 18.5px; }
+  .text-\[16px\] { font-size: 19px; }
+  .text-\[16\.5px\] { font-size: 19.5px; }
+  .text-\[17px\] { font-size: 20px; }
+  .text-\[18px\] { font-size: 21px; }
+  .text-\[19px\] { font-size: 22px; }
+  .text-\[20px\] { font-size: 23px; }
+  .text-\[21px\] { font-size: 24px; }
+  .text-\[22px\] { font-size: 25px; }
+  .text-xs { font-size: 16px; }
+  .text-sm { font-size: 17px; }
+  .text-base { font-size: 19px; }
+  .text-lg { font-size: 21px; }
   .prose-lesson { font-size: 19.5px; line-height: 1.6; }
   .prose-lesson pre { font-size: 16.5px; }
   .prose-lesson a.lesson-btn { font-size: 18px; padding: 15px 26px; }

@@ -34,7 +34,7 @@ async function HeaderStatus({ user }: { user: User }) {
             ? `Racha de ${s} ${s === 1 ? "día" : "días"} seguidos`
             : "Entra cada día para empezar una racha"
         }
-        className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[14px] font-semibold ${s ? "bg-[#fff1e6] text-[#e8590c]" : "text-mute"}`}
+        className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[14px] font-semibold max-sm:hidden ${s ? "bg-[#fff1e6] text-[#e8590c]" : "text-mute"}`}
       >
         <span className={s ? "" : "grayscale"}>🔥</span>
         {s}
@@ -48,7 +48,7 @@ async function HeaderStatus({ user }: { user: User }) {
             : "Tus monedas: gástalas en la tienda"
         }
         data-egg="coins"
-        className="relative flex items-center gap-1 rounded-full bg-[#fff6d6] px-2.5 py-1 text-[14px] font-semibold text-[#8a5a00]"
+        className="relative flex items-center gap-1 rounded-full max-sm:hidden bg-[#fff6d6] px-2.5 py-1 text-[14px] font-semibold text-[#8a5a00]"
       >
         <Coin size={17} />
         {coins}
@@ -64,9 +64,9 @@ async function HeaderStatus({ user }: { user: User }) {
 function HeaderStatusFallback() {
   return (
     <>
-      <span className="inline-block h-[29px] w-[52px] rounded-full bg-black/[.04]" aria-hidden />
-      <span className="inline-block h-[29px] w-[62px] rounded-full bg-[#fff6d6]/60" aria-hidden />
-      <span className="inline-block h-9 w-9 rounded-full bg-black/[.04]" aria-hidden />
+      <span className="inline-block max-sm:hidden h-[29px] w-[52px] rounded-full bg-black/[.04]" aria-hidden />
+      <span className="inline-block max-sm:hidden h-[29px] w-[62px] rounded-full bg-[#fff6d6]/60" aria-hidden />
+      <span className="inline-block h-9 w-9 max-sm:h-12 max-sm:w-12 rounded-full bg-black/[.04]" aria-hidden />
     </>
   );
 }
@@ -94,19 +94,21 @@ export default async function Header({ user, studyMode = false }: { user: User; 
           <Link
             href="/inicio"
             data-egg="logo"
-            className="flex min-w-0 shrink-0 items-center gap-2.5 max-[340px]:hidden"
+            className="flex min-w-0 shrink-0 items-center gap-2.5 max-sm:min-h-12 max-sm:shrink"
           >
             {community.avatar && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={community.avatar}
                 alt=""
-                className="h-8 w-8 rounded-[10px] object-cover"
+                className="h-8 w-8 shrink-0 rounded-[10px] object-cover max-sm:h-10 max-sm:w-10"
               />
             )}
             <span className="hidden truncate text-[16px] font-semibold tracking-[-0.01em] sm:inline">
               {community.name}
             </span>
+            {/* En el móvil, sin lo de entre paréntesis, para que quepa */}
+            <span className="truncate text-[clamp(16px,4.3vw,19px)] font-semibold tracking-[-0.03em] max-[374px]:hidden sm:hidden">{community.name.replace(/\s*\(.*\)$/, "")}</span>
           </Link>
           <div className="hidden min-w-0 flex-1 md:flex">
             <Suspense
@@ -118,13 +120,13 @@ export default async function Header({ user, studyMode = false }: { user: User; 
             </Suspense>
           </div>
           <span className="flex-1 md:hidden" />
-          <div className="flex items-center gap-1.5 text-ink-2 min-[380px]:gap-2 sm:gap-4">
+          <div className="flex items-center shrink-0 gap-1 text-ink-2 sm:gap-4">
             <Link
               href="/search"
               aria-label="Buscar"
-              className="grid h-11 w-9 place-items-center rounded-full hover:bg-black/[.05] md:hidden"
+              className="grid h-12 w-12 place-items-center rounded-full hover:bg-black/[.05] md:hidden"
             >
-              <SearchIcon />
+              <SearchIcon className="h-7 w-7" />
             </Link>
             {studyMode ? (
               <Suspense fallback={<span className="inline-block h-9 w-9 rounded-full bg-black/[.04]" aria-hidden />}>

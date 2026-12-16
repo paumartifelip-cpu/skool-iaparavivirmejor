@@ -28,18 +28,18 @@ export default function MasterPlan({ modules, isAdmin, toolbar }: { modules: Mod
     <div className="text-[#202124]">
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-[5] bg-white" />
 
-      <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#e3e3e3] pb-8">
+      <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#e3e3e3] pb-8 max-sm:gap-4 max-sm:pb-5">
         <div className="max-w-[640px]">
           <p className="text-[13px] font-semibold uppercase tracking-[.16em] text-[#1a73e8]">Programa máster</p>
           <h1 className="mt-2 text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[42px]">Plan de estudios</h1>
-          <p className="mt-3 text-[16px] leading-relaxed text-[#5f6368]">
+          <p className="mt-3 max-sm:hidden text-[16px] leading-relaxed text-[#5f6368]">
             {all.length} asignaturas · {sessions} sesiones. Haz las fases en orden: primero las asignaturas obligatorias (OB) y después la especialidad (OP)
             que más te interese.
           </p>
         </div>
-        <div className="flex flex-col items-start gap-4 sm:items-end">
+        <div className="flex flex-col items-start gap-4 max-sm:w-full sm:items-end">
           {toolbar}
-          <div className="w-[260px]">
+          <div className="w-[260px] max-sm:w-full">
             <div className="flex items-baseline justify-between text-[13px] text-[#5f6368]">
               <span>Tu progreso</span>
               <span className="tabular-nums">
@@ -54,7 +54,7 @@ export default function MasterPlan({ modules, isAdmin, toolbar }: { modules: Mod
       </header>
 
       {/* Índice de fases */}
-      <nav aria-label="Fases del máster" className="flex gap-2 overflow-x-auto py-5 [scrollbar-width:none]">
+      <nav aria-label="Fases del máster" className="flex max-sm:hidden gap-2 overflow-x-auto py-5 [scrollbar-width:none]">
         {phases.map((p) => (
           <a
             key={p.key}
@@ -67,15 +67,15 @@ export default function MasterPlan({ modules, isAdmin, toolbar }: { modules: Mod
         ))}
       </nav>
 
-      <div className="flex flex-col gap-16 pb-10 pt-4">
+      <div className="flex flex-col gap-16 max-sm:gap-10 max-sm:pt-6 pb-10 pt-4">
         {phases.map((p) => (
           <div key={p.key} id={`fase-${p.key}`} className="scroll-mt-28">
             <div className="border-b-2 border-[#202124] pb-4">
               <p className="text-[13px] font-semibold uppercase tracking-[.16em] text-[#1a73e8]">{p.master.label}</p>
               <h2 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">{p.master.title}</h2>
-              <p className="mt-1.5 text-[16px] text-[#5f6368]">{p.master.summary}</p>
+              <p className="mt-1.5 max-sm:hidden text-[16px] text-[#5f6368]">{p.master.summary}</p>
             </div>
-            <div className="mt-8 flex flex-col gap-10">
+            <div className="mt-8 max-sm:mt-5 flex flex-col gap-10 max-sm:gap-7">
         {p.modules.map((m) => {
           const mSessions = m.courses.reduce((n, c) => n + c.total, 0);
           const mOb = m.courses.filter((c) => c.character === "Obligatoria").length;
@@ -85,9 +85,9 @@ export default function MasterPlan({ modules, isAdmin, toolbar }: { modules: Mod
                 <div className="max-w-[720px]">
                   {m.label && <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-[#5f6368]">{m.label}</p>}
                   {m.title !== p.master.title && <h3 className="mt-1 text-[21px] font-semibold leading-tight tracking-[-0.01em]">{m.title}</h3>}
-                  {m.summary && p.modules.length > 1 && <p className="mt-1.5 text-[15px] text-[#5f6368]">{m.summary}</p>}
+                  {m.summary && p.modules.length > 1 && <p className="max-sm:hidden mt-1.5 text-[15px] text-[#5f6368]">{m.summary}</p>}
                 </div>
-                <div className="flex items-center gap-3 pt-1 text-[13px] text-[#5f6368]">
+                <div className="flex max-sm:hidden items-center gap-3 pt-1 text-[13px] text-[#5f6368]">
                   <span className="tabular-nums">
                     {m.courses.length} {m.courses.length === 1 ? "asignatura" : "asignaturas"}
                     {mOb ? ` (${mOb} ${mOb === 1 ? "obligatoria" : "obligatorias"})` : ""} · {mSessions} sesiones
@@ -115,7 +115,7 @@ export default function MasterPlan({ modules, isAdmin, toolbar }: { modules: Mod
                         >
                           <span className="order-2 col-span-2 text-[12px] font-medium tabular-nums text-[#5f6368] sm:order-none sm:col-span-1 sm:text-[13px]">
                             {c.code}
-                            <span className="sm:hidden"> · {c.character} · {c.total} sesiones</span>
+                            <span className="sm:hidden"> · {c.total} sesiones</span>
                           </span>
                           <span className="order-1 col-span-2 flex items-center gap-2 text-[16px] font-medium leading-snug sm:order-none sm:col-span-1">
                             {c.locked && (
@@ -126,8 +126,8 @@ export default function MasterPlan({ modules, isAdmin, toolbar }: { modules: Mod
                             )}
                             <span className="min-w-0">
                               <span className={`block ${c.locked ? "text-[#5f6368]" : ""}`}>{c.title}</span>
-                              {c.about && <span className="mt-1 block text-[14px] font-normal leading-snug text-[#5f6368]">{c.about}</span>}
-                              <span className="mt-1 block text-[13px] font-normal leading-snug text-[#5f6368]">
+                              {c.about && <span className="mt-1 max-sm:hidden block text-[14px] font-normal leading-snug text-[#5f6368]">{c.about}</span>}
+                              <span className="mt-1 max-sm:hidden block text-[13px] font-normal leading-snug text-[#5f6368]">
                                 <b className="font-semibold text-[#3c4043]">Evaluación:</b>{" "}
                                 {c.tests === 0 ? "completar las sesiones" : c.tests === c.total ? "test en cada sesión" : `${c.tests} ${c.tests === 1 ? "sesión" : "sesiones"} con test`}
                               </span>

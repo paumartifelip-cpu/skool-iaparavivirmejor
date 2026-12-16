@@ -124,7 +124,7 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
         🏆 {seasonChip}
       </Link>
       <Link href="/juego/como" className="vm-chip" aria-label="Cómo se juega">
-        ❓
+        ❓<span className="sm:hidden"> Cómo se juega</span>
       </Link>
       {admin && (
         <Link href="/juego/admin" className="vm-chip" aria-label="Panel del juego">
@@ -135,7 +135,7 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
   ) : (
     <>
       <Link href="/juego/como" className="vm-chip" aria-label="Cómo se juega">
-        ❓
+        ❓<span className="sm:hidden"> Cómo se juega</span>
       </Link>
       {admin && (
         <Link href="/juego/admin" className="vm-chip" aria-label="Panel del juego">
@@ -211,7 +211,7 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
   );
 
   // Lo urgente va en una franja fina encima del mapa; lo demás, dentro del mapa.
-  const bar = "flex min-h-[52px] items-center justify-between gap-4 rounded-[18px] px-5 py-2.5 text-[15px] ring-1 transition";
+  const bar = "flex min-h-[52px] items-center justify-between gap-4 rounded-[18px] px-5 max-sm:gap-3 max-sm:px-4 py-2.5 text-[15px] ring-1 transition";
   return (
     <GameStage>
       {/* Durante el recorrido por la escuela no salen: se ven al terminarlo */}
@@ -241,9 +241,9 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
       {playing && (
         <Link href={`/juego/ataque/${playing.id}`} className={`${bar} vm-white ring-transparent hover:opacity-90`}>
           <span className="font-semibold">
-            Tienes un ataque a medias: {flag(playing.country)} {countryName(playing.country)}
+            <span className="max-sm:hidden">Tienes un ataque a medias:</span><span className="sm:hidden">A medias:</span> {flag(playing.country)} {countryName(playing.country)}
           </span>
-          <span className="font-semibold">Seguir →</span>
+          <span className="shrink-0 font-semibold">Seguir →</span>
         </Link>
       )}
 
@@ -251,9 +251,9 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
         const hours = d.deadline ? Math.max(0, Math.round((Date.parse(d.deadline.replace(" ", "T") + "Z") - now) / 36e5)) : 0;
         return (
           <Link key={d.id} href={`/juego/defender/${d.id}`} className={`${bar} bg-[#ff453a]/15 ring-[#ff453a]/40 hover:bg-[#ff453a]/25`}>
-            <span className="min-w-0 truncate">
+            <span className="min-w-0 sm:truncate">
               <b>⚔️ {d.attacker ?? "Alguien"} ataca {flag(d.country)} {d.countryName}</b>
-              <span className="ml-2 text-white/60">quedan {hours} h · sacó {d.score} puntos</span>
+              <span className="ml-2 text-white/60 max-sm:hidden">quedan {hours} h · sacó {d.score} puntos</span>
             </span>
             <span className="shrink-0 rounded-full vm-white px-4 py-1.5 text-[14px] font-semibold">Defender</span>
           </Link>
@@ -265,6 +265,8 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
         myTeam={team}
         almost={almost.map((a) => ({ id: a.id, name: a.name, owner: a.owner, done: a.done, max: a.max }))}
         canAttack={!!team && left > 0 && enough && !playing}
+        hasStep={!!goal?.href.startsWith("/juego#")}
+        playing={playing?.id ?? null}
         canReto={open.retos}
         attacksLeft={left}
         admin={admin}

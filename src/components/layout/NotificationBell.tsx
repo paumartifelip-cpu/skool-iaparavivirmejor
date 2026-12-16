@@ -50,10 +50,10 @@ export default function NotificationBell({ unread }: { unread: number }) {
 
   return (
     <div className="relative" ref={ref}>
-      <button onClick={toggle} title="Notificaciones" className="relative block">
-        <BellIcon className={`h-6 w-6 ${count > 0 ? "bell-ring" : ""}`} />
+      <button onClick={toggle} title="Notificaciones" aria-label="Avisos" aria-expanded={open} className="relative block max-sm:grid max-sm:h-12 max-sm:w-12 max-sm:place-items-center">
+        <BellIcon className={`h-6 w-6 max-sm:h-7 max-sm:w-7 ${count > 0 ? "bell-ring" : ""}`} />
         {count > 0 && (
-          <span className="badge-pop absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-badge px-1 text-[11px] font-bold text-white">
+          <span className="badge-pop absolute -right-2 -top-1.5 max-sm:right-0.5 max-sm:top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-badge px-1 text-[11px] font-bold text-white">
             {count > 9 ? "9+" : count}
           </span>
         )}

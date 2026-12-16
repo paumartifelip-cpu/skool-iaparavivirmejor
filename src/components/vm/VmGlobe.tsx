@@ -108,12 +108,15 @@ export default function VmGlobe({
   selected,
   onSelect,
   focus,
+  lift: up = false,
 }: {
   countries: GlobeCountry[];
   myTeam: TeamId | null;
   selected: string | null;
   onSelect: (id: string) => void;
   focus?: string | null;
+  /** En el móvil, con la ficha abierta abajo: el país elegido sube para que no quede tapado */
+  lift?: boolean;
 }) {
   // El dibujo se adapta a la forma de la caja: el globo llena el lado más corto
   const [box, setBox] = useState({ w: W, h: H });
@@ -295,7 +298,7 @@ export default function VmGlobe({
   // Las fronteras del mapa no encajan al milímetro: un trazo gordo del color de cada país tapa los huecos (crece con el zoom)
   const seal = hd && view.z >= HD_Z ? 1.2 + view.z * 0.15 : 1.6 + view.z * 1.6;
   const grid = mounted ? GRID.map((g) => linePath(g, P)).join("") : "";
-  const vb: Box = { x0: W / 2 - box.w / 2 - 40, y0: H / 2 - box.h / 2 - 40, x1: W / 2 + box.w / 2 + 40, y1: H / 2 + box.h / 2 + 40 };
+  const vb: Box = { x0: W / 2 - box.w / 2 - 40, y0: H / 2 - box.h / 2 - 40, x1: W / 2 + box.w / 2 + 40, y1: H / 2 + box.h * (up ? 0.7 : 0.5) + 40 };
   const useHD = hd && view.z >= HD_Z;
   const shapes = (mounted ? WORLD : [])
     .filter((c) => c.g.length)
@@ -314,7 +317,7 @@ export default function VmGlobe({
     <div className="relative h-full">
       <svg
         ref={svg}
-        viewBox={`${W / 2 - box.w / 2} ${H / 2 - box.h / 2} ${box.w} ${box.h}`}
+        viewBox={`${W / 2 - box.w / 2} ${H / 2 - box.h / 2 + (up ? box.h * 0.2 : 0)} ${box.w} ${box.h}`}
         className="block h-full w-full cursor-grab touch-none select-none active:cursor-grabbing"
         preserveAspectRatio="xMidYMid slice"
         onPointerDown={onDown}
@@ -480,7 +483,7 @@ export default function VmGlobe({
           </g>
         )}
       </svg>
-      <div className="absolute bottom-4 right-4 flex flex-col gap-2">
+      <div className="absolute bottom-4 right-4 flex flex-col gap-2 max-sm:bottom-3 max-sm:right-3">
         {[
           ["+", 1.5],
           ["−", 1 / 1.5],
@@ -489,7 +492,7 @@ export default function VmGlobe({
             key={t as string}
             type="button"
             onClick={() => zoom(f as number)}
-            className="grid h-11 w-11 place-items-center rounded-full bg-white/15 text-[22px] font-light text-white ring-1 ring-white/25 backdrop-blur transition hover:scale-110 hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            className="grid h-11 w-11 max-sm:h-[52px] max-sm:w-[52px] place-items-center rounded-full bg-white/15 text-[22px] font-light text-white ring-1 ring-white/25 backdrop-blur transition hover:scale-110 hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             aria-label={t === "+" ? "Acercar" : "Alejar"}
           >
             {t}

@@ -1,17 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import VmGlobe, { type GlobeCountry } from "./VmGlobe";
 import { vmAttack } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
+import { useMobile } from "@/lib/core/use-mobile";
 import WORLD_DATA from "@/lib/game/world-data.json";
 import { flag, type Country } from "@/lib/game/world-rules";
 import { HOME, HOME_X, TEAM_IDS, TEAMS, type TeamId } from "@/lib/game/vm-rules";
 
 const NAMES = new Map((WORLD_DATA as Country[]).map((c) => [c.id, c.name]));
 const TIER = new Map((WORLD_DATA as Country[]).map((c) => [c.id, c.t]));
+const PLACE = new Map((WORLD_DATA as Country[]).map((c) => [c.id, c.ll]));
 const TIER_NAME = ["", "Pequeño", "Mediano", "Grande", "Muy grande", "Enorme"];
 
 export type Almost = {
@@ -22,12 +24,17 @@ export type Almost = {
   max: number;
 };
 
+/** El «Jugar» de «Tu siguiente paso», en el móvil: elige un país por ti (si lo suyo es retar, uno de otro equipo). */
+export const PICK_EVENT = "vm:elige";
+
 /** La portada del juego: el globo, «A punto de caer» y la ficha del país que tocas. */
 export default function VmHome({
   countries,
   myTeam,
   almost,
   canAttack,
+  hasStep = false,
+  playing = null,
   canReto,
   attacksLeft,
   admin,
@@ -40,6 +47,10 @@ export default function VmHome({
   myTeam: TeamId | null;
   almost: Almost[];
   canAttack: boolean;
+  /** Arriba ya está el botón «Jugar →» de los Primeros pasos: el mapa no repite otro */
+  hasStep?: boolean;
+  /** El ataque que tiene a medias, si hay: hasta acabarlo no puede empezar otro */
+  playing?: string | null;
   canReto: boolean;
   attacksLeft: number;
   admin: boolean;
@@ -52,6 +63,7 @@ export default function VmHome({
   start?: string | null;
 }) {
   const router = useRouter();
+  const mobile = useMobile();
   const [sel, setSel] = useState<string | null>(startAt);
   const [focus, setFocus] = useState<string | null>(startAt);
   const [pending, start] = useTransition();
@@ -67,6 +79,29 @@ export default function VmHome({
     setFocus(id);
     setError(null);
   }
+  /** Elegir un país por ti: el que está a punto de caer o el libre más fácil y más cerca de tu capital. */
+  function suggest(rival = false) {
+    const ll = (id: string) => PLACE.get(id) ?? [0, 0];
+    const home = ll(myTeam ? TEAMS[myTeam].capital : "ES");
+    const far = (id: string) => Math.hypot(ll(id)[0] - home[0], ll(id)[1] - home[1]);
+    const pick = (list: GlobeCountry[], need: (x: GlobeCountry) => number) => [...list].sort((a, b) => need(a) - need(b) || far(a.id) - far(b.id))[0]?.id;
+    const free = countries.filter((x) => !x.owner && !x.capital);
+    const rivals = canReto ? countries.filter((x) => x.owner && x.owner !== myTeam && !x.capital && !x.shield) : [];
+    const id = (rival ? pick(rivals, (x) => x.defense) : undefined) ?? pick(free, (x) => x.max - x.progress) ?? pick(rivals, (x) => x.defense);
+    if (!id) return;
+    sounds.pop();
+    choose(id);
+  }
+  // «Jugar →» de arriba: sin tener que acertar con el dedo en un país pequeño
+  const suggestRef = useRef(suggest);
+  useEffect(() => {
+    suggestRef.current = suggest;
+  });
+  useEffect(() => {
+    const on = (e: Event) => suggestRef.current((e as CustomEvent<boolean>).detail);
+    window.addEventListener(PICK_EVENT, on);
+    return () => window.removeEventListener(PICK_EVENT, on);
+  }, []);
   function attack() {
     if (!sel) return;
     setError(null);
@@ -117,6 +152,21 @@ export default function VmHome({
     }
     if (!canAttack) action = null;
   }
+  // En el móvil, lo mismo en una frase corta
+  let short = "";
+  if (c) {
+    const left = c.max - c.progress;
+    const times = (n: number) => (n === 1 ? "1 vez" : `${n} veces`);
+    if (c.capital) short = `Es la capital del equipo ${TEAMS[c.owner!].name}: no se puede atacar.`;
+    else if (c.owner && c.owner === myTeam) short = "¡Ya es de tu equipo! Elige otro.";
+    else if (c.owner && c.shield) short = "Ahora tiene escudo 🛡️. Elige otro.";
+    else if (c.owner) short = `Es del equipo ${TEAMS[c.owner].name}. ${canReto ? `Gana aquí ${times(c.defense)} y es vuestro.` : "Todavía no puedes retarlo: elige uno gris."}`;
+    else if (c.progress) short = left === 1 ? "¡Gana 1 vez más y es vuestro!" : `Gana ${times(left)} más y es vuestro.`;
+    else if (c.max === 1) short = "Está libre. ¡Gana aquí y es vuestro!";
+    else short = `Está libre. Gana aquí ${times(c.max)} y es vuestro.`;
+  }
+  // La razón de no poder atacar, siempre dicha (antes, con un ataque a medias, no salía nada)
+  const why = !c || c.capital || c.owner === myTeam || canAttack || admin || !myTeam ? "" : playing ? "Antes, acaba el ataque que tienes a medias." : attacksLeft <= 0 ? "Ya has hecho tus ataques de hoy. Mañana, más." : "";
 
   const almostList = almost.map((a) => (
     <button
@@ -140,54 +190,17 @@ export default function VmHome({
     </button>
   ));
 
-  return (
-    <>
-      {(() => {
-        const map = (
-          <>
-            <VmGlobe countries={countries} myTeam={myTeam} selected={sel} onSelect={choose} focus={focus} />
-            {/* Arriba a la derecha: tus datos de hoy, Lo último y pantalla completa */}
-            <div className="absolute right-3 top-3 z-20 flex items-center gap-2 sm:right-4 sm:top-4">
-              {hud && <div className="hidden items-center gap-2 lg:flex">{hud}</div>}
-              {panel && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    sounds.pop();
-                    setOpen((o) => !o);
-                  }}
-                  aria-expanded={open}
-                  data-tour-spot="juego-ultimo"
-                  className={`vm-chip relative ${open ? "vm-white" : ""}`}
-                >
-                  📰<span className="hidden sm:inline"> Lo último</span>
-                  {panelDot && !open && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#ff453a] shadow-[0_0_10px_#ff453a]" />}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  sounds.pop();
-                  setFull((f) => !f);
-                }}
-                className="vm-chip"
-                aria-label={full ? "Salir de pantalla completa" : "Pantalla completa"}
-              >
-                {full ? "✕ Salir" : "⛶"}
-              </button>
-            </div>
-            {/* A punto de caer: a la derecha, sin tapar el globo */}
-            {almost.length > 0 && !open && (
-              <section className="absolute right-4 top-[72px] z-10 hidden w-[270px] space-y-2 lg:block">
-                <p className="px-1 text-[12px] font-semibold uppercase tracking-[.18em] text-white/55">A punto de caer</p>
-                {almostList}
-              </section>
-            )}
-            {open && panel && (
-              <aside className="vm-in absolute bottom-3 right-3 top-[64px] z-30 w-[min(400px,calc(100%-24px))] overflow-y-auto overscroll-contain rounded-[24px] bg-[#0b1238]/90 p-5 ring-1 ring-white/15 shadow-[0_30px_80px_-30px_rgba(0,0,0,.8)] backdrop-blur-xl sm:right-4">
+  const news = open && panel && (
+              <aside
+      className={
+        mobile
+          ? "sheet-in fixed inset-x-0 bottom-0 top-[64px] z-[160] overflow-y-auto overscroll-contain rounded-t-[28px] bg-[#0b1238] px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-4 text-white ring-1 ring-white/20"
+          : "vm-in absolute bottom-3 right-3 top-[64px] z-30 w-[min(400px,calc(100%-24px))] overflow-y-auto overscroll-contain rounded-[24px] bg-[#0b1238]/90 p-5 ring-1 ring-white/15 shadow-[0_30px_80px_-30px_rgba(0,0,0,.8)] backdrop-blur-xl sm:right-4"
+      }
+    >
                 <div className="flex items-center justify-between">
-                  <p className="text-[13px] font-semibold uppercase tracking-[.2em] text-white/55">Lo último</p>
-                  <button type="button" onClick={() => setOpen(false)} className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white/70 hover:bg-white/20" aria-label="Cerrar">
+                  <p className="font-semibold max-sm:text-[26px] sm:text-[13px] sm:uppercase sm:tracking-[.2em] sm:text-white/55">Lo último</p>
+                  <button type="button" onClick={() => setOpen(false)} className="grid h-8 w-8 max-sm:h-12 max-sm:w-12 max-sm:text-[24px] place-items-center rounded-full bg-white/10 text-white/70 hover:bg-white/20" aria-label="Cerrar">
                     ×
                   </button>
                 </div>
@@ -200,34 +213,8 @@ export default function VmHome({
                 )}
                 <div className="mt-5">{panel}</div>
               </aside>
-            )}
-            {/* Marcador: cuántos países tiene cada equipo */}
-            <div data-tour-spot="juego-marcador" className="pointer-events-none absolute left-3 right-32 top-3 flex flex-wrap gap-1.5 sm:left-4 sm:right-auto sm:top-4 sm:flex-col">
-              {score.map(({ t, n }, i) => (
-                <div
-                  key={t}
-                  className={`vm-in flex items-center gap-1.5 rounded-full bg-white/15 py-0.5 pl-0.5 pr-2.5 text-[12px] font-semibold sm:gap-2 sm:py-1 sm:pl-1 sm:pr-3 sm:text-[13px] text-white ring-1 backdrop-blur-md ${t === myTeam ? "ring-white/70" : "ring-white/15"}`}
-                  style={{ animationDelay: `${0.4 + i * 0.12}s` }}
-                >
-                  <span className="grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[12px] font-bold tabular-nums" style={{ background: TEAMS[t].color, color: t === "amarillo" ? "#3d2c00" : "#fff" }}>
-                    {n}
-                  </span>
-                  {TEAMS[t].name}
-                  {t === myTeam && <span className="hidden text-[11px] font-medium text-white/70 sm:inline">· tú</span>}
-                </div>
-              ))}
-            </div>
-            {!c && !myTeam && !admin && (
-              <a href="/juego" className="vm-in vm-white absolute bottom-5 left-4 rounded-full px-5 py-2 text-[14px] font-semibold sm:left-1/2 sm:-translate-x-1/2">
-                Recarga para unirte a un equipo →
-              </a>
-            )}
-            {!c && (myTeam || admin) && (
-              <p className="vm-in vm-white pointer-events-none absolute bottom-5 left-4 whitespace-nowrap rounded-full px-5 py-2 text-[14px] font-semibold shadow-[0_10px_30px_-10px_rgba(0,0,0,.5)] sm:left-1/2 sm:-translate-x-1/2" style={{ animationDelay: "1.6s" }}>
-                👆 Toca un país<span className="hidden sm:inline"> para conquistarlo</span>
-              </p>
-            )}
-            {c && (
+            );
+  const card = c && (
               <div key={c.id} className="vm-in absolute inset-x-3 bottom-3 rounded-[24px] bg-[#0f1b4d]/80 p-5 ring-1 ring-white/25 shadow-[0_30px_80px_-30px_rgba(0,0,0,.7)] backdrop-blur-xl sm:left-5 sm:right-auto sm:w-[360px]">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -270,13 +257,119 @@ export default function VmHome({
                     {pending ? "Preparando…" : c.owner ? "Retar" : "Atacar"}
                   </button>
                 )}
-                {c && !c.capital && c.owner !== myTeam && !canAttack && !admin && myTeam && (
-                  <p className="mt-3 text-[14px] text-white/55">{attacksLeft <= 0 ? "Ya has hecho tus ataques de hoy. Mañana, más." : ""}</p>
-                )}
+                {why && <p className="mt-3 text-[14px] text-white/55">{why}</p>}
                 {admin && <p className="mt-3 text-[13px] text-white/45">Los administradores miran, pero no atacan.</p>}
                 {error && <p className="mt-3 text-[14px] text-[#ff8a80]">{error}</p>}
               </div>
+            );
+  // En el móvil, la ficha es una hoja pegada abajo, por encima de la barra: el botón «Atacar» se ve siempre entero
+  const sheet = c && (
+    <div key={c.id} role="dialog" aria-label={NAMES.get(c.id)} className="sheet-in fixed inset-x-0 bottom-0 z-[160] rounded-t-[28px] bg-[#13205c] px-5 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-4 text-white shadow-[0_-20px_60px_rgba(0,0,0,.55)] ring-1 ring-white/25">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="min-w-0 text-[28px] font-bold leading-tight tracking-[-0.02em]">
+          {flag(c.id)} {NAMES.get(c.id)}
+        </h2>
+        <button type="button" onClick={() => setSel(null)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/15 text-[26px] leading-none" aria-label="Cerrar">
+          ×
+        </button>
+      </div>
+      <p className="mt-1.5 text-[17px] leading-snug text-white/90">{short}</p>
+      {why && <p className="mt-2 text-[17px] font-semibold leading-snug text-[#ffd60a]">{why}</p>}
+      {admin && <p className="mt-2 text-[15px] text-white/70">Los administradores miran, pero no atacan.</p>}
+      {error && <p className="mt-2 text-[16px] text-[#ff8a80]">{error}</p>}
+      {action === "attack" ? (
+        <button type="button" disabled={pending} onClick={attack} className="vm-white mt-4 min-h-[64px] w-full rounded-full text-[22px] font-bold disabled:opacity-60">
+          {pending ? "Preparando…" : c.owner ? "⚔️ Retar" : "⚔️ Atacar"}
+        </button>
+      ) : playing && why ? (
+        <button type="button" onClick={() => router.push(`/juego/ataque/${playing}`)} className="vm-white mt-4 min-h-[64px] w-full rounded-full text-[20px] font-bold">
+          Seguir mi ataque →
+        </button>
+      ) : canAttack ? (
+        <button type="button" onClick={() => suggest()} className="vm-white mt-4 min-h-[64px] w-full rounded-full text-[20px] font-bold">
+          Buscar otro país
+        </button>
+      ) : null}
+    </div>
+  );
+
+  return (
+    <>
+      {mobile && (news || sheet) && createPortal(open ? news : sheet, document.body)}
+      {(() => {
+        const map = (
+          <>
+            <VmGlobe countries={countries} myTeam={myTeam} selected={sel} onSelect={choose} focus={focus} lift={mobile && !!c} />
+            {/* Arriba a la derecha: tus datos de hoy, Lo último y pantalla completa */}
+            <div className="absolute right-3 top-3 z-20 flex items-center gap-2 sm:right-4 sm:top-4">
+              {hud && <div className="hidden items-center gap-2 lg:flex">{hud}</div>}
+              {panel && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.pop();
+                    setOpen((o) => !o);
+                  }}
+                  aria-expanded={open}
+                  data-tour-spot="juego-ultimo"
+                  className={`vm-chip relative max-sm:h-12 max-sm:min-w-12 ${open ? "vm-white" : ""}`}
+                >
+                  📰<span className="hidden sm:inline"> Lo último</span>
+                  {panelDot && !open && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#ff453a] shadow-[0_0_10px_#ff453a]" />}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.pop();
+                  setFull((f) => !f);
+                }}
+                className="vm-chip max-sm:hidden"
+                aria-label={full ? "Salir de pantalla completa" : "Pantalla completa"}
+              >
+                {full ? "✕ Salir" : "⛶"}
+              </button>
+            </div>
+            {/* A punto de caer: a la derecha, sin tapar el globo */}
+            {almost.length > 0 && !open && (
+              <section className="absolute right-4 top-[72px] z-10 hidden w-[270px] space-y-2 lg:block">
+                <p className="px-1 text-[12px] font-semibold uppercase tracking-[.18em] text-white/55">A punto de caer</p>
+                {almostList}
+              </section>
             )}
+            {!mobile && news}
+            {/* Marcador: cuántos países tiene cada equipo */}
+            <div data-tour-spot="juego-marcador" className="pointer-events-none absolute left-3 right-20 top-3 flex flex-wrap gap-1.5 sm:left-4 sm:right-auto sm:top-4 sm:flex-col">
+              {score.map(({ t, n }, i) => (
+                <div
+                  key={t}
+                  className={`vm-in flex items-center gap-1.5 rounded-full bg-white/15 py-0.5 pl-0.5 pr-2.5 text-[12px] font-semibold sm:gap-2 sm:py-1 sm:pl-1 sm:pr-3 sm:text-[13px] text-white ring-1 backdrop-blur-md ${t === myTeam ? "ring-white/70" : "ring-white/15"}`}
+                  style={{ animationDelay: `${0.4 + i * 0.12}s` }}
+                >
+                  <span className="grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[12px] font-bold tabular-nums" style={{ background: TEAMS[t].color, color: t === "amarillo" ? "#3d2c00" : "#fff" }}>
+                    {n}
+                  </span>
+                  {TEAMS[t].name}
+                  {t === myTeam && <span className="hidden text-[11px] font-medium text-white/70 sm:inline">· tú</span>}
+                </div>
+              ))}
+            </div>
+            {!c && !myTeam && !admin && (
+              <a href="/juego" className="vm-in vm-white absolute bottom-5 left-4 rounded-full px-5 py-2 text-[14px] font-semibold sm:left-1/2 sm:-translate-x-1/2">
+                Recarga para unirte a un equipo →
+              </a>
+            )}
+            {!c && myTeam && canAttack && !hasStep && (
+              <button type="button" onClick={() => suggest()} className="vm-in vm-white absolute bottom-3 left-3 right-[76px] min-h-[56px] rounded-full px-4 text-[18px] font-bold leading-tight shadow-[0_10px_30px_-10px_rgba(0,0,0,.5)] sm:hidden">
+                ⚔️ Elegir un país
+              </button>
+            )}
+            {!c && (myTeam || admin) && (
+              <p className="vm-in vm-white pointer-events-none max-sm:hidden absolute bottom-5 left-4 whitespace-nowrap rounded-full px-5 py-2 text-[14px] font-semibold shadow-[0_10px_30px_-10px_rgba(0,0,0,.5)] sm:left-1/2 sm:-translate-x-1/2" style={{ animationDelay: "1.6s" }}>
+                👆 Toca un país<span className="hidden sm:inline"> para conquistarlo</span>
+              </p>
+            )}
+            {!mobile && card}
           </>
         );
         return full ? (

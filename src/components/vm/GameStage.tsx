@@ -6,20 +6,33 @@ import { useLayoutEffect, useRef } from "react";
  * La portada del juego ocupa justo lo que queda de pantalla y la página no se mueve:
  * nada de bajar y subir, como una app. Mide dónde empieza y llega hasta abajo
  * (encima de la barra de pestañas del móvil, si está).
+ * En el móvil la página SÍ se mueve: el mapa llena lo que queda, pero nunca es tan bajo que no se vea nada.
  */
 export default function GameStage({ children }: { children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const el = box.current!;
+    const phone = window.matchMedia("(max-width: 639px)");
     const html = document.documentElement;
     const prev = { overflow: html.style.overflow, overscroll: html.style.overscrollBehavior };
     window.scrollTo(0, 0);
-    html.style.overflow = "hidden";
-    html.style.overscrollBehavior = "none";
     const fit = () => {
+      const small = phone.matches;
+      html.style.overflow = small ? prev.overflow : "hidden";
+      html.style.overscrollBehavior = small ? prev.overscroll : "none";
       const tabs = document.querySelector<HTMLElement>("[data-bottom-tabs]");
       const below = tabs && tabs.offsetParent !== null ? tabs.offsetHeight : 0;
+      const map = el.querySelector<HTMLElement>("#mapa");
+      if (small) {
+        el.style.height = "auto";
+        if (!map) return;
+        const start = map.getBoundingClientRect().top + window.scrollY;
+        map.style.flex = "none";
+        map.style.height = `${Math.max(250, window.innerHeight - start - below - 12)}px`;
+        return;
+      }
+      if (map) map.style.flex = map.style.height = "";
       // Desde donde empieza en pantalla ahora mismo (si la página ha bajado, el escenario crece hasta abajo)
       const top = Math.max(0, el.getBoundingClientRect().top);
       el.style.height = `${Math.max(420, window.innerHeight - top - below - 12)}px`;
@@ -40,7 +53,7 @@ export default function GameStage({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div ref={box} className="relative left-1/2 flex h-[calc(100dvh-210px)] w-[min(calc(100vw-24px),1700px)] -translate-x-1/2 flex-col gap-3">
+    <div ref={box} className="relative left-1/2 flex h-[calc(100dvh-210px)] w-[min(calc(100vw-24px),1700px)] max-sm:h-auto -translate-x-1/2 flex-col gap-3">
       {children}
     </div>
   );

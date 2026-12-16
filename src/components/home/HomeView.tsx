@@ -15,7 +15,7 @@ export default function HomeView({ home }: { home: Home }) {
         <Hero h={home.hero} />
       </div>
 
-      <section data-tour-spot="inicio-senales" className="mt-10">
+      <section data-tour-spot="inicio-senales" className="mt-10 max-sm:mt-7">
         <h2 className="text-[22px] font-semibold tracking-[-0.02em]">Para ti, hoy</h2>
         <div className={`mt-4 grid grid-cols-1 gap-4 md:gap-6 ${home.signals.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {home.signals.map((s) => (
@@ -25,14 +25,14 @@ export default function HomeView({ home }: { home: Home }) {
       </section>
 
       {home.courses.length > 0 && (
-        <section data-tour-spot="inicio-cursos" className="mt-11">
+        <section data-tour-spot="inicio-cursos" className="mt-11 max-sm:mt-8">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-[22px] font-semibold tracking-[-0.02em]">Tus cursos</h2>
-            <Link prefetch={false} href="/classroom" className="shrink-0 text-[15px] font-semibold text-[#0071e3] hover:underline">
+            <Link prefetch={false} href="/classroom" className="shrink-0 text-[15px] font-semibold text-[#0071e3] hover:underline max-sm:min-h-12 max-sm:content-center max-sm:pl-4">
               Ver todos
             </Link>
           </div>
-          <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-7 sm:grid-cols-2 md:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-7 max-sm:gap-y-3 sm:grid-cols-2 md:grid-cols-3">
             {home.courses.map((c) => (
               <CourseTile key={c.id} c={c} />
             ))}
@@ -58,7 +58,7 @@ function Hero({ h }: { h: HomeHero }) {
         <div className="order-2 min-w-0 px-1 pb-1 sm:p-0 lg:order-1">
           <p className="text-[15px] font-semibold text-[#0060c2]">{h.eyebrow}</p>
           <h2 className="mt-1.5 text-balance text-[26px] font-semibold leading-[1.08] tracking-[-0.03em] [overflow-wrap:anywhere] sm:text-[44px]">{h.title}</h2>
-          <p className="mt-2 max-w-[560px] text-[16px] leading-snug text-ink-2 sm:mt-3 sm:text-[17px] sm:leading-relaxed">{h.text}</p>
+          <p className="mt-2 max-sm:hidden max-w-[560px] text-[16px] leading-snug text-ink-2 sm:mt-3 sm:text-[17px] sm:leading-relaxed">{h.text}</p>
           {h.progress && h.progress.done > 0 && (
             <div className="mt-3.5 max-w-[440px] sm:mt-5">
               <div className="flex justify-between text-[14px] text-ink-2">
@@ -72,7 +72,7 @@ function Hero({ h }: { h: HomeHero }) {
               </div>
             </div>
           )}
-          <Link href={h.href} className="ps-sel ps-big mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-9 py-3.5 text-center text-[18px] sm:mt-6 sm:py-4 font-semibold text-white sm:w-auto">
+          <Link href={h.href} className="ps-sel ps-big mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-9 py-3.5 max-sm:min-h-[62px] max-sm:px-4 max-sm:font-bold text-center text-[18px] sm:mt-6 sm:py-4 font-semibold text-white sm:w-auto">
             <span aria-hidden>▶</span> {h.go}
           </Link>
           {h.note && <p className="mt-4 text-[15px] font-medium text-ink-2">{h.note}</p>}
@@ -91,7 +91,7 @@ function Signal({ s }: { s: HomeSignal }) {
       prefetch={false}
       href={s.href}
       data-home-signal={s.kind}
-      className="game-tile tile-row relative flex min-w-0 gap-4 overflow-hidden rounded-[24px] bg-white p-5 shadow-[0_14px_34px_-18px_rgba(15,23,42,.22)] ring-1 ring-black/[.06] md:flex-col md:gap-0 md:p-6"
+      className="game-tile tile-row relative flex min-w-0 gap-4 overflow-hidden rounded-[24px] bg-white p-5 max-sm:items-center max-sm:gap-3.5 max-sm:p-4 shadow-[0_14px_34px_-18px_rgba(15,23,42,.22)] ring-1 ring-black/[.06] md:flex-col md:gap-0 md:p-6"
     >
       <span className="grid h-[68px] w-[68px] shrink-0 place-items-center md:h-[92px] md:w-[92px]" aria-hidden>
         {s.image ? (
@@ -108,13 +108,13 @@ function Signal({ s }: { s: HomeSignal }) {
           {s.eyebrow}
         </span>
         <span className="mt-0.5 text-[20px] font-semibold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere] md:text-[22px]">{s.title}</span>
-        <span className="mt-1.5 text-[15px] leading-snug text-ink-2 [overflow-wrap:anywhere]">{s.text}</span>
+        <span className="mt-1.5 max-sm:hidden text-[15px] leading-snug text-ink-2 [overflow-wrap:anywhere]">{s.text}</span>
         {s.progress !== undefined && (
           <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-black/[.08]">
             <span className="block h-full rounded-full" style={{ width: `${Math.max(3, Math.min(100, s.progress))}%`, background: s.color }} />
           </span>
         )}
-        <span className="mt-auto pt-3 text-[16px] font-semibold text-[#0060c2] md:pt-4">
+        <span className="mt-auto pt-3 max-sm:pt-1 text-[16px] font-semibold text-[#0060c2] md:pt-4">
           {s.go} <span aria-hidden>→</span>
         </span>
       </span>
@@ -124,8 +124,8 @@ function Signal({ s }: { s: HomeSignal }) {
 
 function CourseTile({ c }: { c: HomeTile }) {
   return (
-    <Link prefetch={false} href={c.href} data-home-course={c.label} className="game-tile tile-row block min-w-0 rounded-[18px]">
-      <span className="relative block aspect-[16/9] overflow-hidden rounded-[18px] bg-black/[.04]">
+    <Link prefetch={false} href={c.href} data-home-course={c.label} className="game-tile tile-row block min-w-0 rounded-[18px] max-sm:flex max-sm:items-center max-sm:gap-3.5 max-sm:bg-white max-sm:p-3 max-sm:ring-1 max-sm:ring-black/[.06]">
+      <span className="relative block aspect-[16/9] overflow-hidden rounded-[18px] bg-black/[.04] max-sm:w-[112px] max-sm:shrink-0 max-sm:rounded-[12px]">
         <Cover src={c.cover} title={c.title} loading="lazy" className="h-full w-full" />
         {c.pct > 0 && (
           <span className="absolute inset-x-0 bottom-0 h-[5px] bg-black/40">
@@ -133,9 +133,11 @@ function CourseTile({ c }: { c: HomeTile }) {
           </span>
         )}
       </span>
-      <span className="mt-3 block px-1 text-[14px] font-semibold text-[#0060c2]">{c.label}</span>
+      <span className="block min-w-0">
+      <span className="mt-3 max-sm:mt-0 block px-1 text-[14px] font-semibold text-[#0060c2]">{c.label}</span>
       <span className="line-clamp-2 px-1 text-[18px] leading-snug font-semibold tracking-[-0.01em]">{c.title}</span>
       <span className="block px-1 text-[14px] text-ink-2">{c.text}</span>
+      </span>
     </Link>
   );
 }

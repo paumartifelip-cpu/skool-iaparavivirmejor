@@ -49,7 +49,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
         onClick={() => setOpen((o) => !o)}
         aria-label="Tu menú"
         aria-expanded={open}
-        className="block h-9 w-9 overflow-hidden rounded-full bg-line [&>img]:rounded-full"
+        className="block h-9 w-9 max-sm:h-11 max-sm:w-11 overflow-hidden rounded-full bg-line [&>img]:rounded-full"
         style={ring ? { padding: 2.5, background: ring } : undefined}
       >
         {user.avatar ? (
@@ -65,19 +65,19 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
             <div className="font-medium">{user.name}</div>
             <div className="truncate text-mute">{user.email}</div>
           </div>
-          <Link href="/perfil" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+          <Link href="/perfil" onClick={() => setOpen(false)} className="block px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page">
             Mi perfil
           </Link>
-          <Link href="/suscripcion" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+          <Link href="/suscripcion" onClick={() => setOpen(false)} className="block px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page">
             Mi suscripción
           </Link>
           {!study && (
             <>
               {/* En el móvil están en «Más», en la barra de abajo */}
-              <Link href="/juego/objetivos/logros" onClick={() => setOpen(false)} className="hidden px-4 py-2 text-[15px] hover:bg-page md:block">
+              <Link href="/juego/objetivos/logros" onClick={() => setOpen(false)} className="hidden px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page md:block">
                 Mis logros y racha
               </Link>
-              <Link href="/album" onClick={() => setOpen(false)} className="hidden px-4 py-2 text-[15px] hover:bg-page md:block">
+              <Link href="/album" onClick={() => setOpen(false)} className="hidden px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page md:block">
                 Mi álbum de cromos
               </Link>
             </>
@@ -89,7 +89,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
                 setOpen(false);
                 openInstall();
               }}
-              className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
+              className="block w-full px-4 py-2 max-sm:py-3 text-left text-[15px] hover:bg-page"
             >
               📲 Instalar la app
             </button>
@@ -104,15 +104,15 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
                 router.refresh();
               })
             }
-            className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
+            className="block w-full px-4 py-2 max-sm:py-3 text-left text-[15px] hover:bg-page"
           >
             🧭 Ver el recorrido por la escuela
           </button>
-          <Link href="/about" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+          <Link href="/about" onClick={() => setOpen(false)} className="block px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page">
             Acerca de la escuela
           </Link>
           {user.role === "admin" && (
-            <Link href="/settings" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+            <Link href="/settings" onClick={() => setOpen(false)} className="block px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page">
               Ajustes de la comunidad
             </Link>
           )}
@@ -123,7 +123,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
               setSoundState(!sound);
               if (!sound) sounds.pop();
             }}
-            className="flex w-full items-center justify-between px-4 py-2 text-left text-[15px] hover:bg-page"
+            className="flex w-full items-center justify-between px-4 py-2 max-sm:py-3 text-left text-[15px] hover:bg-page"
           >
             Sonidos
             <span className={`relative h-[22px] w-[38px] rounded-full transition ${sound ? "bg-[#34c759]" : "bg-[#d1d1d6]"}`}>
@@ -144,7 +144,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
                   disabled={pending}
                   aria-pressed={study === on}
                   onClick={() => study !== on && toggleStudy()}
-                  className={`rounded-full py-1.5 transition disabled:opacity-60 ${study === on ? (on ? "bg-[#0b0a08] text-[#e9cf8f] shadow" : "bg-white text-ink shadow") : "text-mute hover:text-ink"}`}
+                  className={`rounded-full py-1.5 max-sm:min-h-12 transition disabled:opacity-60 ${study === on ? (on ? "bg-[#0b0a08] text-[#e9cf8f] shadow" : "bg-white text-ink shadow") : "text-mute hover:text-ink"}`}
                 >
                   {label}
                 </button>
@@ -152,7 +152,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
             </div>
           </div>
           <form action={logoutAction}>
-            <button className="w-full px-4 py-2 text-left text-[15px] text-ink hover:bg-page">Cerrar sesión</button>
+            <button className="w-full px-4 py-2 max-sm:py-3 text-left text-[15px] text-ink hover:bg-page">Cerrar sesión</button>
           </form>
         </div>
       )}

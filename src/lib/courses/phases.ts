@@ -61,3 +61,22 @@ export const phaseOf = (shelf: string): Phase => PHASES.find((p) => p.shelves.in
 const ORDER = PHASES.flatMap((p) => p.shelves);
 /** El puesto de un apartado en la escuela, para ordenar (los nuevos, al final). */
 export const shelfRank = (shelf: string) => (ORDER.indexOf(shelf) + 1 || ORDER.length + 1) - 1;
+
+/** El dibujo de cada apartado (recorrido y lista de cursos del móvil). Uno nuevo sale con 📚. */
+export const SHELF_EMOJI: Record<string, string> = {
+  Bienvenida: "👋",
+  "El camino": "🧭",
+  "Lunes de Skool": "📺",
+  "IA básica": "🌱",
+  ChatGPT: "💬",
+  Gemini: "✨",
+  Claude: "🧡",
+  "IA avanzada": "🧠",
+  Monetización: "💰",
+  Audiovisual: "🎬",
+  Ventas: "🤝",
+  Diseño: "🎨",
+  Automatizaciones: "⚙️",
+  Biblioteca: "📖",
+  Apps: "📱",
+};

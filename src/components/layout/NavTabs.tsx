@@ -107,8 +107,8 @@ export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; 
   const rest = studyMode ? [] : TABS.filter((t) => !MOBILE_MAIN.has(t.href));
   const inRest = rest.some((t) => isActive(t, pathname));
   const item = (active: boolean) =>
-    `relative flex min-h-[62px] flex-col items-center justify-center gap-0.5 pb-1 pt-1.5 text-center font-semibold tracking-[-0.02em] ${active ? "text-[#0071e3]" : "text-ink-2"}`;
-  const label = "max-w-full truncate text-[clamp(11.5px,3.6vw,15px)] leading-tight";
+    `relative flex min-h-[66px] flex-auto flex-col items-center justify-center gap-0.5 pb-1 pt-1.5 text-center font-semibold tracking-[-0.02em] ${active ? "text-[#0071e3]" : "text-ink-2"}`;
+  const label = "whitespace-nowrap text-[clamp(13px,3.9vw,16px)] leading-tight";
 
   useEffect(() => {
     if (!more) return;
@@ -170,7 +170,7 @@ export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; 
         data-bottom-tabs
         className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[.07] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md backdrop-saturate-150 md:hidden"
       >
-        <div className="mx-auto grid max-w-[560px] grid-cols-5">
+        <div className="mx-auto flex max-w-[560px]">
           {tabs.map((t) => {
             const active = isActive(t, pathname) && !more;
             return (

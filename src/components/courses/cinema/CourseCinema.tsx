@@ -75,7 +75,7 @@ export default function CourseCinema({
       <WarmImages urls={courses.map((c) => c.cover)} />
       <div className="relative">
         <Hero course={hero} pct={pct(hero)} />
-        {toolbar && <div className="absolute right-6 top-5 z-[2] md:right-10">{toolbar}</div>}
+        {toolbar && <div className="absolute right-6 max-sm:inset-x-3 max-sm:top-3 top-5 z-[2] max-sm:flex max-sm:justify-center md:right-10">{toolbar}</div>}
       </div>
 
       <div className="relative z-[1] -mt-10 space-y-8">

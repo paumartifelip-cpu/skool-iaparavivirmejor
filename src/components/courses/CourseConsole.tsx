@@ -10,6 +10,7 @@ import { LockIcon } from "@/components/ui/icons";
 import CoursePreview from "@/components/courses/CoursePreview";
 import WarmImages from "@/components/ui/WarmImages";
 import Cover from "@/components/ui/Cover";
+import CourseListMobile from "@/components/courses/CourseListMobile";
 import AppCircles from "@/components/courses/AppCircles";
 import { APPS_SHELF, isAppsShelf } from "@/lib/courses/apps";
 import { phaseOf, PHASES, shelfRank } from "@/lib/courses/phases";
@@ -58,6 +59,15 @@ export default function CourseConsole({
     return PHASES.map((p) => ({ ...p, groups: groups.filter((g) => phaseOf(g.name).key === p.key) })).filter((p) => p.groups.length);
   }, [shown]);
   const apps = shown.filter((c) => isAppsShelf(c.shelf));
+  // En el móvil: todos los apartados seguidos, sin filtros
+  const drawers = useMemo(() => {
+    const m = new Map<string, Item[]>();
+    for (const c of courses) {
+      const name = isAppsShelf(c.shelf) ? APPS_SHELF : c.shelf?.trim() || "Biblioteca";
+      (m.get(name) ?? m.set(name, []).get(name)!).push(c);
+    }
+    return [...m].map(([name, items]) => ({ name, items, apps: name === APPS_SHELF })).sort((a, b) => Number(a.apps) - Number(b.apps) || shelfRank(a.name) - shelfRank(b.name));
+  }, [courses]);
   const finished = count("hecho");
 
   function hover(c: Item) {
@@ -70,17 +80,25 @@ export default function CourseConsole({
     <div className="game-light">
       {/* Las portadas, ya descargadas antes de llegar a ellas (si no, al bajar salen en blanco un segundo) */}
       <WarmImages urls={courses.map((c) => c.cover)} />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 max-sm:mb-4">
         <div>
           <h1 className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[40px]">Cursos</h1>
-          <p className="mt-1 text-[15px] text-mute">
+          <p className="mt-1 text-[15px] text-mute max-sm:hidden">
             {finished} de {courses.length} terminados · cada curso terminado te da su cromo
           </p>
         </div>
-        {toolbar}
+        {toolbar && <div className="max-sm:hidden">{toolbar}</div>}
       </div>
 
+      <CourseListMobile next={start?.locked ? undefined : start} groups={drawers} onLocked={open} />
+      {toolbar && (
+        <details className="mt-7 sm:hidden">
+          <summary className="flex min-h-14 cursor-pointer items-center justify-center rounded-full bg-white/70 text-[16px] font-semibold ring-1 ring-black/[.06]">Ver los cursos de otra forma</summary>
+          <div className="mt-3 flex justify-center">{toolbar}</div>
+        </details>
+      )}
 
+      <div className="max-sm:hidden">
       {focus && <Showcase c={focus} />}
 
       {/* Pestañas de biblioteca */}
@@ -195,6 +213,8 @@ export default function CourseConsole({
           )}
         </div>
       )}
+
+      </div>
 
       {opened && <CoursePreview key={opened.id} c={opened} onClose={close} />}
     </div>

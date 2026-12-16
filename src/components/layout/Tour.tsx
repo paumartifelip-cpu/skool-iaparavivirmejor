@@ -7,6 +7,7 @@ import { GAME_TABS, ICONS, isActive, MOBILE_MAIN, TABS } from "@/components/layo
 import { saveTourStep } from "@/lib/community/tour-actions";
 import { haptic, rain, sounds } from "@/lib/core/fx";
 import type { TourMap, TourShelf } from "@/lib/courses/tour-map";
+import { useMobile } from "@/lib/core/use-mobile";
 import { phaseOf } from "@/lib/courses/phases";
 
 /**
@@ -380,6 +381,13 @@ function info(href: string, study: boolean): Info[] {
   return [];
 }
 
+/** Lo que de verdad se ve: en el móvil hay partes del ordenador en la página, pero escondidas. */
+const seen = (selector: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>(selector)).find((e) => {
+    const b = e.getBoundingClientRect();
+    return b.width > 0 && b.height > 0;
+  });
+
 /** Dónde está en la pantalla lo que se ilumina (la pestaña del móvil o la del ordenador, la que se vea; o un apartado). */
 function useRect(selector: string | null) {
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -387,12 +395,7 @@ function useRect(selector: string | null) {
     if (!selector) return;
     let id = 0;
     const tick = () => {
-      const el = Array.from(
-        document.querySelectorAll<HTMLElement>(selector),
-      ).find((e) => {
-        const b = e.getBoundingClientRect();
-        return b.width > 0 && b.height > 0;
-      });
+      const el = seen(selector);
       const b = el?.getBoundingClientRect() ?? null;
       setRect((prev) =>
         prev &&
@@ -411,6 +414,14 @@ function useRect(selector: string | null) {
   }, [selector]);
   return selector ? rect : null;
 }
+
+/**
+ * En el móvil, solo lo esencial de cada pestaña: entero eran más de 50 toques. Sigue pasando por todas,
+ * también por Mis personajes y la Tienda. En el ordenador sale completo.
+ */
+const PHONE_SPOTS = new Set(
+  ["inicio-ahora", "juego-menu", "juego-mapa", "pj-equipo", "obj-siguiente"].map((x) => `[data-tour-spot="${x}"]`).concat("#sobres", '[data-tour-shelf="Bienvenida"]', '[data-tour-shelf="El camino"]'),
+);
 
 /** El botón que abre cada pantalla del juego, con el nombre que se lee en él. */
 const GAME_PARTS: Record<string, string> = { "/juego": "Jugar", "/juego/personajes": "Mis personajes", "/juego/tienda": "Tienda" };
@@ -433,6 +444,7 @@ export default function Tour({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const phone = useMobile();
   const tabs = studyMode ? TABS.filter((t) => !GAME_TABS.has(t.href)) : TABS;
   const n = tabs.length;
   const [step, setStepState] = useState(Math.min(Math.max(0, start), n + 1));
@@ -456,7 +468,7 @@ export default function Tour({
   const rect = useRect(tab && !here ? `[data-tour="${tab.href}"], [data-tour-more]` : null);
   // En Cursos (Aventura) no va todo en una lista: la página baja apartado por apartado y cada uno se ilumina
   const shelves = [...map.main, ...map.extras];
-  const allPages: Info[] = !tab
+  const everyPage: Info[] = !tab
     ? []
     : tab.href === "/classroom" && !studyMode && shelves.length
       ? [
@@ -476,6 +488,7 @@ export default function Tour({
           }),
         ]
       : info(tab.href, studyMode);
+  const allPages = phone ? everyPage.filter((x) => !x.spot || PHONE_SPOTS.has(x.spot)) : everyPage;
   const pages = allPages.filter((x) => !x.spot || !missing.includes(x.spot));
   const p = allPages[at];
   const page = pages.indexOf(p);
@@ -491,7 +504,7 @@ export default function Tour({
     const spots = spotKey.split("|");
     let looks = 0;
     const t = setInterval(() => {
-      const gone = spots.filter((sel) => !document.querySelector(sel));
+      const gone = spots.filter((sel) => !seen(sel));
       // Si no está ninguna, la pantalla aún está cargando: se le da tiempo
       if (gone.length === spots.length && ++looks < 12) return;
       setMissing((prev) => {
@@ -507,6 +520,15 @@ export default function Tour({
   const shelfSel = here && !away && p?.spot ? p.spot : null;
   const shelfRect = useRect(shelfSel);
 
+  // En el móvil la tarjeta tapa media pantalla: hueco de más al final para que la página pueda subir lo iluminado
+  useEffect(() => {
+    if (!phone || closed) return;
+    document.body.style.paddingBottom = "45vh";
+    return () => {
+      document.body.style.paddingBottom = "";
+    };
+  }, [phone, closed]);
+
   // Cada apartado: la página baja sola hasta él (y al empezar Cursos, arriba del todo)
   useEffect(() => {
     if (!here || !tab) return;
@@ -516,7 +538,7 @@ export default function Tour({
       return;
     }
     if (!shelfSel) return;
-    const el = document.querySelector<HTMLElement>(shelfSel);
+    const el = seen(shelfSel);
     if (!el) return;
     // En el juego la parte puede estar ya a la vista: solo se baja si hace falta
     const top = el.getBoundingClientRect().top;
@@ -587,18 +609,18 @@ export default function Tour({
   if (step === 0) {
     return (
       <div className="fixed inset-0 z-[80] grid place-items-center bg-[#05070f]/80 p-4 backdrop-blur-sm">
-        <div className={`${card} w-full max-w-[460px] p-7 text-center sm:p-9`}>
+        <div className={`${card} max-h-[calc(100dvh-32px)] w-full max-w-[460px] overflow-y-auto p-7 text-center max-sm:p-5 sm:p-9`}>
           <div className="text-[52px] leading-none">👋</div>
           <h2 className="mt-4 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
             ¡Hola, {name.split(" ")[0]}!
           </h2>
           <p className="mt-3 text-[17px] leading-snug text-white/75">
             Antes de nada, te enseño la escuela. Tarda{" "}
-            <b className="text-white">2 minutos</b>. Tiene {n} pestañas, como
-            las habitaciones de una casa:
+            <b className="text-white">2 minutos</b>.
+            <span className="max-sm:hidden"> Tiene {n} pestañas, como las habitaciones de una casa:</span>
           </p>
           <div
-            className={`mt-6 grid gap-2 ${n > 4 ? "grid-cols-4" : "grid-cols-4"}`}
+            className={`mt-6 grid gap-2 max-sm:hidden ${n > 4 ? "grid-cols-4" : "grid-cols-4"}`}
           >
             {tabs.map((t, i) => (
               <div
@@ -613,7 +635,7 @@ export default function Tour({
             ))}
           </div>
           <p className="mt-5 text-[15px] text-white/60">
-            Tú mismo irás tocando cada una. Yo te digo para qué sirve.
+            Tú vas tocando cada pestaña y yo te digo para qué sirve.
           </p>
           <button
             onClick={() => {
@@ -627,7 +649,7 @@ export default function Tour({
           </button>
           <button
             onClick={skip}
-            className="mt-4 text-[14px] text-white/45 hover:text-white/80"
+            className="mt-4 max-sm:mt-2 max-sm:min-h-12 text-[14px] text-white/70 hover:text-white/80"
           >
             Ya la conozco, saltar
           </button>
@@ -640,7 +662,7 @@ export default function Tour({
   if (step > n) {
     return (
       <div className="fixed inset-0 z-[80] grid place-items-center bg-[#05070f]/80 p-4 backdrop-blur-sm">
-        <div className={`${card} w-full max-w-[460px] p-7 text-center sm:p-9`}>
+        <div className={`${card} max-h-[calc(100dvh-32px)] w-full max-w-[460px] overflow-y-auto p-7 text-center max-sm:p-5 sm:p-9`}>
           <div className="text-[56px] leading-none">🎉</div>
           <h2 className="mt-4 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
             ¡Ya conoces la escuela!
@@ -658,7 +680,7 @@ export default function Tour({
           </button>
           <button
             onClick={() => setStep(1)}
-            className="mt-4 text-[14px] text-white/50 hover:text-white/80"
+            className="mt-4 max-sm:mt-2 max-sm:min-h-12 text-[14px] text-white/70 hover:text-white/80"
           >
             Repetir el recorrido
           </button>
@@ -754,7 +776,7 @@ export default function Tour({
             {step > 1 ? (
               <button
                 onClick={() => setStep(step - 1)}
-                className="text-white/50 hover:text-white"
+                className="text-white/70 hover:text-white max-sm:min-h-12 max-sm:pr-4"
               >
                 ‹ Atrás
               </button>
@@ -763,7 +785,7 @@ export default function Tour({
             )}
             <button
               onClick={skip}
-              className="text-white/40 hover:text-white/80"
+              className="text-white/70 hover:text-white/80 max-sm:min-h-12"
             >
               Saltar recorrido
             </button>
@@ -824,11 +846,11 @@ export default function Tour({
           <div className="mt-4 flex items-center justify-between text-[13px]">
             <button
               onClick={back}
-              className="text-white/50 hover:text-white"
+              className="text-white/70 hover:text-white max-sm:min-h-12 max-sm:pr-4"
             >
               ‹ Atrás
             </button>
-            <button onClick={skip} className="text-white/40 hover:text-white/80">
+            <button onClick={skip} className="text-white/70 hover:text-white/80 max-sm:min-h-12">
               Saltar recorrido
             </button>
           </div>
@@ -847,7 +869,7 @@ export default function Tour({
     // El hueco no baja más allá de la tarjeta (en el móvil, la tarjeta ocupa la mitad de abajo)
     const camino = sh?.name === "El camino";
     // El camino es lo importante: su tarjeta es más alta (para ver del 1 al 5) y el hueco, más bajo
-    const limit = mobile ? vh * (camino ? 0.4 : 0.56) - 84 : vh - 24;
+    const limit = mobile ? vh * (camino ? 0.4 : vw < 640 ? 0.46 : 0.56) - 84 : vh - 24;
     const hole = shelfRect
       ? {
           left: Math.max(6, shelfRect.left - 10),
@@ -877,7 +899,7 @@ export default function Tour({
         </div>
         <div
           key={`${step}-${at}`}
-          className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-[80] flex ${camino ? "max-h-[60vh]" : "max-h-[44vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[400px] md:max-h-[70vh]`}
+          className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-[80] flex ${camino ? "max-h-[60vh]" : "max-h-[44vh] max-sm:max-h-[54vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[400px] md:max-h-[70vh]`}
         >
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-1 pt-4 md:px-6 md:pt-5">
             <div className="flex items-center justify-between gap-2">
@@ -949,7 +971,9 @@ export default function Tour({
                 ‹
               </button>
               <button onClick={next} className={`${primary} flex-1`}>
-                {last
+                {phone && !(last && step === n)
+                  ? "Seguir →"
+                  : last
                   ? step === n
                     ? "Terminar →"
                     : `Siguiente: ${tabs[step].label} →`
@@ -958,7 +982,7 @@ export default function Tour({
             </div>
             <button
               onClick={skip}
-              className="mt-2 block w-full text-center text-[13px] text-white/35 hover:text-white/70"
+              className="mt-2 max-sm:mt-1 max-sm:min-h-11 block w-full text-center text-[13px] text-white/70 hover:text-white/70"
             >
               Saltar recorrido
             </button>
@@ -975,7 +999,7 @@ export default function Tour({
   return (
     <div
       key={`${step}-${at}`}
-      className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-[80] flex ${isRoute || isMap ? "max-h-[76vh]" : "max-h-[64vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[430px] md:max-h-[80vh]`}
+      className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-[80] flex ${isRoute || isMap ? "max-h-[76vh]" : "max-h-[64vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[430px] md:max-h-[80vh]`}
     >
       {/* El texto se desplaza dentro; los botones de abajo siempre se ven */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-1 pt-5 md:px-6 md:pt-6">
@@ -1111,7 +1135,7 @@ export default function Tour({
         </div>
         <button
           onClick={skip}
-          className="mt-2 block w-full text-center text-[13px] text-white/35 hover:text-white/70"
+          className="mt-2 max-sm:mt-1 max-sm:min-h-11 block w-full text-center text-[13px] text-white/70 hover:text-white/70"
         >
           Saltar recorrido
         </button>
