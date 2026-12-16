@@ -7,7 +7,6 @@ import { createSession, getCurrentUser, requireAdmin } from "@/lib/auth/auth";
 import { audit } from "@/lib/auth/audit";
 import { clientIp } from "@/lib/auth/client-ip";
 import { inviteValid, newInviteCode, setInviteCode } from "@/lib/auth/invite";
-import { joinTable } from "@/lib/auth/join";
 import { hashPassword, passwordProblem } from "@/lib/auth/password";
 import { db, newId } from "@/lib/core/db";
 import { guard } from "@/lib/core/errors";
@@ -47,9 +46,6 @@ export async function joinWithInvite(_prev: string | null, form: FormData): Prom
     if ((e as { code?: string }).code === "23505") return "Ya tienes una cuenta con ese email. Entra con tu contraseña.";
     throw e;
   }
-  // Si antes había pedido plaza, esa solicitud ya no hace falta.
-  await joinTable();
-  await db.prepare("DELETE FROM join_requests WHERE email = ?").run(email);
   await audit(id, "alta-con-enlace", email);
   await createSession(id);
   revalidatePath("/members");

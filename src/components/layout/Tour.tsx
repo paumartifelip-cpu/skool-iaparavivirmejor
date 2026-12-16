@@ -124,8 +124,7 @@ function info(href: string, study: boolean): Info[] {
           tip: (
             <>
               Cuando acabes, sigue por los demás apartados: los que más te
-              interesen. ¿Tienes una meta concreta? Pulsa{" "}
-              <b>«🧭 Tu ruta personalizada»</b> y te dice qué cursos hacer.
+              interesen.
             </>
           ),
         },
@@ -424,7 +423,7 @@ export default function Tour({
     : tab.href === "/classroom" && !studyMode && shelves.length
       ? [
           ...info(tab.href, studyMode).filter((x) => !x.kind),
-          ...shelves.map((sh, i) => {
+          ...shelves.map((sh) => {
             const [emoji, like] = SHELVES[sh.name] ?? ["📚", ""];
             return {
               emoji,
@@ -435,13 +434,6 @@ export default function Tour({
               shelf: sh,
               spot: `[data-tour-shelf="${sh.name}"]`,
               label: phaseOf(sh.name).fun.label,
-              tip:
-                i === shelves.length - 1 ? (
-                  <>
-                    ¿Tienes una meta concreta? Arriba, pulsa{" "}
-                    <b>«🧭 Tu ruta personalizada»</b> y te dice qué cursos hacer.
-                  </>
-                ) : undefined,
             };
           }),
         ]

@@ -32,12 +32,10 @@ export default function CourseCinema({
   isLocked,
   isAdmin,
   toolbar,
-  lead,
   footer,
 }: {
   toolbar?: React.ReactNode;
   /** Encima de las filas: «Tu siguiente paso». */
-  lead?: React.ReactNode;
   footer?: React.ReactNode;
   courses: Course[];
   episodes: NewEpisode[];
@@ -81,7 +79,6 @@ export default function CourseCinema({
       </div>
 
       <div className="relative z-[1] -mt-10 space-y-8">
-        {lead && <div className="px-6 md:px-10">{lead}</div>}
         {watching.length > 0 && (
           <CinemaRow title={`Seguir viendo para ${firstName}`}>
             {watching.map((c) => (

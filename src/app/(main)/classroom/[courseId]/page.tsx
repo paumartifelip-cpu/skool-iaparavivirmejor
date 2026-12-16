@@ -8,7 +8,6 @@ import LessonQuiz from "@/components/courses/LessonQuiz";
 import LessonView from "@/components/courses/LessonView";
 import QuizEditor from "@/components/courses/QuizEditor";
 import { getQuiz, getQuizResult, publicQuiz, quizWait } from "@/lib/courses/quiz";
-import { routeFor, routeSteps } from "@/lib/courses/first-route";
 import { CELEBRATIONS } from "@/lib/rewards/card-designs";
 import { equipped } from "@/lib/rewards/market";
 import { ArrowLeftIcon } from "@/components/ui/icons";
@@ -34,10 +33,6 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const isAdmin = user.role === "admin";
   const [{ courseId }, sp] = await Promise.all([params, searchParams]);
   // Todo lo que no depende de nada se pide a la vez (si el curso está cerrado, simplemente no se usa).
-  const goal = user.goal ?? null;
-  const route = routeFor(goal);
-  const stepsSoon = route ? routeSteps(user, route) : Promise.resolve([]);
-  stepsSoon.catch(() => {});
   // La lección que se pide en la dirección: su test se va leyendo ya. Solo se enseña si de verdad puede abrirla;
   // luego se vuelve a pedir y sale de la memoria de esta visita, sin otro viaje a la base de datos.
   if (typeof sp.md === "string" && sp.edit !== "1")
@@ -139,9 +134,8 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const idx = lesson ? lessons.findIndex((l) => l.id === lesson.id) : -1;
   const publishedIds = new Set(lessons.filter((l) => l.published).map((l) => l.id));
   const doneCount = doneIds.filter((id) => publishedIds.has(id)).length;
-  const [quizQuestions, steps, previousQuiz] = await Promise.all([
+  const [quizQuestions, previousQuiz] = await Promise.all([
     lesson && !editing ? publicQuiz(lesson.id) : [],
-    lesson ? stepsSoon : [],
     lesson && !editing ? getQuizResult(user.id, lesson.id) : null,
   ]);
   const pct = publishedIds.size ? (doneCount / publishedIds.size) * 100 : 0;
@@ -150,12 +144,6 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const asQ = subject ? `&as=${subject.code}` : "";
   const hrefOf = (l?: { id: string; course_id: string }) => (l ? `/classroom/${l.course_id}?md=${l.id}${asQ}` : undefined);
   const nextLesson = lessons[idx + 1];
-  // Si la lección es un paso de su ruta de la primera semana, «A continuación» lleva al siguiente paso (aunque sea de otro curso).
-  const k = lesson ? steps.findIndex((s) => s.lessonId === lesson.id) : -1;
-  const routeInfo =
-    route && k >= 0
-      ? { goal: route.goal, emoji: route.emoji, win: route.win, step: k + 1, total: steps.length, next: steps[k + 1] ? { href: `/classroom/${steps[k + 1].courseId}?md=${steps[k + 1].lessonId}`, title: steps[k + 1].title } : null }
-      : undefined;
   const fx = gear.fx;
   // Diseño de lección: fondo blanco, estilo Google (en todos los cursos).
   const modern = true;
@@ -178,11 +166,6 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
             const full = all.find((c) => c.id === course.id);
             return full ? <EditCourseButton course={full} others={all.map((c) => ({ id: c.id, title: c.title }))} /> : null;
           })()}
-        {routeInfo && (
-          <Link href="/classroom" title={`Tu ruta: ${routeInfo.goal}`} className="hidden shrink-0 text-[13px] font-medium text-mute hover:text-ink sm:inline">
-            {routeInfo.emoji} Tu ruta · {routeInfo.step}/{routeInfo.total}
-          </Link>
-        )}
         {lesson && (
           <span className="flex shrink-0 items-center gap-3 text-[13px] tabular-nums text-mute">
             <span className="hidden h-[3px] w-24 overflow-hidden rounded-full bg-black/[.08] sm:block">
@@ -211,8 +194,8 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         />
         <section className={`min-w-0 flex-1 ${modern ? "" : "md:overflow-y-auto md:pr-2"}`}>
           {/* La clase siguiente se carga sola al rato: al pulsar «A continuación» sale al instante */}
-          {!editing && !blockedBy && (routeInfo?.next?.href || nextLesson) && (
-            <Preload hrefs={[routeInfo?.next?.href ?? hrefOf(nextLesson)!]} />
+          {!editing && !blockedBy && nextLesson && (
+            <Preload hrefs={[hrefOf(nextLesson)!]} />
           )}
           {!lesson ? (
             <div className="py-16 text-center text-mute">
@@ -251,7 +234,6 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
               nextHref={hrefOf(nextLesson)}
               nextId={nextLesson?.id}
               nextTitle={nextLesson?.title}
-              route={routeInfo}
               celebration={celebration}
               modern={modern}
               kicker={

@@ -49,17 +49,6 @@ if (await has("world_owners")) {
   await rule("Ninguna pandilla pasa de su máximo de países", q(`SELECT o.gang_id, COUNT(*) n, (SELECT COUNT(*) FROM gang_members m WHERE m.gang_id = o.gang_id) m FROM world_owners o GROUP BY o.gang_id HAVING COUNT(*) > 3 + 3 * (SELECT COUNT(*) FROM gang_members m WHERE m.gang_id = o.gang_id)`));
   await rule("Como mucho una capital por pandilla", q(`SELECT gang_id, COUNT(*) n FROM world_owners WHERE capital = 1 GROUP BY gang_id HAVING COUNT(*) > 1`));
 }
-// Rutas de la primera semana (src/lib/courses/first-route.ts): cada paso es una lección publicada que existe.
-{
-  const src = readFileSync(path.join(process.cwd(), "src", "lib", "courses", "first-route.ts"), "utf8");
-  const steps = [...src.matchAll(/^\s*\["([^"]+)", "([^"]+)"\],?$/gm)].map((m) => ({ curso: m[1], leccion: m[2] }));
-  const missing = [];
-  for (const st of steps)
-    if (!(await q(`SELECT 1 FROM lessons l JOIN courses c ON c.id = l.course_id WHERE c.title = ? AND l.title = ? AND l.published = 1 AND c.published = 1`, st.curso, st.leccion)).length)
-      missing.push(st);
-  await rule(`Los ${steps.length} pasos de las rutas existen y están publicados`, missing);
-  if (await has("users")) await rule("Objetivos de la primera semana válidos", (await cols("users")).includes("goal") ? q(`SELECT id, goal FROM users WHERE goal IS NOT NULL AND goal NOT IN ('none','dinero','tiempo','marca','automatizar','calma')`) : []);
-}
 await rule("Sin sesiones de cuentas borradas", q(`SELECT s.user_id FROM sessions s LEFT JOIN users u ON u.id = s.user_id WHERE u.id IS NULL`));
 await rule("Hay al menos un administrador", (await q(`SELECT 1 FROM users WHERE role = 'admin'`)).length ? [] : [{ problema: "no hay admin" }]);
 await rule("Roles válidos", q(`SELECT id, role FROM users WHERE role NOT IN ('admin', 'member')`));

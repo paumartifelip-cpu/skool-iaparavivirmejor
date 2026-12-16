@@ -8,9 +8,7 @@ export function mondayOf(d: Date) {
   const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
   return t - ((new Date(t).getUTCDay() + 6) % 7) * 864e5;
 }
-const FIRST_MONDAY = Date.UTC(2026, 10, 30); // semana en que empezó el juego
-export const weekIndex = (d = new Date()) => Math.round((mondayOf(d) - FIRST_MONDAY) / (7 * 864e5));
-
+ // semana en que empezó el juego
 /** Marcos de foto: los del pasaporte se ganan subiendo de nivel (LEVEL_FRAMES, en vm-rules); los demás se compran. */
 export type FrameId = "bronce" | "plata" | "oro" | "neon" | "fuego" | "arcoiris" | "sakura" | "hielo" | "galaxia" | "ororosa" | "diamante" | "selva" | "es" | "mx" | "ar" | "co" | "cl" | "pe" | "uy" | "ve" | "aurora" | "obsidiana" | "navidad" | "eterno" | "leyenda" | "midas" | "estelar" | "sabio" | "veterano";
 export const FRAMES: Record<FrameId, { name: string; ring: string }> = {

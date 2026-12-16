@@ -6,8 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import { sounds } from "@/lib/core/fx";
 import type { CourseCard as Course } from "@/lib/courses/queries";
 import CourseBadge from "@/components/courses/CourseBadge";
-import { formalTitle } from "@/lib/core/text";
-import { EyeOffIcon, LockIcon } from "@/components/ui/icons";
+import { LockIcon } from "@/components/ui/icons";
 import CoursePreview from "@/components/courses/CoursePreview";
 import WarmImages from "@/components/ui/WarmImages";
 import Cover from "@/components/ui/Cover";
@@ -20,26 +19,17 @@ type Filter = "todos" | "curso" | "nuevo" | "hecho";
 
 const pctOf = (c: Course) => (c.total ? Math.round((c.done / c.total) * 100) : 0);
 const stateOf = (c: Course): Exclude<Filter, "todos"> => (c.total > 0 && c.done >= c.total ? "hecho" : c.done > 0 ? "curso" : "nuevo");
-const nameOf = (c: Course, classic: boolean) => (classic ? c.formal_title || formalTitle(c.title) : c.title);
 
 /**
  * Vista ilustrada de los cursos, como la biblioteca de una consola:
  * arriba el curso elegido a lo grande; al pasar por cada portada, cambia.
- * Con `classic` es la vista clásica: sin imágenes, con títulos formales y en lista.
  */
 export default function CourseConsole({
   courses,
   toolbar,
-  top,
-  footer,
-  classic = false,
 }: {
   courses: Item[];
   toolbar: React.ReactNode;
-  /** Encima de todo: «Tu siguiente paso». */
-  top?: React.ReactNode;
-  footer?: React.ReactNode;
-  classic?: boolean;
 }) {
   const [filter, setFilter] = useState<Filter>("todos");
   // Al entrar: el curso que tienes a medias (o el primero que puedes empezar)
@@ -90,9 +80,8 @@ export default function CourseConsole({
         {toolbar}
       </div>
 
-      {top && <div className="mb-4">{top}</div>}
 
-      {focus && <Showcase c={focus} classic={classic} num={courses.indexOf(focus) + 1} />}
+      {focus && <Showcase c={focus} />}
 
       {/* Pestañas de biblioteca */}
       <nav className="mt-10 flex gap-2 overflow-x-auto [scrollbar-width:none]">
@@ -116,53 +105,6 @@ export default function CourseConsole({
 
       {shown.length === 0 ? (
         <p className="mt-8 p-10 text-center text-mute">No hay cursos aquí todavía.</p>
-      ) : classic ? (
-        <ul className="mt-6 space-y-3">
-          {shown.map((c) => {
-            const pct = pctOf(c);
-            const num = String(courses.indexOf(c) + 1).padStart(2, "0");
-            const row = (
-              <div className="grid grid-cols-[44px_1fr] items-center gap-x-4 gap-y-2 px-5 py-4 md:grid-cols-[60px_1fr_130px_190px]">
-                <span className="font-serif text-[24px] tabular-nums text-mute">{num}</span>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    {!c.published && <EyeOffIcon className="h-4 w-4 shrink-0 text-mute" />}
-                    {c.locked && <LockIcon className="h-4 w-4 shrink-0 text-mute" />}
-                    <h3 className="truncate font-serif text-[19px] font-semibold tracking-tight">{nameOf(c, true)}</h3>
-                    {stateOf(c) === "hecho" && <span className="shrink-0 rounded-full bg-[#34c759]/15 px-2 py-0.5 text-[12px] font-bold text-[#1f8a3b]">✓ Terminado</span>}
-                    {stateOf(c) !== "hecho" && <CourseBadge badge={c.badge} className="!static shrink-0 !shadow-none" />}
-                  </div>
-                  {c.description && <p className="mt-0.5 line-clamp-1 text-[14px] text-ink-2">{c.description}</p>}
-                  {c.locked && <p className="mt-0.5 text-[12px] text-mute">{lockLabel(c)}</p>}
-                </div>
-                <span className="col-start-2 text-[14px] text-ink-2 md:col-start-auto">
-                  {c.total} {c.total === 1 ? "lección" : "lecciones"}
-                </span>
-                <div className="col-start-2 flex items-center gap-3 md:col-start-auto">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/10">
-                    <div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
-                  </div>
-                  <span className="w-10 text-right text-[13px] tabular-nums text-mute">{pct} %</span>
-                </div>
-              </div>
-            );
-            const cls = "game-tile block rounded-[18px] bg-white tile-row";
-            return (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  onClick={() => open(c)}
-                  onMouseEnter={() => hover(c)}
-                  onFocus={() => hover(c)}
-                  data-on={c.id === focus?.id}
-                  className={`${cls} w-full text-left ${c.locked ? "opacity-70" : ""}`}
-                >
-                  {row}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
       ) : (
         <div className="mt-8 space-y-14">
           {phases.map((p) => {
@@ -254,21 +196,19 @@ export default function CourseConsole({
         </div>
       )}
 
-      {footer && <div className="mt-12">{footer}</div>}
-
       {opened && <CoursePreview key={opened.id} c={opened} onClose={close} />}
     </div>
   );
 }
 
 /** El curso elegido a lo grande, como la portada del juego en la consola. */
-function Showcase({ c, classic, num }: { c: Item; classic: boolean; num: number }) {
+function Showcase({ c }: { c: Item }) {
   const pct = pctOf(c);
   const st = stateOf(c);
   const cta = c.locked ? null : st === "hecho" ? "Repasar" : st === "curso" ? "Continuar" : "Empezar";
   return (
     <section className="relative isolate min-h-[440px] overflow-hidden rounded-[32px] [transform:translateZ(0)]">
-      {c.cover && !classic && (
+      {c.cover && (
         // eslint-disable-next-line @next/next/no-img-element
         <img key={c.id} src={c.cover} alt="" className="album-bg absolute -inset-16 h-[calc(100%+8rem)] w-[calc(100%+8rem)] max-w-none object-cover" style={{ filter: "blur(40px) saturate(1.4)" }} />
       )}
@@ -279,7 +219,7 @@ function Showcase({ c, classic, num }: { c: Item; classic: boolean; num: number 
             {st === "curso" ? "Sigue donde lo dejaste" : st === "hecho" ? "✓ Curso terminado" : c.locked ? "Bloqueado" : "Curso"}
             {c.shelf ? ` · ${c.shelf}` : ""}
           </p>
-          <h2 className={`mt-2 text-[36px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[48px] ${classic ? "font-serif" : ""}`}>{nameOf(c, classic)}</h2>
+          <h2 className="mt-2 text-[36px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[48px]">{c.title}</h2>
           {c.description && <p className="mt-3 line-clamp-3 max-w-[560px] text-[17px] leading-relaxed text-ink/75">{c.description}</p>}
 
           {c.total > 0 && (
@@ -326,18 +266,9 @@ function Showcase({ c, classic, num }: { c: Item; classic: boolean; num: number 
           </div>
         </div>
 
-        {classic ? (
-          <div key={`n${c.id}`} className="cr-rise hidden text-center lg:block">
-            <span className="block font-serif text-[200px] font-semibold leading-none tracking-tight text-black/[.06]">{String(num).padStart(2, "0")}</span>
-            <span className="mt-2 block text-[14px] font-medium text-mute">
-              {c.total} {c.total === 1 ? "lección" : "lecciones"}
-            </span>
-          </div>
-        ) : (
-          <div key={`i${c.id}`} className="cr-rise hidden overflow-hidden rounded-[24px] lg:block">
-            <Cover src={c.cover} title={c.title} size="lg" className="aspect-[16/9] w-full" />
-          </div>
-        )}
+        <div key={`i${c.id}`} className="cr-rise hidden overflow-hidden rounded-[24px] lg:block">
+          <Cover src={c.cover} title={c.title} size="lg" className="aspect-[16/9] w-full" />
+        </div>
       </div>
     </section>
   );

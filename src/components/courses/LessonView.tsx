@@ -12,7 +12,6 @@ export default function LessonView({
   prevId,
   nextId,
   nextTitle,
-  route,
   celebration,
   quiz,
   needsTest = false,
@@ -30,7 +29,6 @@ export default function LessonView({
   modern?: boolean;
   celebration?: { rain: string[]; shout?: string } | null;
   /** Si es un paso de su ruta: el siguiente paso de la ruta (o null si es el último). */
-  route?: { goal: string; win: string; step: number; total: number; next: { href: string; title: string } | null };
   quiz?: React.ReactNode;
   /** La lección tiene test y aún no está completada: se completa aprobándolo (el botón lleva al test). */
   needsTest?: boolean;
@@ -104,26 +102,7 @@ export default function LessonView({
         ) : (
           <span />
         )}
-        {route ? (
-          route.next ? (
-            <IntentLink
-              href={route.next.href}
-              className="group flex min-w-0 max-w-full items-center gap-4 rounded-full bg-ink py-2.5 pl-6 pr-2.5 text-white transition hover:scale-[1.02] hover:shadow-[0_16px_40px_-14px_rgba(0,0,0,.5)] sm:max-w-[440px]"
-            >
-              <span className="min-w-0">
-                <span className="block text-[12px] font-medium text-white/55">
-                  Tu ruta · paso {route.step + 1} de {route.total}
-                </span>
-                <span className="block truncate text-[15px] font-semibold">{route.next.title}</span>
-              </span>
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[20px] text-ink">›</span>
-            </IntentLink>
-          ) : (
-            <p className="max-w-full rounded-[20px] bg-[linear-gradient(90deg,rgba(255,205,46,.22),rgba(255,159,10,.12))] px-5 py-3 text-[15px] sm:max-w-[460px]">
-              🏆 <b>Último paso de tu ruta.</b> Márcalo como completado y habrás conseguido: {route.win}.
-            </p>
-          )
-        ) : nextId && (
+        {nextId && (
           // A continuación: la siguiente lección
           <IntentLink
             href={nextHref ?? `${base}?md=${nextId}${q}`}

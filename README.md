@@ -37,7 +37,7 @@ src/
   lib/                 La lógica del servidor, por temas:
     core/              Base de datos y su esquema, errores, utilidades, efectos
     auth/              Sesiones, contraseñas, quién puede ver qué, límites de uso, registro de seguridad
-    courses/           Cursos, lecciones, tests, rutas de la primera semana, clase de los lunes
+    courses/           Cursos, lecciones, tests, clase de los lunes
     community/         Publicaciones, comentarios, «me gusta», avisos, historias
     game/              «La vuelta al mundo»: mapa, ataques, Primeros pasos, desbloqueos
     rewards/           Monedas, logros, misiones, temporada, tienda, personajes y cromos

@@ -55,13 +55,6 @@ export async function loginAction(_prev: string | null, form: FormData): Promise
   if (!user) verifyPassword(password, DUMMY_HASH);
   if (!ok) {
     if (user && (await fails(keys[0])) === 5) await audit(user.id, "login-bloqueado", "5 contraseñas incorrectas seguidas");
-    // ¿Ha pedido plaza y Pau aún no le ha dado acceso? Solo se dice si acierta la contraseña que eligió
-    // (se comprueba siempre, contra un hash falso si no hace falta, para que no se note en el tiempo de respuesta).
-    const req = user ? undefined : ((await db.prepare("SELECT password_hash FROM join_requests WHERE email = ?").get(email).catch(() => undefined)) as
-      | { password_hash: string | null }
-      | undefined);
-    if (verifyPassword(password, req?.password_hash ?? DUMMY_HASH) && req?.password_hash)
-      return "Tu solicitud aún está pendiente: podrás entrar en cuanto Pau te dé acceso.";
     return "Email o contraseña incorrectos.";
   }
   // Contraseña buena: los intentos de este email (y el que acabamos de apuntar para la IP) no cuentan
@@ -117,25 +110,6 @@ function cleanUrl(v: string): string | null {
   } catch {
     return null;
   }
-}
-
-/** Intercambia la posición de una fila con su vecina dentro del mismo grupo. */
-async function moveRow(table: "courses" | "modules" | "lessons", id: string, dir: -1 | 1, groupCol?: string) {
-  await tx(async () => {
-        const row = await db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(id) as Record<string, string> | undefined;
-        if (!row) return;
-        const where = groupCol ? `WHERE ${groupCol} = ?` : "";
-        const args = groupCol ? [row[groupCol]] : [];
-        const ids = (
-          await db.prepare(`SELECT id FROM ${table} ${where} ORDER BY position, id`).all(...args) as { id: string }[]
-        ).map((r) => r.id);
-        const i = ids.indexOf(id);
-        const j = i + dir;
-        if (j < 0 || j >= ids.length) return;
-        [ids[i], ids[j]] = [ids[j], ids[i]];
-        const upd = db.prepare(`UPDATE ${table} SET position = ? WHERE id = ?`);
-        for (const [pos, rid] of ids.entries()) await upd.run(pos, rid);
-      });
 }
 
 async function nextPosition(table: "courses" | "modules" | "lessons" | "cards", groupCol?: "course_id" | "module_id", groupVal?: string) {
@@ -254,13 +228,6 @@ async function deleteCourseImpl(id: string) {
   revalidatePath("/classroom", "layout");
 }
 
-async function moveCourseImpl(id: string, dir: -1 | 1) {
-  const admin = await requireAdmin();
-  await audit(admin.id, "admin:moveCourse", id);
-  await moveRow("courses", id, dir);
-  revalidatePath("/classroom");
-}
-
 // ---------- Módulos ----------
 
 async function addModuleImpl(courseId: string, title: string) {
@@ -293,14 +260,6 @@ async function deleteModuleImpl(id: string) {
   revalidatePath(`/classroom/${m.course_id}`);
 }
 
-async function moveModuleImpl(id: string, dir: -1 | 1) {
-  const admin = await requireAdmin();
-  await audit(admin.id, "admin:moveModule", id);
-  const m = await db.prepare("SELECT course_id FROM modules WHERE id = ?").get(id) as { course_id: string } | undefined;
-  await moveRow("modules", id, dir, "course_id");
-  if (m) revalidatePath(`/classroom/${m.course_id}`);
-}
-
 // ---------- Lecciones ----------
 
 async function addLessonImpl(moduleId: string) {
@@ -318,23 +277,6 @@ async function addLessonImpl(moduleId: string) {
   redirect(`/classroom/${m.course_id}?md=${id}&edit=1`);
 }
 
-async function saveLessonImpl(form: FormData) {
-  const admin = await requireAdmin();
-  await audit(admin.id, "admin:saveLesson", "");
-  const id = str(form.get("id"));
-  const l = await db.prepare("SELECT course_id FROM lessons WHERE id = ?").get(id) as { course_id: string } | undefined;
-  if (!l) throw new UserError("Lección no encontrada.");
-  await db.prepare("UPDATE lessons SET title = ?, video_url = ?, content = ?, published = ? WHERE id = ?").run(
-        str(form.get("title"), 200) || "Sin título",
-        cleanUrl(str(form.get("video_url"))),
-        cleanHtml(String(form.get("content") ?? "")),
-        form.get("published") === "on" ? 1 : 0,
-        id
-      );
-  revalidatePath("/classroom", "layout");
-  redirect(`/classroom/${l.course_id}?md=${id}&edit=1`);
-}
-
 async function deleteLessonImpl(id: string) {
   const me = await requireAdmin();
   const l = await db.prepare("SELECT course_id, title FROM lessons WHERE id = ?").get(id) as { course_id: string; title: string } | undefined;
@@ -343,14 +285,6 @@ async function deleteLessonImpl(id: string) {
   await audit(me.id, "borrar-leccion", l.title);
   revalidatePath("/classroom", "layout");
   redirect(`/classroom/${l.course_id}`);
-}
-
-async function moveLessonImpl(id: string, dir: -1 | 1) {
-  const admin = await requireAdmin();
-  await audit(admin.id, "admin:moveLesson", id);
-  const l = await db.prepare("SELECT course_id FROM lessons WHERE id = ?").get(id) as { course_id: string } | undefined;
-  await moveRow("lessons", id, dir, "module_id");
-  if (l) revalidatePath(`/classroom/${l.course_id}`);
 }
 
 /** Sobres que da un curso al terminarlo, según su dificultad. */
@@ -676,9 +610,6 @@ export async function saveCourse(...args: Parameters<typeof saveCourseImpl>) {
 export async function deleteCourse(...args: Parameters<typeof deleteCourseImpl>) {
   return guard(deleteCourseImpl, args);
 }
-export async function moveCourse(...args: Parameters<typeof moveCourseImpl>) {
-  return guard(moveCourseImpl, args);
-}
 export async function addModule(...args: Parameters<typeof addModuleImpl>) {
   return guard(addModuleImpl, args);
 }
@@ -688,20 +619,11 @@ export async function renameModule(...args: Parameters<typeof renameModuleImpl>)
 export async function deleteModule(...args: Parameters<typeof deleteModuleImpl>) {
   return guard(deleteModuleImpl, args);
 }
-export async function moveModule(...args: Parameters<typeof moveModuleImpl>) {
-  return guard(moveModuleImpl, args);
-}
 export async function addLesson(...args: Parameters<typeof addLessonImpl>) {
   return guard(addLessonImpl, args);
 }
-export async function saveLesson(...args: Parameters<typeof saveLessonImpl>) {
-  return guard(saveLessonImpl, args);
-}
 export async function deleteLesson(...args: Parameters<typeof deleteLessonImpl>) {
   return guard(deleteLessonImpl, args);
-}
-export async function moveLesson(...args: Parameters<typeof moveLessonImpl>) {
-  return guard(moveLessonImpl, args);
 }
 export async function toggleWatchlist(...args: Parameters<typeof toggleWatchlistImpl>) {
   return guard(toggleWatchlistImpl, args);

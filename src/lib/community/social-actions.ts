@@ -8,7 +8,7 @@ import { SHARE_DAILY } from "@/lib/game/vm-rules";
 import { linkify } from "@/lib/core/text";
 import { guard, UserError } from "@/lib/core/errors";
 import { requireAdmin, requireUser, revokeOtherSessions } from "@/lib/auth/auth";
-import { db, newId, tx } from "@/lib/core/db";
+import { db, newId } from "@/lib/core/db";
 import { defer } from "@/lib/core/defer";
 import { notifyUserByEmail } from "@/lib/core/email";
 import { levelFor } from "@/lib/rewards/levels";
@@ -17,7 +17,6 @@ import { limit } from "@/lib/auth/rate-limit";
 import { audit } from "@/lib/auth/audit";
 import { hashPassword, passwordProblem, verifyPassword } from "@/lib/auth/password";
 import { MONDAY_CLASS, nextMondayClass } from "@/lib/courses/monday-class";
-import { routeFor } from "@/lib/courses/first-route";
 
 const str = (v: FormDataEntryValue | null, max = 5000) => String(v ?? "").trim().slice(0, max);
 
@@ -247,36 +246,6 @@ async function deleteCommentImpl(id: string) {
   revalidatePath("/community", "layout");
 }
 
-// ---------- Categorías ----------
-
-async function saveCategoriesImpl(cats: { id?: string; name: string; emoji: string; admins_only: boolean }[]) {
-  const admin = await requireAdmin();
-  await audit(admin.id, "admin:saveCategories", "");
-  const keep = new Set<string>();
-  await tx(async () => {
-    for (const [i, c] of cats.entries()) {
-      const name = c.name.trim().slice(0, 40);
-      if (!name) continue;
-      const emoji = c.emoji.trim().slice(0, 8);
-      if (c.id && await db.prepare("SELECT 1 FROM categories WHERE id = ?").get(c.id)) {
-        await db.prepare("UPDATE categories SET name = ?, emoji = ?, admins_only = ?, position = ? WHERE id = ?").run(
-                    name, emoji, c.admins_only ? 1 : 0, i, c.id
-                  );
-        keep.add(c.id);
-      } else {
-        const id = newId();
-        await db.prepare("INSERT INTO categories (id, name, emoji, admins_only, position) VALUES (?, ?, ?, ?, ?)").run(
-                    id, name, emoji, c.admins_only ? 1 : 0, i
-                  );
-        keep.add(id);
-      }
-    }
-    const all = (await db.prepare("SELECT id FROM categories").all() as { id: string }[]).map((r) => r.id);
-    for (const id of all) if (!keep.has(id)) await db.prepare("DELETE FROM categories WHERE id = ?").run(id);
-  });
-  revalidatePath("/community", "layout");
-}
-
 // ---------- Calendario ----------
 
 async function saveEventImpl(form: FormData) {
@@ -306,18 +275,6 @@ async function saveEventImpl(form: FormData) {
           ).run(...values, newId());
   }
   revalidatePath("/calendar");
-}
-
-// ---------- Primera semana: el objetivo del alumno ----------
-
-/** Elige qué quiere conseguir (su ruta de 5 lecciones) o «none» para no tener ruta. */
-async function chooseGoalImpl(goal: string) {
-  const user = await requireUser();
-  if (goal !== "none" && !routeFor(goal)) throw new UserError("Ese objetivo no existe.");
-  await db.prepare("UPDATE users SET goal = ? WHERE id = ?").run(goal, user.id);
-  // El objetivo viaja con la sesión: se actualiza también aquí para que la página que se repinta ya lo vea
-  user.goal = goal;
-  revalidatePath("/classroom", "layout");
 }
 
 /** Un clic: la clase del próximo lunes a las 19:00 de España, de 1 h 30 min, con su enlace de Zoom.
@@ -481,17 +438,11 @@ export async function addComment(...args: Parameters<typeof addCommentImpl>) {
 export async function deleteComment(...args: Parameters<typeof deleteCommentImpl>) {
   return guard(deleteCommentImpl, args);
 }
-export async function saveCategories(...args: Parameters<typeof saveCategoriesImpl>) {
-  return guard(saveCategoriesImpl, args);
-}
 export async function saveEvent(...args: Parameters<typeof saveEventImpl>) {
   return guard(saveEventImpl, args);
 }
 export async function scheduleMondayClass(...args: Parameters<typeof scheduleMondayClassImpl>) {
   return guard(scheduleMondayClassImpl, args);
-}
-export async function chooseGoal(...args: Parameters<typeof chooseGoalImpl>) {
-  return guard(chooseGoalImpl, args);
 }
 export async function deleteEvent(...args: Parameters<typeof deleteEventImpl>) {
   return guard(deleteEventImpl, args);

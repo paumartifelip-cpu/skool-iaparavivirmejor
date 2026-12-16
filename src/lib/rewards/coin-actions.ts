@@ -73,9 +73,6 @@ async function buyRescueImpl() {
 }
 
 
-export type { PackDrop } from "@/lib/rewards/card-power";
-
-/** Compra un sobre: copias al azar de cromos que ya tienes. */
 export async function openFreeChest(...args: Parameters<typeof openFreeChestImpl>) {
   return guard(openFreeChestImpl, args);
 }

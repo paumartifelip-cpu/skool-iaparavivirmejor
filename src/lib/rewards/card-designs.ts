@@ -5,54 +5,6 @@ import type { CSSProperties } from "react";
  * Se usa en el servidor y en el navegador.
  */
 
-export type StatKey = "con" | "cur" | "tes" | "com" | "ayu" | "col";
-
-export const STATS: { key: StatKey; code: string; name: string; how: string; role: string }[] = [
-  { key: "con", code: "CON", name: "Constancia", how: "Días que entras en los últimos 30", role: "Constante" },
-  { key: "cur", code: "CUR", name: "Cursos", how: "Lecciones que has completado", role: "Estudioso" },
-  { key: "tes", code: "TES", name: "Tests", how: "Tests aprobados (los plenos cuentan doble)", role: "Cerebro" },
-  { key: "com", code: "COM", name: "Comunidad", how: "Publicaciones y comentarios", role: "Social" },
-  { key: "ayu", code: "AYU", name: "Ayuda", how: "«Me gusta» que te dan los demás", role: "Mentor" },
-  { key: "col", code: "COL", name: "Álbum", how: "Personajes de tu álbum", role: "Coleccionista" },
-];
-
-export type Tier = "bronce" | "plata" | "oro" | "elite";
-
-export const TIERS: Record<Tier, { name: string; min: number; bg: string; ink: string; line: string; glow: string }> = {
-  bronce: {
-    name: "Bronce",
-    min: 0,
-    bg: "linear-gradient(160deg,#f0c49e 0%,#c07c4c 38%,#8a4f28 70%,#5e3216 100%)",
-    ink: "#2a1405",
-    line: "rgba(42,20,5,.25)",
-    glow: "rgba(192,124,76,.55)",
-  },
-  plata: {
-    name: "Plata",
-    min: 60,
-    bg: "linear-gradient(160deg,#ffffff 0%,#d3d9e0 35%,#9aa4b0 70%,#6b7582 100%)",
-    ink: "#141a22",
-    line: "rgba(20,26,34,.22)",
-    glow: "rgba(170,185,205,.7)",
-  },
-  oro: {
-    name: "Oro",
-    min: 75,
-    bg: "linear-gradient(160deg,#fff6c4 0%,#f5cf4a 32%,#d49a0c 66%,#9a6a00 100%)",
-    ink: "#2a1d00",
-    line: "rgba(42,29,0,.25)",
-    glow: "rgba(245,190,40,.75)",
-  },
-  elite: {
-    name: "Élite",
-    min: 85,
-    bg: "radial-gradient(circle at 70% 20%,#7b3cff 0%,transparent 55%),linear-gradient(160deg,#25124f 0%,#120a2e 55%,#05030f 100%)",
-    ink: "#ffe08a",
-    line: "rgba(255,224,138,.3)",
-    glow: "rgba(150,80,255,.8)",
-  },
-};
-
 /** Diseños especiales: se compran en el mercado, se ganan en retos o siendo alumno de la semana. */
 export type DesignId =
   | "aurora" | "neon" | "hielo" | "lava" | "galaxia" | "oronegro" | "coleccionista" | "semana"
@@ -261,14 +213,6 @@ export const DESIGNS: Record<DesignId, { name: string; bg: string; ink: string; 
     label: "ALUMNO DE LA SEMANA",
   },
 };
-
-export type CardLook = { name: string; bg: string; ink: string; line: string; glow: string; label?: string };
-
-/** Lo que se ve: el diseño especial que lleva puesto o, si no, el de su categoría. */
-export function lookFor(tier: Tier, design: string | null | undefined): CardLook {
-  if (design && Object.hasOwn(DESIGNS, design)) return DESIGNS[design as DesignId];
-  return TIERS[tier];
-}
 
 /** Colores de nombre (mercado). */
 export const NAME_COLORS: Record<string, { name: string; css: CSSProperties }> = {

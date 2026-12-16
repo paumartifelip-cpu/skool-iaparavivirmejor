@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import CourseConsole from "@/components/courses/CourseConsole";
 import MasterPlan from "@/components/courses/MasterPlan";
@@ -10,7 +9,6 @@ import SeriesModal from "@/components/courses/cinema/SeriesModal";
 import { getCertificateId } from "@/lib/rewards/cards";
 import CourseCinema from "@/components/courses/cinema/CourseCinema";
 import { courseLocked } from "@/lib/auth/access";
-import NextStep from "@/components/courses/NextStep";
 import ViewToggle from "@/components/courses/ViewToggle";
 import { getCourseView, isStudyMode } from "@/lib/courses/view";
 import { db } from "@/lib/core/db";
@@ -94,11 +92,6 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
       <>
         <CourseCinema
           toolbar={<ViewToggle view={view} />}
-          lead={
-            <Suspense fallback={null}>
-              <NextStep dark />
-            </Suspense>
-          }
           courses={series}
           episodes={latest.filter((e) => {
             const c = series.find((x) => x.id === e.course_id);
@@ -179,11 +172,6 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
     <CourseConsole
       courses={visible.map((c) => ({ ...c, locked: isLocked(c) }))}
       toolbar={toolbar}
-      top={
-        <Suspense fallback={null}>
-          <NextStep />
-        </Suspense>
-      }
     />
   );
 }
