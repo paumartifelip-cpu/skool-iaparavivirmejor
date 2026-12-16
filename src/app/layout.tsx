@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import AppWorker from "@/components/layout/AppWorker";
 import NewVersionWatch from "@/components/layout/NewVersionWatch";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -28,7 +29,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="es" className={inter.variable} suppressHydrationWarning>
       <body className="min-h-screen font-sans antialiased" suppressHydrationWarning>
+        {/* Android ofrece instalar la app a veces antes de que cargue la página: se guarda para el botón «Instalar» */}
+        <script dangerouslySetInnerHTML={{ __html: `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__instalar=e;dispatchEvent(new Event("instalable"))})` }} />
         <NewVersionWatch />
+        <AppWorker />
         {children}
       </body>
     </html>

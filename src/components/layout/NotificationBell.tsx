@@ -59,7 +59,7 @@ export default function NotificationBell({ unread }: { unread: number }) {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-10 z-30 w-[360px] max-w-[90vw] rounded-xl border border-line bg-white text-ink shadow-lg">
+        <div className="absolute right-0 top-10 z-30 w-[360px] max-w-[90vw] max-md:fixed max-md:inset-x-3 max-md:top-[70px] max-md:w-auto max-md:max-w-none rounded-xl border border-line bg-white text-ink shadow-lg">
           <div className="border-b border-line px-4 py-3 font-bold text-ink">Notificaciones</div>
           <div className="max-h-[420px] overflow-y-auto">
             {items === null ? (

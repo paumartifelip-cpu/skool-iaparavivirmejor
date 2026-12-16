@@ -9,6 +9,7 @@ import { restartTour } from "@/lib/community/tour-actions";
 import type { User } from "@/lib/auth/auth";
 import { setSound, soundOn, sounds } from "@/lib/core/fx";
 import { FRAMES, type FrameId } from "@/lib/game/game-rules";
+import { canInstall, openInstall, useDevice } from "@/components/layout/InstallApp";
 import { initial } from "@/lib/core/initial";
 
 const GAME_PATHS = ["/juego", "/album", "/logros", "/tienda"];
@@ -18,6 +19,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const device = useDevice();
   const [sound, setSoundState] = useState(() => (typeof window === "undefined" ? true : soundOn()));
   const [study, setStudy] = useOptimistic(studyMode);
   const [pending, startTransition] = useTransition();
@@ -58,7 +60,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-11 z-30 w-56 rounded-2xl border border-line bg-white text-ink py-2 shadow-[0_16px_48px_rgba(0,0,0,.14)]">
+        <div className="absolute right-0 top-11 z-30 w-56 rounded-2xl max-md:max-h-[calc(100dvh-170px)] max-md:w-[290px] max-md:overflow-y-auto border border-line bg-white text-ink py-2 shadow-[0_16px_48px_rgba(0,0,0,.14)]">
           <div className="px-4 pb-2 text-sm">
             <div className="font-medium">{user.name}</div>
             <div className="truncate text-mute">{user.email}</div>
@@ -71,17 +73,26 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
           </Link>
           {!study && (
             <>
-              {/* En el móvil no cabe en la barra de abajo */}
-              <Link href="/members" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page md:hidden">
-                Miembros
-              </Link>
-              <Link href="/juego/objetivos/logros" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+              {/* En el móvil están en «Más», en la barra de abajo */}
+              <Link href="/juego/objetivos/logros" onClick={() => setOpen(false)} className="hidden px-4 py-2 text-[15px] hover:bg-page md:block">
                 Mis logros y racha
               </Link>
-              <Link href="/album" onClick={() => setOpen(false)} className="block px-4 py-2 text-[15px] hover:bg-page">
+              <Link href="/album" onClick={() => setOpen(false)} className="hidden px-4 py-2 text-[15px] hover:bg-page md:block">
                 Mi álbum de cromos
               </Link>
             </>
+          )}
+          {canInstall(device) && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                openInstall();
+              }}
+              className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
+            >
+              📲 Instalar la app
+            </button>
           )}
           <button
             type="button"

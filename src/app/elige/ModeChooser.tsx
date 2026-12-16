@@ -43,15 +43,17 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
 
   // Dónde está la línea (en % desde la izquierda, o desde arriba en el móvil)
   const grow = wide ? 10 : 5;
-  const d = picked ? (picked === "aventura" ? 100 : 0) : active === "aventura" ? 50 + grow : active === "master" ? 50 - grow : 50;
+  // En el móvil, Aventura tiene algo más de alto: lleva la cabecera encima y su botón tiene que verse entero
+  const mid = wide ? 50 : 58;
+  const d = picked ? (picked === "aventura" ? 100 : 0) : active === "aventura" ? mid + grow : active === "master" ? mid - grow : mid;
 
   function follow(e: React.PointerEvent<HTMLDivElement>) {
     if (e.pointerType !== "mouse" || picked) return;
     const pos = wide ? (e.clientX / window.innerWidth) * 100 : (e.clientY / window.innerHeight) * 100;
     const margin = 3; // lo que hay que pasar la línea para que cambie: la «barrera»
     if (active === null) {
-      if (pos < 50 - margin) setActive("aventura");
-      else if (pos > 50 + margin) setActive("master");
+      if (pos < mid - margin) setActive("aventura");
+      else if (pos > mid + margin) setActive("master");
     } else if (active === "aventura" && pos > d + margin) setActive("master");
     else if (active === "master" && pos < d - margin) setActive("aventura");
   }
@@ -96,7 +98,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
 
   // Cada bloque se desliza entero para quedar dentro de su lado (sin recolocar el texto)
   const unit = wide ? "vw" : "vh";
-  const shift = (side: Side) => (side === "aventura" ? (d > 50 ? (d - 50) / 2 : 0) : d > 50 ? d - 50 : (d - 50) / 2);
+  const shift = (side: Side) => (side === "aventura" ? (d > 50 && (wide || picked) ? (d - 50) / 2 : 0) : d > 50 ? d - 50 : (d - 50) / 2);
   const block = (side: Side) => {
     const on = active === side || active === null;
     const s = Math.min(Math.max(shift(side), -50), 50);
@@ -138,7 +140,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
         <span className="absolute left-0 top-0 flex h-1/2 w-full items-start px-6 pt-20 md:h-full md:w-1/2 md:items-center md:p-14 md:pb-20">
           <span className="mc-in-l block">
             <span className={`block ${inner}`} style={block("aventura")}>
-              <span aria-hidden className="mb-4 flex items-end gap-3 md:mb-8">
+              <span aria-hidden className="mb-3 flex items-end gap-3 max-md:[@media(max-height:820px)]:hidden md:mb-8">
                 {chars.map((c, i) => (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -150,15 +152,16 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
                   />
                 ))}
               </span>
-              <span className="flex flex-wrap items-center gap-3">
-                <span className="text-[12px] font-semibold uppercase tracking-[.28em] text-white/60">Aprende jugando</span>
-                <span className="rounded-full bg-[#0a72ef] px-3 py-1 text-[12px] font-bold uppercase tracking-[.12em] text-white shadow-[0_8px_20px_-8px_rgba(10,114,239,.9)]">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <span className="text-[12px] font-semibold uppercase tracking-[.08em] text-white/60 max-md:[@media(max-height:700px)]:hidden sm:tracking-[.28em]">Aprende jugando</span>
+                <span className="rounded-full bg-[#0a72ef] px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-[.02em] sm:px-3 sm:py-1 sm:tracking-[.12em] text-white shadow-[0_8px_20px_-8px_rgba(10,114,239,.9)]">
                   ★ Recomendado
                 </span>
               </span>
               <span className="mt-2 block whitespace-nowrap text-[44px] font-semibold leading-none tracking-[-0.04em] md:text-[clamp(44px,5.2vw,80px)]">Aventura</span>
-              <span className="mt-3 block text-[15px] leading-snug text-white/75 md:mt-4 md:text-[18px]">
-                Cada lección te lleva más lejos: conquista países con tu equipo, colecciona personajes y gana premios.
+              <span className="mt-2 block text-[15px] sm:mt-3 leading-snug text-white/75 md:mt-4 md:text-[18px]">
+                <span className="hidden sm:inline">Cada lección te lleva más lejos: conquista</span>
+                <span className="sm:hidden">Conquista</span> países con tu equipo, colecciona personajes y gana premios.
               </span>
               <span className="mt-5 hidden flex-wrap gap-2 text-[13px] text-white/80 sm:flex">
                 {["🗺️ Mapa por equipos", "🃏 Personajes", "🔥 Racha diaria", "🏆 Temporadas"].map((x) => (
@@ -169,7 +172,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
               </span>
               <span
                 data-on={active === "aventura"}
-                className="ps-sel mt-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] md:mt-7"
+                className="ps-sel mt-4 inline-flex sm:mt-5 items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] md:mt-7"
               >
                 {picked === "aventura" ? "Entrando…" : "Empezar la Aventura"} <span aria-hidden>›</span>
               </span>
@@ -188,8 +191,9 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
             <span className={`block ${inner}`} style={block("master")}>
               <span className="block text-[12px] font-semibold uppercase tracking-[.28em] text-white/55">Programa profesional</span>
               <span className="mc-silver mt-2 block whitespace-nowrap text-[44px] font-semibold leading-none tracking-[-0.04em] md:text-[clamp(44px,5.2vw,80px)]">Master</span>
-              <span className="mt-3 block text-[15px] leading-snug text-white/70 md:mt-4 md:text-[18px]">
-                Formación en IA sin distracciones: plan de estudios ordenado, clases en directo y comunidad. A tu ritmo.
+              <span className="mt-2 block text-[15px] sm:mt-3 leading-snug text-white/70 md:mt-4 md:text-[18px]">
+                <span className="hidden sm:inline">Formación en IA sin distracciones: plan de estudios ordenado, clases en directo y comunidad. A tu ritmo.</span>
+                <span className="sm:hidden">Sin juego: plan de estudios, clases en directo y comunidad.</span>
               </span>
               <span className="mt-5 hidden flex-wrap gap-2 text-[13px] text-white/75 sm:flex">
                 {["Plan de estudios", "Clases en directo", "Certificados"].map((x) => (
@@ -200,7 +204,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
               </span>
               <span
                 data-on={active === "master"}
-                className="ps-sel mt-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#030405] md:mt-7"
+                className="ps-sel mt-4 inline-flex sm:mt-5 items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#030405] md:mt-7"
               >
                 {picked === "master" ? "Entrando…" : "Entrar en Master"} <span aria-hidden>›</span>
               </span>

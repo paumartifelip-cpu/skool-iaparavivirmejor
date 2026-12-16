@@ -170,7 +170,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
   const pct = (left / q.limit) * 100;
   const extra = Math.round((q.limit - QUESTION_MS) / 1000);
   return (
-    <div className="mx-auto max-w-[760px] py-6">
+    <div className="mx-auto max-w-[760px] sm:py-6">
       <div className="flex items-center justify-between text-[14px] text-white/50">
         <span className="flex gap-1.5">
           {Array.from({ length: q.total }, (_, i) => (
@@ -179,11 +179,11 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
         </span>
         <span className="tabular-nums">{q.score + (fb?.points ?? 0)} puntos</span>
       </div>
-      <div className="mt-6 h-1 overflow-hidden rounded-full bg-white/10">
+      <div className="mt-3 h-1 sm:mt-6 overflow-hidden rounded-full bg-white/10">
         <div className={`h-full rounded-full transition-[width] duration-100 ${pct < 25 ? "bg-[#ff453a]" : "bg-white/95"}`} style={{ width: `${fb ? 0 : pct}%` }} />
       </div>
       {(q.cuts > 0 || q.removed.length > 0 || extra > 0 || q.bonus > 0) && (
-        <div className="mt-5 flex flex-wrap items-center gap-2 text-[14px]">
+        <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-5 text-[14px]">
           {extra > 0 && <span className="rounded-full bg-[#bf5af2]/20 px-3 py-1.5 font-semibold text-[#e2b8ff] ring-1 ring-[#bf5af2]/40">⏱️ Reloj: +{extra} s</span>}
           {q.bonus > 0 && (
             <span className="rounded-full bg-[#ff9f0a]/20 px-3 py-1.5 font-semibold text-[#ffd08a] ring-1 ring-[#ff9f0a]/40">🔥 Remate: esta vale {q.bonus === 1 ? "doble" : "triple"}</span>
@@ -202,14 +202,14 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
         </div>
       )}
       {q.lesson && (
-        <p className="mt-6 text-[13px] text-white/50">
+        <p className="mt-3 text-[13px] text-white/60 sm:mt-6">
           {q.lesson.done ? "📘 De tu lección" : "👀 De una lección que aún no has hecho"} · {q.lesson.title}
         </p>
       )}
-      <h2 key={q.idx} className="cr-rise mt-3 min-h-[96px] text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[34px]">
+      <h2 key={q.idx} className="cr-rise mt-2 text-[26px] sm:mt-3 sm:min-h-[96px] font-semibold leading-tight tracking-[-0.02em] sm:text-[34px]">
         {q.question}
       </h2>
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid gap-2.5 sm:mt-8 sm:grid-cols-2 sm:gap-3">
         {q.options.map((o, i) => {
           const isRight = fb && i === fb.right;
           const isWrong = fb && fb.choice === i && !fb.correct;
@@ -220,7 +220,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
               type="button"
               disabled={!!fb || gone}
               onClick={() => answer(i)}
-              className={`min-h-[72px] rounded-[20px] px-5 py-4 text-left text-[17px] font-medium ring-1 transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
+              className={`min-h-[60px] rounded-[18px] px-4 py-3 sm:min-h-[72px] sm:rounded-[20px] sm:px-5 sm:py-4 text-left text-[17px] font-medium ring-1 transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
                 isRight
                   ? "bg-[#30d158] text-black ring-[#30d158]"
                   : isWrong
@@ -235,7 +235,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
           );
         })}
       </div>
-      <p className="mt-6 h-6 text-center text-[16px] text-white/70">
+      <p className="mt-4 h-6 sm:mt-6 text-center text-[16px] text-white/70">
         {fb ? (fb.correct ? `¡Bien! +${fb.points}` : fb.late && fb.choice === null ? "Se acabó el tiempo" : "Esa no era") : ""}
       </p>
     </div>

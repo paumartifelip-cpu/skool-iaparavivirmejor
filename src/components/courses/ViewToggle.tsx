@@ -29,14 +29,14 @@ export default function ViewToggle({ view, dark = false }: { view: "ilustrada" |
           aria-checked={view === o.key}
           title={o.title}
           onClick={() => view !== o.key && choose(o.key)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 ${
+          className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 max-sm:min-h-11 max-sm:px-2.5 ${
             dark
               ? `rounded-full ${view === o.key ? "font-semibold" : "text-white/70 hover:bg-white/10 hover:text-white"}`
               : `rounded-md ${view === o.key ? "bg-[#202124] font-medium text-white" : "text-ink-2 hover:bg-page"}`
           }`}
           style={dark && view === o.key ? { background: "#fff", color: "#070a17" } : undefined}
         >
-          <span aria-hidden>{o.icon}</span>
+          <span aria-hidden className="max-[430px]:hidden">{o.icon}</span>
           {o.label}
         </button>
       ))}

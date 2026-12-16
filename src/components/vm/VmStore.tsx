@@ -139,18 +139,18 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
           <button
             type="button"
             onClick={() => setOpen(hero.id)}
-            className="ps-sel ps-big group relative min-h-[360px] overflow-hidden rounded-[28px] text-left ring-1 ring-white/15"
+            className="ps-sel ps-big group relative min-h-[360px] overflow-hidden rounded-[28px] max-sm:min-h-[600px] text-left ring-1 ring-white/15"
           >
-            {hero.image && <Portrait src={hero.image} sizes="480px" />}
-            <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,8,22,.95)_0%,rgba(4,8,22,.75)_38%,rgba(4,8,22,0)_70%)]" />
-            <span className="relative flex h-full max-w-[60%] flex-col justify-end p-8">
+            {hero.image && <Portrait src={hero.image} sizes="480px" big />}
+            <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,8,22,.95)_0%,rgba(4,8,22,.75)_38%,rgba(4,8,22,0)_70%)] max-sm:bg-[linear-gradient(0deg,rgba(4,8,22,.98)_0%,rgba(4,8,22,.9)_42%,rgba(4,8,22,0)_70%)]" />
+            <span className="relative flex h-full max-w-[60%] flex-col justify-end p-8 max-sm:max-w-full max-sm:p-6">
               <span className="w-fit rounded-md bg-[#0a72ef] px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider">Oferta del día</span>
               <span className="mt-4 block text-[40px] font-semibold leading-[1.02] tracking-[-0.03em]">{hero.name}</span>
               <span className="mt-2 block text-[15px] text-white/75">
                 <b style={{ color: KIND_COLOR[hero.kind] }}>{hero.ability}</b>: {hero.text}
               </span>
               <span className="mt-5 flex items-center gap-3">
-                <span className="rounded-md bg-[#0a72ef] px-2 py-0.5 text-[14px] font-bold">−{Math.round(prices.off * 100)} %</span>
+                <span className="rounded-md bg-[#0a72ef] px-2 py-0.5 text-[14px] font-bold whitespace-nowrap">−{Math.round(prices.off * 100)} %</span>
                 <s className="text-[16px] text-white/45">{hero.full}</s>
                 <Price n={hero.price} size={24} />
               </span>
@@ -286,7 +286,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
                   {product.state === "libre" && (
                     <>
                       <div className="mb-3 flex items-center gap-3">
-                        {product.deal && <span className="rounded-md bg-[#0a72ef] px-2 py-0.5 text-[14px] font-bold">−{Math.round(prices.off * 100)} %</span>}
+                        {product.deal && <span className="rounded-md bg-[#0a72ef] px-2 py-0.5 text-[14px] font-bold whitespace-nowrap">−{Math.round(prices.off * 100)} %</span>}
                         {product.deal && <s className="text-[17px] text-white/45">{product.full}</s>}
                         <Price n={product.price} size={28} />
                       </div>
@@ -372,11 +372,12 @@ function Shelf({ id, title, count, cols = "chars", children }: { id: string; tit
  * Personaje en una tarjeta ancha: las imágenes son verticales (3:4), así que va entero en un marco vertical a la
  * derecha (nunca recortado) y, detrás, la misma imagen difuminada para que la tarjeta se llene de su color.
  */
-function Portrait({ src, sizes }: { src: string; sizes: string }) {
+/** «big»: en el móvil el personaje va arriba, centrado, y el texto debajo (si no, le tapaba la cara). */
+function Portrait({ src, sizes, big = false }: { src: string; sizes: string; big?: boolean }) {
   return (
     <>
       <Image src={src} alt="" fill sizes="200px" unoptimized aria-hidden className="scale-125 object-cover opacity-60 blur-2xl" />
-      <span className="absolute inset-y-0 right-0 aspect-[3/4] h-full [mask-image:linear-gradient(90deg,transparent,#000_30%)]">
+      <span className={`absolute inset-y-0 right-0 aspect-[3/4] h-full [mask-image:linear-gradient(90deg,transparent,#000_30%)] ${big ? "max-sm:bottom-auto max-sm:right-1/2 max-sm:h-[330px] max-sm:translate-x-1/2 max-sm:[mask-image:radial-gradient(circle,#000_55%,transparent_75%)]" : ""}`}>
         <Image src={src} alt="" fill sizes={sizes} unoptimized className="object-contain transition duration-700 group-hover:scale-105" />
       </span>
     </>
@@ -400,7 +401,7 @@ function CharTile({ c, off, onOpen }: { c: ShopChar; off: number; onOpen: () => 
           />
         )}
         {c.band === "estrella" && <span className="absolute right-2 top-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[12px] font-bold">⭐ Estrella</span>}
-        {c.deal && c.state === "libre" && <span className="absolute left-2 top-2 rounded-md bg-[#0a72ef] px-1.5 py-0.5 text-[12px] font-bold">−{Math.round(off * 100)} %</span>}
+        {c.deal && c.state === "libre" && <span className="absolute left-2 top-2 rounded-md bg-[#0a72ef] px-1.5 py-0.5 text-[12px] font-bold whitespace-nowrap">−{Math.round(off * 100)} %</span>}
       </span>
       <span className="mt-2.5 block truncate text-[15px] font-medium">{c.name}</span>
       <span className="block truncate text-[12.5px]" style={{ color: KIND_COLOR[c.kind] }}>

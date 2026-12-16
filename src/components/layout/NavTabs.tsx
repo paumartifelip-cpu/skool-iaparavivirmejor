@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { canInstall, openInstall, useDevice } from "@/components/layout/InstallApp";
 
 /** Pestañas principales de la barra superior. */
 export const TABS = [
@@ -72,7 +73,7 @@ export default function NavTabs({ dots = [], studyMode = false }: { dots?: strin
 }
 
 const ic = (d: ReactNode) => (
-  <svg viewBox="0 0 24 24" className="h-[24px] w-[24px]" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg viewBox="0 0 24 24" className="h-[26px] w-[26px]" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     {d}
   </svg>
 );
@@ -87,39 +88,116 @@ export const ICONS: Record<string, ReactNode> = {
   "/members": ic(<><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 19.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5" /><path d="M16 5.2a3.3 3.3 0 0 1 0 6.5M18 14.6c1.8.6 3 2.2 3.5 4.9" /></>),
 };
 
-/** En el móvil caben 7: Miembros está en el menú de la foto (en Master, que tiene menos pestañas, sí cabe). */
-const MOBILE_MENU = "/members";
+/**
+ * En el móvil, la barra lleva 4 pestañas grandes y «Más», que abre el resto (en Master solo hay 5 y caben todas).
+ * Con 8 pestañas la letra era tan pequeña que no se leía.
+ */
+export const MOBILE_MAIN = new Set(["/inicio", "/community", "/classroom", "/juego"]);
+
+const MORE_ICON = ic(<><circle cx="5" cy="12" r="1.6" fill="currentColor" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><circle cx="19" cy="12" r="1.6" fill="currentColor" /></>);
+const DOT = "absolute right-[calc(50%-18px)] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-[#ff3b30]";
 
 /** En el móvil: las pestañas en una barra fija abajo, como en una app, siempre a mano con el pulgar. */
 export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; studyMode?: boolean }) {
   const pathname = usePathname();
   const intent = useIntent();
-  const tabs = TABS.filter((t) => (studyMode ? !GAME_TABS.has(t.href) : t.href !== MOBILE_MENU));
+  const device = useDevice();
+  const [more, setMore] = useState(false);
+  const tabs = TABS.filter((t) => (studyMode ? !GAME_TABS.has(t.href) : MOBILE_MAIN.has(t.href)));
+  const rest = studyMode ? [] : TABS.filter((t) => !MOBILE_MAIN.has(t.href));
+  const inRest = rest.some((t) => isActive(t, pathname));
+  const item = (active: boolean) =>
+    `relative flex min-h-[62px] flex-col items-center justify-center gap-0.5 pb-1 pt-1.5 text-center font-semibold tracking-[-0.02em] ${active ? "text-[#0071e3]" : "text-ink-2"}`;
+  const label = "max-w-full truncate text-[clamp(11.5px,3.6vw,15px)] leading-tight";
+
+  useEffect(() => {
+    if (!more) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setMore(false);
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [more]);
+
   return (
-    <nav
-      aria-label="Secciones"
-      data-bottom-tabs
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[.07] bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md backdrop-saturate-150 md:hidden"
-    >
-      <div className={`mx-auto grid max-w-[560px] ${studyMode ? "grid-cols-5" : "grid-cols-7"}`}>
-        {tabs.map((t) => {
-          const active = isActive(t, pathname);
-          return (
-            <Link
-              key={t.href}
-              href={t.href}
-              data-tour={t.href}
-              {...intent(t.href)}
-              aria-current={active ? "page" : undefined}
-              className={`relative flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[10.5px] font-medium ${studyMode ? "" : "max-[430px]:text-[10px] max-[430px]:tracking-[-0.02em]"} ${active ? "text-[#0a84ff]" : "text-ink-2"}`}
-            >
-              {ICONS[t.href]}
-              <span className="max-w-full truncate">{t.label}</span>
-              {dots.includes(t.href) && <span className="absolute right-[calc(50%-17px)] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ff3b30]" aria-label="novedades" />}
+    <>
+      {more && (
+        <div className="fixed inset-0 z-[29] flex items-end bg-black/45 md:hidden" onClick={() => setMore(false)}>
+          <div
+            id="mas-apartados"
+            role="dialog"
+            aria-label="Más apartados"
+            onClick={(e) => e.stopPropagation()}
+            className="sheet-in max-h-[90dvh] w-full overflow-y-auto rounded-t-[30px] bg-white px-4 pb-[calc(env(safe-area-inset-bottom)+82px)] pt-5 text-ink"
+          >
+            <div className="grid grid-cols-2 gap-3">
+              {rest.map((t) => {
+                const active = isActive(t, pathname);
+                return (
+                  <Link
+                    key={t.href}
+                    href={t.href}
+                    {...intent(t.href)}
+                    onClick={() => setMore(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`relative flex min-h-[92px] flex-col items-start justify-between rounded-[22px] p-4 ${active ? "bg-[#e8f1fc] text-[#0060c7]" : "bg-page"}`}
+                  >
+                    {ICONS[t.href]}
+                    <span className="text-[17px] font-semibold">{t.label}</span>
+                    {dots.includes(t.href) && <span className="absolute right-4 top-4 h-3 w-3 rounded-full bg-[#ff3b30]" aria-label="novedades" />}
+                  </Link>
+                );
+              })}
+            </div>
+            <Link href="/perfil" onClick={() => setMore(false)} className="mt-3 flex min-h-[60px] items-center rounded-[22px] bg-page px-5 text-[17px] font-semibold">
+              👤<span className="ml-3">Mi perfil</span>
             </Link>
-          );
-        })}
-      </div>
-    </nav>
+            {canInstall(device) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMore(false);
+                  openInstall();
+                }}
+                className="mt-3 flex min-h-[60px] w-full items-center rounded-[22px] bg-[#0071e3] px-5 text-[17px] font-semibold text-white"
+              >
+                📲<span className="ml-3">Instalar la app</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      <nav
+        aria-label="Secciones"
+        data-bottom-tabs
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[.07] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md backdrop-saturate-150 md:hidden"
+      >
+        <div className="mx-auto grid max-w-[560px] grid-cols-5">
+          {tabs.map((t) => {
+            const active = isActive(t, pathname) && !more;
+            return (
+              <Link
+                key={t.href}
+                href={t.href}
+                data-tour={t.href}
+                {...intent(t.href)}
+                onClick={() => setMore(false)}
+                aria-current={active ? "page" : undefined}
+                className={item(active)}
+              >
+                {ICONS[t.href]}
+                <span className={label}>{t.label}</span>
+                {dots.includes(t.href) && <span className={DOT} aria-label="novedades" />}
+              </Link>
+            );
+          })}
+          {rest.length > 0 && (
+            <button type="button" data-tour-more onClick={() => setMore((x) => !x)} aria-expanded={more} aria-controls="mas-apartados" className={item(more || inRest)}>
+              {MORE_ICON}
+              <span className={label}>Más</span>
+              {rest.some((t) => dots.includes(t.href)) && <span className={DOT} aria-label="novedades" />}
+            </button>
+          )}
+        </div>
+      </nav>
+    </>
   );
 }

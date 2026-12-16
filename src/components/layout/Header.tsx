@@ -90,11 +90,11 @@ export default async function Header({ user, studyMode = false }: { user: User; 
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-black/[.06] bg-white/80 backdrop-blur-md backdrop-saturate-150">
-        <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-3 px-4 sm:gap-5 sm:px-5">
+        <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-2 px-4 max-[360px]:px-3 sm:gap-5 sm:px-5">
           <Link
             href="/inicio"
             data-egg="logo"
-            className="flex min-w-0 shrink-0 items-center gap-2.5"
+            className="flex min-w-0 shrink-0 items-center gap-2.5 max-[340px]:hidden"
           >
             {community.avatar && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -118,11 +118,11 @@ export default async function Header({ user, studyMode = false }: { user: User; 
             </Suspense>
           </div>
           <span className="flex-1 md:hidden" />
-          <div className="flex items-center gap-2.5 text-ink-2 sm:gap-4">
+          <div className="flex items-center gap-1.5 text-ink-2 min-[380px]:gap-2 sm:gap-4">
             <Link
               href="/search"
               aria-label="Buscar"
-              className="grid h-9 w-9 place-items-center rounded-full hover:bg-black/[.05] md:hidden"
+              className="grid h-11 w-9 place-items-center rounded-full hover:bg-black/[.05] md:hidden"
             >
               <SearchIcon />
             </Link>

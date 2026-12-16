@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { QUIZ_PASS } from "@/lib/rewards/earn-rules";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
-import { GAME_TABS, ICONS, isActive, TABS } from "@/components/layout/NavTabs";
+import { GAME_TABS, ICONS, isActive, MOBILE_MAIN, TABS } from "@/components/layout/NavTabs";
 import { saveTourStep } from "@/lib/community/tour-actions";
 import { haptic, rain, sounds } from "@/lib/core/fx";
 import type { TourMap, TourShelf } from "@/lib/courses/tour-map";
@@ -453,7 +453,7 @@ export default function Tour({
 
   const tab = step >= 1 && step <= n ? tabs[step - 1] : null;
   const here = tab ? isActive(tab, pathname) : false;
-  const rect = useRect(tab && !here ? `[data-tour="${tab.href}"]` : null);
+  const rect = useRect(tab && !here ? `[data-tour="${tab.href}"], [data-tour-more]` : null);
   // En Cursos (Aventura) no va todo en una lista: la página baja apartado por apartado y cada uno se ilumina
   const shelves = [...map.main, ...map.extras];
   const allPages: Info[] = !tab
@@ -693,6 +693,8 @@ export default function Tour({
     const vh = typeof window === "undefined" ? 800 : window.innerHeight;
     const vw = typeof window === "undefined" ? 400 : window.innerWidth;
     const below = rect ? rect.top < vh / 2 : false;
+    // En el móvil, las pestañas que no están en la barra se abren desde «Más»
+    const inMore = !!rect && !below && !studyMode && !MOBILE_MAIN.has(tab.href);
     const w = Math.min(360, vw - 24);
     const left = rect
       ? Math.min(Math.max(12, rect.left + rect.width / 2 - w / 2), vw - w - 12)
@@ -741,7 +743,7 @@ export default function Tour({
             <span className="text-[#64b5ff]">{tab.label}</span>.
           </p>
           <p className="mt-1 text-[16px] text-white/70">
-            {rect ? `Tócala tú ${below ? "arriba ☝️" : "abajo 👇"}` : "La encuentras tocando tu inicial, arriba a la derecha."}
+            {inMore ? "Está dentro de «Más». Tócalo tú abajo 👇" : rect ? `Tócala tú ${below ? "arriba ☝️" : "abajo 👇"}` : "La encuentras tocando tu inicial, arriba a la derecha."}
           </p>
           {!rect && (
             <button onClick={go} className={`${primary} mt-4 w-full`}>

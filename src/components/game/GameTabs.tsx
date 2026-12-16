@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import Coin from "@/components/rewards/coins/Coin";
 import { TEAMS, type TeamId } from "@/lib/game/vm-rules";
 
@@ -35,12 +36,20 @@ const OBJ_MENU = [
 
 /** El submenú de Objetivos: barra de píldoras estilo PS5. */
 function ObjetivosMenu({ path }: { path: string }) {
+  const nav = useRef<HTMLElement>(null);
+  // En el móvil no caben todas: la barra se desplaza sola hasta la que está abierta
+  useEffect(() => {
+    const el = nav.current;
+    const on = el?.querySelector<HTMLElement>("[aria-current]");
+    if (el && on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2 });
+  }, [path]);
   return (
-    <nav data-tour-spot="obj-menu" className="inline-flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10 backdrop-blur-md" aria-label="Objetivos">
+    <nav ref={nav} data-tour-spot="obj-menu" className="relative inline-flex max-w-full items-center gap-1 overflow-x-auto [scrollbar-width:none] whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10 backdrop-blur-md" aria-label="Objetivos">
       {OBJ_MENU.map((m) => (
         <Link
           key={m.href}
           href={m.href}
+          aria-current={path === m.href ? "page" : undefined}
           className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-medium transition ${path === m.href ? "vm-white" : "text-white/65 hover:text-white"}`}
         >
           {m.name}
@@ -60,22 +69,24 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
       </header>
     );
   }
+  // En plena batalla (hay reloj), el móvil deja toda la pantalla para la pregunta y sus cuatro respuestas
+  const battle = /^\/juego\/(ataque|defender)\//.test(path);
   return (
-    <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <header className={`${battle ? "max-sm:hidden" : ""} mb-6 flex flex-wrap items-center justify-between gap-4`}>
       <nav data-tour-spot="juego-menu" className="flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10" aria-label="Juego">
         {TABS.map((t) => (
           <Link
             key={t.id}
             href={t.href}
             data-tour-sub={t.href}
-            className={`relative flex items-center rounded-full px-4 py-2 text-[15px] font-medium transition sm:px-5 ${current === t.id ? "vm-white" : "text-white/70 hover:text-white"}`}
+            className={`relative flex items-center rounded-full px-4 py-2 text-[15px] font-medium transition max-[400px]:px-3 sm:px-5 ${current === t.id ? "vm-white" : "text-white/70 hover:text-white"}`}
           >
             {t.name}
           </Link>
         ))}
       </nav>
       {claimable && <span className="sr-only">Tienes un premio de objetivo por reclamar</span>}
-      <div data-tour-spot="juego-datos" className="flex items-center gap-3 text-[15px]">
+      <div data-tour-spot="juego-datos" className="flex flex-wrap items-center gap-2 text-[15px] sm:gap-3">
         {team && (
           <span className="flex items-center gap-2 rounded-full bg-white/[.06] px-4 py-2 ring-1 ring-white/10">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: TEAMS[team].color, boxShadow: `0 0 12px ${TEAMS[team].color}` }} />
@@ -86,7 +97,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         <Link
           href="/juego/objetivos/racha"
           title={streak ? `Racha de ${streak} ${streak === 1 ? "día" : "días"} seguidos` : "Haz una lección o juega cada día para empezar una racha"}
-          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-4 py-2 tabular-nums ring-1 ring-white/10 hover:bg-white/10"
+          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10"
         >
           <span className={streak ? "" : "grayscale"} aria-hidden>🔥</span> {streak}
           <span className="sr-only">días de racha</span>
@@ -94,7 +105,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         <Link
           href="/juego/pasaporte"
           title="Tus Paúntos: suben con cada lección, partida y día que entras"
-          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-4 py-2 tabular-nums ring-1 ring-white/10 hover:bg-white/10"
+          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10"
         >
           <span aria-hidden>⭐</span> {xp.toLocaleString("es-ES")}
           <span className="text-white/60">Paúntos</span>
@@ -102,7 +113,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         <Link
           href="/juego/tienda"
           title="Tus monedas: gástalas en la tienda"
-          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-4 py-2 tabular-nums ring-1 ring-white/10 hover:bg-white/10"
+          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10"
         >
           <Coin size={16} /> {coins.toLocaleString("es-ES")}
           <span className="sr-only">monedas</span>

@@ -55,7 +55,7 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
           </div>
           {post.title && <h1 className="mt-4 text-2xl font-bold leading-tight">{post.title}</h1>}
           {post.body && <div className="prose-lesson mt-3" dangerouslySetInnerHTML={{ __html: post.body }} />}
-          <div className="mt-5 flex items-center gap-4 border-t border-line pt-3">
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3">
             <LikeButton kind="post" id={post.id} count={post.likes} liked={!!post.liked} own={post.user_id === user.id} />
             <span className="text-[15px] text-mute">
               {post.comments} {post.comments === 1 ? "comentario" : "comentarios"}

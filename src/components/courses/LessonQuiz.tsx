@@ -172,7 +172,7 @@ export default function LessonQuiz({
       <section ref={top} id="test" className={`${box} scroll-mt-24`}>
         <div className="flex flex-wrap items-center gap-4">
           <div className="text-4xl">🧠</div>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 max-sm:basis-full">
             <h3 className="text-lg font-bold">
               {done ? "Test de la lección" : "Test para completar la lección"}
             </h3>
@@ -191,7 +191,7 @@ export default function LessonQuiz({
           <button
             onClick={restart}
             disabled={left > 0}
-            className="rounded-lg bg-[#0071e3] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-50"
+            className="rounded-lg bg-[#0071e3] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-50 max-sm:min-h-13 max-sm:w-full max-sm:rounded-full"
           >
             {left > 0 ? `Repítelo en ${leftLabel}` : previous ? "Repetir test" : "Empezar test"}
           </button>

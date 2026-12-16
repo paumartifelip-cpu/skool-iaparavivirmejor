@@ -47,7 +47,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 
       {r && r.courses.length > 0 && (
         <Section title="Cursos">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {r.courses.map((c) => (
               <Link key={c.id} href={`/classroom/${c.id}`} className="flex gap-3 rounded-2xl border border-line bg-white p-3 hover:shadow-sm">
                 <Cover src={c.cover} title={c.title} size="xs" className="h-16 w-24 shrink-0 rounded-md" />
@@ -95,7 +95,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 
       {r && r.members.length > 0 && (
         <Section title="Miembros">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {r.members.map((m) => (
               <Link key={m.id} prefetch={false} href={`/members/${m.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 hover:shadow-sm">
                 <Avatar user={m} size={44} level={levelFor(m.points)} link={false} />

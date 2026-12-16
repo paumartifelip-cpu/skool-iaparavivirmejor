@@ -31,7 +31,7 @@ export default function Modal({
       >
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-[22px] font-semibold">{title}</h2>
-          <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full bg-black/[.05] text-xl leading-none text-ink-2 hover:bg-black/10" aria-label="Cerrar">
+          <button onClick={onClose} className="ml-3 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-black/[.05] text-xl leading-none text-ink-2 hover:bg-black/10" aria-label="Cerrar">
             ×
           </button>
         </div>

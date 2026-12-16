@@ -80,7 +80,7 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
             <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-[#22c55e] align-middle shadow-[0_0_10px_#22c55e]" />
             En línea ahora
           </h2>
-          <div className="-mx-5 mt-3 overflow-x-auto px-5 pb-3 pt-3 [scrollbar-width:none]">
+          <div className="-mx-4 mt-3 overflow-x-auto px-4 pb-3 pt-3 [scrollbar-width:none]">
             <div className="flex w-max gap-6">
               {online.map((m) => (
                 <Link key={m.id} prefetch={false} href={`/members/${m.id}`} onMouseEnter={() => hover(m)} onFocus={() => hover(m)} className="group w-[84px] text-center">
@@ -125,7 +125,7 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
         {shown.length === 0 ? (
           <p className="mt-8 rounded-[22px] bg-white p-10 text-center text-mute ring-1 ring-black/5">No hay nadie con esa búsqueda.</p>
         ) : (
-          <ul className="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {shown.map((m) => (
               <MemberTile key={m.id} m={m} on={m.id === focus?.id} isAdmin={isAdmin} isMe={m.id === meId} onHover={() => hover(m)} />
             ))}
@@ -148,7 +148,7 @@ function Showcase({ m, isMe, isAdmin }: { m: MemberView; isMe: boolean; isAdmin:
         <span className="absolute inset-0 bg-[radial-gradient(circle_at_78%_40%,#cfe3ff,#eef4ff_55%,#ffffff)]" />
       )}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,.96)_0%,rgba(255,255,255,.85)_50%,rgba(255,255,255,.5)_100%)]" />
-      <div className="relative grid min-h-[340px] items-center gap-8 p-8 sm:p-12 md:grid-cols-[1fr_auto]">
+      <div className="relative grid min-h-[340px] grid-cols-1 items-center gap-8 break-words p-8 max-sm:p-6 sm:p-12 md:grid-cols-[1fr_auto]">
         <div key={m.id} className="cr-rise min-w-0">
           <p className={`text-[13px] font-semibold uppercase tracking-[.22em] ${m.online ? "text-[#16a34a]" : "text-mute"}`}>
             {m.online ? "● En línea ahora" : m.seen ? `Activo ${m.seen}` : "Miembro"}
