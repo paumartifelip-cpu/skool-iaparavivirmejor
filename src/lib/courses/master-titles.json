@@ -65,7 +65,8 @@
   "95d633703ec3d175": "Finanzas personales e inversión",
   "9a18dcd21daddb08": "El proceso de venta: de la prospección al seguimiento",
   "84d278de95b4003f": "Generación de vídeo con IA mediante Kling",
-  "4d89c00ab000b7e1": "Generación y edición de imágenes con IA mediante Nano Banana"
+  "4d89c00ab000b7e1": "Generación y edición de imágenes con IA mediante Nano Banana",
+  "4090d6ed4f1be23f": "Creación multimodal con Google Omni"
  },
  "modules": {
   "2157c8e46d68b90f": "Bienvenida y funcionamiento de la comunidad",
@@ -203,7 +204,8 @@
   "3255e6cd8667c5ab": "El proceso de venta",
   "8f19b76984bb0809": "Gestión e inversión del patrimonio personal",
   "66414202ed2e0a3c": "Generación de vídeo con Kling",
-  "ad6139336c990320": "Imagen generativa con Nano Banana"
+  "ad6139336c990320": "Imagen generativa con Nano Banana",
+  "8dd53e1da7b41eec": "Vídeo generativo con Gemini Omni"
  },
  "lessons": {
   "d9914582a1415d79": "Bienvenida al programa y primeros pasos",
@@ -986,7 +988,11 @@
   "e11ab94a71ce6e9b": "Comparativa de generación de imágenes: Nano Banana 3 y ChatGPT",
   "03f41154a582c8e5": "Guía de uso de Nano Banana 3",
   "d96d5f6ffd68795e": "Modelos de Nano Banana y criterios de elección",
-  "d4679791853d1b56": "De la fotografía al vídeo con Nano Banana y Veo 3"
+  "d4679791853d1b56": "De la fotografía al vídeo con Nano Banana y Veo 3",
+  "be9fae574b9bb538": "Nuevas funciones de Google Flow con Gemini Omni 1.2 Flash",
+  "4376809de973865c": "Edición de vídeo con Google Omni",
+  "a63447ce68f74106": "Nuevas capacidades de Gemini Omni 1.2 Flash",
+  "1962550bdc37da66": "Comparativa de modelos de vídeo: Gemini Omni, Veo, Kling y Seedance"
  },
  "about": {
   "587173b6ef444d97": "Funcionamiento de la escuela y primeros pasos del programa.",
@@ -1052,6 +1058,7 @@
   "95d633703ec3d175": "Ahorro, interés compuesto, inversión a largo plazo y gestión de la deuda.",
   "9a18dcd21daddb08": "Las etapas de la venta: prospección, diagnóstico, propuesta, cierre y seguimiento.",
   "84d278de95b4003f": "Creación de escenas de vídeo con Kling: referencias, planos, sonido y edición.",
-  "4d89c00ab000b7e1": "Creación y edición de imágenes con Nano Banana y su conversión en vídeo."
+  "4d89c00ab000b7e1": "Creación y edición de imágenes con Nano Banana y su conversión en vídeo.",
+  "4090d6ed4f1be23f": "Creación y edición de vídeo con Gemini Omni y Google Flow, y comparación con otros modelos."
  }
 }
