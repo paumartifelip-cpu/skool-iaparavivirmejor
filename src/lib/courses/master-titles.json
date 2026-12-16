@@ -64,7 +64,8 @@
   "efe6a875a3de3fb0": "Fundamentos de monetización y diseño de la oferta",
   "95d633703ec3d175": "Finanzas personales e inversión",
   "9a18dcd21daddb08": "El proceso de venta: de la prospección al seguimiento",
-  "84d278de95b4003f": "Generación de vídeo con IA mediante Kling"
+  "84d278de95b4003f": "Generación de vídeo con IA mediante Kling",
+  "4d89c00ab000b7e1": "Generación y edición de imágenes con IA mediante Nano Banana"
  },
  "modules": {
   "2157c8e46d68b90f": "Bienvenida y funcionamiento de la comunidad",
@@ -201,7 +202,8 @@
   "ef1f53f2dc47512b": "Diseño y optimización de la oferta",
   "3255e6cd8667c5ab": "El proceso de venta",
   "8f19b76984bb0809": "Gestión e inversión del patrimonio personal",
-  "66414202ed2e0a3c": "Generación de vídeo con Kling"
+  "66414202ed2e0a3c": "Generación de vídeo con Kling",
+  "ad6139336c990320": "Imagen generativa con Nano Banana"
  },
  "lessons": {
   "d9914582a1415d79": "Bienvenida al programa y primeros pasos",
@@ -978,7 +980,13 @@
   "b90b6d32f1f8850d": "Deuda productiva y deuda improductiva",
   "6fe38febc13f8f7c": "Estrategias financieras y fiscales de los grandes patrimonios",
   "de38eb3ffee9a2f1": "Generación de escenas de 30 segundos con Kling 4.0",
-  "9c4d0b88c3ee9ddc": "Dirección de escenas, sonido y estilos con Kling 4.5"
+  "9c4d0b88c3ee9ddc": "Dirección de escenas, sonido y estilos con Kling 4.5",
+  "8da1c4293f42189f": "Nuevas capacidades de Nano Banana 3",
+  "c01524f5bef231e8": "Acceso gratuito a Nano Banana 3 desde Google Flow",
+  "e11ab94a71ce6e9b": "Comparativa de generación de imágenes: Nano Banana 3 y ChatGPT",
+  "03f41154a582c8e5": "Guía de uso de Nano Banana 3",
+  "d96d5f6ffd68795e": "Modelos de Nano Banana y criterios de elección",
+  "d4679791853d1b56": "De la fotografía al vídeo con Nano Banana y Veo 3"
  },
  "about": {
   "587173b6ef444d97": "Funcionamiento de la escuela y primeros pasos del programa.",
@@ -1043,6 +1051,7 @@
   "efe6a875a3de3fb0": "De la generación de ingresos a la oferta: cliente, problema, precio y pruebas.",
   "95d633703ec3d175": "Ahorro, interés compuesto, inversión a largo plazo y gestión de la deuda.",
   "9a18dcd21daddb08": "Las etapas de la venta: prospección, diagnóstico, propuesta, cierre y seguimiento.",
-  "84d278de95b4003f": "Creación de escenas de vídeo con Kling: referencias, planos, sonido y edición."
+  "84d278de95b4003f": "Creación de escenas de vídeo con Kling: referencias, planos, sonido y edición.",
+  "4d89c00ab000b7e1": "Creación y edición de imágenes con Nano Banana y su conversión en vídeo."
  }
 }
