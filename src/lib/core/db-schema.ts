@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 29;
+export const SCHEMA_VERSION = 30;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -62,6 +62,8 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS view_mode TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS tour_step INTEGER;
 UPDATE users SET tour_step = 99 WHERE tour_step IS NULL;
 ALTER TABLE users ALTER COLUMN tour_step SET DEFAULT 0;
+-- Móvil (opcional): si lo pone, en su ficha sale «Envíame un mensaje» (WhatsApp).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT;
 -- Membresía (Stripe). access: «libre» (cuentas de antes, invitaciones y las que da Pau) o «pago» (entra mientras pague).
 ALTER TABLE users ADD COLUMN IF NOT EXISTS access TEXT NOT NULL DEFAULT 'libre';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer TEXT;
@@ -737,6 +739,9 @@ CREATE TABLE IF NOT EXISTS post_shares (
 );
 CREATE INDEX IF NOT EXISTS post_shares_user ON post_shares (user_id, at);
 CREATE INDEX IF NOT EXISTS likes_author ON likes (author_id);
+-- Enlace de invitación: los de antes (12 letras al azar) se cambian por uno corto («girasol-4827»), que se crea
+-- solo cuando Pau abre Miembros. Si estaba apagado («»), sigue apagado.
+DELETE FROM app_meta WHERE key = 'invite_code' AND value <> '' AND value !~ '^[a-z]+-[0-9]{4}$';
 -- Solo puede haber un administrador (Pau): la propia base de datos rechaza un segundo.
 CREATE UNIQUE INDEX IF NOT EXISTS users_un_admin ON users (role) WHERE role = 'admin';
 -- Al pasar del rango (Bronce, Plata…) a los niveles 01–100, la última subida apuntada se borra una sola vez:

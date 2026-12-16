@@ -650,7 +650,7 @@ export default function Tour({
             <b className="text-white">«Empieza aquí»</b>. Son 4 vídeos cortos.
           </p>
           <button
-            onClick={() => finish("/inicio")}
+            onClick={() => finish(map.first)}
             className={`${primary} mt-7 w-full py-4 text-[17px]`}
             autoFocus
           >

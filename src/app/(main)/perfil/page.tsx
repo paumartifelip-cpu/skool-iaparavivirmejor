@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { listSessions, requireUser } from "@/lib/auth/auth";
-import { getMember } from "@/lib/community/social";
+import { getMember, memberPhone } from "@/lib/community/social";
 import { db } from "@/lib/core/db";
 import PageTitle from "@/components/layout/PageTitle";
 import DevicesCard from "./DevicesCard";
@@ -9,10 +9,11 @@ import ProfileForm from "./ProfileForm";
 
 export default async function PerfilPage() {
   const user = await requireUser();
-  const [m, sessions, since] = await Promise.all([
+  const [m, sessions, since, phone] = await Promise.all([
     getMember(user.id),
     listSessions(user.id),
     db.prepare("SELECT created_at, email_alerts FROM users WHERE id = ?").get(user.id) as Promise<{ created_at: string; email_alerts: number } | undefined>,
+    memberPhone(user.id),
   ]);
   const joined = since?.created_at
     ? new Date(since.created_at.replace(" ", "T") + (since.created_at.endsWith("Z") ? "" : "Z")).toLocaleDateString("es-ES", {
@@ -51,7 +52,7 @@ export default async function PerfilPage() {
         {user.role !== "admin" && <p className="mt-3 text-[13px] text-mute">¿Quieres cambiar el email? Pídeselo a Pau y te lo cambia.</p>}
       </section>
 
-      <ProfileForm profile={{ name: m!.name, bio: m!.bio, avatar: m!.avatar, location: m!.location, lat: m!.lat, lng: m!.lng }} />
+      <ProfileForm profile={{ name: m!.name, bio: m!.bio, avatar: m!.avatar, location: m!.location, lat: m!.lat, lng: m!.lng, phone }} />
       <EmailAlertsCard enabled={(since?.email_alerts ?? 1) !== 0} />
       <DevicesCard sessions={sessions} />
     </div>

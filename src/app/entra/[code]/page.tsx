@@ -7,7 +7,19 @@ import { inviteValid } from "@/lib/auth/invite";
 import { getCommunity } from "@/lib/courses/queries";
 import InviteForm from "./InviteForm";
 
-export const metadata: Metadata = { title: "Crea tu cuenta", robots: { index: false, follow: false } };
+// La tarjeta que sale al mandar el enlace por WhatsApp. Si se cambia la imagen, nombre de archivo nuevo: WhatsApp guarda la anterior.
+const CARD = {
+  title: "🎓 Tu invitación a IA para Vivir Mejor",
+  description: "Toca aquí, crea tu cuenta y entra al momento.",
+  images: [{ url: "/app/invitacion-1.jpg", width: 1200, height: 630, alt: "Tu invitación a IA para Vivir Mejor" }],
+};
+export const metadata: Metadata = {
+  title: "Crea tu cuenta",
+  description: CARD.description,
+  robots: { index: false, follow: false },
+  openGraph: { ...CARD, type: "website", siteName: "IA para Vivir Mejor", locale: "es_ES" },
+  twitter: { ...CARD, card: "summary_large_image" },
+};
 
 /** La puerta del enlace de invitación: crea tu cuenta y entras al momento (sin esperar a que Pau te acepte). */
 export default async function InvitePage({ params }: PageProps<"/entra/[code]">) {

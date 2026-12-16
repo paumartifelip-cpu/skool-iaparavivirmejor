@@ -200,6 +200,11 @@ export type Member = {
 const MEMBER_SELECT = `u.id, u.name, u.role, u.avatar, u.bio, u.location, u.lat, u.lng, u.created_at, u.last_seen_at, u.frame,
   ${xpSql("u.id")} AS points`;
 
+/** El móvil que ha puesto en su perfil, si lo ha puesto. Aparte de listMembers: así no viajan todos los móviles juntos, solo el de la ficha abierta. */
+export async function memberPhone(id: string): Promise<string | null> {
+  return ((await db.prepare("SELECT phone FROM users WHERE id = ?").get(id)) as { phone: string | null } | undefined)?.phone ?? null;
+}
+
 /** Emails de todos los miembros, solo para la pantalla de administración. */
 export async function memberEmails(): Promise<Map<string, string>> {
   const rows = await db.prepare("SELECT id, email FROM users").all() as { id: string; email: string }[];

@@ -122,7 +122,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
             <Owner />
             <H>Qué datos guardamos</H>
             <ul className="mt-3 list-disc space-y-1 pl-5">
-              <li>Los de tu cuenta: nombre, email, contraseña (guardada cifrada, nadie puede leerla) y la foto si la pones.</li>
+              <li>Los de tu cuenta: nombre, email, contraseña (guardada cifrada, nadie puede leerla) y, si los pones, la foto, la ciudad y el móvil.</li>
               <li>Lo que haces dentro: lecciones hechas, publicaciones, comentarios, Paúntos, logros, monedas y partidas del juego.</li>
               <li>Datos técnicos para la seguridad: la dirección IP al entrar o crear la cuenta, para frenar abusos.</li>
             </ul>
@@ -135,8 +135,8 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
             <P>No vendemos tus datos ni los usamos para publicidad.</P>
             <H>Quién los ve</H>
             <P>
-              Los demás miembros ven tu nombre, tu foto, tus publicaciones, tu nivel, tus logros y tu equipo del juego. Tu email solo lo ve el
-              titular.
+              Los demás miembros ven tu nombre, tu foto, tus publicaciones, tu nivel, tus logros y tu equipo del juego, y también tu ciudad y tu
+              móvil si los has puesto en tu perfil. Tu email y tus pagos solo los ve el titular.
             </P>
             <P>Para que la web funcione usamos estos proveedores, que tratan los datos por encargo nuestro:</P>
             <ul className="mt-3 list-disc space-y-1 pl-5">

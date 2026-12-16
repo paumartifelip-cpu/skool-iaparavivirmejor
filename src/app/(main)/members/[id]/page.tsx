@@ -8,7 +8,7 @@ import { getAlbum } from "@/lib/rewards/cards";
 import { db } from "@/lib/core/db";
 import { levelFor, levelName as rankLabel } from "@/lib/rewards/levels";
 import { formatDate } from "@/lib/core/site";
-import { getMember, isOnline, timeAgo } from "@/lib/community/social";
+import { getMember, isOnline, memberPhone, timeAgo } from "@/lib/community/social";
 import { ACHIEVEMENTS, earnedAchievements, streakOf } from "@/lib/rewards/achievements";
 import { TIER } from "@/lib/rewards/tiers";
 
@@ -19,7 +19,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
   if (!m) notFound();
   const level = levelFor(m.points);
   const levelName = rankLabel(level);
-  const album = await getAlbum(m.id);
+  const [album, phone] = await Promise.all([getAlbum(m.id), memberPhone(m.id)]);
   const unlocked = album.filter((c) => c.unlocked_id);
   const posts = (await db
     .prepare("SELECT id, title, created_at FROM posts WHERE user_id = ? ORDER BY created_at DESC LIMIT 5")
@@ -58,6 +58,17 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
               </div>
             )}
           </div>
+          {phone && m.id !== me.id && (
+            <a
+              href={`https://wa.me/${phone}?text=${encodeURIComponent(`¡Hola, ${m.name.split(" ")[0]}! Soy ${me.name.split(" ")[0]}, de IA para Vivir Mejor 👋`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 block rounded-full bg-[#128c4a] px-4 py-3 text-[16px] font-semibold text-white hover:bg-[#0f7a40]"
+            >
+              💬 Envíame un mensaje
+            </a>
+          )}
+          {phone && m.id === me.id && <p className="mt-5 rounded-2xl bg-page px-3 py-2 text-[13px] text-mute">Tus compañeros ven aquí el botón «💬 Envíame un mensaje».</p>}
           <div className="mt-5 grid grid-cols-3 border-t border-line pt-4">
             <Stat n={m.points} label="Paúntos" />
             <Stat n={counts.posts} label="Publicaciones" />

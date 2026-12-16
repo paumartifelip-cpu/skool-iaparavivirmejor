@@ -10,16 +10,24 @@ import { shelfRank } from "@/lib/courses/phases";
  */
 export type TourCourse = { num: number | null; title: string; description: string };
 export type TourShelf = { name: string; courses: TourCourse[] };
-export type TourMap = { main: TourShelf[]; extras: TourShelf[] };
+export type TourMap = { main: TourShelf[]; extras: TourShelf[]; /** La primera lección de la escuela: a donde lleva el final del recorrido. */ first: string };
 
 const EXTRAS = new Set(["Lunes de Skool", "Biblioteca", "Apps"]);
 
 export async function tourMap(isAdmin: boolean): Promise<TourMap> {
-  const rows = (await db
+  const [rows, first] = (await Promise.all([
+    db
     .prepare(
       "SELECT title, description, shelf, access FROM courses WHERE published = 1 ORDER BY position, created_at",
     )
-    .all()) as { title: string; description: string; shelf: string | null; access: string }[];
+    .all(),
+    db
+      .prepare(
+        `SELECT l.id, l.course_id FROM lessons l JOIN courses c ON c.id = l.course_id JOIN modules m ON m.id = l.module_id
+         WHERE l.published = 1 AND c.published = 1 AND c.access = 'open' ORDER BY c.position, c.created_at, m.position, m.id, l.position, l.id LIMIT 1`,
+      )
+      .get(),
+  ])) as [{ title: string; description: string; shelf: string | null; access: string }[], { id: string; course_id: string } | undefined];
   const shelves = new Map<string, TourCourse[]>();
   for (const r of rows) {
     if (!isAdmin && r.access === "private") continue;
@@ -32,5 +40,5 @@ export async function tourMap(isAdmin: boolean): Promise<TourMap> {
   // En el mismo orden que la vista Ilustrada (phases.ts)
   const all = [...shelves].map(([name, courses]) => ({ name, courses })).sort((a, b) => shelfRank(a.name) - shelfRank(b.name));
   const main = all.filter((s) => !EXTRAS.has(s.name));
-  return { main, extras: all.filter((s) => EXTRAS.has(s.name)) };
+  return { first: first ? `/classroom/${first.course_id}?md=${first.id}` : "/classroom", main, extras: all.filter((s) => EXTRAS.has(s.name)) };
 }

@@ -65,7 +65,7 @@ export default function InviteForm({ code, community }: { code: string; communit
           required
           minLength={8}
           maxLength={200}
-          placeholder="Elige tu contraseña (mín. 8 caracteres)"
+          placeholder="Elige una contraseña"
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -85,7 +85,7 @@ export default function InviteForm({ code, community }: { code: string; communit
           </svg>
         </button>
       </div>
-      <p className="mt-2 w-full px-2 text-[13px] text-white/45">Apúntate la contraseña: es la que usarás para entrar desde cualquier móvil u ordenador.</p>
+      <p className="mt-2 w-full px-2 text-[13px] text-white/45">Mínimo 8 letras o números. Apúntatela: es la que usarás para entrar desde cualquier móvil u ordenador.</p>
       {/* Trampa para robots: invisible para las personas */}
       <input name="web" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       {error && <p className="mt-3 text-center text-[15px] text-[#ff6961]">{error}</p>}

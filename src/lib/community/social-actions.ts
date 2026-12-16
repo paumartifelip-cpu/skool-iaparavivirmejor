@@ -1,5 +1,6 @@
 "use server";
 
+import { cleanPhone } from "@/lib/community/phone";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -313,16 +314,19 @@ async function updateProfileImpl(form: FormData) {
   await limit(user, "profile");
   const name = str(form.get("name"), 80);
   if (!name) throw new UserError("Tu nombre no puede estar vacío.");
+  const phone = cleanPhone(String(form.get("phone") ?? "").slice(0, 40));
+  if (phone === null) throw new UserError("Ese móvil no parece correcto. Si no es de España, ponlo con su prefijo (por ejemplo, +52…).");
   const lat = Number(form.get("lat"));
   const lng = Number(form.get("lng"));
   const hasPos = String(form.get("lat") ?? "") !== "" && String(form.get("lng") ?? "") !== "" && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-  await db.prepare("UPDATE users SET name = ?, bio = ?, avatar = ?, location = ?, lat = ?, lng = ? WHERE id = ?").run(
+  await db.prepare("UPDATE users SET name = ?, bio = ?, avatar = ?, location = ?, lat = ?, lng = ?, phone = ? WHERE id = ?").run(
         name,
         str(form.get("bio"), 500),
         ownImage(str(form.get("avatar"), 300)),
         str(form.get("location"), 120) || null,
         hasPos ? Math.round(lat * 100) / 100 : null,
         hasPos ? Math.round(lng * 100) / 100 : null,
+        phone || null,
         user.id
       );
   revalidatePath("/", "layout");

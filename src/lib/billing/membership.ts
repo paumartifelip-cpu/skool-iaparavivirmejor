@@ -83,7 +83,8 @@ export async function completeCheckout(sessionId: string): Promise<{ userId: str
     if (pending?.user_id) return { userId: pending.user_id, created: !!pending.created_user, fresh: false };
 
     const email = (pending?.email || cs.customer_details?.email || "").trim().toLowerCase();
-    const name = (pending?.name || cs.metadata?.name || cs.customer_details?.name || email.split("@")[0] || "Alumno").slice(0, 80);
+    // Sin nombre: «Alumno», nunca un trozo del email (el nombre lo ven los demás).
+    const name = (pending?.name || cs.metadata?.name || cs.customer_details?.name || "Alumno").slice(0, 80);
     const metaUser = cs.metadata?.user_id || null;
     let found = ((metaUser && (await db.prepare("SELECT id FROM users WHERE id = ?").get(metaUser))) ||
       (email && (await db.prepare("SELECT id FROM users WHERE email = ?").get(email)))) as { id: string } | undefined;

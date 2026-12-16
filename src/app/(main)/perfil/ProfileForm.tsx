@@ -5,9 +5,10 @@ import Avatar from "@/components/ui/Avatar";
 import MapClient from "@/components/map/MapClient";
 import { btnPrimary, inputCls } from "@/components/ui/Modal";
 import UploadButton from "@/components/ui/UploadButton";
+import { showPhone } from "@/lib/community/phone";
 import { changePassword, updateProfile } from "@/lib/core/client-actions";
 
-type Profile = { name: string; bio: string | null; avatar: string | null; location: string | null; lat: number | null; lng: number | null };
+type Profile = { name: string; bio: string | null; avatar: string | null; location: string | null; lat: number | null; lng: number | null; phone: string | null };
 
 const round = (n: number) => Math.round(n * 100) / 100; // ~1 km: ubicación aproximada
 
@@ -15,6 +16,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
   const [avatar, setAvatar] = useState(profile.avatar ?? "");
   const [name, setName] = useState(profile.name);
   const [location, setLocation] = useState(profile.location ?? "");
+  const [phone, setPhone] = useState(showPhone(profile.phone));
   const [pos, setPos] = useState(profile.lat !== null && profile.lng !== null ? { lat: profile.lat, lng: profile.lng } : null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [searching, setSearching] = useState(false);
@@ -71,6 +73,14 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-ink-2">Sobre mí</span>
           <textarea name="bio" defaultValue={profile.bio ?? ""} maxLength={500} rows={3} className={inputCls} placeholder="A qué te dedicas, qué quieres conseguir con la IA…" />
+        </label>
+
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-ink-2">Tu móvil (si quieres)</span>
+          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} className={inputCls} placeholder="612 345 678" />
+          <span className="mt-1 block text-[13px] text-mute">
+            Si lo pones, en tu ficha saldrá «Envíame un mensaje» y tus compañeros podrán escribirte por WhatsApp (verán tu número). Si lo dejas vacío, no sale nada.
+          </span>
         </label>
 
         <div id="ubicacion" className="scroll-mt-24 space-y-2">
