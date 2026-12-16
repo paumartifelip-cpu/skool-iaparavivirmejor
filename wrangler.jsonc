@@ -29,7 +29,11 @@
   // Las variables que pongas en el panel de Cloudflare (CONTACT_URL…) no se borran al subir una versión nueva.
   "keep_vars": true,
   // Remitente de los correos (dominio verificado en Resend el 14-12-2026)
-  "vars": { "RESEND_FROM": "IA para Vivir Mejor <escuela@paumartifelip.com>" },
+  // y dirección que sale en los enlaces e imágenes al compartir
+  "vars": {
+    "RESEND_FROM": "IA para Vivir Mejor <escuela@paumartifelip.com>",
+    "NEXT_PUBLIC_SITE_URL": "https://escuela.paumartifelip.com"
+  },
   // Dirección de la escuela: escuela.paumartifelip.com (Cloudflare crea solo el registro DNS).
   // La antigua escuela.paumartifelip.workers.dev sigue viva y manda a la nueva (ver next.config.ts).
   "routes": [{ "pattern": "escuela.paumartifelip.com", "custom_domain": true }],
