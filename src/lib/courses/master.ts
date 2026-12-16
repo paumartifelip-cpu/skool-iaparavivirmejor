@@ -82,7 +82,7 @@ const PLAN: ModuleDef[] = [
   {
     title: "Monetización",
     summary: "Ganar dinero con lo que sabes y con la IA, y cuidar tu foco.",
-    subjects: [{ ...op("efe6a875a3de3fb0"), full: true }, op("0ebac5164a964ba3"), op("7075847a1d5240c0"), op("1dc5ff91aa9447d2"), op("d7a796065b5e4ee7"), { ...op("95d633703ec3d175"), full: true }],
+    subjects: [{ ...op("efe6a875a3de3fb0"), full: true }, { ...op("95d633703ec3d175"), full: true }, op("0ebac5164a964ba3"), op("7075847a1d5240c0"), op("1dc5ff91aa9447d2"), op("d7a796065b5e4ee7")],
   },
   { title: "Audiovisual", summary: "Imagen, vídeo y contenido para redes con IA.", subjects: [op("89d12381368c404e"), op("f7fef6471cd94bdb"), op("8711416bb25d4d80")] },
   { title: "Ventas", summary: "Vender con IA y convertir desconocidos en clientes.", subjects: [{ ...op("9a18dcd21daddb08"), full: true }, op("fc51934250d14fb0"), op("d49c7cd7b8e14d9b"), op("b24f792ef3914652")] },
