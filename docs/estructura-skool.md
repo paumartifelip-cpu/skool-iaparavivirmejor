@@ -553,8 +553,8 @@ La barra superior, en este orden: **Comunidad · Cursos · Calendario · Miembro
 - **Estructura:** 1 bloques, 48 lecciones.
 
 ### Lunes de Skool › Lunes de Skool
-- 00. BLOQUES: Tu camino paso a paso en Skool — *Lunes de Skool › Lunes de Skool*
-- 01. Bienvenida y Novedades Skool — *Lunes de Skool › Lunes de Skool*
+- 00. BLOQUES: Tu camino paso a paso — *Lunes de Skool › Lunes de Skool*
+- 01. Bienvenida y Novedades — *Lunes de Skool › Lunes de Skool*
 - 02. Diseña tu libertad profesional — *Lunes de Skool › Lunes de Skool*
 - 03. Crea tu equipo de empleados — *Lunes de Skool › Lunes de Skool*
 - 04. Dominando Notebook LM — *Lunes de Skool › Lunes de Skool*
@@ -836,8 +836,8 @@ La barra superior, en este orden: **Comunidad · Cursos · Calendario · Miembro
 - 06. Bienvenido, Ia vs Programadores — *El Gran Baúl › Podcast: Los amigos de Pau*
 
 ### El Gran Baúl › Lunes de Skool
-- 00. BLOQUES: Tu camino paso a paso en Skool — *El Gran Baúl › Lunes de Skool*
-- 01. Bienvenida y Novedades Skool — *El Gran Baúl › Lunes de Skool*
+- 00. BLOQUES: Tu camino paso a paso — *El Gran Baúl › Lunes de Skool*
+- 01. Bienvenida y Novedades — *El Gran Baúl › Lunes de Skool*
 - 02. Diseña tu libertad profesional — *El Gran Baúl › Lunes de Skool*
 - 03. Crea tu equipo de empleados — *El Gran Baúl › Lunes de Skool*
 - 04. Dominando Notebook LM — *El Gran Baúl › Lunes de Skool*
