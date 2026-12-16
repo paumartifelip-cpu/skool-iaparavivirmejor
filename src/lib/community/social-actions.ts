@@ -375,15 +375,17 @@ async function resetMemberPasswordImpl(userId: string): Promise<string> {
   return temp;
 }
 
+/** Solo hay un administrador, Pau: aquí se puede quitar el permiso, nunca darlo (y la base de datos tampoco deja que haya dos). */
 async function setRoleImpl(userId: string, role: "admin" | "member") {
   const me = await requireAdmin();
-  if (userId === me.id) throw new UserError("No puedes cambiar tu propio rol.");
+  if (typeof userId !== "string" || userId === me.id) throw new UserError("No puedes cambiar tu propio rol.");
+  if (role !== "member") throw new UserError("En la escuela solo hay un administrador.");
   const target = await db.prepare("SELECT email FROM users WHERE id = ?").get(userId) as { email: string } | undefined;
   if (!target) throw new UserError("Ese miembro ya no existe.");
-  await db.prepare("UPDATE users SET role = ? WHERE id = ?").run(role === "admin" ? "admin" : "member", userId);
-  // Al quitar permisos, se cierran sus sesiones para que vuelva a entrar ya como miembro.
-  if (role !== "admin") await db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
-  if (target) await audit(me.id, role === "admin" ? "hacer-admin" : "quitar-admin", target.email);
+  await db.prepare("UPDATE users SET role = 'member' WHERE id = ?").run(userId);
+  // Se cierran sus sesiones para que vuelva a entrar ya como miembro.
+  await db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+  await audit(me.id, "quitar-admin", target.email);
   revalidatePath("/members");
 }
 

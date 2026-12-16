@@ -231,12 +231,11 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
           </button>
           {menu && (
             <div className="absolute right-0 top-10 z-20 w-52 rounded-xl border border-line bg-white py-2 text-left shadow-lg" onMouseLeave={() => setMenu(false)}>
-              <button
-                className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
-                onClick={() => (setMenu(false), run(() => setRole(m.id, m.role === "admin" ? "member" : "admin")))}
-              >
-                {m.role === "admin" ? "Quitar de admin" : "Hacer admin"}
-              </button>
+              {m.role === "admin" && (
+                <button className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page" onClick={() => (setMenu(false), run(() => setRole(m.id, "member")))}>
+                  Quitar de admin
+                </button>
+              )}
               {m.role !== "admin" && m.pay && (
                 <button
                   className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"

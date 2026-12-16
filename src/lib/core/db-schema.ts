@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 28;
+export const SCHEMA_VERSION = 29;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -737,6 +737,8 @@ CREATE TABLE IF NOT EXISTS post_shares (
 );
 CREATE INDEX IF NOT EXISTS post_shares_user ON post_shares (user_id, at);
 CREATE INDEX IF NOT EXISTS likes_author ON likes (author_id);
+-- Solo puede haber un administrador (Pau): la propia base de datos rechaza un segundo.
+CREATE UNIQUE INDEX IF NOT EXISTS users_un_admin ON users (role) WHERE role = 'admin';
 -- Al pasar del rango (Bronce, Plata…) a los niveles 01–100, la última subida apuntada se borra una sola vez:
 -- así nadie ve una celebración falsa por el cambio de escala.
 DO $$ BEGIN
