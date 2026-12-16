@@ -166,7 +166,7 @@ export default function InstallApp({ quiet = false }: { quiet?: boolean }) {
           className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-20 flex items-center gap-3 rounded-[22px] bg-white p-3 text-ink shadow-[0_12px_40px_-8px_rgba(0,0,0,.35)] ring-1 ring-black/[.06] md:hidden"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/app/icono-192.png" alt="" className="h-12 w-12 shrink-0 rounded-[13px]" />
+          <img src="/app/logo-192.png" alt="" className="h-12 w-12 shrink-0 rounded-[13px]" />
           <p className="min-w-0 flex-1 text-[14px] font-semibold leading-tight">Instala la app de la escuela</p>
           <button type="button" onClick={install} className="min-h-11 shrink-0 rounded-full bg-[#0071e3] px-4 text-[14px] font-semibold text-white">
             Instalar
@@ -188,7 +188,7 @@ export default function InstallApp({ quiet = false }: { quiet?: boolean }) {
           >
             <div className="flex items-center gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/app/icono-192.png" alt="" className="h-[68px] w-[68px] shrink-0 rounded-[17px] shadow-[0_8px_24px_-8px_rgba(0,0,0,.4)]" />
+              <img src="/app/logo-192.png" alt="" className="h-[68px] w-[68px] shrink-0 rounded-[17px] shadow-[0_8px_24px_-8px_rgba(0,0,0,.4)]" />
               <h2 className="text-[26px] font-bold leading-tight">La escuela en tu móvil</h2>
             </div>
             <p className="mt-4 text-[16px] leading-snug text-ink-2">Se abre desde tu pantalla de inicio, a pantalla completa. Es gratis y casi no ocupa.</p>

@@ -44,12 +44,8 @@ export default function ConsoleBackdrop({
 
       <header className="relative z-10 flex items-center justify-between gap-4 px-6 py-5 sm:px-10 sm:py-7">
         <Link href="/" className="flex min-w-0 items-center gap-3">
-          <span
-            aria-hidden
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(150deg,#2b8cff,#0a4fd6_55%,#6a2bf0)] text-[15px] font-bold tracking-[-0.04em] text-white shadow-[0_6px_20px_-6px_rgba(10,114,239,.8)] ring-1 ring-white/20"
-          >
-            IA
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/app/logo-192.png" alt="" className="h-11 w-11 shrink-0 rounded-xl ring-1 ring-white/20" />
           <span className="truncate text-[16px] font-semibold text-white/85">{name}</span>
         </Link>
         <div className="flex shrink-0 items-center gap-5">

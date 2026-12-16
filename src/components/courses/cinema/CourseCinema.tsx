@@ -216,7 +216,8 @@ function Hero({ course, pct }: { course: Course; pct: number }) {
 
       <div className="relative flex flex-col justify-end gap-3 px-6 pb-14 pt-1 md:absolute md:inset-y-0 md:left-0 md:max-w-[min(60%,760px)] md:gap-4 md:px-10 md:pb-24 lg:px-14">
         <span className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.3em] text-[#f8d481]">
-          <span className="grid h-5 w-5 place-items-center rounded bg-[#f8d481] text-[11px] tracking-normal text-black">IA</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/app/logo-192.png" alt="" className="h-7 w-7 rounded-md ring-1 ring-white/20" />
           Serie original de la escuela
         </span>
         <h1 className="line-clamp-3 break-words text-3xl font-black uppercase leading-[0.95] tracking-wide drop-shadow-lg md:text-4xl lg:text-5xl xl:text-6xl">{course.title}</h1>

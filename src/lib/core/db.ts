@@ -329,7 +329,7 @@ async function seed() {
   if (!(await db.prepare("SELECT 1 FROM community WHERE id = 1").get())) {
     await db
       .prepare("INSERT INTO community (id, name, avatar, description) VALUES (1, ?, ?, ?)")
-      .run("IA para Vivir Mejor (by Pau)", "/seed/avatar.png", "La comunidad para aprender a usar la IA y vivir mejor.");
+      .run("IA para Vivir Mejor (by Pau)", "/seed/logo-escuela.webp", "La comunidad para aprender a usar la IA y vivir mejor.");
   }
 
   if (!(await db.prepare("SELECT 1 FROM users WHERE role = 'admin'").get())) {

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 /** La escuela como app instalable (PWA): nombre, icono y accesos rápidos al mantener pulsado el icono. */
 export default function manifest(): MetadataRoute.Manifest {
-  const icon = (n: number) => ({ src: `/app/icono-${n}.png`, sizes: `${n}x${n}`, type: "image/png" });
+  const icon = (n: number, name = "logo") => ({ src: `/app/${name}-${n}.png`, sizes: `${n}x${n}`, type: "image/png" });
   const shortcut = (name: string, url: string) => ({ name, url, icons: [icon(192)] });
   return {
     id: "/inicio",
@@ -14,15 +14,15 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/inicio",
     scope: "/",
     display: "standalone",
-    background_color: "#f5f5f7",
+    background_color: "#060f2b",
     theme_color: "#ffffff",
     categories: ["education"],
     icons: [
       { ...icon(192), purpose: "any" },
       { ...icon(512), purpose: "any" },
-      // Android lo recorta en círculo o en gota: la cara está en el centro, así que no se corta
-      { ...icon(192), purpose: "maskable" },
-      { ...icon(512), purpose: "maskable" },
+      // Android lo recorta en círculo o en gota: esta versión lleva más margen para que no se corte el birrete
+      { ...icon(192, "logo-borde"), purpose: "maskable" },
+      { ...icon(512, "logo-borde"), purpose: "maskable" },
     ],
     shortcuts: [shortcut("Mis cursos", "/classroom"), shortcut("Comunidad", "/community"), shortcut("Calendario", "/calendar"), shortcut("Jugar", "/juego")],
   };

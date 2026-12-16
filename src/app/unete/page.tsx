@@ -13,7 +13,7 @@ import { excerpt } from "@/lib/core/text";
 export async function generateMetadata(): Promise<Metadata> {
   const c = await getCommunity();
   const description = c.description || excerpt(c.about_html, 160);
-  return { title: c.name, description, openGraph: { title: c.name, description, images: c.about_media?.startsWith("/media/public/") ? [c.about_media] : undefined } };
+  return { title: c.name, description, openGraph: { title: c.name, description, images: c.about_media?.startsWith("/media/public/") ? [c.about_media] : ["/opengraph-image.png"] } };
 }
 
 /** Portada para quien no ha entrado: como la pantalla de inicio de una consola (lo que se edita en «Acerca de»). */
