@@ -412,6 +412,9 @@ function useRect(selector: string | null) {
   return selector ? rect : null;
 }
 
+/** El botón que abre cada pantalla del juego, con el nombre que se lee en él. */
+const GAME_PARTS: Record<string, string> = { "/juego": "Jugar", "/juego/personajes": "Mis personajes", "/juego/tienda": "Tienda" };
+
 const primary =
   "ps-sel rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] hover:bg-[rgb(229,229,234)]";
 const card =
@@ -433,13 +436,18 @@ export default function Tour({
   const tabs = studyMode ? TABS.filter((t) => !GAME_TABS.has(t.href)) : TABS;
   const n = tabs.length;
   const [step, setStepState] = useState(Math.min(Math.max(0, start), n + 1));
-  const [page, setPage] = useState(0);
+  // En qué parte de la pestaña está: su sitio en la lista COMPLETA (allPages), que no cambia.
+  // Si se contara en la lista sin las partes que faltan, el número bailaría al pasar de una pantalla a otra.
+  const [at, setAt] = useState(0);
+  // Partes que no están en su pantalla (por ejemplo, sin «siguiente paso» porque ya los has hecho todos): no se enseñan
+  const [missing, setMissing] = useState<string[]>([]);
   const [, startSave] = useTransition();
   const [closed, setClosed] = useState(false);
 
   function setStep(s: number) {
     setStepState(s);
-    setPage(0);
+    setAt(0);
+    setMissing([]);
     startSave(() => saveTourStep(s));
   }
 
@@ -468,21 +476,31 @@ export default function Tour({
           }),
         ]
       : info(tab.href, studyMode);
-  // Lo que no está en la página (por ejemplo, sin «siguiente paso» porque ya los has hecho todos) no se enseña
-  const [missing, setMissing] = useState<string[]>([]);
+  const pages = allPages.filter((x) => !x.spot || !missing.includes(x.spot));
+  const p = allPages[at];
+  const page = pages.indexOf(p);
+  const nextAt = allPages.findIndex((x, i) => i > at && pages.includes(x));
+  const prevAt = allPages.findLastIndex((x, i) => i < at && pages.includes(x));
+  // Se mira qué partes hay en la pantalla abierta. Lo ya sabido de las otras pantallas se conserva.
   const spotKey = allPages
-    .filter((x) => !x.path || x.path === pathname)
-    .map((x) => x.spot ?? "")
+    .filter((x) => x.spot && (!x.path || x.path === pathname))
+    .map((x) => x.spot)
     .join("|");
   useEffect(() => {
     if (!here || !spotKey) return;
-    const t = setTimeout(() => {
-      setMissing(spotKey.split("|").filter((sel) => sel && !document.querySelector(sel)));
-    }, 500);
-    return () => clearTimeout(t);
+    const spots = spotKey.split("|");
+    let looks = 0;
+    const t = setInterval(() => {
+      const gone = spots.filter((sel) => !document.querySelector(sel));
+      // Si no está ninguna, la pantalla aún está cargando: se le da tiempo
+      if (gone.length === spots.length && ++looks < 12) return;
+      setMissing((prev) => {
+        const now = [...prev.filter((sel) => !spots.includes(sel)), ...gone];
+        return now.length === prev.length && now.every((sel) => prev.includes(sel)) ? prev : now;
+      });
+    }, 400);
+    return () => clearInterval(t);
   }, [here, spotKey]);
-  const pages = allPages.filter((x) => !x.spot || !missing.includes(x.spot));
-  const p = pages[page];
   // Si esta parte está en otra pantalla (Mis personajes, Tienda), primero se ilumina su botón y el alumno lo toca
   const away = !!(here && p?.path && pathname !== p.path);
   const tapRect = useRect(away ? `[data-tour-sub="${p!.path}"]` : null);
@@ -493,7 +511,7 @@ export default function Tour({
   useEffect(() => {
     if (!here || !tab) return;
     // Al empezar Cursos, o para tocar el botón de otra pantalla del juego (está arriba): arriba del todo
-    if ((tab.href === "/classroom" && page === 0) || away) {
+    if ((tab.href === "/classroom" && at === 0) || away) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -505,7 +523,7 @@ export default function Tour({
     const head = window.innerWidth < 768 ? 76 : 124;
     if (pathname === "/juego" && top >= head && top < window.innerHeight * 0.4) return;
     window.scrollTo({ top: top + window.scrollY - head, behavior: "smooth" });
-  }, [here, tab, page, shelfSel, away, pathname]);
+  }, [here, tab, at, shelfSel, away, pathname]);
 
   // Al llegar a la pestaña: un «clac»
   useEffect(() => {
@@ -542,9 +560,26 @@ export default function Tour({
 
   function next() {
     sounds.tick();
-    if (page < pages.length - 1) setPage(page + 1);
+    if (nextAt >= 0) setAt(nextAt);
     else setStep(step + 1);
   }
+
+  function back() {
+    sounds.tick();
+    if (prevAt >= 0) setAt(prevAt);
+    else setStep(step - 1);
+  }
+
+  // Si ha llegado a una parte que no está en esta pantalla, se pasa sola a la siguiente
+  const skipPart = here && !!p && page < 0;
+  useEffect(() => {
+    if (!skipPart) return;
+    const t = setTimeout(() => {
+      if (nextAt >= 0) setAt(nextAt);
+      else if (prevAt >= 0) setAt(prevAt);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [skipPart, nextAt, prevAt]);
 
   if (closed) return null;
 
@@ -752,7 +787,7 @@ export default function Tour({
       <div className="fixed inset-0 z-[80]" onClick={() => sounds.tick()}>
         {tapRect ? (
           <button
-            aria-label={`Abrir ${p.title}`}
+            aria-label={`Abrir ${GAME_PARTS[p.path!] ?? p.title}`}
             onClick={(e) => {
               e.stopPropagation();
               go();
@@ -769,27 +804,24 @@ export default function Tour({
           <div className="absolute inset-0 bg-[#05070f]/75" />
         )}
         <div
-          key={`${step}-${page}`}
+          key={`${step}-${at}`}
           className={`${card} absolute p-5`}
           style={{ width: w, left, top: tapRect ? tapRect.bottom + 20 : "35%" }}
           onClick={(e) => e.stopPropagation()}
         >
           <span className="text-[12px] font-semibold uppercase tracking-[.14em] text-[#64b5ff]">{tab.label}</span>
           <p className="mt-2 text-[21px] font-semibold leading-snug">
-            Ahora, <span className="text-[#64b5ff]">{p.title}</span>.
+            Ahora, <span className="text-[#64b5ff]">{GAME_PARTS[p.path!] ?? p.title}</span>.
           </p>
           <p className="mt-1 text-[16px] text-white/70">Tócalo tú {tapRect ? "arriba ☝️" : ""}</p>
           {!tapRect && (
             <button onClick={go} className={`${primary} mt-4 w-full`}>
-              Ir a {p.title} →
+              Ir a {GAME_PARTS[p.path!] ?? p.title} →
             </button>
           )}
           <div className="mt-4 flex items-center justify-between text-[13px]">
             <button
-              onClick={() => {
-                sounds.tick();
-                if (page > 0) setPage(page - 1);
-              }}
+              onClick={back}
               className="text-white/50 hover:text-white"
             >
               ‹ Atrás
@@ -822,7 +854,7 @@ export default function Tour({
           height: Math.max(60, Math.min(shelfRect.height + 20, limit - Math.max(6, shelfRect.top - 10))),
         }
       : null;
-    const last = page === pages.length - 1;
+    const last = nextAt < 0;
     return (
       <>
         <div className="fixed inset-0 z-[79]" onClick={() => sounds.tick()}>
@@ -842,7 +874,7 @@ export default function Tour({
           )}
         </div>
         <div
-          key={`${step}-${page}`}
+          key={`${step}-${at}`}
           className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-[80] flex ${camino ? "max-h-[60vh]" : "max-h-[44vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[400px] md:max-h-[70vh]`}
         >
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-1 pt-4 md:px-6 md:pt-5">
@@ -909,11 +941,7 @@ export default function Tour({
           <div className="shrink-0 border-t border-white/[.07] px-5 pb-3 pt-3 md:px-6">
             <div className="flex items-center gap-3">
               <button
-                onClick={() => {
-                  sounds.tick();
-                  if (page > 0) setPage(page - 1);
-                  else setStep(step - 1);
-                }}
+                onClick={back}
                 className="ps-sel rounded-full px-4 py-3 text-[15px] text-white/60 ring-1 ring-white/15 hover:text-white"
               >
                 ‹
@@ -923,7 +951,7 @@ export default function Tour({
                   ? step === n
                     ? "Terminar →"
                     : `Siguiente: ${tabs[step].label} →`
-                  : `Siguiente: ${pages[page + 1].title} ${tab.href === "/juego" ? "→" : "↓"}`}
+                  : `Siguiente: ${allPages[nextAt].title} ${tab.href === "/juego" ? "→" : "↓"}`}
               </button>
             </div>
             <button
@@ -944,7 +972,7 @@ export default function Tour({
   const path = map.main.filter((sh) => sh.name === "Bienvenida" || sh.name === "El camino").flatMap((sh) => sh.courses);
   return (
     <div
-      key={`${step}-${page}`}
+      key={`${step}-${at}`}
       className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-[80] flex ${isRoute || isMap ? "max-h-[76vh]" : "max-h-[64vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[430px] md:max-h-[80vh]`}
     >
       {/* El texto se desplaza dentro; los botones de abajo siempre se ven */}
@@ -1066,17 +1094,13 @@ export default function Tour({
       <div className="shrink-0 border-t border-white/[.07] px-5 pb-3 pt-3 md:px-6">
         <div className="flex items-center gap-3">
           <button
-            onClick={() => {
-              sounds.tick();
-              if (page > 0) setPage(page - 1);
-              else setStep(step - 1);
-            }}
+            onClick={back}
             className="ps-sel rounded-full px-4 py-3 text-[15px] text-white/60 ring-1 ring-white/15 hover:text-white"
           >
             ‹
           </button>
           <button onClick={next} className={`${primary} flex-1`}>
-            {page < pages.length - 1
+            {nextAt >= 0
               ? "Seguir →"
               : step === n
                 ? "Terminar →"
