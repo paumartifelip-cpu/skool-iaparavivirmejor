@@ -114,7 +114,7 @@ export default async function Header({ user, studyMode = false }: { user: User; 
                 <div className="h-10 flex-1 rounded-full bg-black/[.05]" />
               }
             >
-              <SearchBox />
+              <SearchBox who={`${user.role}:${studyMode ? "master" : "aventura"}`} />
             </Suspense>
           </div>
           <span className="flex-1 md:hidden" />

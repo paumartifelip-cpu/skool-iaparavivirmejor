@@ -62,6 +62,13 @@ await check("Los archivos privados piden sesión", async () => {
   expect(r.status === 401, `status ${r.status}`);
 });
 
+await check("El buscador pide sesión", async () => {
+  for (const path of ["/api/buscar", "/api/buscar?q=gemini"]) {
+    const r = await get(path);
+    expect(r.status === 401, `${path}: status ${r.status}`);
+  }
+});
+
 await check("No se puede salir de la carpeta de archivos (../)", async () => {
   const r = await get("/media/public/..%2f..%2fapp.db");
   expect(r.status === 404 || r.status === 400, `status ${r.status}`);

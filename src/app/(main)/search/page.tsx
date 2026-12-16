@@ -1,26 +1,24 @@
 import { Suspense } from "react";
 import SearchBox from "@/components/layout/SearchBox";
 import Link from "next/link";
-import Avatar from "@/components/ui/Avatar";
 import { requireUser } from "@/lib/auth/auth";
-import { levelFor } from "@/lib/rewards/levels";
-import { search, timeAgo } from "@/lib/community/social";
-import { excerpt } from "@/lib/core/text";
+import { isStudyMode } from "@/lib/courses/view";
+import { searchAll } from "@/lib/search/data";
 import PageTitle from "@/components/layout/PageTitle";
-import Cover from "@/components/ui/Cover";
+import SearchRow from "@/components/layout/SearchParts";
 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   const user = await requireUser();
   const raw = (await searchParams).q;
   const q = (typeof raw === "string" ? raw : "").trim().slice(0, 100);
-  const r = q.length >= 2 ? await search(q, user.role === "admin") : null;
-  const total = r ? r.posts.length + r.courses.length + r.lessons.length + r.members.length : 0;
+  const master = await isStudyMode();
+  const hits = q.length >= 2 ? await searchAll({ isAdmin: user.role === "admin", master }, q) : [];
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex md:hidden">
         <Suspense fallback={<div className="h-10 flex-1 rounded-full bg-black/[.05]" />}>
-          <SearchBox />
+          <SearchBox who={`${user.role}:${master ? "master" : "aventura"}`} autoFocus={!q} />
         </Suspense>
       </div>
       <PageTitle
@@ -28,7 +26,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         title={
           q ? (
             <>
-              Resultados para «{q}» <span className="font-normal text-mute">({total})</span>
+              Resultados para «{q}» <span className="font-normal text-mute">({hits.length})</span>
             </>
           ) : (
             "¿Qué buscas?"
@@ -42,81 +40,20 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           <p className="mt-1 text-[14px] text-white/60">La pregunta exacta… esa la vas descubriendo en cada clase. 🐬 No te olvides la toalla.</p>
         </div>
       )}
-      {!r && <p className="text-mute">Escribe al menos 2 letras en el buscador de arriba.</p>}
-      {r && total === 0 && !/^42$/.test(q) && <p className="text-mute">No hay nada con «{q}». Prueba con otra palabra.</p>}
+      {q.length < 2 && <p className="text-mute">Escribe al menos 2 letras en el buscador de arriba. Da igual si no pones tildes o te equivocas en una letra.</p>}
+      {q.length >= 2 && hits.length === 0 && !/^42$/.test(q) && <p className="text-mute">No hay nada con «{q}». Prueba con otra palabra.</p>}
 
-      {r && r.courses.length > 0 && (
-        <Section title="Cursos">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {r.courses.map((c) => (
-              <Link key={c.id} href={`/classroom/${c.id}`} className="flex gap-3 rounded-2xl border border-line bg-white p-3 hover:shadow-sm">
-                <Cover src={c.cover} title={c.title} size="xs" className="h-16 w-24 shrink-0 rounded-md" />
-                <div className="min-w-0">
-                  <div className="truncate font-bold">{c.title}</div>
-                  <div className="line-clamp-2 text-[13px] text-mute">{c.description}</div>
-                </div>
+      {hits.length > 0 && (
+        <ul className="rounded-3xl border border-line bg-white p-2">
+          {hits.map((h) => (
+            <li key={h.item.h}>
+              <Link href={h.item.h} prefetch={false} className="block rounded-2xl px-2 py-2.5 hover:bg-page">
+                <SearchRow item={h.item} words={h.w} text={h.text} />
               </Link>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {r && r.lessons.length > 0 && (
-        <Section title="Lecciones">
-          <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
-            {r.lessons.map((l) => (
-              <li key={l.id}>
-                <Link href={`/classroom/${l.course_id}?md=${l.id}`} className="block px-4 py-3 hover:bg-page">
-                  <div className="font-medium">{l.title}</div>
-                  <div className="text-[13px] text-mute">{l.course_title}</div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-
-      {r && r.posts.length > 0 && (
-        <Section title="Publicaciones">
-          <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
-            {r.posts.map((p) => (
-              <li key={p.id}>
-                <Link prefetch={false} href={`/community/${p.id}`} className="block px-4 py-3 hover:bg-page">
-                  <div className="font-medium">{p.title}</div>
-                  <div className="line-clamp-1 text-[13px] text-mute">
-                    {p.user_name} · {timeAgo(p.created_at)} · {excerpt(p.body, 120)}
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-
-      {r && r.members.length > 0 && (
-        <Section title="Miembros">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {r.members.map((m) => (
-              <Link key={m.id} prefetch={false} href={`/members/${m.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 hover:shadow-sm">
-                <Avatar user={m} size={44} level={levelFor(m.points)} link={false} />
-                <div className="min-w-0">
-                  <div className="font-bold">{m.name}</div>
-                  {m.bio && <div className="truncate text-[13px] text-mute">{m.bio}</div>}
-                </div>
-              </Link>
-            ))}
-          </div>
-        </Section>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section>
-      <h2 className="mb-2 text-[13px] font-bold uppercase tracking-wide text-mute">{title}</h2>
-      {children}
-    </section>
   );
 }
