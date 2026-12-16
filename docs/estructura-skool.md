@@ -19,7 +19,7 @@ Eres **Atlas**, el asistente de la comunidad de Skool «IA para Vivir Mejor (by 
 
 ---
 
-Resumen: 51 cursos en el Classroom (el último es solo un aviso) y unas 534 lecciones únicas, sin contar las copias que aparecen en dos sitios.
+Resumen: 51 cursos en el Classroom (el último es solo un aviso) y unas 534 lecciones únicas, sin contar las copias que aparecen en dos sitios. Aparte, la escuela nueva tiene 10 lecciones más en el bloque «Avanzado» del curso 04, que de momento no están en Skool.
 
 ## Índice de cursos (con enlace)
 
@@ -335,7 +335,7 @@ La barra superior, en este orden: **Comunidad · Cursos · Calendario · Miembro
 - **Enlace:** https://www.skool.com/iaparavivirmejor/classroom/0a7370bd
 - **Descripción en Skool:** Aprende a usar la IA que te hará superpoderoso en creación y automatización.
 - **De qué trata:** El catálogo de herramientas de I-A organizado por lo que quieres hacer («Quiero crear imágenes», «Quiero crear vídeos», etc.): imágenes, vídeo, podcast, presentaciones, canciones, agentes, automatizaciones, edición de vídeo, apps, webs, Google Workspace, desarrollo de software con Antigravity y Codex. Si buscas una herramienta concreta, empieza por aquí.
-- **Estructura:** 23 bloques, 76 lecciones.
+- **Estructura:** 24 bloques, 86 lecciones (23 bloques y 76 lecciones en Skool; el bloque «Avanzado», con 10 lecciones, de momento solo está en la escuela nueva).
 
 ### 04 - EL LABORATORIO CREATIVO › Quiero crear imágenes
 - Crea imágenes con Nanobanana — *04 - EL LABORATORIO CREATIVO › Quiero crear imágenes*
@@ -458,6 +458,20 @@ La barra superior, en este orden: **Comunidad · Cursos · Calendario · Miembro
 ### 04 - EL LABORATORIO CREATIVO › Claude Sin Fraude
 - Claude sin Fraude 01 — *04 - EL LABORATORIO CREATIVO › Claude Sin Fraude*
 - Claude sin Fraude 02 — *04 - EL LABORATORIO CREATIVO › Claude Sin Fraude*
+
+### 04 - EL LABORATORIO CREATIVO › Avanzado
+> De momento, este bloque («La Empresa Invisible») solo está en la escuela nueva, no en Skool.
+
+- 01. Eres tu peor empleado — *04 - EL LABORATORIO CREATIVO › Avanzado*
+- 02. El manual de la casa — *04 - EL LABORATORIO CREATIVO › Avanzado*
+- 03. Tu primera contratación — *04 - EL LABORATORIO CREATIVO › Avanzado*
+- 04. Formación en un día — *04 - EL LABORATORIO CREATIVO › Avanzado*
+- 05. Las llaves de la oficina — *04 - EL LABORATORIO CREATIVO › Avanzado*
+- 06. El turno de noche — *04 - EL LABORATORIO CREATIVO › Avanzado*
+- 07. La cadena de montaje — *04 - EL LABORATORIO CREATIVO › Avanzado*
+- 08. El empleado que factura — *04 - EL LABORATORIO CREATIVO › Avanzado*
+- 09. La fábrica — *04 - EL LABORATORIO CREATIVO › Avanzado*
+- 10. La reunión de los lunes — *04 - EL LABORATORIO CREATIVO › Avanzado*
 
 ---
 

@@ -114,7 +114,9 @@ export async function getCourseTree(courseId: string, isAdmin: boolean): Promise
       )
       .all(courseId) as Promise<Lesson[]>,
   ]);
-  return modules.map((m) => ({ ...m, lessons: lessons.filter((l) => l.module_id === m.id) }));
+  const tree = modules.map((m) => ({ ...m, lessons: lessons.filter((l) => l.module_id === m.id) }));
+  // Un bloque con todas sus lecciones en borrador no se enseña vacío a los alumnos
+  return isAdmin ? tree : tree.filter((m) => m.lessons.length);
 }
 
 export async function getCompletedLessonIds(userId: string, courseId: string): Promise<string[]> {
