@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { whatsappLink } from "@/lib/community/whatsapp";
 
 const btn = "flex items-center justify-center gap-2 rounded-full border border-line bg-white px-3 py-2.5 text-sm font-medium hover:bg-page";
 
@@ -9,7 +10,7 @@ export default function ShareButtons({ url, text }: { url: string; text: string 
   const u = encodeURIComponent(url);
   const t = encodeURIComponent(text);
   const links = [
-    { label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, color: "#25D366" },
+    { label: "WhatsApp", href: whatsappLink(`${text} ${url}`), color: "#25D366" },
     { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`, color: "#0A66C2" },
     { label: "X", href: `https://twitter.com/intent/tweet?text=${t}&url=${u}`, color: "#000" },
     { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${u}`, color: "#1877F2" },

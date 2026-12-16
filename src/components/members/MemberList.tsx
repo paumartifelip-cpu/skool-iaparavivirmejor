@@ -6,6 +6,7 @@ import Avatar from "@/components/ui/Avatar";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
 import { addMember, memberLoginLink, removeMember, resetMemberPassword, setMemberAccess, setRole } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
+import { whatsappLink } from "@/lib/community/whatsapp";
 
 export type MemberView = {
   id: string;
@@ -305,7 +306,7 @@ function LoginLink({ name, token, onClose }: { name: string; token: string; onCl
           <button className={btnGhost} onClick={() => (navigator.clipboard.writeText(text), setCopied(true))}>
             {copied ? "Copiado ✓" : "Copiar"}
           </button>
-          <a className={btnGhost} href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
+          <a className={btnGhost} href={whatsappLink(text)} target="_blank" rel="noreferrer">
             Enviar por WhatsApp
           </a>
           <button className={btnPrimary} onClick={onClose}>

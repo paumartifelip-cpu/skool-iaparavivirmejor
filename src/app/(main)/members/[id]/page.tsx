@@ -11,6 +11,7 @@ import { formatDate } from "@/lib/core/site";
 import { getMember, isOnline, memberPhone, timeAgo } from "@/lib/community/social";
 import { ACHIEVEMENTS, earnedAchievements, streakOf } from "@/lib/rewards/achievements";
 import { TIER } from "@/lib/rewards/tiers";
+import { whatsappLink } from "@/lib/community/whatsapp";
 
 export default async function MemberPage({ params }: PageProps<"/members/[id]">) {
   const { id } = await params;
@@ -60,7 +61,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
           </div>
           {phone && m.id !== me.id && (
             <a
-              href={`https://wa.me/${phone}?text=${encodeURIComponent(`¡Hola, ${m.name.split(" ")[0]}! Soy ${me.name.split(" ")[0]}, de IA para Vivir Mejor 👋`)}`}
+              href={whatsappLink(`¡Hola, ${m.name.split(" ")[0]}! Soy ${me.name.split(" ")[0]}, de IA para Vivir Mejor.`, phone)}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-5 block rounded-full bg-[#128c4a] px-4 py-3 text-[16px] font-semibold text-white hover:bg-[#0f7a40]"

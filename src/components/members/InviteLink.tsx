@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { changeInvite } from "@/lib/auth/invite-actions";
 import { isActionFailure } from "@/lib/core/errors";
+import { whatsappLink } from "@/lib/community/whatsapp";
 
 const noop = () => () => {};
 const when = (sql: string) => new Date(sql.replace(" ", "T") + (/[zZ+]/.test(sql) ? "" : "Z")).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
@@ -17,7 +18,7 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
   const [pending, start] = useTransition();
   const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
   const url = code ? `${origin}/invitacion/${code}` : "";
-  const message = `¡Hola! 👋 Ya tienes tu sitio en la nueva escuela IA para Vivir Mejor 🎓\nToca el enlace, crea tu cuenta y entra:\n${url}`;
+  const message = `¡Hola! Ya tienes tu sitio en la nueva escuela IA para Vivir Mejor.\nToca el enlace, crea tu cuenta y entra:\n${url}`;
 
   function change(on: boolean) {
     setError(null);
@@ -53,7 +54,7 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
               {copied ? "Copiado ✓" : "Copiar enlace"}
             </button>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+              href={whatsappLink(message)}
               target="_blank"
               rel="noreferrer"
               className="rounded-full bg-[#25d366] px-4 py-2 text-[14px] font-semibold text-white hover:brightness-105"
