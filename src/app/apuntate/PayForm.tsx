@@ -12,6 +12,13 @@ const DRAFT = "apuntate";
 const field =
   "w-full rounded-2xl bg-white/[.07] px-5 py-4 text-[17px] text-white placeholder-white/40 outline-none ring-1 ring-white/15 transition focus:ring-2 focus:ring-[#0a72ef]";
 
+/** Lleva a la casilla que falta: el botón de pagar está siempre a la vista, y esa casilla puede quedar lejos. */
+function goTo(field: string) {
+  const el = document.querySelector<HTMLInputElement>(`form input[name="${field}"]`);
+  el?.focus({ preventScroll: true });
+  el?.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
 /**
  * Hazte alumno: plan, nombre, email y contraseña, y a pagar a Stripe. Al volver pagado ya está dentro.
  * Pensado para gente con poca práctica: pocos campos, textos claros y el email repetido en grande para revisarlo.
@@ -43,11 +50,11 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
     f.set("plan", plan);
     // Avisos claros en vez de los del navegador («Aumenta la longitud del texto…»)
     const mail = email.trim().replace(/\s+/g, "");
-    if (!name.trim()) return { error: "Escribe tu nombre." };
-    if (!/^[^@]+@[^@]+\.[^@]+$/.test(mail)) return { error: "Revisa tu email: le falta algo (por ejemplo, la @ o el «.com»)." };
-    if (check.stop()) return null; // email que parece mal escrito: se lo preguntamos antes de seguir
-    if (password.length < 8) return { error: `La contraseña necesita al menos 8 letras o números (ahora tiene ${password.length}).` };
-    if (!ok) return { error: "Marca la casilla de las condiciones para poder seguir." };
+    if (!name.trim()) return goTo("name"), { error: "Escribe tu nombre." };
+    if (!/^[^@]+@[^@]+\.[^@]+$/.test(mail)) return goTo("email"), { error: "Revisa tu email: le falta algo (por ejemplo, la @ o el «.com»)." };
+    if (check.stop()) return goTo("email"), null; // email que parece mal escrito: se lo preguntamos antes de seguir
+    if (password.length < 8) return goTo("password"), { error: `La contraseña necesita al menos 8 letras o números (ahora tiene ${password.length}).` };
+    if (!ok) return goTo("acepto"), { error: "Marca la casilla de las condiciones para poder seguir." };
     sessionStorage.setItem(DRAFT, JSON.stringify({ name, email: mail, plan }));
     const r = await startCheckout(prev, f);
     if ("url" in r) window.location.assign(r.url);
@@ -70,17 +77,30 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
         startTransition(() => action(f));
       }}
       noValidate
-      className="mx-auto w-full max-w-[560px]">
-      <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.03em] sm:text-[42px]">Hazte alumno</h1>
-      <p className="mt-2 text-[17px] leading-snug text-white/70">Cursos, clases en directo y comunidad. Cancelas cuando quieras, en dos clics.</p>
+      className="mx-auto grid w-full max-w-[460px] gap-x-12 gap-y-5 lg:max-w-[1040px] lg:grid-cols-[1fr_460px] lg:gap-y-6">
+      <div className="lg:self-center">
+        <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.03em] lg:text-[52px]">Hazte alumno</h1>
+        <p className="mt-1 text-[16px] leading-snug text-white/70 lg:mt-3 lg:text-[19px]">Cursos, clases en directo y comunidad.</p>
+        {cancelled && (
+          <p className="mt-4 rounded-2xl bg-white/[.08] px-4 py-3 text-[15px] text-white/85 ring-1 ring-white/15">
+            No se ha hecho ningún cobro. Puedes volver a intentarlo cuando quieras.
+          </p>
+        )}
+      </div>
 
-      {/* La garantía, en grande: lo importante es que nadie tenga miedo de probar. Lo mismo dicen las condiciones (/legal/condiciones). */}
-      <section aria-label="Garantía de 7 días" className="mt-6 rounded-[28px] bg-[#34c759]/[.14] p-6 ring-2 ring-[#34c759]/60 sm:p-7">
-        <p className="text-[15px] font-semibold text-[#7ee29a]">🛡️ Garantía de 7 días</p>
-        <h2 className="mt-2 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[34px]">Pruébalo 7 días. Si no te gusta, te devolvemos todo el dinero.</h2>
-        <p className="mt-3 text-[18px] leading-snug text-white/85">Solo tienes que decírnoslo en esos 7 días, por el motivo que sea.</p>
-        <ul className="mt-4 grid gap-2 text-[18px] font-semibold">
-          {["Todo el dinero, hasta el último céntimo", "Sin preguntas", "Sin complicaciones"].map((t) => (
+      <div className="lg:self-end">
+        <PlanPicker plans={plans} value={plan} onChange={setPlan} compact />
+      </div>
+
+      {/* La garantía, clara pero sin empujar el pago hacia abajo. Lo mismo dicen las condiciones (/legal/condiciones). */}
+      <section aria-label="Garantía de 7 días" className="rounded-3xl bg-[#34c759]/[.14] p-5 ring-2 ring-[#34c759]/60 lg:self-start lg:p-8">
+        <p className="hidden text-[16px] font-semibold text-[#7ee29a] lg:block">🛡️ Garantía de 7 días</p>
+        <h2 className="text-[23px] font-bold leading-[1.15] tracking-[-0.02em] lg:mt-3 lg:text-[36px] lg:leading-[1.1]">
+          <span className="lg:hidden">🛡️ </span>Pruébalo 7 días. Si no te gusta, te devolvemos todo el dinero.
+        </h2>
+        <p className="mt-2 text-[16px] font-medium leading-snug text-[#7ee29a] lg:hidden">Sin preguntas. Sin complicaciones.</p>
+        <ul className="mt-5 hidden gap-3 text-[19px] font-semibold lg:grid">
+          {["Todo el dinero, hasta el último céntimo", "Sin preguntas", "Sin complicaciones: nos lo dices y ya está"].map((t) => (
             <li key={t} className="flex items-start gap-3">
               <span aria-hidden className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#34c759] text-[14px] font-bold text-[#04210d]">✓</span>
               {t}
@@ -89,16 +109,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
         </ul>
       </section>
 
-      {cancelled && (
-        <p className="mt-5 rounded-2xl bg-white/[.08] px-4 py-3 text-[15px] text-white/85 ring-1 ring-white/15">
-          No se ha hecho ningún cobro. Puedes volver a intentarlo cuando quieras.
-        </p>
-      )}
-
-      <p className="mb-3 mt-7 text-[15px] font-semibold text-white/80">1. Elige cómo pagar</p>
-      <PlanPicker plans={plans} value={plan} onChange={setPlan} />
-
-      <p className="mb-3 mt-7 text-[15px] font-semibold text-white/80">2. Tus datos para entrar</p>
+      <div className="min-w-0">
       <div className="grid gap-3">
         <input name="name" required autoComplete="name" placeholder="Tu nombre" value={name} onChange={(e) => setName(e.target.value)} className={field} />
         <EmailField value={email} onChange={setEmail} check={check} className={field} />
@@ -123,9 +134,9 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
           </button>
         </div>
       </div>
-      <p className="mt-1 px-2 text-[13px] text-white/45">Mínimo 8 letras o números. Apúntatela: es la que usarás para entrar desde cualquier móvil u ordenador.</p>
+      <p className="mt-1 px-2 text-[13px] text-white/45">Mínimo 8 letras o números. Apúntatela: la usarás para entrar.</p>
 
-      <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl bg-white/[.05] p-4 text-[14px] leading-snug text-white/75 ring-1 ring-white/10">
+      <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl bg-white/[.05] p-4 text-[14px] leading-snug text-white/75 ring-1 ring-white/10">
         <input type="checkbox" name="acepto" required checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#0a72ef]" />
         <span>
           Acepto las <Link href="/legal/condiciones" target="_blank" className="underline hover:text-white">condiciones</Link> y la{" "}
@@ -137,35 +148,51 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
       {/* Trampa para robots: invisible para las personas */}
       <input name="web" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
-      {error && (
-        <div role="alert" className="mt-4 rounded-2xl bg-[#ff453a]/15 px-4 py-3 text-[15px] text-[#ffb4ae] ring-1 ring-[#ff453a]/30">
-          {error.error}
-          {error.login && (
-            <Link
-              href="/login"
-              onClick={() => sessionStorage.setItem("login_email", email.trim().toLowerCase())}
-              className="ml-2 font-semibold text-white underline"
-            >
-              Entrar ›
-            </Link>
-          )}
-        </div>
-      )}
-
-      <button
-        disabled={going}
-        className="ps-sel ps-big mt-6 w-full rounded-full bg-[#0a72ef] py-4 text-[18px] font-semibold text-white transition hover:bg-[#1a82ff] disabled:opacity-70"
-      >
-        {going ? "Abriendo el pago seguro…" : `Ir a pagar ${chosen ? money(chosen.amount, chosen.currency) : ""} ›`}
-      </button>
-      <p className="mt-4 text-center text-[17px] font-semibold text-[#7ee29a]">🛡️ 7 días para probarlo. Si no te gusta, te devolvemos todo el dinero.</p>
-      <p className="mt-2 text-center text-[13px] text-white/50">🔒 Pago seguro con Stripe · Tarjeta, Apple Pay o Google Pay</p>
-      <p className="mt-6 text-center text-[15px] text-white/60">
+      <p className="mt-4 text-center text-[13px] text-white/50">🔒 Pago seguro con Stripe · Tarjeta, Apple Pay o Google Pay</p>
+      <p className="mt-2 text-center text-[15px] text-white/60">
         ¿Ya eres alumno?{" "}
         <Link href="/login" className="font-semibold text-[#64b5ff] hover:underline">
           Entra aquí
         </Link>
       </p>
+      </div>
+
+      {/* Pagar, siempre a la vista: se queda pegado abajo mientras se baja por el formulario. Si falta algo, avisa aquí mismo y lleva a esa casilla. */}
+      <div className="sticky bottom-0 z-20 -mx-5 bg-[#070a17] px-5 pb-[max(.85rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_30px_-12px_#070a17] lg:col-start-2 lg:mx-0 lg:rounded-t-3xl lg:px-0">
+        {error && (
+          <div role="alert" className="mb-3 rounded-2xl bg-[#4a1512] px-4 py-3 text-[15px] text-[#ffb4ae] ring-1 ring-[#ff453a]/40">
+            {error.error}
+            {error.login && (
+              <Link
+                href="/login"
+                onClick={() => sessionStorage.setItem("login_email", email.trim().toLowerCase())}
+                className="ml-2 font-semibold text-white underline"
+              >
+                Entrar ›
+              </Link>
+            )}
+          </div>
+        )}
+        <button
+          disabled={going}
+          className="ps-sel ps-big w-full rounded-full bg-[#0a72ef] py-4 text-[18px] font-semibold text-white transition hover:bg-[#1a82ff] disabled:opacity-70"
+        >
+          {going ? (
+            "Abriendo el pago seguro…"
+          ) : (
+            <>
+              Pagar{" "}
+              {chosen && (
+                <span key={plan} className="price-in">
+                  {money(chosen.amount, chosen.currency)} al {plan === "anual" ? "año" : "mes"}
+                </span>
+              )}{" "}
+              ›
+            </>
+          )}
+        </button>
+        <p className="mt-2 text-center text-[14px] font-semibold text-[#7ee29a]">Si no te gusta, te devolvemos todo</p>
+      </div>
     </form>
   );
 }

@@ -23,7 +23,7 @@ export default function ConsoleBackdrop({
 }) {
   const full = cover === "full";
   return (
-    <div className="game-dark relative flex min-h-screen flex-col overflow-hidden bg-[#070a17]">
+    <div className="game-dark relative flex min-h-screen flex-col overflow-clip bg-[#070a17]">
       <EntrySounds />
       {/* Pared de portadas (una sola imagen ligera, generada con scripts/entrada-portadas.mjs) */}
       <div aria-hidden className="entry-wall pointer-events-none absolute inset-0">

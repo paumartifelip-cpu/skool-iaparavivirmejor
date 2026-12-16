@@ -431,6 +431,19 @@ body:has([data-cine]) header [class~="bg-white"] {
 /* Tarjetas que van una al lado de otra (planes de pago): se marcan sin crecer, así el borde azul de una
    nunca se monta encima de la de al lado */
 .ps-sel.ps-flat:hover, .ps-sel.ps-flat:focus-visible, .ps-sel.ps-flat[data-on="true"] { transform: none; outline-offset: 3px; }
+/* Planes de pago: el elegido crece de golpe y el otro se encoge y se apaga. Muy elástico, como motion graphics:
+   exponencial de entrada y salida, coge impulso hacia atrás, se pasa un poco y se asienta. Crece hacia su
+   lado de fuera, para no montarse encima del otro. */
+.plan-card { transition: transform 0.7s cubic-bezier(0.72, -0.5, 0.2, 1.9), opacity 0.5s cubic-bezier(0.87, 0, 0.13, 1), filter 0.5s; transform: scale(0.86); opacity: 0.42; filter: saturate(0.6); }
+.plan-card[data-on="true"] { transform: scale(1.06); opacity: 1; filter: none; z-index: 1; }
+.plan-card:not([data-on="true"]):hover { opacity: 0.75; }
+.plan-card > .ps-sel:not([data-on="true"]):hover { outline-color: transparent; box-shadow: none; }
+/* La marca ✓ del plan elegido y el precio del botón de pagar saltan al cambiar */
+@keyframes plan-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes price-in { from { opacity: 0; transform: translateY(0.5em); } }
+.plan-pop { animation: plan-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both; }
+.price-in { display: inline-block; animation: price-in 0.55s cubic-bezier(0.34, 1.8, 0.5, 1) 0.15s both; }
+@media (prefers-reduced-motion: reduce) { .plan-card { transition: none; } .plan-pop, .price-in { animation: none; } }
 /* Entrada (portada, login, pago): cada pantalla aparece con un «clac» suave en vez de saltar de golpe */
 @keyframes entry-in { from { opacity: 0; transform: translateY(14px); } }
 .entry-in { animation: entry-in 0.45s cubic-bezier(0.87, 0, 0.13, 1) both; }
