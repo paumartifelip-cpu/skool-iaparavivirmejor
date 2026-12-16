@@ -63,7 +63,8 @@
   "ad1e89cc3bfeba3b": "Gemini: interfaz, funciones y configuración",
   "efe6a875a3de3fb0": "Fundamentos de monetización y diseño de la oferta",
   "95d633703ec3d175": "Finanzas personales e inversión",
-  "9a18dcd21daddb08": "El proceso de venta: de la prospección al seguimiento"
+  "9a18dcd21daddb08": "El proceso de venta: de la prospección al seguimiento",
+  "84d278de95b4003f": "Generación de vídeo con IA mediante Kling"
  },
  "modules": {
   "2157c8e46d68b90f": "Bienvenida y funcionamiento de la comunidad",
@@ -199,7 +200,8 @@
   "66b3f45062edfd69": "Identificación del cliente y del problema",
   "ef1f53f2dc47512b": "Diseño y optimización de la oferta",
   "3255e6cd8667c5ab": "El proceso de venta",
-  "8f19b76984bb0809": "Gestión e inversión del patrimonio personal"
+  "8f19b76984bb0809": "Gestión e inversión del patrimonio personal",
+  "66414202ed2e0a3c": "Generación de vídeo con Kling"
  },
  "lessons": {
   "d9914582a1415d79": "Bienvenida al programa y primeros pasos",
@@ -974,7 +976,9 @@
   "d2d19dfdfa76011f": "El interés compuesto",
   "ad6b99d26ecb6c6b": "Inversión en acciones frente a fondos indexados",
   "b90b6d32f1f8850d": "Deuda productiva y deuda improductiva",
-  "6fe38febc13f8f7c": "Estrategias financieras y fiscales de los grandes patrimonios"
+  "6fe38febc13f8f7c": "Estrategias financieras y fiscales de los grandes patrimonios",
+  "de38eb3ffee9a2f1": "Generación de escenas de 30 segundos con Kling 4.0",
+  "9c4d0b88c3ee9ddc": "Dirección de escenas, sonido y estilos con Kling 4.5"
  },
  "about": {
   "587173b6ef444d97": "Funcionamiento de la escuela y primeros pasos del programa.",
@@ -1038,6 +1042,7 @@
   "ad1e89cc3bfeba3b": "Estudio de cada función de Gemini: para qué sirve y cuándo conviene usarla.",
   "efe6a875a3de3fb0": "De la generación de ingresos a la oferta: cliente, problema, precio y pruebas.",
   "95d633703ec3d175": "Ahorro, interés compuesto, inversión a largo plazo y gestión de la deuda.",
-  "9a18dcd21daddb08": "Las etapas de la venta: prospección, diagnóstico, propuesta, cierre y seguimiento."
+  "9a18dcd21daddb08": "Las etapas de la venta: prospección, diagnóstico, propuesta, cierre y seguimiento.",
+  "84d278de95b4003f": "Creación de escenas de vídeo con Kling: referencias, planos, sonido y edición."
  }
 }
