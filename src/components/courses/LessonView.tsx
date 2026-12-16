@@ -43,7 +43,8 @@ export default function LessonView({
   const q = "";
   return (
     <article>
-      <div className="mb-6 flex items-start justify-between gap-4">
+      {/* En el móvil los botones van debajo del título: en la misma fila no caben y se salían de la pantalla */}
+      <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
         {(() => {
           const m = kicker ? [lesson.title, kicker, lesson.title] : modern ? /^(.{0,24}?\d+)\s*[—–:\-]\s+(.+)$/.exec(lesson.title) : null;
           return m ? (
@@ -52,10 +53,10 @@ export default function LessonView({
               <h2 className="mt-1 text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#202124] sm:text-[34px]">{m[2]}</h2>
             </div>
           ) : (
-            <h2 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[34px]">{lesson.title}</h2>
+            <h2 className="min-w-0 max-w-full break-words text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[34px]">{lesson.title}</h2>
           );
         })()}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap">
           {isAdmin && (
             <Link
               href={`${base}?md=${lesson.id}&edit=1`}

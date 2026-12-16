@@ -37,7 +37,9 @@ button:active:not(:disabled) { transform: scale(0.98); }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 8px; }
 
 /* Texto de las lecciones (HTML del editor) */
-.prose-lesson { font-size: 17px; line-height: 1.7; color: var(--color-ink); }
+/* Los enlaces largos se parten: si no, ensanchan toda la página en el móvil (en las tablas, solo si hace falta) */
+.prose-lesson { font-size: 17px; line-height: 1.7; color: var(--color-ink); overflow-wrap: anywhere; }
+.prose-lesson table { overflow-wrap: break-word; }
 .prose-lesson > * + * { margin-top: 0.8em; }
 .prose-lesson h1 { font-size: 1.6em; font-weight: 700; }
 .prose-lesson h2 { font-size: 1.35em; font-weight: 700; }
