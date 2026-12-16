@@ -59,6 +59,8 @@ export default function RichTextEditor({
   placeholder?: string;
 }) {
   const [more, setMore] = useState(false);
+  // En el móvil los botones de formato van plegados debajo: lo primero es escribir
+  const [tools, setTools] = useState(false);
   const area = useRef<HTMLDivElement>(null);
   const hidden = useRef<HTMLInputElement>(null);
   const imgInput = useRef<HTMLInputElement>(null);
@@ -142,12 +144,23 @@ export default function RichTextEditor({
   }
 
   return (
-    <div className={bare ? "" : "overflow-hidden rounded-lg border border-line focus-within:border-ink-2"}>
+    <div className={bare ? "" : "overflow-hidden rounded-lg border border-line focus-within:border-ink-2 max-sm:flex max-sm:flex-col max-sm:rounded-xl"}>
+      {!bare && (
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setTools((x) => !x)}
+          aria-expanded={tools}
+          className="order-1 min-h-12 border-t border-line bg-page px-4 text-left text-[15px] font-medium text-ink-2 sm:hidden"
+        >
+          📷 Foto, vídeo o negrita {tools ? "▴" : "▾"}
+        </button>
+      )}
       <div
         role="toolbar"
         aria-label="Formato del texto"
         className={`flex flex-wrap items-center gap-1 px-2 py-1.5 ${
-          bare ? "sticky top-[72px] z-[5] rounded-[12px] border border-[#e3e3e3] bg-white/95 shadow-[0_1px_3px_rgba(0,0,0,.06)] backdrop-blur" : "border-b border-line bg-page"
+          bare ? "sticky top-[72px] z-[5] rounded-[12px] border border-[#e3e3e3] bg-white/95 shadow-[0_1px_3px_rgba(0,0,0,.06)] backdrop-blur" : `border-b border-line bg-page max-sm:order-2 max-sm:border-b-0 ${tools ? "" : "max-sm:hidden"}`
         }`}
       >
         {(bare ? [LESSON_FIRST, ...BASIC] : BASIC).map((c: Cmd) => (
@@ -157,7 +170,7 @@ export default function RichTextEditor({
             title={c.title}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => run(c)}
-            className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14px] font-medium text-[#3c4043] hover:bg-[#e8eaed] hover:text-[#202124]"
+            className="flex h-9 max-sm:h-12 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14px] font-medium text-[#3c4043] hover:bg-[#e8eaed] hover:text-[#202124]"
           >
             <span className="grid w-[18px] place-items-center">{c.icon}</span>
             {c.label}
@@ -168,7 +181,7 @@ export default function RichTextEditor({
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setMore((m) => !m)}
-            className="h-9 whitespace-nowrap rounded-full px-3 text-[14px] font-medium text-[#1a73e8] hover:bg-[#e8f0fe]"
+            className="h-9 max-sm:h-12 whitespace-nowrap rounded-full px-3 text-[14px] font-medium text-[#1a73e8] hover:bg-[#e8f0fe]"
           >
             {more ? "Menos opciones ▴" : "Más opciones ▾"}
           </button>
@@ -180,7 +193,7 @@ export default function RichTextEditor({
             title={c.title}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => run(c)}
-            className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14px] font-medium text-[#3c4043] hover:bg-[#e8eaed] hover:text-[#202124]"
+            className="flex h-9 max-sm:h-12 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14px] font-medium text-[#3c4043] hover:bg-[#e8eaed] hover:text-[#202124]"
           >
             <span className="grid w-[18px] place-items-center">{c.icon}</span>
             {c.label}
@@ -214,7 +227,7 @@ export default function RichTextEditor({
             void insertImages(files);
           }
         }}
-        className={`prose-lesson min-h-[200px] outline-none ${bare ? "rounded-lg px-1 py-4 hover:bg-page/60 focus:bg-transparent" : "p-4"}`}
+        className={`prose-lesson min-h-[200px] outline-none ${bare ? "rounded-lg px-1 py-4 hover:bg-page/60 focus:bg-transparent" : "p-4 max-sm:min-h-[110px]"}`}
       />
     </div>
   );

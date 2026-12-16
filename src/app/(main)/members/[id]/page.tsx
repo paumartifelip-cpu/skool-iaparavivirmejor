@@ -36,10 +36,13 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
   const streak = (await streakOf(m.id)).current;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-4">
+      <Link href="/members" className="-mb-4 -mt-2 inline-flex min-h-12 items-center text-[15px] font-semibold text-[#0060c7] sm:hidden">
+        ‹ Miembros
+      </Link>
       <PageTitle eyebrow="Miembro" title={m.name} />
-      <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-        <aside className="h-fit rounded-2xl border border-line bg-white p-6 text-center">
+      <div className="grid gap-6 max-sm:gap-4 lg:grid-cols-[300px_1fr]">
+        <aside className="h-fit rounded-2xl border border-line bg-white p-6 max-sm:p-4 text-center">
           <div className="flex justify-center">
             <Avatar user={m} size={128} level={level} online={online} link={false} />
           </div>
@@ -51,7 +54,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
             ) : (
               m.last_seen_at && <div>Activo {timeAgo(m.last_seen_at)}</div>
             )}
-            <div>Se unió el {formatDate(m.created_at)}</div>
+            <div className="max-sm:hidden">Se unió el {formatDate(m.created_at)}</div>
             {m.location && <div>📍 {m.location}</div>}
             {streak > 0 && (
               <div className="font-medium text-[#e8590c]">
@@ -64,7 +67,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
               href={whatsappLink(`¡Hola, ${m.name.split(" ")[0]}! Soy ${me.name.split(" ")[0]}, de IA para Vivir Mejor.`, phone)}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 block rounded-full bg-[#128c4a] px-4 py-3 text-[16px] font-semibold text-white hover:bg-[#0f7a40]"
+              className="mt-5 block rounded-full bg-[#128c4a] px-4 py-3 max-sm:py-3.5 text-[16px] font-semibold text-white hover:bg-[#0f7a40]"
             >
               💬 Envíame un mensaje
             </a>
@@ -76,14 +79,14 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
             <Stat n={unlocked.length} label="Cromos" />
           </div>
           {m.id === me.id && (
-            <Link href="/perfil" className="mt-5 block rounded-full border border-line py-2.5 text-[15px] font-medium hover:bg-page">
+            <Link href="/perfil" className="mt-5 block rounded-full border border-line py-2.5 max-sm:py-3.5 text-[15px] font-medium hover:bg-page">
               Editar mi perfil
             </Link>
           )}
         </aside>
 
-        <div className="min-w-0 space-y-6">
-          <section className="rounded-2xl border border-line bg-white p-6">
+        <div className="min-w-0 space-y-6 max-sm:space-y-4">
+          <section className="rounded-2xl border border-line bg-white p-6 max-sm:p-4">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-bold">
                 Logros{" "}
@@ -92,7 +95,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
                 </span>
               </h2>
               {m.id === me.id && (
-                <Link href="/juego/objetivos/logros" className="text-[15px] font-medium text-[#0071e3] hover:underline">
+                <Link href="/juego/objetivos/logros" className="text-[15px] font-medium text-[#0071e3] hover:underline max-sm:inline-flex max-sm:min-h-12 max-sm:shrink-0 max-sm:items-center">
                   Ver todos ›
                 </Link>
               )}
@@ -118,7 +121,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
             )}
           </section>
 
-          <section className="rounded-2xl border border-line bg-white p-6">
+          <section className="rounded-2xl border border-line bg-white p-6 max-sm:p-4">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold">
                 Álbum de cromos{" "}
@@ -126,8 +129,9 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
                   {unlocked.length}/{album.length}
                 </span>
               </h2>
-              <Link href={m.id === me.id ? "/album" : `/album/${m.id}`} className="text-[15px] font-medium text-[#0071e3] hover:underline">
-                Ver álbum completo ›
+              <Link href={m.id === me.id ? "/album" : `/album/${m.id}`} className="text-[15px] font-medium text-[#0071e3] hover:underline max-sm:inline-flex max-sm:min-h-12 max-sm:shrink-0 max-sm:items-center">
+                <span className="sm:hidden">Ver todo ›</span>
+                <span className="max-sm:hidden">Ver álbum completo ›</span>
               </Link>
             </div>
             {unlocked.length === 0 ? (
@@ -152,7 +156,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
             )}
           </section>
 
-          <section className="rounded-2xl border border-line bg-white p-6">
+          <section className="rounded-2xl border border-line bg-white p-6 max-sm:p-4">
             <h2 className="mb-3 text-lg font-bold">Actividad reciente</h2>
             {posts.length === 0 ? (
               <p className="text-[15px] text-mute">
@@ -163,8 +167,8 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
               <ul className="divide-y divide-line">
                 {posts.map((p) => (
                   <li key={p.id}>
-                    <Link prefetch={false} href={`/community/${p.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:underline">
-                      <span className="truncate text-[15px] font-medium">{p.title}</span>
+                    <Link prefetch={false} href={`/community/${p.id}`} className="flex items-center justify-between gap-3 py-2.5 max-sm:min-h-14 hover:underline">
+                      <span className="truncate text-[15px] font-medium max-sm:line-clamp-2 max-sm:whitespace-normal">{p.title}</span>
                       <span className="shrink-0 text-[13px] text-mute">{timeAgo(p.created_at)}</span>
                     </Link>
                   </li>

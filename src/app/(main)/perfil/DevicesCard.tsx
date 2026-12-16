@@ -45,9 +45,9 @@ export default function DevicesCard({ sessions }: { sessions: DeviceSession[] })
   }
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-6">
-      <h2 className="text-lg font-bold">Dónde tienes la sesión abierta</h2>
-      <p className="mt-1 text-[14px] text-mute">
+    <section className="rounded-2xl border border-line bg-white p-6 max-sm:p-4">
+      <h2 className="text-lg font-bold max-sm:hidden">Dónde tienes la sesión abierta</h2>
+      <p className="mt-1 text-[14px] text-mute max-sm:hidden">
         Si entras a menudo, no hace falta volver a poner la contraseña. Si ves un aparato que no es tuyo, ciérralo y cambia la contraseña.
       </p>
       <ul className="mt-4 divide-y divide-line">
@@ -61,21 +61,21 @@ export default function DevicesCard({ sessions }: { sessions: DeviceSession[] })
                 {s.device}
                 {s.current && <span className="rounded-full bg-[#e8f7ee] px-2 py-0.5 text-[12px] font-semibold text-[#15803d]">Este dispositivo</span>}
               </div>
-              <div className="text-[13px] text-mute">
+              <div className="text-[13px] text-mute max-sm:text-[16px]">
                 {s.current ? "Ahora mismo" : `Último uso ${ago(s.last_used_at)}`}
                 {day(s.created_at) && ` · entró el ${day(s.created_at)}`}
               </div>
             </div>
             {s.current ? (
               <form action={logoutAction}>
-                <button className="shrink-0 rounded-full border border-line px-3.5 py-1.5 text-[14px] hover:bg-page">Salir</button>
+                <button className="shrink-0 rounded-full border border-line px-3.5 py-1.5 max-sm:min-h-12 text-[14px] hover:bg-page">Salir</button>
               </form>
             ) : (
               <button
                 type="button"
                 disabled={!!busy}
                 onClick={() => run(s.id, () => closeDevice(s.id))}
-                className="shrink-0 rounded-full border border-line px-3.5 py-1.5 text-[14px] hover:bg-page disabled:opacity-50"
+                className="shrink-0 rounded-full border border-line px-3.5 py-1.5 max-sm:min-h-12 text-[14px] hover:bg-page disabled:opacity-50"
               >
                 {busy === s.id ? "Cerrando…" : "Cerrar"}
               </button>
@@ -88,7 +88,7 @@ export default function DevicesCard({ sessions }: { sessions: DeviceSession[] })
           type="button"
           disabled={!!busy}
           onClick={() => run("all", () => closeOtherDevices())}
-          className="mt-3 text-[14px] font-medium text-badge hover:underline disabled:opacity-50"
+          className="mt-3 max-sm:min-h-12 text-[14px] font-medium text-badge hover:underline disabled:opacity-50"
         >
           {busy === "all" ? "Cerrando…" : `Cerrar en los otros ${others} dispositivos`}
         </button>

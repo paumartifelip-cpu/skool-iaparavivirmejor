@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Avatar from "@/components/ui/Avatar";
+import Modal, { modalFoot } from "@/components/ui/Modal";
+import { useMobile } from "@/lib/core/use-mobile";
 import { levelFor } from "@/lib/rewards/levels";
 import { addComment, deleteComment } from "@/lib/core/client-actions";
 import LikeButton from "./LikeButton";
@@ -20,6 +22,9 @@ export type CommentView = {
   liked: number;
 };
 
+/** Comentarios que se ven de entrada en el móvil. */
+const FIRST = 5;
+
 export default function Comments({
   postId,
   comments,
@@ -31,19 +36,67 @@ export default function Comments({
 }) {
   const roots = comments.filter((c) => !c.parent_id);
   const replies = (id: string) => comments.filter((c) => c.parent_id === id);
+  // En el móvil se escribe en una ventana aparte, que se abre con un botón siempre a la vista encima de la barra de abajo
+  const mobile = useMobile();
+  const [writing, setWriting] = useState(false);
+  const [all, setAll] = useState(false); // móvil: de entrada, solo los primeros
+  const last = useRef<HTMLDivElement>(null);
+  // «Comentar», desde la lista de publicaciones, trae aquí con la ventana ya abierta
+  useEffect(() => {
+    if (window.location.hash !== "#comentar") return;
+    const t = setTimeout(() => {
+      if (!window.matchMedia("(max-width: 639px)").matches) return;
+      setWriting(true);
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+  // Al enviar, que se vea el comentario recién escrito
+  const sent = useRef(false);
+  useEffect(() => {
+    if (!sent.current) return;
+    sent.current = false;
+    last.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [roots.length]);
   return (
-    <section id="comentarios" className="space-y-5">
-      <CommentBox postId={postId} me={me} placeholder="Escribe un comentario…" />
-      {roots.map((c) => (
-        <div key={c.id}>
+    <section id="comentarios" className="space-y-5 max-sm:pb-14">
+      <h2 className="text-[18px] font-bold sm:hidden">
+        {comments.length === 0 ? "Aún no hay comentarios" : `${comments.length} ${comments.length === 1 ? "comentario" : "comentarios"}`}
+      </h2>
+      <div id="comentar" className="scroll-mt-24 max-sm:hidden">
+        <CommentBox postId={postId} me={me} placeholder="Escribe un comentario…" />
+      </div>
+      <div className="!my-0 fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+67px)] z-20 border-t border-black/[.06] bg-white/95 px-4 py-2 sm:hidden">
+        <button type="button" onClick={() => setWriting(true)} className="min-h-14 w-full rounded-full bg-[#0071e3] text-[18px] font-semibold text-white">
+          💬 Escribir un comentario
+        </button>
+      </div>
+      {mobile && writing && (
+        <CommentSheet
+          postId={postId}
+          title="Tu comentario"
+          onClose={() => setWriting(false)}
+          onSent={() => {
+            sent.current = true;
+            setAll(true);
+          }}
+        />
+      )}
+      {roots.map((c, i) => (
+        <div key={c.id} className={i >= FIRST && !all ? "max-sm:hidden" : undefined} ref={c === roots[roots.length - 1] ? last : undefined}>
           <CommentItem c={c} postId={postId} me={me} />
-          <div className="ml-12 mt-3 space-y-3 border-l-2 border-line pl-4">
+          <div className="ml-12 mt-3 space-y-3 border-l-2 border-line pl-4 max-sm:ml-4 max-sm:pl-3">
             {replies(c.id).map((r) => (
               <CommentItem key={r.id} c={r} postId={postId} me={me} replyTo={c.id} />
             ))}
           </div>
         </div>
       ))}
+      {roots.length > FIRST && !all && (
+        <button type="button" onClick={() => setAll(true)} className="min-h-14 w-full rounded-full text-[17px] font-semibold ring-1 ring-line sm:hidden">
+          Ver más comentarios
+        </button>
+      )}
     </section>
   );
 }
@@ -61,6 +114,7 @@ function CommentItem({
 }) {
   const [replying, setReplying] = useState(false);
   const [, start] = useTransition();
+  const mobile = useMobile();
   return (
     <div className="flex gap-3">
       <Avatar user={{ id: c.user_id, name: c.user_name, avatar: c.user_avatar }} size={36} level={levelFor(c.user_points)} />
@@ -74,9 +128,9 @@ function CommentItem({
           </div>
           <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-snug">{c.body}</p>
         </div>
-        <div className="mt-1 flex items-center gap-3 text-[13px] text-mute">
+        <div className="mt-1 flex items-center gap-3 text-[13px] text-mute max-sm:flex-wrap max-sm:gap-x-2 max-sm:gap-y-0">
           <LikeButton kind="comment" id={c.id} count={c.likes} liked={!!c.liked} own={c.user_id === me.id} small />
-          <button onClick={() => setReplying((r) => !r)} className="hover:text-ink">
+          <button onClick={() => setReplying((r) => !r)} className="hover:text-ink max-sm:min-h-12 max-sm:px-1 max-sm:font-semibold">
             Responder
           </button>
           {(c.user_id === me.id || me.isAdmin) && (
@@ -91,13 +145,14 @@ function CommentItem({
                   }
                 })
               }
-              className="hover:text-badge"
+              className="hover:text-badge max-sm:min-h-12 max-sm:px-1"
             >
               Borrar
             </button>
           )}
         </div>
-        {replying && (
+        {replying && mobile && <CommentSheet postId={postId} parentId={replyTo ?? c.id} title={`Responder a ${c.user_name.split(" ")[0]}`} onClose={() => setReplying(false)} />}
+        {replying && !mobile && (
           <div className="mt-2">
             <CommentBox
               postId={postId}
@@ -111,6 +166,46 @@ function CommentItem({
         )}
       </div>
     </div>
+  );
+}
+
+/** Móvil: la ventana para escribir, con «Enviar» siempre a la vista encima del teclado. */
+function CommentSheet({ postId, parentId, title, onClose, onSent }: { postId: string; parentId?: string; title: string; onClose: () => void; onSent?: () => void }) {
+  const [text, setText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  function send() {
+    const body = text.trim();
+    if (!body) return;
+    setError(null);
+    start(async () => {
+      try {
+        onSent?.();
+        await addComment(postId, body, parentId);
+        onClose();
+      } catch (e) {
+        setError((e as Error).message);
+      }
+    });
+  }
+  return (
+    <Modal title={title} onClose={onClose}>
+      <textarea
+        autoFocus
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={3}
+        placeholder="Escribe aquí…"
+        aria-label={title}
+        className="block w-full resize-none rounded-2xl border border-line bg-white px-4 py-3 text-[17px] leading-snug outline-none focus:border-[#0071e3]"
+      />
+      {error && <p className="mt-2 text-[15px] text-badge">{error}</p>}
+      <div className={`mt-3 ${modalFoot}`}>
+        <button type="button" onClick={send} disabled={pending || !text.trim()} className="min-h-14 w-full rounded-full bg-[#0071e3] text-[18px] font-semibold text-white disabled:opacity-50">
+          {pending ? "Enviando…" : "Enviar"}
+        </button>
+      </div>
+    </Modal>
   );
 }
 

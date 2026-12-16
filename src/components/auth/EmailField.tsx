@@ -79,19 +79,19 @@ export default function EmailField({
             <button
               type="button"
               onClick={() => onChange(check.typo!)}
-              className="rounded-full bg-[rgb(255,255,255)] px-4 py-2 text-[14px] font-semibold text-[#0a0d1c] hover:bg-[rgb(229,229,234)]"
+              className="rounded-full bg-[rgb(255,255,255)] px-4 py-2 max-sm:min-h-12 text-[14px] font-semibold text-[#0a0d1c] hover:bg-[rgb(229,229,234)]"
             >
               Sí, corrígelo
             </button>
-            <button type="button" onClick={check.keep} className="rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/20 hover:bg-white/20">
+            <button type="button" onClick={check.keep} className="rounded-full bg-white/10 px-4 py-2 max-sm:min-h-12 text-[14px] font-semibold text-white ring-1 ring-white/20 hover:bg-white/20">
               No, el mío está bien así
             </button>
           </span>
         </div>
       ) : (
         clean.includes("@") && (
-          <p className="mt-2 px-2 text-[14px] text-white/55">
-            Entrarás con: <b className="break-all text-white/90">{clean}</b>. Revisa que esté bien escrito.
+          <p className="mt-2 px-2 text-[14px] text-white/55 max-sm:mt-1 max-sm:leading-snug">
+            Entrarás con: <b className="break-all text-white/90">{clean}</b><span className="max-sm:hidden">. Revisa que esté bien escrito.</span>
           </p>
         )
       )}

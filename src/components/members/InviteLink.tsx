@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore, useTransition } from "react";
+import { Plegable } from "@/components/game/Movil";
 import { changeInvite } from "@/lib/auth/invite-actions";
 import { isActionFailure } from "@/lib/core/errors";
 import { whatsappLink } from "@/lib/community/whatsapp";
@@ -34,8 +35,10 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
   }
 
   return (
-    <section className="mb-6 rounded-2xl border border-[#0071e3]/30 bg-[#eef5ff] p-5">
-      <h2 className="text-[17px] font-bold">🎟️ Enlace de invitación</h2>
+    <div className="mb-6 max-sm:mb-4">
+    <Plegable icon="🎟️" title="Enlace de invitación">
+    <section className="rounded-2xl border border-[#0071e3]/30 bg-[#eef5ff] p-5">
+      <h2 className="text-[17px] font-bold max-sm:hidden">🎟️ Enlace de invitación</h2>
       {code ? (
         <>
           <p className="mt-1 text-[14px] text-ink-2">
@@ -49,7 +52,7 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
                 void navigator.clipboard.writeText(url);
                 setCopied(true);
               }}
-              className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white"
+              className="rounded-full bg-ink px-4 py-2 max-sm:min-h-12 max-sm:py-3 text-[14px] font-semibold text-white"
             >
               {copied ? "Copiado ✓" : "Copiar enlace"}
             </button>
@@ -57,17 +60,17 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
               href={whatsappLink(message)}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full bg-[#25d366] px-4 py-2 text-[14px] font-semibold text-white hover:brightness-105"
+              className="rounded-full bg-[#25d366] px-4 py-2 max-sm:min-h-12 max-sm:py-3 text-[14px] font-semibold text-white hover:brightness-105"
             >
               Enviar por WhatsApp
             </a>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-mute">
             <span>¿Se ha compartido donde no debía?</span>
-            <button type="button" onClick={() => setConfirm("cambiar")} className="font-semibold text-[#0071e3] hover:underline">
+            <button type="button" onClick={() => setConfirm("cambiar")} className="max-sm:min-h-12 font-semibold text-[#0071e3] hover:underline">
               Cambiar enlace
             </button>
-            <button type="button" onClick={() => setConfirm("apagar")} className="font-semibold text-[#c00] hover:underline">
+            <button type="button" onClick={() => setConfirm("apagar")} className="max-sm:min-h-12 font-semibold text-[#c00] hover:underline">
               Apagar
             </button>
           </div>
@@ -75,7 +78,7 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
       ) : (
         <div className="mt-1 flex flex-wrap items-center gap-3">
           <p className="text-[14px] text-ink-2">Apagado: ahora solo se entra pidiendo plaza y con tu permiso.</p>
-          <button type="button" disabled={pending} onClick={() => change(true)} className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white disabled:opacity-50">
+          <button type="button" disabled={pending} onClick={() => change(true)} className="rounded-full bg-ink px-4 py-2 max-sm:min-h-12 max-sm:py-3 text-[14px] font-semibold text-white disabled:opacity-50">
             {pending ? "Creando…" : "Crear enlace"}
           </button>
         </div>
@@ -92,11 +95,11 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
               type="button"
               disabled={pending}
               onClick={() => change(confirm === "cambiar")}
-              className={`rounded-full px-4 py-1.5 text-[14px] font-semibold text-white disabled:opacity-50 ${confirm === "cambiar" ? "bg-[#0071e3]" : "bg-[#c00]"}`}
+              className={`rounded-full px-4 py-1.5 max-sm:min-h-12 text-[14px] font-semibold text-white disabled:opacity-50 ${confirm === "cambiar" ? "bg-[#0071e3]" : "bg-[#c00]"}`}
             >
               {pending ? "Un momento…" : confirm === "cambiar" ? "Sí, cambiarlo" : "Sí, apagarlo"}
             </button>
-            <button type="button" onClick={() => setConfirm(null)} className="rounded-full border border-line px-4 py-1.5 text-[14px]">
+            <button type="button" onClick={() => setConfirm(null)} className="rounded-full border border-line px-4 py-1.5 max-sm:min-h-12 text-[14px]">
               Cancelar
             </button>
           </div>
@@ -118,5 +121,7 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
         </p>
       )}
     </section>
+    </Plegable>
+    </div>
   );
 }

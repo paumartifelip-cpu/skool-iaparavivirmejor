@@ -21,10 +21,10 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
       <div className="min-w-0">
-        <Link href="/community" className="mb-4 inline-block text-[15px] text-mute hover:text-ink">
+        <Link href="/community" className="mb-4 inline-block text-[15px] text-mute hover:text-ink max-sm:-mt-2 max-sm:mb-2 max-sm:inline-flex max-sm:min-h-12 max-sm:items-center max-sm:font-semibold max-sm:text-[#0060c7]">
           ‹ Volver a la comunidad
         </Link>
-        <article className="rounded-2xl border border-line bg-white p-6">
+        <article className="rounded-2xl border border-line bg-white p-6 max-sm:p-4">
           <div className="flex items-center gap-3">
             <Avatar user={{ id: post.user_id, name: post.user_name, avatar: post.user_avatar }} size={44} level={levelFor(post.user_points)} />
             <div className="min-w-0 flex-1 text-[15px] leading-tight">
@@ -57,7 +57,7 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
           {post.body && <div className="prose-lesson mt-3" dangerouslySetInnerHTML={{ __html: post.body }} />}
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3">
             <LikeButton kind="post" id={post.id} count={post.likes} liked={!!post.liked} own={post.user_id === user.id} />
-            <span className="text-[15px] text-mute">
+            <span className="text-[15px] text-mute max-sm:hidden">
               {post.comments} {post.comments === 1 ? "comentario" : "comentarios"}
             </span>
             <ShareButton path={`/community/${post.id}`} title={post.title || `Publicación de ${post.user_name}`} postId={post.id} />

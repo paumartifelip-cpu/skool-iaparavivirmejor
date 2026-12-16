@@ -138,7 +138,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
         <span aria-hidden className="mc-glow pointer-events-none absolute -bottom-1/3 left-[15%] h-[90%] w-[55%] rounded-full bg-[radial-gradient(closest-side,rgba(168,85,247,.45),transparent)] blur-3xl [animation-delay:-4s]" />
         <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.08)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:linear-gradient(90deg,#000,transparent_60%)]" />
         <span className="absolute left-0 top-0 flex h-1/2 w-full items-start px-6 pt-20 md:h-full md:w-1/2 md:items-center md:p-14 md:pb-20">
-          <span className="mc-in-l block">
+          <span className="mc-in-l block max-sm:w-full">
             <span className={`block ${inner}`} style={block("aventura")}>
               <span aria-hidden className="mb-3 flex items-end gap-3 max-md:[@media(max-height:820px)]:hidden md:mb-8">
                 {chars.map((c, i) => (
@@ -154,14 +154,15 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
               </span>
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <span className="text-[12px] font-semibold uppercase tracking-[.08em] text-white/60 max-md:[@media(max-height:700px)]:hidden sm:tracking-[.28em]">Aprende jugando</span>
-                <span className="rounded-full bg-[#0a72ef] px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-[.02em] sm:px-3 sm:py-1 sm:tracking-[.12em] text-white shadow-[0_8px_20px_-8px_rgba(10,114,239,.9)]">
+                <span className="rounded-full bg-[#0a72ef] px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-[.02em] sm:px-3 sm:py-1 max-sm:normal-case sm:tracking-[.12em] text-white shadow-[0_8px_20px_-8px_rgba(10,114,239,.9)]">
                   ★ Recomendado
                 </span>
               </span>
               <span className="mt-2 block whitespace-nowrap text-[44px] font-semibold leading-none tracking-[-0.04em] md:text-[clamp(44px,5.2vw,80px)]">Aventura</span>
               <span className="mt-2 block text-[15px] sm:mt-3 leading-snug text-white/75 md:mt-4 md:text-[18px]">
                 <span className="hidden sm:inline">Cada lección te lleva más lejos: conquista</span>
-                <span className="sm:hidden">Conquista</span> países con tu equipo, colecciona personajes y gana premios.
+                <span className="sm:hidden">Aprende jugando y gana premios.</span>
+                <span className="hidden sm:inline"> países con tu equipo, colecciona personajes y gana premios.</span>
               </span>
               <span className="mt-5 hidden flex-wrap gap-2 text-[13px] text-white/80 sm:flex">
                 {["🗺️ Mapa por equipos", "🃏 Personajes", "🔥 Racha diaria", "🏆 Temporadas"].map((x) => (
@@ -172,7 +173,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
               </span>
               <span
                 data-on={active === "aventura"}
-                className="ps-sel mt-4 inline-flex sm:mt-5 items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] md:mt-7"
+                className="ps-sel mt-4 inline-flex max-sm:min-h-14 max-sm:w-full max-sm:justify-center sm:mt-5 items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] md:mt-7"
               >
                 {picked === "aventura" ? "Entrando…" : "Empezar la Aventura"} <span aria-hidden>›</span>
               </span>
@@ -187,13 +188,13 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
         <span aria-hidden className="mc-glow pointer-events-none absolute -bottom-1/2 right-[20%] h-[80%] w-[45%] rounded-full bg-[radial-gradient(closest-side,rgba(120,140,170,.18),transparent)] blur-3xl [animation-delay:-4s]" />
         <span aria-hidden className="mc-sheen pointer-events-none absolute inset-y-0 left-1/4 w-1/5 skew-x-[-20deg] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent)]" />
         <span className="absolute bottom-0 left-0 flex h-1/2 w-full items-start px-6 pt-8 md:left-1/2 md:top-0 md:h-full md:w-1/2 md:items-center md:p-14 md:pb-20">
-          <span className="mc-in-r block">
+          <span className="mc-in-r block max-sm:w-full">
             <span className={`block ${inner}`} style={block("master")}>
-              <span className="block text-[12px] font-semibold uppercase tracking-[.28em] text-white/55">Programa profesional</span>
+              <span className="block max-sm:hidden text-[12px] font-semibold uppercase tracking-[.28em] text-white/55">Programa profesional</span>
               <span className="mc-silver mt-2 block whitespace-nowrap text-[44px] font-semibold leading-none tracking-[-0.04em] md:text-[clamp(44px,5.2vw,80px)]">Master</span>
               <span className="mt-2 block text-[15px] sm:mt-3 leading-snug text-white/70 md:mt-4 md:text-[18px]">
                 <span className="hidden sm:inline">Formación en IA sin distracciones: plan de estudios ordenado, clases en directo y comunidad. A tu ritmo.</span>
-                <span className="sm:hidden">Sin juego: plan de estudios, clases en directo y comunidad.</span>
+                <span className="sm:hidden">Solo las clases, sin juego.</span>
               </span>
               <span className="mt-5 hidden flex-wrap gap-2 text-[13px] text-white/75 sm:flex">
                 {["Plan de estudios", "Clases en directo", "Certificados"].map((x) => (
@@ -204,7 +205,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
               </span>
               <span
                 data-on={active === "master"}
-                className="ps-sel mt-4 inline-flex sm:mt-5 items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#030405] md:mt-7"
+                className="ps-sel mt-4 inline-flex max-sm:min-h-14 max-sm:w-full max-sm:justify-center sm:mt-5 items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#030405] md:mt-7"
               >
                 {picked === "master" ? "Entrando…" : "Entrar en Master"} <span aria-hidden>›</span>
               </span>
@@ -233,7 +234,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
           )}
           <span className="hidden truncate text-[16px] font-semibold text-white/85 lg:block">{name}</span>
         </span>
-        <span className="text-center text-[15px] font-semibold text-white md:text-[17px]">¿Cómo quieres aprender?</span>
+        <span className="text-center text-[15px] max-sm:text-[19px] font-semibold text-white md:text-[17px]">¿Cómo quieres aprender?</span>
         <span className="hidden text-white/85 sm:block">
           <Clock />
         </span>

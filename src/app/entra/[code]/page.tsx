@@ -36,7 +36,7 @@ export default async function InvitePage({ params }: PageProps<"/entra/[code]">)
         </Link>
       }
     >
-      <main className="flex flex-1 items-center justify-center px-5 pb-20">
+      <main className="flex flex-1 items-center justify-center px-5 pb-20 max-sm:items-start max-sm:px-4 max-sm:pb-4 max-sm:pt-1">
         {ok ? (
           <InviteForm code={code} community={c.name} />
         ) : (

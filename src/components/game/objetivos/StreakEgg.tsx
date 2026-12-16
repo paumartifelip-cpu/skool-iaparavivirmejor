@@ -24,8 +24,8 @@ export default function StreakEgg({ state, hatchedCount }: { state: EggVisualSta
   const wobble = stage >= 6 && stage <= 8;
 
   return (
-    <div className="bg-white p-6 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="bg-white p-6 max-sm:p-5 max-sm:text-center sm:p-8">
+      <div className={`flex flex-wrap items-start justify-between gap-4 ${hatchedToday ? "max-sm:justify-center" : "max-sm:hidden"}`}>
         <div>
           <p className="text-[12px] font-bold uppercase tracking-[.2em] text-[#e8590c]">
             {hatchedToday ? `¡${hatchedToday.label}!` : `Huevo #${hatchedCount + 1}`}
@@ -41,7 +41,7 @@ export default function StreakEgg({ state, hatchedCount }: { state: EggVisualSta
                   : "Esperando el primer día de racha"}
           </p>
         </div>
-        <div className="rounded-2xl bg-[#fff6ec] px-4 py-2.5 text-right ring-1 ring-[#e8590c]/15">
+        <div className="rounded-2xl bg-[#fff6ec] px-4 py-2.5 text-right max-sm:w-full max-sm:text-center ring-1 ring-[#e8590c]/15">
           <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#e8590c]">
             {hatchedToday ? "Te ha tocado" : "¿Qué hay dentro?"}
           </p>
@@ -52,7 +52,7 @@ export default function StreakEgg({ state, hatchedCount }: { state: EggVisualSta
       </div>
 
       {/* El huevo crece físicamente cada día sobre blanco puro */}
-      <div className="my-2 flex h-[280px] items-center justify-center overflow-hidden sm:h-[320px]">
+      <div className="my-2 flex h-[280px] max-sm:my-0 max-sm:h-[180px] items-center justify-center overflow-hidden sm:h-[320px]">
         <div
           className="transition-transform duration-500"
           style={{ transform: `scale(${scale.toFixed(3)})`, transformOrigin: "50% 80%" }}
@@ -61,21 +61,21 @@ export default function StreakEgg({ state, hatchedCount }: { state: EggVisualSta
           <img
             src={STAGE_IMG[stage]}
             alt={hatchedToday ? "Huevo misterioso abierto con una criatura saliendo" : "Huevo misterioso incubándose"}
-            className={`h-[240px] w-[240px] object-contain sm:h-[270px] sm:w-[270px] ${wobble ? "egg-wobble" : ""}`}
+            className={`h-[240px] w-[240px] object-contain max-sm:h-[160px] max-sm:w-[160px] sm:h-[270px] sm:w-[270px] ${wobble ? "egg-wobble" : ""}`}
             style={wobble ? { transformOrigin: "50% 82%" } : undefined}
           />
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 max-sm:justify-center">
         <div>
           <p className="text-[20px] font-semibold tracking-[-0.02em] text-[#111827]">{copy.title}</p>
-          <p className="mt-0.5 text-[14px] text-[#6b7280]">{copy.subtitle}</p>
+          <p className="mt-0.5 text-[14px] text-[#6b7280] max-sm:hidden">{copy.subtitle}</p>
         </div>
         {hatchedToday && (
           <Link
             href="/juego/tienda"
-            className="ps-sel shrink-0 rounded-full bg-[#e8590c] px-5 py-2.5 text-[15px] font-semibold text-white"
+            className="ps-sel shrink-0 rounded-full bg-[#e8590c] px-5 py-2.5 text-[15px] font-semibold text-white max-sm:flex max-sm:min-h-14 max-sm:w-full max-sm:items-center max-sm:justify-center max-sm:!text-[19px]"
           >
             Abrir mi premio →
           </Link>

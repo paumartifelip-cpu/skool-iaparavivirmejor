@@ -39,27 +39,27 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
   }
   // Va directo al <body>: así ninguna animación de la página lo mueve hacia abajo
   return createPortal(
-    <div className="fixed inset-0 z-[200] grid h-[100dvh] place-items-center overflow-hidden bg-[#04060c]/95 p-6 text-white backdrop-blur-xl" role="dialog" aria-modal>
-      <div key={i} className="cr-rise max-w-[480px] text-center">
+    <div className="fixed inset-0 z-[200] grid h-[100dvh] place-items-center overflow-hidden bg-[#04060c]/95 p-6 max-sm:p-4 text-white backdrop-blur-xl" role="dialog" aria-modal>
+      <div key={i} className="cr-rise max-w-[480px] text-center max-sm:w-full">
         {cur.kind === "u" ? (
           <>
             <div className="mx-auto grid h-28 w-28 place-items-center rounded-[34px] bg-white/[.08] text-[60px] ring-1 ring-white/15">{cur.u.emoji}</div>
-            <h2 className="mt-8 text-[38px] font-semibold leading-[1.05] tracking-[-0.03em]">{cur.u.title}</h2>
+            <h2 className="max-sm:mt-5 max-sm:!text-[32px] mt-8 text-[38px] font-semibold leading-[1.05] tracking-[-0.03em]">{cur.u.title}</h2>
             <p className="mt-4 text-[18px] leading-relaxed text-white/70">{cur.u.text}</p>
           </>
         ) : (
           <>
-            <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/50">
+            <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/50 max-sm:normal-case max-sm:tracking-normal max-sm:text-white/80">
               ¡Nuevo! · {cur.c.tier}
             </p>
             <div
-              className={`relative mx-auto mt-6 aspect-[3/4] w-[240px] overflow-hidden rounded-[28px] ring-2 ${
+              className={`relative mx-auto mt-6 aspect-[3/4] w-[240px] max-sm:mt-3 max-sm:w-[min(240px,30dvh)] overflow-hidden rounded-[28px] ring-2 ${
                 cur.c.rarity === "oro" ? "ring-[#ffd60a] shadow-[0_0_80px_rgba(255,214,10,.5)]" : "ring-white/20"
               }`}
             >
               {cur.c.image && <Image src={cur.c.image} alt="" fill sizes="240px" unoptimized className="object-cover" />}
             </div>
-            <h2 className="mt-6 text-[34px] font-semibold tracking-[-0.03em]">{cur.c.name}</h2>
+            <h2 className="max-sm:mt-4 max-sm:!text-[28px] mt-6 text-[34px] font-semibold tracking-[-0.03em]">{cur.c.name}</h2>
             {cur.c.text && <p className="mt-2 text-[18px] text-white/70">{cur.c.text[0].toUpperCase() + cur.c.text.slice(1)}.</p>}
           </>
         )}
@@ -67,7 +67,7 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
           type="button"
           onClick={next}
           autoFocus
-          className="mt-10 rounded-full vm-white px-10 py-4 text-[17px] font-semibold transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,.35)]"
+          className="max-sm:mt-6 max-sm:min-h-[60px] max-sm:w-full max-sm:!text-[20px] mt-10 rounded-full vm-white px-10 py-4 text-[17px] font-semibold transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,.35)]"
         >
           {i === items.length - 1 ? "¡Vamos!" : "Siguiente"}
         </button>

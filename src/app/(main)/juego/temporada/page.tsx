@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plegable } from "@/components/game/Movil";
 import ObjPage, { BlockTitle, Card, Figure, INK, INK2, LINE, MUTE } from "@/components/game/objetivos/ObjPage";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
@@ -50,49 +51,75 @@ export default async function TemporadaPage() {
       accent="linear-gradient(155deg,#a855f7,#6d28d9)"
       aside={<Figure value={left} label={n > 0 ? (left === 1 ? "Día para el final" : "Días para el final") : left === 1 ? "Día para empezar" : "Días para empezar"} />}
     >
+      {/* Móvil: cuándo empieza o acaba, en una frase, y el botón de jugar */}
+      <div className="mb-5 sm:hidden">
+        <p className="text-[17px] leading-snug" style={{ color: INK2 }}>
+          {n > 0 ? "Gana el equipo con más países." : `Empieza el ${fmt(SEASON_START)}.`} {left === 1 ? "Queda 1 día." : `Quedan ${left} días.`}
+        </p>
+        <Link href="/juego" className="mt-3 flex min-h-14 items-center justify-center rounded-full bg-[#111827] px-5 text-[17px] font-bold text-white">
+          Jugar ahora
+        </Link>
+      </div>
       <BlockTitle>Cómo van los equipos</BlockTitle>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 max-sm:gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {standings.map((s, i) => {
           const t = TEAMS[s.team];
           return (
-            <Card key={s.team} className="p-5" tone={me?.team === s.team ? t.soft : undefined}>
-              <p className="text-[13px] font-bold uppercase tracking-[.14em]" style={{ color: MUTE }}>
-                {PLACE[i]} puesto{me?.team === s.team ? " · tu equipo" : ""}
+            <Card key={s.team} className="p-5 max-sm:flex max-sm:min-h-[60px] max-sm:items-center max-sm:gap-3 max-sm:rounded-[18px] max-sm:px-4 max-sm:py-2.5" tone={me?.team === s.team ? t.soft : undefined}>
+              <p className="text-[13px] font-bold uppercase tracking-[.14em] max-sm:shrink-0 max-sm:!text-[18px] max-sm:normal-case max-sm:tracking-normal" style={{ color: MUTE }}>
+                {PLACE[i]}<span className="max-sm:hidden"> puesto{me?.team === s.team ? " · tu equipo" : ""}</span>
               </p>
-              <p className="mt-1 text-[22px] font-black" style={{ color: INK }}>
+              <p className="mt-1 text-[22px] font-black max-sm:mt-0 max-sm:min-w-0 max-sm:flex-1 max-sm:!text-[19px] max-sm:leading-tight" style={{ color: INK }}>
                 {t.emoji} {t.name}
+                {me?.team === s.team && <span className="text-[14px] font-semibold sm:hidden"> · el tuyo</span>}
               </p>
-              <p className="mt-1 text-[15px]" style={{ color: INK2 }}>
+              <p className="mt-1 text-[15px] max-sm:mt-0 max-sm:shrink-0" style={{ color: INK2 }}>
                 {s.countries} {s.countries === 1 ? "país" : "países"}
               </p>
-              <p className="mt-3 text-[13px] leading-snug" style={{ color: MUTE }}>
+              <p className="mt-3 text-[13px] leading-snug max-sm:hidden" style={{ color: MUTE }}>
                 Si acaba así: {SEASON_PRIZES[i].label}
               </p>
             </Card>
           );
         })}
       </div>
-      <p className="mt-3 text-[14px]" style={{ color: MUTE }}>
+      <p className="mt-3 text-[14px] max-sm:hidden" style={{ color: MUTE }}>
         El premio es para cada persona que haya jugado al menos una partida en ese equipo durante la temporada.
       </p>
+      <div className="mt-5 sm:hidden">
+        <Plegable icon="🎁" title="Qué gana cada equipo">
+          <Card className="overflow-hidden">
+            {SEASON_PRIZES.map((p, i) => (
+              <p key={p.label} className="px-4 py-3 text-[15px] leading-snug" style={{ color: INK2, borderTop: i ? `1px solid ${LINE}` : undefined }}>
+                <b style={{ color: INK }}>{PLACE[i]}</b> {p.label}
+              </p>
+            ))}
+          </Card>
+          <p className="mt-2 text-[14px]" style={{ color: MUTE }}>
+            Para quien haya jugado al menos una partida.
+          </p>
+        </Plegable>
+      </div>
 
-      <div className="mt-10">
+      <div className="mt-10 max-sm:mt-2.5">
+      <Plegable icon="🌟" title="Personajes exclusivos" note="Tres premios para los mejores">
+      <div className="max-sm:hidden">
         <BlockTitle>Premios individuales: personajes exclusivos</BlockTitle>
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 max-sm:gap-2.5 sm:grid-cols-3">
         {SEASON_AWARDS.map((a) => {
           const c = GAME_CHAR[a.char];
           const l = leaders.find((x) => x.id === a.id);
           return (
-            <Card key={a.id} className="overflow-hidden">
+            <Card key={a.id} className="overflow-hidden max-sm:flex">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c ? charImage(c) : ""} alt={c?.name ?? a.name} className="aspect-[3/4] w-full object-cover" />
-              <div className="p-5">
+              <img src={c ? charImage(c) : ""} alt={c?.name ?? a.name} className="aspect-[3/4] w-full object-cover max-sm:w-[112px] max-sm:shrink-0 max-sm:self-start" />
+              <div className="p-5 max-sm:min-w-0 max-sm:p-4">
                 <p className="text-[19px] font-black" style={{ color: INK }}>
                   {a.emoji} {a.name}
                 </p>
                 <p className="mt-1 text-[14px]" style={{ color: INK2 }}>
-                  Para {a.what} en toda la escuela. Se lleva a <b>{c?.name}</b>, que no sale en sobres ni en la tienda.
+                  Para {a.what} en toda la escuela. Se lleva a <b>{c?.name}</b><span className="max-sm:hidden">, que no sale en sobres ni en la tienda</span>.
                 </p>
                 <p className="mt-3 border-t pt-3 text-[14px]" style={{ color: MUTE, borderColor: LINE }}>
                   {l ? (
@@ -111,11 +138,15 @@ export default async function TemporadaPage() {
       <p className="mt-3 text-[14px]" style={{ color: MUTE }}>
         Si ya tienes ese personaje, te llevas 2 sobres dorados.
       </p>
+      </Plegable>
+      </div>
 
-      <div className="mt-10">
+      <div className="mt-10 max-sm:mt-2.5">
+      <Plegable icon="🏁" title="Qué pasa al acabar">
+      <div className="max-sm:hidden">
         <BlockTitle>Qué pasa al acabar</BlockTitle>
       </div>
-      <Card className="p-6 text-[15px] leading-relaxed">
+      <Card className="max-sm:p-4 p-6 text-[15px] leading-relaxed">
         <ul className="list-disc space-y-1.5 pl-5" style={{ color: INK2 }}>
           <li>Se reparten los premios y el equipo ganador entra en el Salón de la fama.</li>
           <li>Los países vuelven a estar libres y el mapa empieza de cero.</li>
@@ -125,8 +156,12 @@ export default async function TemporadaPage() {
           </li>
         </ul>
       </Card>
+      </Plegable>
+      </div>
 
-      <div className="mt-10">
+      <div className="mt-10 max-sm:mt-2.5">
+      <Plegable icon="🏆" title="Salón de la fama">
+      <div className="max-sm:hidden">
         <BlockTitle>Salón de la fama</BlockTitle>
       </div>
       {fame.length === 0 ? (
@@ -154,9 +189,11 @@ export default async function TemporadaPage() {
           ))}
         </div>
       )}
+      </Plegable>
+      </div>
 
-      <p className="mt-10 text-center text-[14px]" style={{ color: MUTE }}>
-        <Link href="/juego/como#temporadas" className="font-semibold underline underline-offset-4">
+      <p className="max-sm:mt-3 mt-10 text-center text-[14px]" style={{ color: MUTE }}>
+        <Link href="/juego/como#temporadas" className="max-sm:inline-flex max-sm:min-h-12 max-sm:items-center max-sm:text-[18px] font-semibold underline underline-offset-4">
           Cómo funcionan las temporadas
         </Link>
       </p>

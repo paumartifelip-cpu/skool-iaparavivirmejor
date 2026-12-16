@@ -175,7 +175,7 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
               <Chest open={opening} color={color} />
             </div>
           </div>
-          <p className="mt-10 text-[15px] font-medium uppercase tracking-[.25em] text-white/60">{opening ? "¡Se abre!" : "Abriendo tu cofre…"}</p>
+          <p className="mt-10 text-[15px] font-medium uppercase tracking-[.25em] max-sm:normal-case max-sm:tracking-normal text-white/60">{opening ? "¡Se abre!" : "Abriendo tu cofre…"}</p>
         </div>
       ) : (
         prize && (
@@ -186,7 +186,7 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
                 <div className="chest-prize-pop">
                   <Coin size={150} />
                 </div>
-                <p className="vm-up mt-6 text-[14px] font-semibold uppercase tracking-[.25em] text-[#ffd60a]">Monedas</p>
+                <p className="vm-up mt-6 text-[14px] font-semibold uppercase tracking-[.25em] max-sm:normal-case max-sm:tracking-normal text-[#ffd60a]">Monedas</p>
                 <p className="vm-up text-[64px] font-black leading-none tabular-nums tracking-[-0.03em]">+{count}</p>
               </>
             ) : prize.kind === "sobre" ? (
@@ -194,7 +194,7 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
                 <span className="chest-prize-pop block text-[150px] leading-none" style={{ filter: "drop-shadow(0 0 40px #7b2ff7)" }}>
                   🎁
                 </span>
-                <p className="vm-up mt-6 text-[14px] font-semibold uppercase tracking-[.25em] text-[#c9a7ff]">¡Un sobre!</p>
+                <p className="vm-up mt-6 text-[14px] font-semibold uppercase tracking-[.25em] max-sm:normal-case max-sm:tracking-normal text-[#c9a7ff]">¡Un sobre!</p>
                 <p className="vm-up mt-1 text-[30px] font-bold leading-tight">Trae un personaje del juego</p>
               </>
             ) : other ? (
@@ -202,7 +202,7 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
                 <span className="chest-prize-pop block text-[150px] leading-none" style={{ filter: `drop-shadow(0 0 40px ${other.color})` }}>
                   {other.emoji}
                 </span>
-                <p className="vm-up mt-6 text-[14px] font-semibold uppercase tracking-[.25em]" style={{ color: other.color }}>
+                <p className="vm-up mt-6 text-[14px] font-semibold uppercase tracking-[.25em] max-sm:normal-case max-sm:tracking-normal" style={{ color: other.color }}>
                   {other.label}
                 </p>
                 <p className="vm-up mt-1 text-[30px] font-bold leading-tight">{other.title}</p>
@@ -214,9 +214,9 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
               </>
             ) : null}
 
-            <div className="vm-up mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="vm-up mt-8 flex max-sm:w-[calc(100vw-48px)] flex-wrap items-center justify-center gap-3">
               {prize.kind === "sobre" && (
-                <Link href="/juego/tienda" className="vm-white rounded-full px-8 py-3.5 text-[17px] font-semibold">
+                <Link href="/juego/tienda" className="vm-white rounded-full px-8 py-3.5 text-[17px] font-semibold max-sm:min-h-14 max-sm:w-full max-sm:text-center max-sm:!text-[19px]">
                   Abrir el sobre
                 </Link>
               )}
@@ -224,7 +224,7 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
                 ref={btn}
                 type="button"
                 onClick={onClose}
-                className={`rounded-full px-10 py-3.5 text-[17px] font-semibold ${prize.kind === "sobre" ? "bg-white/10 ring-1 ring-white/20" : "vm-white"}`}
+                className={`rounded-full px-10 py-3.5 text-[17px] font-semibold max-sm:min-h-14 max-sm:w-full max-sm:!text-[19px] ${prize.kind === "sobre" ? "bg-white/10 ring-1 ring-white/20" : "vm-white"}`}
               >
                 ¡Genial!
               </button>

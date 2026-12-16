@@ -100,7 +100,7 @@ export default function UploadButton({
         onClick={() => input.current?.click()}
         className={
           className ??
-          "rounded-full border border-line bg-white px-4 py-2 text-sm font-medium hover:bg-page disabled:opacity-60"
+          "rounded-full border border-line bg-white px-4 py-2 text-sm font-medium hover:bg-page disabled:opacity-60 max-sm:min-h-12"
         }
       >
         {pct !== null ? `Subiendo… ${pct}%` : label}

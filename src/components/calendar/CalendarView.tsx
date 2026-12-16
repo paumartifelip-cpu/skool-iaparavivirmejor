@@ -1,5 +1,6 @@
 "use client";
 
+import { Plegable } from "@/components/game/Movil";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { sounds } from "@/lib/core/fx";
 import Modal from "@/components/ui/Modal";
@@ -94,6 +95,7 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
   const [open, setOpen] = useState<Occ | null>(null);
   const [editing, setEditing] = useState<{ event?: EventRow; day?: Date } | null>(null);
   const [focusKey, setFocusKey] = useState<string | null>(null);
+  const [all, setAll] = useState(false); // móvil: todas las próximas clases
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 30_000);
@@ -125,16 +127,16 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
   }
 
   return (
-    <div className="game-light space-y-9">
+    <div className="game-light space-y-9 max-sm:space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+        <div className="max-sm:hidden">
           <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Calendario</p>
           <h1 className="mt-1 text-[36px] font-bold tracking-[-0.03em] sm:text-[44px]">Clases y directos</h1>
         </div>
         {isAdmin && (
           <div className="flex flex-wrap gap-2">
             {mondayClass && <MondayClassButton startsAt={mondayClass} currentLink={events.find((e) => e.starts_at === mondayClass)?.link ?? null} />}
-            <button onClick={() => setEditing({})} className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-white hover:opacity-90">
+            <button onClick={() => setEditing({})} className="rounded-full max-sm:min-h-12 bg-ink px-5 py-2.5 text-[15px] font-semibold text-white hover:opacity-90">
               + Evento
             </button>
           </div>
@@ -143,9 +145,15 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
 
       {/* El próximo evento, a lo grande */}
       {focus ? (
-        <Hero o={focus} now={now} onOpen={() => setOpen(focus)} />
+        <>
+          {/* En el móvil, siempre la más cercana */}
+          <NextClass o={upcoming[0]} now={now} onOpen={() => setOpen(upcoming[0])} />
+          <div className="max-sm:hidden">
+            <Hero o={focus} now={now} onOpen={() => setOpen(focus)} />
+          </div>
+        </>
       ) : (
-        <section className="rounded-[32px] bg-white p-12 text-center shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5">
+        <section className="rounded-[32px] bg-white p-12 max-sm:p-6 text-center shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5">
           <p className="text-[54px]">📅</p>
           <p className="mt-2 text-[22px] font-bold">No hay próximos eventos</p>
           <p className="mt-1 text-mute">Cuando se programe la próxima clase o directo, aparecerá aquí. Abajo ves los que ya pasaron.</p>
@@ -154,7 +162,34 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
 
       {/* Próximos: fila de portadas */}
       {upcoming.length > 1 && (
-        <section>
+        <section className="sm:hidden">
+          <h2 className="text-[20px] font-bold">Después</h2>
+          <ul className="mt-2 rounded-[22px] bg-white ring-1 ring-black/5">
+            {upcoming.slice(1, all ? undefined : 3).map((o) => (
+              <li key={keyOf(o)} className="border-b border-line last:border-b-0">
+                <button type="button" onClick={() => setOpen(o)} className="flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left">
+                  <span className="min-w-0 flex-1">
+                    <b className="block text-[16px] font-semibold leading-snug">
+                      {cap(o.start.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }))}, {hm(o.start)}
+                    </b>
+                    <span className="block text-[14px] leading-snug text-mute">{o.ev.title}</span>
+                  </span>
+                  <span aria-hidden className="text-[26px] leading-none text-mute">
+                    ›
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {!all && upcoming.length > 3 && (
+            <button type="button" onClick={() => setAll(true)} className="mt-2 min-h-14 w-full rounded-full bg-white text-[17px] font-semibold ring-1 ring-line">
+              Ver más clases
+            </button>
+          )}
+        </section>
+      )}
+      {upcoming.length > 1 && (
+        <section className="max-sm:hidden">
           <h2 className="text-[22px] font-bold tracking-[-0.01em]">Próximamente</h2>
           <div className="-mx-5 mt-4 overflow-x-auto px-5 pb-6 pt-3 [scrollbar-width:none]">
             <div className="flex w-max gap-5">
@@ -189,25 +224,27 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
       )}
 
       {/* El mes */}
-      <section className="rounded-[28px] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5 sm:p-6">
-        <div className="mb-5 flex flex-wrap items-center gap-3">
-          <button onClick={() => (sounds.pop(), setOffset((o) => o - 1))} className="grid h-10 w-10 place-items-center rounded-full bg-black/[.05] text-xl hover:bg-black/10" aria-label="Mes anterior">
+      <div>
+      <Plegable icon="🗓️" title="Ver el mes entero">
+      <section className="rounded-[28px] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5 max-sm:p-2.5 sm:p-6">
+        <div className="mb-5 flex flex-wrap items-center gap-3 max-sm:mb-3 max-sm:justify-between max-sm:gap-1">
+          <button onClick={() => (sounds.pop(), setOffset((o) => o - 1))} className="grid h-10 w-10 max-sm:h-12 max-sm:w-12 place-items-center rounded-full bg-black/[.05] text-xl hover:bg-black/10" aria-label="Mes anterior">
             ‹
           </button>
-          <h2 className="min-w-[190px] text-center text-[22px] font-bold">{title}</h2>
-          <button onClick={() => (sounds.pop(), setOffset((o) => o + 1))} className="grid h-10 w-10 place-items-center rounded-full bg-black/[.05] text-xl hover:bg-black/10" aria-label="Mes siguiente">
+          <h2 className="min-w-[190px] max-sm:min-w-0 max-sm:flex-1 max-sm:!text-[20px] text-center text-[22px] font-bold">{title}</h2>
+          <button onClick={() => (sounds.pop(), setOffset((o) => o + 1))} className="grid h-10 w-10 max-sm:h-12 max-sm:w-12 place-items-center rounded-full bg-black/[.05] text-xl hover:bg-black/10" aria-label="Mes siguiente">
             ›
           </button>
           {offset !== 0 && (
-            <button onClick={() => setOffset(0)} className="rounded-full bg-black/[.05] px-4 py-1.5 text-[14px] font-medium hover:bg-black/10">
+            <button onClick={() => setOffset(0)} className="rounded-full bg-black/[.05] px-4 py-1.5 max-sm:min-h-12 text-[14px] font-medium hover:bg-black/10">
               Hoy
             </button>
           )}
-          <span className="ml-auto text-[12px] text-mute">Horas en tu zona: {tz}</span>
+          <span className="ml-auto text-[12px] text-mute max-sm:hidden">Horas en tu zona: {tz}</span>
         </div>
-        <div className="grid grid-cols-7 gap-1.5 text-sm">
+        <div className="grid grid-cols-7 gap-1.5 max-sm:gap-1 text-sm">
           {DAYS.map((d) => (
-            <div key={d} className="pb-1 text-center text-[12px] font-bold uppercase tracking-wider text-mute">
+            <div key={d} className="pb-1 text-center text-[12px] font-bold uppercase tracking-wider text-mute max-sm:normal-case max-sm:tracking-normal">
               {d}
             </div>
           ))}
@@ -219,11 +256,11 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
               <div
                 key={d.toISOString()}
                 onDoubleClick={() => isAdmin && setEditing({ day: new Date(d) })}
-                className={`group min-h-[96px] rounded-2xl p-1.5 transition ${
+                className={`group min-h-[96px] rounded-2xl p-1.5 max-sm:min-h-[52px] max-sm:rounded-xl max-sm:p-0.5 transition ${
                   isToday ? "bg-[#0a84ff]/[.06] ring-2 ring-[#0a84ff]" : inMonth ? "bg-black/[.025] hover:bg-black/[.05]" : "opacity-40"
                 }`}
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between max-sm:justify-center">
                   <span
                     className={`grid h-7 w-7 place-items-center rounded-full text-[13px] font-semibold ${isToday ? "bg-[#0a84ff] text-white" : "text-ink/80"}`}
                   >
@@ -239,16 +276,19 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
                     </button>
                   )}
                 </div>
-                <div className="mt-1 space-y-1">
+                <div className="mt-1 max-sm:mt-0 space-y-1">
                   {list.map((o) => (
                     <button
                       key={keyOf(o)}
                       onClick={() => setOpen(o)}
-                      className={`block w-full truncate rounded-lg px-1.5 py-1 text-left text-[12px] font-semibold transition ${
+                      className={`block w-full truncate rounded-lg px-1.5 py-1 max-sm:min-h-12 max-sm:px-0 max-sm:text-center text-left text-[12px] font-semibold transition ${
                         o.end < today ? "bg-black/[.04] text-mute" : "bg-[#0a84ff]/12 text-[#0060c7] hover:bg-[#0a84ff]/20"
                       }`}
                     >
-                      {hm(o.start)} {o.ev.title}
+                      <span className="sm:hidden">Ver</span>
+                      <span className="max-sm:hidden">
+                        {hm(o.start)} {o.ev.title}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -257,6 +297,8 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
           })}
         </div>
       </section>
+      </Plegable>
+      </div>
 
       {open && (
         <EventDetail
@@ -280,6 +322,34 @@ function DateChip({ d, className = "" }: { d: Date; className?: string }) {
       <span className="block bg-[#ff3b30] py-0.5 text-[10px] font-bold uppercase text-white">{d.toLocaleDateString("es-ES", { month: "short" })}</span>
       <span className="block py-0.5 text-[22px] font-bold leading-tight">{d.getDate()}</span>
     </span>
+  );
+}
+
+/** Móvil: la próxima clase, con el día y la hora muy grandes y un solo botón principal. */
+function NextClass({ o, now, onOpen }: { o: Occ; now: number; onOpen: () => void }) {
+  const live = now >= o.start.getTime() - 15 * 60e3 && now <= o.end.getTime();
+  const big = "flex min-h-14 w-full items-center justify-center rounded-full px-2 text-[18px] font-semibold";
+  return (
+    <section className="rounded-[26px] bg-white p-5 text-center shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5 sm:hidden">
+      <h1 className={`text-[18px] font-semibold ${live ? "text-[#d70015]" : "text-mute"}`}>{live ? "🔴 En directo ahora" : "Próxima clase"}</h1>
+      <p className="mt-2 text-[32px] font-bold leading-[1.1] tracking-[-0.03em]">{cap(o.start.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }))}</p>
+      <p className="mt-1 text-[52px] font-bold leading-none tracking-[-0.03em] text-[#0071e3]">{hm(o.start)}</p>
+      <p className="mt-3 text-[17px] leading-snug">{o.ev.title}</p>
+      <div className="mt-4 space-y-2">
+        {live && o.ev.link ? (
+          <a href={o.ev.link} target="_blank" rel="noopener noreferrer" className={`${big} bg-[#15803d] text-white`}>
+            Entrar en la clase
+          </a>
+        ) : (
+          <button type="button" onClick={onOpen} className={`${big} bg-[#0071e3] text-white`}>
+            Ver la clase
+          </button>
+        )}
+        <a href={gcalUrl(o, "")} target="_blank" rel="noopener noreferrer" className={`${big} text-[#0060c7]`}>
+          Apuntar en mi calendario
+        </a>
+      </div>
+    </section>
   );
 }
 
@@ -351,30 +421,31 @@ function EventDetail({ o, isAdmin, onClose, onEdit }: { o: Occ; isAdmin: boolean
   });
   return (
     <Modal title={o.ev.title} onClose={onClose}>
-      <Cover src={o.ev.cover} title={o.ev.title} size="md" className="-mt-1 mb-4 aspect-[16/9] w-full rounded-lg" />
-      <div className="space-y-1 text-[15px]">
+      <div className="max-sm:flex max-sm:flex-col">
+      <Cover src={o.ev.cover} title={o.ev.title} size="md" className="-mt-1 mb-4 max-sm:hidden aspect-[16/9] w-full rounded-lg" />
+      <div className="space-y-1 text-[15px] max-sm:text-[19px] max-sm:font-semibold">
         <div>📅 {cap(o.start.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}</div>
         <div>
           🕒 {hm(o.start)} – {hm(o.end)}
           {o.ev.recurrence === "weekly" && <span className="ml-2 text-mute">· cada semana</span>}
         </div>
       </div>
-      {o.ev.description && <div className="prose-lesson mt-4" dangerouslySetInnerHTML={{ __html: o.ev.description }} />}
-      <div className="mt-6 flex flex-wrap gap-2">
+      {o.ev.description && <div className="prose-lesson mt-4 max-sm:order-last" dangerouslySetInnerHTML={{ __html: o.ev.description }} />}
+      <div className="mt-6 flex flex-wrap gap-2 max-sm:mt-4">
         {o.ev.link && (
           <a
             href={o.ev.link}
             target="_blank"
             rel="noopener noreferrer"
-            className={`rounded-full px-4 py-2.5 text-[15px] font-semibold ${live ? "bg-[#22c55e] text-white" : "bg-ink text-white"}`}
+            className={`rounded-full px-4 py-2.5 text-[15px] max-sm:min-h-14 max-sm:w-full max-sm:py-3.5 max-sm:text-center font-semibold ${live ? "bg-[#22c55e] text-white" : "bg-ink text-white"}`}
           >
             {live ? "🔴 Unirme al directo" : ended ? "Enlace del evento" : "Unirme al directo"}
           </a>
         )}
-        <a href={gcalUrl(o, text)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line px-4 py-2.5 text-[15px] hover:bg-page">
+        <a href={gcalUrl(o, text)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line px-4 py-2.5 max-sm:min-h-14 max-sm:w-full max-sm:py-3.5 max-sm:text-center text-[15px] hover:bg-page">
           Añadir a Google Calendar
         </a>
-        <button onClick={() => downloadIcs(o, text)} className="rounded-full border border-line px-4 py-2.5 text-[15px] hover:bg-page">
+        <button onClick={() => downloadIcs(o, text)} className="rounded-full border border-line px-4 py-2.5 max-sm:min-h-14 max-sm:w-full max-sm:py-3.5 max-sm:text-center text-[15px] hover:bg-page">
           Descargar .ics
         </button>
         {isAdmin && (
@@ -382,6 +453,7 @@ function EventDetail({ o, isAdmin, onClose, onEdit }: { o: Occ; isAdmin: boolean
             ✎ Editar
           </button>
         )}
+      </div>
       </div>
     </Modal>
   );

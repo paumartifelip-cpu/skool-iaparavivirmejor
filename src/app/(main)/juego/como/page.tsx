@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireUser } from "@/lib/auth/auth";
 import EggOnView from "@/components/layout/EggOnView";
+import { Plegable } from "@/components/game/Movil";
 import { WELCOME_COINS, WELCOME_DAYS } from "@/lib/game/game-rules";
 import { GOALS, PATH } from "@/lib/game/game-path";
 import { rewardText } from "@/lib/game/objectives";
@@ -115,14 +116,46 @@ const TOC: [string, string][] = [
   ["mas", "Más cosas"],
 ];
 
+/** Cada apartado de las reglas. En el móvil está plegado: se abre al tocarlo (o si el enlace apunta a él). */
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-24 rounded-[26px] bg-white/[.05] p-6 ring-1 ring-white/10 sm:p-8">
-      <h2 className="text-[26px] font-semibold tracking-[-0.02em]">{title}</h2>
-      <div className="mt-4 space-y-3 text-[16.5px] leading-relaxed text-white/75">{children}</div>
+    <section id={id} className="scroll-mt-24 rounded-[26px] bg-white/[.05] p-6 ring-1 ring-white/10 max-sm:rounded-none max-sm:bg-transparent max-sm:p-0 max-sm:ring-0 sm:p-8">
+      <Plegable id={id} icon={ICON[id]} title={title} dark>
+        <h2 className="text-[26px] font-semibold tracking-[-0.02em] max-sm:hidden">{title}</h2>
+        <div className="mt-4 space-y-3 text-[16.5px] leading-relaxed text-white/75 max-sm:mt-0 max-sm:px-1 max-sm:pb-4 max-sm:leading-normal max-sm:text-white/85">{children}</div>
+      </Plegable>
     </section>
   );
 }
+
+const ICON: Record<string, string> = {
+  resumen: "⭐",
+  equipos: "🤝",
+  partida: "❓",
+  ataques: "⚔️",
+  libres: "🗺️",
+  retos: "🛡️",
+  mapa: "🌍",
+  temporadas: "🏆",
+  monedas: "🪙",
+  tienda: "🛒",
+  sobres: "🎁",
+  personajes: "🃏",
+  habilidades: "✨",
+  pasaporte: "🛂",
+  pasos: "🧭",
+  racha: "🔥",
+  album: "📗",
+  mas: "➕",
+};
+
+/** El juego en 4 pasos muy cortos (solo en el móvil, arriba del todo). */
+const PASOS: [string, string][] = [
+  ["📘", "Haz una lección"],
+  ["🌍", "Toca un país del mapa"],
+  ["❓", `Responde ${QUESTIONS} preguntas`],
+  ["🏆", "Gana premios"],
+];
 
 function List({ items }: { items: ReactNode[] }) {
   return (
@@ -141,7 +174,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
         <thead className="bg-white/[.06] text-white/60">
           <tr>
             {head.map((h) => (
-              <th key={h} className="px-4 py-2.5 font-medium">
+              <th key={h} className="px-4 py-2.5 font-medium max-sm:px-2 max-sm:text-[16px] max-sm:leading-tight">
                 {h}
               </th>
             ))}
@@ -151,7 +184,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
           {rows.map((r, i) => (
             <tr key={i} className="border-t border-white/[.07]">
               {r.map((c, j) => (
-                <td key={j} className="px-4 py-2.5 text-white/80">
+                <td key={j} className="px-4 py-2.5 text-white/80 max-sm:px-2 max-sm:text-[16px] max-sm:leading-snug">
                   {c}
                 </td>
               ))}
@@ -175,8 +208,25 @@ export default async function ComoPage() {
   const firstFrame = Math.min(...Object.values(LEVEL_FRAMES));
 
   return (
-    <div className="space-y-10">
-      <div>
+    <div className="space-y-10 max-sm:space-y-2.5">
+      <div className="pb-3 sm:hidden">
+        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.03em]">Cómo se juega</h1>
+        <ol className="mt-2.5 overflow-hidden rounded-[22px] bg-white/[.07] ring-1 ring-white/12">
+          {PASOS.map(([icon, t], i) => (
+            <li key={t} className={`flex min-h-10 items-center gap-3 px-4 py-1 text-[17px] font-semibold leading-tight ${i ? "border-t border-white/10" : ""}`}>
+              <span className="w-8 shrink-0 text-center text-[24px] leading-none" aria-hidden>
+                {icon}
+              </span>
+              {i + 1}. {t}
+            </li>
+          ))}
+        </ol>
+        <Link href="/juego" className="vm-white mt-3 flex min-h-14 items-center justify-center rounded-full px-5 text-[17px] font-bold">
+          Jugar ahora
+        </Link>
+        <h2 className="mt-7 text-[20px] font-bold">Todas las reglas</h2>
+      </div>
+      <div className="max-sm:hidden">
         <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">Cómo se juega</p>
         <h1 className="mt-2 text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[56px]">La vuelta al mundo</h1>
         <p className="mt-3 max-w-[640px] text-[18px] text-white/65">
@@ -184,7 +234,7 @@ export default async function ComoPage() {
         </p>
       </div>
 
-      <nav className="rounded-[26px] bg-white/[.04] p-5 ring-1 ring-white/10">
+      <nav className="max-sm:hidden rounded-[26px] bg-white/[.04] p-5 ring-1 ring-white/10">
         <p className="text-[13px] font-medium uppercase tracking-[.18em] text-white/45">En esta página</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {TOC.map(([id, t]) => (
@@ -610,7 +660,7 @@ export default async function ComoPage() {
         />
       </Section>
 
-      <p className="text-center">
+      <p className="text-center max-sm:hidden">
         <Link href="/juego" className="vm-white inline-block rounded-full px-8 py-3.5 text-[17px] font-semibold">
           Ir al mapa
         </Link>

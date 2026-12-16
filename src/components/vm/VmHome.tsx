@@ -14,6 +14,8 @@ import { HOME, HOME_X, TEAM_IDS, TEAMS, type TeamId } from "@/lib/game/vm-rules"
 const NAMES = new Map((WORLD_DATA as Country[]).map((c) => [c.id, c.name]));
 const TIER = new Map((WORLD_DATA as Country[]).map((c) => [c.id, c.t]));
 const PLACE = new Map((WORLD_DATA as Country[]).map((c) => [c.id, c.ll]));
+// Las islas sin dibujo en el mapa no se pueden atacar (el servidor las rechaza)
+const PLAYABLE = new Set((WORLD_DATA as Country[]).filter((c) => c.g.length).map((c) => c.id));
 const TIER_NAME = ["", "Pequeño", "Mediano", "Grande", "Muy grande", "Enorme"];
 
 export type Almost = {
@@ -85,8 +87,8 @@ export default function VmHome({
     const home = ll(myTeam ? TEAMS[myTeam].capital : "ES");
     const far = (id: string) => Math.hypot(ll(id)[0] - home[0], ll(id)[1] - home[1]);
     const pick = (list: GlobeCountry[], need: (x: GlobeCountry) => number) => [...list].sort((a, b) => need(a) - need(b) || far(a.id) - far(b.id))[0]?.id;
-    const free = countries.filter((x) => !x.owner && !x.capital);
-    const rivals = canReto ? countries.filter((x) => x.owner && x.owner !== myTeam && !x.capital && !x.shield) : [];
+    const free = countries.filter((x) => !x.owner && !x.capital && PLAYABLE.has(x.id));
+    const rivals = canReto ? countries.filter((x) => x.owner && x.owner !== myTeam && !x.capital && !x.shield && PLAYABLE.has(x.id)) : [];
     const id = (rival ? pick(rivals, (x) => x.defense) : undefined) ?? pick(free, (x) => x.max - x.progress) ?? pick(rivals, (x) => x.defense);
     if (!id) return;
     sounds.pop();

@@ -21,18 +21,18 @@ export default async function AboutContent({ c, isAdmin, action }: { c: Communit
           <img src={cover} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[center_30%]" />
         )}
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(5,8,20,.88)_0%,rgba(5,8,20,.55)_45%,rgba(5,8,20,0)_80%),linear-gradient(0deg,rgba(5,8,20,.7),transparent_55%)]" />
-        <div className="flex min-h-[380px] flex-col justify-end gap-4 p-7 text-white sm:min-h-[440px] sm:p-10">
-          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-white/75">Acerca de · Comunidad privada</p>
+        <div className="flex min-h-[380px] max-sm:min-h-[330px] flex-col justify-end gap-4 max-sm:gap-2.5 max-sm:p-5 p-7 text-white sm:min-h-[440px] sm:p-10">
+          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-white/75 max-sm:hidden">Acerca de · Comunidad privada</p>
           <h1 className="max-w-[640px] text-[36px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[52px]">{c.name}</h1>
           {c.description && <p className="max-w-[520px] text-[17px] leading-snug text-white/85">{c.description}</p>}
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <Link
               href="/community"
-              className="rounded-full bg-[rgb(255,255,255)] px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] shadow-[0_10px_30px_-8px_rgba(255,255,255,.45)] transition hover:bg-[rgb(229,229,234)]"
+              className="rounded-full bg-[rgb(255,255,255)] max-sm:min-h-14 max-sm:w-full max-sm:py-3.5 max-sm:text-center px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] shadow-[0_10px_30px_-8px_rgba(255,255,255,.45)] transition hover:bg-[rgb(229,229,234)]"
             >
-              ▶ Ir a la comunidad
+              <span className="max-sm:hidden">▶ </span>Ir a la comunidad
             </Link>
-            <Link href="/members" className="rounded-full bg-white/15 px-5 py-3 text-[16px] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/25">
+            <Link href="/members" className="rounded-full bg-white/15 max-sm:min-h-14 max-sm:w-full max-sm:py-3.5 max-sm:text-center px-5 py-3 text-[16px] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/25">
               {isAdmin ? "Invitar gente" : "Ver miembros"}
             </Link>
             {action && <span className="text-ink sm:ml-auto">{action}</span>}
@@ -45,8 +45,8 @@ export default async function AboutContent({ c, isAdmin, action }: { c: Communit
         <Tile n={s.online} label="En línea" dot />
         <Tile n={s.admins} label={s.admins === 1 ? "Admin" : "Admins"} />
         <div className={`${glass} flex flex-col justify-center px-5 py-4`}>
-          <div className="text-[12px] font-semibold uppercase tracking-[.16em] text-[#0a84ff]">Creada por</div>
-          <div className="mt-1 truncate text-[18px] font-bold">{owner || "—"}</div>
+          <div className="text-[12px] font-semibold uppercase tracking-[.16em] max-sm:normal-case max-sm:tracking-normal text-[#0a84ff]">Creada por</div>
+          <div className="mt-1 truncate max-sm:whitespace-normal text-[18px] font-bold">{owner || "—"}</div>
           {c.price_text && <div className="mt-0.5 text-[13px] text-mute">🏷️ {c.price_text}</div>}
         </div>
       </div>

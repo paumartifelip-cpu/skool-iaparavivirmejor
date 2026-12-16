@@ -37,7 +37,7 @@ export default function MondayClassButton({ startsAt, currentLink }: { startsAt:
     <>
       <button
         onClick={() => (setOpen(true), setDone(false))}
-        className="rounded-full bg-[#0a84ff] px-5 py-2.5 text-[15px] font-semibold text-white shadow-[0_8px_20px_-6px_rgba(10,132,255,.6)] transition hover:brightness-110"
+        className="rounded-full max-sm:min-h-12 bg-[#0a84ff] px-5 py-2.5 text-[15px] font-semibold text-white shadow-[0_8px_20px_-6px_rgba(10,132,255,.6)] transition hover:brightness-110"
       >
         📅 Clase del lunes
       </button>

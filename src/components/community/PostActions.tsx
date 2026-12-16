@@ -33,11 +33,11 @@ export default function PostActions({
   if (!canEdit && !isAdmin) return null;
   return (
     <div className="relative">
-      <button onClick={() => setMenu((m) => !m)} className="grid h-9 w-9 place-items-center rounded-full text-xl text-mute hover:bg-page" aria-label="Opciones">
+      <button onClick={() => setMenu((m) => !m)} className="grid h-9 w-9 max-sm:h-12 max-sm:w-12 place-items-center rounded-full text-xl text-mute hover:bg-page" aria-label="Opciones">
         ⋯
       </button>
       {menu && (
-        <div className="absolute right-0 top-10 z-20 w-48 rounded-xl border border-line bg-white py-2 shadow-lg" onMouseLeave={() => setMenu(false)}>
+        <div className="absolute right-0 top-10 max-sm:top-12 z-20 w-48 max-sm:w-60 rounded-xl border border-line bg-white py-2 shadow-lg" onMouseLeave={() => setMenu(false)}>
           {canEdit && (
             <Item onClick={() => (setMenu(false), setEditing(true))}>Editar</Item>
           )}
@@ -60,7 +60,7 @@ export default function PostActions({
 
 function Item({ onClick, children, danger }: { onClick: () => void; children: React.ReactNode; danger?: boolean }) {
   return (
-    <button onClick={onClick} className={`block w-full px-4 py-2 text-left text-[15px] hover:bg-page ${danger ? "text-badge" : ""}`}>
+    <button onClick={onClick} className={`block w-full px-4 py-2 max-sm:min-h-12 text-left text-[15px] hover:bg-page ${danger ? "text-badge" : ""}`}>
       {children}
     </button>
   );

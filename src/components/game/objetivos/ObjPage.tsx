@@ -40,10 +40,17 @@ export default function ObjPage({
   children: ReactNode;
 }) {
   return (
-    <div className="game-light game-light-zone relative left-1/2 -mb-8 min-h-[70vh] w-screen -translate-x-1/2 md:-mb-10" style={LIGHT}>
-      <div className="mx-auto max-w-[1080px] px-5 pb-20 pt-8">
+    <div className="game-light game-light-zone relative left-1/2 -mb-8 min-h-[70vh] w-screen -translate-x-1/2 max-sm:-mb-28 md:-mb-10" style={LIGHT}>
+      <div className="mx-auto max-w-[1080px] px-5 pb-20 pt-8 max-sm:px-4 max-sm:pb-28 max-sm:pt-4">
+        {/* En el móvil, sin portada ni introducción: el título y directo a lo que hay que hacer */}
+        <div className="flex min-h-12 items-center gap-3 sm:hidden">
+          <h1 className="min-w-0 flex-1 text-[28px] font-bold leading-[1.1] tracking-[-0.03em]" style={{ color: INK }}>
+            {title}
+          </h1>
+          {aside}
+        </div>
         {/* Portada estilo consola/Puzles en claro */}
-        <section className="relative overflow-hidden rounded-[32px] bg-white shadow-[0_18px_50px_-24px_rgba(10,132,255,.25)] ring-1 ring-black/[.06]">
+        <section className="relative overflow-hidden rounded-[32px] bg-white max-sm:hidden shadow-[0_18px_50px_-24px_rgba(10,132,255,.25)] ring-1 ring-black/[.06]">
           <span className="pointer-events-none absolute inset-0 opacity-[.12]" style={{ background: accent }} />
           <span className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-20 blur-3xl" style={{ background: accent }} />
           <div className="relative grid items-center gap-6 p-7 sm:p-10 lg:grid-cols-[1fr_auto]">
@@ -74,7 +81,7 @@ export default function ObjPage({
           </div>
         </section>
 
-        <div className="pt-9">{children}</div>
+        <div className="pt-9 max-sm:pt-4">{children}</div>
       </div>
     </div>
   );
@@ -83,11 +90,11 @@ export default function ObjPage({
 /** Un dato grande con su etiqueta (para la cabecera). */
 export function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
-    <div className="inline-flex items-baseline gap-3 rounded-2xl bg-white/90 px-4 py-2.5 shadow-[0_6px_20px_-10px_rgba(15,23,42,.15)] ring-1 ring-black/[.07]">
+    <div className="inline-flex items-baseline gap-3 rounded-2xl bg-white/90 px-4 max-sm:shrink-0 max-sm:px-3 py-2.5 shadow-[0_6px_20px_-10px_rgba(15,23,42,.15)] ring-1 ring-black/[.07]">
       <span className="text-[26px] font-bold leading-none tracking-[-0.03em] tabular-nums" style={{ color: INK }}>
         {value}
       </span>
-      <span className="text-[12px] font-bold uppercase tracking-[.14em]" style={{ color: MUTE }}>
+      <span className="text-[12px] font-bold uppercase tracking-[.14em] max-sm:sr-only" style={{ color: MUTE }}>
         {label}
       </span>
     </div>
@@ -109,7 +116,7 @@ export function Card({ children, className = "", tone }: { children: ReactNode; 
 /** Título de un bloque dentro de una página. */
 export function BlockTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-baseline justify-between gap-4">
+    <div className="mb-4 flex items-baseline justify-between gap-4 max-sm:mb-3">
       <h2 className="text-[20px] font-bold tracking-[-0.02em]" style={{ color: INK }}>
         {children}
       </h2>

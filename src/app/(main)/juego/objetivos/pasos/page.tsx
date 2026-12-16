@@ -1,4 +1,5 @@
 import GoalCard from "@/components/game/objetivos/GoalCard";
+import { Plegable } from "@/components/game/Movil";
 import ObjPage, { BLUE, BLUE_SOFT, BlockTitle, Card, Figure, GREEN, GREEN_SOFT, INK, LINE, MUTE } from "@/components/game/objetivos/ObjPage";
 import { objetivosOf } from "@/lib/game/objetivos-data";
 
@@ -18,22 +19,23 @@ export default async function PasosPage() {
       {o.current ? (
         <GoalCard goal={o.current} total={o.goals.length} />
       ) : (
-        <Card className="p-7" tone={GREEN_SOFT}>
+        <Card className="p-7 max-sm:p-5" tone={GREEN_SOFT}>
           <p className="text-[22px] font-semibold" style={{ color: GREEN }}>
             {o.admin ? "Como administrador lo tienes todo abierto." : "Has hecho todos los Primeros pasos. Tienes el juego entero abierto."}
           </p>
         </Card>
       )}
 
-      <section className="mt-12">
-        <BlockTitle right={`${o.doneCount} de ${o.goals.length}`}>Todos los pasos</BlockTitle>
+      <section className="mt-12 max-sm:mt-4">
+        <Plegable icon="📋" title="Todos los pasos" note={`${o.doneCount} de ${o.goals.length} hechos`}>
+        <div className="max-sm:hidden"><BlockTitle right={`${o.doneCount} de ${o.goals.length}`}>Todos los pasos</BlockTitle></div>
         <Card className="overflow-hidden">
           <ol>
             {o.goals.map((g, i) => {
               const done = g.state === "hecho";
               const now = g === o.current;
               return (
-                <li key={g.id} className="flex items-center gap-5 px-6 py-5" style={{ borderTop: i ? `1px solid ${LINE}` : undefined, background: now ? BLUE_SOFT : undefined }}>
+                <li key={g.id} className="flex items-center gap-5 px-6 py-5 max-sm:gap-4 max-sm:px-4 max-sm:py-4" style={{ borderTop: i ? `1px solid ${LINE}` : undefined, background: now ? BLUE_SOFT : undefined }}>
                   <span
                     className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[15px] font-semibold tabular-nums"
                     style={done ? { background: GREEN_SOFT, color: GREEN } : now ? { background: BLUE, color: "#fff" } : { background: "#eef2f8", color: MUTE }}
@@ -46,7 +48,7 @@ export default async function PasosPage() {
                     </p>
                     <p className="mt-0.5 text-[14px]" style={{ color: MUTE }}>
                       Premio: {g.rewardText}
-                      {g.opensName ? ` · Abre: ${g.opensName}` : ""}
+                      {g.opensName && <span className="max-sm:hidden"> · Abre: {g.opensName}</span>}
                     </p>
                   </div>
                   <span className="hidden shrink-0 text-[13px] font-semibold sm:block" style={{ color: done ? GREEN : now ? BLUE : MUTE }}>
@@ -57,9 +59,10 @@ export default async function PasosPage() {
             })}
           </ol>
         </Card>
-        <p className="mt-4 text-[14px]" style={{ color: MUTE }}>
+        <p className="mt-4 text-[14px] max-sm:hidden" style={{ color: MUTE }}>
           Lo que se abre no se vuelve a cerrar. Los pasos se hacen en orden.
         </p>
+        </Plegable>
       </section>
     </ObjPage>
   );

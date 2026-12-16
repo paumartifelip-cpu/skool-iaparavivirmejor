@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { awardCard, vmClaimAlbum } from "@/lib/core/client-actions";
 import Coin from "@/components/rewards/coins/Coin";
@@ -11,6 +11,7 @@ import AlbumLogo from "@/components/rewards/AlbumLogo";
 import Cromo from "@/components/rewards/Cromo";
 import Modal, { btnPrimary, inputCls } from "@/components/ui/Modal";
 import ShareButtons from "@/components/ui/ShareButtons";
+import { VerMas } from "@/components/game/Movil";
 import PsSounds from "@/components/game/PsSounds";
 import AlbumCrew from "@/components/rewards/AlbumCrew";
 
@@ -101,20 +102,23 @@ export default function AlbumView({
   }
 
   return (
-    <div className="game-light">
+    <div className="game-light max-sm:flex max-sm:flex-col">
       <PsSounds />
       {focus && <Showcase card={focus} isMe={isMe} ownerName={ownerName} onOpen={() => setOpen(focus)} />}
 
       {/* Cabecera: progreso y filtros */}
-      <section className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
-        <Ring pct={pct} have={owned.length} total={cards.length} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
+      <section className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5 max-sm:mt-0 max-sm:gap-y-2 max-sm:-order-2">
+        <div className="max-sm:hidden"><Ring pct={pct} have={owned.length} total={cards.length} /></div>
+        <div className="min-w-0 flex-1 max-sm:basis-full">
+          <div className="flex items-center gap-2 max-sm:hidden">
             <AlbumLogo size={26} />
             <span className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0071e3]">Cromos</span>
           </div>
-          <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">{isMe ? "Mi álbum" : `Álbum de ${ownerName}`}</h1>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <h1 className="max-sm:mt-0 max-sm:!text-[28px] mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">{isMe ? "Mi álbum" : `Álbum de ${ownerName}`}</h1>
+          <p className="text-[17px] text-ink-2 sm:hidden">
+            {isMe ? "Tienes" : "Tiene"} {owned.length} de {cards.length} cromos
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2 max-sm:hidden">
             {[
               { n: owned.length, label: owned.length === 1 ? "cromo" : "cromos", color: "#1d1d1f" },
             ].map((x) => (
@@ -132,7 +136,7 @@ export default function AlbumView({
           </div>
         </div>
         {isAdmin && (
-          <Link href="/album/gestionar" className="rounded-full bg-ink/[.06] px-4 py-2 text-[14px] font-medium hover:bg-ink/10">
+          <Link href="/album/gestionar" className="max-sm:flex max-sm:min-h-12 max-sm:items-center rounded-full bg-ink/[.06] px-4 py-2 text-[14px] font-medium hover:bg-ink/10">
             ⚙️ Cromos especiales
           </Link>
         )}
@@ -151,7 +155,7 @@ export default function AlbumView({
       />
 
       {/* Pestañas, como en la biblioteca de la consola */}
-      <nav className="mt-7 flex gap-6 overflow-x-auto border-b border-line [scrollbar-width:none]">
+      <nav className="mt-7 flex gap-6 overflow-x-auto border-b border-line [scrollbar-width:none] max-sm:mt-5 max-sm:grid max-sm:grid-cols-3 max-sm:gap-1 max-sm:rounded-full max-sm:border-0 max-sm:bg-ink/[.06] max-sm:p-1">
         {(
           [
             ["todos", "Todos", cards.length],
@@ -162,10 +166,11 @@ export default function AlbumView({
           <button
             key={f}
             onClick={() => (setFilter(f), sounds.pop())}
-            className={`relative shrink-0 pb-3 text-[16px] font-semibold transition ${filter === f ? "text-ink" : "text-mute hover:text-ink"}`}
+            className={`relative shrink-0 pb-3 text-[16px] font-semibold transition max-sm:min-h-12 max-sm:rounded-full max-sm:pb-0 max-sm:!text-[17px] ${filter === f ? "text-ink max-sm:bg-white max-sm:shadow-sm" : "text-mute hover:text-ink"}`}
           >
-            {label} <span className="text-[13px] text-mute">{n}</span>
-            {filter === f && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-ink" />}
+            <span className="sm:hidden">{f === "todos" ? "Todos" : f === "tengo" ? "Los tengo" : "Me faltan"}</span>
+            <span className="max-sm:hidden">{label}</span> <span className="text-[13px] text-mute max-sm:hidden">{n}</span>
+            {filter === f && <span className="max-sm:hidden absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-ink" />}
           </button>
         ))}
       </nav>
@@ -175,8 +180,9 @@ export default function AlbumView({
           No hay cromos aquí.
         </p>
       ) : (
-        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
-          {shown.map((c) => (
+        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-7 max-sm:mt-4 max-sm:gap-x-3 max-sm:gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+          {/* En el móvil, los 6 primeros; el resto, detrás del botón */}
+          <Corta key={filter} list={shown} label={`Ver los ${shown.length} cromos`} item={(c) => (
             <button
               key={c.id}
               onClick={() => setOpen(c)}
@@ -196,7 +202,7 @@ export default function AlbumView({
                 </div>
               )}
             </button>
-          ))}
+          )} />
         </div>
       )}
 
@@ -205,12 +211,22 @@ export default function AlbumView({
   );
 }
 
+/** Los 6 primeros a la vista y el resto, en el móvil, detrás de un botón. */
+function Corta({ list, label, item }: { list: AlbumItem[]; label: string; item: (c: AlbumItem) => ReactNode }) {
+  return (
+    <>
+      {list.slice(0, 6).map(item)}
+      {list.length > 6 && <VerMas label={label}>{list.slice(6).map(item)}</VerMas>}
+    </>
+  );
+}
+
 /** El cromo destacado, a lo grande, como la portada del juego elegido en la consola. */
 function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: boolean; ownerName: string; onOpen: () => void }) {
   const got = !!card.unlocked_id;
   const color = "#0a84ff";
   return (
-    <section className="relative min-h-[420px] overflow-hidden rounded-[32px] ring-1 ring-line">
+    <section className="relative min-h-[420px] overflow-hidden rounded-[32px] ring-1 ring-line max-sm:-order-1 max-sm:mt-4 max-sm:min-h-0 max-sm:rounded-[24px]">
       {/* La imagen del cromo, enorme y desenfocada de fondo */}
       {card.image && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -223,30 +239,30 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
         />
       )}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,.96)_0%,rgba(255,255,255,.82)_45%,rgba(255,255,255,.35)_100%)]" />
-      <div className="relative flex min-h-[420px] flex-col-reverse items-center gap-8 p-8 sm:p-12 md:flex-row">
-        <div key={card.id} className="cr-rise min-w-0 flex-1">
-          <p className="text-[13px] font-semibold uppercase tracking-[.22em]" style={{ color }}>
+      <div className="relative flex min-h-[420px] flex-col-reverse items-center gap-8 p-8 max-sm:min-h-0 max-sm:flex-row-reverse max-sm:items-start max-sm:gap-4 max-sm:p-4 max-sm:pb-[88px] sm:p-12 md:flex-row">
+        <div key={card.id} className="cr-rise min-w-0 flex-1 max-sm:!animate-none">
+          <p className="text-[13px] font-semibold uppercase tracking-[.22em] max-sm:hidden" style={{ color }}>
             📗 Cromo del álbum
             {card.number ? ` · Nº ${String(card.number).padStart(2, "0")}` : ""}
           </p>
-          <h2 className="mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{got ? card.name : "Cromo por descubrir"}</h2>
-          <p className="mt-2 text-[17px] text-ink-2">{card.course_title ?? "Cromo especial"}</p>
+          <h2 className="max-sm:mt-0 max-sm:!text-[21px] max-sm:!leading-tight mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{got ? card.name : <><span className="max-sm:hidden">Cromo por descubrir</span><span className="sm:hidden">Tu próximo cromo</span></>}</h2>
+          <p className="mt-2 text-[17px] text-ink-2 max-sm:mt-0.5 max-sm:leading-snug">{card.course_title ?? "Cromo especial"}</p>
           {card.course_id && (
-            <p className="mt-4 flex items-center gap-1.5 text-[16px] text-ink">
+            <p className="mt-4 flex items-center gap-1.5 text-[16px] text-ink max-sm:hidden">
               {got ? "Te da" : "Da"} <Coin size={16} /> {albumCoins(card.total)} {albumCoins(card.total) === 1 ? "moneda" : "monedas"} al día
             </p>
           )}
 
           {got ? (
-            <p className="mt-4 text-[15px] text-mute">
+            <p className="mt-4 text-[15px] text-mute max-sm:mt-1.5">
               {isMe ? "Lo conseguiste" : `${ownerName} lo consiguió`} el {card.unlocked_date}
             </p>
           ) : card.course_id && card.total > 0 ? (
-            <div className="mt-5 max-w-[420px]">
+            <div className="mt-5 max-w-[420px] max-sm:mt-2.5">
               <div className="flex justify-between text-[14px] text-ink-2">
-                <span>{isMe ? "Tu progreso en el curso" : "Progreso"}</span>
+                <span className="max-sm:hidden">{isMe ? "Tu progreso en el curso" : "Progreso"}</span>
                 <b className="text-ink">
-                  {card.done} / {card.total} lecciones
+                  {card.done} <span className="max-sm:hidden">/</span><span className="sm:hidden">de</span> {card.total} lecciones
                 </b>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/[.06]">
@@ -257,19 +273,19 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
             <p className="mt-4 text-[15px] text-mute">Se consigue con los retos especiales de la comunidad.</p>
           )}
 
-          <div className="mt-7 flex flex-wrap gap-3">
-            <button onClick={onOpen} className="rounded-full bg-ink text-white px-7 py-3 text-[16px] font-semibold transition hover:scale-[1.03]">
+          <div className="mt-7 flex flex-wrap gap-3 max-sm:absolute max-sm:inset-x-4 max-sm:bottom-4 max-sm:mt-0">
+            <button onClick={onOpen} className={`rounded-full bg-ink text-white px-7 py-3 text-[16px] font-semibold transition hover:scale-[1.03] max-sm:min-h-14 max-sm:w-full ${!got && card.course_id && isMe ? "max-sm:hidden" : ""}`}>
               {got ? "Ver cromo" : "Ver detalles"} ›
             </button>
             {!got && card.course_id && isMe && (
-              <Link href={`/classroom/${card.course_id}`} className="rounded-full bg-ink/[.06] px-6 py-3 text-[16px] font-semibold hover:bg-ink/10">
+              <Link href={`/classroom/${card.course_id}`} className="rounded-full bg-ink/[.06] px-6 py-3 text-[16px] font-semibold hover:bg-ink/10 max-sm:flex max-sm:min-h-14 max-sm:w-full max-sm:items-center max-sm:justify-center max-sm:bg-ink max-sm:text-white">
                 Ir al curso
               </Link>
             )}
           </div>
         </div>
 
-        <button key={`c${card.id}`} onClick={onOpen} className="album-float w-[230px] shrink-0 sm:w-[260px]" aria-label="Ver cromo">
+        <button key={`c${card.id}`} onClick={onOpen} className="max-sm:w-[104px] album-float w-[230px] shrink-0 sm:w-[260px]" aria-label="Ver cromo">
           <div className="rounded-[22px]" style={{ boxShadow: `0 40px 90px -20px ${got ? color : "rgba(0,0,0,.25)"}` }}>
             <Cromo size="md" locked={!got} card={{ ...card, level: card.level ?? undefined, subtitle: got ? (card.course_title ?? "Cromo especial") : card.course_title }} />
           </div>
@@ -303,8 +319,8 @@ function CardModal({
       onClose={onClose}
       wide
     >
-      <div className="grid gap-6 sm:grid-cols-[minmax(0,280px)_1fr]">
-        <div className="mx-auto w-full max-w-[280px]">
+      <div className="grid gap-6 max-sm:gap-4 sm:grid-cols-[minmax(0,280px)_1fr]">
+        <div className="mx-auto w-full max-w-[280px] max-sm:max-w-[140px]">
           <Cromo
             size="lg"
             locked={!unlocked}
@@ -317,12 +333,12 @@ function CardModal({
             }}
           />
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 max-sm:gap-3">
           <div>
-            <span className="inline-block rounded-full bg-page px-3 py-1 text-sm font-bold ring-1 ring-line">
+            <span className="inline-block rounded-full bg-page px-3 py-1 text-sm font-bold ring-1 ring-line max-sm:hidden">
               📗 Cromo del álbum
             </span>
-            <p className="mt-3 text-ink-2">
+            <p className="mt-3 text-ink-2 max-sm:mt-0">
               {card.course_title ? (
                 <>
                   Cromo del curso <b>{card.course_title}</b>.
@@ -355,7 +371,7 @@ function CardModal({
                   {card.course_id && !card.earned && card.total > 0 && (
                     <div className="rounded-xl bg-page p-4">
                       <p className="font-medium">Acaba el curso para conseguir tu certificado: llevas {card.done} de {card.total} lecciones.</p>
-                      <Link href={`/classroom/${card.course_id}`} className="mt-3 inline-block font-medium underline">
+                      <Link href={`/classroom/${card.course_id}`} className="max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-center max-sm:rounded-full max-sm:bg-ink max-sm:text-white max-sm:no-underline mt-3 inline-block font-medium underline">
                         Ir al curso →
                       </Link>
                     </div>
@@ -363,7 +379,7 @@ function CardModal({
                   {card.course_id && card.earned && (
                     <Link
                       href={`/certificado/${card.unlocked_id}`}
-                      className={`${btnPrimary} text-center`}
+                      className={`${btnPrimary} text-center max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-center`}
                     >
                       🎓 Ver mi certificado
                     </Link>
@@ -375,7 +391,7 @@ function CardModal({
             <div className="rounded-xl bg-page p-4">
               <p className="font-medium">
                 {card.total > 0
-                  ? `Llevas ${card.done} de ${card.total} lecciones. ¡Termina el curso para desbloquearlo!`
+                  ? <>Llevas {card.done} de {card.total} lecciones.<span className="max-sm:hidden"> ¡Termina el curso para desbloquearlo!</span></>
                   : "Este curso todavía no tiene lecciones."}
               </p>
               {card.total > 0 && (
@@ -388,7 +404,7 @@ function CardModal({
               )}
               <Link
                 href={`/classroom/${card.course_id}`}
-                className="mt-4 inline-block font-medium underline"
+                className="max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-center max-sm:rounded-full max-sm:bg-ink max-sm:text-white max-sm:no-underline mt-4 inline-block font-medium underline"
               >
                 Ir al curso →
               </Link>
@@ -411,9 +427,9 @@ function CardModal({
 function AbilityBox({ card }: { card: AlbumItem; isMe: boolean }) {
   const base = albumCoins(card.total);
   return (
-    <div className="rounded-xl border border-dashed border-[#e2b54a] bg-[#fffbeb] p-4">
-      <p className="text-[13px] font-bold uppercase tracking-wider text-[#b8740b]">🪙 Da {base} {base === 1 ? "moneda" : "monedas"} al día</p>
-      {!card.unlocked_id && <p className="mt-1 text-[15px] text-ink-2">Termina todas las lecciones del curso (las que tienen test, aprobándolo) y es tuyo.</p>}
+    <div className="rounded-xl border border-dashed border-[#e2b54a] bg-[#fffbeb] p-4 max-sm:border-0 max-sm:bg-transparent max-sm:p-0">
+      <p className="text-[13px] font-bold uppercase tracking-wider text-[#b8740b] max-sm:normal-case max-sm:tracking-normal">🪙 Da {base} {base === 1 ? "moneda" : "monedas"} al día</p>
+      {!card.unlocked_id && <p className="mt-1 text-[15px] text-ink-2 max-sm:hidden">Termina todas las lecciones del curso (las que tienen test, aprobándolo) y es tuyo.</p>}
     </div>
   );
 }

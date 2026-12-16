@@ -4,8 +4,12 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth/auth";
 import { isStudyMode } from "@/lib/courses/view";
 import { searchAll } from "@/lib/search/data";
+import { VerMas } from "@/components/game/Movil";
 import PageTitle from "@/components/layout/PageTitle";
 import SearchRow from "@/components/layout/SearchParts";
+
+/** Móvil: los primeros resultados y, el resto, detrás de un botón. */
+const FIRST = 8;
 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   const user = await requireUser();
@@ -14,8 +18,15 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const master = await isStudyMode();
   const hits = q.length >= 2 ? await searchAll({ isAdmin: user.role === "admin", master }, q) : [];
 
+  const row = (h: (typeof hits)[number]) => (
+    <li key={h.item.h} className="max-sm:border-b max-sm:border-line max-sm:last:border-b-0">
+      <Link href={h.item.h} prefetch={false} className="block rounded-2xl px-2 py-2.5 max-sm:py-3.5 hover:bg-page">
+        <SearchRow item={h.item} words={h.w} text={h.text} />
+      </Link>
+    </li>
+  );
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6 max-sm:space-y-4">
       <div className="flex md:hidden">
         <Suspense fallback={<div className="h-10 flex-1 rounded-full bg-black/[.05]" />}>
           <SearchBox who={`${user.role}:${master ? "master" : "aventura"}`} autoFocus={!q} />
@@ -26,7 +37,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         title={
           q ? (
             <>
-              Resultados para «{q}» <span className="font-normal text-mute">({hits.length})</span>
+              <span className="max-sm:hidden">Resultados para </span>«{q}» <span className="font-normal text-mute">({hits.length})</span>
             </>
           ) : (
             "¿Qué buscas?"
@@ -40,18 +51,14 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           <p className="mt-1 text-[14px] text-white/60">La pregunta exacta… esa la vas descubriendo en cada clase. 🐬 No te olvides la toalla.</p>
         </div>
       )}
-      {q.length < 2 && <p className="text-mute">Escribe al menos 2 letras en el buscador de arriba. Da igual si no pones tildes o te equivocas en una letra.</p>}
+      {q.length < 2 && <p className="text-mute sm:hidden">Escribe una palabra arriba.</p>}
+      {q.length < 2 && <p className="text-mute max-sm:hidden">Escribe al menos 2 letras en el buscador de arriba. Da igual si no pones tildes o te equivocas en una letra.</p>}
       {q.length >= 2 && hits.length === 0 && !/^42$/.test(q) && <p className="text-mute">No hay nada con «{q}». Prueba con otra palabra.</p>}
 
       {hits.length > 0 && (
-        <ul className="rounded-3xl border border-line bg-white p-2">
-          {hits.map((h) => (
-            <li key={h.item.h}>
-              <Link href={h.item.h} prefetch={false} className="block rounded-2xl px-2 py-2.5 hover:bg-page">
-                <SearchRow item={h.item} words={h.w} text={h.text} />
-              </Link>
-            </li>
-          ))}
+        <ul className="rounded-3xl border border-line bg-white p-2 max-sm:p-1.5">
+          {hits.slice(0, FIRST).map(row)}
+          {hits.length > FIRST && <VerMas label="Ver más resultados">{hits.slice(FIRST).map(row)}</VerMas>}
         </ul>
       )}
     </div>

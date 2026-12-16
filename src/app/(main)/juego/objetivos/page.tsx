@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import ChestCountdown from "@/components/rewards/coins/ChestCountdown";
 import ObjPage, { BLUE, Card, INK, INK2, MUTE, Progress } from "@/components/game/objetivos/ObjPage";
+import { comoSeAbre, textoIr } from "@/components/game/como-se-abre";
 import { objetivosOf } from "@/lib/game/objetivos-data";
 import { serverTime } from "@/lib/rewards/coins";
 
@@ -14,6 +15,8 @@ type Tile = {
   title: string;
   value: ReactNode;
   line: string;
+  /** Lo mismo en pocas palabras, para la fila del móvil. */
+  corto: ReactNode;
   bg: string;
   bar: string;
   hot?: string;
@@ -26,8 +29,26 @@ function TileCard({ t }: { t: Tile }) {
     <Link
       href={t.href}
       data-tour-spot={`obj-${t.n}`}
-      className="game-tile group relative flex flex-col overflow-hidden rounded-[26px] bg-white p-6 shadow-[0_14px_34px_-16px_rgba(15,23,42,.15)] ring-1 ring-black/[.07]"
+      className="game-tile group relative flex flex-col overflow-hidden rounded-[26px] bg-white p-6 shadow-[0_14px_34px_-16px_rgba(15,23,42,.15)] ring-1 ring-black/[.07] max-sm:rounded-[20px] max-sm:p-0"
     >
+      {/* Móvil: una fila grande (icono, nombre, una línea y flecha) */}
+      <span className="flex min-h-[76px] items-center gap-4 px-4 py-3 sm:hidden">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[16px] text-[24px]" style={{ background: t.bg }} aria-hidden>
+          {t.icon}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-bold leading-tight" style={{ color: INK }}>
+            {t.title}
+          </span>
+          <span className={`mt-0.5 block text-[14px] leading-snug ${t.hot ? "font-bold" : ""}`} style={{ color: t.hot ? t.bar : INK2 }}>
+            {t.hot ?? t.corto}
+          </span>
+        </span>
+        <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" fill="none" stroke={MUTE} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="m9 5 7 7-7 7" />
+        </svg>
+      </span>
+      <div className="hidden sm:contents">
       <span className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ background: t.bg }} />
       <div className="flex items-center justify-between gap-3">
         <span
@@ -65,6 +86,7 @@ function TileCard({ t }: { t: Tile }) {
       <span className="mt-5 inline-flex items-center gap-1 text-[14px] font-bold transition group-hover:translate-x-1" style={{ color: t.bar }}>
         Entrar <span aria-hidden>→</span>
       </span>
+      </div>
     </Link>
   );
 }
@@ -72,12 +94,16 @@ function TileCard({ t }: { t: Tile }) {
 /** Objetivos: el resumen. Qué toca ahora y una casilla jugable por cada apartado. */
 export default async function ObjetivosPage() {
   const o = await objetivosOf();
+  const cofre = comoSeAbre(o.current, o.goals.find((g) => g.opens === "tienda")?.id);
+  // En el móvil, el paso que toca se hace con un solo toque (sin pasar por la página de los pasos)
+  const directo = o.current?.state === "ahora" && o.next.href === "/juego/objetivos/pasos" ? { text: o.current.goal, href: o.current.href, go: textoIr(o.current.go) } : o.next;
   const tiles: Tile[] = [
     {
       n: "01",
       icon: "🧭",
       href: "/juego/objetivos/pasos",
       title: "Primeros pasos",
+      corto: `${o.doneCount} de ${o.goals.length} hechos`,
       value: `${o.doneCount}/${o.goals.length}`,
       progress: (o.doneCount / o.goals.length) * 100,
       line: o.admin ? "Como administrador lo tienes todo abierto." : o.current ? `Ahora: ${o.current.goal}` : "Todos hechos. Tienes el juego entero abierto.",
@@ -90,6 +116,7 @@ export default async function ObjetivosPage() {
       icon: "🎯",
       href: "/juego/objetivos/misiones",
       title: "Misiones de hoy",
+      corto: `${o.missionsDone} de ${o.daily.quests.length} hechas`,
       value: `${o.missionsDone}/${o.daily.quests.length}`,
       progress: (o.missionsDone / Math.max(1, o.daily.quests.length)) * 100,
       line: o.daily.claimedXp !== null ? "Cofre sorpresa abierto. Mañana hay misiones nuevas." : o.daily.complete ? "Hechas. Abre el cofre sorpresa." : "Termínalas y se abre el cofre sorpresa del día.",
@@ -102,6 +129,7 @@ export default async function ObjetivosPage() {
       icon: "🎁",
       href: "/juego/objetivos/cofre",
       title: "Cofre gratis",
+      corto: !o.shopOpen ? cofre.text : o.chest ? <>Listo en <ChestCountdown readyAt={o.chest} serverNow={serverTime()} /></> : "Listo",
       value: !o.shopOpen ? "Cerrado" : o.chest ? <ChestCountdown readyAt={o.chest} serverNow={serverTime()} /> : "Listo",
       line: !o.shopOpen ? `Se abre con el paso ${o.shopStep} de los Primeros pasos.` : o.chest ? "Falta para el siguiente." : "Ábrelo: monedas, un ataque extra, un protector o un sobre.",
       hot: o.chestReady ? "Ábrelo" : undefined,
@@ -113,6 +141,7 @@ export default async function ObjetivosPage() {
       icon: "🥚",
       href: "/juego/objetivos/racha",
       title: "Racha y huevo",
+      corto: `${o.streak.current} ${o.streak.current === 1 ? "día seguido" : "días seguidos"}`,
       value: `${o.streak.current} ${o.streak.current === 1 ? "día" : "días"}`,
       line: o.canRescue ? "Ayer no entraste: puedes rescatarla." : `Tu mejor racha: ${o.streak.best} ${o.streak.best === 1 ? "día" : "días"}.`,
       hot: o.canRescue ? "Rescátala" : undefined,
@@ -124,6 +153,7 @@ export default async function ObjetivosPage() {
       icon: "🏅",
       href: "/juego/objetivos/logros",
       title: "Logros",
+      corto: `${o.earned.size} de ${o.achievementsTotal} medallas`,
       value: `${o.earned.size}/${o.achievementsTotal}`,
       progress: (o.earned.size / o.achievementsTotal) * 100,
       line: "Medallas por aprender, coleccionar, la racha y la comunidad.",
@@ -135,6 +165,7 @@ export default async function ObjetivosPage() {
       icon: "🛂",
       href: "/juego/pasaporte",
       title: "Pasaporte",
+      corto: o.rank.label,
       value: o.rank.label,
       progress: o.rank.pct,
       line: o.rank.top ? "Has llegado al nivel más alto." : `Te faltan ${o.rank.left} Paúntos para el siguiente nivel.`,
@@ -146,6 +177,7 @@ export default async function ObjetivosPage() {
       icon: "🧩",
       href: "/juego/retos",
       title: "Puzles",
+      corto: "Cambia tus personajes repetidos",
       value: "Repes",
       line: "Entrega cartas repetidas de tus personajes y cámbialas por monedas o sobres.",
       bg: "linear-gradient(155deg,#06b6d4,#0369a1)",
@@ -156,6 +188,7 @@ export default async function ObjetivosPage() {
       icon: "🏆",
       href: "/juego/temporada",
       title: "Temporada",
+      corto: "Gana el equipo con más países",
       value: "13 semanas",
       line: "Gana el equipo con más países al final: sobres dorados, monedas y personajes exclusivos.",
       bg: "linear-gradient(155deg,#a855f7,#6d28d9)",
@@ -172,7 +205,7 @@ export default async function ObjetivosPage() {
     >
       <div data-tour-spot="obj-siguiente">
       <Card
-        className="relative flex flex-wrap items-center justify-between gap-6 overflow-hidden p-7 sm:p-8"
+        className="relative flex flex-wrap items-center justify-between gap-6 overflow-hidden p-7 max-sm:hidden sm:p-8"
         tone="linear-gradient(135deg, #0a84ff 0%, #3b5bdb 100%)"
       >
         <div className="min-w-[240px] max-w-[620px] flex-1 text-white">
@@ -187,17 +220,23 @@ export default async function ObjetivosPage() {
           {o.next.go}
         </Link>
       </Card>
+      <Card className="p-5 text-white sm:hidden" tone="linear-gradient(135deg, #0a84ff 0%, #3b5bdb 100%)">
+        <p className="text-[24px] font-bold leading-tight tracking-[-0.02em]">{directo.text}</p>
+        <Link href={directo.href} className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-white px-5 text-[17px] font-bold text-[#0b2a6b]">
+          {directo.go}
+        </Link>
+      </Card>
       </div>
 
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid gap-5 max-sm:mt-5 max-sm:gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {tiles.map((t) => (
           <TileCard key={t.n} t={t} />
         ))}
       </div>
 
-      <p className="mt-10 text-center text-[14px]" style={{ color: MUTE }}>
-        ¿Dudas con las reglas?{" "}
-        <Link href="/juego/como" className="font-semibold underline underline-offset-4" style={{ color: BLUE }}>
+      <p className="mt-10 text-center text-[14px] max-sm:mt-4" style={{ color: MUTE }}>
+        <span className="max-sm:hidden">¿Dudas con las reglas? </span>
+        <Link href="/juego/como" className="max-sm:inline-flex max-sm:min-h-12 max-sm:items-center max-sm:text-[18px] font-semibold underline underline-offset-4" style={{ color: BLUE }}>
           Cómo se juega
         </Link>
       </p>

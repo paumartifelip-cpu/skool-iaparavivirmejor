@@ -25,11 +25,11 @@ export default async function TiendaJuegoPage() {
   const touring = (user.tour_step ?? 99) < 99;
   if (gate && !touring) return <PathLocked step={gate} />;
   return (
-    <div data-tour-spot="juego-sub" className="space-y-8">
+    <div data-tour-spot="juego-sub" className="space-y-8 max-sm:space-y-4">
       {gate && <PathPreviewNote step={gate} />}
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="text-[40px] font-semibold leading-none tracking-[-0.04em] sm:text-[48px]">Tienda</h1>
-        <p className="text-[14px] text-white/50">Todo con monedas de la escuela, nunca con dinero real.</p>
+        <h1 className="max-sm:!text-[28px] text-[40px] font-semibold leading-none tracking-[-0.04em] sm:text-[48px]">Tienda</h1>
+        <p className="text-[14px] text-white/50 max-sm:hidden">Todo con monedas de la escuela, nunca con dinero real.</p>
       </div>
       <VmStore
         chars={chars}

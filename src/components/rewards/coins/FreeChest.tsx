@@ -29,7 +29,7 @@ function left(ms: number) {
 /** Cofre 3D ilustrado en paleta cálida (madera, oro y brillo interior) a juego con el Huevo misterioso. */
 function Chest3D({ open, ready }: { open: boolean; ready: boolean }) {
   return (
-    <svg viewBox="0 0 220 200" className="h-[130px] w-[144px] drop-shadow-[0_14px_24px_rgba(90,50,10,.25)]" aria-hidden>
+    <svg viewBox="0 0 220 200" className="h-[130px] w-[144px] max-sm:h-[92px] max-sm:w-[102px] drop-shadow-[0_14px_24px_rgba(90,50,10,.25)]" aria-hidden>
       <defs>
         <radialGradient id="c3-glow" cx="50%" cy="48%" r="48%">
           <stop offset="0%" stopColor="#ffe066" stopOpacity={open ? 0.85 : ready ? 0.5 : 0.15} />
@@ -194,13 +194,13 @@ export default function FreeChest({
   return (
     <>
     {show && <ChestReveal prize={phase === "open" ? result : null} next={left((next ?? now) - now)} onClose={() => setShow(false)} />}
-    <section className={`relative overflow-hidden p-6 ${clean ? "rounded-[24px] ring-1 ring-black/[.08] sm:p-8" : "rounded-2xl border border-line bg-gradient-to-br from-[#fff8e1] to-[#ffe9b0]"}`} style={clean ? { background: "linear-gradient(135deg,#fef7e0 0%,#fff 70%)" } : undefined}>
-      <div className="flex flex-col items-center gap-5 sm:flex-row">
+    <section className={`relative overflow-hidden p-6 max-sm:p-5 ${clean ? "rounded-[24px] ring-1 ring-black/[.08] sm:p-8" : "rounded-2xl border border-line bg-gradient-to-br from-[#fff8e1] to-[#ffe9b0]"}`} style={clean ? { background: "linear-gradient(135deg,#fef7e0 0%,#fff 70%)" } : undefined}>
+      <div className="flex flex-col items-center gap-5 max-sm:gap-3 sm:flex-row">
         <button
           onClick={open}
           disabled={!ready || phase !== "idle"}
           aria-label="Abrir el cofre gratis"
-          className={`grid shrink-0 place-items-center rounded-3xl transition ${clean ? "h-[130px] w-[150px]" : "h-28 w-28 text-[68px]"} ${
+          className={`grid shrink-0 place-items-center rounded-3xl transition ${clean ? "h-[130px] w-[150px] max-sm:h-[92px]" : "h-28 w-28 text-[68px]"} ${
             ready && phase === "idle" ? "cursor-pointer hover:scale-105" : ""
           } ${!ready && phase === "idle" ? "opacity-50 grayscale" : ""}`}
         >
@@ -220,7 +220,7 @@ export default function FreeChest({
             ) : phase === "open" && result ? (CHEST_EMOJI[result.kind] ?? "🎁") : "🎁"}
           </span>
         </button>
-        <div className="min-w-0 flex-1 text-center sm:text-left">
+        <div className="min-w-0 flex-1 text-center max-sm:w-full sm:text-left">
           {phase === "open" && result ? (
             <>
               {result.kind === "monedas" ? (
@@ -234,7 +234,7 @@ export default function FreeChest({
                 <>
                   <p className="text-[14px] font-bold uppercase tracking-wider text-[#8a5a00]">¡Un sobre!</p>
                   <p className="text-[22px] font-extrabold leading-tight text-[#5a3b00]">Trae un personaje del juego</p>
-                  <Link href="/juego/tienda" className="mt-2 inline-block rounded-full bg-[#5a3b00] px-4 py-2 text-[14px] font-semibold text-white">
+                  <Link href="/juego/tienda" className="mt-2 inline-block rounded-full bg-[#5a3b00] px-4 py-2 text-[14px] font-semibold text-white max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-center max-sm:!text-[19px]">
                     Abrirlo en la Tienda ›
                   </Link>
                 </>
@@ -256,17 +256,21 @@ export default function FreeChest({
           ) : ready ? (
             <>
               <h2 className="text-[22px] font-bold text-[#5a3b00]">
-                ¡Tu cofre gratis está listo!
+                <span className="max-sm:hidden">¡Tu cofre gratis está listo!</span>
+                <span className="sm:hidden">¡Está listo!</span>
               </h2>
-              <p className="text-[15px] text-[#8a5a00]">
-                Tócalo para abrirlo. Hay uno nuevo cada {hours} horas.
+              <button type="button" onClick={open} disabled={phase !== "idle"} className="mt-3 min-h-14 w-full rounded-full bg-[#5a3b00] px-5 text-[17px] font-bold text-white disabled:opacity-60 sm:hidden">
+                {phase === "idle" ? "Abrir el cofre" : "Abriendo…"}
+              </button>
+              <p className="text-[15px] text-[#8a5a00] max-sm:mt-3">
+                <span className="max-sm:hidden">Tócalo para abrirlo. </span>Hay uno nuevo cada {hours} horas.
               </p>
             </>
           ) : (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-between">
-                <h2 className="text-[20px] font-bold text-[#5a3b00]">Cargando cofre</h2>
-                <span className="text-[13px] font-bold tabular-nums text-[#8a5a00]">{Math.floor(chargePct)} %</span>
+                <h2 className="text-[20px] font-bold text-[#5a3b00]"><span className="max-sm:hidden">Cargando cofre</span><span className="sm:hidden">Tu próximo cofre, en:</span></h2>
+                <span className="text-[13px] font-bold tabular-nums text-[#8a5a00] max-sm:hidden">{Math.floor(chargePct)} %</span>
               </div>
 
               {/* Contador en directo con horas, minutos y segundos (tic, tic, tic) */}
@@ -299,7 +303,7 @@ export default function FreeChest({
               </div>
             </div>
           )}
-          <ul className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[12px] sm:justify-start">
+          <ul className="mt-3 flex max-sm:hidden flex-wrap items-center justify-center gap-1.5 text-[12px] sm:justify-start">
             <li className="text-[#8a5a00]">Puede salir:</li>
             {prizes.map((o) => (
               <li key={o.kind} className="rounded-full bg-white/70 px-2.5 py-1 text-[#5a3b00]">

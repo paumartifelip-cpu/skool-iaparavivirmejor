@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
+import Modal, { btnGhost, btnPrimary, inputCls, modalFoot } from "@/components/ui/Modal";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import { savePost } from "@/lib/core/client-actions";
 import type { Category } from "@/lib/community/social";
@@ -27,6 +27,8 @@ export default function PostComposer({
   const [open, setOpen] = useState(!!post);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // En el móvil el título se añade con un botón (casi nadie lo pone)
+  const [withTitle, setWithTitle] = useState(!!post?.title);
   const router = useRouter();
   // La historia «Comparte» de arriba abre este mismo editor
   useEffect(() => {
@@ -61,38 +63,45 @@ export default function PostComposer({
       {!post && user && (
         <button
           onClick={() => setOpen(true)}
-          className="group flex w-full items-center gap-4 rounded-[26px] bg-white/85 px-4 py-3.5 text-left shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] ring-1 ring-black/[.04] backdrop-blur-xl transition hover:shadow-[0_18px_40px_rgba(0,0,0,.09)]"
+          className="group flex w-full items-center gap-4 rounded-[26px] bg-white/85 px-4 py-3.5 text-left max-sm:min-h-[60px] max-sm:justify-center max-sm:rounded-full max-sm:bg-[#0071e3] max-sm:py-2 shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] ring-1 ring-black/[.04] backdrop-blur-xl transition hover:shadow-[0_18px_40px_rgba(0,0,0,.09)]"
         >
+          <span className="text-[18px] font-semibold text-white sm:hidden">✍️ Escribe o pregunta algo</span>
           {user.avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={user.avatar} alt="" className="h-11 w-11 rounded-full object-cover" />
+            <img src={user.avatar} alt="" className="h-11 w-11 rounded-full object-cover max-sm:hidden" />
           ) : (
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-[#ececf0] font-bold text-ink-2">{initial(user.name)}</span>
+            <span className="grid h-11 w-11 max-sm:hidden place-items-center rounded-full bg-[#ececf0] font-bold text-ink-2">{initial(user.name)}</span>
           )}
-          <span className="flex-1 text-[17px] text-mute">¿Qué has aprendido hoy, {user.name.split(" ")[0]}?</span>
-          <span className="rounded-full bg-ink px-5 py-2 text-[15px] font-semibold text-white transition group-hover:scale-[1.03]">Publicar</span>
+          <span className="flex-1 text-[17px] text-mute max-sm:hidden">¿Qué has aprendido hoy, {user.name.split(" ")[0]}?</span>
+          <span className="rounded-full bg-ink px-5 py-2 max-sm:hidden text-[15px] font-semibold text-white transition group-hover:scale-[1.03]">Publicar</span>
         </button>
       )}
       {open && (
         <Modal title={post ? "Editar publicación" : "Nueva publicación"} onClose={close} wide>
-          <form action={submit} className="space-y-4">
+          <form action={submit} className="space-y-4 max-sm:space-y-2">
             {post && <input type="hidden" name="id" value={post.id} />}
-            <input name="title" defaultValue={post?.title} placeholder="Título (si quieres)" maxLength={200} className={`${inputCls} text-lg font-bold`} />
+            <input name="title" defaultValue={post?.title} placeholder="Título (si quieres)" maxLength={200} className={`${inputCls} text-lg font-bold ${withTitle ? "" : "max-sm:hidden"}`} />
             <RichTextEditor name="body" initial={post?.body ?? ""} placeholder="Escribe algo… (pega un enlace de YouTube y se convierte en vídeo)" />
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            {!withTitle && (
+              <button type="button" onClick={() => setWithTitle(true)} className="min-h-12 px-1 text-[15px] font-medium text-[#0060c7] sm:hidden">
+                + Poner un título
+              </button>
+            )}
+            {error && <p className="text-sm text-badge sm:hidden">{error}</p>}
+            <div className={`flex flex-wrap items-center justify-between gap-3 ${modalFoot}`}>
               {/* De momento la comunidad es un solo canal: no se elige tema (al editar se conserva el que tuviera) */}
               <input type="hidden" name="category_id" value={post?.category_id ?? ""} />
-              <span />
-              <div className="flex gap-2">
-                <button type="button" onClick={close} className={btnGhost}>
+              <span className="max-sm:hidden" />
+              <div className="flex gap-2 max-sm:w-full">
+                <button type="button" onClick={close} className={`${btnGhost} max-sm:hidden`}>
                   Cancelar
                 </button>
-                <button disabled={pending} className={btnPrimary}>
+                <button disabled={pending} className={`${btnPrimary} max-sm:w-full max-sm:bg-[#0071e3] max-sm:text-[18px]`}>
                   {pending ? "Publicando…" : post ? "Guardar" : "Publicar"}
                 </button>
               </div>
             </div>
-            {error && <p className="text-sm text-badge">{error}</p>}
+            {error && <p className="text-sm text-badge max-sm:hidden">{error}</p>}
           </form>
         </Modal>
       )}

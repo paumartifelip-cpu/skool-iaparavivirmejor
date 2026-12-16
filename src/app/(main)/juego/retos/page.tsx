@@ -48,7 +48,7 @@ export default async function RetosPage() {
       aside={<Figure value={`${done.length}/${SBCS.length}`} label="Hechos" />}
     >
       <SbcBoard sbcs={SBCS} done={done} copies={copies} />
-      <p className="mt-6 text-[14px]" style={{ color: MUTE }}>
+      <p className="mt-6 text-[14px] max-sm:hidden" style={{ color: MUTE }}>
         Solo cuentan tus copias sobrantes de personajes del juego (tu personaje original nunca se pierde). Los cromos del álbum son únicos y no entran en Puzles.
       </p>
     </ObjPage>

@@ -56,19 +56,19 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
   }
 
   return (
-    <section className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-[30px] font-black tracking-[-0.03em]">Pase de niveles</h2>
-          <p className="mt-1 text-[15px] text-[#444746]">Un premio en cada nivel. Cada 10, un marco nuevo para tu foto y sobres dorados.</p>
+    <section className="space-y-5 max-sm:min-w-0 max-sm:space-y-2">
+      <div className="flex flex-wrap items-end justify-between gap-4 max-sm:gap-2.5">
+        <div className="max-sm:self-center">
+          <h2 className="max-sm:!text-[24px] text-[30px] font-black tracking-[-0.03em]">Pase de niveles</h2>
+          <p className="mt-1 text-[15px] text-[#444746] max-sm:hidden">Un premio en cada nivel. Cada 10, un marco nuevo para tu foto y sobres dorados.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className={`flex items-center gap-2 max-sm:flex-wrap max-sm:justify-end ${ready > 0 && !admin ? "max-sm:w-full" : ""}`}>
           {ready > 0 && !admin && (
             <button
               type="button"
               disabled={pending}
               onClick={() => claim("todos")}
-              className="rounded-full bg-[#0b57d0] px-5 py-2.5 text-[15px] font-medium text-white transition hover:bg-[#0842a0] disabled:opacity-60"
+              className="max-sm:min-h-14 max-sm:w-full max-sm:!text-[19px] max-sm:font-bold rounded-full bg-[#0b57d0] px-5 py-2.5 text-[15px] font-medium text-white transition hover:bg-[#0842a0] disabled:opacity-60"
             >
               {pending ? "Recogiendo…" : ready === 1 ? "Recoger mi premio" : `Recoger ${ready} premios`}
             </button>
@@ -79,7 +79,7 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
               type="button"
               onClick={() => slide(d)}
               aria-label={d < 0 ? "Niveles anteriores" : "Niveles siguientes"}
-              className="grid h-10 w-10 place-items-center rounded-full border border-[#c4c7c5] text-[20px] leading-none text-[#444746] transition hover:border-[#1f1f1f] hover:text-[#1f1f1f]"
+              className="max-sm:h-12 max-sm:w-12 grid h-10 w-10 place-items-center rounded-full border border-[#c4c7c5] text-[20px] leading-none text-[#444746] transition hover:border-[#1f1f1f] hover:text-[#1f1f1f]"
               style={{ background: "#fff" }}
             >
               {d < 0 ? "‹" : "›"}
@@ -103,7 +103,7 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
       )}
       {error && <p className="text-[15px] text-[#b3261e]">{error}</p>}
 
-      <ol ref={track} className="-mx-5 flex gap-4 overflow-x-auto px-5 pb-4 pt-5 [scrollbar-width:thin]">
+      <ol ref={track} className="max-sm:-mx-4 max-sm:gap-3 max-sm:px-4 max-sm:pt-2 -mx-5 flex gap-4 overflow-x-auto px-5 pb-4 pt-5 [scrollbar-width:thin]">
         {levels.map((l) => {
           const big = l.level % 10 === 0;
           const reached = l.state !== "cerrado";
@@ -111,28 +111,28 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
           const done = l.state === "recogido";
           const look = big ? SPECIAL : (LOOK[l.prize.emoji] ?? LOOK["🎁"]);
           return (
-            <li key={l.level} data-level={l.level} className="relative flex w-[176px] shrink-0 flex-col items-center">
+            <li key={l.level} data-level={l.level} className="max-sm:w-[150px] relative flex w-[176px] shrink-0 flex-col items-center">
               {/* El premio, como una ficha de consola (se ilumina y crece al pasar por encima) */}
               <div
                 tabIndex={0}
                 className={`ps-sel relative w-full overflow-hidden rounded-[22px] ${l.state === "listo" ? "ring-[3px] ring-[#0b57d0]" : "ring-1 ring-black/10"}`}
                 style={{ background: big ? "#15171c" : "#fff" }}
               >
-                <div className="relative grid h-[128px] place-items-center" style={{ background: look.bg }}>
-                  {big && <span className="absolute left-3 top-3 rounded-full bg-[#ffcd2e] px-2 py-0.5 text-[11px] font-black uppercase tracking-[.08em] text-[#15171c]">Especial</span>}
+                <div className="max-sm:h-[96px] relative grid h-[128px] place-items-center" style={{ background: look.bg }}>
+                  {big && <span className="absolute left-3 top-3 rounded-full bg-[#ffcd2e] px-2 py-0.5 text-[11px] font-black uppercase tracking-[.08em] text-[#15171c] max-sm:left-2 max-sm:top-2">Especial</span>}
                   <span className={`text-[60px] leading-none ${done ? "opacity-35" : "drop-shadow-[0_8px_14px_rgba(0,0,0,.18)]"}`}>
                     {l.prize.emoji === "🪙" ? <Coin size={64} /> : l.prize.emoji}
                   </span>
                   {done && <span className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-[#1f1f1f] px-3 py-1 text-[12px] font-bold text-white">✓ Recogido</span>}
                   {l.state === "listo" && <span className="absolute right-3 top-3 h-3 w-3 animate-pulse rounded-full bg-[#0b57d0]" />}
                 </div>
-                <p className={`flex h-[62px] items-center justify-center px-3 text-center text-[14px] font-bold leading-snug ${big ? "text-white" : done ? "text-[#747775]" : "text-[#1f1f1f]"}`}>
+                <p className={`max-sm:h-[76px] max-sm:px-2 max-sm:!text-[16px] flex h-[62px] items-center justify-center px-3 text-center text-[14px] font-bold leading-snug ${big ? "text-white" : done ? "text-[#747775]" : "text-[#1f1f1f]"}`}>
                   {l.prize.label}
                 </p>
               </div>
 
               {/* La barra y el número del nivel */}
-              <div className="relative mt-5 flex h-9 w-[calc(100%+16px)] items-center justify-center">
+              <div className="max-sm:mt-3 relative mt-5 flex h-9 w-[calc(100%+16px)] items-center justify-center">
                 <span className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2" style={{ background: reached ? "#0b57d0" : "#e1e3e1" }} />
                 <span
                   className={`relative grid h-9 min-w-9 place-items-center rounded-full px-2 text-[14px] font-black tabular-nums ${
@@ -145,18 +145,18 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
               </div>
 
               {/* Lo que puedes hacer */}
-              <div className="mt-3 flex h-10 items-center">
+              <div className="mt-3 flex h-10 items-center max-sm:mt-2 max-sm:h-12">
                 {l.state === "listo" && !admin ? (
                   <button
                     type="button"
                     disabled={pending}
                     onClick={() => claim(l.level)}
-                    className="rounded-full bg-[#0b57d0] px-5 py-2 text-[14px] font-bold text-white transition hover:scale-105 hover:bg-[#0842a0] disabled:opacity-60"
+                    className="max-sm:min-h-12 rounded-full bg-[#0b57d0] px-5 py-2 text-[14px] font-bold text-white transition hover:scale-105 hover:bg-[#0842a0] disabled:opacity-60"
                   >
                     Recoger
                   </button>
                 ) : next ? (
-                  <span className="text-[13px] font-bold uppercase tracking-[.06em] text-[#0b57d0]">El siguiente</span>
+                  <span className="text-[13px] font-bold uppercase tracking-[.06em] text-[#0b57d0] max-sm:normal-case max-sm:tracking-normal">El siguiente</span>
                 ) : null}
               </div>
             </li>

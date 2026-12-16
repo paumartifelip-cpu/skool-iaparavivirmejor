@@ -42,7 +42,7 @@ export default function RescueButton({
           }
         });
       }}
-      className="rounded-full bg-[#e8590c] px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+      className="rounded-full bg-[#e8590c] px-4 py-2 text-sm max-sm:min-h-14 max-sm:w-full max-sm:!text-[18px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
     >
       {pending
         ? "Comprando…"

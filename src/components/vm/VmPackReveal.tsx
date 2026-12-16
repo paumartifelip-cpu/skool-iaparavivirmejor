@@ -106,7 +106,7 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
         </>
       )}
 
-      <p className={`relative h-5 text-[13px] font-medium uppercase tracking-[.22em] text-white/60 transition-opacity duration-500 ${phase === "done" ? "opacity-100" : "opacity-0"}`}>
+      <p className={`relative h-5 text-[13px] font-medium uppercase tracking-[.22em] text-white/60 max-sm:h-7 max-sm:!text-[18px] max-sm:normal-case max-sm:tracking-normal max-sm:text-white/85 transition-opacity duration-500 ${phase === "done" ? "opacity-100" : "opacity-0"}`}>
         {TIERS[drop.tier].emoji} {TIERS[drop.tier].name}
         {drop.repeat ? " · repetido" : " · ¡nuevo!"}
       </p>
@@ -115,7 +115,7 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
       <div className="vm-stage vm-enter relative mt-5">
         <div className={phase === "charge" ? "vm-charge" : ""} style={{ animationDuration: `${sus.wait - 700}ms` }}>
           <div
-            className="vm-card3d aspect-[3/4] h-[min(52dvh,380px,calc(80vw*4/3))]"
+            className="vm-card3d aspect-[3/4] h-[min(52dvh,380px,calc(80vw*4/3))] max-sm:h-[min(44dvh,380px,calc(80vw*4/3))]"
             style={{ transform: `rotateY(${flipped ? sus.turns : 0}deg)`, transitionDuration: `${sus.spin}ms` }}
           >
             {/* Dorso */}
@@ -132,7 +132,7 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
                 <div className="grid h-full place-items-center bg-[radial-gradient(circle,#5a4500,#0d1224_70%)]"><Coin size={96} /></div>
               )}
               {drop.repeat && (
-                <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-black/75 py-3 text-[18px] font-semibold">
+                <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 max-sm:px-2 max-sm:text-center bg-black/75 py-3 text-[18px] font-semibold">
                   {drop.coins ? (
                     <>
                       +<Coin size={20} /> {drop.coins}
@@ -147,7 +147,7 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
         </div>
       </div>
 
-      <div className={`relative mt-6 min-h-[150px] max-w-[440px] text-center ${phase === "done" ? "vm-up" : "invisible"}`}>
+      <div className={`max-sm:mt-4 max-sm:w-full relative mt-6 min-h-[150px] max-w-[440px] text-center ${phase === "done" ? "vm-up" : "invisible"}`}>
         <h2 className="text-[30px] font-semibold leading-tight tracking-[-0.03em]">{drop.card.name}</h2>
         {drop.repeat ? (
           <p className="mt-2 text-[16px] text-white/70">
@@ -160,11 +160,11 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
             <b className="text-white">{drop.card.ability}:</b> {drop.card.text}.
           </p>
         )}
-        <button ref={btn} type="button" onClick={onClose} className="vm-white mt-6 rounded-full px-10 py-3.5 text-[17px] font-semibold">
+        <button ref={btn} type="button" onClick={onClose} className="vm-white mt-6 rounded-full px-10 py-3.5 text-[17px] font-semibold max-sm:mt-4 max-sm:min-h-[60px] max-sm:w-full max-sm:!text-[20px]">
           Seguir
         </button>
       </div>
-      {phase === "charge" && <p className="absolute bottom-8 text-[13px] text-white/35">Toca para darle la vuelta</p>}
+      {phase === "charge" && <p className="absolute bottom-8 text-[13px] text-white/35 max-sm:!text-[18px] max-sm:text-white/80">Toca para darle la vuelta</p>}
     </div>,
     document.body,
   );

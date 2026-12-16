@@ -128,7 +128,7 @@ function Box({ q, who, autoFocus }: { q: string; who: string; autoFocus: boolean
       }}
       className="relative z-20 mx-auto max-w-[560px] flex-1"
     >
-      <label className="flex h-10 cursor-text items-center gap-2.5 rounded-full border border-transparent bg-black/[.05] px-4 text-mute transition focus-within:border-black/10 focus-within:bg-white focus-within:shadow-[0_2px_14px_rgba(0,0,0,.08)]">
+      <label className="flex h-10 max-sm:h-14 max-sm:bg-white max-sm:ring-1 max-sm:ring-line cursor-text items-center gap-2.5 rounded-full border border-transparent bg-black/[.05] px-4 text-mute transition focus-within:border-black/10 focus-within:bg-white focus-within:shadow-[0_2px_14px_rgba(0,0,0,.08)]">
         <SearchIcon className="h-5 w-5 shrink-0" />
         <input
           ref={input}
@@ -171,7 +171,7 @@ function Box({ q, who, autoFocus }: { q: string; who: string; autoFocus: boolean
               setActive(-1);
               input.current?.focus();
             }}
-            className="-mr-2 grid h-8 w-8 shrink-0 place-items-center rounded-full text-[18px] leading-none text-mute hover:bg-black/[.05]"
+            className="-mr-2 grid h-8 w-8 max-sm:h-12 max-sm:w-12 max-sm:text-[26px] shrink-0 place-items-center rounded-full text-[18px] leading-none text-mute hover:bg-black/[.05]"
           >
             ×
           </button>
@@ -189,7 +189,7 @@ function Box({ q, who, autoFocus }: { q: string; who: string; autoFocus: boolean
                   tabIndex={-1}
                   onClick={leave}
                   onPointerMove={(e) => e.pointerType === "mouse" && active !== i && setActive(i)}
-                  className={`block rounded-2xl px-2 py-2 ${i === active ? "bg-black/[.05]" : ""}`}
+                  className={`block rounded-2xl px-2 py-2 max-sm:min-h-14 max-sm:py-3 ${i === active ? "bg-black/[.05]" : ""}`}
                 >
                   <SearchRow item={h.item} words={h.w} text={h.text} />
                 </Link>
@@ -197,7 +197,7 @@ function Box({ q, who, autoFocus }: { q: string; who: string; autoFocus: boolean
             ))}
           </ul>
           {list.length > 0 ? (
-            <button type="button" onClick={() => { setActive(-1); leave(); router.push(`/search?q=${encodeURIComponent(asked)}`); }} className="mt-1 block w-full truncate rounded-2xl px-4 py-2.5 text-left text-[14px] font-medium text-accent hover:bg-black/[.04]">
+            <button type="button" onClick={() => { setActive(-1); leave(); router.push(`/search?q=${encodeURIComponent(asked)}`); }} className="mt-1 block w-full truncate rounded-2xl px-4 py-2.5 max-sm:min-h-12 text-left text-[14px] font-medium text-accent hover:bg-black/[.04]">
               Ver todo lo de «{asked}»
             </button>
           ) : (

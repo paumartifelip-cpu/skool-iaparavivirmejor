@@ -49,6 +49,8 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
   const [modules, setModules] = useState(initial);
   const [active, setActive] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // En el móvil la lista va debajo de la lección y se abre con un botón
+  const [shown, setShown] = useState(false);
   const justDragged = useRef(false);
   const done = new Set(completed);
   const total = modules.reduce((n, m) => n + m.lessons.length, 0);
@@ -190,7 +192,20 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
       }`}
     >
       {modern ? (
-        <div className="shrink-0 border-b border-[#e3e3e3] px-5 py-4" title={course.title}>
+        <>
+        {!isAdmin && (
+          <button type="button" onClick={() => setShown((x) => !x)} aria-expanded={shown} className="flex min-h-[68px] w-full items-center gap-3 px-4 py-2.5 text-left sm:hidden">
+            <span aria-hidden className="text-[24px]">📚</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[17px] font-semibold text-[#1f1f1f]">Todas las clases</span>
+              <span className="block text-[14px] text-[#5f6368]">
+                {doneHere} de {total} completadas
+              </span>
+            </span>
+            <ChevronIcon className={`h-6 w-6 shrink-0 text-mute transition ${shown ? "-rotate-90" : "rotate-90"}`} />
+          </button>
+        )}
+        <div className={`shrink-0 border-b border-[#e3e3e3] px-5 py-4 ${isAdmin ? "" : "max-sm:hidden"}`} title={course.title}>
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-[15px] font-semibold text-[#1f1f1f]">{linkSuffix ? "Contenido de la asignatura" : "Contenido del curso"}</p>
             <p className="shrink-0 text-[13px] tabular-nums text-[#5f6368]">
@@ -202,6 +217,7 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
           </span>
           {isAdmin && <p className="mt-2 text-[12px] text-[#5f6368]">Arrastra para ordenar.</p>}
         </div>
+        </>
       ) : (
         <div className="shrink-0 px-3 pb-1" title={course.title}>
           <p className="text-[13px] tabular-nums text-mute">
@@ -235,6 +251,8 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
             )}
           </DragOverlay>
         </DndContext>
+      ) : modern ? (
+        <div className={shown ? "max-sm:border-t max-sm:border-[#e3e3e3]" : "max-sm:hidden"}>{list}</div>
       ) : (
         list
       )}
@@ -286,7 +304,7 @@ function ModuleBlock({
           <button
             onClick={() => setOpen((o) => !o)}
             className={`flex min-w-0 flex-1 items-center gap-2 text-left ${
-              modern ? "px-5 py-2.5 text-[#5f6368] hover:text-[#1f1f1f]" : "rounded-[12px] px-3 pb-1.5 pt-4 text-mute hover:text-ink"
+              modern ? "px-5 py-2.5 max-sm:min-h-14 max-sm:px-4 text-[#5f6368] hover:text-[#1f1f1f]" : "rounded-[12px] px-3 pb-1.5 pt-4 text-mute hover:text-ink"
             } ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""}`}
             {...attributes}
             {...listeners}
@@ -294,7 +312,7 @@ function ModuleBlock({
             {isAdmin && <GripIcon className="h-4 w-4 shrink-0 text-line group-hover:text-mute" />}
             {modern ? (
               <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
-                <span className="truncate text-[13px] font-semibold text-[#3c4043]">{m.title}</span>
+                <span className="truncate max-sm:whitespace-normal max-sm:text-[17px] max-sm:leading-snug text-[13px] font-semibold text-[#3c4043]">{m.title}</span>
                 <span className="shrink-0 text-[12px] tabular-nums">
                   {m.lessons.length} {m.lessons.length === 1 ? "clase" : "clases"}
                 </span>
@@ -448,7 +466,7 @@ function ModernRow({
         href={`/classroom/${l.course_id || courseId}?md=${l.id}${isAdmin ? "&edit=1" : ""}${suffix}`}
         draggable={false}
         aria-current={active ? "page" : undefined}
-        className={`relative flex min-w-0 items-start gap-4 px-5 py-3.5 outline-none transition-colors focus-visible:bg-[#f8f9fa] ${
+        className={`relative flex min-w-0 items-start gap-4 px-5 py-3.5 max-sm:min-h-14 max-sm:gap-2.5 max-sm:px-4 outline-none transition-colors focus-visible:bg-[#f8f9fa] ${
           active ? "bg-[#e8f0fe]" : "hover:bg-[#f8f9fa]"
         } ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""} ${closed ? "opacity-50" : ""}`}
       >
@@ -466,7 +484,7 @@ function ModernRow({
         </span>
         <span className="min-w-0 flex-1">
           <span className={`block text-[15px] leading-[1.4] ${active ? "font-semibold text-[#1967d2]" : "font-medium text-[#202124]"}`}>{name}</span>
-          <span className="mt-0.5 block text-[13px] text-[#5f6368]">{active ? "Estás aquí" : meta}</span>
+          <span className={`mt-0.5 block text-[13px] text-[#5f6368] ${active ? "" : "max-sm:hidden"}`}>{active ? "Estás aquí" : meta}</span>
         </span>
         {!l.published && <EyeOffIcon className="mt-1 h-4 w-4 shrink-0 text-[#5f6368]" />}
       </IntentLink>

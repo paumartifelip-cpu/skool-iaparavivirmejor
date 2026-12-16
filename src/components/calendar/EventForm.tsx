@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
+import Modal, { btnGhost, btnPrimary, inputCls, modalFoot } from "@/components/ui/Modal";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import UploadButton from "@/components/ui/UploadButton";
 import { deleteEvent, saveEvent } from "@/lib/core/client-actions";
@@ -84,11 +84,11 @@ export default function EventForm({ event, day, onClose }: { event?: EventRow; d
           )}
         </div>
         {error && <p className="text-sm text-badge">{error}</p>}
-        <div className="flex items-center justify-between pt-2">
+        <div className={`flex items-center justify-between pt-2 ${modalFoot}`}>
           {event ? (
             <button
               type="button"
-              className="text-[15px] text-badge hover:underline"
+              className="text-[15px] text-badge hover:underline max-sm:min-h-12"
               onClick={() =>
                 confirm(event.recurrence === "weekly" ? "¿Borrar este evento y todas sus repeticiones?" : "¿Borrar este evento?") &&
                 start(async () => {

@@ -33,10 +33,10 @@ export default function AlbumCrew({
   const n = mine.length;
 
   return (
-    <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-[linear-gradient(135deg,#eef5ff_0%,#ffffff_75%)] px-4 py-3.5 shadow-[0_8px_24px_-14px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] sm:px-5">
+    <section className={`${n === 0 ? "max-sm:hidden" : ""} ${coins?.coins ? "max-sm:-order-2" : ""} max-sm:mt-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-3 mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-[linear-gradient(135deg,#eef5ff_0%,#ffffff_75%)] px-4 py-3.5 shadow-[0_8px_24px_-14px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] sm:px-5`}>
       <div className="flex min-w-0 items-center gap-3.5">
         {/* Mini avatares solapados de tus personajes trabajando */}
-        <div className="flex -space-x-2.5">
+        <div className="flex -space-x-2.5 max-sm:hidden">
           {(shown.length ? shown : [null]).map((w, i) => (
             <span
               key={w?.id ?? i}
@@ -60,7 +60,7 @@ export default function AlbumCrew({
 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[15px] font-semibold text-ink">
-            <span className="ac-dot inline-block h-2 w-2 rounded-full bg-[#34c759]" aria-hidden />
+            <span className="max-sm:hidden ac-dot inline-block h-2 w-2 rounded-full bg-[#34c759]" aria-hidden />
             <span>
               {n === 0
                 ? "Sin personajes trabajando aún"
@@ -74,7 +74,7 @@ export default function AlbumCrew({
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-[12.5px] text-mute">
+          <p className="mt-0.5 text-[12.5px] text-mute max-sm:hidden">
             {claimMsg ??
               (coins
                 ? coins.coins > 0
@@ -98,7 +98,7 @@ export default function AlbumCrew({
               type="button"
               onClick={onClaim}
               disabled={claiming}
-              className="ps-sel flex items-center gap-1.5 rounded-full bg-[#ffd60a] px-4 py-2 text-[14px] font-bold text-black shadow-sm transition hover:scale-[1.03] disabled:opacity-50"
+              className="max-sm:min-h-14 max-sm:w-full max-sm:justify-center max-sm:!text-[19px] ps-sel flex items-center gap-1.5 rounded-full bg-[#ffd60a] px-4 py-2 text-[14px] font-bold text-black shadow-sm transition hover:scale-[1.03] disabled:opacity-50"
             >
               {claiming ? "Recogiendo…" : <>Recoger <Coin size={15} /> {coins.coins}</>}
             </button>

@@ -27,9 +27,9 @@ function Marked({ text, words }: { text: string; words: string[] }) {
 export default function SearchRow({ item, words, text }: { item: Item; words: string[]; text?: string }) {
   return (
     <span className="flex items-center gap-3">
-      <span className="grid h-10 w-14 shrink-0 place-items-center" aria-hidden>
+      <span className="grid h-10 w-14 max-sm:w-12 shrink-0 place-items-center" aria-hidden>
         {item.k === "curso" ? (
-          <Cover src={item.i} title={item.t} size="xs" className="h-10 w-14 rounded-md" />
+          <Cover src={item.i} title={item.t} size="xs" className="h-10 w-14 max-sm:w-12 rounded-md" />
         ) : item.k === "miembro" ? (
           <Avatar user={{ name: item.t, avatar: item.i ?? null }} size={38} link={false} />
         ) : (
@@ -47,11 +47,11 @@ export default function SearchRow({ item, words, text }: { item: Item; words: st
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 text-[15px] leading-snug text-ink">
+        <span className="line-clamp-2 max-sm:line-clamp-none max-sm:text-[18px] max-sm:font-medium text-[15px] leading-snug text-ink">
           <Marked text={item.t} words={words} />
         </span>
-        <span className="block truncate text-[13px] text-mute">{[LABEL[item.k], item.s].filter(Boolean).join(" · ")}</span>
-        {text && <span className="line-clamp-1 text-[13px] text-mute">{text}</span>}
+        <span className="block truncate max-sm:mt-0.5 max-sm:whitespace-normal max-sm:text-[17px] text-[13px] text-mute">{[LABEL[item.k], item.s].filter(Boolean).join(" · ")}</span>
+        {text && <span className="line-clamp-1 text-[13px] text-mute max-sm:hidden">{text}</span>}
       </span>
     </span>
   );

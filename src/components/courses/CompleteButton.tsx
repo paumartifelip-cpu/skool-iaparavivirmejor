@@ -70,8 +70,8 @@ export default function CompleteButton({
             }
           })
         }
-        className={`relative flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
-          optimistic ? "bg-[#34c759]/12 text-[#166534]" : "bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,.06)] ring-1 ring-black/10 hover:ring-black/25"
+        className={`relative flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 max-sm:min-h-14 max-sm:justify-center max-sm:text-[18px] text-sm font-semibold transition ${
+          optimistic ? "bg-[#34c759]/12 text-[#166534]" : "max-sm:bg-[#0071e3] max-sm:text-white max-sm:ring-0 bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,.06)] ring-1 ring-black/10 hover:ring-black/25"
         }`}
       >
         {floats.map((id) => (
@@ -80,12 +80,19 @@ export default function CompleteButton({
           </span>
         ))}
         <CheckCircleIcon done={optimistic} className={`h-5 w-5 ${optimistic ? "check-pop" : ""}`} />
-        {optimistic ? "Completada" : "Completar"}
+        {optimistic ? (
+          "Completada"
+        ) : (
+          <>
+            <span className="sm:hidden">Marcar como hecha</span>
+            <span className="max-sm:hidden">Completar</span>
+          </>
+        )}
       </button>
       {(error || note) && (
         <p
           role="status"
-          className={`toast-in fixed bottom-24 left-1/2 md:bottom-6 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg ${
+          className={`toast-in fixed bottom-24 left-1/2 max-sm:w-max max-sm:max-w-[calc(100vw-32px)] max-sm:text-center md:bottom-6 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg ${
             note ? "bg-gradient-to-r from-[#f7d774] via-[#ffe9a8] to-[#e8b730] text-[#5a3d00]" : "bg-ink text-white"
           }`}
         >

@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { comoSeAbre } from "@/components/game/como-se-abre";
+import { Plegable } from "@/components/game/Movil";
 import ObjPage, { BlockTitle, Card, INK, INK2, LINE, MUTE } from "@/components/game/objetivos/ObjPage";
 import FreeChest from "@/components/rewards/coins/FreeChest";
 import { objetivosOf } from "@/lib/game/objetivos-data";
@@ -9,6 +12,7 @@ export const metadata = { title: "Cofre gratis" };
 export default async function CofrePage() {
   const o = await objetivosOf();
   const hours = chestHours();
+  const abre = comoSeAbre(o.current, o.goals.find((g) => g.opens === "tienda")?.id);
   return (
     <ObjPage
       title="Cofre gratis"
@@ -19,7 +23,23 @@ export default async function CofrePage() {
       {o.shopOpen ? (
         <FreeChest clean serverNow={serverTime()} readyAt={o.chest} prizes={CHEST_PRIZES} hours={hours} />
       ) : (
-        <Card className="p-7">
+        <>
+        {/* Móvil: qué hay que hacer para abrirlo y un botón que lleva allí */}
+        <Card className="p-5 text-center sm:hidden">
+          <p className="text-[64px] leading-none opacity-60 grayscale" aria-hidden>
+            🎁
+          </p>
+          <p className="mt-3 text-[24px] font-bold leading-tight" style={{ color: INK }}>
+            Aún está cerrado
+          </p>
+          <p className="mt-1.5 text-[17px]" style={{ color: INK2 }}>
+            {abre.text}
+          </p>
+          <Link href={abre.href} className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#111827] px-5 text-[17px] font-bold text-white">
+            {abre.go}
+          </Link>
+        </Card>
+        <Card className="p-7 max-sm:hidden">
           <p className="text-[22px] font-semibold" style={{ color: INK }}>
             Todavía está cerrado
           </p>
@@ -27,27 +47,30 @@ export default async function CofrePage() {
             Se abre con el paso {o.shopStep} de los Primeros pasos. Después tendrás uno gratis cada {hours} horas.
           </p>
         </Card>
+        </>
       )}
 
-      <section className="mt-12">
-        <BlockTitle>Qué puede salir</BlockTitle>
+      <section className="mt-12 max-sm:mt-4">
+        <Plegable icon="🎲" title="Qué puede salir">
+        <div className="max-sm:hidden"><BlockTitle>Qué puede salir</BlockTitle></div>
         <Card className="overflow-hidden">
           {CHEST_PRIZES.map((p, i) => (
-            <div key={p.kind} className="flex items-center justify-between gap-4 px-6 py-5" style={{ borderTop: i ? `1px solid ${LINE}` : undefined }}>
+            <div key={p.kind} className="flex items-center justify-between gap-4 px-6 py-5 max-sm:px-4 max-sm:py-3" style={{ borderTop: i ? `1px solid ${LINE}` : undefined }}>
               <div>
                 <p className="text-[16px] font-semibold" style={{ color: INK }}>
                   {p.emoji} {p.name}
                 </p>
-                <p className="mt-0.5 text-[14px]" style={{ color: MUTE }}>
+                <p className="mt-0.5 text-[14px] max-sm:hidden" style={{ color: MUTE }}>
                   {p.hint}
                 </p>
               </div>
-              <span className="text-[22px] font-semibold tabular-nums" style={{ color: INK }}>
+              <span className="text-[22px] font-semibold tabular-nums max-sm:shrink-0" style={{ color: INK }}>
                 {p.pct} %
               </span>
             </div>
           ))}
         </Card>
+        </Plegable>
       </section>
     </ObjPage>
   );

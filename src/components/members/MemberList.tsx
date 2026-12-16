@@ -27,6 +27,8 @@ export type MemberView = {
 };
 
 type Tab = "all" | "admin" | "online";
+/** Sin tildes ni mayúsculas: «angel» encuentra a «Ángel». */
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const inTab = (m: MemberView, t: Tab) => t === "all" || (t === "admin" ? m.role === "admin" : m.online);
 
 /**
@@ -37,12 +39,15 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<Tab>("all");
   const [adding, setAdding] = useState(false);
+  // Solo móvil: cuántas filas se ven y si están abiertos los filtros
+  const [rows, setRows] = useState(10);
+  const [filters, setFilters] = useState(false);
   // Al entrar: alguien conectado que no seas tú (o el primero de la lista)
   const first = members.find((m) => m.online && m.id !== meId) ?? members.find((m) => m.id !== meId) ?? members[0];
   const [focusId, setFocusId] = useState<string | null>(null);
   const focus = members.find((m) => m.id === focusId) ?? first;
-  const term = q.trim().toLowerCase();
-  const shown = members.filter((m) => inTab(m, tab) && (!term || [m.name, m.location, m.bio, m.email].some((v) => v?.toLowerCase().includes(term))));
+  const term = plain(q.trim());
+  const shown = members.filter((m) => inTab(m, tab) && (!term || [m.name, m.location, m.bio, m.email].some((v) => v && plain(v).includes(term))));
   const online = members.filter((m) => m.online);
   const count = (t: Tab) => members.filter((m) => inTab(m, t)).length;
 
@@ -53,7 +58,61 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
   }
 
   return (
-    <div className="game-light space-y-9">
+    <>
+    {/* Móvil: buscar por el nombre y una lista sencilla */}
+    <div className="space-y-3 sm:hidden">
+      {switcher}
+      <div className="flex gap-2">
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Busca un nombre"
+          aria-label="Busca un nombre"
+          className="min-h-14 min-w-0 flex-1 rounded-full border border-line bg-white px-5 text-[17px] outline-none placeholder:text-mute focus:border-[#0071e3]"
+        />
+        <button type="button" onClick={() => setFilters((x) => !x)} aria-expanded={filters} aria-label="Filtrar" className={`grid min-h-14 w-14 shrink-0 place-items-center rounded-full border ${filters || tab !== "all" ? "border-[#0071e3] bg-[#e8f1fc] text-[#0060c7]" : "border-line bg-white text-ink-2"}`}>
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+            <path d="M4 7h16M7 12h10M10 17h4" />
+          </svg>
+        </button>
+      </div>
+      {filters && (
+        <div className="grid gap-2">
+          {(
+            [
+              ["all", "Todos"],
+              ["online", "En línea ahora"],
+              ["admin", "Administradores"],
+            ] as const
+          ).map(([k, label]) => (
+            <button key={k} type="button" onClick={() => (setTab(k), setFilters(false))} aria-pressed={tab === k} className={`min-h-12 rounded-full px-5 text-left text-[16px] font-semibold ${tab === k ? "bg-[#0071e3] text-white" : "bg-white text-ink ring-1 ring-line"}`}>
+              {label} ({count(k)})
+            </button>
+          ))}
+        </div>
+      )}
+      {shown.length === 0 ? (
+        <p className="rounded-[22px] bg-white p-8 text-center text-[16px] text-mute ring-1 ring-black/5">No hay nadie con ese nombre.</p>
+      ) : (
+        <ul className="rounded-[22px] bg-white ring-1 ring-black/5">
+          {shown.slice(0, rows).map((m) => (
+            <MemberRow key={m.id} m={m} isAdmin={isAdmin} isMe={m.id === meId} />
+          ))}
+        </ul>
+      )}
+      {shown.length > rows && (
+        <button type="button" onClick={() => setRows((n) => n + 20)} className="min-h-14 w-full rounded-full bg-white text-[17px] font-semibold ring-1 ring-line">
+          Ver más personas
+        </button>
+      )}
+      {isAdmin && (
+        <button type="button" onClick={() => setAdding(true)} className="min-h-14 w-full rounded-full bg-ink text-[17px] font-semibold text-white">
+          + Añadir miembro
+        </button>
+      )}
+    </div>
+    <div className="game-light space-y-9 max-sm:hidden">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Miembros</p>
@@ -133,8 +192,9 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
           </ul>
         )}
       </div>
-      {adding && <AddMember onClose={() => setAdding(false)} />}
     </div>
+    {adding && <AddMember onClose={() => setAdding(false)} />}
+    </>
   );
 }
 
@@ -194,18 +254,6 @@ function Showcase({ m, isMe, isAdmin }: { m: MemberView; isMe: boolean; isAdmin:
 }
 
 function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: boolean; isAdmin: boolean; isMe: boolean; onHover: () => void }) {
-  const [menu, setMenu] = useState(false);
-  const [newPass, setNewPass] = useState<string | null>(null);
-  const [link, setLink] = useState<string | null>(null);
-  const [, start] = useTransition();
-  const run = (fn: () => Promise<unknown>) =>
-    start(async () => {
-      try {
-        await fn();
-      } catch (e) {
-        alert((e as Error).message);
-      }
-    });
   return (
     <li onMouseEnter={onHover} data-on={on} className="game-tile relative rounded-[22px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5">
       <Link prefetch={false} href={`/members/${m.id}`} onFocus={onHover} className="block px-4 pb-5 pt-6 text-center">
@@ -225,21 +273,41 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
         </span>
         {isAdmin && m.pay && m.role !== "admin" && <PayBadge pay={m.pay} />}
       </Link>
-      {isAdmin && !isMe && (
-        <div className="absolute right-2 top-2">
-          <button onClick={() => setMenu((x) => !x)} className="grid h-9 w-9 place-items-center rounded-full text-xl text-mute hover:bg-page" aria-label="Opciones">
+      {isAdmin && !isMe && <MemberMenu m={m} />}
+    </li>
+  );
+}
+
+/** «⋯» del administrador: acceso, enlace para entrar, contraseña y eliminar. */
+function MemberMenu({ m }: { m: MemberView }) {
+  const [menu, setMenu] = useState(false);
+  const [newPass, setNewPass] = useState<string | null>(null);
+  const [link, setLink] = useState<string | null>(null);
+  const [, start] = useTransition();
+  const run = (fn: () => Promise<unknown>) =>
+    start(async () => {
+      try {
+        await fn();
+      } catch (e) {
+        alert((e as Error).message);
+      }
+    });
+  return (
+    <>
+      <div className="absolute right-2 top-2">
+          <button onClick={() => setMenu((x) => !x)} className="grid h-9 w-9 max-sm:h-12 max-sm:w-12 place-items-center rounded-full text-xl text-mute hover:bg-page" aria-label="Opciones">
             ⋯
           </button>
           {menu && (
-            <div className="absolute right-0 top-10 z-20 w-52 rounded-xl border border-line bg-white py-2 text-left shadow-lg" onMouseLeave={() => setMenu(false)}>
+            <div className="absolute right-0 top-10 max-sm:top-12 z-20 w-52 max-sm:w-64 rounded-xl border border-line bg-white py-2 text-left shadow-lg" onMouseLeave={() => setMenu(false)}>
               {m.role === "admin" && (
-                <button className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page" onClick={() => (setMenu(false), run(() => setRole(m.id, "member")))}>
+                <button className="block w-full px-4 py-2 max-sm:min-h-12 text-left text-[15px] hover:bg-page" onClick={() => (setMenu(false), run(() => setRole(m.id, "member")))}>
                   Quitar de admin
                 </button>
               )}
               {m.role !== "admin" && m.pay && (
                 <button
-                  className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
+                  className="block w-full px-4 py-2 max-sm:min-h-12 text-left text-[15px] hover:bg-page"
                   onClick={() => {
                     setMenu(false);
                     const toFree = m.pay!.access === "pago";
@@ -252,7 +320,7 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
               )}
               {m.role !== "admin" && (
                 <button
-                  className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
+                  className="block w-full px-4 py-2 max-sm:min-h-12 text-left text-[15px] hover:bg-page"
                   onClick={() => (setMenu(false), run(async () => setLink(await memberLoginLink(m.id))))}
                 >
                   🔗 Enlace para entrar
@@ -260,7 +328,7 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
               )}
               {m.role !== "admin" && (
                 <button
-                  className="block w-full px-4 py-2 text-left text-[15px] hover:bg-page"
+                  className="block w-full px-4 py-2 max-sm:min-h-12 text-left text-[15px] hover:bg-page"
                   onClick={() => {
                     setMenu(false);
                     if (confirm(`¿Poner una contraseña nueva a ${m.name}? La de ahora dejará de servir.`)) run(async () => setNewPass(await resetMemberPassword(m.id)));
@@ -270,7 +338,7 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
                 </button>
               )}
               <button
-                className="block w-full px-4 py-2 text-left text-[15px] text-badge hover:bg-page"
+                className="block w-full px-4 py-2 max-sm:min-h-12 text-left text-[15px] text-badge hover:bg-page"
                 onClick={() => {
                   setMenu(false);
                   if (confirm(`¿Eliminar a ${m.name} de la comunidad? Se borrarán sus publicaciones y su progreso.`)) run(() => removeMember(m.id));
@@ -280,10 +348,38 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
               </button>
             </div>
           )}
-        </div>
-      )}
+      </div>
       {newPass && <NewPassword name={m.name} email={m.email ?? ""} pass={newPass} onClose={() => setNewPass(null)} />}
       {link && <LoginLink name={m.name} token={link} onClose={() => setLink(null)} />}
+    </>
+  );
+}
+
+/** Móvil: una fila por persona (foto, nombre, nivel y flecha). */
+function MemberRow({ m, isAdmin, isMe }: { m: MemberView; isAdmin: boolean; isMe: boolean }) {
+  return (
+    <li className="relative border-b border-line last:border-b-0">
+      <Link prefetch={false} href={`/members/${m.id}`} className={`flex min-h-[76px] items-center gap-3.5 px-4 py-2.5 ${isAdmin && !isMe ? "pr-16" : ""}`}>
+        <Avatar user={m} size={52} online={m.online} link={false} />
+        <span className="min-w-0 flex-1">
+          <b className="block break-words text-[17px] font-semibold leading-snug">
+            {m.name}
+            {isMe && <span className="ml-1 font-normal text-mute">(tú)</span>}
+          </b>
+          <span className="block text-[14px] leading-snug text-mute">
+            {m.levelName ?? `Nivel ${m.level}`}
+            {m.role === "admin" && " · Admin"}
+            {m.online && <span className="font-medium text-[#15803d]"> · En línea</span>}
+          </span>
+          {isAdmin && m.pay && m.role !== "admin" && <PayBadge pay={m.pay} />}
+        </span>
+        {!(isAdmin && !isMe) && (
+          <span aria-hidden className="text-[26px] leading-none text-mute">
+            ›
+          </span>
+        )}
+      </Link>
+      {isAdmin && !isMe && <MemberMenu m={m} />}
     </li>
   );
 }

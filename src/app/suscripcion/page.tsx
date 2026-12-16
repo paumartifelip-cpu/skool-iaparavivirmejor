@@ -23,7 +23,7 @@ export default async function SuscripcionPage() {
   const plans: PlanView[] = prices.length === 2 ? prices.map((p) => ({ plan: p.plan, amount: p.amount, currency: p.currency })) : FALLBACK;
   return (
     <ConsoleBackdrop name={c.name} avatar={c.avatar}>
-      <main className="flex flex-1 items-start justify-center px-5 pb-16 pt-4 sm:items-center">
+      <main className="flex flex-1 items-start justify-center px-5 pb-16 pt-4 max-sm:px-4 max-sm:pb-6 sm:items-center">
         <SubPanel name={user.name} admin={user.role === "admin"} canEnter={canEnter(user)} m={m} plans={plans} />
       </main>
     </ConsoleBackdrop>

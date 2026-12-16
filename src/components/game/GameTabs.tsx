@@ -103,14 +103,15 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         {team && (
           <span className="flex items-center gap-2 rounded-full bg-white/[.06] px-4 py-2 max-sm:min-h-12 max-sm:px-3 ring-1 ring-white/10">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: TEAMS[team].color, boxShadow: `0 0 12px ${TEAMS[team].color}` }} />
-            <span className="max-sm:hidden">Equipo</span> {TEAMS[team].name}
+            <span className="max-sm:hidden">Equipo</span>
+            <span className="max-[379px]:sr-only">{TEAMS[team].name}</span>
           </span>
         )}
         {/* Racha, Paúntos y monedas, siempre a la vista */}
         <Link
           href="/juego/objetivos/racha"
           title={streak ? `Racha de ${streak} ${streak === 1 ? "día" : "días"} seguidos` : "Haz una lección o juega cada día para empezar una racha"}
-          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-12 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10"
+          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-12 max-sm:px-2.5 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10"
         >
           <span className={streak ? "" : "grayscale"} aria-hidden>🔥</span> {streak}
           <span className="sr-only">días de racha</span>
@@ -118,7 +119,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         <Link
           href="/juego/pasaporte"
           title="Tus Paúntos: suben con cada lección, partida y día que entras"
-          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-12 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10"
+          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-12 max-sm:px-2.5 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10"
         >
           <span aria-hidden>⭐</span> {xp.toLocaleString("es-ES")}
           <span className="text-white/60 max-sm:sr-only">Paúntos</span>
@@ -126,7 +127,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         <Link
           href="/juego/tienda"
           title="Tus monedas: gástalas en la tienda"
-          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-12 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10"
+          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-12 max-sm:px-2.5 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10"
         >
           <Coin size={16} /> {coins.toLocaleString("es-ES")}
           <span className="sr-only">monedas</span>

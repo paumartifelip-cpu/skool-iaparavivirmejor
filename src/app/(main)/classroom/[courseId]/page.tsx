@@ -62,7 +62,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     : tree;
   if (await courseLocked(user, course)) {
     return (
-      <div className="mx-auto max-w-md rounded-2xl border border-line bg-white p-8 text-center">
+      <div className="mx-auto max-w-md rounded-2xl border border-line bg-white p-8 max-sm:p-5 text-center">
         <div className="mb-3 text-4xl">{course.access === "date" ? "🎬" : "🔒"}</div>
         <h1 className="text-xl font-bold">{course.title}</h1>
         <p className="mt-2 text-[15px] text-ink-2">
@@ -74,12 +74,12 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         </p>
         {course.access === "date" && course.premiere_at && <Countdown iso={course.premiere_at} />}
         {course.access === "after" && course.after_course && (
-          <Link href={`/classroom/${course.after_course}`} className="mt-4 inline-block rounded-full bg-[#0071e3] px-5 py-2.5 text-[15px] font-semibold text-white">
+          <Link href={`/classroom/${course.after_course}`} className="mt-4 inline-block rounded-full bg-[#0071e3] px-5 py-2.5 max-sm:py-4 text-[15px] font-semibold text-white">
             Ir a «{course.after_title}»
           </Link>
         )}
         <div className="mt-5 flex justify-center gap-3">
-          <Link href="/community" className="rounded-full bg-ink text-white px-4 py-2.5 text-[15px] font-semibold">
+          <Link href="/community" className="rounded-full bg-ink text-white px-4 py-2.5 max-sm:py-4 text-[15px] font-semibold">
             Ir a la comunidad
           </Link>
         </div>
@@ -152,14 +152,15 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   return (
     // En pantallas medianas y grandes todo cabe sin bajar: índice y lección ocupan el alto de la ventana
     // y cada uno se desplaza por dentro si no le cabe.
-    <div className={`game-light flex flex-col gap-6 md:-mt-4 ${modern ? "" : "md:h-[calc(100dvh-172px)]"}`}>
+    <div className={`game-light flex flex-col gap-6 max-sm:-mt-4 max-sm:gap-3 md:-mt-4 ${modern ? "" : "md:h-[calc(100dvh-172px)]"}`}>
       {modern && <div aria-hidden className="pointer-events-none fixed inset-0 -z-[5] bg-white" />}
       {/* Barra mínima: volver, curso y progreso */}
-      <div className="flex shrink-0 items-center gap-3">
-        <Link href="/classroom" aria-label="Volver a los cursos" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-2 transition hover:bg-black/[.06] hover:text-ink">
-          <ArrowLeftIcon className="h-5 w-5" />
+      <div className="flex shrink-0 items-center gap-3 max-sm:gap-2">
+        <Link href="/classroom" aria-label="Volver a los cursos" className="grid h-10 w-10 max-sm:-ml-2 max-sm:flex max-sm:h-12 max-sm:w-auto max-sm:items-center max-sm:gap-1.5 max-sm:px-2 max-sm:font-semibold max-sm:text-[#0060c7] shrink-0 place-items-center rounded-full text-ink-2 transition hover:bg-black/[.06] hover:text-ink">
+          <ArrowLeftIcon className="h-5 w-5 max-sm:h-6 max-sm:w-6" />
+          <span className="text-[16px] sm:hidden">Cursos</span>
         </Link>
-        <h1 className={`min-w-0 flex-1 truncate ${modern ? "text-[20px] font-medium tracking-[-0.01em] text-[#1f1f1f]" : "text-[15px] font-medium text-mute"}`}>{title}</h1>
+        <h1 className={`min-w-0 flex-1 truncate max-sm:text-right max-sm:!text-[17px] max-sm:!text-[#56565b] ${modern ? "text-[20px] font-medium tracking-[-0.01em] text-[#1f1f1f]" : "text-[15px] font-medium text-mute"}`}>{title}</h1>
         {isAdmin &&
           (async () => {
             const all = await listCourses(user.id, true);
@@ -167,7 +168,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
             return full ? <EditCourseButton course={full} others={all.map((c) => ({ id: c.id, title: c.title }))} /> : null;
           })()}
         {lesson && (
-          <span className="flex shrink-0 items-center gap-3 text-[13px] tabular-nums text-mute">
+          <span className="flex shrink-0 items-center gap-3 text-[13px] tabular-nums text-mute max-sm:hidden">
             <span className="hidden h-[3px] w-24 overflow-hidden rounded-full bg-black/[.08] sm:block">
               <span className="block h-full rounded-full bg-ink transition-[width] duration-500" style={{ width: `${pct}%` }} />
             </span>
@@ -176,7 +177,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         )}
       </div>
 
-      <div className={`flex min-h-0 flex-1 flex-col md:flex-row ${modern ? "gap-10 md:items-start" : "gap-8"}`}>
+      <div className={`flex min-h-0 flex-1 flex-col md:flex-row ${modern ? "gap-10 max-sm:gap-5 md:items-start" : "gap-8"}`}>
         <CourseSidebar
           course={{ id: course.id, title }}
           // Solo lo que enseña el índice: ni el texto ni los vídeos de las demás lecciones viajan al navegador
@@ -204,11 +205,11 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
                 : "Este curso aún no tiene lecciones. ¡Pronto habrá contenido!"}
             </div>
           ) : blockedBy ? (
-            <div className="flex flex-col items-center py-24 text-center">
+            <div className="flex flex-col items-center py-24 max-sm:py-8 text-center">
               <span className="text-[44px]">🔒</span>
               <h2 className="mt-4 text-[28px] font-semibold tracking-[-0.03em]">Esta lección aún está cerrada</h2>
               <p className="mt-2 max-w-[420px] text-[16px] text-mute">En este curso las lecciones van en orden. Termina primero «{blockedBy.title}».</p>
-              <Link href={`/classroom/${course.id}?md=${blockedBy.id}`} className="mt-6 rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-white transition hover:scale-[1.03]">
+              <Link href={`/classroom/${course.id}?md=${blockedBy.id}`} className="mt-6 rounded-full bg-ink px-6 py-3 max-sm:w-full max-sm:py-4 text-[15px] font-semibold text-white transition hover:scale-[1.03]">
                 Ir a esa lección
               </Link>
             </div>
@@ -244,7 +245,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
               needsTest={quizQuestions.length > 0 && !doneSet.has(lesson.id)}
               quiz={
                 quizQuestions.length > 0 && (
-                  <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={previousQuiz} done={doneSet.has(lesson.id)} waitMs={await quizWait(user.id, lesson.id)} />
+                  <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={previousQuiz} done={doneSet.has(lesson.id)} waitMs={await quizWait(user.id, lesson.id)} nextHref={hrefOf(nextLesson)} />
                 )
               }
             />

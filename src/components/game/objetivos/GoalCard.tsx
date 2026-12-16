@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { claimObjective } from "@/lib/core/client-actions";
 import { fireworks, sounds } from "@/lib/core/fx";
+import { textoIr } from "@/components/game/como-se-abre";
 import type { GoalView } from "@/lib/game/objectives";
 
 type Claimed = Awaited<ReturnType<typeof claimObjective>>;
@@ -37,7 +38,7 @@ export default function GoalCard({ goal, total }: { goal: GoalView; total: numbe
 
   if (done)
     return (
-      <div className="rounded-[24px] p-7 ring-1 ring-[#16a34a]/25" style={{ background: "rgba(22,163,74,.10)" }}>
+      <div className="rounded-[24px] p-7 ring-1 ring-[#16a34a]/25 max-sm:p-5" style={{ background: "rgba(22,163,74,.10)" }}>
         <p className="text-[12px] font-bold uppercase tracking-[.2em]" style={{ color: GREEN }}>
           Premio reclamado
         </p>
@@ -49,7 +50,7 @@ export default function GoalCard({ goal, total }: { goal: GoalView; total: numbe
             Se abre <b>{done.opens}</b>.
           </p>
         )}
-        <Link href={done.href} className="ps-sel mt-5 inline-block rounded-full px-6 py-3 text-[15px] font-semibold text-white" style={{ background: GREEN }}>
+        <Link href={done.href} className="ps-sel mt-5 inline-block rounded-full px-6 py-3 text-[15px] font-semibold text-white max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-center max-sm:!text-[19px]" style={{ background: GREEN }}>
           {done.opens ? `Ir a ${done.opens}` : "Seguir jugando"}
         </Link>
       </div>
@@ -57,25 +58,28 @@ export default function GoalCard({ goal, total }: { goal: GoalView; total: numbe
 
   return (
     <div
-      className="rounded-[24px] p-7 shadow-[0_10px_30px_-16px_rgba(15,23,42,.12)] ring-1 sm:p-8"
+      className="rounded-[24px] p-7 max-sm:flex max-sm:flex-col max-sm:p-5 shadow-[0_10px_30px_-16px_rgba(15,23,42,.12)] ring-1 sm:p-8"
       style={{
         background: ready ? "rgba(22,163,74,.08)" : "#ffffff",
         ["--tw-ring-color" as string]: ready ? "rgba(22,163,74,.3)" : "rgba(0,0,0,.07)",
       }}
     >
-      <p className="text-[12px] font-bold uppercase tracking-[.2em]" style={{ color: ready ? GREEN : BLUE }}>
+      <p className="text-[12px] font-bold uppercase tracking-[.2em] max-sm:!text-[17px] max-sm:normal-case max-sm:tracking-normal" style={{ color: ready ? GREEN : BLUE }}>
         {ready ? "Paso cumplido" : `Paso ${goal.n} de ${total}`}
       </p>
-      <p className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.025em] text-[#111827]">
+      <p className="mt-2 text-[28px] font-semibold max-sm:mt-1 leading-tight tracking-[-0.025em] text-[#111827]">
         {goal.goal}
       </p>
       {!ready && (
-        <p className="mt-2 max-w-[620px] text-[16px] leading-relaxed text-[#3f4756]">
+        <p className="mt-2 max-w-[620px] text-[16px] max-sm:order-5 max-sm:mt-4 max-sm:!leading-snug leading-relaxed text-[#3f4756]">
           {goal.how}
         </p>
       )}
 
-      <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+      <p className="mt-1.5 text-[16px] leading-snug text-[#3f4756] sm:hidden">
+        Premio: <b>{goal.rewardText}</b>
+      </p>
+      <dl className="max-sm:hidden mt-6 grid gap-4 sm:grid-cols-2">
         <div className="rounded-[16px] bg-[#f4f7fc] p-4 ring-1 ring-black/[.05]">
           <dt className="text-[11px] font-bold uppercase tracking-[.16em] text-[#6b7280]">
             Premio
@@ -111,14 +115,15 @@ export default function GoalCard({ goal, total }: { goal: GoalView; total: numbe
         </p>
       )}
 
-      <div className="mt-7">
+      <div className="mt-7 max-sm:mt-4">
         {ready ? (
-          <button type="button" disabled={pending} onClick={claim} className="ps-sel rounded-full px-7 py-3.5 text-[15px] font-semibold text-white disabled:opacity-60" style={{ background: GREEN }}>
+          <button type="button" disabled={pending} onClick={claim} className="ps-sel rounded-full px-7 py-3.5 text-[15px] font-semibold text-white disabled:opacity-60 max-sm:min-h-14 max-sm:w-full max-sm:!text-[19px]" style={{ background: GREEN }}>
             {pending ? "Reclamando…" : "Reclamar premio"}
           </button>
         ) : (
-          <Link href={goal.href} className="ps-sel inline-block rounded-full bg-[#111827] px-7 py-3.5 text-[15px] font-semibold text-white">
-            {goal.go}
+          <Link href={goal.href} className="ps-sel inline-block rounded-full bg-[#111827] px-7 py-3.5 text-[15px] font-semibold text-white max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-center max-sm:!text-[19px]">
+            <span className="max-sm:hidden">{goal.go}</span>
+            <span className="sm:hidden">{textoIr(goal.go)}</span>
           </Link>
         )}
       </div>

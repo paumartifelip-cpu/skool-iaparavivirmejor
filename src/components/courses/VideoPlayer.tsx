@@ -24,7 +24,7 @@ function Player({ url }: { url: string }) {
 
   if (!v) {
     return (
-      <p className="rounded-xl bg-page p-4 text-sm text-mute">
+      <p className="rounded-xl bg-page p-4 text-sm text-mute max-sm:[&>a]:break-all">
         No se reconoce este enlace de vídeo:{" "}
         <a href={url} target="_blank" rel="noopener noreferrer" className="underline">{url}</a>
       </p>

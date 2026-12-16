@@ -120,10 +120,10 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
 
   if (error)
     return (
-      <div className="mx-auto max-w-[560px] py-16 text-center">
+      <div className="mx-auto max-w-[560px] py-16 text-center max-sm:py-6">
         <p className="text-[18px] text-white/80">{error}</p>
         <p className="mt-2 text-[15px] text-white/50">No se pierde nada: lo que ya has respondido está guardado.</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3 max-sm:flex-col">
           <button
             type="button"
             onClick={() => {
@@ -132,11 +132,11 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
               setStarted(true);
               void load();
             }}
-            className="rounded-full vm-white px-6 py-3 font-semibold"
+            className="rounded-full vm-white px-6 py-3 font-semibold max-sm:min-h-14 max-sm:text-[19px]"
           >
             Volver a intentarlo
           </button>
-          <button type="button" onClick={() => router.push("/juego")} className="rounded-full bg-white/10 px-6 py-3 font-semibold hover:bg-white/20">
+          <button type="button" onClick={() => router.push("/juego")} className="rounded-full bg-white/10 px-6 py-3 font-semibold max-sm:min-h-14 max-sm:text-[18px] hover:bg-white/20">
             Volver al mapa
           </button>
         </div>
@@ -145,11 +145,14 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
 
   if (!started)
     return (
-      <div className="cr-rise mx-auto max-w-[620px] py-14 text-center">
-        <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">{subtitle}</p>
-        <h1 className="mt-3 text-[44px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[56px]">{title}</h1>
-        <p className="mx-auto mt-5 max-w-[440px] text-[17px] leading-relaxed text-white/65">
+      <div className="cr-rise mx-auto max-w-[620px] py-14 text-center max-sm:py-5">
+        <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45 max-sm:!text-[17px] max-sm:normal-case max-sm:tracking-normal max-sm:text-white/75">{subtitle}</p>
+        <h1 className="max-sm:mt-2 max-sm:!text-[36px] mt-3 text-[44px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[56px]">{title}</h1>
+        <p className="mx-auto mt-5 max-w-[440px] text-[17px] leading-relaxed text-white/65 max-sm:mt-4 max-sm:text-white/85">
+          <span className="sm:hidden">⏱️ Tienes 20 segundos por pregunta.</span>
+          <span className="max-sm:hidden">
           Preguntas de los cursos, de una en una. Tienes 20 segundos para cada una: cuanto antes aciertes, más puntos.
+          </span>
         </p>
         <button
           type="button"
@@ -158,7 +161,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
             setStarted(true);
             void load();
           }}
-          className="mt-10 rounded-full vm-white px-10 py-4 text-[17px] font-semibold transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,.35)]"
+          className="max-sm:mt-6 max-sm:min-h-[60px] max-sm:w-full max-sm:!text-[20px] mt-10 rounded-full vm-white px-10 py-4 text-[17px] font-semibold transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,.35)]"
         >
           Empezar
         </button>
@@ -169,47 +172,59 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
 
   const pct = (left / q.limit) * 100;
   const extra = Math.round((q.limit - QUESTION_MS) / 1000);
+  // En el móvil, la pregunta y las 4 respuestas caben sin bajar: con mucho texto o una pantalla baja, la letra es algo menor
+  const letras = q.question.length + q.options.reduce((n, o) => n + o.length, 0);
+  const tam =
+    letras > 215
+      ? { q: "max-sm:!text-[20px] max-sm:[@media(min-height:640px)]:!text-[23px]", o: "max-sm:!text-[17px] max-sm:min-h-[52px] max-sm:[@media(min-height:640px)]:!text-[19px] max-sm:[@media(min-height:640px)]:min-h-[60px]" }
+      : letras > 150
+        ? { q: "max-sm:!text-[21px] max-sm:[@media(min-height:640px)]:!text-[25px]", o: "max-sm:!text-[18px] max-sm:min-h-[54px] max-sm:[@media(min-height:640px)]:!text-[20px] max-sm:[@media(min-height:640px)]:min-h-[64px]" }
+        : { q: "max-sm:!text-[23px] max-sm:[@media(min-height:640px)]:!text-[26px]", o: "max-sm:!text-[19px] max-sm:min-h-[56px] max-sm:[@media(min-height:640px)]:!text-[21px] max-sm:[@media(min-height:640px)]:min-h-[68px]" };
+  const dicho = fb ? (fb.correct ? `¡Bien! +${fb.points}` : fb.late && fb.choice === null ? "Se acabó el tiempo" : "Esa no era") : "";
   return (
     <div className="mx-auto max-w-[760px] sm:py-6">
-      <div className="flex items-center justify-between text-[14px] text-white/50">
+      <div className="flex items-center justify-between text-[14px] text-white/50 max-sm:text-white/80">
         <span className="flex gap-1.5">
           {Array.from({ length: q.total }, (_, i) => (
-            <span key={i} className={`h-1.5 w-8 rounded-full ${i < q.idx ? "bg-white/70" : i === q.idx ? "bg-white/95" : "bg-white/15"}`} />
+            <span key={i} className={`h-1.5 w-8 max-sm:w-6 rounded-full ${i < q.idx ? "bg-white/70" : i === q.idx ? "bg-white/95" : "bg-white/15"}`} />
           ))}
         </span>
-        <span className="tabular-nums">{q.score + (fb?.points ?? 0)} puntos</span>
+        <span className="tabular-nums max-sm:font-semibold">
+          {dicho && <span className={`sm:hidden ${fb?.correct ? "text-[#4ade80]" : "text-[#ff8a80]"}`}>{dicho}</span>}
+          <span className={dicho ? "max-sm:hidden" : ""}>{q.score + (fb?.points ?? 0)} puntos</span>
+        </span>
       </div>
-      <div className="mt-3 h-1 sm:mt-6 overflow-hidden rounded-full bg-white/10">
+      <div className="mt-3 h-1 max-sm:mt-2 max-sm:h-2 sm:mt-6 overflow-hidden rounded-full bg-white/10">
         <div className={`h-full rounded-full transition-[width] duration-100 ${pct < 25 ? "bg-[#ff453a]" : "bg-white/95"}`} style={{ width: `${fb ? 0 : pct}%` }} />
       </div>
       {(q.cuts > 0 || q.removed.length > 0 || extra > 0 || q.bonus > 0) && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-5 text-[14px]">
+        <div className="mt-3 flex flex-wrap items-center gap-2 max-sm:mt-2 max-sm:gap-1.5 sm:mt-5 text-[14px]">
           {extra > 0 && <span className="rounded-full bg-[#bf5af2]/20 px-3 py-1.5 font-semibold text-[#e2b8ff] ring-1 ring-[#bf5af2]/40">⏱️ Reloj: +{extra} s</span>}
           {q.bonus > 0 && (
-            <span className="rounded-full bg-[#ff9f0a]/20 px-3 py-1.5 font-semibold text-[#ffd08a] ring-1 ring-[#ff9f0a]/40">🔥 Remate: esta vale {q.bonus === 1 ? "doble" : "triple"}</span>
+            <span className="rounded-full bg-[#ff9f0a]/20 px-3 py-1.5 font-semibold text-[#ffd08a] ring-1 ring-[#ff9f0a]/40">🔥 <span className="max-sm:hidden">Remate: esta vale</span><span className="sm:hidden">Vale</span> {q.bonus === 1 ? "doble" : "triple"}</span>
           )}
           {(q.cuts > 0 || q.removed.length > 0) && (
             <button
               type="button"
               disabled={!!fb || q.cuts <= 0 || q.removed.length >= q.options.length - 2}
               onClick={cut}
-              className="rounded-full bg-white/10 px-3 py-1.5 font-semibold ring-1 ring-white/20 transition hover:bg-white/20 disabled:opacity-40"
+              className="max-sm:min-h-12 max-sm:px-4 rounded-full bg-white/10 px-3 py-1.5 font-semibold ring-1 ring-white/20 transition hover:bg-white/20 disabled:opacity-40"
             >
-              ✂️ Quitar una mala{q.cuts > 0 ? ` (te ${q.cuts === 1 ? "queda 1" : `quedan ${q.cuts}`})` : ""}
+              ✂️ Quitar una mala{q.cuts > 0 && <span className="max-sm:hidden">{` (te ${q.cuts === 1 ? "queda 1" : `quedan ${q.cuts}`})`}</span>}
             </button>
           )}
           {hint && <span className="text-white/60">{hint}</span>}
         </div>
       )}
       {q.lesson && (
-        <p className="mt-3 text-[13px] text-white/60 sm:mt-6">
+        <p className="mt-3 text-[13px] text-white/60 max-sm:hidden sm:mt-6">
           {q.lesson.done ? "📘 De tu lección" : "👀 De una lección que aún no has hecho"} · {q.lesson.title}
         </p>
       )}
-      <h2 key={q.idx} className="cr-rise mt-2 text-[26px] sm:mt-3 sm:min-h-[96px] font-semibold leading-tight tracking-[-0.02em] sm:text-[34px]">
+      <h2 key={q.idx} className={`cr-rise mt-2 ${tam.q} max-sm:mt-3 max-sm:!leading-[1.2] text-[26px] sm:mt-3 sm:min-h-[96px] font-semibold leading-tight tracking-[-0.02em] sm:text-[34px]`}>
         {q.question}
       </h2>
-      <div className="mt-4 grid gap-2.5 sm:mt-8 sm:grid-cols-2 sm:gap-3">
+      <div className="mt-4 grid gap-2.5 max-sm:mt-3 max-sm:gap-2 sm:mt-8 sm:grid-cols-2 sm:gap-3">
         {q.options.map((o, i) => {
           const isRight = fb && i === fb.right;
           const isWrong = fb && fb.choice === i && !fb.correct;
@@ -220,7 +235,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
               type="button"
               disabled={!!fb || gone}
               onClick={() => answer(i)}
-              className={`min-h-[60px] rounded-[18px] px-4 py-3 sm:min-h-[72px] sm:rounded-[20px] sm:px-5 sm:py-4 text-left text-[17px] font-medium ring-1 transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
+              className={`min-h-[60px] ${tam.o} rounded-[18px] px-4 py-3 max-sm:py-1.5 max-sm:leading-[1.25] max-sm:ring-white/25 sm:min-h-[72px] sm:rounded-[20px] sm:px-5 sm:py-4 text-left text-[17px] font-medium ring-1 transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
                 isRight
                   ? "bg-[#30d158] text-black ring-[#30d158]"
                   : isWrong
@@ -235,8 +250,8 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
           );
         })}
       </div>
-      <p className="mt-4 h-6 sm:mt-6 text-center text-[16px] text-white/70">
-        {fb ? (fb.correct ? `¡Bien! +${fb.points}` : fb.late && fb.choice === null ? "Se acabó el tiempo" : "Esa no era") : ""}
+      <p className="mt-4 h-6 sm:mt-6 text-center text-[16px] text-white/70 max-sm:hidden">
+        {dicho}
       </p>
     </div>
   );

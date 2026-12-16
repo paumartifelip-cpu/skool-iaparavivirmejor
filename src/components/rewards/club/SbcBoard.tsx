@@ -41,6 +41,8 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
     sounds.pop();
     setOn(id === on ? null : id);
     setPicks({});
+    // En el móvil el puzle ocupa el sitio de la lista: se empieza a leer desde arriba
+    if (window.matchMedia("(max-width: 639px)").matches) window.scrollTo(0, 0);
   }
 
   function add(c: Copy, d: number) {
@@ -100,12 +102,42 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
   }
 
   return (
-    <section className="space-y-6">
-      <div className="flex items-baseline justify-between gap-4">
+    <section className="space-y-6 max-sm:space-y-4">
+      {/* Móvil: los puzles en una lista; al elegir uno, la lista deja sitio a ese puzle */}
+      {!sbc && (
+        <div className="space-y-2.5 sm:hidden">
+          <p className="text-[17px] text-[#3f4756]">
+            Tienes <b className="text-[#111827]">{totalCopies === 1 ? "1 personaje repetido" : `${totalCopies} personajes repetidos`}</b>.{totalCopies === 0 ? " Salen al abrir sobres." : ""}
+          </p>
+          {totalCopies === 0 && (
+            <Link href="/juego/tienda" className="flex min-h-14 items-center justify-center rounded-full bg-[#111827] px-5 text-[17px] font-bold text-white">
+              Ir a por sobres
+            </Link>
+          )}
+          {sbcs.map((s) => {
+            const isDone = done.includes(s.id);
+            return (
+              <button key={s.id} type="button" disabled={isDone} onClick={() => choose(s.id)} className="flex min-h-[76px] w-full items-center gap-4 rounded-[20px] bg-white px-4 py-3 text-left ring-1 ring-black/[.07] disabled:opacity-60">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[16px] text-[26px]" style={{ background: s.bg }} aria-hidden>
+                  {s.emoji}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[17px] font-bold leading-tight text-[#111827]">{s.name}</span>
+                  <span className="mt-0.5 block text-[14px] leading-snug text-[#3f4756]">{isDone ? (s.repeat === "week" ? "Hecho · vuelve el lunes" : "Hecho") : `Ganas ${s.reward.label}`}</span>
+                </span>
+                <span className="shrink-0 text-[24px] text-[#6b7280]" aria-hidden>
+                  {isDone ? "✓" : "›"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div className="max-sm:hidden flex items-baseline justify-between gap-4">
         <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[#111827]">Elige un puzle</h2>
         <p className="text-[14px] font-medium text-[#6b7280]">Tienes {totalCopies} copias repetidas</p>
       </div>
-      <div className="-mx-5 overflow-x-auto px-5 pb-6 pt-3 [scrollbar-width:none]">
+      <div className="max-sm:hidden -mx-5 overflow-x-auto px-5 pb-6 pt-3 [scrollbar-width:none]">
         <div className="flex w-max gap-5">
           {sbcs.map((s) => {
             const isDone = done.includes(s.id);
@@ -132,13 +164,18 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
       </div>
 
       {sbc && (
-        <div key={sbc.id} className="cr-rise grid gap-6 rounded-[26px] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] lg:grid-cols-[300px_1fr]">
+        <button type="button" onClick={() => choose(sbc.id)} className="flex min-h-12 items-center gap-2 text-[17px] font-semibold text-[#0a84ff] sm:hidden">
+          <span aria-hidden>‹</span> Ver los otros puzles
+        </button>
+      )}
+      {sbc && (
+        <div key={sbc.id} className="cr-rise grid gap-6 rounded-[26px] bg-white p-6 max-sm:gap-4 max-sm:p-4 shadow-[0_12px_32px_-16px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] lg:grid-cols-[300px_1fr]">
           <div>
-            <p className="text-[12px] font-bold uppercase tracking-[.2em] text-[#0a84ff]">{sbc.repeat === "week" ? "Cada semana" : sbc.repeat === "always" ? "Cuantas veces quieras" : "Una sola vez"}</p>
+            <p className="text-[12px] font-bold uppercase tracking-[.2em] text-[#0a84ff] max-sm:hidden">{sbc.repeat === "week" ? "Cada semana" : sbc.repeat === "always" ? "Cuantas veces quieras" : "Una sola vez"}</p>
             <h3 className="mt-1 text-[26px] font-bold tracking-[-0.02em] text-[#111827]">
               {sbc.emoji} {sbc.name}
             </h3>
-            <p className="mt-1 text-[15px] text-[#3f4756]">{sbc.text}</p>
+            <p className="mt-1 text-[15px] text-[#3f4756] max-sm:hidden">{sbc.text}</p>
             <ul className="mt-4 space-y-2">
               {checks.map((c) => (
                 <li key={c.text} className={`flex items-center gap-2 text-[15px] ${c.ok ? "font-medium text-[#16a34a]" : "text-[#3f4756]"}`}>
@@ -150,19 +187,22 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
             <p className="mt-4 text-[15px] text-[#111827]">
               Premio: <b>{sbc.reward.label}</b>
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <button onClick={send} disabled={!ready || pending} className="ps-sel rounded-full bg-[#111827] px-6 py-2.5 text-[15px] font-semibold text-white disabled:opacity-40">
+            <div className={`mt-5 flex flex-wrap gap-2 max-sm:mt-4 max-sm:flex-nowrap ${ready ? "max-sm:flex-col" : "max-sm:flex-col-reverse"}`}>
+              <button onClick={send} disabled={!ready || pending} className="max-sm:min-h-14 max-sm:!text-[19px] ps-sel rounded-full bg-[#111827] px-6 py-2.5 text-[15px] font-semibold text-white disabled:opacity-40">
                 {pending ? "Entregando…" : "Entregar"}
               </button>
-              <button onClick={autofill} disabled={eligible.length === 0} className="rounded-full bg-[#eef2f8] px-5 py-2.5 text-[15px] font-semibold text-[#111827] hover:bg-[#e2e8f2] disabled:opacity-40">
+              <button onClick={autofill} disabled={eligible.length === 0} className="max-sm:min-h-14 max-sm:!text-[18px] rounded-full bg-[#eef2f8] px-5 py-2.5 text-[15px] font-semibold text-[#111827] hover:bg-[#e2e8f2] disabled:opacity-40">
                 Rellenar solo
               </button>
             </div>
           </div>
           <div>
             {eligible.length === 0 ? (
-              <p className="rounded-2xl bg-[#f4f7fc] p-6 text-center text-[15px] text-[#6b7280] ring-1 ring-black/[.05]">
+              <p className="rounded-2xl bg-[#f4f7fc] p-6 text-center text-[15px] text-[#6b7280] ring-1 ring-black/[.05] max-sm:p-4">
+                <span className="sm:hidden">Aún no tienes repetidas que valgan. Salen al abrir sobres.</span>
+                <span className="max-sm:hidden">
                 Aún no tienes copias que valgan para este puzle. Las copias salen de los sobres: de la tienda, del huevo misterioso, de tus victorias y de tu pasaporte.
+                </span>
               </p>
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
@@ -182,15 +222,15 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
                       </div>
                       <div className="p-2.5">
                         <p className="truncate text-[13px] font-semibold text-[#111827]">{c.name}</p>
-                        <p className="truncate text-[11px] text-[#6b7280]">{c.family}</p>
+                        <p className="truncate text-[11px] text-[#6b7280] max-sm:hidden">{c.family}</p>
                         <div className="mt-2 flex items-center justify-between">
-                          <button onClick={() => add(c, -1)} disabled={!n} className="grid h-8 w-8 place-items-center rounded-full bg-black/[.06] text-[18px] text-[#111827] hover:bg-black/[.12] disabled:opacity-30" aria-label="Quitar una copia">
+                          <button onClick={() => add(c, -1)} disabled={!n} className="max-sm:h-12 max-sm:w-12 grid h-8 w-8 place-items-center rounded-full bg-black/[.06] text-[18px] text-[#111827] hover:bg-black/[.12] disabled:opacity-30" aria-label="Quitar una copia">
                             −
                           </button>
                           <span className="text-[13px] tabular-nums text-[#3f4756]">
                             {n}/{c.copies}
                           </span>
-                          <button onClick={() => add(c, 1)} disabled={n >= c.copies || total >= sbc.copies} className="grid h-8 w-8 place-items-center rounded-full bg-black/[.06] text-[18px] text-[#111827] hover:bg-black/[.12] disabled:opacity-30" aria-label="Poner una copia">
+                          <button onClick={() => add(c, 1)} disabled={n >= c.copies || total >= sbc.copies} className="max-sm:h-12 max-sm:w-12 grid h-8 w-8 place-items-center rounded-full bg-black/[.06] text-[18px] text-[#111827] hover:bg-black/[.12] disabled:opacity-30" aria-label="Poner una copia">
                             +
                           </button>
                         </div>
@@ -227,7 +267,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
                 <Link
                   href="/juego/tienda"
                   onClick={close}
-                  className="inline-block rounded-full bg-white px-6 py-2.5 text-[15px] font-bold text-[#070a17]"
+                  className="max-sm:!text-[19px] max-sm:min-h-14 max-sm:content-center inline-block rounded-full bg-white px-6 py-2.5 text-[15px] font-bold text-[#070a17]"
                 >
                   Abrir en la Tienda →
                 </Link>

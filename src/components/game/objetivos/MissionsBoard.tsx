@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import Coin from "@/components/rewards/coins/Coin";
 import { claimWeekly, openChest } from "@/lib/core/client-actions";
@@ -13,6 +14,21 @@ const LINE = "rgba(15, 23, 42, 0.09)";
 const BLUE = "#0a84ff";
 const GREEN = "#16a34a";
 const GREEN_SOFT = "rgba(22, 163, 74, 0.12)";
+
+/** Adónde hay que ir para hacer cada misión (el botón «Ir» del móvil). */
+const IR: Record<string, string> = {
+  leccion: "/classroom",
+  lecciones2: "/classroom",
+  test: "/classroom",
+  comenta: "/community",
+  likes: "/community",
+  publica: "/community",
+  "w-lecciones": "/classroom",
+  "w-tests": "/classroom",
+  "w-cromo": "/classroom",
+  "w-comentarios": "/community",
+  "w-ayuda": "/community",
+};
 
 function Bar({ done, goal }: { done: number; goal: number }) {
   return (
@@ -72,7 +88,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
   }
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-12 max-sm:space-y-6">
       <section>
         <div className="mb-4 flex items-baseline justify-between gap-4">
           <h2 className="text-[20px] font-semibold tracking-[-0.015em]" style={{ color: INK }}>
@@ -87,7 +103,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
             {daily.quests.map((q, i) => {
               const ok = q.done >= q.goal;
               return (
-                <li key={q.code} className="flex items-center gap-5 px-6 py-5" style={{ borderTop: i ? `1px solid ${LINE}` : undefined }}>
+                <li key={q.code} className="flex items-center gap-5 px-6 py-5 max-sm:gap-4 max-sm:px-4 max-sm:py-4" style={{ borderTop: i ? `1px solid ${LINE}` : undefined }}>
                   <span
                     className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[15px] font-semibold tabular-nums"
                     style={ok ? { background: GREEN_SOFT, color: GREEN } : { background: "#eef2f8", color: MUTE }}
@@ -109,6 +125,11 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
                       </div>
                     )}
                   </div>
+                  {!ok && IR[q.code] && (
+                    <Link href={IR[q.code]} className="grid min-h-12 shrink-0 place-items-center rounded-full bg-[#111827] px-5 text-[16px] font-bold text-white sm:hidden">
+                      Ir
+                    </Link>
+                  )}
                   <span className="hidden shrink-0 text-[13px] font-semibold sm:block" style={{ color: ok ? GREEN : MUTE }}>
                     {ok ? "Hecha" : "Pendiente"}
                   </span>
@@ -118,9 +139,9 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
           </ol>
 
           {/* El cofre sorpresa del día */}
-          <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-6" style={{ borderTop: `1px solid ${LINE}`, background: chest !== null ? GREEN_SOFT : daily.complete ? "#fef7e0" : "#f8fafd" }}>
+          <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-6 max-sm:px-4 max-sm:py-4" style={{ borderTop: `1px solid ${LINE}`, background: chest !== null ? GREEN_SOFT : daily.complete ? "#fef7e0" : "#f8fafd" }}>
             <div className="min-w-0">
-              <p className="text-[12px] font-bold uppercase tracking-[.18em]" style={{ color: MUTE }}>
+              <p className="text-[12px] font-bold uppercase tracking-[.18em] max-sm:hidden" style={{ color: MUTE }}>
                 Cofre sorpresa del día
               </p>
               {chest !== null ? (
@@ -129,12 +150,15 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
                 </p>
               ) : (
                 <p className="mt-1 text-[16px]" style={{ color: INK }}>
+                  <span className="sm:hidden">🎁 {daily.complete ? "Tu cofre está listo." : `Haz las ${daily.quests.length} y ganas un cofre.`}</span>
+                  <span className="max-sm:hidden">
                   {daily.complete ? "Misiones hechas. Ya puedes abrirlo." : `Haz las ${daily.quests.length} misiones para abrirlo: de ${DAILY_CHEST.min} a ${DAILY_CHEST.big} monedas.`}
+                  </span>
                 </p>
               )}
             </div>
             {chest === null && daily.complete && (
-              <button onClick={open} disabled={opening} className={`ps-sel rounded-full bg-[#111827] px-6 py-3 text-[15px] font-semibold text-white ${opening ? "chest-open" : "chest-ready"}`}>
+              <button onClick={open} disabled={opening} className={`ps-sel rounded-full bg-[#111827] px-6 py-3 text-[15px] max-sm:min-h-14 max-sm:w-full max-sm:!text-[19px] font-semibold text-white ${opening ? "chest-open" : "chest-ready"}`}>
                 {opening ? "Abriendo…" : "Abrir el cofre"}
               </button>
             )}
@@ -151,7 +175,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
             Termina en {weekly.endsIn}
           </span>
         </div>
-        <div className="rounded-[24px] bg-white p-6 shadow-[0_10px_30px_-16px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] sm:p-7">
+        <div className="rounded-[24px] bg-white p-6 max-sm:p-5 shadow-[0_10px_30px_-16px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] sm:p-7">
           <p className="text-[22px] font-semibold leading-snug tracking-[-0.015em]" style={{ color: INK }}>
             {weekly.quest.text}
           </p>
@@ -163,18 +187,23 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
               {Math.min(weekly.quest.done, weekly.quest.goal)} de {weekly.quest.goal}
             </span>
           </div>
-          <div className="mt-6">
+          {!wDone && weeklyXp === null && IR[weekly.quest.code] && (
+            <Link href={IR[weekly.quest.code]} className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#111827] px-5 text-[17px] font-bold text-white sm:hidden">
+              {IR[weekly.quest.code] === "/classroom" ? "Ir a los cursos" : "Ir a la comunidad"}
+            </Link>
+          )}
+          <div className="mt-6 max-sm:mt-4">
             {weeklyXp !== null ? (
               <p className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[15px] font-semibold" style={{ background: GREEN_SOFT, color: GREEN }}>
                 Superada · +{weeklyXp} <Coin size={14} />
               </p>
             ) : wDone ? (
-              <button onClick={claim} className="ps-sel inline-flex items-center gap-1.5 rounded-full bg-[#111827] px-6 py-3 text-[15px] font-semibold text-white">
+              <button onClick={claim} className="ps-sel inline-flex items-center gap-1.5 rounded-full bg-[#111827] px-6 py-3 text-[15px] max-sm:min-h-14 max-sm:w-full max-sm:justify-center max-sm:!text-[19px] font-semibold text-white">
                 Reclamar +{weekly.reward} <Coin size={14} />
               </button>
             ) : (
               <p className="flex items-center gap-1.5 text-[15px]" style={{ color: MUTE }}>
-                Premio: +{weekly.reward} <Coin size={14} /> · cuenta para el logro «Retador»
+                Premio: +{weekly.reward} <Coin size={14} /> <span className="max-sm:hidden">· cuenta para el logro «Retador»</span>
               </p>
             )}
           </div>

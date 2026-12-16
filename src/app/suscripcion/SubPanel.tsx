@@ -40,7 +40,7 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
 
   return (
     <div className="mx-auto w-full max-w-[560px]">
-      <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.03em]">{title}</h1>
+      <h1 className="text-[34px] max-sm:text-[30px] font-semibold leading-tight tracking-[-0.03em]">{title}</h1>
       <p className="mt-3 text-[17px] leading-snug text-white/75">{text}</p>
 
       {!canEnter && (
@@ -75,14 +75,14 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
         </p>
       )}
 
-      <div className="mt-8 flex items-center justify-center gap-6 text-[15px]">
+      <div className="mt-8 flex items-center justify-center gap-6 max-sm:flex-col max-sm:gap-2 text-[15px]">
         {canEnter && (
-          <Link href="/inicio" className="font-semibold text-[#64b5ff] hover:underline">
+          <Link href="/inicio" className="font-semibold text-[#64b5ff] hover:underline max-sm:grid max-sm:min-h-14 max-sm:w-full max-sm:place-items-center max-sm:rounded-full max-sm:bg-[#0a72ef] max-sm:text-[18px] max-sm:text-white">
             ‹ Volver a la escuela
           </Link>
         )}
         <form action={logoutAction}>
-          <button className="text-white/55 hover:text-white">Cerrar sesión</button>
+          <button className="text-white/55 hover:text-white max-sm:min-h-12 max-sm:px-6">Cerrar sesión</button>
         </form>
       </div>
     </div>

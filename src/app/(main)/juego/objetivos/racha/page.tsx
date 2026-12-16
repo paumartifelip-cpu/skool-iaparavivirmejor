@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Plegable } from "@/components/game/Movil";
 import { requireUser } from "@/lib/auth/auth";
 import Coin from "@/components/rewards/coins/Coin";
 import RescueButton from "@/components/rewards/coins/RescueButton";
@@ -37,7 +39,23 @@ export default async function RachaPage() {
       emoji="🥚"
       accent="linear-gradient(155deg,#f97316,#c2410c)"
     >
-      <div className="grid gap-4 sm:grid-cols-3">
+      {/* Móvil: tu racha en grande y lo que hay que hacer hoy */}
+      <Card className="p-5 text-center sm:hidden">
+        <p className="text-[34px] font-bold leading-tight tracking-[-0.03em]" style={{ color: INK }}>
+          🔥 {days(o.streak.current)}
+        </p>
+        <p className="mt-0.5 text-[16px]" style={{ color: INK2 }}>
+          Tu mejor racha: {days(o.streak.best)}
+        </p>
+        {active.has(todayKey) ? (
+          <p className="mt-3 text-[17px] font-semibold text-[#16a34a]">✓ Hoy ya cuenta</p>
+        ) : (
+          <Link href="/classroom" className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#e8590c] px-5 text-[17px] font-bold text-white">
+            Hacer una lección hoy
+          </Link>
+        )}
+      </Card>
+      <div className="grid gap-4 max-sm:hidden sm:grid-cols-3">
         {[
           ["Racha actual", days(o.streak.current)],
           ["Tu mejor racha", days(o.streak.best)],
@@ -55,33 +73,34 @@ export default async function RachaPage() {
       </div>
 
       {o.canRescue && (
-        <Card className="mt-6 flex flex-wrap items-center justify-between gap-4 p-6" tone="#fef7e0">
+        <Card className="mt-6 max-sm:mt-4 max-sm:p-5 flex flex-wrap items-center justify-between gap-4 p-6" tone="#fef7e0">
           <div>
             <p className="text-[18px] font-semibold" style={{ color: INK }}>
               Ayer no entraste
             </p>
             <p className="mt-1 text-[15px]" style={{ color: INK2 }}>
-              Rescátala y vuelves a tener {days(o.rescue!.streak)} seguidos sin perder la incubación del huevo.
+              Rescátala y vuelves a tener {days(o.rescue!.streak)} seguidos<span className="max-sm:hidden"> sin perder la incubación del huevo</span>.
             </p>
           </div>
           <RescueButton price={RESCUE_PRICE} canAfford={o.coins >= RESCUE_PRICE} streak={o.rescue!.streak} />
         </Card>
       )}
 
-      <section className="mt-12">
-        <BlockTitle right="Crece cada día · nunca sabes cuándo se abrirá">Tu huevo misterioso</BlockTitle>
+      <section className="mt-12 max-sm:mt-4">
+        <div className="max-sm:hidden"><BlockTitle right="Crece cada día · nunca sabes cuándo se abrirá">Tu huevo misterioso</BlockTitle></div>
         <Card className="overflow-hidden">
           <StreakEgg state={eggState} hatchedCount={hatched.length} />
         </Card>
-        <p className="mt-3 text-[14px]" style={{ color: MUTE }}>
+        <p className="mt-3 text-[14px] max-sm:hidden" style={{ color: MUTE }}>
           Cada huevo es distinto: algunos se rompen pronto siendo pequeños y otros crecen muchísimo antes de abrirse y esconden premios épicos.
           Fíjate en su tamaño y en sus grietas. Si rompes la racha antes de que se abra, pierdes el progreso de incubación y empiezas con otro huevo.
         </p>
       </section>
 
       {hatched.length > 0 && (
-        <section className="mt-10">
-          <BlockTitle right={`${hatched.length} ${hatched.length === 1 ? "huevo abierto" : "huevos abiertos"}`}>Historial de eclosiones</BlockTitle>
+        <section className="mt-10 max-sm:mt-2.5">
+          <Plegable icon="🐣" title="Huevos abiertos" note={`${hatched.length}`}>
+          <div className="max-sm:hidden"><BlockTitle right={`${hatched.length} ${hatched.length === 1 ? "huevo abierto" : "huevos abiertos"}`}>Historial de eclosiones</BlockTitle></div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {hatched.map((h) => (
               <Card key={h.n} className="flex items-center gap-3.5 p-4">
@@ -99,12 +118,14 @@ export default async function RachaPage() {
               </Card>
             ))}
           </div>
+          </Plegable>
         </section>
       )}
 
-      <section className="mt-12">
-        <BlockTitle right="Últimas 5 semanas">Calendario</BlockTitle>
-        <Card className="p-6 sm:p-8">
+      <section className="mt-12 max-sm:mt-2.5">
+        <Plegable icon="📅" title="Calendario" note="Últimas 5 semanas">
+        <div className="max-sm:hidden"><BlockTitle right="Últimas 5 semanas">Calendario</BlockTitle></div>
+        <Card className="p-6 max-sm:p-4 sm:p-8">
           <div className="grid max-w-[560px] grid-cols-7 gap-2">
             {["L", "M", "X", "J", "V", "S", "D"].map((w) => (
               <span key={w} className="text-center text-[12px] font-semibold" style={{ color: MUTE }}>
@@ -132,17 +153,19 @@ export default async function RachaPage() {
             En naranja, los días que sumaste. Con borde azul, hoy.
           </p>
         </Card>
+        </Plegable>
       </section>
 
-      <section className="mt-12">
-        <BlockTitle right={`Tienes ${protectors} de ${MAX_PROTECTORS} protectores`}>Cómo no perderla</BlockTitle>
+      <section className="mt-12 max-sm:mt-2.5">
+        <Plegable icon="🛡️" title="Cómo no perderla" note={`Tienes ${protectors} de ${MAX_PROTECTORS} protectores`}>
+        <div className="max-sm:hidden"><BlockTitle right={`Tienes ${protectors} de ${MAX_PROTECTORS} protectores`}>Cómo no perderla</BlockTitle></div>
         <div className="grid gap-4 md:grid-cols-3">
           {[
             ["Protectores", `Un protector salva tu racha automáticamente un día que fallas. Caben ${MAX_PROTECTORS}. Cuestan ${PROTECTOR_PRICE} monedas en la tienda y también salen en algunos niveles del pasaporte.`],
             ["Rescate", `Si te saltaste un solo día (ayer o anteayer), aparece aquí y la recuperas por ${RESCUE_PRICE} monedas.`],
             ["Racha en pareja", "Invita a alguien de tu equipo. Sube cada día que los dos hacéis algo; si uno falla, se rompe para los dos."],
           ].map(([t, x]) => (
-            <Card key={t} className="p-6">
+            <Card key={t} className="p-6 max-sm:p-4">
               <p className="text-[17px] font-semibold" style={{ color: INK }}>
                 {t}
               </p>
@@ -155,6 +178,7 @@ export default async function RachaPage() {
         <p className="mt-4 flex items-center gap-1 text-[14px]" style={{ color: MUTE }}>
           Tienes {o.coins} <Coin size={13} />
         </p>
+        </Plegable>
       </section>
     </ObjPage>
   );

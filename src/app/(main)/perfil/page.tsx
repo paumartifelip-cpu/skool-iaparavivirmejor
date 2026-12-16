@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listSessions, requireUser } from "@/lib/auth/auth";
 import { getMember, memberPhone } from "@/lib/community/social";
 import { db } from "@/lib/core/db";
+import { Plegable } from "@/components/game/Movil";
 import PageTitle from "@/components/layout/PageTitle";
 import DevicesCard from "./DevicesCard";
 import EmailAlertsCard from "./EmailAlertsCard";
@@ -24,15 +25,21 @@ export default async function PerfilPage() {
       })
     : null;
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    // En el móvil: lo que se cambia a menudo arriba y el resto en apartados que se abren (solo cambia el orden a la vista)
+    <div className="mx-auto max-w-2xl space-y-6 max-sm:flex max-sm:flex-col max-sm:gap-4 max-sm:space-y-0">
+      <div className="max-sm:-order-2">
       <PageTitle eyebrow="Tu cuenta" title="Mi perfil">
-        <Link prefetch={false} href={`/members/${user.id}`} className="text-[15px] font-medium text-[#0071e3] hover:underline">
-          Ver mi perfil público ›
+        <Link prefetch={false} href={`/members/${user.id}`} className="text-[15px] font-medium text-[#0071e3] hover:underline max-sm:inline-flex max-sm:min-h-12 max-sm:items-center">
+          <span className="sm:hidden">Cómo me ven ›</span>
+          <span className="max-sm:hidden">Ver mi perfil público ›</span>
         </Link>
       </PageTitle>
+      </div>
 
-      <section className="rounded-2xl border border-line bg-white p-6">
-        <h2 className="text-lg font-bold">Tu cuenta</h2>
+      <div>
+      <Plegable icon="👤" title="Tu cuenta">
+      <section className="rounded-2xl border border-line bg-white p-6 max-sm:p-4">
+        <h2 className="text-lg font-bold max-sm:hidden">Tu cuenta</h2>
         <dl className="mt-3 divide-y divide-line text-[15px]">
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5">
             <dt className="text-mute">Email para entrar</dt>
@@ -51,10 +58,20 @@ export default async function PerfilPage() {
         </dl>
         {user.role !== "admin" && <p className="mt-3 text-[13px] text-mute">¿Quieres cambiar el email? Pídeselo a Pau y te lo cambia.</p>}
       </section>
+      </Plegable>
+      </div>
 
       <ProfileForm profile={{ name: m!.name, bio: m!.bio, avatar: m!.avatar, location: m!.location, lat: m!.lat, lng: m!.lng, phone }} />
-      <EmailAlertsCard enabled={(since?.email_alerts ?? 1) !== 0} />
-      <DevicesCard sessions={sessions} />
+      <div>
+        <Plegable icon="✉️" title="Avisos por email">
+          <EmailAlertsCard enabled={(since?.email_alerts ?? 1) !== 0} />
+        </Plegable>
+      </div>
+      <div>
+        <Plegable icon="📱" title="Dónde tienes la sesión abierta">
+          <DevicesCard sessions={sessions} />
+        </Plegable>
+      </div>
     </div>
   );
 }
