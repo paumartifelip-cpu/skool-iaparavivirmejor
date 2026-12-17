@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { comoSeAbre } from "@/components/game/como-se-abre";
-import { Plegable } from "@/components/game/Movil";
-import ObjPage, { BlockTitle, Card, INK, INK2, LINE, MUTE } from "@/components/game/objetivos/ObjPage";
+import ObjPage, { Card, INK, INK2 } from "@/components/game/objetivos/ObjPage";
 import FreeChest from "@/components/rewards/coins/FreeChest";
 import { objetivosOf } from "@/lib/game/objetivos-data";
 import { CHEST_PRIZES, chestHours, serverTime } from "@/lib/rewards/coins";
@@ -9,7 +8,7 @@ import Bola from "@/components/ui/Bola";
 
 export const metadata = { title: "Cofre gratis" };
 
-/** Cofre gratis: el cofre para abrir y, debajo, qué puede salir y con qué probabilidad. */
+/** Cofre gratis: el cofre para abrir. (Pau, 17-12-2026: sin la lista «Qué puede salir».) */
 export default async function CofrePage() {
   const o = await objetivosOf();
   const hours = chestHours();
@@ -50,28 +49,6 @@ export default async function CofrePage() {
         </>
       )}
 
-      <section className="mt-12 max-sm:mt-4">
-        <Plegable plain thin title="Qué puede salir">
-        <div className="max-sm:hidden"><BlockTitle>Qué puede salir</BlockTitle></div>
-        <Card className="overflow-hidden">
-          {CHEST_PRIZES.map((p, i) => (
-            <div key={p.kind} className="flex items-center justify-between gap-4 px-6 py-5 max-sm:px-4 max-sm:py-3" style={{ borderTop: i ? `1px solid ${LINE}` : undefined }}>
-              <div>
-                <p className="text-[16px] font-semibold" style={{ color: INK }}>
-                  {p.emoji} {p.name}
-                </p>
-                <p className="mt-0.5 text-[14px] max-sm:hidden" style={{ color: MUTE }}>
-                  {p.hint}
-                </p>
-              </div>
-              <span className="text-[22px] font-semibold tabular-nums max-sm:shrink-0" style={{ color: INK }}>
-                {p.pct} %
-              </span>
-            </div>
-          ))}
-        </Card>
-        </Plegable>
-      </section>
     </ObjPage>
   );
 }

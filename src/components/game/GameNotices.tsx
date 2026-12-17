@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Modal from "@/components/ui/Modal";
 import { ackNotices } from "@/lib/core/client-actions";
 import { fireworks, haptic, sounds } from "@/lib/core/fx";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 
 type Notice = { code: string; emoji: string; title: string; text: string; href: string | null };
 const noop = () => () => {};
@@ -39,7 +40,7 @@ export default function GameNotices({ items }: { items: Notice[] }) {
     <Modal title={current.emoji === "🔓" ? "¡Desbloqueado!" : bad ? "Ojo" : "¡Hola!"} onClose={next}>
       <div className="text-center">
         <div className="cr-appear mx-auto grid h-24 w-24 place-items-center rounded-[28px] bg-[linear-gradient(135deg,#2a1a6b,#6d4aff)] text-[48px] shadow-[0_12px_40px_rgba(109,74,255,.45)]">
-          {current.emoji}
+          <EmojiIcon emoji={current.emoji} size={64} fallback="juego" />
         </div>
         <h3 className="mt-4 text-[24px] font-extrabold">{current.title}</h3>
         <p className="mx-auto mt-2 max-w-[360px] text-[16px] text-ink-2">{current.text}</p>

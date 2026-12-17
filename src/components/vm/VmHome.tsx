@@ -53,10 +53,10 @@ export type PhoneHome = {
 const noop = () => () => {};
 /** Bloques de la portada del móvil: color liso, bolita arriba a la derecha y la palabra abajo a la izquierda. */
 const BLOCKS = [
-  { id: "mapa", name: "Mapa", bg: "#2f7bff", ink: "#fff", icon: BLOQUE.mapa, href: null },
-  { id: "equipo", name: "Mi equipo", bg: "#7b5cfa", ink: "#fff", icon: BLOQUE.equipo, href: "/juego/personajes" },
-  { id: "tienda", name: "Tienda", bg: "#ff6b5e", ink: "#fff", icon: BLOQUE.tienda, href: "/juego/tienda" },
-  { id: "objetivos", name: "Objetivos", bg: "#ffc53d", ink: "#3b2a00", icon: BLOQUE.objetivos, href: "/juego/objetivos" },
+  { id: "mapa", name: "Mapa", bg: "#4f8eea", ink: "#fff", icon: BLOQUE.mapa, href: null },
+  { id: "equipo", name: "Mi equipo", bg: "#8e7be6", ink: "#fff", icon: BLOQUE.equipo, href: "/juego/personajes" },
+  { id: "tienda", name: "Tienda", bg: "#ee857b", ink: "#fff", icon: BLOQUE.tienda, href: "/juego/tienda" },
+  { id: "objetivos", name: "Objetivos", bg: "#f4c75e", ink: "#3b2a00", icon: BLOQUE.objetivos, href: "/juego/objetivos" },
 ] as const;
 
 /** La portada del juego: el globo, «A punto de caer» y la ficha del país que tocas. */

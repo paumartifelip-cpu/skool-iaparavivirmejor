@@ -157,7 +157,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
       {/* Móvil (maqueta B · Switch): un solo bloque verde con la oferta del día y un botón blanco liso */}
       {hero && !sub && (
         <section className="sm:hidden">
-          <div className="rounded-[28px] px-5 pb-[22px] pt-[18px] text-center text-white" style={{ background: "#1fb578" }}>
+          <div className="rounded-[28px] px-5 pb-[22px] pt-[18px] text-center text-white" style={{ background: "#3fb489" }}>
             <span className="inline-block rounded-[12px] px-3 py-[5px] text-[14px] font-extrabold tracking-[.05em] max-sm:!text-[14px]" style={{ background: "#fff", color: "#0c7a4f" }}>
               OFERTA DEL DÍA
             </span>
@@ -314,7 +314,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
         );
       })}
 
-      <p className="text-center text-[14px] text-white/45 max-sm:hidden">Cuanto más fuerte es un personaje, más vale: las ⭐ estrellas son los mejores de su forma. Tu equipo empieza con 1 hueco y se abren hasta 5. Los cromos del álbum no se venden: se consiguen acabando cursos.</p>
+      <p className="text-center text-[14px] text-white/45 max-sm:hidden">Cuanto más fuerte es un personaje, más vale: las estrellas son los mejores de su forma. Tu equipo empieza con 1 hueco y se abren hasta 5. Los cromos del álbum no se venden: se consiguen acabando cursos.</p>
 
       {/* Ficha del producto */}
       {product &&
@@ -333,7 +333,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
                 </button>
                 <p className="text-[13px] font-medium uppercase tracking-[.18em] max-sm:text-center max-sm:normal-case max-sm:tracking-normal" style={{ color: TIERS[product.tier].color }}>
                   Personaje {TIERS[product.tier].name}
-                  {product.band === "estrella" && " · ⭐ Estrella"}
+                  {product.band === "estrella" && " · Estrella"}
                 </p>
                 <h2 className="max-sm:mt-1 max-sm:text-center max-sm:!text-[23px] mt-2 text-[34px] font-semibold leading-[1.05] tracking-[-0.03em]">{product.name}</h2>
                 <div className="max-sm:mt-3 mt-5 rounded-[18px] bg-white/[.06] p-4 ring-1 ring-white/10">
@@ -438,7 +438,7 @@ const PHONE_COLS = {
   products: "max-sm:grid-flow-row max-sm:auto-cols-auto max-sm:grid-cols-1 max-sm:gap-2 max-sm:overflow-visible",
 };
 
-function Shelf({ id, emoji, title, count, cols = "chars", className = "", children }: { id: string; emoji?: string; title: string; count?: number; cols?: keyof typeof COLS; className?: string; children: ReactNode }) {
+function Shelf({ id, title, count, cols = "chars", className = "", children }: { id: string; emoji?: string; title: string; count?: number; cols?: keyof typeof COLS; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   // Las flechas pasan una página entera (lo que se ve + el hueco), y cada tarjeta encaja al borde.
   const move = (d: number) => ref.current?.scrollBy({ left: d * (ref.current.clientWidth - 12), behavior: "smooth" });
@@ -446,9 +446,8 @@ function Shelf({ id, emoji, title, count, cols = "chars", className = "", childr
     <section id={id} className={`scroll-mt-40 ${className}`}>
       {/* En el móvil el título ya lo pone la pantalla de dentro (SubHead) */}
       <div className="flex items-center justify-between gap-3 max-sm:hidden">
-        {/* En el móvil, título fino y sin emoji (como la app de PlayStation) */}
+        {/* Título fino y sin emoji (como la app de PlayStation) */}
         <h2 className="text-[22px] font-semibold tracking-[-0.02em] max-sm:!text-[20px] max-sm:font-extrabold max-sm:tracking-normal">
-          {emoji && <span className="max-sm:hidden">{emoji} </span>}
           {title}
           {count !== undefined && <span className="ml-2 text-[15px] font-normal text-white/40 max-sm:hidden">{count}</span>}
         </h2>
@@ -503,7 +502,7 @@ function CharTile({ c, off, onOpen }: { c: ShopChar; off: number; onOpen: () => 
             style={{ objectPosition: POS }}
           />
         )}
-        {c.band === "estrella" && <span className="absolute right-2 top-2 max-sm:hidden rounded-md bg-black/60 px-1.5 py-0.5 text-[12px] font-bold">⭐ Estrella</span>}
+        {c.band === "estrella" && <span className="absolute right-2 top-2 max-sm:hidden rounded-md bg-black/60 px-1.5 py-0.5 text-[12px] font-bold">Estrella</span>}
         {c.deal && c.state === "libre" && <span className="absolute left-2 top-2 rounded-md bg-[#0a72ef] px-1.5 py-0.5 text-[12px] font-bold whitespace-nowrap">−{Math.round(off * 100)} %</span>}
       </span>
       <span className="mt-2.5 block truncate text-[15px] font-medium max-sm:mt-2 max-sm:!text-[16px] max-sm:font-normal">{c.name}</span>

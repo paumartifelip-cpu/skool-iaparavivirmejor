@@ -87,6 +87,8 @@ button:active:not(:disabled) { transform: scale(0.98); }
 @keyframes pt-hint { 0% { opacity: 0; transform: translateY(4px); } 10%, 85% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
 .pt-pop { animation: pt-pop .5s cubic-bezier(.3,1.6,.5,1); }
 .pt-float { animation: pt-float 1.3s ease-out forwards; }
+@keyframes pt-float-l { 0% { opacity: 0; transform: translateY(6px) scale(.7); } 15% { opacity: 1; transform: translateY(-6px) scale(1.1); } 70% { opacity: 1; transform: translateY(-34px) scale(1); } 100% { opacity: 0; transform: translateY(-52px) scale(.95); } }
+.pt-float-l { transform-origin: left bottom; animation: pt-float-l 1.3s ease-out forwards; }
 .pt-shake { animation: pt-shake .45s ease-in-out; }
 .pt-hint { animation: pt-hint 2.6s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { .pt-pop, .pt-shake { animation: none; } }
@@ -722,4 +724,23 @@ body:has([data-cine]) header [class~="bg-white"] {
   body:has(.game-dark) [data-site-head] [data-section-name] { display: none; }
   body:has(.game-dark) [data-site-head] :is(a, button) { color: rgba(255, 255, 255, .85); }
   body:has(.game-dark) [data-site-head] :is(a, button):hover { background-color: rgba(255, 255, 255, .08); }
+}
+
+/* Pau, 17-12-2026: al tirar de la pantalla hacia abajo (o al llegar al final) se veía un hueco gris o blanco.
+   El móvil ya no «rebota» y, en el juego, lo que asoma por detrás es del mismo azul oscuro. */
+html { background: var(--color-page); }
+@media (max-width: 639px) {
+  html, body { overscroll-behavior-y: none; }
+  html:has([data-mhead]) { background: #f2f2f6; }
+  html:has(.game-dark), body:has(.game-dark) { background: #070a17; }
+  /* En una pantalla de dentro del juego (la colección…) sobra la cabecera de arriba: ya hay «‹ Mi equipo» */
+  body:has([data-subhead]) [data-game-head] { display: none; }
+}
+/* En el móvil no hay ratón: tras tocar, el iPhone se quedaba con el efecto «al pasar por encima»
+   (marco azul, tarjeta agrandada y un recuadro oscuro detrás). Ahí solo se marca lo elegido. */
+@media (hover: none) {
+  .ps-sel:not([data-on="true"]):hover, .ps-group:hover .ps-sel:not([data-on="true"]),
+  .game-tile:not([data-on="true"]):hover, .community-tile:not([data-on="true"]):hover, .lift:hover {
+    transform: none; outline-color: transparent; box-shadow: none;
+  }
 }

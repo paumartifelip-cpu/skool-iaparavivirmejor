@@ -1,6 +1,7 @@
 "use client";
 
 import { COIN_SVG } from "@/lib/rewards/coin-svg";
+import { emojiBola } from "@/lib/core/emoji-bola";
 
 /**
  * Pequeños efectos «satisfactorios»: partículas que salen del botón, sonidos cortos sintetizados
@@ -176,6 +177,34 @@ export const sounds = {
 // ---------- Partículas ----------
 type BurstOpts = { colors?: string[]; count?: number; emoji?: string[]; spread?: number; size?: number };
 
+const CONFETI = ["#0071e3", "#34c759", "#ff9f0a", "#ff375f", "#bf5af2", "#ffd60a"];
+/**
+ * Pinta una partícula: «coin» = moneda de oro dibujada; un emoji con icono de la escuela (🔥, ⭐, 🎁…)
+ * sale con ese icono; cualquier otro emoji se cambia por un trocito de confeti (no se pintan emojis).
+ */
+function particle(el: HTMLElement, e: string, size: number, i: number) {
+  if (e === "coin") {
+    el.innerHTML = COIN_SVG;
+    el.style.width = el.style.height = `${size}px`;
+    return;
+  }
+  const bola = emojiBola(e);
+  if (bola) {
+    const img = document.createElement("img");
+    img.src = `/iconos/${bola}@2x.webp`;
+    img.alt = "";
+    img.draggable = false;
+    img.style.cssText = `width:${size}px;height:${size}px;display:block;object-fit:contain`;
+    el.appendChild(img);
+    return;
+  }
+  const w = Math.max(6, size * 0.32);
+  el.style.width = `${w}px`;
+  el.style.height = `${w * (i % 2 ? 1 : 1.7)}px`;
+  el.style.borderRadius = i % 3 ? "2px" : "999px";
+  el.style.background = CONFETI[i % CONFETI.length];
+}
+
 /** Lanza partículas desde un punto (o desde el centro de un elemento). */
 export function burst(from: { x: number; y: number } | Element, opts: BurstOpts = {}) {
   if (typeof document === "undefined" || reduced()) return;
@@ -193,10 +222,7 @@ export function burst(from: { x: number; y: number } | Element, opts: BurstOpts 
     if (emoji) {
       const e = emoji[i % emoji.length];
       el.style.cssText = `position:absolute;left:${p.x}px;top:${p.y}px;font-size:${size * 2.4}px;line-height:1;translate:-50% -50%`;
-      if (e === "coin") {
-        el.innerHTML = COIN_SVG;
-        el.style.width = el.style.height = `${size * 2.4}px`;
-      } else el.textContent = e;
+      particle(el, e, size * 2.4, i);
     } else {
       const round = Math.random() > 0.5;
       el.style.cssText = `position:absolute;left:${p.x}px;top:${p.y}px;width:${size}px;height:${round ? size : size * 1.6}px;border-radius:${round ? "999px" : "2px"};background:${colors[i % colors.length]};translate:-50% -50%`;
@@ -226,11 +252,7 @@ export function rain(emoji: string[], count = 40, duration = 2600) {
     const left = Math.random() * 100;
     const size = 18 + Math.random() * 22;
     el.style.cssText = `position:absolute;top:-60px;left:${left}vw;font-size:${size}px;line-height:1`;
-    // «coin» = moneda de oro dibujada (el emoji 🪙 sale plateado en algunos sistemas)
-    if (e === "coin") {
-      el.innerHTML = COIN_SVG;
-      el.style.width = el.style.height = `${size}px`;
-    } else el.textContent = e;
+    particle(el, e, size, i);
     layer.appendChild(el);
     el.animate(
       [

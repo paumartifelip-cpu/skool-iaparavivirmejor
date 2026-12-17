@@ -108,7 +108,7 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
       )}
 
       <p className={`relative h-5 text-[13px] font-medium uppercase tracking-[.22em] text-white/60 max-sm:h-7 max-sm:!text-[17px] max-sm:normal-case max-sm:tracking-normal max-sm:text-white/85 transition-opacity duration-500 ${phase === "done" ? "opacity-100" : "opacity-0"}`}>
-        {TIERS[drop.tier].emoji} {TIERS[drop.tier].name}
+        <span style={{ color: TIERS[drop.tier].color }}>●</span> {TIERS[drop.tier].name}
         {drop.repeat ? " · repetido" : " · ¡nuevo!"}
       </p>
 

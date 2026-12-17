@@ -1,10 +1,10 @@
 import Link from "next/link";
-import Coin from "@/components/rewards/coins/Coin";
 import { Plegable } from "@/components/game/Movil";
 import PassportLevels from "@/components/game/PassportLevels";
 import { requireUser } from "@/lib/auth/auth";
 import { passportView } from "@/lib/game/passport";
 import { ACTIVE_WEEK_DAYS, LEVEL_MAX, levelLabel, levelPrize, XP } from "@/lib/game/vm-rules";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 
 export const metadata = { title: "Tu pasaporte" };
 
@@ -63,7 +63,7 @@ export default async function PasaportePage() {
           {nextPrize && (
             <div className="max-sm:hidden ps-sel w-[170px] shrink-0 overflow-hidden rounded-[22px] ring-1 ring-black/10" tabIndex={0} style={{ background: "#fff" }}>
               <div className="grid h-[104px] place-items-center text-[52px] leading-none" style={{ background: "#fff1c7" }}>
-                {nextPrize.emoji === "🪙" ? <Coin size={56} /> : nextPrize.emoji}
+                <EmojiIcon emoji={nextPrize.emoji} size={72} fallback="o-sobre-oro" />
               </div>
               <div className="px-3 py-3 text-center">
                 <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#0b57d0]">Siguiente premio</p>
@@ -124,7 +124,7 @@ export default async function PasaportePage() {
               ["📤", "Compartes una publicación fuera", XP.share],
             ].map(([icon, what, n]) => (
               <div key={String(what)} tabIndex={0} className="ps-sel flex items-center gap-4 rounded-[22px] px-5 py-5 max-sm:px-4 max-sm:py-3 ring-1 ring-black/10" style={{ background: "#fff" }}>
-                <span className="text-[34px] leading-none">{icon}</span>
+                <EmojiIcon emoji={String(icon)} size={44} fallback="comunidad" className="max-sm:!h-9 max-sm:!w-9" />
                 <span className="min-w-0">
                   <b className="block max-sm:!text-[18px] max-sm:font-semibold text-[30px] font-black leading-none tracking-[-0.03em] tabular-nums text-[#0b57d0]">+{n} <span className="text-[15px] tracking-normal">Paúntos</span></b>
                   <span className="mt-1 block text-[14px] font-semibold text-[#444746]">{what}</span>

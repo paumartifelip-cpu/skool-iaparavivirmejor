@@ -12,6 +12,8 @@ import { getMember, isOnline, memberPhone, timeAgo } from "@/lib/community/socia
 import { ACHIEVEMENTS, earnedAchievements, streakOf } from "@/lib/rewards/achievements";
 import { TIER } from "@/lib/rewards/tiers";
 import { whatsappLink } from "@/lib/community/whatsapp";
+import { EmojiIcon } from "@/components/ui/EmojiText";
+import Bola from "@/components/ui/Bola";
 
 export default async function MemberPage({ params }: PageProps<"/members/[id]">) {
   const { id } = await params;
@@ -55,10 +57,10 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
               m.last_seen_at && <div>Activo {timeAgo(m.last_seen_at)}</div>
             )}
             <div className="max-sm:hidden">Se unió el {formatDate(m.created_at)}</div>
-            {m.location && <div>📍 {m.location}</div>}
+            {m.location && <div>{m.location}</div>}
             {streak > 0 && (
               <div className="font-medium text-[#e8590c]">
-                🔥 Racha de {streak} {streak === 1 ? "día" : "días"}
+                <Bola name="o-racha" size={18} className="-my-1 mr-1 align-middle" />Racha de {streak} {streak === 1 ? "día" : "días"}
               </div>
             )}
           </div>
@@ -69,10 +71,10 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
               rel="noopener noreferrer"
               className="mt-5 block rounded-full bg-[#128c4a] px-4 py-3 max-sm:py-3.5 text-[16px] font-semibold text-white hover:bg-[#0f7a40]"
             >
-              💬 Envíame un mensaje
+              Envíame un mensaje
             </a>
           )}
-          {phone && m.id === me.id && <p className="mt-5 rounded-2xl bg-page px-3 py-2 text-[13px] text-mute">Tus compañeros ven aquí el botón «💬 Envíame un mensaje».</p>}
+          {phone && m.id === me.id && <p className="mt-5 rounded-2xl bg-page px-3 py-2 text-[13px] text-mute">Tus compañeros ven aquí el botón «Envíame un mensaje».</p>}
           <div className="mt-5 grid grid-cols-3 border-t border-line pt-4">
             <Stat n={m.points} label="Paúntos" />
             <Stat n={counts.posts} label="Publicaciones" />
@@ -114,7 +116,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
                       boxShadow: `0 0 0 2px ${TIER[a.tier].ring}`,
                     }}
                   >
-                    {a.emoji}
+                    <EmojiIcon emoji={a.emoji} size={34} fallback="logros" />
                   </span>
                 ))}
               </div>

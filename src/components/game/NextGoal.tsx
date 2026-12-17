@@ -7,6 +7,7 @@ import { claimObjective } from "@/lib/core/client-actions";
 import { fireworks, sounds } from "@/lib/core/fx";
 import { PICK_EVENT } from "@/components/vm/VmHome";
 import type { GoalView } from "@/lib/game/objectives";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 
 type Claimed = Awaited<ReturnType<typeof claimObjective>>;
 
@@ -40,7 +41,7 @@ export default function NextGoal({ goal, total, big = false }: { goal: GoalView;
         <p className="mt-2 text-[26px] font-bold leading-tight">Te llevas {done.reward}</p>
         {done.opens && (
           <p className="mt-2 text-[17px] text-white/85">
-            {done.emoji} Se abre <b>{done.opens}</b>
+            <EmojiIcon emoji={done.emoji} size={22} className="-my-1 mr-1.5 align-middle" />Se abre <b>{done.opens}</b>
           </p>
         )}
         <Link href={done.href} className="ps-sel mt-5 inline-block rounded-full vm-white px-6 py-3 text-[16px] font-semibold">
@@ -54,7 +55,7 @@ export default function NextGoal({ goal, total, big = false }: { goal: GoalView;
       data-tour-spot="juego-paso"
       className={`flex shrink-0 items-center gap-3 rounded-[22px] p-3.5 max-sm:rounded-[18px] max-sm:ring-0 ring-1 sm:flex-wrap sm:gap-5 sm:rounded-[28px] sm:p-7 ${ready ? "bg-[linear-gradient(135deg,rgba(48,209,88,.25),rgba(10,132,255,.2))] ring-[#30d158]/50" : "bg-white/[.06] ring-white/10"}`}
     >
-      <span className={`grid max-sm:hidden shrink-0 place-items-center rounded-[16px] bg-white/10 sm:rounded-[22px] ${big ? "h-12 w-12 text-[26px] sm:h-20 sm:w-20 sm:text-[44px]" : "h-12 w-12 text-[26px] sm:h-16 sm:w-16 sm:text-[34px]"}`}>{goal.emoji}</span>
+      <span className={`grid max-sm:hidden shrink-0 place-items-center rounded-[16px] bg-white/10 sm:rounded-[22px] ${big ? "h-12 w-12 text-[26px] sm:h-20 sm:w-20 sm:text-[44px]" : "h-12 w-12 text-[26px] sm:h-16 sm:w-16 sm:text-[34px]"}`}><EmojiIcon emoji={goal.emoji} size={big ? 60 : 46} fallback="objetivos" /></span>
       <div className="min-w-0 flex-1">
         <p className="text-[12px] font-semibold text-white/75 max-sm:text-[13px] max-sm:font-normal max-sm:text-white/55 sm:text-[13px] sm:uppercase sm:tracking-[.2em] sm:text-white/55">
           {ready ? "¡Objetivo cumplido!" : `Paso ${goal.n} de ${total}`}

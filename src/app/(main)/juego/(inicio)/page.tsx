@@ -38,6 +38,7 @@ import { flag } from "@/lib/game/world-rules";
 import NextGoal from "@/components/game/NextGoal";
 import { GOALS } from "@/lib/game/game-path";
 import { nextGoal } from "@/lib/game/objectives";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 
 export const metadata = { title: "La vuelta al mundo" };
 
@@ -173,11 +174,11 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
           <li key={`n${i}`}>
             {n.href ? (
               <Link href={n.href} className="hover:underline">
-                {n.emoji} {n.title}
+                <EmojiIcon emoji={n.emoji} size={20} className="-my-1 mr-1.5 align-middle" />{n.title}
               </Link>
             ) : (
               <span>
-                {n.emoji} {n.title}
+                <EmojiIcon emoji={n.emoji} size={20} className="-my-1 mr-1.5 align-middle" />{n.title}
               </span>
             )}
             <span className="ml-2 text-white/40">{ago(n.created_at)}</span>

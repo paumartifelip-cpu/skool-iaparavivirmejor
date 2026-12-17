@@ -135,17 +135,17 @@ const SIGNAL_OBJ: Record<string, BolaName | undefined> = {
 /** Los 4 bloques de color del Inicio en el móvil (maqueta B de Pau): una bolita grande y una palabra. */
 type Block = { href: string; label: string; bola: BolaName; bg: string; dark?: boolean };
 const BLOCKS: Block[] = [
-  { href: "/classroom", label: "Aprender", bola: "b-aprender", bg: "#7b5cfa" },
-  { href: "/juego", label: "Jugar", bola: "b-jugar", bg: "#2f7bff" },
-  { href: "/community", label: "Comunidad", bola: "b-comunidad", bg: "#1fb578" },
-  { href: "/album", label: "Mis premios", bola: "b-premios", bg: "#ffc53d", dark: true },
+  { href: "/classroom", label: "Aprender", bola: "b-aprender", bg: "#8e7be6" },
+  { href: "/juego", label: "Jugar", bola: "b-jugar", bg: "#4f8eea" },
+  { href: "/community", label: "Comunidad", bola: "b-comunidad", bg: "#3fb489" },
+  { href: "/album", label: "Mis premios", bola: "b-premios", bg: "#f4c75e", dark: true },
 ];
 /** En Master no hay juego: Calendario y Miembros en su lugar. */
 const BLOCKS_MASTER: Block[] = [
   BLOCKS[0],
   BLOCKS[2],
-  { href: "/calendar", label: "Calendario", bola: "b-calendario", bg: "#2f7bff" },
-  { href: "/members", label: "Miembros", bola: "b-equipo", bg: "#ffc53d", dark: true },
+  { href: "/calendar", label: "Calendario", bola: "b-calendario", bg: "#4f8eea" },
+  { href: "/members", label: "Miembros", bola: "b-equipo", bg: "#f4c75e", dark: true },
 ];
 
 /** Título de sección del móvil: 20 px, negrita. */

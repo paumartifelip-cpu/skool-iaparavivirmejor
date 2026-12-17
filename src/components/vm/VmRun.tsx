@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { vmAnswer, vmCut, vmStep } from "@/lib/core/client-actions";
 import { haptic, sounds } from "@/lib/core/fx";
 import { QUESTION_MS } from "@/lib/game/vm-rules";
+import Bola from "@/components/ui/Bola";
 
 /** Reintenta si se corta la conexión. El servidor ignora la segunda vez la misma respuesta, así que es seguro. */
 async function retry<T>(fn: () => Promise<T>, tries = 3): Promise<T> {
@@ -203,9 +204,9 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
       </div>
       {(q.cuts > 0 || q.removed.length > 0 || extra > 0 || q.bonus > 0) && (
         <div className="mt-3 flex flex-wrap items-center gap-2 max-sm:mt-2 max-sm:gap-1.5 sm:mt-5 text-[14px]">
-          {extra > 0 && <span className="rounded-full bg-[#bf5af2]/20 px-3 py-1.5 font-semibold text-[#e2b8ff] ring-1 ring-[#bf5af2]/40">⏱️ Reloj: +{extra} s</span>}
+          {extra > 0 && <span className="rounded-full bg-[#bf5af2]/20 px-3 py-1.5 font-semibold text-[#e2b8ff] ring-1 ring-[#bf5af2]/40">Reloj: +{extra} s</span>}
           {q.bonus > 0 && (
-            <span className="rounded-full bg-[#ff9f0a]/20 px-3 py-1.5 font-semibold text-[#ffd08a] ring-1 ring-[#ff9f0a]/40">🔥 <span className="max-sm:hidden">Remate: esta vale</span><span className="sm:hidden">Vale</span> {q.bonus === 1 ? "doble" : "triple"}</span>
+            <span className="rounded-full bg-[#ff9f0a]/20 px-3 py-1.5 font-semibold text-[#ffd08a] ring-1 ring-[#ff9f0a]/40"><Bola name="o-racha" size={18} className="-my-1 mr-1 align-middle" /><span className="max-sm:hidden">Remate: esta vale</span><span className="sm:hidden">Vale</span> {q.bonus === 1 ? "doble" : "triple"}</span>
           )}
           {(q.cuts > 0 || q.removed.length > 0) && (
             <button
@@ -214,7 +215,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
               onClick={cut}
               className="max-sm:min-h-12 max-sm:px-4 rounded-full bg-white/10 px-3 py-1.5 font-semibold ring-1 ring-white/20 transition hover:bg-white/20 disabled:opacity-40"
             >
-              ✂️ Quitar una mala{q.cuts > 0 && <span className="max-sm:hidden">{` (te ${q.cuts === 1 ? "queda 1" : `quedan ${q.cuts}`})`}</span>}
+              Quitar una mala{q.cuts > 0 && <span className="max-sm:hidden">{` (te ${q.cuts === 1 ? "queda 1" : `quedan ${q.cuts}`})`}</span>}
             </button>
           )}
           {hint && <span className="text-white/60">{hint}</span>}
@@ -222,7 +223,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
       )}
       {q.lesson && (
         <p className="mt-3 text-[13px] text-white/60 max-sm:hidden sm:mt-6">
-          {q.lesson.done ? "📘 De tu lección" : "👀 De una lección que aún no has hecho"} · {q.lesson.title}
+          {q.lesson.done ? "De tu lección" : "De una lección que aún no has hecho"} · {q.lesson.title}
         </p>
       )}
       <h2 key={q.idx} className={`cr-rise mt-2 ${tam.q} max-sm:mt-3 max-sm:!leading-[1.2] text-[26px] sm:mt-3 sm:min-h-[96px] font-semibold leading-tight tracking-[-0.02em] sm:text-[34px]`}>

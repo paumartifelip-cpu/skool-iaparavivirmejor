@@ -16,7 +16,7 @@ export default function SubHead({
   back?: string;
 }) {
   return (
-    <div className="mb-5 sm:hidden">
+    <div data-subhead className="mb-5 sm:hidden">
       {/* En el juego ya hay un «‹» redondo arriba (vuelve al juego): aquí, uno de texto que vuelve a la pantalla de antes */}
       {back ? (
         <button

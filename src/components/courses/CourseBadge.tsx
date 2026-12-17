@@ -9,7 +9,7 @@ export default function CourseBadge({ badge, className = "left-2 top-2" }: { bad
       className={`pointer-events-none absolute z-[2] rounded-full px-2.5 py-1 text-[11px] font-bold shadow-[0_4px_14px_-4px_rgba(0,0,0,.4)] ${className}`}
       style={{ background: b.bg, color: b.fg }}
     >
-      {b.emoji} {b.label}
+      {b.label}
     </span>
   );
 }

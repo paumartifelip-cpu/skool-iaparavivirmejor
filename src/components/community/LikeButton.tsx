@@ -53,13 +53,14 @@ export default function LikeButton({
     });
   }
   const n = state.count;
+  // Móvil: el botón va pegado a la izquierda de la tarjeta; el letrero sube desde ahí (centrado se cortaba)
   const pop =
     fx?.kind === "dar" ? (
-      <span aria-hidden className="pt-float pointer-events-none absolute bottom-full left-1/2 whitespace-nowrap rounded-full bg-[#f5b400] px-3 py-1 text-[14px] font-bold text-white shadow-[0_6px_18px_rgba(245,180,0,.45)]">
+      <span aria-hidden className="pt-float-l pointer-events-none absolute bottom-full left-0 z-10 whitespace-nowrap rounded-full bg-[#f5b400] px-3 py-1 text-[14px] font-bold text-white shadow-[0_6px_18px_rgba(245,180,0,.45)]">
         +1 Paúnto ⭐ y +1 moneda
       </span>
     ) : fx?.kind === "tuyo" ? (
-      <span role="status" className="pt-hint pointer-events-none absolute bottom-full left-0 z-10 mb-2 w-max max-w-[260px] rounded-xl bg-ink px-3 py-2 text-left text-[13px] font-medium leading-snug text-white shadow-lg">
+      <span role="status" className="pt-hint pointer-events-none absolute bottom-full left-0 z-10 mb-2 w-max max-w-[min(260px,calc(100vw-80px))] whitespace-normal rounded-xl bg-ink px-3 py-2 text-left text-[13px] font-medium leading-snug text-white shadow-lg">
         Es tuya: los Paúntos (y las monedas) te los dan los demás 😉
       </span>
     ) : null;
@@ -100,7 +101,7 @@ export default function LikeButton({
         </span>
       )}
       {fx?.kind === "tuyo" && (
-        <span role="status" className="pt-hint pointer-events-none absolute bottom-full left-0 z-10 mb-2 w-max max-w-[260px] rounded-xl bg-ink px-3 py-2 text-left text-[13px] font-medium leading-snug text-white shadow-lg">
+        <span role="status" className="pt-hint pointer-events-none absolute bottom-full left-0 z-10 mb-2 w-max max-w-[min(260px,calc(100vw-80px))] whitespace-normal rounded-xl bg-ink px-3 py-2 text-left text-[13px] font-medium leading-snug text-white shadow-lg">
           Es tuya: los Paúntos (y las monedas) te los dan los demás 😉
         </span>
       )}

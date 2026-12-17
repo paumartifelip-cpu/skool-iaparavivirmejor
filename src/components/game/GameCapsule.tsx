@@ -6,23 +6,26 @@ import { OBJ } from "./objetos";
  * Móvil: la cápsula del juego con racha, monedas y Paúntos (maqueta B · Switch).
  * Cada número lleva su objeto (la llama, la moneda, la estrella), nunca la bola de pelo: Pau, 17-12-2026.
  */
-export default function GameCapsule({ streak, coins, xp, className = "" }: { streak: number; coins: number; xp: number; className?: string }) {
-  const item = "flex h-full items-center gap-0.5 px-1 tabular-nums";
+export default function GameCapsule({ streak, coins, xp, className = "", small = false }: { streak: number; coins: number; xp: number; className?: string; small?: boolean }) {
+  // «small»: dentro de la barra de arriba, junto a la campana y tu foto (en móviles estrechos, aún más justa)
+  const item = `flex h-full items-center gap-0.5 tabular-nums ${small ? "px-0.5" : "px-1"}`;
+  const ico = small ? 26 : 32;
+  const icoCls = small ? "max-[359px]:!h-[21px] max-[359px]:!w-[21px]" : "";
   return (
     <div
-      className={`inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-full pl-1 pr-3 text-[16px] font-bold leading-none text-white ${className}`}
+      className={`inline-flex shrink-0 items-center rounded-full pl-1 font-bold ${small ? "h-[38px] gap-0.5 pr-2.5 text-[15px] max-[370px]:text-[14px] max-[359px]:h-[34px] max-[359px]:gap-0 max-[359px]:pr-1.5 max-[359px]:text-[13px]" : "h-[42px] gap-1.5 pr-3 text-[16px]"} leading-none text-white ${className}`}
       style={{ background: "rgba(255,255,255,.12)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.16)" }}
     >
       <Link href="/juego/objetivos/racha" className={item} aria-label={`Racha: ${streak} ${streak === 1 ? "día" : "días"}`}>
-        <Bola name={OBJ.racha} size={32} className={streak ? "" : "opacity-50 grayscale"} />
+        <Bola name={OBJ.racha} size={ico} className={`${icoCls} ${streak ? "" : "opacity-50 grayscale"}`} />
         <span aria-hidden>{streak}</span>
       </Link>
       <Link href="/juego/tienda" className={item} aria-label={`${coins.toLocaleString("es-ES")} monedas`}>
-        <Bola name={OBJ.monedas} size={32} />
+        <Bola name={OBJ.monedas} size={ico} className={icoCls} />
         <span aria-hidden>{coins.toLocaleString("es-ES")}</span>
       </Link>
       <Link href="/juego/pasaporte" className={item} aria-label={`${xp.toLocaleString("es-ES")} Paúntos`}>
-        <Bola name={OBJ.pauntos} size={32} />
+        <Bola name={OBJ.pauntos} size={ico} className={icoCls} />
         <span aria-hidden>{xp.toLocaleString("es-ES")}</span>
       </Link>
     </div>

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Bola from "@/components/ui/Bola";
 import GameCapsule from "./GameCapsule";
 import { TEAMS, type TeamId } from "@/lib/game/vm-rules";
@@ -72,30 +73,33 @@ function phoneScreen(path: string): { back: { href: string; name: string } | nul
   return { back: juego, title: null };
 }
 
-/** Móvil (maqueta B · Switch): «‹ Juego», el título grande de la pantalla y la cápsula de racha, monedas y Paúntos. */
+const noop = () => () => {};
+
+/** Móvil (maqueta B · Switch): «‹», la cápsula de racha, monedas y Paúntos y el título grande de la pantalla.
+ *  «‹» y la cápsula van DENTRO de la barra fija de arriba (junto a la campana y tu foto): una sola barra, quieta. */
 function PhoneHeader({ path, team, coins, streak, xp }: { path: string; team: TeamId | null; coins: number; streak: number; xp: number }) {
   const s = phoneScreen(path);
-  const capsule = <GameCapsule streak={streak} coins={coins} xp={xp} />;
+  const slot = useSyncExternalStore(noop, () => document.getElementById("head-slot"), () => null);
+  const bar = (
+    <>
+      {s.back && (
+        <Link href={s.back.href} aria-label={`Volver a ${s.back.name}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[24px] max-[359px]:h-9 max-[359px]:w-9 font-semibold leading-none" style={{ background: "#fff", color: "#14161f" }}>
+          <span aria-hidden className="-mt-0.5">‹</span>
+        </Link>
+      )}
+      <GameCapsule streak={streak} coins={coins} xp={xp} small />
+    </>
+  );
   return (
-    <header className="mb-5 sm:hidden">
-      {s.back ? (
-        <div className="flex items-center justify-between gap-3">
-          <Link href={s.back.href} aria-label={`Volver a ${s.back.name}`} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[26px] font-semibold leading-none" style={{ background: "#fff", color: "#14161f" }}>
-            <span aria-hidden className="-mt-0.5">‹</span>
-          </Link>
-          {capsule}
-        </div>
-      ) : (
-        <p className="text-[19px] font-medium text-white/65">{team ? `Equipo ${TEAMS[team].name}` : "La vuelta al mundo"}</p>
-      )}
-      {(s.kicker || s.title) && (
-        <div className={s.back ? "mt-5" : ""}>
-          {s.back && s.kicker && <p className="text-[19px] font-medium text-white/65">{s.kicker}</p>}
+    <>
+      {slot ? createPortal(bar, slot) : <div className="mb-4 flex items-center gap-2 sm:hidden">{bar}</div>}
+      {(s.title || !s.back) && (
+        <header data-game-head className="mb-5 sm:hidden">
+          <p className="text-[19px] font-medium text-white/65">{s.back ? s.kicker : team ? `Equipo ${TEAMS[team].name}` : "La vuelta al mundo"}</p>
           {s.title && <h1 className="text-[34px] font-extrabold leading-[1.15] tracking-[-0.02em]">{s.title}</h1>}
-        </div>
+        </header>
       )}
-      {!s.back && <div className="mt-3">{capsule}</div>}
-    </header>
+    </>
   );
 }
 

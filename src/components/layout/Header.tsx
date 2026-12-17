@@ -131,6 +131,9 @@ export default async function Header({ user, studyMode = false }: { user: User; 
               <SearchBox who={`${user.role}:${studyMode ? "master" : "aventura"}`} />
             </Suspense>
           </div>
+          {/* Móvil, en el juego: aquí se mete «‹» y la cápsula de racha, monedas y Paúntos (GameTabs), así arriba hay
+              UNA sola barra fija con todo, no dos (Pau, 17-12-2026) */}
+          <div id="head-slot" className="flex min-w-0 items-center gap-2 empty:hidden sm:hidden" />
           <span className="flex-1 md:hidden" />
           <div className="flex items-center shrink-0 gap-1 text-ink-2 max-sm:gap-0 sm:gap-4">
             <Link

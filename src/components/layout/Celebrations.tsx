@@ -9,6 +9,7 @@ import { ackCelebrations } from "@/lib/core/client-actions";
 import { TIER } from "@/lib/rewards/tiers";
 import Modal from "@/components/ui/Modal";
 import { levelName } from "@/lib/rewards/levels";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 
 const noop = () => () => {};
 const COLORS = ["#f2b524", "#469c63", "#0071e3", "#9b3cf0", "#ff4d6d", "#ffd166"];
@@ -47,7 +48,7 @@ export default function Celebrations({ items }: { items: Celebration[] }) {
   }
   return (
     <Modal
-      title={c.type === "level" ? "¡Has subido de nivel! 🎉" : c.secret ? "🤫 ¡Has descubierto un secreto!" : "¡Logro desbloqueado! 🏅"}
+      title={c.type === "level" ? "¡Has subido de nivel!" : c.secret ? "¡Has descubierto un secreto!" : "¡Logro desbloqueado!"}
       onClose={closeAll}
     >
       <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
@@ -71,7 +72,7 @@ export default function Celebrations({ items }: { items: Celebration[] }) {
               className="badge-pop grid h-28 w-28 place-items-center rounded-full text-6xl shadow-lg"
               style={{ background: TIER[c.tier].bg, boxShadow: `0 0 0 5px ${TIER[c.tier].ring}, 0 10px 30px rgba(0,0,0,.2)` }}
             >
-              {c.emoji}
+              <EmojiIcon emoji={c.emoji} size={76} fallback="logros" />
             </div>
             {c.secret ? <div className="mt-5 text-xs font-bold uppercase tracking-widest text-mute">Logro secreto</div> : <div className="mt-5" />}
             <div className="text-2xl font-bold">{c.name}</div>

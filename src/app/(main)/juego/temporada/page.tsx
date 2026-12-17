@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { seasonLeaders, seasonStandings } from "@/lib/game/vm";
 import { charImage, GAME_CHAR, SEASON_AWARDS, SEASON_PRIZES, SEASON_START, seasonOf, seasonRange, TEAMS, type TeamId } from "@/lib/game/vm-rules";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 
 export const metadata = { title: "Temporada" };
 
@@ -71,7 +72,7 @@ export default async function TemporadaPage() {
                 {PLACE[i]}<span className="max-sm:hidden"> puesto{me?.team === s.team ? " · tu equipo" : ""}</span>
               </p>
               <p className="mt-1 text-[22px] font-black max-sm:mt-0 max-sm:min-w-0 max-sm:flex-1 max-sm:!text-[17px] max-sm:font-normal max-sm:leading-tight" style={{ color: INK }}>
-                {t.emoji} {t.name}
+                <span style={{ color: t.color }}>●</span> {t.name}
                 {me?.team === s.team && <span className="text-[14px] font-semibold sm:hidden"> · el tuyo</span>}
               </p>
               <p className="mt-1 text-[15px] max-sm:mt-0 max-sm:shrink-0" style={{ color: INK2 }}>
@@ -117,7 +118,7 @@ export default async function TemporadaPage() {
               <img src={c ? charImage(c) : ""} alt={c?.name ?? a.name} className="aspect-[3/4] w-full object-cover max-sm:w-[112px] max-sm:shrink-0 max-sm:self-start" />
               <div className="p-5 max-sm:min-w-0 max-sm:p-4">
                 <p className="text-[19px] font-black" style={{ color: INK }}>
-                  {a.emoji} {a.name}
+                  <EmojiIcon emoji={a.emoji} size={24} className="-my-1 mr-1.5 align-middle" />{a.name}
                 </p>
                 <p className="mt-1 text-[14px]" style={{ color: INK2 }}>
                   Para {a.what} en toda la escuela. Se lleva a <b>{c?.name}</b><span className="max-sm:hidden">, que no sale en sobres ni en la tienda</span>.
@@ -174,14 +175,14 @@ export default async function TemporadaPage() {
           {fame.map((f) => (
             <Card key={f.n} className="p-5">
               <p className="text-[18px] font-black" style={{ color: INK }}>
-                Temporada {f.n}: {f.champion ? `${TEAMS[f.champion].emoji} Equipo ${TEAMS[f.champion].name}` : "sin campeón"}
+                Temporada {f.n}: {f.champion ? `Equipo ${TEAMS[f.champion].name}` : "sin campeón"}
               </p>
               {f.awards.length > 0 && (
                 <p className="mt-1 text-[14px]" style={{ color: INK2 }}>
                   {f.awards
                     .map((a) => {
                       const s = SEASON_AWARDS.find((x) => x.id === a.award);
-                      return `${s?.emoji ?? ""} ${s?.name ?? a.award}: ${a.name.split(" ")[0]} (${a.value})`;
+                      return `${s?.name ?? a.award}: ${a.name.split(" ")[0]} (${a.value})`;
                     })
                     .join(" · ")}
                 </p>

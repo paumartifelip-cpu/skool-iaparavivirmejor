@@ -8,6 +8,7 @@ import LightBackdrop from "@/components/layout/LightBackdrop";
 import ProfileSaver from "@/components/layout/ProfileSaver";
 import Preload from "@/components/ui/Preload";
 import IntentPrefetch from "@/components/layout/IntentPrefetch";
+import NavFeedback from "@/components/layout/NavFeedback";
 import EmbedResizer from "@/components/ui/EmbedResizer";
 import GameNotices from "@/components/game/GameNotices";
 import Tour from "@/components/layout/Tour";
@@ -71,6 +72,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       {/* Las pestañas más usadas, listas antes de tocarlas (sobre todo en el móvil), y cualquier enlace en cuanto lo apuntas */}
       <Preload hrefs={studyMode ? ["/inicio", "/classroom"] : ["/inicio", "/classroom", "/juego"]} delay={1200} />
       <IntentPrefetch />
+      <NavFeedback />
       <EmbedResizer />
       {!cookieMode && <ViewModeSync />}
       <InstallApp quiet={touring} />

@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { vmSeen } from "@/lib/core/client-actions";
 import { haptic, sounds } from "@/lib/core/fx";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 
 type Unlock = { code: string; emoji: string; title: string; text: string };
 type Intro = { id: string; name: string; image: string | null; text: string | null; rarity: string; tier: string };
@@ -43,7 +44,7 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
       <div key={i} className="cr-rise max-w-[480px] text-center max-sm:w-full">
         {cur.kind === "u" ? (
           <>
-            <div className="mx-auto grid h-28 w-28 place-items-center rounded-[34px] bg-white/[.08] text-[60px] ring-1 ring-white/15">{cur.u.emoji}</div>
+            <div className="mx-auto grid h-28 w-28 place-items-center rounded-[34px] bg-white/[.08] text-[60px] ring-1 ring-white/15"><EmojiIcon emoji={cur.u.emoji} size={80} fallback="juego" /></div>
             <h2 className="max-sm:mt-5 max-sm:!text-[24px] max-sm:!font-medium mt-8 text-[38px] font-semibold leading-[1.05] tracking-[-0.03em]">{cur.u.title}</h2>
             <p className="mt-4 text-[18px] leading-relaxed text-white/70">{cur.u.text}</p>
           </>

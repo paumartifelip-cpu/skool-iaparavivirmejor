@@ -313,7 +313,7 @@ export default function FreeChest({
               </div>
             </div>
           )}
-          <ul className="mt-3 flex max-sm:hidden flex-wrap items-center justify-center gap-1.5 text-[12px] sm:justify-start">
+          <ul className={`mt-3 flex max-sm:hidden flex-wrap ${clean ? "!hidden" : ""} items-center justify-center gap-1.5 text-[12px] sm:justify-start`}>
             <li className="text-[#8a5a00]">Puede salir:</li>
             {prizes.map((o) => (
               <li key={o.kind} className="rounded-full bg-white/70 px-2.5 py-1 text-[#5a3b00]">

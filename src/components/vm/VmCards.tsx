@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { FILA, FILA_ITEM } from "@/components/game/fila";
 import Go from "@/components/ui/Go";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 import SubHead from "@/components/ui/SubHead";
 import { useSub } from "@/components/ui/use-sub";
 import { vmSetSquad } from "@/lib/core/client-actions";
@@ -329,11 +330,11 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                   <p className="flex items-center gap-1.5 text-[17px] font-semibold leading-tight max-sm:!text-[16px] max-sm:font-normal">
                     <span className="truncate">{c.name}</span>
                     <span className="shrink-0 text-[12px] max-sm:hidden" style={{ color: TIERS[c.tier].color }}>
-                      {TIERS[c.tier].emoji}
+                      ●
                     </span>
                   </p>
                   <p className="mt-1 text-[13px] font-semibold max-sm:mt-0.5 max-sm:truncate max-sm:!text-[14px] max-sm:font-normal" style={{ color: KIND_COLOR[c.kind] }}>
-                    <span className="max-sm:hidden">{KIND_EMOJI[c.kind]} </span>{c.ability}
+                    <span className="max-sm:hidden"><EmojiIcon emoji={KIND_EMOJI[c.kind]} size={18} className="-my-1 mr-1 inline-block align-middle" /></span>{c.ability}
                   </p>
                   <p className="mt-1 line-clamp-3 text-[13px] leading-snug text-white/65 max-sm:hidden">{sentence(c.text)}</p>
                   {off && <p className="mt-1 text-[12px] text-[#ffb340] max-sm:hidden">No suma: {off} tiene la misma habilidad y es más fuerte.</p>}
@@ -375,7 +376,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
               <span>
                 <span className="block text-[12px] font-semibold uppercase tracking-[.14em] text-white/40 max-sm:hidden"><span className="sm:hidden">Cerrado</span><span className="max-sm:hidden">Hueco {size + i + 1} · cerrado</span></span>
                 <span className="mt-1 block text-[15px] font-semibold leading-snug text-white/85 max-sm:mt-0 max-sm:!text-[14px] max-sm:font-normal max-sm:text-white/60">
-                  <span className="max-sm:hidden">{l.emoji} </span>{l.text}
+                  <span className="max-sm:hidden"><EmojiIcon emoji={l.emoji} size={20} className="-my-1 mr-1.5 align-middle" /></span>{l.text}
                 </span>
                 <span className="mt-1 block text-[12px] text-white/40 max-sm:hidden">y se abre para siempre</span>
               </span>
@@ -445,7 +446,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
               key={k}
               type="button"
               onClick={() => setOwned(k)}
-              className={`max-sm:min-h-10 max-sm:flex-1 max-sm:px-2 max-sm:!text-[15px] max-sm:font-normal rounded-full px-4 py-1.5 text-[14px] font-medium transition ${owned === k ? "bg-white text-[#070a17] !bg-[#fff] max-sm:!bg-white/[.18] max-sm:!text-white" : "bg-white/[.06] text-white/70 hover:bg-white/10 max-sm:!bg-transparent max-sm:text-white/60"}`}
+              className={`max-sm:min-h-10 max-sm:flex-1 max-sm:px-2 max-sm:!text-[15px] max-sm:font-normal rounded-full px-4 py-1.5 text-[14px] font-medium transition max-sm:transition-none ${owned === k ? "bg-white text-[#070a17] !bg-[#fff] max-sm:!bg-white/[.18] max-sm:!text-white" : "bg-white/[.06] text-white/70 hover:bg-white/10 max-sm:!bg-transparent max-sm:text-white/60"}`}
             >
               <span className="max-sm:hidden">{label}</span>
               <span className="sm:hidden">{k === "todos" ? "Todos" : k === "tengo" ? "Los tengo" : "Me faltan"}</span>
@@ -474,7 +475,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
             return (
               <div key={t} className="mt-7 max-sm:mt-5">
                 <p className="text-[13px] font-semibold uppercase tracking-[.18em] max-sm:!text-[17px] max-sm:font-normal max-sm:normal-case max-sm:tracking-normal max-sm:!text-white" style={{ color: TIERS[t].color }}>
-                  <span className="max-sm:hidden">{TIERS[t].emoji} </span>
+                  <span className="max-sm:hidden">● </span>
                   {TIERS[t].name} <span className="max-sm:text-[15px] max-sm:text-white/45"><span className="max-sm:hidden">· </span>{list.filter((c) => c.have).length} de {list.length}</span>
                 </p>
                 <div className={`mt-3 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-6 ${FILA}`}>
@@ -567,11 +568,11 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                             <span className="flex items-center gap-1.5 text-[16px] font-semibold">
                               <span className="truncate">{c.name}</span>
                               <span className="shrink-0 text-[12px]" style={{ color: TIERS[c.tier].color }}>
-                                {TIERS[c.tier].emoji} {TIERS[c.tier].name}
+                                ● {TIERS[c.tier].name}
                               </span>
                             </span>
                             <span className="block text-[13px] font-semibold" style={{ color: KIND_COLOR[c.kind] }}>
-                              {KIND_EMOJI[c.kind]} {c.ability}
+                              <EmojiIcon emoji={KIND_EMOJI[c.kind]} size={18} className="-my-1 mr-1 inline-block align-middle" />{c.ability}
                             </span>
                             <span className="block text-[13px] leading-snug text-white/60">{sentence(c.text)}</span>
                             {on && <span className="mt-0.5 block text-[12px] text-[#30d158]">Ya está en tu equipo: se cambian de sitio</span>}
@@ -606,14 +607,14 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
               </div>
               <div className="p-6 pt-4 max-sm:p-4 max-sm:pb-[calc(16px+env(safe-area-inset-bottom))] sm:pl-2 sm:pt-7">
                 <p className="text-[14px] font-semibold max-sm:text-center" style={{ color: TIERS[card.tier].color }}>
-                  {TIERS[card.tier].emoji} {TIERS[card.tier].name}
+                  ● {TIERS[card.tier].name}
                 </p>
                 <h3 className="mt-1 text-[30px] max-sm:text-center max-sm:!text-[23px] font-semibold leading-tight tracking-[-0.02em]">{card.name}</h3>
 
                 <div className="mt-5 rounded-[22px] p-5 max-sm:mt-3 max-sm:p-4" style={{ background: `${KIND_COLOR[card.kind]}1f`, boxShadow: `inset 0 0 0 1.5px ${KIND_COLOR[card.kind]}66` }}>
                   <p className="text-[13px] font-semibold uppercase tracking-[.16em] text-white/60 max-sm:hidden">Su habilidad</p>
                   <p className="mt-1 text-[26px] max-sm:mt-0 max-sm:!text-[20px] font-bold leading-tight" style={{ color: KIND_COLOR[card.kind] }}>
-                    {KIND_EMOJI[card.kind]} {card.ability}
+                    <EmojiIcon emoji={KIND_EMOJI[card.kind]} size={18} className="-my-1 mr-1 inline-block align-middle" />{card.ability}
                   </p>
                   <p className="mt-2 text-[20px] max-sm:mt-1 max-sm:!text-[17px] font-medium leading-snug text-white">{sentence(card.text)}</p>
                   <p className="mt-3 text-[15px] text-white/65 max-sm:hidden">

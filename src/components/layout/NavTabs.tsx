@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
@@ -133,20 +133,32 @@ export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; 
               {...intent(t.href)}
               aria-current={active ? "page" : undefined}
               aria-label={active ? undefined : t.label}
-              className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] pt-0.5 [-webkit-tap-highlight-color:transparent] ${
-                active ? "text-[#ff6a1a]" : "text-[#8e8e93] active:text-[#636366]"
-              }`}
+              className="relative flex min-w-0 flex-1 [-webkit-tap-highlight-color:transparent]"
             >
-              <span className="relative">
-                {(BAR_ICONS[t.href] ?? (() => ICONS[t.href]))(active)}
-                {dots.includes(t.href) && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ff3b30]" aria-label="novedades" />}
-              </span>
-              {/* El sitio de la palabra está siempre: al cambiar de pestaña, nada salta */}
-              <span className="h-[13px] whitespace-nowrap text-[11.5px] font-semibold leading-[13px] tracking-[-0.01em]">{active ? t.label : ""}</span>
+              <TabFace href={t.href} label={t.label} active={active} dot={dots.includes(t.href)} />
             </Link>
           );
         })}
       </div>
     </nav>
+  );
+}
+
+/**
+ * Lo de dentro de cada pestaña. Al tocarla se enciende al momento (naranja y con su nombre), sin esperar a que
+ * llegue la página: con red lenta pasaban 300–900 ms sin que nada cambiara y se volvía a tocar.
+ */
+function TabFace({ href, label, active, dot }: { href: string; label: string; active: boolean; dot: boolean }) {
+  const { pending } = useLinkStatus();
+  const on = active || pending;
+  return (
+    <span className={`flex w-full flex-col items-center justify-center gap-[3px] pt-0.5 ${on ? "text-[#ff6a1a]" : "text-[#8e8e93] active:text-[#636366]"}`}>
+      <span className="relative">
+        {(BAR_ICONS[href] ?? (() => ICONS[href]))(on)}
+        {dot && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ff3b30]" aria-label="novedades" />}
+      </span>
+      {/* El sitio de la palabra está siempre: al cambiar de pestaña, nada salta */}
+      <span className="h-[13px] whitespace-nowrap text-[11.5px] font-semibold leading-[13px] tracking-[-0.01em]">{on ? label : ""}</span>
+    </span>
   );
 }

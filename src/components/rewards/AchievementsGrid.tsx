@@ -3,6 +3,7 @@ import Coin from "@/components/rewards/coins/Coin";
 import { ACHIEVEMENTS, giftText, type Stats } from "@/lib/rewards/achievements";
 import { formatDate } from "@/lib/core/site";
 import { TIER } from "@/lib/rewards/tiers";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 
 /**
  * Las medallas, en claro: primero las que tienes, luego las que te faltan (las más cerca de conseguir antes)
@@ -28,7 +29,7 @@ export default function AchievementsGrid({ stats, earned }: { stats: Stats; earn
             {todo.map(({ a, cur, goal, pct }) => (
               <div key={a.code} className={`${FILA_ITEM} max-sm:w-[42%] max-sm:rounded-[16px] max-sm:p-3 flex flex-col items-center rounded-[20px] p-4 text-center ring-1 ring-black/10`} style={{ background: "#fff" }}>
                 <div className="grid h-14 w-14 max-sm:h-11 max-sm:w-11 max-sm:text-[22px] place-items-center rounded-full text-[28px] opacity-50 grayscale" style={{ background: "#eef1f5" }}>
-                  {a.emoji}
+                  <EmojiIcon emoji={a.emoji} size={40} fallback="logros" className="max-sm:!h-8 max-sm:!w-8" />
                 </div>
                 <b className="mt-2 max-sm:!text-[16px] max-sm:font-medium text-[15px] leading-tight">{a.name}</b>
                 <p className="mt-0.5 text-[12px] leading-snug text-[#747775] max-sm:line-clamp-2 max-sm:!text-[14px]">{a.desc}</p>
@@ -60,7 +61,7 @@ export default function AchievementsGrid({ stats, earned }: { stats: Stats; earn
               return (
                 <div key={a.code} className={`${FILA_ITEM} max-sm:w-[42%] max-sm:rounded-[16px] max-sm:p-3 flex flex-col items-center rounded-[20px] p-4 text-center ring-1 ring-black/10`} style={{ background: a.secret ? "linear-gradient(135deg,#f4f0ff,#fff6e0)" : "#fff" }}>
                   <div className="grid h-14 w-14 max-sm:h-11 max-sm:w-11 max-sm:text-[22px] place-items-center rounded-full text-[28px]" style={{ background: t.bg, boxShadow: `0 0 0 3px ${t.ring}` }}>
-                    {a.emoji}
+                    <EmojiIcon emoji={a.emoji} size={40} fallback="logros" className="max-sm:!h-8 max-sm:!w-8" />
                   </div>
                   <b className="mt-2 max-sm:!text-[16px] max-sm:font-medium text-[15px] leading-tight">{a.name}</b>
                   {a.secret && <span className="mt-0.5 text-[10px] font-bold uppercase tracking-widest" style={{ color: "#7c5cff" }}>Secreto</span>}
