@@ -16,6 +16,9 @@ export type EmailMessage = {
   ctaPath: string;
   /** Correo de servicio (p. ej. el enlace para entrar): sin el pie de «desactivar avisos». */
   service?: boolean;
+  /** Si viene, se manda este HTML (y este texto) en vez de la plantilla de aviso. */
+  html?: string;
+  text?: string;
 };
 
 /**
@@ -30,7 +33,7 @@ export async function sendEmail(msg: EmailMessage): Promise<boolean> {
   if (!apiKey || !msg.to || msg.to.endsWith("@local")) return false;
   const from = process.env.RESEND_FROM?.trim() || "IA para Vivir Mejor <onboarding@resend.dev>";
   const href = msg.ctaPath.startsWith("http") ? msg.ctaPath : `${SITE_URL}${msg.ctaPath.startsWith("/") ? "" : "/"}${msg.ctaPath}`;
-  const html = `<!doctype html><html lang="es"><body style="margin:0;padding:24px;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1d1d1f">
+  const html = msg.html ?? `<!doctype html><html lang="es"><body style="margin:0;padding:24px;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1d1d1f">
   <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:20px;padding:28px 28px 24px;border:1px solid rgba(0,0,0,.06)">
     <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6e6e73">IA para Vivir Mejor</p>
     <h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;letter-spacing:-.02em">${esc(msg.title)}</h1>
@@ -40,7 +43,7 @@ export async function sendEmail(msg: EmailMessage): Promise<boolean> {
       ${msg.service ? "Si no lo has pedido tú, no hagas nada: sin pulsar el botón nadie puede entrar." : `Puedes desactivar estos avisos en cualquier momento desde <a href="${esc(SITE_URL + "/perfil")}" style="color:#6e6e73">Mi perfil</a>.`}
     </p>
   </div></body></html>`;
-  const text = `${msg.title}\n\n${msg.body}\n\n${msg.ctaLabel}: ${href}\n\n${msg.service ? "Si no lo has pedido tú, no hagas nada." : `Desactivar avisos: ${SITE_URL}/perfil`}`;
+  const text = msg.text ?? `${msg.title}\n\n${msg.body}\n\n${msg.ctaLabel}: ${href}\n\n${msg.service ? "Si no lo has pedido tú, no hagas nada." : `Desactivar avisos: ${SITE_URL}/perfil`}`;
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -69,4 +72,10 @@ export async function notifyUserByEmail(
     .get(userId)) as { email: string; email_alerts: number } | undefined;
   if (!row || !row.email_alerts) return false;
   return sendEmail({ ...msg, to: row.email });
+}
+
+/** El correo de bienvenida al crear la cuenta (invitación o pago). No para por nada si falla. */
+export async function sendWelcomeEmail(to: string, name: string): Promise<boolean> {
+  const { welcomeEmail } = await import("@/lib/core/welcome-email");
+  return sendEmail({ to, ...welcomeEmail(name, to, SITE_URL) });
 }

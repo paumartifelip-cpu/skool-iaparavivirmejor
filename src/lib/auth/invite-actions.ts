@@ -10,6 +10,7 @@ import { inviteValid, newInviteCode, setInviteCode } from "@/lib/auth/invite";
 import { hashPassword, passwordProblem } from "@/lib/auth/password";
 import { db, newId } from "@/lib/core/db";
 import { guard } from "@/lib/core/errors";
+import { sendWelcomeEmail } from "@/lib/core/email";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Como mucho tantas cuentas nuevas por conexión cada hora: si el enlace acaba en manos de un robot no puede crear cientos, pero en una charla con 15 personas en el mismo wifi entran todas. */
@@ -48,6 +49,8 @@ export async function joinWithInvite(_prev: string | null, form: FormData): Prom
   }
   await audit(id, "alta-con-enlace", email);
   await createSession(id);
+  // Correo de bienvenida (Pau, 17-12-2026). Si falla no pasa nada: la cuenta ya está creada.
+  await sendWelcomeEmail(email, name).catch(() => false);
   revalidatePath("/members");
   redirect("/inicio");
 }

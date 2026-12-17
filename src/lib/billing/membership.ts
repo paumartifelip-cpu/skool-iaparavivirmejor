@@ -1,6 +1,7 @@
 import "server-only";
 import { audit } from "@/lib/auth/audit";
 import { db, newId, tx } from "@/lib/core/db";
+import { sendWelcomeEmail } from "@/lib/core/email";
 import { planOfPrice, stripe, type Plan } from "@/lib/billing/stripe";
 
 /**
@@ -119,6 +120,11 @@ export async function completeCheckout(sessionId: string): Promise<{ userId: str
     else await applySubscription(cs.subscription, userId.userId);
   }
   if (userId.fresh) await audit(userId.userId, userId.created ? "alta-con-pago" : "pago-membresia", cs.id);
+  if (userId.fresh && userId.created) {
+    // Correo de bienvenida (Pau, 17-12-2026), solo a quien estrena cuenta. Si falla no pasa nada.
+    const u = (await db.prepare("SELECT email, name FROM users WHERE id = ?").get(userId.userId)) as { email: string; name: string } | undefined;
+    if (u) await sendWelcomeEmail(u.email, u.name).catch(() => false);
+  }
   return { userId: userId.userId, created: userId.created };
 }
 
