@@ -1088,7 +1088,7 @@ export default function Tour({
                 <b className="text-white">Y además, para cuando quieras:</b>{" "}
                 {map.extras
                   .map((sh) => {
-                    const [e, d] = SHELVES[sh.name] ?? ["📚", ""];
+                    const [, d] = SHELVES[sh.name] ?? ["", ""];
                     return `${sh.name} (${sh.courses.length} cursos${d ? `: ${d.replace(/\.$/, "").toLowerCase()}` : ""})`;
                   })
                   .join("; ")}
