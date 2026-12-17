@@ -39,8 +39,8 @@ const SHARE = (
 );
 const CHAT = <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z" />;
 
-const PRIMARY = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#ff6a1a] px-6 text-[17px] font-semibold text-white transition-colors hover:bg-[#f25c0c] active:bg-[#e2530a] disabled:opacity-50";
-const SECOND = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f2f2f6] px-5 text-[17px] font-semibold text-ink transition-colors hover:bg-[#e8e8ee] active:bg-[#dedee6] disabled:opacity-50";
+const PRIMARY = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#ff6a1a] px-5 text-[15px] font-semibold text-white transition-colors hover:bg-[#f25c0c] active:bg-[#e2530a] disabled:opacity-50";
+const SECOND = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#f2f2f6] px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-[#e8e8ee] active:bg-[#dedee6] disabled:opacity-50";
 const QUIET = "inline-flex min-h-11 items-center rounded-full px-3 text-[15px] font-semibold transition-colors hover:bg-[#f2f2f6]";
 
 /** Solo para Pau: el enlace de invitación que se pasa por WhatsApp. Quien lo abre se crea la cuenta y entra sin esperar. */
@@ -98,16 +98,16 @@ export default function InviteLink({ code: initial, joins, kind = "libre" }: { c
   }
 
   return (
-    <section aria-labelledby={`invita-titulo-${kind}`} className="mb-6 rounded-[28px] bg-white p-6 max-sm:mb-4 max-sm:rounded-[24px] max-sm:p-5 sm:p-7">
+    <section aria-labelledby={`invita-titulo-${kind}`} className="mb-4 rounded-[22px] bg-white p-5 max-sm:mb-3 max-sm:p-4">
       <div className="flex items-start gap-4">
-        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${code ? "bg-[#fff1e8] text-[#c2410c]" : "bg-[#f2f2f6] text-mute"}`}>
-          <Ico className="h-6 w-6">{LINK}</Ico>
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${code ? "bg-[#fff1e8] text-[#c2410c]" : "bg-[#f2f2f6] text-mute"}`}>
+          <Ico className="h-5 w-5">{LINK}</Ico>
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id={`invita-titulo-${kind}`} className="text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink">
+          <h2 id={`invita-titulo-${kind}`} className="text-[17px] font-semibold leading-tight tracking-[-0.01em] text-ink">
             {code ? K.title : K.off}
           </h2>
-          <p className="mt-1 text-[16px] leading-snug text-ink-2">
+          <p className="mt-1 text-[14px] leading-snug text-ink-2">
             {code
               ? K.desc
               : kind === "libre"
@@ -118,13 +118,13 @@ export default function InviteLink({ code: initial, joins, kind = "libre" }: { c
       </div>
 
       {code ? (
-        <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="flex min-h-12 min-w-0 flex-1 items-center rounded-full bg-[#f2f2f6] px-5">
+        <div className="mt-4 flex flex-col gap-2.5 lg:flex-row lg:items-center">
+          <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-full bg-[#f2f2f6] px-4">
             <span className="sr-only">Tu enlace: </span>
-            <span className="min-w-0 truncate text-[16px] text-ink-2 select-all">{url.replace(/^https?:\/\//, "") || "…"}</span>
+            <span className="min-w-0 truncate text-[15px] text-ink-2 select-all">{url.replace(/^https?:\/\//, "") || "…"}</span>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-            <button type="button" onClick={copy} aria-live="polite" className={`${PRIMARY} col-span-2 sm:min-w-[11.5rem]`}>
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
+            <button type="button" onClick={copy} aria-live="polite" className={`${PRIMARY} col-span-2 sm:min-w-[10rem]`}>
               <Ico>{copied ? CHECK : COPY}</Ico>
               {copied ? "¡Copiado!" : "Copiar enlace"}
             </button>
