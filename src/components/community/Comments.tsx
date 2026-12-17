@@ -68,7 +68,7 @@ export default function Comments({
       </div>
       <div className="!my-0 fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+57px)] z-20 border-t border-black/[.06] bg-white/95 px-4 py-2 sm:hidden">
         <button type="button" onClick={() => setWriting(true)} className="min-h-14 w-full rounded-full bg-[#0071e3] text-[18px] font-semibold text-white">
-          💬 Escribir un comentario
+          Escribir un comentario
         </button>
       </div>
       {mobile && writing && (

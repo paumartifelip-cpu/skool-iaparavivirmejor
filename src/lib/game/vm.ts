@@ -916,7 +916,7 @@ export async function startAttack(user: Who, countryId: string): Promise<string>
     const shield = own ? await shieldOf(country.id) : null;
     if (shield) {
       const left = Math.max(1, Math.round((Date.parse(shield.replace(" ", "T") + "Z") - Date.now()) / 36e5));
-      throw new UserError(`🛡️ ${countryName(country.id)} tiene escudo: se podrá retar dentro de ${left === 1 ? "1 hora" : `${left} horas`}.`);
+      throw new UserError(`${countryName(country.id)} tiene escudo: se podrá retar dentro de ${left === 1 ? "1 hora" : `${left} horas`}.`);
     }
     const first = !(await db.prepare("SELECT 1 FROM vm_attacks WHERE user_id = ? LIMIT 1").get(user.id));
     let kind: "libre" | "reto" | "guiado" = own ? "reto" : "libre";

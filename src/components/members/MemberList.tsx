@@ -223,7 +223,7 @@ function Showcase({ m, isMe, isAdmin }: { m: MemberView; isMe: boolean; isAdmin:
               {m.levelName ?? m.level}
             </span>
             {m.role === "admin" && <span className="rounded-full bg-[#0a84ff]/10 px-3 py-1 font-semibold text-[#0060c7]">Admin</span>}
-            {m.location && <span className="rounded-full bg-black/[.05] px-3 py-1">📍 {m.location}</span>}
+            {m.location && <span className="rounded-full bg-black/[.05] px-3 py-1">{m.location}</span>}
             <span className="rounded-full bg-black/[.05] px-3 py-1">Se unió el {m.joined}</span>
             {isAdmin && m.email && <span className="rounded-full bg-black/[.05] px-3 py-1 text-mute">{m.email}</span>}
           </div>
@@ -238,7 +238,7 @@ function Showcase({ m, isMe, isAdmin }: { m: MemberView; isMe: boolean; isAdmin:
             </Link>
             {isMe && (
               <Link href="/perfil" className="rounded-full bg-white/80 px-6 py-3 text-[16px] font-semibold ring-1 ring-black/10 hover:bg-white">
-                ✏️ Editar mi perfil
+                Editar mi perfil
               </Link>
             )}
           </div>
@@ -269,7 +269,7 @@ function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: bool
           {m.levelName ?? `Nivel ${m.level}`}
         </span>
         <span className="mt-1 block truncate text-[12px] text-mute">
-          {m.online ? <span className="text-[#16a34a]">● En línea</span> : m.location ? `📍 ${m.location}` : m.seen ? `Activo ${m.seen}` : `Desde el ${m.joined}`}
+          {m.online ? <span className="text-[#16a34a]">● En línea</span> : m.location ? m.location : m.seen ? `Activo ${m.seen}` : `Desde el ${m.joined}`}
         </span>
         {isAdmin && m.pay && m.role !== "admin" && <PayBadge pay={m.pay} />}
       </Link>
@@ -315,7 +315,7 @@ function MemberMenu({ m }: { m: MemberView }) {
                       run(() => setMemberAccess(m.id, toFree ? "libre" : "pago"));
                   }}
                 >
-                  {m.pay.access === "pago" ? "🎁 Dar acceso libre" : "💳 Quitar acceso libre"}
+                  {m.pay.access === "pago" ? "Dar acceso libre" : "Quitar acceso libre"}
                 </button>
               )}
               {m.role !== "admin" && (
@@ -323,7 +323,7 @@ function MemberMenu({ m }: { m: MemberView }) {
                   className="block w-full px-4 py-2 max-sm:min-h-12 text-left text-[15px] hover:bg-page"
                   onClick={() => (setMenu(false), run(async () => setLink(await memberLoginLink(m.id))))}
                 >
-                  🔗 Enlace para entrar
+                  Enlace para entrar
                 </button>
               )}
               {m.role !== "admin" && (
@@ -503,13 +503,13 @@ const STATUS: Record<string, string> = { active: "", trialing: "prueba", past_du
 
 /** Solo para el admin: quién paga, con qué plan, y a quién se le ha cortado. */
 function PayBadge({ pay }: { pay: { access: string; status: string | null; plan: string | null } }) {
-  if (pay.access !== "pago") return <span className="mt-2 inline-block rounded-full bg-[#34c759]/12 px-2.5 py-0.5 text-[12px] font-semibold text-[#1e7d3a]">🎁 Acceso libre</span>;
+  if (pay.access !== "pago") return <span className="mt-2 inline-block rounded-full bg-[#34c759]/12 px-2.5 py-0.5 text-[12px] font-semibold text-[#1e7d3a]">Acceso libre</span>;
   const ok = pay.status === "active" || pay.status === "trialing" || pay.status === "past_due";
   const plan = pay.plan === "anual" ? "Anual" : pay.plan === "mensual" ? "Mensual" : "Pago";
   const st = STATUS[pay.status ?? ""] ?? pay.status ?? "sin suscripción";
   return (
     <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${ok ? (pay.status === "past_due" ? "bg-[#ff9f0a]/15 text-[#a35a00]" : "bg-[#0a84ff]/10 text-[#0060c7]") : "bg-[#ff3b30]/10 text-[#c62828]"}`}>
-      💳 {plan}
+      {plan}
       {st ? ` · ${st}` : ""}
     </span>
   );

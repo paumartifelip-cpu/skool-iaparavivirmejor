@@ -1,11 +1,12 @@
 import Avatar from "@/components/ui/Avatar";
 import Cover from "@/components/ui/Cover";
+import Bola, { type BolaName } from "@/components/ui/Bola";
 import { norm, type Item } from "@/lib/search/engine";
 
 const LABEL: Record<Item["k"], string> = { pagina: "", curso: "Curso", leccion: "Lección", post: "Publicación", miembro: "Miembro" };
-const ICON: Partial<Record<string, string>> = {
-  cursos: "🎓", comunidad: "💬", calendario: "📅", miembros: "👥", mapa: "🗺️", perfil: "👤", suscripcion: "💳", about: "🏫",
-  album: "🃏", juego: "🌍", como: "📖", tienda: "🛒", objetivos: "🎯", pasaporte: "🛂", personajes: "🦸",
+const ICON: Partial<Record<string, BolaName>> = {
+  cursos: "cursos", comunidad: "comunidad", calendario: "calendario", miembros: "miembros", mapa: "miembros", perfil: "miembros", about: "inicio",
+  album: "album", juego: "juego", como: "juego", tienda: "tienda", objetivos: "objetivos", pasaporte: "pasaporte", personajes: "album",
 };
 
 /** El título con las palabras encontradas en negrita. */
@@ -38,10 +39,8 @@ export default function SearchRow({ item, words, text }: { item: Item; words: st
               <svg viewBox="0 0 24 24" className="ml-0.5 h-4 w-4" fill="currentColor">
                 <path d="M7 4.5v15l12-7.5z" />
               </svg>
-            ) : item.k === "post" ? (
-              "💬"
             ) : (
-              (ICON[item.id] ?? "📄")
+              <Bola name={item.k === "post" ? "comunidad" : (ICON[item.id] ?? "inicio")} size={30} />
             )}
           </span>
         )}

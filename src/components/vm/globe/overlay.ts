@@ -22,10 +22,16 @@ function lockStamp() {
   g.strokeStyle = css(FREE_EDGE);
   g.lineWidth = 1.2;
   g.stroke();
-  g.font = "11px sans-serif";
-  g.textAlign = "center";
-  g.fillStyle = "#000";
-  g.fillText("🔒", 0, 4);
+  // Candado dibujado (sin emoji): el arco de arriba y el cuerpo
+  g.beginPath();
+  g.arc(0, -1.2, 2.6, Math.PI, 0);
+  g.strokeStyle = "#1f2937";
+  g.lineWidth = 1.5;
+  g.stroke();
+  g.fillStyle = "#1f2937";
+  g.beginPath();
+  g.roundRect(-4, -1, 8, 6.2, 1.2);
+  g.fill();
   return lock;
 }
 function pin(g: CanvasRenderingContext2D, x: number, y: number, s: number, color: string | null, age: number) {

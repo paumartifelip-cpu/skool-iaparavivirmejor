@@ -39,7 +39,7 @@ export default function ShareButtons({ url, text }: { url: string; text: string 
           setTimeout(() => setCopied(false), 2000);
         }}
       >
-        {copied ? "¡Enlace copiado! ✓" : "🔗 Copiar enlace"}
+        {copied ? "¡Enlace copiado! ✓" : "Copiar enlace"}
       </button>
     </div>
   );

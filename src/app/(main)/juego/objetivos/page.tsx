@@ -6,6 +6,7 @@ import ObjPage, { BLUE, Card, INK, INK2, MUTE, Progress } from "@/components/gam
 import { comoSeAbre, textoIr } from "@/components/game/como-se-abre";
 import { objetivosOf } from "@/lib/game/objetivos-data";
 import { serverTime } from "@/lib/rewards/coins";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 
 export const metadata = { title: "Objetivos" };
 
@@ -46,7 +47,7 @@ function TileCard({ t }: { t: Tile }) {
           aria-hidden
         >
           <span className="absolute inset-0 rounded-[16px] bg-[radial-gradient(circle_at_30%_15%,rgba(255,255,255,.4),transparent_60%)]" />
-          <span className="relative">{t.icon}</span>
+          <span className="relative"><EmojiIcon emoji={t.icon} size={32} fallback="objetivos" /></span>
         </span>
         )}
         {t.hot ? (
@@ -89,7 +90,7 @@ function Row({ t }: { t: Tile }) {
         <Bola name={t.bola} size={40} />
       ) : (
         <span className="grid h-10 w-10 shrink-0 place-items-center text-[24px] leading-none" aria-hidden>
-          {t.icon}
+          <EmojiIcon emoji={t.icon} size={32} fallback="objetivos" />
         </span>
       )}
       <span className="min-w-0 flex-1">

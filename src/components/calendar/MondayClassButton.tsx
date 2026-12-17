@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
 import { scheduleMondayClass } from "@/lib/core/client-actions";
+import Bola from "@/components/ui/Bola";
 
 const madrid = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString("es-ES", { timeZone: "Europe/Madrid", ...o });
 
@@ -39,13 +40,13 @@ export default function MondayClassButton({ startsAt, currentLink }: { startsAt:
         onClick={() => (setOpen(true), setDone(false))}
         className="rounded-full max-sm:min-h-12 bg-[#0a84ff] px-5 py-2.5 text-[15px] font-semibold text-white shadow-[0_8px_20px_-6px_rgba(10,132,255,.6)] transition hover:brightness-110"
       >
-        📅 Clase del lunes
+        Clase del lunes
       </button>
       {open && (
         <Modal title={done ? "¡Clase programada!" : "Clase del lunes"} onClose={() => setOpen(false)}>
           {done ? (
             <div className="space-y-4 text-center">
-              <p className="text-[48px]">✅</p>
+              <Bola name="calendario" size={56} className="mx-auto block" />
               <p className="text-[16px]">
                 La clase del <b>{raw}</b>, de <b>{hours}</b> (hora de España), ya está en el calendario con su enlace de Zoom.
               </p>

@@ -64,7 +64,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   if (await courseLocked(user, course)) {
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-line bg-white p-8 max-sm:p-5 text-center">
-        <div className="mb-3 text-4xl">{course.access === "date" ? "🎬" : "🔒"}</div>
+        <Bola name={course.access === "date" ? "calendario" : "bloqueado"} size={56} className="mx-auto mb-3 block" />
         <h1 className="text-xl font-bold">{course.title}</h1>
         <p className="mt-2 text-[15px] text-ink-2">
           {course.access === "level"

@@ -51,7 +51,7 @@ export default function QuizEditor({ lessonId, initial }: { lessonId: string; in
   return (
     <section className="mt-8 rounded-xl border border-line bg-[#fafafc] p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-lg font-bold">🧠 Test de la lección</h3>
+        <h3 className="text-lg font-bold">Test de la lección</h3>
         <span className="text-[13px] text-mute">Aprobar ({Math.round(QUIZ_PASS * 100)} %) = +{XP_PASS} monedas · Pleno = +{XP_PASS + XP_PERFECT} monedas</span>
       </div>
       <div className="space-y-4">

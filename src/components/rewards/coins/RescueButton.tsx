@@ -34,7 +34,7 @@ export default function RescueButton({
             haptic([20, 40, 60]);
             fireworks(4);
             alert(
-              `🔥 ¡Racha rescatada! Vuelves a tener ${r.streak} días seguidos.`,
+              `¡Racha rescatada! Vuelves a tener ${r.streak} días seguidos.`,
             );
             router.refresh();
           } catch (e) {

@@ -130,7 +130,7 @@ export default function UserMenu({ user, frame, studyMode = false, dots = [] }: 
               }}
               className="block w-full px-4 py-2 max-sm:py-3 text-left text-[15px] hover:bg-page"
             >
-              <span className="max-sm:hidden">📲 </span>Instalar la app
+              Instalar la app
             </button>
           )}
           <button
@@ -145,7 +145,7 @@ export default function UserMenu({ user, frame, studyMode = false, dots = [] }: 
             }
             className="block w-full px-4 py-2 max-sm:py-3 text-left text-[15px] hover:bg-page"
           >
-            <span className="max-sm:hidden">🧭 </span>Ver el recorrido por la escuela
+            Ver el recorrido por la escuela
           </button>
           <Link href="/about" onClick={() => setOpen(false)} className="block px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page">
             Acerca de la escuela

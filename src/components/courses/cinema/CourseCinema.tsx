@@ -15,6 +15,7 @@ import Cover from "@/components/ui/Cover";
 import AppCircles from "@/components/courses/AppCircles";
 import { APPS_SHELF, isAppsShelf } from "@/lib/courses/apps";
 import { shelfRank } from "@/lib/courses/phases";
+import Bola from "@/components/ui/Bola";
 
 type Course = CourseCard & CinemaExtra;
 
@@ -303,7 +304,7 @@ function Poster({ course, pct, showProgress, locked }: { course: Course; pct: nu
         )}
         {locked && (
           <div className="absolute inset-0 grid place-items-center bg-black/60 text-center text-[14px] font-bold">
-            🔒 {lockLabel(course, true)}
+            <Bola name="bloqueado" size={18} className="-my-1 mr-1 align-middle" />{lockLabel(course, true)}
           </div>
         )}
         <span className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-white text-black opacity-0 shadow transition group-hover:opacity-100">

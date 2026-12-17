@@ -40,7 +40,7 @@ export function PathPreviewNote({ step }: { step: PathStep }) {
   const g = step.goal;
   return (
     <p className="rounded-[18px] bg-white/[.06] px-4 py-3 text-[15px] text-white/80 ring-1 ring-white/12">
-      <Bola name="bloqueado" size={20} className="-my-1 mr-1.5 align-middle" />Así es por dentro. Aún está cerrada<span className="max-sm:hidden">{g ? `: se abre con el paso ${step.goalIndex + 1} de los Primeros pasos (${g.emoji} ${g.goal})` : ""}</span>.
+      <Bola name="bloqueado" size={20} className="-my-1 mr-1.5 align-middle" />Así es por dentro. Aún está cerrada<span className="max-sm:hidden">{g ? `: se abre con el paso ${step.goalIndex + 1} de los Primeros pasos (${g.goal})` : ""}</span>.
     </p>
   );
 }

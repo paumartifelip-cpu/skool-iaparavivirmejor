@@ -10,10 +10,10 @@ export default function MembersSwitch({ on }: { on: "list" | "map" }) {
   return (
     <div className="inline-flex gap-1 rounded-full border border-line bg-white p-1 max-sm:flex max-sm:w-full max-sm:gap-0 max-sm:border-0 max-sm:bg-black/[.06]">
       <Link href="/members" className={pill(on === "list")} aria-current={on === "list" ? "page" : undefined}>
-        <span className="max-sm:hidden">👥 </span>Lista
+        Lista
       </Link>
       <Link href="/map" className={pill(on === "map")} aria-current={on === "map" ? "page" : undefined}>
-        <span className="max-sm:hidden">🗺️ </span>Mapa
+        Mapa
       </Link>
     </div>
   );

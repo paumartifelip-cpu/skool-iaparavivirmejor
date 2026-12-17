@@ -366,7 +366,7 @@ export default async function ComoPage() {
         <p>Y tres premios individuales para los mejores de toda la escuela, con un <B>personaje exclusivo</B> que no sale en sobres ni en la tienda:</p>
         <Table
           head={["Premio", "Para", "Personaje"]}
-          rows={SEASON_AWARDS.map((a, i) => [`${a.emoji} ${a.name}`, a.what, EXCLUSIVE_CHARACTERS[i]?.name ?? ""])}
+          rows={SEASON_AWARDS.map((a, i) => [a.name, a.what, EXCLUSIVE_CHARACTERS[i]?.name ?? ""])}
         />
         <p className="text-white/55">Si ya tienes ese personaje, te llevas {SEASON_AWARD_REPEAT.label}.</p>
         <p>Cuando acaba una temporada:</p>
@@ -430,7 +430,7 @@ export default async function ComoPage() {
             ["Sobre dorado (trae un Oro seguro)", `${n(GOLD_PACK_PRICE)} monedas`],
             ...TIER_ORDER.map((t) => [
               `Personaje ${TIERS[t].name}`,
-              `${n(CHAR_PRICE[t].normal)} / ${n(CHAR_PRICE[t].fuerte)} / ${n(CHAR_PRICE[t].estrella)} monedas (normal / fuerte / ⭐ estrella)`,
+              `${n(CHAR_PRICE[t].normal)} / ${n(CHAR_PRICE[t].fuerte)} / ${n(CHAR_PRICE[t].estrella)} monedas (normal / fuerte / estrella)`,
             ]),
             [DEALS === 1 ? "Oferta del día (1 personaje, igual para todos)" : `Ofertas del día (${DEALS} personajes, iguales para todos)`, `${Math.round(DEAL_OFF * 100)} % de descuento`],
             [`Ataque extra (hasta ${MAX_EXTRA_BUY} al día)`, `${EXTRA_ATTACK_PRICE} monedas`],
@@ -452,7 +452,7 @@ export default async function ComoPage() {
             "El sobre dorado siempre trae un Oro.",
             "Si te sale uno que ya tienes, se guarda como repetido: en Juego › Puzles lo fusionas en uno mejor.",
             "Los personajes con Suerte hacen que salgan más Plata y Oro.",
-            "Las ⭐ estrellas (los mejores de cada forma) salen 3 veces menos que los demás. Lo seguro es ahorrar y comprarlas en la tienda.",
+            "Las estrellas (los mejores de cada forma) salen 3 veces menos que los demás. Lo seguro es ahorrar y comprarlas en la tienda.",
             `Sobres gratis: la semana activa (lecciones ${ACTIVE_WEEK_DAYS} días de la semana), los Primeros pasos, los cursos que terminas (1 o 2 según el curso, como mucho ${COURSE_PACKS_WEEK} a la semana; los que pasen, ${COURSE_PACK_COINS} monedas cada uno), los huevos de la racha, los niveles del pasaporte, los continentes, los logros, a veces el cofre y las temporadas.`,
             "Los personajes llegan poco a poco, para que tengas tiempo de conocerlos y encariñarte con tu equipo.",
           ]}
@@ -503,8 +503,7 @@ export default async function ComoPage() {
                       </p>
                       <p className="mt-1 text-[14.5px] leading-snug text-white/75">{sentence(abilityText(c.ability, c.value))}</p>
                       <p className="mt-1 text-[13px] text-white/50">
-                        {bandOf(c) === "estrella" ? "⭐ " : ""}
-                        {BAND_NAME[bandOf(c)]} · {n(priceOf(c))} monedas
+                                                {BAND_NAME[bandOf(c)]} · {n(priceOf(c))} monedas
                       </p>
                     </div>
                   </div>

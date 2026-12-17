@@ -41,7 +41,7 @@ export default function PostActions({
           {canEdit && (
             <Item onClick={() => (setMenu(false), setEditing(true))}>Editar</Item>
           )}
-          {isAdmin && <Item onClick={() => (setMenu(false), run(() => togglePin(post.id)))}>{pinned ? "Desfijar" : "📌 Fijar arriba"}</Item>}
+          {isAdmin && <Item onClick={() => (setMenu(false), run(() => togglePin(post.id)))}>{pinned ? "Desfijar" : "Fijar arriba"}</Item>}
           <Item
             danger
             onClick={() => {

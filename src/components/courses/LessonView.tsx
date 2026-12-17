@@ -72,7 +72,7 @@ export default function LessonView({
               title="Aprueba el test de abajo para completar la lección"
               className="flex shrink-0 items-center gap-1.5 rounded-full max-sm:min-h-[50px] max-sm:justify-center max-sm:bg-[#0071e3] max-sm:text-[17px] max-sm:text-white max-sm:ring-0 bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,.06)] ring-1 ring-black/10 transition hover:ring-black/25"
             >
-              🧠 Haz el test
+              Haz el test
             </a>
           ) : (
             <CompleteButton lessonId={lesson.id} done={done} celebration={celebration} />

@@ -101,13 +101,13 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
         sounds.coins();
         haptic([10, 30, 10, 30, 10]);
         rain(["coin", "✨", "coin", "💛"], 50, 2800);
-        setToast(`✨ ¡Episodio dorado! +${r.golden} monedas extra`);
+        setToast(`¡Episodio dorado! +${r.golden} monedas extra`);
         setTimeout(() => setToast(null), 4500);
       }
       if (r.unlock) setUnlocked(r.unlock);
       else if (r.reward) {
         sounds.coins();
-        setToast(`🎁 ¡Serie terminada! +${r.reward.packs} ${r.reward.packs === 1 ? "sobre" : "sobres"} para el juego${r.reward.coins ? ` y +${r.reward.coins} monedas` : ""}`);
+        setToast(`¡Serie terminada! +${r.reward.packs} ${r.reward.packs === 1 ? "sobre" : "sobres"} para el juego${r.reward.coins ? ` y +${r.reward.coins} monedas` : ""}`);
         setTimeout(() => setToast(null), 5000);
       }
     } catch {
@@ -355,7 +355,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
                 <span className="font-bold text-[#16a34a]">✓ Episodio visto</span>
               ) : quiz ? (
                 <Link href={`/classroom/${courseId}?md=${lesson.id}#test`} className="rounded-md bg-black px-6 py-3 font-bold text-white hover:bg-black/80">
-                  🧠 Haz el test para completarlo
+                  Haz el test para completarlo
                 </Link>
               ) : (
                 <button onClick={() => void markDone()} className="rounded-md bg-black px-6 py-3 font-bold text-white hover:bg-black/80">
@@ -411,7 +411,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
               className="block rounded-lg bg-[#f8d481] px-5 py-4 font-bold text-black shadow-xl hover:bg-[#f5c95c]"
               onClick={() => setCountdown(null)}
             >
-              📝 Haz el test para completar el episodio
+              Haz el test para completar el episodio
             </Link>
           )}
           {next && (

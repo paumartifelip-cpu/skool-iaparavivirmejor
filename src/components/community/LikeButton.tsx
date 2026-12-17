@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { toggleLike } from "@/lib/core/client-actions";
 import { burst, haptic, sounds } from "@/lib/core/fx";
+import Bola from "@/components/ui/Bola";
 
 export default function LikeButton({
   kind,
@@ -37,7 +38,7 @@ export default function LikeButton({
     const before = state;
     if (!state.liked) {
       setFx({ k: Date.now(), kind: "dar" });
-      burst(e.currentTarget, { emoji: ["⭐", "✨", "🌟"], count: 14, spread: 70, size: 8 });
+      burst(e.currentTarget, { emoji: ["⭐", "✨", "⭐"], count: 14, spread: 70, size: 8 });
       sounds.coins();
       haptic(15);
     } else setFx(null);
@@ -57,11 +58,11 @@ export default function LikeButton({
   const pop =
     fx?.kind === "dar" ? (
       <span aria-hidden className="pt-float-l pointer-events-none absolute bottom-full left-0 z-10 whitespace-nowrap rounded-full bg-[#f5b400] px-3 py-1 text-[14px] font-bold text-white shadow-[0_6px_18px_rgba(245,180,0,.45)]">
-        +1 Paúnto ⭐ y +1 moneda
+        +1 Paúnto <Bola name="o-pauntos" size={18} className="-my-1 align-middle" /> y +1 moneda
       </span>
     ) : fx?.kind === "tuyo" ? (
       <span role="status" className="pt-hint pointer-events-none absolute bottom-full left-0 z-10 mb-2 w-max max-w-[min(260px,calc(100vw-80px))] whitespace-normal rounded-xl bg-ink px-3 py-2 text-left text-[13px] font-medium leading-snug text-white shadow-lg">
-        Es tuya: los Paúntos (y las monedas) te los dan los demás 😉
+        Es tuya: los Paúntos (y las monedas) te los dan los demás
       </span>
     ) : null;
   if (plain)
@@ -97,12 +98,12 @@ export default function LikeButton({
       {own && n > 0 && <span className="tabular-nums sm:hidden">{n}</span>}
       {fx?.kind === "dar" && (
         <span aria-hidden className="pt-float pointer-events-none absolute bottom-full left-1/2 whitespace-nowrap rounded-full bg-[#f5b400] px-3 py-1 text-[14px] font-bold text-white shadow-[0_6px_18px_rgba(245,180,0,.45)]">
-          +1 Paúnto ⭐ y +1 moneda
+          +1 Paúnto <Bola name="o-pauntos" size={18} className="-my-1 align-middle" /> y +1 moneda
         </span>
       )}
       {fx?.kind === "tuyo" && (
         <span role="status" className="pt-hint pointer-events-none absolute bottom-full left-0 z-10 mb-2 w-max max-w-[min(260px,calc(100vw-80px))] whitespace-normal rounded-xl bg-ink px-3 py-2 text-left text-[13px] font-medium leading-snug text-white shadow-lg">
-          Es tuya: los Paúntos (y las monedas) te los dan los demás 😉
+          Es tuya: los Paúntos (y las monedas) te los dan los demás
         </span>
       )}
     </button>

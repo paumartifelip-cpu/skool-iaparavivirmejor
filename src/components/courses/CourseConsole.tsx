@@ -275,7 +275,7 @@ function Showcase({ c }: { c: Item }) {
                 )}
                 <span>
                   <span className="block text-[12px] text-mute">{st === "hecho" ? "Tu cromo" : "Al terminarlo ganas"}</span>
-                  <b>{st === "hecho" ? c.card_name : "Un cromo nuevo 🎴"}</b>
+                  <b>{st === "hecho" ? c.card_name : "Un cromo nuevo"}</b>
                 </span>
               </span>
             ) : null}

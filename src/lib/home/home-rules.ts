@@ -256,12 +256,12 @@ export function buildHome(f: HomeFacts): Home {
   const learnGoal = goal && goal.state === "ahora" && (goal.id === "primera" || goal.id === "lecciones" || goal.id === "curso");
   if (learn && goal && learnGoal) {
     const n = goal.need - goal.have;
-    if (goal.id === "curso") learn.note = `🎁 Cuando termines tu primer curso: ${goal.reward}`;
-    else learn.note = `🎁 ${n === 1 ? "Al completarla" : `Con ${n} lecciones más`}: ${goal.reward}`;
+    if (goal.id === "curso") learn.note = `Cuando termines tu primer curso: ${goal.reward}`;
+    else learn.note = `${n === 1 ? "Al completarla" : `Con ${n} lecciones más`}: ${goal.reward}`;
   }
 
   if (learn && !learn.note && game?.quietDays != null && game.quietDays >= 2)
-    learn.note = game.quietDays >= 3 ? "🛡️ Tu equipo pierde defensa cada noche: con una lección lo paras" : "🛡️ Si hoy nadie de tu equipo estudia, vuestros países pierden defensa";
+    learn.note = game.quietDays >= 3 ? "Tu equipo pierde defensa cada noche: con una lección lo paras" : "Si hoy nadie de tu equipo estudia, vuestros países pierden defensa";
 
   // ---------- 2. Señales ----------
   const s: HomeSignal[] = [];
@@ -419,7 +419,7 @@ export function buildHome(f: HomeFacts): Home {
     bumped = learn;
     s.splice(s.indexOf(x), 1);
     for (let i = s.length - 1; i >= 0; i--) if (s[i].group === x.group) s.splice(i, 1);
-    if (!learn && !urgent) hero = { ...hero, eyebrow: "🏆 Has terminado todos los cursos", text: `${hero.title}${/[.!?]$/.test(hero.title) ? "" : "."} ${hero.text}`, title: "¡Lo has hecho todo!" };
+    if (!learn && !urgent) hero = { ...hero, eyebrow: "Has terminado todos los cursos", text: `${hero.title}${/[.!?]$/.test(hero.title) ? "" : "."} ${hero.text}`, title: "¡Lo has hecho todo!" };
   }
 
   const signals: HomeSignal[] = [];
@@ -438,7 +438,7 @@ export function buildHome(f: HomeFacts): Home {
     if (st.c.id === heroId && !bumped) return;
     tiles.push({
       id: st.c.id,
-      label: st.c.locked ? "🔒 Se abre al terminar el tuyo" : label,
+      label: st.c.locked ? "Se abre al terminar el tuyo" : label,
       title: st.c.title,
       text: st.done ? `${st.done} de ${st.total} lecciones` : plural(st.total, "lección", "lecciones"),
       href: st.c.locked ? `/classroom/${st.c.id}` : lessonHref(st.c, pending(st)),

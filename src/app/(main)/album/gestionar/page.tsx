@@ -19,7 +19,7 @@ export default async function ManageCardsPage() {
           Los cromos de cada curso se editan desde el menú ⋯ del curso.
         </p>
         <Link href="/album/gestionar/apertura" className="mt-3 inline-block text-[15px] font-semibold text-accent hover:underline">
-          🎴 Probar la animación de abrir un cromo →
+          Probar la animación de abrir un cromo →
         </Link>
       </div>
       <SpecialCards cards={specials} />

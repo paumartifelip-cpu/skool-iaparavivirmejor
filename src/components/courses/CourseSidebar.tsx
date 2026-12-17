@@ -20,6 +20,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { addLesson, addModule, deleteModule, renameModule, reorderCourseTree } from "@/lib/core/client-actions";
 import type { Lesson, Module } from "@/lib/courses/queries";
 import { ChevronIcon, EyeOffIcon, GripIcon, LockIcon, PencilIcon, PlusIcon, TrashIcon } from "@/components/ui/icons";
+import Bola from "@/components/ui/Bola";
 
 type Props = {
   course: { id: string; title: string };
@@ -195,7 +196,7 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
         <>
         {!isAdmin && (
           <button type="button" onClick={() => setShown((x) => !x)} aria-expanded={shown} className="flex min-h-[68px] w-full items-center gap-3 px-4 py-2.5 text-left sm:hidden">
-            <span aria-hidden className="text-[24px]">📚</span>
+            <Bola name="cursos" size={32} />
             <span className="min-w-0 flex-1">
               <span className="block text-[17px] font-semibold text-[#1f1f1f]">Todas las clases</span>
               <span className="block text-[14px] text-[#5f6368]">

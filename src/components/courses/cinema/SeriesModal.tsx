@@ -7,6 +7,7 @@ import SeriesModalShell from "@/components/courses/cinema/SeriesModalShell";
 import WatchlistButton from "@/components/courses/cinema/WatchlistButton";
 import { levelName } from "@/lib/rewards/levels";
 import Cover from "@/components/ui/Cover";
+import Bola from "@/components/ui/Bola";
 
 type Course = CourseCard & CinemaExtra;
 
@@ -53,7 +54,7 @@ export default function SeriesModal({
             <div className="flex flex-wrap items-center gap-3">
             {locked ? (
               <span className="inline-flex items-center gap-2 rounded-md bg-white/20 px-6 py-2.5 text-[17px] font-bold backdrop-blur max-sm:backdrop-blur-none">
-                🔒 {lockLabel(course)}
+                <Bola name="bloqueado" size={20} className="-my-1 mr-1 align-middle" />{lockLabel(course)}
               </span>
             ) : (
               <Link href={playHref} className="inline-flex items-center gap-2 rounded-md bg-white px-7 py-2.5 text-[17px] font-bold text-black hover:bg-white/80 max-sm:min-h-[48px] max-sm:flex-1 max-sm:justify-center max-sm:rounded-[12px] max-sm:px-4">
@@ -92,7 +93,7 @@ export default function SeriesModal({
                   href={`/certificado/${certificate}`}
                   className="mt-4 flex items-center gap-3 rounded-md border border-[#e6c46b]/60 bg-[#e6c46b]/15 px-4 py-3 text-[15px] transition hover:bg-[#e6c46b]/25"
                 >
-                  <span className="text-2xl" aria-hidden>🎓</span>
+                  <Bola name="cursos" size={32} />
                   <span className="flex-1">
                     <b className="text-[#f8d481]">Serie completada.</b> Tu certificado está listo para LinkedIn.
                   </span>
@@ -102,7 +103,7 @@ export default function SeriesModal({
                 !locked &&
                 course.total > 0 && (
                   <p className="mt-4 flex items-center gap-3 rounded-md bg-white/5 px-4 py-3 text-[15px] text-white/80">
-                    <span className="text-2xl" aria-hidden>🎓</span>
+                    <Bola name="cursos" size={32} />
                     <span>
                       {course.done === 0
                         ? `Termina los ${course.total} episodios y llévate tu certificado para LinkedIn.`
@@ -141,7 +142,7 @@ export default function SeriesModal({
 
           {/* Episodios */}
           {seasons.length === 0 ? (
-            <p className="rounded-md bg-white/5 p-6 text-center text-white/70">Los episodios de esta serie llegarán muy pronto. 🎬</p>
+            <p className="rounded-md bg-white/5 p-6 text-center text-white/70">Los episodios de esta serie llegarán muy pronto.</p>
           ) : (
             <SeasonPicker
               initial={nextSeason}

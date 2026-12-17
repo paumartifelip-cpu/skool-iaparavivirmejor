@@ -44,7 +44,7 @@ export default function DemoOpenings({ demos }: { demos: Demo[] }) {
       {chest && <ChestReveal key={chest.n} prize={chest.prize} next="4 h 00 min" onClose={() => setChest(null)} />}
       {(["sobre", "cofre"] as const).map((g) => (
         <section key={g}>
-          <h2 className="text-[22px] font-semibold">{g === "sobre" ? "🎁 Abrir un sobre" : "🧰 Abrir el cofre gratis"}</h2>
+          <h2 className="text-[22px] font-semibold">{g === "sobre" ? "Abrir un sobre" : "Abrir el cofre gratis"}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {demos
               .filter((d) => d.group === g)

@@ -10,6 +10,7 @@ import CardFields from "@/components/rewards/CardFields";
 import { DIFFICULTY, difficultyOf } from "@/lib/courses/course-difficulty";
 import { BADGES, badgeOf } from "@/lib/courses/course-badge";
 import { levelName } from "@/lib/rewards/levels";
+import Bola from "@/components/ui/Bola";
 
 export type CourseInput = {
   id?: string;
@@ -151,7 +152,7 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
 
         {/* Franja de modo edición: deja claro que esto no lo ven los alumnos */}
         <div className="flex shrink-0 items-center justify-center gap-2 bg-[repeating-linear-gradient(135deg,#ff9f0a_0_14px,#ffaa26_14px_28px)] px-4 py-1.5 text-[12px] font-bold uppercase tracking-[.14em] text-[#3d2300]">
-          <span>✏️ Modo edición</span>
+          <span>Modo edición</span>
           <span className="opacity-50">·</span>
           <span className="normal-case tracking-normal">Solo administradores: los alumnos no ven esta pantalla</span>
         </div>
@@ -190,7 +191,7 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
                 )}
                 {shownBadge && (
                   <span key={badge} className="cr-stamp absolute left-3 top-3 rounded-full px-3 py-1 text-[12px] font-bold shadow-lg" style={{ background: shownBadge.bg, color: shownBadge.fg }}>
-                    {shownBadge.emoji} {shownBadge.label}
+                    {shownBadge.label}
                   </span>
                 )}
                 <div className={`absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/60 to-transparent p-3 pt-10 transition ${cover ? "opacity-0 group-hover:opacity-100" : ""}`}>
@@ -206,7 +207,7 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
 
             <div className="-mt-2 flex flex-wrap items-center gap-1">
               <span className="mr-1 text-[12px] font-medium text-mute">Etiqueta</span>
-              {[["", "Ninguna"], ...Object.entries(BADGES).map(([k, b]) => [k, `${b.emoji} ${b.label}`])].map(([k, l]) => (
+              {[["", "Ninguna"], ...Object.entries(BADGES).map(([k, b]) => [k, b.label])].map(([k, l]) => (
                 <button
                   key={k}
                   type="button"
@@ -219,7 +220,7 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
             </div>
 
             <div className="rounded-[22px] bg-white p-4">
-              <p className={label}>🎴 Cromo del curso</p>
+              <p className={label}>Cromo del curso</p>
               <CardFields
                 compact
                 initial={{
@@ -279,7 +280,6 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
                       aria-pressed={on}
                       className={`rounded-[16px] px-3 py-2.5 text-left transition ${on ? "bg-ink text-white shadow-[0_12px_30px_-14px_rgba(0,0,0,.6)]" : "bg-white text-ink hover:bg-white/70 hover:ring-1 hover:ring-black/10"}`}
                     >
-                      <span className="text-[18px] leading-none">{a.icon}</span>
                       <span className="mt-1 block text-[14px] font-semibold">{a.t}</span>
                       <span className={`block truncate text-[11.5px] ${on ? "text-white/60" : "text-mute"}`}>{a.d}</span>
                     </button>
@@ -374,7 +374,7 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[14px] font-semibold">Dificultad</span>
                     <span className="text-[12px] text-mute">
-                      Al acabarlo: cromo + 🎁 {reward.packs}
+                      Al acabarlo: cromo + <Bola name="o-sobre" size={18} className="-my-1 align-middle" /> {reward.packs}
                       {bonus ? <> + <Coin /> {bonus}</> : ""}
                     </span>
                   </div>

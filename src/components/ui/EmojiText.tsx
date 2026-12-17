@@ -25,7 +25,9 @@ export default function EmojiText({ text, size = 20, className = "-my-1 align-mi
 }
 
 /** Solo el icono que corresponde a un emoji (o `fallback`, o nada si no tiene). */
-export function EmojiIcon({ emoji, size = 24, className = "", fallback }: { emoji?: string | null; size?: number; className?: string; fallback?: BolaName }) {
+export function EmojiIcon({ emoji, size = 24, className = "", fallback, flags = false }: { emoji?: string | null; size?: number; className?: string; fallback?: BolaName; flags?: boolean }) {
+  // Las banderas de los países sí se dejan (con `flags`): son el país, no un adorno
+  if (flags && emoji && /\p{Regional_Indicator}/u.test(emoji)) return <span className={className}>{emoji}</span>;
   const bola = emojiBola(emoji) ?? fallback;
   return bola ? <Bola name={bola} size={size} className={className} /> : null;
 }

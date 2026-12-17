@@ -38,13 +38,13 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
                   <>
                     {" · "}
                     <Link href={`/community?c=${post.category_id}`} className="hover:underline">
-                      {post.category_emoji} {post.category_name}
+                      {post.category_name}
                     </Link>
                   </>
                 )}
               </div>
             </div>
-            {post.pinned ? <span className="rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">📌 Fijado</span> : null}
+            {post.pinned ? <span className="rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">Fijado</span> : null}
             <PostActions
               post={{ id: post.id, title: post.title, body: post.body, category_id: post.category_id }}
               pinned={!!post.pinned}

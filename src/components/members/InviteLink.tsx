@@ -38,7 +38,7 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
     <div className="mb-6 max-sm:mb-4">
     <Plegable icon="🎟️" title="Enlace de invitación">
     <section className="rounded-2xl border border-[#0071e3]/30 bg-[#eef5ff] p-5">
-      <h2 className="text-[17px] font-bold max-sm:hidden">🎟️ Enlace de invitación</h2>
+      <h2 className="text-[17px] font-bold max-sm:hidden">Enlace de invitación</h2>
       {code ? (
         <>
           <p className="mt-1 text-[14px] text-ink-2">

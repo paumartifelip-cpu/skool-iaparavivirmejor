@@ -7,6 +7,7 @@ import type { UnlockResult } from "@/lib/courses/actions";
 import Cromo from "@/components/rewards/Cromo";
 import ShareButtons from "@/components/ui/ShareButtons";
 import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
+import Bola from "@/components/ui/Bola";
 
 /**
  * Apertura de un cromo nuevo, como abrir un sobre:
@@ -398,7 +399,7 @@ export default function UnlockCelebration({
               onClick={open}
               className="cr-pulse rounded-full bg-white px-6 py-3 text-[15px] font-bold text-[#151726] shadow-[0_0_30px_rgba(123,108,255,.6)]"
             >
-              👆 Toca el cromo para descubrirlo
+              Toca el cromo para descubrirlo
             </button>
           )}
         </div>
@@ -441,7 +442,7 @@ export default function UnlockCelebration({
                       className="cr-pack grid h-11 w-9 place-items-center rounded-[8px] bg-[linear-gradient(160deg,#7b6cff,#3b1d6e)] text-[16px] shadow-[0_4px_14px_rgba(0,0,0,.4)] ring-1 ring-white/30"
                       style={{ animationDelay: `${0.7 + i * 0.12}s` }}
                     >
-                      🎁
+                      <Bola name="o-sobre" size={30} />
                     </span>
                   ))}
                 </span>
@@ -467,7 +468,7 @@ export default function UnlockCelebration({
                 href={`/certificado/${unlockedId}`}
                 className="rounded-full bg-white px-4 py-2.5 text-sm font-bold text-[#151726]"
               >
-                🎓 Ver mi certificado
+                Ver mi certificado
               </Link>
               <Link
                 href="/album"

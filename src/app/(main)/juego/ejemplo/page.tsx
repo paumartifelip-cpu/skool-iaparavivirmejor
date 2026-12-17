@@ -7,6 +7,7 @@ import { db } from "@/lib/core/db";
 import { GOALS } from "@/lib/game/game-path";
 import { mapView, WORLD } from "@/lib/game/vm";
 import { abilityText, GAME_CHAR, TIER_ORDER, TIERS, PRIZE, prizeMult, rankFor, rankName, rankXp, scaled, TEAM_IDS, TEAMS, XP, type TeamId } from "@/lib/game/vm-rules";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 
 export const metadata = { title: "Ejemplo: un alumno a los 6 meses" };
 
@@ -79,7 +80,7 @@ export default async function EjemploPage() {
   return (
     <div className="space-y-12">
       <p className="rounded-[22px] bg-[#ffd60a]/15 p-5 text-[16px] ring-1 ring-[#ffd60a]/40">
-        👀 <b>Ejemplo inventado</b> (solo lo ves tú): así se vería el juego de <b>Lucía</b>, una alumna normal, a los <b>6 meses</b> de entrar en la escuela.
+        <b>Ejemplo inventado</b> (solo lo ves tú): así se vería el juego de <b>Lucía</b>, una alumna normal, a los <b>6 meses</b> de entrar en la escuela.
         Unas 4 lecciones a la semana y 2 partidas al día. Nada de esto es real ni se guarda.
       </p>
 
@@ -92,7 +93,7 @@ export default async function EjemploPage() {
             <span style={{ color: TEAMS[ME].color }}>● Equipo {TEAMS[ME].name}</span> · en la escuela desde hace 6 meses
           </p>
           <div className="mt-3 flex max-w-[420px] items-center gap-3">
-            <span className="text-[28px]">{rn.emoji}</span>
+            <EmojiIcon emoji={rn.emoji} size={36} fallback="pasaporte" />
             <div className="flex-1">
               <p className="text-[17px] font-semibold">{rn.label}</p>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
@@ -115,7 +116,7 @@ export default async function EjemploPage() {
           ].map(([e, n, l]) => (
             <div key={l}>
               <p className="text-[24px] font-bold tabular-nums">
-                {e || <Coin size={20} />} {n}
+                {e ? <EmojiIcon emoji={e} size={24} className="-my-1 align-middle" /> : <Coin size={20} />} {n}
               </p>
               <p className="text-[12px] text-white/50">{l}</p>
             </div>
@@ -169,7 +170,7 @@ export default async function EjemploPage() {
               <div className="relative aspect-[3/4]">
                 {c.image && <Image src={c.image} alt={c.name} fill sizes="240px" unoptimized className="object-cover" />}
                 <span className="absolute left-2 top-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[12px] font-bold">
-                  {TIERS[c.g.tier].emoji} {TIERS[c.g.tier].name}
+                  ● {TIERS[c.g.tier].name}
                 </span>
               </div>
               <div className="p-3">

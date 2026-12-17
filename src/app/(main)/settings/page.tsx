@@ -6,21 +6,21 @@ import SettingsForm from "./SettingsForm";
 import PageTitle from "@/components/layout/PageTitle";
 
 const LABEL: Record<string, string> = {
-  login: "🔑 Inicio de sesión",
-  "login-bloqueado": "⛔ Acceso bloqueado (5 contraseñas mal)",
-  "cambio-contraseña": "🔒 Cambió su contraseña",
-  "cerrar-dispositivo": "📱 Cerró la sesión en otro dispositivo",
-  "cerrar-otros-dispositivos": "📱 Cerró la sesión en todos sus otros dispositivos",
-  "nueva-contraseña-miembro": "🔑 Puso una contraseña nueva a",
-  "borrar-curso": "🗑️ Borró el curso",
-  "borrar-modulo": "🗑️ Borró el módulo",
-  "borrar-leccion": "🗑️ Borró la lección",
-  "borrar-publicacion-ajena": "🗑️ Borró una publicación de otro",
-  "añadir-miembro": "➕ Añadió al miembro",
-  "eliminar-miembro": "❌ Eliminó al miembro",
-  "hacer-admin": "🛡️ Hizo admin a",
-  "quitar-admin": "↩️ Quitó de admin a",
-  "regalar-cromo": "🎴 Regaló un cromo",
+  login: "Inicio de sesión",
+  "login-bloqueado": "Acceso bloqueado (5 contraseñas mal)",
+  "cambio-contraseña": "Cambió su contraseña",
+  "cerrar-dispositivo": "Cerró la sesión en otro dispositivo",
+  "cerrar-otros-dispositivos": "Cerró la sesión en todos sus otros dispositivos",
+  "nueva-contraseña-miembro": "Puso una contraseña nueva a",
+  "borrar-curso": "Borró el curso",
+  "borrar-modulo": "Borró el módulo",
+  "borrar-leccion": "Borró la lección",
+  "borrar-publicacion-ajena": "Borró una publicación de otro",
+  "añadir-miembro": "Añadió al miembro",
+  "eliminar-miembro": "Eliminó al miembro",
+  "hacer-admin": "Hizo admin a",
+  "quitar-admin": "Quitó de admin a",
+  "regalar-cromo": "Regaló un cromo",
 };
 
 export default async function SettingsPage() {

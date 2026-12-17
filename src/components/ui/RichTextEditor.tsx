@@ -108,7 +108,7 @@ export default function RichTextEditor({
     } else if (c.cmd === "image") {
       imgInput.current?.click();
     } else if (c.cmd === "callout") {
-      exec("insertHTML", `<div class="callout"><p>💡 Escribe aquí lo importante</p></div><p><br></p>`);
+      exec("insertHTML", `<div class="callout"><p>Escribe aquí lo importante</p></div><p><br></p>`);
     } else if (c.cmd === "button") {
       const url = prompt("¿A qué enlace lleva el botón? (https://…)");
       if (!url || !/^https?:\/\//i.test(url.trim())) return;
@@ -153,7 +153,7 @@ export default function RichTextEditor({
           aria-expanded={tools}
           className="order-1 min-h-12 border-t border-line bg-page px-4 text-left text-[15px] font-medium text-ink-2 sm:hidden"
         >
-          📷 Foto, vídeo o negrita {tools ? "▴" : "▾"}
+          Foto, vídeo o negrita {tools ? "▴" : "▾"}
         </button>
       )}
       <div

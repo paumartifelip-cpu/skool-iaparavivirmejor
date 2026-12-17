@@ -22,7 +22,7 @@ export default function AperturaDemo({ cards }: { cards: DemoCard[] }) {
             }}
             className="rounded-full bg-ink px-5 py-3 text-[15px] font-semibold text-white hover:opacity-90"
           >
-            🎴 {LABEL[c.rarity] ?? c.rarity} · {c.name}
+            {LABEL[c.rarity] ?? c.rarity} · {c.name}
           </button>
         ))}
       </div>

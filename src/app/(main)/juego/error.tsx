@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import Bola from "@/components/ui/Bola";
 
 /** Si algo del juego falla, se queda en el juego (fondo oscuro) y deja reintentar sin perder nada. */
 export default function JuegoError({ error, retry }: { error: unknown; retry: () => void }) {
@@ -11,9 +12,7 @@ export default function JuegoError({ error, retry }: { error: unknown; retry: ()
   const digest = error instanceof Error && "digest" in error ? String((error as Error & { digest?: string }).digest ?? "") : "";
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-[520px] flex-col items-center justify-center gap-4 px-4 py-16 text-center text-white">
-      <div className="text-5xl" aria-hidden>
-        🌍
-      </div>
+      <Bola name="juego" size={64} />
       <h1 className="text-[28px] font-semibold tracking-[-0.02em]">Algo no ha ido bien</h1>
       <p className="text-[16px] text-white/65">Ha sido un fallo puntual. Tu partida y tus personajes están guardados. Vuelve a intentarlo.</p>
       <div className="mt-2 flex flex-wrap justify-center gap-3">

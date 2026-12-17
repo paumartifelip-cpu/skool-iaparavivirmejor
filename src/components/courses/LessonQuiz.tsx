@@ -10,6 +10,7 @@ import { celebrateGolden } from "@/components/courses/CompleteButton";
 import IntentLink from "@/components/ui/IntentLink";
 import type { PublicQuestion, QuizResult } from "@/lib/courses/quiz";
 import { burst, fireworks, haptic, sounds } from "@/lib/core/fx";
+import Bola from "@/components/ui/Bola";
 
 type Feedback = { correct: boolean; choice: number; correctIndex: number | null; explanation: string };
 type Final = {
@@ -145,7 +146,7 @@ export default function LessonQuiz({
             if (r.unlock) setUnlocked(r.unlock);
             else if (r.reward) {
               sounds.coins();
-              setNote(`🎁 ¡Curso terminado! +${r.reward.packs} ${r.reward.packs === 1 ? "sobre" : "sobres"} para el juego${r.reward.coins ? ` y +${r.reward.coins} monedas` : ""}`);
+              setNote(`¡Curso terminado! +${r.reward.packs} ${r.reward.packs === 1 ? "sobre" : "sobres"} para el juego${r.reward.coins ? ` y +${r.reward.coins} monedas` : ""}`);
               setTimeout(() => setNote(null), 5000);
             }
           } catch (e) {
@@ -175,9 +176,9 @@ export default function LessonQuiz({
     return (
       <section ref={top} id="test" className={`${box} scroll-mt-24`}>
         <div className="flex flex-wrap items-center gap-4">
-          <div className="text-4xl max-sm:hidden">🧠</div>
+          <Bola name="cursos" size={48} className="max-sm:hidden" />
           <div className="min-w-0 flex-1 max-sm:basis-full">
-            <h3 className="text-[22px] font-bold sm:hidden">🧠 Haz el test</h3>
+            <h3 className="text-[22px] font-bold sm:hidden">Haz el test</h3>
             <p className="text-[16px] leading-snug text-ink-2 sm:hidden">
               {questions.length} {questions.length === 1 ? "pregunta" : "preguntas"}. Con {Math.ceil(QUIZ_PASS * questions.length - 1e-9)} bien, lección completada.
               {best && ` Tu mejor nota: ${best}.`}
@@ -192,7 +193,7 @@ export default function LessonQuiz({
               {best && (
                 <span className="ml-1 font-medium">
                   · Tu mejor nota: {best}
-                  {previous!.best_score === previous!.total ? " 🎯" : ""}
+                  {previous!.best_score === previous!.total && <Bola name="objetivos" size={20} className="-my-1 ml-1 align-middle" />}
                 </span>
               )}
             </p>
@@ -234,7 +235,7 @@ export default function LessonQuiz({
           </div>
         )}
         <div className="badge-pop text-6xl">
-          {final.perfect ? "🎯" : final.passed ? "✅" : "💪"}
+          <Bola name={final.perfect ? "objetivos" : final.passed ? "logros" : "cursos"} size={72} className="mx-auto block" />
         </div>
         <div className="mt-3 text-3xl font-bold">
           {final.score}/{final.total}{" "}
@@ -341,7 +342,7 @@ export default function LessonQuiz({
         <div
           className={`mt-4 max-sm:mt-0 max-sm:max-h-[26dvh] max-sm:overflow-y-auto max-sm:py-2 max-sm:leading-snug rounded-xl px-4 py-3 text-[15px] ${feedback.correct ? "bg-[#effaf2] text-[#166534]" : "bg-[#fdf0ee] text-[#9a2b1f]"}`}
         >
-          <b>{feedback.correct ? "¡Correcto! 🎉" : "No es esa 🙈"}</b>
+          <b>{feedback.correct ? "¡Correcto!" : "No es esa"}</b>
           {!feedback.correct && <span className="ml-1">Sigue: al final verás tu nota.</span>}
           {feedback.explanation && (
             <span className="ml-1">{feedback.explanation}</span>

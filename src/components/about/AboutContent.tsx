@@ -47,7 +47,7 @@ export default async function AboutContent({ c, isAdmin, action }: { c: Communit
         <div className={`${glass} flex flex-col justify-center px-5 py-4`}>
           <div className="text-[12px] font-semibold uppercase tracking-[.16em] max-sm:normal-case max-sm:tracking-normal text-[#0a84ff]">Creada por</div>
           <div className="mt-1 truncate max-sm:whitespace-normal text-[18px] font-bold">{owner || "—"}</div>
-          {c.price_text && <div className="mt-0.5 text-[13px] text-mute">🏷️ {c.price_text}</div>}
+          {c.price_text && <div className="mt-0.5 text-[13px] text-mute">{c.price_text}</div>}
         </div>
       </div>
 

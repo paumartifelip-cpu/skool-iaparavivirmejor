@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Cover from "@/components/ui/Cover";
 import Bola, { type BolaName } from "@/components/ui/Bola";
+import EmojiText, { EmojiIcon } from "@/components/ui/EmojiText";
 import MobileHead from "@/components/ui/MobileHead";
 import Go from "@/components/ui/Go";
 import type { Home, HomeHero, HomeSignal, HomeTile } from "@/lib/home/home-rules";
@@ -14,7 +15,20 @@ const plain = (line: string) =>
     .map((b) => b.replace(/^(\p{Extended_Pictographic}|\uFE0F|\u200D)+\s*/u, ""))
     .join(" · ");
 
-/** Las señales de «Para ti, hoy» que tienen su bola de pelo (las demás siguen con su emoji o bandera). */
+/** Si una señal no tiene icono propio, el de su grupo (los emojis ya no se pintan; las banderas sí). */
+const GROUP_BOLA: Record<string, BolaName | undefined> = {
+  comunidad: "comunidad",
+  perfil: "miembros",
+  clase: "calendario",
+  pais: "juego",
+  premio: "o-sobre",
+  racha: "o-racha",
+  paso: "objetivos",
+  logro: "cursos",
+  avance: "cursos",
+};
+
+/** Las señales de «Para ti, hoy» que tienen su bola de pelo (las demás, su icono o su bandera). */
 const SIGNAL_BOLA: Record<string, BolaName | undefined> = {
   "rescate-racha": "racha",
   "cofre-misiones": "cofre",
@@ -35,7 +49,7 @@ export default function HomeView({ home, name = "", master = false }: { home: Ho
       <div className="max-sm:hidden">
       <header className="cr-rise">
         <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere] max-sm:text-[24px] max-sm:tracking-[-0.02em] sm:text-[40px]">{home.hello}</h1>
-        <p className="mt-0.5 text-[15px] text-ink-2 max-sm:hidden sm:mt-1 sm:text-[16px]">{home.line}</p>
+        <p className="mt-0.5 text-[15px] text-ink-2 max-sm:hidden sm:mt-1 sm:text-[16px]"><EmojiText text={home.line} size={20} /></p>
         {/* En el móvil, una línea gris discreta, sin chapas ni emojis */}
         <p className="mt-1 text-mute max-sm:text-[15px] sm:hidden">{plain(home.line)}</p>
       </header>
@@ -109,7 +123,7 @@ function Hero({ h }: { h: HomeHero }) {
           {h.note && <p className="mt-4 text-[15px] font-medium text-ink-2">{h.note}</p>}
         </div>
         <div className="order-1 overflow-hidden rounded-[20px] lg:order-2 lg:rounded-[24px]" aria-hidden>
-          {h.cover ? <Cover src={h.cover} title={h.title} size="lg" loading="eager" className="aspect-[2/1] w-full sm:aspect-[16/9]" /> : <div className="grid w-full place-items-center py-3 text-[92px] leading-none sm:aspect-[16/9] sm:py-0 sm:text-[150px]">{h.emoji}</div>}
+          {h.cover ? <Cover src={h.cover} title={h.title} size="lg" loading="eager" className="aspect-[2/1] w-full sm:aspect-[16/9]" /> : <div className="grid w-full place-items-center py-3 text-[92px] leading-none sm:aspect-[16/9] sm:py-0 sm:text-[150px]"><EmojiIcon emoji={h.emoji} size={150} fallback="cursos" className="max-sm:!h-[92px] max-sm:!w-[92px]" /></div>}
         </div>
       </div>
     </section>
@@ -133,19 +147,21 @@ const SIGNAL_OBJ: Record<string, BolaName | undefined> = {
 };
 
 /** Los 4 bloques de color del Inicio en el móvil (maqueta B de Pau): una bolita grande y una palabra. */
-type Block = { href: string; label: string; bola: BolaName; bg: string; dark?: boolean };
+/** Colores pensados también para daltónicos (Pau lo es, 17-12-2026): naranja, azul oscuro, azul cielo y amarillo
+ *  se distinguen por lo claros u oscuros que son, no solo por el tono. Nada de lila junto a azul ni rosa junto a verde. */
+type Block = { href: string; label: string; bola: BolaName; bg: string; dark?: boolean; ink?: string };
 const BLOCKS: Block[] = [
-  { href: "/classroom", label: "Aprender", bola: "b-aprender", bg: "#8e7be6" },
-  { href: "/juego", label: "Jugar", bola: "b-jugar", bg: "#4f8eea" },
-  { href: "/community", label: "Comunidad", bola: "b-comunidad", bg: "#3fb489" },
-  { href: "/album", label: "Mis premios", bola: "b-premios", bg: "#f4c75e", dark: true },
+  { href: "/classroom", label: "Aprender", bola: "b-aprender", bg: "#cf5a2a" },
+  { href: "/juego", label: "Jugar", bola: "b-jugar", bg: "#2853b0" },
+  { href: "/community", label: "Comunidad", bola: "b-comunidad", bg: "#5db8ea", ink: "#0b2540" },
+  { href: "/album", label: "Mis premios", bola: "b-premios", bg: "#f7d150", dark: true },
 ];
 /** En Master no hay juego: Calendario y Miembros en su lugar. */
 const BLOCKS_MASTER: Block[] = [
   BLOCKS[0],
   BLOCKS[2],
-  { href: "/calendar", label: "Calendario", bola: "b-calendario", bg: "#4f8eea" },
-  { href: "/members", label: "Miembros", bola: "b-equipo", bg: "#f4c75e", dark: true },
+  { href: "/calendar", label: "Calendario", bola: "b-calendario", bg: "#2853b0" },
+  { href: "/members", label: "Miembros", bola: "b-equipo", bg: "#f7d150", dark: true },
 ];
 
 /** Título de sección del móvil: 20 px, negrita. */
@@ -173,7 +189,7 @@ function HomeMobile({ home, name, master }: { home: Home; name: string; master: 
             href={b.href}
             prefetch={false}
             className="relative block aspect-[1/0.92] max-h-[170px] w-full overflow-hidden rounded-[28px] active:brightness-95 [@media(max-height:620px)]:aspect-[5/4]"
-            style={{ background: b.bg, color: b.dark ? "#3b2a00" : "#fff" }}
+            style={{ background: b.bg, color: b.ink ?? (b.dark ? "#3b2a00" : "#fff") }}
           >
             <span aria-hidden className="absolute -right-[30px] -top-[40px] h-[150px] w-[150px] rounded-full bg-white/[.14]" />
             <Bola name={b.bola} size={116} className="absolute right-2 top-2 !h-auto max-h-[74%] !w-[64%] object-right-top [@media(max-height:620px)]:max-h-[60%]" />
@@ -205,7 +221,7 @@ function UrgentRow({ s }: { s: HomeSignal }) {
         ) : SIGNAL_OBJ[s.kind] ? (
           <Bola name={SIGNAL_OBJ[s.kind]!} size={30} />
         ) : (
-          s.emoji
+          <EmojiIcon emoji={s.emoji} size={30} fallback={GROUP_BOLA[s.group] ?? "inicio"} flags />
         )}
       </span>
       <span className="min-w-0 flex-1 truncate [font-size:16px] font-bold text-[#14161f]">{s.title}</span>
@@ -226,7 +242,7 @@ function ContinueCard({ h }: { h: HomeHero }) {
           {h.cover ? (
             <Cover src={h.cover} title={h.title} size="sm" loading="eager" className="aspect-[16/9] w-full" />
           ) : (
-            <span className="grid aspect-[16/9] w-full place-items-center bg-[#eef0f6] text-[40px] leading-none">{h.emoji}</span>
+            <span className="grid aspect-[16/9] w-full place-items-center bg-[#eef0f6] text-[40px] leading-none"><EmojiIcon emoji={h.emoji} size={48} fallback="cursos" /></span>
           )}
         </span>
         <span className="min-w-0 flex-1">
@@ -260,7 +276,7 @@ function Signal({ s }: { s: HomeSignal }) {
           <img loading="lazy" decoding="async" src={s.image} alt="" className={`h-full w-full object-contain ${s.kind === "huevo-casi" || s.kind === "huevo-abierto" ? "egg-wobble" : ""}`} />
         ) : (
           <span className="grid h-full w-full place-items-center rounded-[20px] text-[38px] leading-none max-sm:rounded-[14px] max-sm:text-[26px] md:rounded-[24px] md:text-[48px]" style={{ background: `color-mix(in srgb, ${s.color} 13%, white)` }}>
-            {s.emoji}
+            <EmojiIcon emoji={s.emoji} size={56} fallback={GROUP_BOLA[s.group] ?? "inicio"} flags className="max-sm:!h-7 max-sm:!w-7" />
           </span>
         )}
       </span>

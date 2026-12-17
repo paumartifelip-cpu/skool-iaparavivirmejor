@@ -6,7 +6,6 @@ import type { DeviceSession } from "@/lib/auth/auth";
 import { closeDevice, closeOtherDevices } from "@/lib/auth/session-actions";
 import { isActionFailure } from "@/lib/core/errors";
 
-const icon = (d: string) => (/iPad|tablet/.test(d) ? "📲" : /iPhone|Android/.test(d) ? "📱" : "💻");
 
 function ago(iso: string | null): string {
   if (!iso) return "hace tiempo";
@@ -53,9 +52,6 @@ export default function DevicesCard({ sessions }: { sessions: DeviceSession[] })
       <ul className="mt-4 divide-y divide-line">
         {sessions.map((s) => (
           <li key={s.id} className="flex items-center gap-3 py-3">
-            <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-page text-[20px]">
-              {icon(s.device)}
-            </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2 text-[15px] font-medium">
                 {s.device}

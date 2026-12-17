@@ -48,7 +48,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b1026] via-[#1b1f4b] to-[#3a1c5c] p-8 text-center text-white shadow-[0_20px_60px_rgba(27,31,75,.35)]">
           <div className="text-6xl font-black tracking-tight">42</div>
           <p className="mt-3 text-[17px] text-white/85">La respuesta al sentido de la vida, el universo y todo lo demás.</p>
-          <p className="mt-1 text-[14px] text-white/60">La pregunta exacta… esa la vas descubriendo en cada clase. 🐬 No te olvides la toalla.</p>
+          <p className="mt-1 text-[14px] text-white/60">La pregunta exacta… esa la vas descubriendo en cada clase. No te olvides la toalla.</p>
         </div>
       )}
       {q.length < 2 && <p className="text-mute sm:hidden">Escribe una palabra arriba.</p>}

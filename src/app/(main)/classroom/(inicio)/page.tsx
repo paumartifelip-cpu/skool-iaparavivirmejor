@@ -45,7 +45,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
       <div className="-mt-2">
         <div className="overflow-hidden rounded-[28px] bg-white ring-[3px] ring-[#ff9f0a]">
           <div className="flex items-center justify-center gap-2 bg-[repeating-linear-gradient(135deg,#ff9f0a_0_14px,#ffaa26_14px_28px)] px-4 py-1.5 text-[12px] font-bold uppercase tracking-[.14em] text-[#3d2300]">
-            <span className="whitespace-nowrap">✏️ Modo edición</span>
+            <span className="whitespace-nowrap">Modo edición</span>
             <span className="opacity-50">·</span>
             <span className="normal-case tracking-normal">
               Solo administradores<span className="hidden sm:inline">: los alumnos no ven esta pantalla</span>
@@ -125,7 +125,7 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
             title="Solo lo ves tú (administrador)"
             className="rounded-full bg-[#ff9f0a]/12 px-4 py-2 text-[14px] font-semibold text-[#a35400] ring-1 ring-[#ff9f0a]/40 transition hover:bg-[#ff9f0a]/20"
           >
-            ✏️ Ordenar y editar
+            Ordenar y editar
           </Link>
         )}
         {!studyMode && <ViewToggle view={view} />}

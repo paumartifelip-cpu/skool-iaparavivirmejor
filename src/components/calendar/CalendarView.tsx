@@ -332,7 +332,7 @@ function NextClass({ o, now, onOpen }: { o: Occ; now: number; onOpen: () => void
   const big = "flex min-h-14 w-full items-center justify-center rounded-full px-2 text-[18px] font-semibold";
   return (
     <section className="rounded-[26px] bg-white p-5 text-center shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5 sm:hidden">
-      <h1 className={`text-[18px] font-semibold ${live ? "text-[#d70015]" : "text-mute"}`}>{live ? "🔴 En directo ahora" : "Próxima clase"}</h1>
+      <h1 className={`text-[18px] font-semibold ${live ? "text-[#d70015]" : "text-mute"}`}>{live ? "● En directo ahora" : "Próxima clase"}</h1>
       <p className="mt-2 text-[32px] font-bold leading-[1.1] tracking-[-0.03em]">{cap(o.start.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }))}</p>
       <p className="mt-1 text-[52px] font-bold leading-none tracking-[-0.03em] text-[#0071e3]">{hm(o.start)}</p>
       <p className="mt-3 text-[17px] leading-snug">{o.ev.title}</p>
@@ -384,7 +384,7 @@ function Hero({ o, now, onOpen }: { o: Occ; now: number; onOpen: () => void }) {
           <div className="mt-7 flex flex-wrap gap-3">
             {live && o.ev.link ? (
               <a href={o.ev.link} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#34c759] px-7 py-3 text-[17px] font-bold text-white transition hover:scale-[1.03]">
-                🔴 Unirme al directo
+                Unirme al directo
               </a>
             ) : (
               <button onClick={onOpen} className="rounded-full bg-ink text-white px-7 py-3 text-[17px] font-semibold transition hover:scale-[1.03]">
@@ -397,7 +397,7 @@ function Hero({ o, now, onOpen }: { o: Occ; now: number; onOpen: () => void }) {
               rel="noopener noreferrer"
               className="rounded-full bg-white/80 px-6 py-3 text-[16px] font-semibold ring-1 ring-black/10 hover:bg-white"
             >
-              📅 Añadir a mi calendario
+              Añadir a mi calendario
             </a>
           </div>
         </div>
@@ -425,9 +425,9 @@ function EventDetail({ o, isAdmin, onClose, onEdit }: { o: Occ; isAdmin: boolean
       <div className="max-sm:flex max-sm:flex-col">
       <Cover src={o.ev.cover} title={o.ev.title} size="md" className="-mt-1 mb-4 max-sm:hidden aspect-[16/9] w-full rounded-lg" />
       <div className="space-y-1 text-[15px] max-sm:text-[18px] max-sm:font-semibold">
-        <div>📅 {cap(o.start.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}</div>
+        <div><Bola name="calendario" size={20} className="-my-1 mr-1 align-middle" />{cap(o.start.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}</div>
         <div>
-          🕒 {hm(o.start)} – {hm(o.end)}
+          {hm(o.start)} – {hm(o.end)}
           {o.ev.recurrence === "weekly" && <span className="ml-2 text-mute">· cada semana</span>}
         </div>
       </div>
@@ -440,7 +440,7 @@ function EventDetail({ o, isAdmin, onClose, onEdit }: { o: Occ; isAdmin: boolean
             rel="noopener noreferrer"
             className={`rounded-full px-4 py-2.5 text-[15px] max-sm:min-h-[50px] max-sm:w-full max-sm:py-3.5 max-sm:text-center font-semibold ${live ? "bg-[#22c55e] text-white" : "bg-ink text-white"}`}
           >
-            {live ? "🔴 Unirme al directo" : ended ? "Enlace del evento" : "Unirme al directo"}
+            {live ? "Unirme al directo" : ended ? "Enlace del evento" : "Unirme al directo"}
           </a>
         )}
         <a href={gcalUrl(o, text)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line px-4 py-2.5 max-sm:min-h-[50px] max-sm:w-full max-sm:py-3.5 max-sm:text-center text-[15px] hover:bg-page">

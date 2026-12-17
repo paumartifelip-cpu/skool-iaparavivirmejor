@@ -24,6 +24,7 @@ import CourseForm from "@/components/courses/CourseForm";
 import { PlusIcon } from "@/components/ui/icons";
 import CourseBadge from "@/components/courses/CourseBadge";
 import Cover from "@/components/ui/Cover";
+import { TrashIcon } from "@/components/ui/icons";
 
 type Other = { id: string; title: string };
 
@@ -130,9 +131,9 @@ function EditTile({ course, n, others }: { course: Course; n: number; others: Ot
   const status = !course.published
     ? { text: "Borrador", cls: "bg-black/70 text-white" }
     : course.access === "private"
-      ? { text: "🔒 Privado", cls: "bg-black/70 text-white" }
+      ? { text: "Privado", cls: "bg-black/70 text-white" }
       : course.access !== "open"
-        ? { text: `⏳ ${lockLabel(course, true)}`, cls: "bg-white/90 text-ink" }
+        ? { text: lockLabel(course, true), cls: "bg-white/90 text-ink" }
         : null;
   return (
     <div className="group flex flex-1 flex-col overflow-hidden rounded-[20px] bg-white ring-1 ring-black/[.07] transition hover:ring-2 hover:ring-[#ff9f0a]">
@@ -158,7 +159,7 @@ function EditTile({ course, n, others }: { course: Course; n: number; others: Ot
             onClick={() => setEditing(true)}
             className="flex-1 whitespace-nowrap rounded-full bg-[#ff9f0a]/14 px-3 py-1.5 text-[13px] font-semibold text-[#a35400] transition hover:bg-[#ff9f0a]/25"
           >
-            <span className="hidden sm:inline">✏️ </span>Editar
+            Editar
           </button>
           <Link href={`/classroom/${course.id}`} draggable={false} className="rounded-full bg-black/[.05] px-3 py-1.5 text-[13px] font-medium hover:bg-black/10">
             Abrir
@@ -172,7 +173,7 @@ function EditTile({ course, n, others }: { course: Course; n: number; others: Ot
             }}
             className="grid h-8 w-8 place-items-center rounded-full text-[14px] text-mute transition hover:bg-[#ff3b30]/10 hover:text-[#ff3b30]"
           >
-            🗑
+            <TrashIcon className="h-4 w-4" />
           </button>
         </div>
       </div>

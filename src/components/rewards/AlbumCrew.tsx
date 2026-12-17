@@ -2,6 +2,7 @@
 
 import Coin from "@/components/rewards/coins/Coin";
 import { ALBUM_MAX_DAYS } from "@/lib/game/vm-rules";
+import Bola from "@/components/ui/Bola";
 
 type Worker = { id: string; name: string; image: string | null; focus: number; holo: boolean; owned: boolean };
 
@@ -47,7 +48,7 @@ export default function AlbumCrew({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={w.image} alt={w.name} className="h-full w-full object-cover" style={{ objectPosition: `50% ${w.focus}%` }} />
               ) : (
-                <span className="grid h-full place-items-center text-[14px]">🃏</span>
+                <span className="grid h-full place-items-center"><Bola name="album" size={20} /></span>
               )}
             </span>
           ))}

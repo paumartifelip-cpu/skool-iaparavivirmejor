@@ -8,6 +8,8 @@ import { saveTourStep } from "@/lib/community/tour-actions";
 import { haptic, rain, sounds } from "@/lib/core/fx";
 import type { TourMap, TourShelf } from "@/lib/courses/tour-map";
 import { useMobile } from "@/lib/core/use-mobile";
+import Bola, { type BolaName } from "@/components/ui/Bola";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 import { phaseOf } from "@/lib/courses/phases";
 
 /**
@@ -61,6 +63,18 @@ const SHELVES: Record<string, [string, string]> = {
   Automatizaciones: ["⚙️", "Que la máquina trabaje por ti mientras descansas."],
   Biblioteca: ["📖", "De todo un poco: salud, impuestos, viajes, historias…"],
   Apps: ["📱", "Las herramientas y apps de Pau, con su guía."],
+};
+
+/** El icono de cada pestaña, para las paradas del recorrido que no tienen uno propio. */
+const TAB_BOLA: Record<string, BolaName | undefined> = {
+  "/inicio": "inicio",
+  "/classroom": "cursos",
+  "/community": "comunidad",
+  "/juego": "juego",
+  "/album": "album",
+  "/calendar": "calendario",
+  "/members": "miembros",
+  "/map": "miembros",
 };
 
 function info(href: string, study: boolean): Info[] {
@@ -204,14 +218,14 @@ function info(href: string, study: boolean): Info[] {
           items: [
             "El color de tu equipo. Juegas con él toda la temporada.",
             <>
-              🔥 <b>Racha</b>: los días seguidos que entras y aprendes.
+              <Bola name="o-racha" size={18} className="-my-1 mr-1 align-middle" /><b>Racha</b>: los días seguidos que entras y aprendes.
             </>,
             <>
-              ⭐ <b>Paúntos</b>: suben con cada lección y cada partida. Con
+              <Bola name="o-pauntos" size={18} className="-my-1 mr-1 align-middle" /><b>Paúntos</b>: suben con cada lección y cada partida. Con
               ellos subes de nivel.
             </>,
             <>
-              🪙 <b>Monedas</b>: para gastar en la tienda.
+              <Bola name="o-monedas" size={18} className="-my-1 mr-1 align-middle" /><b>Monedas</b>: para gastar en la tienda.
             </>,
           ],
         },
@@ -619,7 +633,7 @@ export default function Tour({
     return (
       <div className="fixed inset-0 z-[80] grid place-items-center bg-[#05070f]/80 p-4 backdrop-blur-sm">
         <div className={`${card} max-h-[calc(100dvh-32px)] w-full max-w-[460px] overflow-y-auto p-7 text-center max-sm:p-5 sm:p-9`}>
-          <div className="text-[52px] leading-none">👋</div>
+          <Bola name="inicio" size={72} className="mx-auto block" />
           <h2 className="mt-4 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
             ¡Hola, {name.split(" ")[0]}!
           </h2>
@@ -672,7 +686,7 @@ export default function Tour({
     return (
       <div className="fixed inset-0 z-[80] grid place-items-center bg-[#05070f]/80 p-4 backdrop-blur-sm">
         <div className={`${card} max-h-[calc(100dvh-32px)] w-full max-w-[460px] overflow-y-auto p-7 text-center max-sm:p-5 sm:p-9`}>
-          <div className="text-[56px] leading-none">🎉</div>
+          <Bola name="logros" size={72} className="mx-auto block" />
           <h2 className="mt-4 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
             ¡Ya conoces la escuela!
           </h2>
@@ -774,7 +788,7 @@ export default function Tour({
             <span className="text-[#64b5ff]">{tab.label}</span>.
           </p>
           <p className="mt-1 text-[16px] text-white/70">
-            {inMore ? "Está en tu página: toca tu foto, arriba ☝️" : rect ? `Tócala tú ${below ? "arriba ☝️" : "abajo 👇"}` : "La encuentras tocando tu foto, arriba a la derecha."}
+            {inMore ? "Está en tu página: toca tu foto, arriba ↑" : rect ? `Tócala tú ${below ? "arriba ↑" : "abajo ↓"}` : "La encuentras tocando tu foto, arriba a la derecha."}
           </p>
           {!rect && (
             <button onClick={go} className={`${primary} mt-4 w-full`}>
@@ -846,7 +860,7 @@ export default function Tour({
           <p className="mt-2 text-[21px] font-semibold leading-snug">
             Ahora, <span className="text-[#64b5ff]">{GAME_PARTS[p.path!] ?? p.title}</span>.
           </p>
-          <p className="mt-1 text-[16px] text-white/70">Tócalo tú {tapRect ? "arriba ☝️" : ""}</p>
+          <p className="mt-1 text-[16px] text-white/70">Tócalo tú {tapRect ? "arriba ↑" : ""}</p>
           {!tapRect && (
             <button onClick={go} className={`${primary} mt-4 w-full`}>
               Ir a {GAME_PARTS[p.path!] ?? p.title} →
@@ -921,7 +935,7 @@ export default function Tour({
               </span>
             </div>
             <h2 className="mt-2 text-[21px] font-semibold leading-tight tracking-[-0.01em]">
-              {p.emoji} {p.title}
+              <EmojiIcon emoji={p.emoji} size={26} className="-my-1 mr-1.5 align-middle" />{p.title}
               {sh && (
                 <span className="ml-2 text-[13px] font-normal text-white/45">
                   {sh.courses.length} {sh.name === "Apps" ? (sh.courses.length === 1 ? "app" : "apps") : sh.courses.length === 1 ? "curso" : "cursos"}
@@ -950,7 +964,7 @@ export default function Tour({
                       </span>
                       <span className="min-w-0">
                         <span className="block text-[14px] font-semibold leading-tight">
-                          {e} {c.title}
+                          <EmojiIcon emoji={e} size={20} className="-my-1 mr-1 align-middle" />{c.title}
                         </span>
                         <span className="block text-[12.5px] leading-snug text-white/60">{d}</span>
                       </span>
@@ -967,7 +981,7 @@ export default function Tour({
             )}
             {p.tip && (
               <p className="mt-3 rounded-2xl bg-[#0a72ef]/15 px-4 py-2.5 text-[14px] leading-snug text-white/85 ring-1 ring-[#0a72ef]/30">
-                👉 {p.tip}
+                {p.tip}
               </p>
             )}
           </div>
@@ -1015,7 +1029,7 @@ export default function Tour({
         {counter}
         <div className="mt-3 flex items-center gap-3">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/[.08] text-[28px] ring-1 ring-white/10">
-            {p.emoji}
+            <EmojiIcon emoji={p.emoji} size={40} fallback={TAB_BOLA[tab?.href ?? ""] ?? "inicio"} />
           </span>
           <div className="min-w-0">
             <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.01em]">
@@ -1047,7 +1061,7 @@ export default function Tour({
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[14.5px] font-semibold leading-tight">
-                        {e} {sh.name}
+                        <EmojiIcon emoji={e} size={20} className="-my-1 mr-1 align-middle" />{sh.name}
                         <span className="ml-1.5 text-[12px] font-normal text-white/45">
                           {sh.courses.length === 1 ? "1 curso" : `${sh.courses.length} cursos`}
                         </span>
@@ -1075,7 +1089,7 @@ export default function Tour({
                 {map.extras
                   .map((sh) => {
                     const [e, d] = SHELVES[sh.name] ?? ["📚", ""];
-                    return `${e} ${sh.name} (${sh.courses.length} cursos${d ? `: ${d.replace(/\.$/, "").toLowerCase()}` : ""})`;
+                    return `${sh.name} (${sh.courses.length} cursos${d ? `: ${d.replace(/\.$/, "").toLowerCase()}` : ""})`;
                   })
                   .join("; ")}
                 .
@@ -1096,7 +1110,7 @@ export default function Tour({
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[14.5px] font-semibold leading-tight">
-                      {e} {c.num ? `${String(c.num).padStart(2, "0")} · ` : ""}
+                      <EmojiIcon emoji={e} size={20} className="-my-1 mr-1 align-middle" />{c.num ? `${String(c.num).padStart(2, "0")} · ` : ""}
                       {c.title}
                     </span>
                     <span className="block text-[12.5px] leading-snug text-white/60">
@@ -1122,7 +1136,7 @@ export default function Tour({
         )}
         {p.tip && (
           <p className="mt-4 rounded-2xl bg-[#0a72ef]/15 px-4 py-3 text-[14.5px] leading-snug text-white/85 ring-1 ring-[#0a72ef]/30">
-            👉 {p.tip}
+            {p.tip}
           </p>
         )}
       </div>

@@ -70,7 +70,7 @@ export default function PostCard({
         <div className="ml-auto flex shrink-0 items-center gap-1">
           {post.pinned ? (
             <span className="rounded-full bg-[#0071e3] px-3 py-1 text-[12px] font-semibold text-white max-sm:rounded-none max-sm:bg-transparent max-sm:px-0 max-sm:text-[14px] max-sm:font-medium max-sm:text-[#6b7080]">
-              <span className="max-sm:hidden">📌 </span>Fijado
+              Fijado
             </span>
           ) : null}
           {/* Editar / Borrar: tus publicaciones (y el admin, todas) */}

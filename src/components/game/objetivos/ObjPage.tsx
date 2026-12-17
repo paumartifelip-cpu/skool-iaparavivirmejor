@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Bola, { type BolaName } from "@/components/ui/Bola";
 import type { CSSProperties, ReactNode } from "react";
+import { EmojiIcon } from "@/components/ui/EmojiText";
 
 /**
  * Armazón de cada página de Objetivos: misma estética consola/jugable que Puzles (GameScreen),
@@ -83,7 +84,7 @@ export default function ObjPage({
               aria-hidden
             >
               <span className="absolute inset-0 rounded-[34px] bg-[radial-gradient(circle_at_30%_15%,rgba(255,255,255,.4),transparent_58%)]" />
-              <span className="relative drop-shadow-[0_8px_16px_rgba(0,0,0,.28)]">{emoji}</span>
+              <span className="relative drop-shadow-[0_8px_16px_rgba(0,0,0,.28)]"><EmojiIcon emoji={emoji} size={80} fallback="objetivos" /></span>
             </span>
             )}
           </div>
