@@ -163,7 +163,7 @@ export default function InstallApp({ quiet = false }: { quiet?: boolean }) {
         <div
           role="region"
           aria-label="Instalar la app"
-          className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-20 flex items-center gap-3 rounded-[22px] bg-white p-3 text-ink shadow-[0_12px_40px_-8px_rgba(0,0,0,.35)] ring-1 ring-black/[.06] md:hidden"
+          className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+70px)] z-20 flex items-center gap-3 rounded-[22px] bg-white p-3 text-ink shadow-[0_12px_40px_-8px_rgba(0,0,0,.35)] ring-1 ring-black/[.06] md:hidden"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/app/logo-192.png" alt="" className="h-12 w-12 shrink-0 rounded-[13px]" />

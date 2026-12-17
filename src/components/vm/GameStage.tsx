@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef } from "react";
  * La portada del juego ocupa justo lo que queda de pantalla y la página no se mueve:
  * nada de bajar y subir, como una app. Mide dónde empieza y llega hasta abajo
  * (encima de la barra de pestañas del móvil, si está).
- * En el móvil la página SÍ se mueve: el mapa llena lo que queda, pero nunca es tan bajo que no se vea nada.
+ * En el móvil la página SÍ se mueve: es la portada de bloques; el mapa va en su propia pantalla (VmHome).
  */
 export default function GameStage({ children }: { children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
@@ -27,12 +27,9 @@ export default function GameStage({ children }: { children: React.ReactNode }) {
       const tr = tabs && getComputedStyle(tabs).display !== "none" ? tabs.getBoundingClientRect() : null;
       const below = tr && tr.height ? Math.max(0, window.innerHeight - tr.top) : 0;
       const map = el.querySelector<HTMLElement>("#mapa");
+      // Móvil: la portada son bloques (la página baja si hace falta) y el mapa abre su propia pantalla
       if (small) {
         el.style.height = "auto";
-        if (!map) return;
-        const start = map.getBoundingClientRect().top + window.scrollY;
-        map.style.flex = "none";
-        map.style.height = `${Math.max(250, window.innerHeight - start - below - 12)}px`;
         return;
       }
       if (map) map.style.flex = map.style.height = "";

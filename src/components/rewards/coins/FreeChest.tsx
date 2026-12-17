@@ -11,9 +11,8 @@ import ChestReveal from "./ChestReveal";
 
 type Prizes = readonly { kind: string; name: string; emoji: string }[];
 type Result = Awaited<ReturnType<typeof openFreeChest>>;
-const CHEST_EMOJI: Record<string, string> = { monedas: "🪙", ataque: "⚔️", protector: "🛡️", sobre: "🎁" };
 /** Lo que sale del cofre, como bola de pelo (el sobre aún no tiene la suya). */
-const CHEST_BOLA: Record<string, BolaName | undefined> = { monedas: "monedas", ataque: "batalla", protector: "defender" };
+const CHEST_BOLA: Record<string, BolaName | undefined> = { monedas: "o-monedas", ataque: "o-ataque", protector: "o-escudo", sobre: "o-sobre" };
 const CHEST_TITLE: Record<string, string> = { ataque: "Un ataque extra en el mapa, para hoy", protector: "Un protector de racha" };
 
 function parts(ms: number) {
@@ -224,9 +223,11 @@ export default function FreeChest({
               ) : phase === "open" ? (
                 <Chest3D open ready={ready} />
               ) : (
-                <Bola name="cofre" size={130} className="max-sm:!h-[92px] max-sm:!w-[92px]" />
+                <Bola name="o-cofre" size={130} className="max-sm:!h-[92px] max-sm:!w-[92px]" />
               )
-            ) : phase === "open" && result ? (CHEST_EMOJI[result.kind] ?? "🎁") : "🎁"}
+            ) : (
+              <Bola name={phase === "open" && result ? (CHEST_BOLA[result.kind] ?? "o-sobre") : "o-cofre"} size={88} />
+            )}
           </span>
         </button>
         <div className="min-w-0 flex-1 text-center max-sm:w-full sm:text-left">
@@ -249,7 +250,7 @@ export default function FreeChest({
                 </>
               ) : (
                 <>
-                  <p className="text-[14px] font-bold uppercase tracking-wider text-[#8a5a00]">{CHEST_EMOJI[result.kind]} ¡Premio!</p>
+                  <p className="text-[14px] font-bold uppercase tracking-wider text-[#8a5a00]">¡Premio!</p>
                   <p className="text-[22px] font-extrabold leading-tight text-[#5a3b00]">{CHEST_TITLE[result.kind]}</p>
                   {result.coins > 0 && (
                     <p className="text-[14px] text-[#8a5a00]">

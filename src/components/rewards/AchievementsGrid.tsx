@@ -63,7 +63,7 @@ export default function AchievementsGrid({ stats, earned }: { stats: Stats; earn
                     {a.emoji}
                   </div>
                   <b className="mt-2 max-sm:!text-[16px] max-sm:font-medium text-[15px] leading-tight">{a.name}</b>
-                  {a.secret && <span className="mt-0.5 text-[10px] font-bold uppercase tracking-widest" style={{ color: "#7c5cff" }}>🤫 Secreto</span>}
+                  {a.secret && <span className="mt-0.5 text-[10px] font-bold uppercase tracking-widest" style={{ color: "#7c5cff" }}>Secreto</span>}
                   <p className="mt-0.5 text-[12px] leading-snug text-[#747775] max-sm:line-clamp-2 max-sm:!text-[14px]">{a.desc}</p>
                   <p className="mt-auto pt-2 text-[11px] font-semibold max-sm:!text-[14px]" style={{ color: "#137333" }}>
                     ✓ {formatDate(earned.get(a.code)!)}

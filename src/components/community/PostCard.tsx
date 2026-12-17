@@ -52,10 +52,10 @@ export default function PostCard({
   const text = excerpt(post.body, 240);
   const link = `/community/${post.id}`;
   return (
-    // En el móvil, sin tarjeta: cada publicación de lado a lado, separadas por una franja gris
-    <article className="overflow-hidden rounded-[24px] bg-white max-sm:-mx-4 max-sm:rounded-none max-sm:!shadow-none max-sm:ring-0 shadow-[0_1px_2px_rgba(0,0,0,.05),0_8px_28px_rgba(0,0,0,.06)] ring-1 ring-black/[.06] transition hover:shadow-[0_1px_2px_rgba(0,0,0,.05),0_14px_40px_rgba(0,0,0,.09)]">
+    // En el móvil, tarjeta blanca con mucho aire y esquinas de 28 px (maqueta B de Pau), sin sombra ni borde
+    <article className="overflow-hidden rounded-[24px] bg-white max-sm:mx-1 max-sm:rounded-[28px] max-sm:pb-1 max-sm:!shadow-none max-sm:ring-0 shadow-[0_1px_2px_rgba(0,0,0,.05),0_8px_28px_rgba(0,0,0,.06)] ring-1 ring-black/[.06] transition hover:shadow-[0_1px_2px_rgba(0,0,0,.05),0_14px_40px_rgba(0,0,0,.09)]">
       {/* Quién */}
-      <header className="flex items-center gap-3 px-5 pt-4 max-sm:px-4">
+      <header className="flex items-center gap-3 px-5 pt-4 max-sm:px-[18px]">
         <Avatar user={{ id: post.user_id, name: post.user_name, avatar: post.user_avatar, frame: post.user_frame }} size={40} level={levelFor(post.user_points)} />
         <div className="min-w-0 text-[15px] leading-tight">
           <div className="flex items-center gap-1.5">
@@ -69,7 +69,7 @@ export default function PostCard({
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1">
           {post.pinned ? (
-            <span className="rounded-full bg-[#0071e3] px-3 py-1 text-[12px] font-semibold text-white max-sm:bg-transparent max-sm:px-1 max-sm:text-mute">
+            <span className="rounded-full bg-[#0071e3] px-3 py-1 text-[12px] font-semibold text-white max-sm:rounded-none max-sm:bg-transparent max-sm:px-0 max-sm:text-[14px] max-sm:font-medium max-sm:text-[#6b7080]">
               <span className="max-sm:hidden">📌 </span>Fijado
             </span>
           ) : null}
@@ -88,22 +88,33 @@ export default function PostCard({
 
       {/* Lo que ha escrito: título (si tiene) y texto, sobre blanco */}
       {(post.title || text) && (
-        <Link prefetch={false} href={link} className="block px-5 pt-3 max-sm:px-4">
-          {post.title && <h2 className="text-[20px] font-bold leading-snug tracking-[-0.015em] text-ink max-sm:text-[18px] max-sm:font-semibold"><TitleText title={post.title} /></h2>}
-          {text && <p className={`line-clamp-4 max-sm:line-clamp-3 text-[16px] leading-relaxed text-ink-2 max-sm:text-[16px] max-sm:leading-normal ${post.title ? "mt-1" : ""}`}>{text}</p>}
+        <Link prefetch={false} href={link} className="block px-5 pt-3 max-sm:px-[18px]">
+          {post.title && <h2 className="text-[20px] font-bold leading-snug tracking-[-0.015em] text-ink max-sm:line-clamp-2 max-sm:[font-size:19px] max-sm:font-extrabold max-sm:text-[#14161f]"><TitleText title={post.title} /></h2>}
+          {text && <p className={`line-clamp-4 max-sm:line-clamp-2 text-[16px] leading-relaxed text-ink-2 max-sm:[font-size:17px] max-sm:leading-[1.4] max-sm:text-[#33384a] ${post.title ? "mt-1" : ""}`}>{text}</p>}
         </Link>
       )}
 
       {/* La foto o el vídeo, si hay */}
+      {/* En el móvil, la foto solo si no hay nada escrito (tarjetas limpias: quién, título y 2 líneas) */}
       {thumb && (
-        <Link prefetch={false} href={link} className="group mx-5 max-sm:mx-4 mt-3 block overflow-hidden rounded-[16px] bg-black/[.03] ring-1 ring-black/[.05]" aria-label={post.title || "Ver la publicación"}>
+        <Link prefetch={false} href={link} className={`group ${post.title || text ? "max-sm:hidden" : ""} mx-5 max-sm:mx-[18px] mt-3 block overflow-hidden rounded-[16px] bg-black/[.03] ring-1 ring-black/[.05]`} aria-label={post.title || "Ver la publicación"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img loading="lazy" decoding="async" src={thumb} alt="" className="max-h-[460px] w-full object-cover transition duration-500 group-hover:scale-[1.015]" />
         </Link>
       )}
 
+      {/* Móvil: las acciones en una sola fila de texto gris, «Me gusta · 14 · Responder» */}
+      <div className="flex items-center gap-2.5 px-[18px] sm:hidden">
+        <LikeButton kind="post" id={post.id} count={post.likes} liked={!!post.liked} own={mine} plain />
+        <span aria-hidden className="text-[#b9bcc6]">·</span>
+        <Link prefetch={false} href={`${link}#comentar`} className="flex min-h-12 items-center whitespace-nowrap [font-size:15px] font-medium text-[#6b7080]">
+          Responder
+          {post.comments > 0 && <span className="tabular-nums">&nbsp;·&nbsp;{post.comments}</span>}
+        </Link>
+      </div>
+
       {/* Acciones */}
-      <div className="mt-3 flex items-center justify-between gap-0 border-t border-black/[.06] px-2 py-2 max-sm:mt-1 max-sm:justify-start max-sm:gap-2 max-sm:border-0 max-sm:py-1 sm:justify-start sm:gap-1 sm:px-3">
+      <div className="mt-3 flex items-center justify-between gap-0 border-t border-black/[.06] px-2 py-2 max-sm:hidden sm:justify-start sm:gap-1 sm:px-3">
         <LikeButton kind="post" id={post.id} count={post.likes} liked={!!post.liked} own={mine} />
         <Link prefetch={false} href={`${link}#comentar`} className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 max-sm:min-h-12 max-sm:px-3 text-[14px] text-mute hover:bg-black/[.05] hover:text-ink sm:px-2.5 sm:text-[15px]" aria-label="Comentar">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">

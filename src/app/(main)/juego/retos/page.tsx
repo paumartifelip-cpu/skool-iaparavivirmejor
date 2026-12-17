@@ -44,6 +44,7 @@ export default async function RetosPage() {
       title="Puzles"
       text="Cuando te salen personajes del juego repetidos en sobres, se guardan aquí en tu montón de repetidas. Intercámbialos por monedas o sobres nuevos."
       emoji="🧩"
+      bola="o-lote"
       accent="linear-gradient(155deg,#06b6d4,#0369a1)"
       aside={<Figure value={`${done.length}/${SBCS.length}`} label="Hechos" />}
     >

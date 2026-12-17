@@ -11,6 +11,7 @@ export default function LikeButton({
   liked,
   own,
   small,
+  plain = false,
 }: {
   kind: "post" | "comment";
   id: string;
@@ -18,6 +19,8 @@ export default function LikeButton({
   liked: boolean;
   own?: boolean;
   small?: boolean;
+  /** Móvil: solo texto gris, «Me gusta · 14» (sin píldora ni icono) */
+  plain?: boolean;
 }) {
   const [state, setState] = useOptimistic({ count, liked });
   const [, start] = useTransition();
@@ -50,6 +53,29 @@ export default function LikeButton({
     });
   }
   const n = state.count;
+  const pop =
+    fx?.kind === "dar" ? (
+      <span aria-hidden className="pt-float pointer-events-none absolute bottom-full left-1/2 whitespace-nowrap rounded-full bg-[#f5b400] px-3 py-1 text-[14px] font-bold text-white shadow-[0_6px_18px_rgba(245,180,0,.45)]">
+        +1 Paúnto ⭐ y +1 moneda
+      </span>
+    ) : fx?.kind === "tuyo" ? (
+      <span role="status" className="pt-hint pointer-events-none absolute bottom-full left-0 z-10 mb-2 w-max max-w-[260px] rounded-xl bg-ink px-3 py-2 text-left text-[13px] font-medium leading-snug text-white shadow-lg">
+        Es tuya: los Paúntos (y las monedas) te los dan los demás 😉
+      </span>
+    ) : null;
+  if (plain)
+    return (
+      <button
+        key={fx?.k}
+        onClick={click}
+        aria-pressed={state.liked}
+        className={`relative flex min-h-12 items-center whitespace-nowrap [font-size:15px] ${fx?.kind === "dar" ? "pt-pop" : fx?.kind === "tuyo" ? "pt-shake" : ""} ${state.liked ? "font-bold text-[#d4500c]" : "font-medium text-[#6b7080]"}`}
+      >
+        {state.liked ? "Te gusta" : "Me gusta"}
+        {n > 0 && <span className="tabular-nums">&nbsp;·&nbsp;{n}</span>}
+        {pop}
+      </button>
+    );
   return (
     <button
       key={fx?.k}

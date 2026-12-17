@@ -1,34 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { canInstall, openInstall, useDevice } from "@/components/layout/InstallApp";
-import Bola, { type BolaName } from "@/components/ui/Bola";
 
-/** Pestañas principales de la barra superior. */
-export const TABS = [
-  { href: "/inicio", label: "Inicio", also: [] as string[] },
-  { href: "/community", label: "Comunidad", also: [] },
-  { href: "/classroom", label: "Cursos", also: [] },
-  { href: "/album", label: "Álbum", also: [] },
-  { href: "/juego", label: "Juego", also: ["/tienda"] },
-  { href: "/juego/objetivos", label: "Objetivos", also: ["/juego/pasaporte", "/juego/retos", "/juego/temporada", "/logros"] },
-  { href: "/calendar", label: "Calendario", also: [] },
-  { href: "/members", label: "Miembros", also: ["/map"] },
-];
+import { MENU_TABS, MOBILE_MAIN, TABS } from "@/components/layout/tabs";
 
-/** La bola de pelo de cada pestaña (en el ordenador, delante del nombre; en el móvil, en el menú «Más»). */
-export const TAB_BOLA: Record<string, BolaName> = {
-  "/inicio": "inicio",
-  "/community": "comunidad",
-  "/classroom": "cursos",
-  "/album": "album",
-  "/juego": "juego",
-  "/juego/objetivos": "objetivos",
-  "/calendar": "calendario",
-  "/members": "miembros",
-};
+export { MENU_TABS, MOBILE_MAIN, TABS };
 
 const OBJ_PATHS = ["/juego/objetivos", "/juego/pasaporte", "/juego/retos", "/juego/temporada", "/logros"];
 const inObjetivos = (pathname: string) => OBJ_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
@@ -70,11 +48,11 @@ export default function NavTabs({ dots = [], studyMode = false }: { dots?: strin
             data-tour={t.href}
             {...intent(t.href)}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full py-1.5 pl-2 pr-3.5 font-medium ${
+            className={`whitespace-nowrap rounded-full px-3.5 py-1.5 font-medium ${
               active ? "bg-ink text-white" : "text-ink-2 hover:bg-black/[.05] hover:text-ink"
             }`}
           >
-            <Bola name={TAB_BOLA[t.href]} size={20} className="-my-1" />
+            {/* Sin bolitas: a 20 px no se distinguían y parecían todas iguales (Pau, 17-12-2026) */}
             {t.label}
             {dots.includes(t.href) && (
               <span className="ml-1.5 inline-block h-2 w-2 -translate-y-[1px] rounded-full bg-[#ff3b30] align-middle" aria-label="novedades" />
@@ -102,122 +80,73 @@ export const ICONS: Record<string, ReactNode> = {
   "/members": ic(<><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 19.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5" /><path d="M16 5.2a3.3 3.3 0 0 1 0 6.5M18 14.6c1.8.6 3 2.2 3.5 4.9" /></>),
 };
 
+/** El orden de la barra de abajo (como en la maqueta de Pau: Inicio, Cursos, Juego, Comunidad). */
+const BAR_ORDER = ["/inicio", "/classroom", "/juego", "/community", "/calendar", "/members"];
+
 /**
- * En el móvil, la barra lleva 4 pestañas grandes y «Más», que abre el resto (en Master solo hay 5 y caben todas).
- * Con 8 pestañas la letra era tan pequeña que no se leía.
+ * Iconos de la barra de abajo, como los del iPhone: de línea fina en gris y, el de la pestaña en la que estás,
+ * relleno (los detalles de dentro, en blanco). Casa, libro abierto, mando y bocadillo: se entienden sin palabra.
  */
-export const MOBILE_MAIN = new Set(["/inicio", "/community", "/classroom", "/juego"]);
+const bar = (on: boolean, d: ReactNode) => (
+  <svg viewBox="0 0 24 24" className="h-[26px] w-[26px] shrink-0" fill="none" stroke="currentColor" strokeWidth={on ? 2 : 1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    {d}
+  </svg>
+);
+const fill = (on: boolean) => (on ? "currentColor" : "none");
+const inner = (on: boolean) => (on ? "#fff" : "currentColor");
+const BAR_ICONS: Record<string, (on: boolean) => ReactNode> = {
+  "/inicio": (on) => bar(on, <><path d="M4 10.4 12 3.9l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.2a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.2H5.5A1.5 1.5 0 0 1 4 19Z" fill={fill(on)} /></>),
+  "/classroom": (on) => bar(on, <><path d="M12 6.4C10 4.9 7.2 4.3 3.4 4.5v13.7c3.8-.2 6.6.4 8.6 1.9 2-1.5 4.8-2.1 8.6-1.9V4.5C16.8 4.3 14 4.9 12 6.4Z" fill={fill(on)} /><path d="M12 6.4v13.4" stroke={inner(on)} strokeWidth={1.6} /></>),
+  "/juego": (on) => bar(on, <><path d="M7.2 6.5h9.6a4.6 4.6 0 0 1 4.5 3.8l.9 4.9a2.8 2.8 0 0 1-4.9 2.3L15.6 15H8.4l-1.7 2.5a2.8 2.8 0 0 1-4.9-2.3l.9-4.9a4.6 4.6 0 0 1 4.5-3.8Z" fill={fill(on)} /><path d="M8 9.6v3.4M6.3 11.3h3.4" stroke={inner(on)} strokeWidth={1.7} /><circle cx="15.6" cy="10.3" r="1.05" fill={inner(on)} stroke="none" /><circle cx="17.6" cy="12.4" r="1.05" fill={inner(on)} stroke="none" /></>),
+  "/community": (on) => bar(on, <path d="M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-.9 0-1.8-.1-2.6-.3L4.5 20l1.2-3.8C4.3 14.9 3.5 13 3.5 11c0-3.9 3.8-7 8.5-7Z" fill={fill(on)} />),
+  "/calendar": (on) => bar(on, <><rect x="3.5" y="5" width="17" height="15" rx="3" fill={fill(on)} /><path d="M3.5 10h17" stroke={inner(on)} /><path d="M8 3v4M16 3v4" /></>),
+  "/members": (on) => bar(on, <><circle cx="9" cy="8.5" r="3.5" fill={fill(on)} /><path d="M2.5 19.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5" fill={fill(on)} /><path d="M16 5.2a3.3 3.3 0 0 1 0 6.5M18 14.6c1.8.6 3 2.2 3.5 4.9" /></>),
+};
 
-const MORE_ICON = ic(<><circle cx="5" cy="12" r="1.6" fill="currentColor" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><circle cx="19" cy="12" r="1.6" fill="currentColor" /></>);
-const DOT = "absolute right-[calc(50%-17px)] top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ff3b30]";
-
-/** En el móvil: las pestañas en una barra fija abajo, como en una app, siempre a mano con el pulgar. */
+/**
+ * En el móvil: barra de pestañas como la del iPhone. Blanca de borde a borde, pegada abajo, con una línea finísima
+ * arriba y sin sombra (también en el juego, como en la app de PlayStation). Iconos grises sin palabra; el de la
+ * pestaña en la que estás, en naranja y con su nombre debajo (Pau, 17-12-2026: «la línea tan negra y ovalada no
+ * me acaba de gustar; ¿cómo quedaría en blanco, mucho más minimalista?»).
+ * Mide 56 px más la zona del gesto del iPhone: lo que flota encima se pone a `bottom: calc(env(safe-area-inset-bottom) + 56px + margen)`.
+ */
 export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; studyMode?: boolean }) {
   const pathname = usePathname();
   const intent = useIntent();
-  const device = useDevice();
-  const [more, setMore] = useState(false);
-  const tabs = TABS.filter((t) => (studyMode ? !GAME_TABS.has(t.href) : MOBILE_MAIN.has(t.href)));
-  const rest = studyMode ? [] : TABS.filter((t) => !MOBILE_MAIN.has(t.href));
-  const inRest = rest.some((t) => isActive(t, pathname));
-  // Píldora BLANCA flotante, ligera (como Nintendo y PlayStation): la pestaña en la que estás lleva un cuadrado gris
-  // detrás y la etiqueta en negrita; las demás, en gris. Iconos de línea y etiqueta pequeña.
-  const item = (active: boolean) =>
-    `relative flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-[20px] px-1 text-center tracking-[-0.01em] ${active ? "bg-black/[.06] font-semibold text-ink" : "font-medium text-[#6e6e73] active:bg-black/[.04]"}`;
-  const label = "whitespace-nowrap [font-size:12px] leading-none";
-
-  useEffect(() => {
-    if (!more) return;
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setMore(false);
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [more]);
-
+  const tabs = TABS.filter((t) => (studyMode ? !GAME_TABS.has(t.href) : MOBILE_MAIN.has(t.href))).sort(
+    (a, b) => BAR_ORDER.indexOf(a.href) - BAR_ORDER.indexOf(b.href),
+  );
   return (
-    <>
-      {more && (
-        <div className="fixed inset-0 z-[29] flex items-end bg-black/45 md:hidden" onClick={() => setMore(false)}>
-          <div
-            id="mas-apartados"
-            role="dialog"
-            aria-label="Más apartados"
-            onClick={(e) => e.stopPropagation()}
-            className="sheet-in max-h-[90dvh] w-full overflow-y-auto rounded-t-[28px] bg-[#fafafa] px-3 [&_svg]:[stroke-width:1.6] pb-[calc(env(safe-area-inset-bottom)+86px)] pt-3 text-ink"
-          >
-            {/* Como el menú de Gemini: sin cajas, un icono fino y una palabra, con aire entre filas */}
-            <span className="mx-auto mb-2 block h-1 w-9 rounded-full bg-black/15" aria-hidden />
-            <div className="grid">
-              {rest.map((t) => {
-                const active = isActive(t, pathname);
-                return (
-                  <Link
-                    key={t.href}
-                    href={t.href}
-                    {...intent(t.href)}
-                    onClick={() => setMore(false)}
-                    aria-current={active ? "page" : undefined}
-                    className={`relative flex min-h-[56px] items-center gap-4 rounded-[16px] px-3 ${active ? "bg-black/[.05]" : "active:bg-black/[.04]"}`}
-                  >
-                    <Bola name={TAB_BOLA[t.href]} size={32} className="-mx-1" />
-                    <span className={`[font-size:17px] ${active ? "font-semibold" : ""}`}>{t.label}</span>
-                    {dots.includes(t.href) && <span className="ml-auto mr-2 h-3 w-3 rounded-full bg-[#ff3b30]" aria-label="novedades" />}
-                  </Link>
-                );
-              })}
-            </div>
-            <Link href="/perfil" onClick={() => setMore(false)} className="flex min-h-[56px] items-center rounded-[16px] px-3 [font-size:17px] active:bg-black/[.04]">
-              {ic(<><circle cx="12" cy="8.5" r="4" /><path d="M4.5 20c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5" /></>)}
-              <span className="ml-4">Mi perfil</span>
+    <nav
+      aria-label="Secciones"
+      data-bottom-tabs
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e5e5ea] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
+      <div className="mx-auto flex h-[56px] max-w-[560px] items-stretch">
+        {tabs.map((t) => {
+          const active = isActive(t, pathname);
+          return (
+            <Link
+              key={t.href}
+              href={t.href}
+              data-tour={t.href}
+              {...intent(t.href)}
+              aria-current={active ? "page" : undefined}
+              aria-label={active ? undefined : t.label}
+              className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] pt-0.5 [-webkit-tap-highlight-color:transparent] ${
+                active ? "text-[#ff6a1a]" : "text-[#8e8e93] active:text-[#636366]"
+              }`}
+            >
+              <span className="relative">
+                {(BAR_ICONS[t.href] ?? (() => ICONS[t.href]))(active)}
+                {dots.includes(t.href) && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ff3b30]" aria-label="novedades" />}
+              </span>
+              {/* El sitio de la palabra está siempre: al cambiar de pestaña, nada salta */}
+              <span className="h-[13px] whitespace-nowrap text-[11.5px] font-semibold leading-[13px] tracking-[-0.01em]">{active ? t.label : ""}</span>
             </Link>
-            {canInstall(device) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMore(false);
-                  openInstall();
-                }}
-                className="mt-4 flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#0071e3] px-5 [font-size:17px] font-semibold text-white"
-              >
-                Instalar la app
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-      {/* Sin desenfoque (en el móvil frena al desplazar): píldora blanca opaca que flota sobre la página */}
-      <nav
-        aria-label="Secciones"
-        data-bottom-tabs
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(env(safe-area-inset-bottom)+8px)] md:hidden"
-      >
-        <div className="pointer-events-auto mx-auto flex max-w-[520px] gap-0.5 rounded-[26px] [&_svg]:[stroke-width:1.7] bg-white p-1 ring-1 ring-black/[.06] shadow-[0_6px_24px_-6px_rgba(0,0,0,.18)]">
-          {tabs.map((t) => {
-            const active = isActive(t, pathname) && !more;
-            return (
-              <Link
-                key={t.href}
-                href={t.href}
-                data-tour={t.href}
-                {...intent(t.href)}
-                onClick={() => setMore(false)}
-                aria-current={active ? "page" : undefined}
-                className={item(active)}
-              >
-                {ICONS[t.href]}
-                <span className={label}>{t.label}</span>
-                {dots.includes(t.href) && <span className={DOT} aria-label="novedades" />}
-              </Link>
-            );
-          })}
-          {rest.length > 0 && (
-            <button type="button" data-tour-more onClick={() => setMore((x) => !x)} aria-expanded={more} aria-controls="mas-apartados" className={item(more || inRest)}>
-              {MORE_ICON}
-              <span className={label}>Más</span>
-              {rest.some((t) => dots.includes(t.href)) && <span className={DOT} aria-label="novedades" />}
-            </button>
-          )}
-        </div>
-      </nav>
-    </>
+          );
+        })}
+      </div>
+    </nav>
   );
 }

@@ -4,10 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import Coin from "@/components/rewards/coins/Coin";
+import Bola from "@/components/ui/Bola";
 import { submitSbc } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { fitsSbc, sbcChecks, type Sbc } from "@/lib/rewards/sbc-rules";
 import Walkout from "@/components/rewards/club/Walkout";
+
+/** El icono de cada puzle: el objeto de lo que da (sobre dorado, sobre o un montón de cartas si da monedas). */
+const sbcIcon = (s: Sbc) => (s.reward.gold ? "o-sobre-oro" : s.reward.silver || s.reward.packs ? "o-sobre" : "o-lote") as "o-sobre-oro" | "o-sobre" | "o-lote";
 
 export type Copy = {
   card_id: string;
@@ -119,9 +123,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
             const isDone = done.includes(s.id);
             return (
               <button key={s.id} type="button" disabled={isDone} onClick={() => choose(s.id)} className="flex min-h-[76px] w-full items-center gap-4 py-3 text-left disabled:opacity-60">
-                <span className="hidden h-12 w-12 shrink-0 place-items-center rounded-[16px] text-[26px]" style={{ background: s.bg }} aria-hidden>
-                  {s.emoji}
-                </span>
+                <Bola name={sbcIcon(s)} size={48} />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[17px] leading-tight text-[#111827]">{s.name}</span>
                   <span className="mt-0.5 block text-[14px] leading-snug text-[#6b7280]">{isDone ? (s.repeat === "week" ? "Hecho · vuelve el lunes" : "Hecho") : `Ganas ${s.reward.label}`}</span>
@@ -153,7 +155,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
                 className="game-tile relative h-[230px] w-[190px] shrink-0 overflow-hidden rounded-[22px] text-left text-white shadow-[0_14px_34px_-14px_rgba(15,23,42,.3)] disabled:opacity-50"
                 style={{ background: s.bg }}
               >
-                <span className="absolute inset-x-0 top-[16%] text-center text-[64px] drop-shadow-[0_10px_30px_rgba(0,0,0,.35)]">{s.emoji}</span>
+                <span className="absolute inset-x-0 top-[12%] flex justify-center drop-shadow-[0_10px_30px_rgba(0,0,0,.35)]"><Bola name={sbcIcon(s)} size={96} /></span>
                 <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(0,0,0,.78))]" />
                 <span className="absolute inset-x-0 bottom-0 p-4">
                   <b className="block text-[17px] leading-tight text-white">{s.name}</b>
@@ -175,7 +177,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
           <div>
             <p className="text-[12px] font-bold uppercase tracking-[.2em] text-[#0a84ff] max-sm:hidden">{sbc.repeat === "week" ? "Cada semana" : sbc.repeat === "always" ? "Cuantas veces quieras" : "Una sola vez"}</p>
             <h3 className="mt-1 text-[26px] font-bold tracking-[-0.02em] text-[#111827] max-sm:!text-[20px] max-sm:font-medium">
-              {sbc.emoji} {sbc.name}
+              {sbc.name}
             </h3>
             <p className="mt-1 text-[15px] text-[#3f4756] max-sm:hidden">{sbc.text}</p>
             <ul className="mt-4 space-y-2">
@@ -263,8 +265,9 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
             )}
             {(result.packs > 0 || result.gold > 0 || result.silver > 0) && (
               <div className="space-y-2">
-                <p className="text-[36px] font-black text-white">
-                  {result.gold > 0 ? `✨ ${result.gold} sobre dorado` : result.silver > 0 ? `🥈 ${result.silver} sobre plateado` : `🎁 ${result.packs} ${result.packs === 1 ? "sobre" : "sobres"}`}
+                <p className="flex items-center justify-center gap-2 text-[36px] font-black text-white">
+                  <Bola name={result.gold > 0 ? "o-sobre-oro" : "o-sobre"} size={48} />
+                  {result.gold > 0 ? `${result.gold} sobre dorado` : result.silver > 0 ? `${result.silver} sobre plateado` : `${result.packs} ${result.packs === 1 ? "sobre" : "sobres"}`}
                 </p>
                 <Link
                   href="/juego/tienda"

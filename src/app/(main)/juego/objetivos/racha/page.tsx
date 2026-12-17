@@ -10,6 +10,7 @@ import { objetivosOf } from "@/lib/game/objetivos-data";
 import { eggStateOf, hatchedEggsOf } from "@/lib/game/streak-egg-server";
 import { MAX_PROTECTORS, PROTECTOR_PRICE, protectorsOf } from "@/lib/game/vm-cards";
 import { RESCUE_PRICE } from "@/lib/rewards/coins";
+import Bola from "@/components/ui/Bola";
 
 export const metadata = { title: "Racha" };
 
@@ -37,13 +38,14 @@ export default async function RachaPage() {
       title="Racha y huevo"
       text="Cada día que haces una lección o juegas una partida, tu racha sube y el huevo misterioso crece un poco más."
       emoji="🥚"
-      bola="huevo"
+      bola="o-racha"
       accent="linear-gradient(155deg,#f97316,#c2410c)"
     >
       {/* Móvil: tu racha en grande y lo que hay que hacer hoy */}
       <Card className="p-5 text-center sm:hidden">
         <p className="text-[34px] font-bold leading-tight tracking-[-0.03em]" style={{ color: INK }}>
-          🔥 {days(o.streak.current)}
+          <Bola name="o-racha" size={40} className="-my-1 mr-1 align-middle" />
+          {days(o.streak.current)}
         </p>
         <p className="mt-0.5 text-[16px]" style={{ color: INK2 }}>
           Tu mejor racha: {days(o.streak.best)}
@@ -106,7 +108,7 @@ export default async function RachaPage() {
             {hatched.map((h) => (
               <Card key={h.n} className="flex items-center gap-3.5 p-4">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#fff6ec] text-[22px]">
-                  {h.tier === "gigante" ? "🌟" : h.tier === "grande" ? "✨" : "🥚"}
+                  <Bola name={h.tier === "gigante" ? "o-trofeo" : h.tier === "grande" ? "o-sobre-oro" : "o-sobre"} size={32} />
                 </span>
                 <div>
                   <p className="text-[15px] font-semibold" style={{ color: INK }}>

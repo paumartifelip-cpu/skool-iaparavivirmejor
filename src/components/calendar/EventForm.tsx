@@ -38,7 +38,7 @@ export default function EventForm({ event, day, onClose }: { event?: EventRow; d
   }
 
   return (
-    <Modal title={event ? "Editar evento" : "Nuevo evento"} onClose={onClose} wide>
+    <Modal title={event ? "Editar evento" : "Nuevo evento"} onClose={onClose} wide pantalla>
       <form action={submit} className="space-y-4">
         {event && <input type="hidden" name="id" value={event.id} />}
         <input type="hidden" name="cover" value={cover} />

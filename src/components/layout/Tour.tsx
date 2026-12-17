@@ -178,16 +178,16 @@ function info(href: string, study: boolean): Info[] {
       return [
         {
           emoji: "🎮",
-          title: "Las 3 partes del juego",
-          like: "El juego es el recreo: el premio por aprender. Arriba tienes sus 3 partes:",
+          title: "Las partes del juego",
+          like: "El juego es el recreo: el premio por aprender. Tiene estas partes:",
           spot: '[data-tour-spot="juego-menu"]',
           path: "/juego",
           items: [
             <>
-              <b>Jugar</b>: el mapa del mundo, donde juegas con tu equipo.
+              <b>Jugar (el mapa)</b>: el mundo, donde juegas con tu equipo.
             </>,
             <>
-              <b>Mis personajes</b>: tus cartas. Cada una tiene un poder que
+              <b>Mis personajes (Mi equipo)</b>: tus cartas. Cada una tiene un poder que
               te ayuda.
             </>,
             <>
@@ -371,7 +371,7 @@ function info(href: string, study: boolean): Info[] {
           ],
           tip: (
             <>
-              Pon tu foto y tu ciudad en <b>Mi perfil</b> (toca tu inicial,
+              Pon tu foto y tu ciudad en <b>Mi perfil</b> (toca el círculo de
               arriba a la derecha) para que te conozcan.
             </>
           ),
@@ -382,11 +382,15 @@ function info(href: string, study: boolean): Info[] {
 }
 
 /** Lo que de verdad se ve: en el móvil hay partes del ordenador en la página, pero escondidas. */
-const seen = (selector: string) =>
-  Array.from(document.querySelectorAll<HTMLElement>(selector)).find((e) => {
+const seen = (selector: string): HTMLElement | undefined => {
+  // «a || b»: si no se ve a, b (la pestaña; si no está en la barra, tu foto, que lleva a /yo)
+  const [first, ...rest] = selector.split(" || ");
+  const el = Array.from(document.querySelectorAll<HTMLElement>(first)).find((e) => {
     const b = e.getBoundingClientRect();
     return b.width > 0 && b.height > 0;
   });
+  return el ?? (rest.length ? seen(rest.join(" || ")) : undefined);
+};
 
 /** Dónde está en la pantalla lo que se ilumina (la pestaña del móvil o la del ordenador, la que se vea; o un apartado). */
 function useRect(selector: string | null) {
@@ -465,7 +469,12 @@ export default function Tour({
 
   const tab = step >= 1 && step <= n ? tabs[step - 1] : null;
   const here = tab ? isActive(tab, pathname) : false;
-  const rect = useRect(tab && !here ? `[data-tour="${tab.href}"], [data-tour-more]` : null);
+  const rect = useRect(tab && !here ? `[data-tour="${tab.href}"] || [data-tour-more]` : null);
+  // En el móvil, tu inicial está arriba y la cabecera no se queda fija: se sube para que se vea
+  const toMenu = !!tab && !here && phone && !studyMode && !MOBILE_MAIN.has(tab.href);
+  useEffect(() => {
+    if (toMenu) window.scrollTo({ top: 0 });
+  }, [toMenu]);
   // En Cursos (Aventura) no va todo en una lista: la página baja apartado por apartado y cada uno se ilumina
   const shelves = [...map.main, ...map.extras];
   const everyPage: Info[] = !tab
@@ -574,7 +583,7 @@ export default function Tour({
   function skip() {
     if (
       confirm(
-        "¿Saltar el recorrido? Puedes verlo cuando quieras tocando tu inicial, arriba a la derecha.",
+        "¿Saltar el recorrido? Puedes verlo cuando quieras tocando tu foto, arriba a la derecha.",
       )
     )
       finish(pathname);
@@ -685,7 +694,7 @@ export default function Tour({
             Repetir el recorrido
           </button>
           <p className="mt-4 text-[13px] text-white/40">
-            Puedes volver a verlo cuando quieras tocando tu inicial, arriba a la
+            Puedes volver a verlo cuando quieras tocando tu foto, arriba a la
             derecha.
           </p>
         </div>
@@ -715,8 +724,8 @@ export default function Tour({
     const vh = typeof window === "undefined" ? 800 : window.innerHeight;
     const vw = typeof window === "undefined" ? 400 : window.innerWidth;
     const below = rect ? rect.top < vh / 2 : false;
-    // En el móvil, las pestañas que no están en la barra se abren desde «Más»
-    const inMore = !!rect && !below && !studyMode && !MOBILE_MAIN.has(tab.href);
+    // En el móvil, las pestañas que no están en la barra de abajo se abren desde tu inicial, arriba
+    const inMore = !!rect && below && !studyMode && !MOBILE_MAIN.has(tab.href) && vw < 768;
     const w = Math.min(360, vw - 24);
     const left = rect
       ? Math.min(Math.max(12, rect.left + rect.width / 2 - w / 2), vw - w - 12)
@@ -765,7 +774,7 @@ export default function Tour({
             <span className="text-[#64b5ff]">{tab.label}</span>.
           </p>
           <p className="mt-1 text-[16px] text-white/70">
-            {inMore ? "Está dentro de «Más». Tócalo tú abajo 👇" : rect ? `Tócala tú ${below ? "arriba ☝️" : "abajo 👇"}` : "La encuentras tocando tu inicial, arriba a la derecha."}
+            {inMore ? "Está en tu página: toca tu foto, arriba ☝️" : rect ? `Tócala tú ${below ? "arriba ☝️" : "abajo 👇"}` : "La encuentras tocando tu foto, arriba a la derecha."}
           </p>
           {!rect && (
             <button onClick={go} className={`${primary} mt-4 w-full`}>
@@ -899,7 +908,7 @@ export default function Tour({
         </div>
         <div
           key={`${step}-${at}`}
-          className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-[80] flex ${camino ? "max-h-[60vh]" : "max-h-[44vh] max-sm:max-h-[54vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[400px] md:max-h-[70vh]`}
+          className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+70px)] z-[80] flex ${camino ? "max-h-[60vh]" : "max-h-[44vh] max-sm:max-h-[54vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[400px] md:max-h-[70vh]`}
         >
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-1 pt-4 md:px-6 md:pt-5">
             <div className="flex items-center justify-between gap-2">
@@ -999,7 +1008,7 @@ export default function Tour({
   return (
     <div
       key={`${step}-${at}`}
-      className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-[80] flex ${isRoute || isMap ? "max-h-[76vh]" : "max-h-[64vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[430px] md:max-h-[80vh]`}
+      className={`${card} fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+70px)] z-[80] flex ${isRoute || isMap ? "max-h-[76vh]" : "max-h-[64vh]"} flex-col md:inset-x-auto md:bottom-6 md:right-6 md:w-[430px] md:max-h-[80vh]`}
     >
       {/* El texto se desplaza dentro; los botones de abajo siempre se ven */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-1 pt-5 md:px-6 md:pt-6">

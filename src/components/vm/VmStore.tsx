@@ -5,7 +5,11 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Coin from "@/components/rewards/coins/Coin";
-import Bola from "@/components/ui/Bola";
+import Bola, { type BolaName } from "@/components/ui/Bola";
+import { OBJ } from "@/components/game/objetos";
+import SubHead from "@/components/ui/SubHead";
+import Go from "@/components/ui/Go";
+import { useSub } from "@/components/ui/use-sub";
 import { vmBuyBundle, vmBuyCharacter, vmBuyExtra, vmBuyPack, vmBuyProtector, vmOpenPack } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { KIND_COLOR, KIND_NAME, TIERS, type Tier } from "@/lib/game/vm-rules";
@@ -33,7 +37,9 @@ const POS = "50% 12%"; // las caras están arriba: que no se corten las cabezas
 function Price({ n, size = 15, className = "" }: { n: number; size?: number; className?: string }) {
   return (
     <span className={`inline-flex items-center gap-1 font-semibold tabular-nums ${className}`} style={{ fontSize: size }}>
-      <Coin size={size + 1} />
+      <Coin size={size + 1} className="max-sm:hidden" />
+      {/* Móvil: la moneda nueva, solo la moneda (sin la bola de pelo) */}
+      <Bola name={OBJ.monedas} size={Math.max(28, size + 8)} className="-my-1.5 -mr-0.5 sm:hidden" />
       {n.toLocaleString("es-ES")}
     </span>
   );
@@ -51,6 +57,12 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
   const deals = chars.filter((c) => c.deal);
   const hero = [...deals].sort((a, b) => b.full - a.full)[0];
   const product = open ? chars.find((c) => c.id === open) : null;
+  // Móvil: arriba lo principal (tus sobres y la oferta del día); lo demás, en filas que abren su propia pantalla (?ver=…)
+  const [ver, openVer, closeVer] = useSub("ver");
+  const tiers = SHELVES.map((r) => ({ ...r, list: chars.filter((c) => c.tier === r.id) })).filter((r) => r.list.length);
+  const subs = [{ id: "ventajas", title: "Sobres y ventajas", line: "Sobres, ataque extra y protector", art: OBJ.lote }, ...tiers.map((r) => ({ id: r.id as string, title: r.id === "comun" ? "Personajes normales" : `Personajes de ${r.title}`, line: `${r.list.length} personajes`, art: r.id === "oro" ? OBJ.sobreOro : OBJ.sobre }))];
+  const sub = subs.find((x) => x.id === ver);
+  const phone = (id: string) => (sub ? (sub.id === id ? "" : "max-sm:hidden") : "max-sm:hidden");
 
   function openPack() {
     setToast(null);
@@ -115,32 +127,88 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
         </span>
       </div>
 
+      {sub && <SubHead dark back="Tienda" title={sub.title} sub={sub.id === "ventajas" ? undefined : sub.line} onBack={closeVer} />}
+
       {/* Tus sobres por abrir (siempre arriba cuando tienes alguno) */}
       {packs > 0 && (
-        <section id="tus-sobres" className="scroll-mt-40">
+        <section id="tus-sobres" className={`scroll-mt-40 ${sub ? "max-sm:hidden" : ""}`}>
           <button
             type="button"
             onClick={openPack}
             disabled={pending}
-            className="flex w-full items-center justify-between gap-4 rounded-[26px] max-sm:gap-3 max-sm:rounded-[18px] max-sm:!bg-none max-sm:bg-white/[.07] max-sm:p-3 max-sm:pl-4 max-sm:ring-0 bg-[linear-gradient(120deg,#1b2a55,#3b1d6e)] p-6 text-left ring-1 ring-white/15 transition enabled:hover:scale-[1.01] enabled:hover:shadow-[0_0_50px_-10px_rgba(123,47,247,.7)] disabled:opacity-70"
+            className="flex w-full items-center justify-between gap-4 rounded-[26px] max-sm:gap-3 max-sm:rounded-[28px] max-sm:!bg-none max-sm:bg-white/[.08] max-sm:p-3 max-sm:pl-2 max-sm:ring-0 bg-[linear-gradient(120deg,#1b2a55,#3b1d6e)] p-6 text-left ring-1 ring-white/15 transition enabled:hover:scale-[1.01] enabled:hover:shadow-[0_0_50px_-10px_rgba(123,47,247,.7)] disabled:opacity-70"
           >
-            <span>
-              <span className="block text-[22px] font-semibold max-sm:!text-[16px] max-sm:font-normal">
-                <span className="max-sm:hidden">🎁 </span>
-                {packs === 1 ? "Tienes 1 sobre por abrir" : `Tienes ${packs} sobres por abrir`}
+            <Bola name={OBJ.sobre} size={56} className="sm:hidden" />
+            <span className="max-sm:min-w-0 max-sm:flex-1">
+              <span className="block text-[22px] font-semibold max-sm:!text-[17px] max-sm:font-bold">
+                <span className="max-sm:hidden">{packs === 1 ? "Tienes 1 sobre por abrir" : `Tienes ${packs} sobres por abrir`}</span>
+                <span className="sm:hidden">{packs === 1 ? "1 sobre por abrir" : `${packs} sobres por abrir`}</span>
               </span>
               <span className="mt-1 block text-[15px] text-white/65 max-sm:hidden">
                 Cada sobre trae un personaje del juego. Si ya lo tienes, va a tu montón de repetidas para Puzles.
               </span>
             </span>
-            <span className="shrink-0 rounded-full vm-white px-6 py-3 text-[16px] font-semibold max-sm:min-h-12 max-sm:content-center max-sm:!bg-[#0a72ef] max-sm:px-6 max-sm:!text-[17px] max-sm:!text-white max-sm:!shadow-none">Abrir</span>
+            <span className="shrink-0 rounded-full vm-white px-6 py-3 text-[16px] font-semibold max-sm:min-h-[54px] max-sm:content-center max-sm:!bg-[#2f7bff] max-sm:px-6 max-sm:!text-[18px] max-sm:font-extrabold max-sm:!text-white max-sm:!shadow-none">Abrir</span>
           </button>
         </section>
       )}
 
       {/* Destacado: una sola oferta del día (Pau, 17-12-2026: «solo debería estar una, no tres») */}
+      {/* Móvil (maqueta B · Switch): un solo bloque verde con la oferta del día y un botón blanco liso */}
+      {hero && !sub && (
+        <section className="sm:hidden">
+          <div className="rounded-[28px] px-5 pb-[22px] pt-[18px] text-center text-white" style={{ background: "#1fb578" }}>
+            <span className="inline-block rounded-[12px] px-3 py-[5px] text-[14px] font-extrabold tracking-[.05em] max-sm:!text-[14px]" style={{ background: "#fff", color: "#0c7a4f" }}>
+              OFERTA DEL DÍA
+            </span>
+            <button type="button" onClick={() => setOpen(hero.id)} className="relative mx-auto mt-3 block aspect-[3/4] w-[min(150px,19dvh)] overflow-hidden rounded-[22px]" aria-label={`Ver ${hero.name}`}>
+              {hero.image && <Image src={hero.image} alt="" fill sizes="200px" unoptimized className="object-cover" style={{ objectPosition: POS }} />}
+              <span className="absolute left-2 top-2 rounded-[10px] px-2 py-0.5 text-[14px] font-extrabold" style={{ background: "#fff", color: "#0c7a4f" }}>
+                −{Math.round(prices.off * 100)} %
+              </span>
+            </button>
+            <h2 className="mt-3 text-[27px] font-extrabold leading-tight">{hero.name}</h2>
+            <p className="mx-auto mt-1 line-clamp-2 max-w-[300px] text-[17px] leading-snug" style={{ color: "rgba(255,255,255,.92)" }}>
+              {hero.ability}: {hero.text}
+            </p>
+            {hero.state === "libre" ? (
+              <button
+                type="button"
+                onClick={() => setOpen(hero.id)}
+                className="mt-4 flex h-[54px] w-full items-center justify-center gap-1.5 rounded-full text-[18px] font-extrabold"
+                style={{ background: "#fff", color: "#0c7a4f" }}
+              >
+                Comprar por <Bola name={OBJ.monedas} size={30} /> {hero.price.toLocaleString("es-ES")}
+              </button>
+            ) : (
+              <p className="mt-4 flex h-[54px] items-center justify-center rounded-full text-[17px] font-bold" style={{ background: "rgba(255,255,255,.2)" }}>
+                Ya es tuyo
+              </p>
+            )}
+          </div>
+          <p className="mt-3 text-center text-[16px] text-white/60">Mañana, otra oferta</p>
+        </section>
+      )}
+
+      {/* Móvil: el resto de la tienda, una fila por estante; cada una abre su pantalla */}
+      {!sub && (
+        <ul className="overflow-hidden rounded-[28px] bg-white/[.08] sm:hidden">
+          {subs.map((x, i) => (
+            <li key={x.id} className={i > 0 ? "border-t border-white/[.08]" : ""}>
+              <button type="button" onClick={() => openVer(x.id)} className="flex min-h-[72px] w-full items-center gap-3 py-2 pl-3 pr-3.5 text-left active:bg-white/[.05]">
+                <Bola name={x.art} size={48} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[18px] font-bold leading-snug">{x.title}</span>
+                  <span className="block truncate text-[15px] text-white/60">{x.line}</span>
+                </span>
+                <Go />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {hero && (
-        <section id="destacado" className="scroll-mt-40 grid gap-4 max-sm:gap-2.5">
+        <section id="destacado" className="max-sm:hidden scroll-mt-40 grid gap-4 max-sm:gap-2.5">
           <button
             type="button"
             onClick={() => setOpen(hero.id)}
@@ -166,9 +234,10 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
 
 
       {/* Sobres y ventajas */}
-      <Shelf id="sobres" title="Sobres y ventajas" cols="products">
+      <Shelf id="sobres" title="Sobres y ventajas" cols="products" className={phone("ventajas")}>
         <Item
-          art={<span className="text-[64px]">🎁</span>}
+          art={<Bola name={OBJ.sobre} size={112} />}
+          icon={OBJ.sobre}
           bg="linear-gradient(150deg,#2a3d8f,#1a1450)"
           title="Sobre"
           sub="Un personaje del juego. Con suerte, un Oro"
@@ -176,10 +245,11 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
           coins={coins}
           pending={pending}
           onOpen={setSheet}
-          onBuy={() => buy(() => vmBuyPack(), "🎁 ¡Sobre comprado!")}
+          onBuy={() => buy(() => vmBuyPack(), "¡Sobre comprado!")}
         />
         <Item
-          art={<span className="text-[64px]">📦</span>}
+          art={<Bola name={OBJ.lote} size={112} />}
+          icon={OBJ.lote}
           bg="linear-gradient(150deg,#155b8f,#2b1d6e)"
           tag="Ahorra"
           title={`Lote de ${prices.big.n} sobres`}
@@ -189,10 +259,11 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
           coins={coins}
           pending={pending}
           onOpen={setSheet}
-          onBuy={() => buy(() => vmBuyBundle("lote"), `📦 ¡${prices.big.n} sobres comprados!`)}
+          onBuy={() => buy(() => vmBuyBundle("lote"), `¡${prices.big.n} sobres comprados!`)}
         />
         <Item
-          art={<span className="text-[64px] drop-shadow-[0_0_24px_rgba(255,214,10,.8)]">✨</span>}
+          art={<Bola name={OBJ.sobreOro} size={112} />}
+          icon={OBJ.sobreOro}
           bg="linear-gradient(150deg,#8a5d00,#3a2400)"
           tag="Oro seguro"
           title="Sobre dorado"
@@ -201,10 +272,11 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
           coins={coins}
           pending={pending}
           onOpen={setSheet}
-          onBuy={() => buy(() => vmBuyBundle("oro"), "✨ ¡Sobre dorado comprado!")}
+          onBuy={() => buy(() => vmBuyBundle("oro"), "¡Sobre dorado comprado!")}
         />
         <Item
-          art={<Bola name="batalla" size={112} className="max-sm:!h-[72px] max-sm:!w-[72px]" />}
+          art={<Bola name={OBJ.ataque} size={112} />}
+          icon={OBJ.ataque}
           bg="linear-gradient(150deg,#0f6b43,#0c2a2a)"
           title="Ataque extra"
           sub={`Un ataque más hoy · llevas ${prices.extra.bought} de ${prices.extra.max}`}
@@ -213,10 +285,11 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
           pending={pending}
           onOpen={setSheet}
           off={prices.extra.bought >= prices.extra.max}
-          onBuy={() => buy(() => vmBuyExtra(), "⚔️ ¡Tienes un ataque más hoy!")}
+          onBuy={() => buy(() => vmBuyExtra(), "¡Tienes un ataque más hoy!")}
         />
         <Item
-          art={<Bola name="defender" size={112} className="max-sm:!h-[72px] max-sm:!w-[72px]" />}
+          art={<Bola name={OBJ.escudo} size={112} />}
+          icon={OBJ.escudo}
           bg="linear-gradient(150deg,#1b4d9e,#0f1f3d)"
           title="Protector de racha"
           sub={`Si un día no juegas, tu racha sigue · tienes ${prices.protector.have} de ${prices.protector.max}`}
@@ -225,16 +298,15 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
           pending={pending}
           onOpen={setSheet}
           off={prices.protector.have >= prices.protector.max}
-          onBuy={() => buy(() => vmBuyProtector(), "🛡️ Protector guardado")}
+          onBuy={() => buy(() => vmBuyProtector(), "Protector guardado")}
         />
       </Shelf>
 
       {/* Personajes del juego, por forma */}
-      {SHELVES.map((r) => {
-        const list = chars.filter((c) => c.tier === r.id);
-        if (!list.length) return null;
+      {tiers.map((r) => {
+        const list = r.list;
         return (
-          <Shelf key={r.id} id={r.id} emoji={r.emoji} title={r.title} count={list.length}>
+          <Shelf key={r.id} id={r.id} title={r.title} count={list.length} className={phone(r.id)}>
             {list.map((c) => (
               <CharTile key={c.id} c={c} off={prices.off} onOpen={() => setOpen(c.id)} />
             ))}
@@ -260,7 +332,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
                   ×
                 </button>
                 <p className="text-[13px] font-medium uppercase tracking-[.18em] max-sm:text-center max-sm:normal-case max-sm:tracking-normal" style={{ color: TIERS[product.tier].color }}>
-                  {TIERS[product.tier].emoji} Personaje {TIERS[product.tier].name}
+                  Personaje {TIERS[product.tier].name}
                   {product.band === "estrella" && " · ⭐ Estrella"}
                 </p>
                 <h2 className="max-sm:mt-1 max-sm:text-center max-sm:!text-[23px] mt-2 text-[34px] font-semibold leading-[1.05] tracking-[-0.03em]">{product.name}</h2>
@@ -305,9 +377,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
               <button type="button" onClick={() => setSheet(null)} className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-[20px]" aria-label="Cerrar">
                 ×
               </button>
-              <span className="mx-auto grid h-[88px] w-[88px] place-items-center rounded-[20px] [&>span]:!text-[42px] [&>span]:!drop-shadow-none" style={{ background: sheet.bg }} aria-hidden>
-                {sheet.art}
-              </span>
+              <Bola name={sheet.icon} size={96} className="mx-auto block" />
               <h2 className="mt-4 text-center text-[22px] font-medium leading-tight">{sheet.title}</h2>
               <p className="mt-1 text-center text-[16px] leading-snug text-white/70">{sheet.sub}</p>
               <p className="mt-4 flex items-center justify-center gap-2">
@@ -318,7 +388,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
                 type="button"
                 disabled={pending || sheet.off || coins < sheet.price}
                 onClick={sheet.onBuy}
-                className="mt-4 min-h-[52px] w-full rounded-full bg-[#0a72ef] text-[17px] font-semibold disabled:bg-white/10 disabled:text-white/70"
+                className="mt-4 min-h-[54px] w-full rounded-full bg-[#2f7bff] text-[18px] font-extrabold disabled:bg-white/10 disabled:text-white/70"
               >
                 {sheet.off ? "Hoy no puedes más" : coins < sheet.price ? `Te faltan ${(sheet.price - coins).toLocaleString("es-ES")} monedas` : "Comprar"}
               </button>
@@ -361,15 +431,23 @@ const COLS = {
   products: "auto-cols-[calc((100%-20px)/2)] sm:auto-cols-[calc((100%-40px)/3)] lg:auto-cols-[calc((100%-60px)/4)]",
 };
 
-function Shelf({ id, emoji, title, count, cols = "chars", children }: { id: string; emoji?: string; title: string; count?: number; cols?: keyof typeof COLS; children: ReactNode }) {
+/** Móvil: sobres y ventajas, filas una debajo de otra; personajes, 2 enteros por fila (nunca cortados por el borde). */
+const PHONE_COLS = {
+  // (solo se ven en su propia pantalla: dos por fila, hacia abajo)
+  chars: "max-sm:grid-flow-row max-sm:auto-cols-auto max-sm:grid-cols-2 max-sm:gap-y-5 max-sm:overflow-visible",
+  products: "max-sm:grid-flow-row max-sm:auto-cols-auto max-sm:grid-cols-1 max-sm:gap-2 max-sm:overflow-visible",
+};
+
+function Shelf({ id, emoji, title, count, cols = "chars", className = "", children }: { id: string; emoji?: string; title: string; count?: number; cols?: keyof typeof COLS; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   // Las flechas pasan una página entera (lo que se ve + el hueco), y cada tarjeta encaja al borde.
   const move = (d: number) => ref.current?.scrollBy({ left: d * (ref.current.clientWidth - 12), behavior: "smooth" });
   return (
-    <section id={id} className="scroll-mt-40">
-      <div className="flex items-center justify-between gap-3">
+    <section id={id} className={`scroll-mt-40 ${className}`}>
+      {/* En el móvil el título ya lo pone la pantalla de dentro (SubHead) */}
+      <div className="flex items-center justify-between gap-3 max-sm:hidden">
         {/* En el móvil, título fino y sin emoji (como la app de PlayStation) */}
-        <h2 className="text-[22px] font-semibold tracking-[-0.02em] max-sm:!text-[17px] max-sm:font-normal max-sm:tracking-normal">
+        <h2 className="text-[22px] font-semibold tracking-[-0.02em] max-sm:!text-[20px] max-sm:font-extrabold max-sm:tracking-normal">
           {emoji && <span className="max-sm:hidden">{emoji} </span>}
           {title}
           {count !== undefined && <span className="ml-2 text-[15px] font-normal text-white/40 max-sm:hidden">{count}</span>}
@@ -385,7 +463,7 @@ function Shelf({ id, emoji, title, count, cols = "chars", children }: { id: stri
       {/* En el móvil, la misma fila que se desliza de lado (asomando la siguiente para que se note) */}
       <div
         ref={ref}
-        className={`-mx-3 mt-2 grid snap-x snap-mandatory scroll-px-4 grid-flow-col gap-5 overflow-x-auto scroll-smooth px-4 pb-4 pt-3 [scrollbar-width:none] max-sm:-mx-4 max-sm:gap-3 max-sm:overscroll-x-contain max-sm:pb-2 max-sm:pt-2 max-sm:scroll-auto ${COLS[cols]} max-sm:auto-cols-[42%]`}
+        className={`-mx-3 mt-2 grid snap-x snap-mandatory scroll-px-4 grid-flow-col gap-5 overflow-x-auto scroll-smooth px-4 pb-4 pt-3 [scrollbar-width:none] max-sm:mx-0 max-sm:gap-3 max-sm:overscroll-x-contain max-sm:px-0 max-sm:scroll-px-0 max-sm:pb-2 max-sm:pt-2 max-sm:scroll-auto ${COLS[cols]} ${PHONE_COLS[cols]}`}
       >
         {children}
       </div>
@@ -412,7 +490,7 @@ function Portrait({ src, sizes }: { src: string; sizes: string }) {
 function CharTile({ c, off, onOpen }: { c: ShopChar; off: number; onOpen: () => void }) {
   return (
     <button type="button" onClick={onOpen} className="ps-group group w-full min-w-0 snap-start text-left outline-none">
-      <span className="ps-sel relative block aspect-[3/4] overflow-hidden rounded-[18px] max-sm:rounded-[14px] max-sm:ring-0 bg-white/[.05] ring-1 ring-white/10">
+      <span className="ps-sel relative block aspect-[3/4] overflow-hidden rounded-[18px] max-sm:rounded-[20px] max-sm:ring-0 bg-white/[.05] ring-1 ring-white/10">
         {c.image && (
           <Image
             src={c.image}
@@ -446,11 +524,12 @@ function CharTile({ c, off, onOpen }: { c: ShopChar; off: number; onOpen: () => 
   );
 }
 
-type ItemInfo = { art: ReactNode; bg: string; title: string; sub: string; price: number; was?: number; off?: boolean; onBuy: () => void };
+type ItemInfo = { art: ReactNode; icon: BolaName; bg: string; title: string; sub: string; price: number; was?: number; off?: boolean; onBuy: () => void };
 
 /** Un producto de los estantes de sobres y ventajas. */
 function Item({
   art,
+  icon,
   bg,
   title,
   sub,
@@ -471,15 +550,14 @@ function Item({
 }) {
   return (
     <div className="ps-group group w-full min-w-0 snap-start">
-      {/* Móvil: una tarjeta de la fila (lo que es y lo que cuesta); al tocarla, su ficha con el botón */}
-      <button type="button" onClick={() => onOpen({ art, bg, title, sub, price, was, off, onBuy })} className="block w-full text-left sm:hidden">
-        <span className="grid aspect-square place-items-center rounded-[14px] [&>span]:!text-[40px] [&>span]:!drop-shadow-none" style={{ background: bg }} aria-hidden>
-          {art}
+      {/* Móvil: una fila limpia (su objeto, lo que es y lo que cuesta); al tocarla, su ficha con el botón */}
+      <button type="button" onClick={() => onOpen({ art, icon, bg, title, sub, price, was, off, onBuy })} className="flex w-full items-center gap-3 rounded-[24px] bg-white/[.08] py-2.5 pl-2 pr-4 text-left sm:hidden">
+        <Bola name={icon} size={56} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[17px] font-bold leading-tight">{title}</span>
+          <span className="mt-0.5 block truncate text-[15px] text-white/60 max-sm:!text-[15px]">{sub}</span>
         </span>
-        <span className="mt-2 block truncate text-[16px] leading-tight">{title}</span>
-        <span className="mt-0.5 flex items-center gap-2 text-[15px]">
-          {off ? <span className="text-white/55">Hoy no</span> : <Price n={price} />}
-        </span>
+        <span className="shrink-0 text-[16px]">{off ? <span className="text-white/55">Hoy no</span> : <Price n={price} size={16} />}</span>
       </button>
       <div className="max-sm:hidden ps-sel relative grid aspect-square place-items-center overflow-hidden rounded-[20px] ring-1 ring-white/10" style={{ background: bg }}>
         <span className="transition duration-500 group-hover:scale-110">{art}</span>

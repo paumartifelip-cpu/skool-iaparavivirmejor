@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Cover from "@/components/ui/Cover";
 import Bola, { type BolaName } from "@/components/ui/Bola";
+import MobileHead from "@/components/ui/MobileHead";
+import Go from "@/components/ui/Go";
 import type { Home, HomeHero, HomeSignal, HomeTile } from "@/lib/home/home-rules";
 
 /** Títulos de sección: en el móvil, finos y de tamaño normal (como PlayStation y Nintendo) */
@@ -26,9 +28,11 @@ const SIGNAL_BOLA: Record<string, BolaName | undefined> = {
 };
 
 /** El Inicio, como la portada de una consola: lo tuyo a lo grande, tres señales y tus cursos. */
-export default function HomeView({ home }: { home: Home }) {
+export default function HomeView({ home, name = "", master = false }: { home: Home; name?: string; master?: boolean }) {
   return (
     <div className="game-light -mt-1">
+      <HomeMobile home={home} name={name} master={master} />
+      <div className="max-sm:hidden">
       <header className="cr-rise">
         <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere] max-sm:text-[24px] max-sm:tracking-[-0.02em] sm:text-[40px]">{home.hello}</h1>
         <p className="mt-0.5 text-[15px] text-ink-2 max-sm:hidden sm:mt-1 sm:text-[16px]">{home.line}</p>
@@ -37,10 +41,7 @@ export default function HomeView({ home }: { home: Home }) {
       </header>
 
       <div data-tour-spot="inicio-ahora" className="mt-4 max-sm:mt-5 sm:mt-6">
-        <div className="max-sm:hidden">
-          <Hero h={home.hero} />
-        </div>
-        <HeroMobile h={home.hero} />
+        <Hero h={home.hero} />
       </div>
 
       <section data-tour-spot="inicio-senales" className="mt-10 max-sm:mt-9">
@@ -68,6 +69,7 @@ export default function HomeView({ home }: { home: Home }) {
           </div>
         </section>
       )}
+      </div>
     </div>
   );
 }
@@ -114,37 +116,131 @@ function Hero({ h }: { h: HomeHero }) {
   );
 }
 
+/** Móvil: el objeto (sin bolita) de cada aviso de «Para ti, hoy»; los demás, con su emoji. */
+const SIGNAL_OBJ: Record<string, BolaName | undefined> = {
+  "rescate-racha": "o-racha",
+  "racha-nueva": "o-racha",
+  "premio-paso": "o-trofeo",
+  certificado: "o-trofeo",
+  "cofre-misiones": "o-cofre",
+  cofre: "o-cofre",
+  album: "o-sobre",
+  sobres: "o-sobre",
+  misiones: "o-trofeo",
+  defensa: "o-escudo",
+  "rescate-pais": "o-escudo",
+  ataque: "o-ataque",
+};
+
+/** Los 4 bloques de color del Inicio en el móvil (maqueta B de Pau): una bolita grande y una palabra. */
+type Block = { href: string; label: string; bola: BolaName; bg: string; dark?: boolean };
+const BLOCKS: Block[] = [
+  { href: "/classroom", label: "Aprender", bola: "b-aprender", bg: "#7b5cfa" },
+  { href: "/juego", label: "Jugar", bola: "b-jugar", bg: "#2f7bff" },
+  { href: "/community", label: "Comunidad", bola: "b-comunidad", bg: "#1fb578" },
+  { href: "/album", label: "Mis premios", bola: "b-premios", bg: "#ffc53d", dark: true },
+];
+/** En Master no hay juego: Calendario y Miembros en su lugar. */
+const BLOCKS_MASTER: Block[] = [
+  BLOCKS[0],
+  BLOCKS[2],
+  { href: "/calendar", label: "Calendario", bola: "b-calendario", bg: "#2f7bff" },
+  { href: "/members", label: "Miembros", bola: "b-equipo", bg: "#ffc53d", dark: true },
+];
+
+/** Título de sección del móvil: 20 px, negrita. */
+const H2M = "[font-size:20px] font-extrabold leading-tight tracking-[-0.01em] text-[#14161f]";
+
+/** Lo único que puede subir encima de los bloques en el móvil: algo que de verdad no puede esperar (premio, cofre, clase hoy…). */
+const URGENT = new Set(["defensa", "directo", "premio-paso", "cofre-misiones", "cofre", "pasaporte", "sobres", "album", "rescate-racha", "huevo-abierto", "certificado"]);
+const urgentOf = (signals: HomeSignal[]) => signals.find((s) => URGENT.has(s.kind) || (s.kind === "clase" && s.score >= 84));
+
 /**
- * Móvil: «Continuar» como tarjeta (como la PlayStation App): la portada pequeña a la izquierda, el nombre
- * y cómo vas a la derecha, y un solo botón azul debajo. Sin desenfoques (frenan el móvil) y sin notas de premio.
+ * El Inicio en el móvil, como una consola (Pau: «muy pocas cosas por pantalla»): saludo grande en dos líneas, como mucho
+ * UN aviso fino si algo no puede esperar, 4 bloques de color y «Sigue donde lo dejaste». Lo demás llega por la campana.
  */
-function HeroMobile({ h }: { h: HomeHero }) {
+function HomeMobile({ home, name, master }: { home: Home; name: string; master: boolean }) {
+  const first = name.trim().split(/\s+/)[0] || "";
+  const urgent = urgentOf(home.signals);
+  return (
+    <div className="px-1 sm:hidden">
+      <MobileHead eyebrow="Hola," title={first || "¡Hola!"} />
+      {urgent && <UrgentRow s={urgent} />}
+      <nav aria-label="Apartados" className="grid grid-cols-2 gap-3">
+        {(master ? BLOCKS_MASTER : BLOCKS).map((b) => (
+          <Link
+            key={b.href}
+            href={b.href}
+            prefetch={false}
+            className="relative block aspect-[1/0.92] max-h-[170px] w-full overflow-hidden rounded-[28px] active:brightness-95 [@media(max-height:620px)]:aspect-[5/4]"
+            style={{ background: b.bg, color: b.dark ? "#3b2a00" : "#fff" }}
+          >
+            <span aria-hidden className="absolute -right-[30px] -top-[40px] h-[150px] w-[150px] rounded-full bg-white/[.14]" />
+            <Bola name={b.bola} size={116} className="absolute right-2 top-2 !h-auto max-h-[74%] !w-[64%] object-right-top [@media(max-height:620px)]:max-h-[60%]" />
+            <span className="absolute bottom-4 left-[18px] [font-size:22px] font-extrabold leading-none tracking-[-0.01em] max-[379px]:left-4 max-[379px]:[font-size:20px]">{b.label}</span>
+          </Link>
+        ))}
+      </nav>
+      <section data-tour-spot="inicio-ahora" className="mt-7 [@media(max-height:620px)]:mt-5">
+        <ContinueCard h={home.hero} />
+      </section>
+    </div>
+  );
+}
+
+/** El aviso que no puede esperar: una fila blanca y fina encima de los bloques (el objeto, una frase y la flecha). */
+function UrgentRow({ s }: { s: HomeSignal }) {
+  return (
+    <Link
+      prefetch={false}
+      href={s.href}
+      data-tour-spot="inicio-senales"
+      data-home-signal={s.kind}
+      className="-mt-2 mb-4 flex min-h-[56px] items-center gap-3 rounded-[20px] bg-white py-1.5 pl-2 pr-2.5 active:bg-white/70"
+    >
+      <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[13px] text-[22px] leading-none" style={{ background: `color-mix(in srgb, ${s.color} 12%, white)` }}>
+        {s.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img loading="lazy" decoding="async" src={s.image} alt="" className="h-full w-full object-contain" />
+        ) : SIGNAL_OBJ[s.kind] ? (
+          <Bola name={SIGNAL_OBJ[s.kind]!} size={30} />
+        ) : (
+          s.emoji
+        )}
+      </span>
+      <span className="min-w-0 flex-1 truncate [font-size:16px] font-bold text-[#14161f]">{s.title}</span>
+      <span className="shrink-0 [font-size:15px] font-semibold text-[#d4500c]">{s.go}</span>
+    </Link>
+  );
+}
+
+/** «Sigue donde lo dejaste»: la portada entera (16:9, sin recortar), el nombre, cómo vas y una flecha. Toda la tarjeta se toca. */
+function ContinueCard({ h }: { h: HomeHero }) {
   const pct = h.progress?.total ? Math.round((h.progress.done / h.progress.total) * 100) : 0;
   const started = !!h.progress && h.progress.done > 0;
   return (
-    <section data-home-hero={h.kind} className="rounded-[22px] bg-white p-3 ring-1 ring-black/[.06] sm:hidden">
-      <Link href={h.href} className="flex items-center gap-3.5" aria-hidden tabIndex={-1}>
-        <span className="block w-[42%] max-w-[170px] shrink-0 overflow-hidden rounded-[14px] bg-black/[.04]">
+    <>
+      <h2 className={H2M}>{started ? "Sigue donde lo dejaste" : h.eyebrow}</h2>
+      <Link href={h.href} data-home-hero={h.kind} className="mt-3 flex items-center gap-3.5 rounded-[28px] bg-white py-3 pl-3 pr-3.5 active:bg-white/70">
+        <span className="block w-[38%] max-w-[150px] shrink-0 overflow-hidden rounded-[18px] bg-black/[.04]">
           {h.cover ? (
-            <Cover src={h.cover} title={h.title} size="lg" loading="eager" className="aspect-[16/9] w-full" />
+            <Cover src={h.cover} title={h.title} size="sm" loading="eager" className="aspect-[16/9] w-full" />
           ) : (
-            <span className="grid aspect-[16/9] w-full place-items-center bg-[#eef3fb] text-[52px] leading-none">{h.emoji}</span>
+            <span className="grid aspect-[16/9] w-full place-items-center bg-[#eef0f6] text-[40px] leading-none">{h.emoji}</span>
           )}
         </span>
-        <span className="min-w-0 flex-1 py-1">
-          <span className="line-clamp-3 text-[18px] font-semibold leading-snug tracking-[-0.01em] text-ink [overflow-wrap:anywhere]">{h.title}</span>
-          <span className="mt-1 block text-mute max-sm:text-[15px]">{started ? `${h.progress!.done} de ${h.progress!.total} lecciones` : h.eyebrow}</span>
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-2 [font-size:18px] font-bold leading-snug text-[#14161f] [overflow-wrap:break-word] hyphens-auto">{h.title}</span>
+          <span className="mt-0.5 block truncate [font-size:15px] text-[#6b7080]">{started ? `${h.progress!.done} de ${h.progress!.total} lecciones` : h.go}</span>
           {started && (
-            <span className="mt-2 block h-1 overflow-hidden rounded-full bg-black/[.08]">
-              <span className="block h-full rounded-full bg-[#0071e3]" style={{ width: `${Math.max(3, pct)}%` }} />
+            <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-[#ececf2]">
+              <span className="block h-full rounded-full bg-[#1fb578]" style={{ width: `${Math.max(4, pct)}%` }} />
             </span>
           )}
         </span>
+        <Go />
       </Link>
-      <Link href={h.href} className="mt-3 flex min-h-[50px] w-full items-center justify-center rounded-full bg-[#0071e3] px-4 text-center font-semibold text-white active:bg-[#0060c2] max-sm:text-[17px]">
-        {h.go}
-      </Link>
-    </section>
+    </>
   );
 }
 

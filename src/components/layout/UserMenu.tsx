@@ -12,10 +12,11 @@ import { FRAMES, type FrameId } from "@/lib/game/game-rules";
 import { canInstall, openInstall, useDevice } from "@/components/layout/InstallApp";
 import { initial } from "@/lib/core/initial";
 import Bola from "@/components/ui/Bola";
+import { ICONS, MENU_TABS, isActive } from "@/components/layout/NavTabs";
 
 const GAME_PATHS = ["/juego", "/album", "/logros", "/tienda"];
 
-export default function UserMenu({ user, frame, studyMode = false }: { user: User; frame?: string | null; studyMode?: boolean }) {
+export default function UserMenu({ user, frame, studyMode = false, dots = [] }: { user: User; frame?: string | null; studyMode?: boolean; dots?: string[] }) {
   const ring = studyMode ? undefined : FRAMES[(frame ?? "") as FrameId]?.ring;
   const router = useRouter();
   const pathname = usePathname();
@@ -44,28 +45,64 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
     });
   }
 
+  // El puntito solo si hay algo nuevo en lo que no está en la barra de abajo (Álbum, Objetivos…)
+  const fresh = !study && MENU_TABS.some((t) => dots.includes(t.href));
+  const face = user.avatar ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={user.avatar} alt="" className="h-full w-full object-cover" />
+  ) : (
+    <span className="grid h-full w-full place-items-center font-medium max-sm:font-extrabold">{initial(user.name)}</span>
+  );
+
   return (
     <div className="relative" ref={ref}>
+      {/* Móvil: tu foto abre una página entera (/yo) con todo, no una ventanita (Pau, 17-12-2026: «en el móvil no tengo
+          casi espacio; deberían venir más pantallas»). En el ordenador, el menú desplegable de siempre.
+          data-tour-more: el recorrido ilumina la que se vea. */}
+      <Link
+        href="/yo"
+        aria-label={fresh ? "Tú: hay novedades" : "Tú"}
+        data-tour-more
+        className="relative block h-11 w-11 rounded-full bg-[#f3d2b3] text-[19px] font-extrabold text-[#5a3418] shadow-[0_0_0_3px_#fff] sm:hidden [&>img]:rounded-full"
+        style={ring ? { padding: 2.5, background: ring } : undefined}
+      >
+        {face}
+        {fresh && <span aria-hidden className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-[#ff6a1a] shadow-[0_0_0_2px_#fff]" />}
+      </Link>
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label="Tu menú"
         aria-expanded={open}
-        className="block h-9 w-9 overflow-hidden rounded-full bg-line [&>img]:rounded-full"
+        data-tour-more
+        className="relative block h-9 w-9 rounded-full bg-line max-sm:hidden [&>img]:rounded-full"
         style={ring ? { padding: 2.5, background: ring } : undefined}
       >
-        {user.avatar ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={user.avatar} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <span className="grid h-full w-full place-items-center font-medium">{initial(user.name)}</span>
-        )}
+        {face}
+        {fresh && <span aria-hidden className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-[#ff7d2e] shadow-[0_0_0_2px_#fff] md:hidden" />}
       </button>
       {open && (
-        <div className="absolute right-0 top-11 z-30 w-56 rounded-2xl max-md:max-h-[calc(100dvh-170px)] max-md:w-[290px] max-md:overflow-y-auto border border-line bg-white text-ink py-2 max-sm:rounded-[22px] max-sm:border-black/[.06] max-sm:py-3 shadow-[0_16px_48px_rgba(0,0,0,.14)]">
+        <div className="absolute right-0 top-11 max-sm:top-[54px] z-30 w-56 rounded-2xl max-md:max-h-[calc(100dvh-170px)] max-md:w-[290px] max-md:overflow-y-auto border border-line bg-white text-ink py-2 max-sm:rounded-[22px] max-sm:border-black/[.06] max-sm:py-3 shadow-[0_16px_48px_rgba(0,0,0,.14)]">
           <div className="px-4 pb-2 text-sm">
             <div className="font-medium">{user.name}</div>
             <div className="truncate text-mute">{user.email}</div>
           </div>
+          {/* Móvil: lo que no cabe en la barra de abajo (antes, «Más») */}
+          {!study && (
+            <div className="mb-1 border-b border-black/[.06] pb-1 md:hidden">
+              {MENU_TABS.map((t) => (
+                <Link
+                  key={t.href}
+                  href={t.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={isActive(t, pathname) ? "page" : undefined}
+                  className={`flex min-h-[52px] items-center gap-3.5 px-4 [font-size:17px] text-ink active:bg-black/[.04] ${isActive(t, pathname) ? "font-semibold" : ""} [&_svg]:text-[#ff7d2e] [&_svg]:[stroke-width:2.1]`}
+                >
+                  {ICONS[t.href]}
+                  {t.label}
+                </Link>
+              ))}
+            </div>
+          )}
           <Link href="/perfil" onClick={() => setOpen(false)} className="block px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page">
             Mi perfil
           </Link>
@@ -74,13 +111,12 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
           </Link>
           {!study && (
             <>
-              {/* En el móvil están en «Más», en la barra de abajo */}
+              {/* En el móvil están arriba, con Álbum, Objetivos, Calendario y Miembros */}
               <Link href="/juego/objetivos/logros" onClick={() => setOpen(false)} className="hidden items-center gap-2.5 px-4 py-1.5 text-[15px] hover:bg-page md:flex">
-                <Bola name="logros" size={22} />
+                <Bola name="o-trofeo" size={22} />
                 Mis logros y racha
               </Link>
-              <Link href="/album" onClick={() => setOpen(false)} className="hidden items-center gap-2.5 px-4 py-1.5 text-[15px] hover:bg-page md:flex">
-                <Bola name="album" size={22} />
+              <Link href="/album" onClick={() => setOpen(false)} className="hidden px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page md:block">
                 Mi álbum de cromos
               </Link>
             </>

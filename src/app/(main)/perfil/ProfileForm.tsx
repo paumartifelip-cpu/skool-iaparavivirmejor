@@ -153,7 +153,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
         <div
           style={mobile && dirty && keyboard ? { bottom: keyboard } : undefined}
           className={`flex items-center gap-4 max-sm:order-2 max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2 ${
-            dirty ? "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(env(safe-area-inset-bottom)+67px)] max-sm:z-20 max-sm:border-t max-sm:border-black/[.06] max-sm:bg-white max-sm:px-4 max-sm:py-2" : ""
+            dirty ? "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(env(safe-area-inset-bottom)+57px)] max-sm:z-20 max-sm:border-t max-sm:border-black/[.06] max-sm:bg-white max-sm:px-4 max-sm:py-2" : ""
           }`}
         >
           <button disabled={pending} className={`${btnPrimary} max-sm:min-h-[50px] max-sm:w-full max-sm:bg-[#0071e3] max-sm:text-[17px]`}>
@@ -162,7 +162,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
           {msg && (
             <span
               role="status"
-              className={`text-[15px] ${msg.ok ? "text-[#16a34a]" : "text-badge"} ${msg.ok ? "max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+80px)] max-sm:z-20 max-sm:rounded-full max-sm:bg-[#15803d] max-sm:py-3 max-sm:text-center max-sm:font-semibold max-sm:text-white" : "max-sm:text-center"}`}
+              className={`text-[15px] ${msg.ok ? "text-[#16a34a]" : "text-badge"} ${msg.ok ? "max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+70px)] max-sm:z-20 max-sm:rounded-full max-sm:bg-[#15803d] max-sm:py-3 max-sm:text-center max-sm:font-semibold max-sm:text-white" : "max-sm:text-center"}`}
             >
               {msg.text}
             </span>

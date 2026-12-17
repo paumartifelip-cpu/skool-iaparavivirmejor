@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { FILA, FILA_ITEM } from "@/components/game/fila";
+import Go from "@/components/ui/Go";
+import SubHead from "@/components/ui/SubHead";
+import { useSub } from "@/components/ui/use-sub";
 import { vmSetSquad } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { KIND_COLOR, KIND_EMOJI, KIND_HINT, KIND_NAME, sentence, TIER_ORDER, TIERS, type AbilityKind, type Tier } from "@/lib/game/vm-rules";
@@ -247,14 +250,20 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
   });
   const dragged = drag ? byId.get(drag.id) ?? null : null;
 
+  // Móvil: arriba tu equipo; la colección, en su propia pantalla (?ver=coleccion) detrás de una fila
+  const [ver, openVer, closeVer] = useSub("ver");
+  const inCol = ver === "coleccion";
+
   const shown = cards
     .filter((c) => (owned === "tengo" ? c.have : owned === "faltan" ? !c.have : true))
     .filter((c) => !kind || c.kind === kind);
 
   return (
     <div className="space-y-10 max-sm:space-y-6">
+      {inCol && <SubHead dark back="Mi equipo" title="Tu colección" sub={`Tienes ${mine.length} de ${cards.length}`} onBack={closeVer} />}
+
       {/* ---------- Tu equipo ---------- */}
-      <section data-tour-spot="pj-equipo" className="rounded-[28px] bg-white/[.045] p-5 ring-1 ring-white/12 max-sm:rounded-none max-sm:bg-transparent max-sm:p-0 max-sm:ring-0 sm:p-7">
+      <section data-tour-spot="pj-equipo" className={`${inCol ? "max-sm:hidden" : ""} rounded-[28px] bg-white/[.045] p-5 ring-1 ring-white/12 max-sm:rounded-none max-sm:bg-transparent max-sm:p-0 max-sm:ring-0 sm:p-7`}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#5eb0ff] max-sm:hidden">Tu equipo</p>
@@ -396,9 +405,22 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
         {msg && <p className="mt-4 text-center text-[14px] text-white/80">{msg}</p>}
       </section>
 
+      {/* Móvil: la colección es otra pantalla */}
+      {!inCol && (
+        <button type="button" onClick={() => openVer("coleccion")} className="flex min-h-[72px] w-full items-center gap-3 rounded-[28px] bg-white/[.08] py-2 pl-5 pr-3.5 text-left active:bg-white/[.12] sm:hidden">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[18px] font-bold leading-snug">Tu colección</span>
+            <span className="block text-[15px] text-white/60">
+              Tienes {mine.length} de {cards.length}
+            </span>
+          </span>
+          <Go />
+        </button>
+      )}
+
       {/* ---------- Tu colección ---------- */}
-      <section data-tour-spot="pj-coleccion">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section data-tour-spot="pj-coleccion" className={inCol ? "" : "max-sm:hidden"}>
+        <div className="flex flex-wrap items-end justify-between gap-3 max-sm:hidden">
           <div>
             <h2 className="text-[24px] font-semibold tracking-[-0.02em] max-sm:!text-[17px] max-sm:font-normal max-sm:tracking-normal">Tu colección</h2>
             <p className="mt-1 text-[14px] text-white/55">
@@ -472,7 +494,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                             <Image src={c.image} alt={c.name} fill sizes="200px" unoptimized loading="lazy" className={`object-cover ${c.have ? "" : "opacity-30 grayscale"}`} style={{ objectPosition: POS }} />
                           )}
                           {on && <span className="absolute left-2 top-2 rounded-full bg-[#30d158] px-2 py-0.5 text-[11px] font-bold text-[#052e16]"><span className="max-sm:hidden">En tu equipo</span><span className="sm:hidden">✓</span></span>}
-                          {!c.have && <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-white/70 max-sm:hidden">{c.exclusive ? "🏆 Temporada" : "Te falta"}</span>}
+                          {!c.have && <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-white/70 max-sm:hidden">{c.exclusive ? "Temporada" : "Te falta"}</span>}
                         </span>
                         <b className={`mt-2 block truncate text-[14px] leading-tight max-sm:!text-[16px] max-sm:font-normal ${c.have ? "" : "text-white/55"}`}>{c.name}</b>
                         <span style={{ color: c.have ? KIND_COLOR[c.kind] : undefined }} className={`block truncate text-[12.5px] max-sm:mt-0.5 max-sm:!text-[14px] ${c.have ? "" : "text-white/40"}`}>

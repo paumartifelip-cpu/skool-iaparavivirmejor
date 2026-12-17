@@ -59,20 +59,27 @@ export default function NotificationBell({ unread }: { unread: number }) {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-10 z-30 w-[360px] max-w-[90vw] max-md:fixed max-md:inset-x-3 max-md:top-[70px] max-md:w-auto max-md:max-w-none rounded-xl border border-line bg-white text-ink shadow-lg">
-          <div className="border-b border-line px-4 py-3 font-bold text-ink">Notificaciones</div>
-          <div className="max-h-[420px] overflow-y-auto">
+        // Móvil: una pantalla entera (hasta la barra de abajo) con «‹» para volver, no una ventanita encima
+        <div className="absolute right-0 top-10 z-30 w-[360px] max-w-[90vw] max-md:fixed max-md:inset-x-3 max-md:top-[70px] max-md:w-auto max-md:max-w-none rounded-xl border border-line bg-white text-ink shadow-lg max-sm:inset-x-0 max-sm:top-0 max-sm:bottom-[calc(env(safe-area-inset-bottom)+57px)] max-sm:flex max-sm:flex-col max-sm:rounded-none max-sm:border-0 max-sm:shadow-none">
+          <div className="border-b border-line px-4 py-3 font-bold text-ink max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:gap-1 max-sm:border-black/[.06] max-sm:py-1 max-sm:pl-1 max-sm:pt-[env(safe-area-inset-top)] max-sm:text-[21px] max-sm:font-semibold">
+            <button type="button" onClick={() => setOpen(false)} aria-label="Volver" className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-[34px] font-light leading-none active:bg-black/[.05] sm:hidden">
+              <span className="-mt-1">‹</span>
+            </button>
+            <span className="max-sm:hidden">Notificaciones</span>
+            <span className="sm:hidden">Avisos</span>
+          </div>
+          <div className="max-h-[420px] overflow-y-auto max-sm:max-h-none max-sm:flex-1 max-sm:overscroll-contain">
             {items === null ? (
               <p className="p-6 text-center text-sm text-mute">Cargando…</p>
             ) : items.length === 0 ? (
-              <p className="p-6 text-center text-sm text-mute">Nada nuevo por aquí. Cuando alguien comente o te dé un Paúnto, lo verás aquí.</p>
+              <p className="p-6 text-center text-sm text-mute max-sm:text-[16px]">Nada nuevo por aquí. Cuando alguien comente o te dé un Paúnto, lo verás aquí.</p>
             ) : (
               items.map((n) => (
                 <Link
                   key={n.id}
                   prefetch={false} href={`/community/${n.post_id}${n.kind === "like_post" ? "" : "#comentarios"}`}
                   onClick={() => setOpen(false)}
-                  className={`flex gap-3 px-4 py-3 text-[14px] leading-snug text-ink hover:bg-page ${n.read ? "" : "bg-[#e8f1fc]"}`}
+                  className={`flex gap-3 px-4 py-3 text-[14px] max-sm:py-3.5 max-sm:[font-size:16px] leading-snug text-ink hover:bg-page ${n.read ? "" : "bg-[#e8f1fc]"}`}
                 >
                   <Avatar user={{ name: n.actor_name, avatar: n.actor_avatar }} size={36} link={false} />
                   <div className="min-w-0">

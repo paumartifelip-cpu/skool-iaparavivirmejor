@@ -13,6 +13,7 @@ export default async function PasosPage() {
       title="Primeros pasos"
       text="El juego se aprende paso a paso. Cada paso te enseña una cosa, te da un premio y abre la siguiente parte del juego."
       emoji="🧭"
+      bola="o-ataque"
       accent="linear-gradient(155deg,#0a84ff,#0051d5)"
       aside={<Figure value={`${o.doneCount}/${o.goals.length}`} label="Pasos hechos" />}
     >

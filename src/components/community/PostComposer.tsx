@@ -60,10 +60,23 @@ export default function PostComposer({
 
   return (
     <>
+      {/* Móvil (maqueta B de Pau): botón oscuro flotante «Escribir», justo encima de la barra de abajo (sin taparla) */}
+      {!post && user && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="fixed bottom-[calc(env(safe-area-inset-bottom)+72px)] right-5 z-20 flex h-14 items-center gap-2 rounded-full bg-[#14161f] pl-5 pr-6 [font-size:18px] font-extrabold text-white shadow-[0_6px_16px_-6px_rgba(0,0,0,.45)] active:bg-black sm:hidden"
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
+          </svg>
+          Escribir
+        </button>
+      )}
       {!post && user && (
         <button
           onClick={() => setOpen(true)}
-          className="group flex w-full items-center gap-4 rounded-[26px] bg-white/85 px-4 py-3.5 text-left max-sm:min-h-[52px] max-sm:gap-3 max-sm:rounded-full max-sm:bg-white max-sm:py-1.5 max-sm:pl-1.5 shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] max-sm:shadow-none ring-1 ring-black/[.04] max-sm:ring-black/[.08] backdrop-blur-xl max-sm:backdrop-blur-none transition hover:shadow-[0_18px_40px_rgba(0,0,0,.09)]"
+          className="group flex max-sm:hidden w-full items-center gap-4 rounded-[26px] bg-white/85 px-4 py-3.5 text-left max-sm:min-h-[52px] max-sm:gap-3 max-sm:rounded-full max-sm:bg-white max-sm:py-1.5 max-sm:pl-1.5 shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] max-sm:shadow-none ring-1 ring-black/[.04] max-sm:ring-black/[.08] backdrop-blur-xl max-sm:backdrop-blur-none transition hover:shadow-[0_18px_40px_rgba(0,0,0,.09)]"
         >
           {/* En el móvil, como un campo de texto (estilo Skool): tu foto y «Escribe algo» en gris */}
           {user.avatar ? (

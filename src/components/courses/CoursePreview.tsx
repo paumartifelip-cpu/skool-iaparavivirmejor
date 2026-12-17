@@ -14,6 +14,7 @@ type Item = Course & { locked: boolean };
 /**
  * Ventana grande de un curso: portada, de qué va y sus bloques.
  * Al pulsar un curso no se entra directamente: primero se ve esto y, si apetece, «Entrar».
+ * En el móvil ocupa la pantalla entera, como una página, con «‹» para volver.
  */
 export default function CoursePreview({ c, onClose }: { c: Item; onClose: () => void }) {
   const [outline, setOutline] = useState<{ id: string; blocks: { title: string; lessons: number; titles: string[] }[] } | null>(null);
@@ -57,11 +58,11 @@ export default function CoursePreview({ c, onClose }: { c: Item; onClose: () => 
       role="dialog"
       aria-modal="true"
       aria-label={c.title}
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3 pt-[5vh] backdrop-blur-md sm:p-6 sm:pt-[6vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3 pt-[5vh] backdrop-blur-md max-sm:overscroll-contain max-sm:bg-white max-sm:p-0 max-sm:backdrop-blur-none sm:p-6 sm:pt-[6vh]"
       onMouseDown={onClose}
     >
       <div
-        className="cr-rise relative w-full max-w-[860px] overflow-hidden rounded-[28px] bg-white shadow-[0_30px_100px_rgba(0,0,0,.3)]"
+        className="cr-rise relative w-full max-w-[860px] overflow-hidden rounded-[28px] bg-white shadow-[0_30px_100px_rgba(0,0,0,.3)] max-sm:min-h-full max-sm:rounded-none max-sm:pb-[env(safe-area-inset-bottom)] max-sm:shadow-none"
         onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Portada */}
@@ -71,13 +72,21 @@ export default function CoursePreview({ c, onClose }: { c: Item; onClose: () => 
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-[22px] leading-none text-ink shadow-md transition hover:scale-105"
+            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-[22px] leading-none text-ink shadow-md transition hover:scale-105 max-sm:hidden"
           >
             ×
           </button>
+          {/* Móvil: es una pantalla entera, no una ventanita; se vuelve con «‹» */}
+          <button
+            onClick={onClose}
+            aria-label="Volver"
+            className="absolute left-3 top-[calc(env(safe-area-inset-top)+10px)] grid h-12 w-12 place-items-center rounded-full bg-white/95 text-[32px] font-light leading-none text-ink shadow-md sm:hidden"
+          >
+            <span className="-mt-1">‹</span>
+          </button>
         </div>
 
-        <div className="-mt-6 px-6 pb-8 sm:px-10">
+        <div className="-mt-6 px-6 pb-8 max-sm:px-5 sm:px-10">
           {c.shelf && <p className="relative text-[13px] font-semibold uppercase tracking-[.16em] text-mute">{c.shelf}</p>}
           <h2 className="relative mt-1 text-[30px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[40px]">{c.title}</h2>
           <p className="mt-2 text-[14px] text-mute">

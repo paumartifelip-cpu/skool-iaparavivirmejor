@@ -336,7 +336,7 @@ export default function LessonQuiz({
         })}
       </div>
       {/* Móvil: al responder, el resultado y «Siguiente» se quedan fijos encima de la barra de abajo */}
-      <div className={feedback || err ? "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(env(safe-area-inset-bottom)+67px)] max-sm:z-20 max-sm:border-t max-sm:border-black/10 max-sm:bg-white max-sm:px-4 max-sm:py-2.5" : "max-sm:hidden"}>
+      <div className={feedback || err ? "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(env(safe-area-inset-bottom)+57px)] max-sm:z-20 max-sm:border-t max-sm:border-black/10 max-sm:bg-white max-sm:px-4 max-sm:py-2.5" : "max-sm:hidden"}>
       {feedback && (
         <div
           className={`mt-4 max-sm:mt-0 max-sm:max-h-[26dvh] max-sm:overflow-y-auto max-sm:py-2 max-sm:leading-snug rounded-xl px-4 py-3 text-[15px] ${feedback.correct ? "bg-[#effaf2] text-[#166534]" : "bg-[#fdf0ee] text-[#9a2b1f]"}`}

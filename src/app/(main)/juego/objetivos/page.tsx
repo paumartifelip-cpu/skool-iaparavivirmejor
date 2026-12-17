@@ -122,7 +122,7 @@ export default async function ObjetivosPage() {
     {
       n: "01",
       icon: "🧭",
-      bola: "inicio",
+      bola: "o-ataque",
       href: "/juego/objetivos/pasos",
       title: "Primeros pasos",
       corto: `${o.doneCount} de ${o.goals.length} hechos`,
@@ -136,7 +136,7 @@ export default async function ObjetivosPage() {
     {
       n: "02",
       icon: "🎯",
-      bola: "objetivos",
+      bola: "o-sobre",
       href: "/juego/objetivos/misiones",
       title: "Misiones de hoy",
       corto: `${o.missionsDone} de ${o.daily.quests.length} hechas`,
@@ -150,7 +150,7 @@ export default async function ObjetivosPage() {
     {
       n: "03",
       icon: "🎁",
-      bola: "cofre",
+      bola: "o-cofre",
       href: "/juego/objetivos/cofre",
       title: "Cofre gratis",
       corto: !o.shopOpen ? cofre.text : o.chest ? <>Listo en <ChestCountdown readyAt={o.chest} serverNow={serverTime()} /></> : "Listo",
@@ -163,7 +163,7 @@ export default async function ObjetivosPage() {
     {
       n: "04",
       icon: "🥚",
-      bola: "huevo",
+      bola: "o-racha",
       href: "/juego/objetivos/racha",
       title: "Racha y huevo",
       corto: `${o.streak.current} ${o.streak.current === 1 ? "día seguido" : "días seguidos"}`,
@@ -176,7 +176,7 @@ export default async function ObjetivosPage() {
     {
       n: "05",
       icon: "🏅",
-      bola: "logros",
+      bola: "o-escudo",
       href: "/juego/objetivos/logros",
       title: "Logros",
       corto: `${o.earned.size} de ${o.achievementsTotal} medallas`,
@@ -189,7 +189,7 @@ export default async function ObjetivosPage() {
     {
       n: "06",
       icon: "🛂",
-      bola: "pasaporte",
+      bola: "o-pauntos",
       href: "/juego/pasaporte",
       title: "Pasaporte",
       corto: o.rank.label,
@@ -202,6 +202,7 @@ export default async function ObjetivosPage() {
     {
       n: "07",
       icon: "🧩",
+      bola: "o-lote",
       href: "/juego/retos",
       title: "Puzles",
       corto: "Cambia tus personajes repetidos",
@@ -213,6 +214,7 @@ export default async function ObjetivosPage() {
     {
       n: "08",
       icon: "🏆",
+      bola: "o-trofeo",
       href: "/juego/temporada",
       title: "Temporada",
       corto: "Gana el equipo con más países",
@@ -228,7 +230,7 @@ export default async function ObjetivosPage() {
       title="Tus objetivos"
       text="Todo lo que puedes desbloquear y ganar en la escuela. Empieza por la siguiente jugada o elige un apartado."
       emoji="🎯"
-      bola="objetivos"
+      bola="b-objetivos"
       accent="linear-gradient(155deg,#0a84ff,#6366f1)"
     >
       <div data-tour-spot="obj-siguiente">

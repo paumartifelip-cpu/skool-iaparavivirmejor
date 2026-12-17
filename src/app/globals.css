@@ -694,3 +694,32 @@ body:has([data-cine]) header [class~="bg-white"] {
 @layer base { a, button, summary, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; } }
 /* Con el teclado abierto queda muy poca pantalla: la barra de abajo se aparta */
 @media (max-width: 639px) and (max-height: 400px) { [data-bottom-tabs] { display: none; } }
+
+/* Móvil: Inicio, Cursos y Comunidad llevan su título grande en dos líneas («Hola, / Carmen») junto a tu inicial,
+   como en la maqueta B de Pau. En esas páginas la cabecera se funde con el fondo gris y no se queda fija. */
+@media (max-width: 639px) {
+  body:has([data-mhead]) { background: #f2f2f6; }
+  body:has([data-mhead]) [data-site-head] { position: static; background: transparent; border-color: transparent; }
+  body:has([data-mhead]) [data-section-name] { display: none; }
+}
+
+/* Juego en el móvil (maqueta B · Switch): debajo del globo, una píldora blanca «− +» bien visible.
+   Los botones son los del globo (VmGlobe); aquí solo cambia cómo se ven y dónde van. */
+.vm-phone-map div:has(> button[aria-label="Acercar"]) {
+  left: 50%; right: auto; bottom: 8px; transform: translateX(-50%);
+  flex-direction: row-reverse; gap: 0; overflow: hidden; border-radius: 28px; background: #fff;
+}
+.vm-phone-map button:is([aria-label="Acercar"], [aria-label="Alejar"]) {
+  width: 80px; height: 54px; border-radius: 0; background: #fff; color: #0b1433; font-size: 32px; font-weight: 500;
+  box-shadow: none; transform: none; scale: none;
+}
+.vm-phone-map button[aria-label="Alejar"] { border-right: 1px solid #d5d8e2; }
+
+/* Juego en el móvil: la cabecera de la escuela se funde con el fondo oscuro y no repite «Juego»
+   (el título grande de cada pantalla ya lo dice). Solo quedan lupa, campana y tu inicial, en blanco. */
+@media (max-width: 639px) {
+  body:has(.game-dark) [data-site-head] { background: #070a17 !important; border-color: transparent !important; }
+  body:has(.game-dark) [data-site-head] [data-section-name] { display: none; }
+  body:has(.game-dark) [data-site-head] :is(a, button) { color: rgba(255, 255, 255, .85); }
+  body:has(.game-dark) [data-site-head] :is(a, button):hover { background-color: rgba(255, 255, 255, .08); }
+}

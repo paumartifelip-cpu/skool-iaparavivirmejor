@@ -5,6 +5,7 @@ import ObjPage, { BlockTitle, Card, INK, INK2, LINE, MUTE } from "@/components/g
 import FreeChest from "@/components/rewards/coins/FreeChest";
 import { objetivosOf } from "@/lib/game/objetivos-data";
 import { CHEST_PRIZES, chestHours, serverTime } from "@/lib/rewards/coins";
+import Bola from "@/components/ui/Bola";
 
 export const metadata = { title: "Cofre gratis" };
 
@@ -18,7 +19,7 @@ export default async function CofrePage() {
       title="Cofre gratis"
       text={`Cada ${hours} horas tienes un cofre gratis. Ábrelo y te llevas monedas, un ataque extra para hoy, un protector de racha o, con suerte, un sobre.`}
       emoji="🎁"
-      bola="cofre"
+      bola="o-cofre"
       accent="linear-gradient(155deg,#f59e0b,#b45309)"
     >
       {o.shopOpen ? (
@@ -27,9 +28,7 @@ export default async function CofrePage() {
         <>
         {/* Móvil: qué hay que hacer para abrirlo y un botón que lleva allí */}
         <Card className="p-5 text-center sm:hidden">
-          <p className="text-[64px] leading-none opacity-60 grayscale" aria-hidden>
-            🎁
-          </p>
+          <Bola name="o-cofre" size={72} className="mx-auto block opacity-60 grayscale" />
           <p className="mt-3 text-[24px] font-bold leading-tight" style={{ color: INK }}>
             Aún está cerrado
           </p>

@@ -23,6 +23,7 @@ const NAMES: [string, string][] = [
   ["/settings", "Ajustes"],
   ["/search", "Buscar"],
   ["/about", "La escuela"],
+  ["/yo", "Tú"],
 ];
 
 /**
@@ -32,5 +33,5 @@ const NAMES: [string, string][] = [
 export default function SectionName({ fallback }: { fallback: string }) {
   const pathname = usePathname();
   const name = NAMES.find(([p]) => pathname === p || pathname.startsWith(p + "/"))?.[1] ?? fallback;
-  return <span className="truncate text-[21px] font-semibold leading-none tracking-[-0.02em] sm:hidden">{name}</span>;
+  return <span data-section-name className="truncate text-[21px] font-semibold leading-none tracking-[-0.02em] sm:hidden">{name}</span>;
 }

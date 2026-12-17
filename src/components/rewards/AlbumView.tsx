@@ -160,7 +160,7 @@ export default function AlbumView({
         </div>
         {isAdmin && (
           <Link href="/album/gestionar" className="max-sm:flex max-sm:min-h-12 max-sm:items-center rounded-full bg-ink/[.06] px-4 py-2 text-[14px] font-medium hover:bg-ink/10">
-            ⚙️ Cromos especiales
+            Cromos especiales
           </Link>
         )}
       </section>
@@ -252,7 +252,7 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
       <div className="relative flex min-h-[420px] flex-col-reverse items-center gap-8 p-8 max-sm:min-h-0 max-sm:flex-row-reverse max-sm:items-start max-sm:gap-4 max-sm:p-4 sm:p-12 md:flex-row">
         <div key={card.id} className="cr-rise min-w-0 flex-1 max-sm:!animate-none">
           <p className="text-[13px] font-semibold uppercase tracking-[.22em] max-sm:hidden" style={{ color }}>
-            📗 Cromo del álbum
+            Cromo del álbum
             {card.number ? ` · Nº ${String(card.number).padStart(2, "0")}` : ""}
           </p>
           <h2 className="max-sm:mt-0 max-sm:!text-[20px] max-sm:!font-medium max-sm:!leading-tight mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{got ? card.name : <><span className="max-sm:hidden">Cromo por descubrir</span><span className="sm:hidden">Tu próximo cromo</span></>}</h2>
@@ -346,7 +346,7 @@ function CardModal({
         <div className="flex flex-col gap-4 max-sm:gap-3">
           <div>
             <span className="inline-block rounded-full bg-page px-3 py-1 text-sm font-bold ring-1 ring-line max-sm:hidden">
-              📗 Cromo del álbum
+              Cromo del álbum
             </span>
             <p className="mt-3 text-ink-2 max-sm:mt-0">
               {card.course_title ? (
@@ -391,7 +391,7 @@ function CardModal({
                       href={`/certificado/${card.unlocked_id}`}
                       className={`${btnPrimary} text-center max-sm:flex max-sm:min-h-12 max-sm:items-center max-sm:justify-center`}
                     >
-                      🎓 Ver mi certificado
+                      Ver mi certificado
                     </Link>
                   )}
                 </>
@@ -438,7 +438,7 @@ function AbilityBox({ card }: { card: AlbumItem; isMe: boolean }) {
   const base = albumCoins(card.total);
   return (
     <div className="rounded-xl border border-dashed border-[#e2b54a] bg-[#fffbeb] p-4 max-sm:border-0 max-sm:bg-transparent max-sm:p-0">
-      <p className="text-[13px] font-bold uppercase tracking-wider text-[#b8740b] max-sm:normal-case max-sm:tracking-normal"><Bola name="monedas" size={22} className="-my-1 mr-1 align-middle" />Da {base} {base === 1 ? "moneda" : "monedas"} al día</p>
+      <p className="text-[13px] font-bold uppercase tracking-wider text-[#b8740b] max-sm:normal-case max-sm:tracking-normal"><Bola name="o-monedas" size={22} className="-my-1 mr-1 align-middle" />Da {base} {base === 1 ? "moneda" : "monedas"} al día</p>
       {!card.unlocked_id && <p className="mt-1 text-[15px] text-ink-2 max-sm:hidden">Termina todas las lecciones del curso (las que tienen test, aprobándolo) y es tuyo.</p>}
     </div>
   );

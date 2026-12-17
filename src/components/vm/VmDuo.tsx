@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { vmDuoAnswer, vmDuoInvite, vmDuoLeave } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
+import Bola from "@/components/ui/Bola";
 
 type State =
   | { kind: "activa"; with: string; days: number; me: boolean; them: boolean }
@@ -33,7 +34,7 @@ export default function VmDuo({ state, mates }: { state: State; mates: { id: str
       <div className="mt-3 flex flex-wrap items-center gap-3 text-[16px]">
         {state.kind === "activa" && (
           <>
-            <span className="text-[28px] font-light tabular-nums">🔥 {state.days}</span>
+            <span className="flex items-center gap-1 text-[28px] font-light tabular-nums"><Bola name="o-racha" size={30} /> {state.days}</span>
             <span className="text-white/75">
               {state.days === 1 ? "día" : "días seguidos"} con {state.with}.{" "}
               {state.me && state.them ? "Hoy ya habéis jugado los dos." : !state.me ? "Hoy te falta jugar a ti." : `Hoy le falta jugar a ${state.with}.`}

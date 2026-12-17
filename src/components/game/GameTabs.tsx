@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import Bola from "@/components/ui/Bola";
+import GameCapsule from "./GameCapsule";
 import { TEAMS, type TeamId } from "@/lib/game/vm-rules";
 
 /** Las 3 secciones del juego (Objetivos vive en su propia pestaña arriba). */
@@ -59,12 +60,56 @@ function ObjetivosMenu({ path }: { path: string }) {
   );
 }
 
+/** Móvil: título grande de cada pantalla del juego y a dónde lleva «‹». `null` = la pantalla ya trae su propio título (Objetivos, Cómo se juega…). */
+function phoneScreen(path: string): { back: { href: string; name: string } | null; kicker?: string; title: string | null } {
+  const juego = { href: "/juego", name: "Juego" };
+  if (path === "/juego") return { back: null, title: "Juego" };
+  if (path === "/juego/tienda") return { back: juego, kicker: "Una oferta cada día", title: "Tienda" };
+  if (path === "/juego/personajes") return { back: juego, kicker: "Tus personajes", title: "Mi equipo" };
+  // Objetivos y sus partes traen su propio título grande (ObjPage, en claro)
+  if (path === "/juego/objetivos") return { back: juego, title: null };
+  if (isObjetivos(path)) return { back: { href: "/juego/objetivos", name: "Objetivos" }, title: null };
+  return { back: juego, title: null };
+}
+
+/** Móvil (maqueta B · Switch): «‹ Juego», el título grande de la pantalla y la cápsula de racha, monedas y Paúntos. */
+function PhoneHeader({ path, team, coins, streak, xp }: { path: string; team: TeamId | null; coins: number; streak: number; xp: number }) {
+  const s = phoneScreen(path);
+  const capsule = <GameCapsule streak={streak} coins={coins} xp={xp} />;
+  return (
+    <header className="mb-5 sm:hidden">
+      {s.back ? (
+        <div className="flex items-center justify-between gap-3">
+          <Link href={s.back.href} aria-label={`Volver a ${s.back.name}`} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[26px] font-semibold leading-none" style={{ background: "#fff", color: "#14161f" }}>
+            <span aria-hidden className="-mt-0.5">‹</span>
+          </Link>
+          {capsule}
+        </div>
+      ) : (
+        <p className="text-[19px] font-medium text-white/65">{team ? `Equipo ${TEAMS[team].name}` : "La vuelta al mundo"}</p>
+      )}
+      {(s.kicker || s.title) && (
+        <div className={s.back ? "mt-5" : ""}>
+          {s.back && s.kicker && <p className="text-[19px] font-medium text-white/65">{s.kicker}</p>}
+          {s.title && <h1 className="text-[34px] font-extrabold leading-[1.15] tracking-[-0.02em]">{s.title}</h1>}
+        </div>
+      )}
+      {!s.back && <div className="mt-3">{capsule}</div>}
+    </header>
+  );
+}
+
 export default function GameTabs({ team, coins, streak, xp, claimable }: { team: TeamId | null; coins: number; streak: number; xp: number; claimable: boolean }) {
   const path = usePathname();
   const current = sectionOf(path);
+  // En plena batalla (hay reloj), el móvil deja toda la pantalla para la pregunta y sus cuatro respuestas
+  const battle = /^\/juego\/(ataque|defender)\//.test(path);
+  const phone = !battle && <PhoneHeader path={path} team={team} coins={coins} streak={streak} xp={xp} />;
   if (current === "objetivos") {
     return (
-      <header className="mb-6 max-sm:mb-4">
+      <>
+      {phone}
+      <header className="mb-6 max-sm:mb-4 max-sm:hidden">
         {/* En el móvil, las partes están en la lista del Resumen: aquí solo hace falta volver */}
         {path !== "/juego/objetivos" && (
           <Link href="/juego/objetivos" className="-ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-[16px] font-normal text-white/75 sm:hidden">
@@ -73,12 +118,13 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         )}
         <ObjetivosMenu path={path} />
       </header>
+      </>
     );
   }
-  // En plena batalla (hay reloj), el móvil deja toda la pantalla para la pregunta y sus cuatro respuestas
-  const battle = /^\/juego\/(ataque|defender)\//.test(path);
   return (
-    <header className={`${battle ? "max-sm:hidden" : ""} mb-6 max-sm:mb-4 flex flex-wrap items-center justify-between gap-4 max-sm:gap-1`}>
+    <>
+    {phone}
+    <header className={`max-sm:hidden mb-6 max-sm:mb-4 flex flex-wrap items-center justify-between gap-4 max-sm:gap-1`}>
       <nav data-tour-spot="juego-menu" className="flex max-w-full items-center gap-1 max-sm:w-full max-sm:gap-0.5 max-sm:bg-white/[.07] max-sm:ring-0 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10 [scrollbar-width:none]" aria-label="Juego">
         {TABS.map((t) => (
           <Link
@@ -115,7 +161,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
           title={streak ? `Racha de ${streak} ${streak === 1 ? "día" : "días"} seguidos` : "Haz una lección o juega cada día para empezar una racha"}
           className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-10 max-sm:gap-1 max-sm:px-2 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10 max-sm:bg-transparent max-sm:ring-0 max-sm:!text-[15px]"
         >
-          <Bola name="racha" size={22} className={`-my-1 max-sm:!h-[20px] max-sm:!w-[20px] ${streak ? "" : "opacity-50 grayscale"}`} /> {streak}
+          <Bola name="o-racha" size={22} className={`-my-1 max-sm:!h-[20px] max-sm:!w-[20px] ${streak ? "" : "opacity-50 grayscale"}`} /> {streak}
           <span className="sr-only">días de racha</span>
         </Link>
         <Link
@@ -123,7 +169,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
           title="Tus Paúntos: suben con cada lección, partida y día que entras"
           className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-10 max-sm:gap-1 max-sm:px-2 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10 max-sm:bg-transparent max-sm:ring-0 max-sm:!text-[15px]"
         >
-          <Bola name="pauntos" size={22} className="-my-1 max-sm:!h-[20px] max-sm:!w-[20px]" /> {xp.toLocaleString("es-ES")}
+          <Bola name="o-pauntos" size={22} className="-my-1 max-sm:!h-[20px] max-sm:!w-[20px]" /> {xp.toLocaleString("es-ES")}
           <span className="text-white/60 max-sm:sr-only">Paúntos</span>
         </Link>
         <Link
@@ -131,10 +177,11 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
           title="Tus monedas: gástalas en la tienda"
           className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-10 max-sm:gap-1 max-sm:px-2 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10 max-sm:bg-transparent max-sm:ring-0 max-sm:!text-[15px]"
         >
-          <Bola name="monedas" size={22} className="-my-1 max-sm:!h-[20px] max-sm:!w-[20px]" /> {coins.toLocaleString("es-ES")}
+          <Bola name="o-monedas" size={22} className="-my-1 max-sm:!h-[20px] max-sm:!w-[20px]" /> {coins.toLocaleString("es-ES")}
           <span className="sr-only">monedas</span>
         </Link>
       </div>
     </header>
+    </>
   );
 }

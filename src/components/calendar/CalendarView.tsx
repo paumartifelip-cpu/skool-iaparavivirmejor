@@ -155,7 +155,7 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
         </>
       ) : (
         <section className="rounded-[32px] bg-white p-12 max-sm:p-6 text-center shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5">
-          <Bola name="calendario" size={112} className="mx-auto max-sm:!h-20 max-sm:!w-20" />
+          <Bola name="b-calendario" size={112} className="mx-auto max-sm:!h-20 max-sm:!w-20" />
           <p className="mt-2 text-[22px] font-bold">No hay próximos eventos</p>
           <p className="mt-1 text-mute">Cuando se programe la próxima clase o directo, aparecerá aquí. Abajo ves los que ya pasaron.</p>
         </section>
@@ -421,7 +421,7 @@ function EventDetail({ o, isAdmin, onClose, onEdit }: { o: Occ; isAdmin: boolean
     return { live: !ended && now >= o.start.getTime() - 15 * 60e3, ended };
   });
   return (
-    <Modal title={o.ev.title} onClose={onClose}>
+    <Modal title={o.ev.title} onClose={onClose} pantalla>
       <div className="max-sm:flex max-sm:flex-col">
       <Cover src={o.ev.cover} title={o.ev.title} size="md" className="-mt-1 mb-4 max-sm:hidden aspect-[16/9] w-full rounded-lg" />
       <div className="space-y-1 text-[15px] max-sm:text-[18px] max-sm:font-semibold">

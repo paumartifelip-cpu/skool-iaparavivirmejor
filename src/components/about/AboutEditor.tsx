@@ -18,7 +18,7 @@ export default function AboutEditor({ c }: { c: Community }) {
         ✎ Editar página
       </button>
       {open && (
-        <Modal title="Editar «Acerca de»" onClose={() => setOpen(false)} wide>
+        <Modal title="Editar «Acerca de»" onClose={() => setOpen(false)} wide pantalla>
           <form
             action={(f) =>
               start(async () => {

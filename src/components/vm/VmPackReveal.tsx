@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fireworks, haptic, sounds } from "@/lib/core/fx";
 import { TIERS, type Tier } from "@/lib/game/vm-rules";
+import Bola from "@/components/ui/Bola";
 
 export type Drop = {
   tier: Tier;
@@ -121,7 +122,7 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
             {/* Dorso */}
             <div className="vm-face grid place-items-center bg-[linear-gradient(150deg,#1a2347,#0a0f1f_60%,#22104a)] ring-1 ring-white/15" style={{ boxShadow: `0 0 60px -10px ${color}` }}>
               <div className="absolute inset-3 rounded-[20px] border border-white/10" />
-              <div className="grid h-24 w-24 place-items-center rounded-full border border-white/25 text-[44px]">🌍</div>
+              <div className="grid h-24 w-24 place-items-center rounded-full border border-white/25"><Bola name="o-sobre" size={64} /></div>
               <span className="absolute bottom-6 text-[11px] font-medium uppercase tracking-[.3em] text-white/40">La vuelta al mundo</span>
             </div>
             {/* Cara */}
@@ -138,7 +139,7 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
                       +<Coin size={20} /> {drop.coins}
                     </>
                   ) : (
-                    <>🧩 +1 repetida para Puzles</>
+                    <>+1 repetida para Puzles</>
                   )}
                 </span>
               )}

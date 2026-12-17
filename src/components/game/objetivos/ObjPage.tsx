@@ -48,7 +48,7 @@ export default function ObjPage({
       <div className="mx-auto max-w-[1080px] px-5 pb-20 pt-8 max-sm:px-4 max-sm:pb-28 max-sm:pt-4">
         {/* En el móvil, sin portada ni introducción: el título y directo a lo que hay que hacer */}
         <div className="flex min-h-12 items-center gap-3 sm:hidden">
-          <h1 className="min-w-0 flex-1 text-[26px] !font-normal leading-[1.1] tracking-[-0.01em]" style={{ color: INK }}>
+          <h1 className="min-w-0 flex-1 text-[34px] font-extrabold leading-[1.15] tracking-[-0.02em]" style={{ color: INK }}>
             {title}
           </h1>
           {aside}

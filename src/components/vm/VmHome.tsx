@@ -1,8 +1,11 @@
 "use client";
 
 import Bola from "@/components/ui/Bola";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
+import GameCapsule from "@/components/game/GameCapsule";
+import { BLOQUE, OBJ } from "@/components/game/objetos";
 import { createPortal } from "react-dom";
 import VmGlobe, { type GlobeCountry } from "./VmGlobe";
 import { vmAttack } from "@/lib/core/client-actions";
@@ -30,6 +33,32 @@ export type Almost = {
 /** El «Jugar» de «Tu siguiente paso», en el móvil: elige un país por ti (si lo suyo es retar, uno de otro equipo). */
 export const PICK_EVENT = "vm:elige";
 
+/** Lo que el móvil enseña en la portada (maqueta B · Switch): la cápsula de datos y el reto de ahora. */
+export type PhoneHome = {
+  streak: number;
+  coins: number;
+  xp: number;
+  /** Preguntas que tiene el próximo ataque (el primero, guiado, tiene menos) */
+  questions: number;
+  /** Un país tuyo atacado: va antes que nada */
+  defense: { id: string; title: string; sub: string } | null;
+  /** El país del ataque a medias */
+  playingCountry: string | null;
+  /** Si no hay nada que jugar ahora: «Tu siguiente paso» o el premio por reclamar (una sola tarjeta debajo de los bloques) */
+  extra?: ReactNode;
+  /** Hay un premio por reclamar: el bloque Objetivos lleva un puntito */
+  prize?: boolean;
+};
+
+const noop = () => () => {};
+/** Bloques de la portada del móvil: color liso, bolita arriba a la derecha y la palabra abajo a la izquierda. */
+const BLOCKS = [
+  { id: "mapa", name: "Mapa", bg: "#2f7bff", ink: "#fff", icon: BLOQUE.mapa, href: null },
+  { id: "equipo", name: "Mi equipo", bg: "#7b5cfa", ink: "#fff", icon: BLOQUE.equipo, href: "/juego/personajes" },
+  { id: "tienda", name: "Tienda", bg: "#ff6b5e", ink: "#fff", icon: BLOQUE.tienda, href: "/juego/tienda" },
+  { id: "objetivos", name: "Objetivos", bg: "#ffc53d", ink: "#3b2a00", icon: BLOQUE.objetivos, href: "/juego/objetivos" },
+] as const;
+
 /** La portada del juego: el globo, «A punto de caer» y la ficha del país que tocas. */
 export default function VmHome({
   countries,
@@ -45,6 +74,7 @@ export default function VmHome({
   panel,
   panelDot = false,
   start: startAt = null,
+  phone,
 }: {
   countries: GlobeCountry[];
   myTeam: TeamId | null;
@@ -64,6 +94,8 @@ export default function VmHome({
   panelDot?: boolean;
   /** País con el que se abre el mapa */
   start?: string | null;
+  /** Móvil: portada con bloques y el mapa en su propia pantalla */
+  phone?: PhoneHome;
 }) {
   const router = useRouter();
   const mobile = useMobile();
@@ -73,6 +105,12 @@ export default function VmHome({
   const [error, setError] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const [open, setOpen] = useState(false);
+  // Móvil: el mapa es su propia pantalla. Con un país pedido (?pais=UG) se abre directamente en él.
+  const [mapOpen, setMapOpen] = useState(startAt !== null);
+  const pushed = useRef(false);
+  const [below, setBelow] = useState(96);
+  // Ya en el navegador (el globo no se monta durante la hidratación: en el móvil no hace falta en la portada)
+  const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const byId = new Map(countries.map((c) => [c.id, c]));
   const score = TEAM_IDS.map((t) => ({ t, n: countries.filter((x) => x.owner === t).length })).sort((a, b) => b.n - a.n);
   const c = sel ? byId.get(sel) : null;
@@ -83,14 +121,17 @@ export default function VmHome({
     setError(null);
   }
   /** Elegir un país por ti: el que está a punto de caer o el libre más fácil y más cerca de tu capital. */
-  function suggest(rival = false) {
+  function suggestId(rival = false) {
     const ll = (id: string) => PLACE.get(id) ?? [0, 0];
     const home = ll(myTeam ? TEAMS[myTeam].capital : "ES");
     const far = (id: string) => Math.hypot(ll(id)[0] - home[0], ll(id)[1] - home[1]);
     const pick = (list: GlobeCountry[], need: (x: GlobeCountry) => number) => [...list].sort((a, b) => need(a) - need(b) || far(a.id) - far(b.id))[0]?.id;
     const free = countries.filter((x) => !x.owner && !x.capital && PLAYABLE.has(x.id));
     const rivals = canReto ? countries.filter((x) => x.owner && x.owner !== myTeam && !x.capital && !x.shield && PLAYABLE.has(x.id)) : [];
-    const id = (rival ? pick(rivals, (x) => x.defense) : undefined) ?? pick(free, (x) => x.max - x.progress) ?? pick(rivals, (x) => x.defense);
+    return (rival ? pick(rivals, (x) => x.defense) : undefined) ?? pick(free, (x) => x.max - x.progress) ?? pick(rivals, (x) => x.defense);
+  }
+  function suggest(rival = false) {
+    const id = suggestId(rival);
     if (!id) return;
     sounds.pop();
     choose(id);
@@ -98,19 +139,23 @@ export default function VmHome({
   // «Jugar →» de arriba: sin tener que acertar con el dedo en un país pequeño
   const suggestRef = useRef(suggest);
   useEffect(() => {
-    suggestRef.current = suggest;
+    // En el móvil, además, se abre la pantalla del mapa
+    suggestRef.current = (rival = false) => {
+      openMap();
+      suggest(rival);
+    };
   });
   useEffect(() => {
     const on = (e: Event) => suggestRef.current((e as CustomEvent<boolean>).detail);
     window.addEventListener(PICK_EVENT, on);
     return () => window.removeEventListener(PICK_EVENT, on);
   }, []);
-  function attack() {
-    if (!sel) return;
+  function attack(id = sel) {
+    if (!id) return;
     setError(null);
     start(async () => {
       try {
-        const r = await vmAttack(sel);
+        const r = await vmAttack(id);
         sounds.pop();
         router.push(`/juego/ataque/${r.id}`);
       } catch (e) {
@@ -119,6 +164,60 @@ export default function VmHome({
       }
     });
   }
+
+  // Móvil: abrir y cerrar el mapa. Se apunta en el historial (#mapa) para que «atrás» del teléfono lo cierre.
+  function openMap() {
+    if (mapOpen) return;
+    setMapOpen(true);
+    if (location.hash !== "#mapa") {
+      history.pushState(null, "", "#mapa");
+      pushed.current = true;
+    }
+  }
+  function closeMap() {
+    setSel(null);
+    setOpen(false);
+    if (pushed.current) {
+      pushed.current = false;
+      history.back();
+      return;
+    }
+    setMapOpen(false);
+    history.replaceState(null, "", location.pathname);
+  }
+  useEffect(() => {
+    // Desde otra pantalla con /juego#mapa («Jugar» de Tu siguiente paso): el mapa abierto
+    const t = setTimeout(() => location.hash === "#mapa" && setMapOpen(true));
+    const pop = () => {
+      const on = location.hash === "#mapa";
+      if (!on) pushed.current = false;
+      setMapOpen(on || new URLSearchParams(location.search).has("pais"));
+      if (!on) setSel(null);
+    };
+    window.addEventListener("popstate", pop);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("popstate", pop);
+    };
+  }, []);
+  // Con el mapa abierto: la página de debajo quieta y el hueco justo de la barra de abajo
+  useEffect(() => {
+    if (!mobile || !mapOpen) return;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    const fit = () => {
+      const tabs = document.querySelector<HTMLElement>("[data-bottom-tabs]");
+      const r = tabs && getComputedStyle(tabs).display !== "none" ? tabs.getBoundingClientRect() : null;
+      setBelow(r && r.height ? Math.max(0, window.innerHeight - r.top) : 0);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => {
+      html.style.overflow = prev;
+      window.removeEventListener("resize", fit);
+    };
+  }, [mobile, mapOpen]);
 
   // Pantalla completa: la página de debajo no se mueve y Esc sale
   useEffect(() => {
@@ -142,7 +241,7 @@ export default function VmHome({
     else if (c.owner && c.owner === myTeam) status = `Es de tu equipo. Para quitároslo, otro equipo tendría que ganar aquí ${wins(c.defense)}. Cada lección que hacéis lo hace más difícil.`;
     else if (c.owner) {
       status = `Es del equipo ${TEAMS[c.owner].name}. Para quitárselo, tu equipo tiene que ganar aquí ${wins(c.defense)}.`;
-      if (c.shield) status += " 🛡️ Ahora tiene escudo: espera unas horas para retarlo.";
+      if (c.shield) status += " Ahora tiene escudo: espera unas horas para retarlo.";
       else if (canReto) action = "attack";
       else if (myTeam) status += " Podrás retarlo cuando se abra en tus Primeros pasos.";
     } else {
@@ -162,7 +261,7 @@ export default function VmHome({
     const times = (n: number) => (n === 1 ? "1 vez" : `${n} veces`);
     if (c.capital) short = `Es la capital del equipo ${TEAMS[c.owner!].name}: no se puede atacar.`;
     else if (c.owner && c.owner === myTeam) short = "¡Ya es de tu equipo! Elige otro.";
-    else if (c.owner && c.shield) short = "Ahora tiene escudo 🛡️. Elige otro.";
+    else if (c.owner && c.shield) short = "Ahora tiene escudo. Elige otro.";
     else if (c.owner) short = `Es del equipo ${TEAMS[c.owner].name}. ${canReto ? `Gana aquí ${times(c.defense)} y es vuestro.` : "Todavía no puedes retarlo: elige uno gris."}`;
     else if (c.progress) short = left === 1 ? "¡Gana 1 vez más y es vuestro!" : `Gana ${times(left)} más y es vuestro.`;
     else if (c.max === 1) short = "Está libre. ¡Gana aquí y es vuestro!";
@@ -223,7 +322,7 @@ export default function VmHome({
                   <div>
                     <p className="text-[13px] text-white/50">
                       {TIER_NAME[TIER.get(c.id) ?? 1]}
-                      {HOME.has(c.id) && <span className="ml-2 rounded-full bg-[#ffd60a]/15 px-2 py-0.5 text-[11.5px] font-semibold text-[#ffd60a]"><Bola name="defender" size={16} className="-my-1 mr-1 align-middle" />Defensa ×{HOME_X}</span>}
+                      {HOME.has(c.id) && <span className="ml-2 rounded-full bg-[#ffd60a]/15 px-2 py-0.5 text-[11.5px] font-semibold text-[#ffd60a]"><Bola name="o-escudo" size={16} className="-my-1 mr-1 align-middle" />Defensa ×{HOME_X}</span>}
                     </p>
                     <h2 className="mt-0.5 text-[24px] font-semibold tracking-[-0.02em]">
                       {flag(c.id)} {NAMES.get(c.id)}
@@ -254,10 +353,10 @@ export default function VmHome({
                   <button
                     type="button"
                     disabled={pending}
-                    onClick={attack}
+                    onClick={() => attack()}
                     className="mt-4 flex w-full items-center justify-center gap-2 rounded-full vm-white py-3.5 text-[16px] font-semibold transition hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(255,255,255,.35)] disabled:opacity-60"
                   >
-                    <Bola name="batalla" size={26} className="-my-2" />
+                    <Bola name="o-ataque" size={26} className="-my-2" />
                     {pending ? "Preparando…" : c.owner ? "Retar" : "Atacar"}
                   </button>
                 )}
@@ -282,7 +381,7 @@ export default function VmHome({
       {admin && <p className="mt-2 text-[15px] text-white/70">Los administradores miran, pero no atacan.</p>}
       {error && <p className="mt-2 text-[16px] text-[#ff8a80]">{error}</p>}
       {action === "attack" ? (
-        <button type="button" disabled={pending} onClick={attack} className="vm-white mt-4 min-h-[52px] w-full rounded-full text-[17px] font-semibold disabled:opacity-60">
+        <button type="button" disabled={pending} onClick={() => attack()} className="vm-white mt-4 min-h-[52px] w-full rounded-full text-[17px] font-semibold disabled:opacity-60">
           {pending ? "Preparando…" : c.owner ? "Retar" : "Atacar"}
         </button>
       ) : playing && why ? (
@@ -297,13 +396,181 @@ export default function VmHome({
     </div>
   );
 
+  // ---------- Móvil (maqueta B · Switch): portada con 4 bloques y el mapa en su propia pantalla ----------
+  const suggested = myTeam && canAttack ? suggestId() : undefined;
+  const sc = suggested ? byId.get(suggested) : undefined;
+  const btn = "flex h-[54px] shrink-0 items-center justify-center rounded-full px-[18px] text-[18px] font-extrabold text-white disabled:opacity-60";
+  const blue = { background: "#2f7bff" };
+  // El reto de ahora: defender va antes que nada; luego el ataque a medias; luego el país que te sugerimos
+  let mission: { icon: (typeof OBJ)[keyof typeof OBJ]; title: string; sub: string; action: ReactNode } | null = null;
+  if (phone?.defense)
+    mission = {
+      icon: OBJ.escudo,
+      title: phone.defense.title,
+      sub: phone.defense.sub,
+      action: (
+        <Link href={`/juego/defender/${phone.defense.id}`} className={btn} style={blue}>
+          Defender
+        </Link>
+      ),
+    };
+  else if (playing)
+    mission = {
+      icon: OBJ.ataque,
+      title: phone?.playingCountry ? `${flag(phone.playingCountry)} ${NAMES.get(phone.playingCountry) ?? ""}` : "Tu ataque",
+      sub: "Lo tienes a medias",
+      action: (
+        <Link href={`/juego/ataque/${playing}`} className={btn} style={blue}>
+          Seguir
+        </Link>
+      ),
+    };
+  else if (sc)
+    mission = {
+      icon: OBJ.ataque,
+      title: `${sc.owner ? "Reta" : "Conquista"} ${NAMES.get(sc.id) ?? ""}`,
+      sub: `${phone?.questions ?? 5} preguntas`,
+      action: (
+        <button type="button" disabled={pending} onClick={() => attack(sc.id)} className={btn} style={blue}>
+          {pending ? "…" : sc.owner ? "Retar" : "Atacar"}
+        </button>
+      ),
+    };
+  // Hay algo que jugar ahora (defender, seguir o atacar): esa es la tarjeta de la portada
+  const playable = !!mission;
+  if (!mission && myTeam && !admin)
+    mission = {
+      icon: OBJ.trofeo,
+      title: attacksLeft <= 0 ? "Hoy ya has jugado" : "Mira el mapa",
+      sub: attacksLeft <= 0 ? "Mañana, más ataques" : "Toca un país",
+      action: null,
+    };
+  const missionCard = mission && (
+    <div className="flex items-center gap-2 rounded-[28px] py-3 pl-2.5 pr-3" style={{ background: "#fff", color: "#14161f" }}>
+      <Bola name={mission.icon} size={56} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[18px] font-bold leading-tight">{mission.title}</p>
+        <p className="truncate text-[15px] leading-snug max-sm:!text-[15px]" style={{ color: "#6b7080" }}>
+          {mission.sub}
+        </p>
+      </div>
+      {mission.action}
+    </div>
+  );
+  const phoneError = error && !c && <p className="rounded-[20px] px-4 py-3 text-[16px] text-[#ff8a80]" style={{ background: "rgba(255,69,58,.12)" }}>{error}</p>;
+
+  const phoneHome = phone && (
+    <div className="space-y-3 sm:hidden">
+      <nav data-tour-spot="juego-menu" aria-label="Juego" className="grid grid-cols-2 gap-3">
+        {BLOCKS.map((b) => {
+          const inner = (
+            <>
+              <span aria-hidden className="absolute -right-[30px] -top-[40px] h-[150px] w-[150px] rounded-full" style={{ background: "rgba(255,255,255,.14)" }} />
+              <Bola
+                name={b.icon}
+                size={116}
+                className={`absolute right-1.5 top-1.5 ${b.id === "equipo" ? "!h-[min(104px,64%)] !w-[min(148px,92%)]" : "!h-[min(116px,72%)] !w-[min(116px,72%)]"}`}
+              />
+              <span className="absolute bottom-4 left-[18px] !text-[22px] font-extrabold leading-none tracking-[-0.01em]">{b.name}</span>
+              {b.id === "objetivos" && phone.prize && (
+                <span role="status" aria-label="Tienes un premio por reclamar" className="absolute left-[18px] top-4 h-3.5 w-3.5 rounded-full ring-[3px] ring-white" style={{ background: "#ff3b30" }} />
+              )}
+            </>
+          );
+          const cls = "relative block h-[clamp(128px,calc((100dvh-420px)/2),170px)] overflow-hidden rounded-[28px] text-left active:opacity-90";
+          const style = { background: b.bg, color: b.ink };
+          return b.href ? (
+            <Link key={b.id} href={b.href} data-tour-sub={b.href} className={cls} style={style}>
+              {inner}
+            </Link>
+          ) : (
+            <button
+              key={b.id}
+              type="button"
+              data-tour-spot="juego-mapa"
+              onClick={() => {
+                sounds.pop();
+                openMap();
+              }}
+              className={cls}
+              style={style}
+            >
+              {inner}
+            </button>
+          );
+        })}
+      </nav>
+      {phoneError}
+      {/* UNA sola tarjeta (Pau: «muy cargado»): defender > ataque a medias > reto > paso o premio */}
+      {playable ? missionCard : (phone.extra ?? missionCard)}
+    </div>
+  );
+
+  const phoneMap = mobile && mapOpen && (
+    <div className="fixed inset-0 z-[25] flex flex-col text-white" style={{ background: "radial-gradient(130% 70% at 50% 0%,#18306b 0%,#0b1433 50%,#060b1f 100%)" }}>
+      <div className="flex items-center justify-between gap-2 px-4 pt-[calc(env(safe-area-inset-top)+12px)]">
+        <button type="button" onClick={closeMap} aria-label="Volver al juego" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[26px] font-semibold leading-none" style={{ background: "#fff", color: "#14161f" }}>
+          <span aria-hidden className="-mt-0.5">‹</span>
+        </button>
+        {phone && <GameCapsule streak={phone.streak} coins={phone.coins} xp={phone.xp} className="min-w-0" />}
+        {panel ? (
+          <button
+            type="button"
+            data-tour-spot="juego-ultimo"
+            onClick={() => {
+              sounds.pop();
+              setOpen((o) => !o);
+            }}
+            aria-expanded={open}
+            aria-label="Lo último"
+            className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full"
+            style={{ background: "rgba(255,255,255,.12)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.16)" }}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            {panelDot && !open && <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-[#ff453a]" />}
+          </button>
+        ) : (
+          <span className="w-11" />
+        )}
+      </div>
+      {/* Marcador: una sola fila pequeña, encima del globo y sin taparlo */}
+      <div data-tour-spot="juego-marcador" className="mt-3 flex justify-center gap-1.5 px-4">
+        {score.map(({ t, n }) => (
+          <span key={t} className="flex h-7 items-center gap-1.5 rounded-full pl-1 pr-2.5 text-[13px] font-semibold" style={{ background: "rgba(255,255,255,.1)", boxShadow: t === myTeam ? "inset 0 0 0 1.5px rgba(255,255,255,.7)" : undefined }}>
+            <span className="grid h-5 min-w-5 place-items-center rounded-full px-1 text-[12px] font-bold tabular-nums" style={{ background: TEAMS[t].color, color: t === "amarillo" ? "#3d2c00" : "#fff" }}>
+              {n}
+            </span>
+            {t === myTeam ? TEAMS[t].name : <span className="sr-only">{TEAMS[t].name}</span>}
+          </span>
+        ))}
+      </div>
+      <div data-tour-spot="juego-mapa" className="vm-phone-map relative min-h-0 flex-1">
+        <VmGlobe countries={countries} myTeam={myTeam} selected={sel} onSelect={choose} focus={focus} lift={!!c} />
+      </div>
+      <div className="px-4 pt-3" style={{ paddingBottom: below + 12 }}>
+        {phoneError}
+        {/* Con un país tocado, su ficha (abajo) ya trae el botón: el reto se aparta */}
+        {c ? null : missionCard ?? (!myTeam && !admin && (
+          <a href="/juego" className="flex min-h-[54px] items-center justify-center rounded-full text-[17px] font-bold" style={{ background: "#fff", color: "#14161f" }}>
+            Recarga para unirte a un equipo
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <>
+      {phoneHome}
+      {phoneMap && createPortal(phoneMap, document.body)}
       {mobile && (news || sheet) && createPortal(open ? news : sheet, document.body)}
       {(() => {
         const map = (
           <>
-            <VmGlobe countries={countries} myTeam={myTeam} selected={sel} onSelect={choose} focus={focus} lift={mobile && !!c} />
+            {hydrated && !mobile && <VmGlobe countries={countries} myTeam={myTeam} selected={sel} onSelect={choose} focus={focus} lift={false} />}
             {/* Arriba a la derecha: tus datos de hoy, Lo último y pantalla completa */}
             <div className="absolute right-3 top-3 z-20 flex items-center gap-2 sm:right-4 sm:top-4">
               {hud && <div className="hidden items-center gap-2 lg:flex">{hud}</div>}
@@ -318,7 +585,11 @@ export default function VmHome({
                   data-tour-spot="juego-ultimo"
                   className={`vm-chip relative max-sm:h-12 max-sm:min-w-12 max-sm:bg-[#24408f]/90 max-sm:backdrop-blur-none ${open ? "vm-white" : ""}`}
                 >
-                  📰<span className="hidden sm:inline"> Lo último</span>
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                  </svg>
+                  <span className="hidden sm:inline">Lo último</span>
                   {panelDot && !open && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#ff453a] shadow-[0_0_10px_#ff453a]" />}
                 </button>
               )}
@@ -371,7 +642,7 @@ export default function VmHome({
             )}
             {!c && (myTeam || admin) && (
               <p className="vm-in vm-white pointer-events-none max-sm:hidden absolute bottom-5 left-4 whitespace-nowrap rounded-full px-5 py-2 text-[14px] font-semibold shadow-[0_10px_30px_-10px_rgba(0,0,0,.5)] sm:left-1/2 sm:-translate-x-1/2" style={{ animationDelay: "1.6s" }}>
-                👆 Toca un país<span className="hidden sm:inline"> para conquistarlo</span>
+                Toca un país<span className="hidden sm:inline"> para conquistarlo</span>
               </p>
             )}
             {!mobile && card}
@@ -380,7 +651,7 @@ export default function VmHome({
         return full ? (
           createPortal(<div className="vm-sky fixed inset-0 z-[150] h-[100dvh] overflow-hidden text-white">{map}</div>, document.body)
         ) : (
-          <section id="mapa" data-tour-spot="juego-mapa" className="vm-sky relative min-h-[240px] flex-1 scroll-mt-4 overflow-hidden rounded-[28px] ring-1 ring-white/15 shadow-[0_40px_120px_-40px_rgba(59,139,255,.55)]">{map}</section>
+          <section id="mapa" data-tour-spot="juego-mapa" className="max-sm:hidden vm-sky relative min-h-[240px] flex-1 scroll-mt-4 overflow-hidden rounded-[28px] ring-1 ring-white/15 shadow-[0_40px_120px_-40px_rgba(59,139,255,.55)]">{map}</section>
         );
       })()}
     </>

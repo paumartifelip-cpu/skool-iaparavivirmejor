@@ -6,17 +6,20 @@ import { createPortal } from "react-dom";
 /**
  * Ventana. En el móvil es una hoja pegada abajo, del alto que queda libre (también con el teclado abierto):
  * el título y la × no se mueven y el contenido se desplaza por dentro.
+ * Con `pantalla`, en el móvil ocupa la pantalla entera, como una página, con «‹» para volver (en el ordenador, igual).
  */
 export default function Modal({
   title,
   onClose,
   children,
   wide,
+  pantalla,
 }: {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
   wide?: boolean;
+  pantalla?: boolean;
 }) {
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -48,18 +51,23 @@ export default function Modal({
   return createPortal(
     <div
       ref={back}
-      className="group/modal fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 p-4 pt-[8vh] backdrop-blur-sm max-sm:bottom-auto max-sm:top-[var(--arriba,0px)] max-sm:h-[var(--alto,100dvh)] max-sm:items-end max-sm:overflow-hidden max-sm:bg-black/45 max-sm:p-0 max-sm:pt-3"
+      className={`group/modal fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 p-4 pt-[8vh] backdrop-blur-sm max-sm:bottom-auto max-sm:top-[var(--arriba,0px)] max-sm:h-[var(--alto,100dvh)] max-sm:items-end max-sm:overflow-hidden max-sm:bg-black/45 max-sm:p-0 max-sm:pt-3 ${pantalla ? "max-sm:!bg-white max-sm:!pt-0" : ""}`}
       onMouseDown={onClose}
     >
       <div
         role="dialog"
         aria-label={title}
-        className={`w-full ${wide ? "max-w-3xl" : "max-w-lg"} rounded-3xl bg-white p-7 shadow-[0_24px_80px_rgba(0,0,0,.18)] max-sm:flex max-sm:max-h-full max-sm:flex-col max-sm:rounded-b-none max-sm:p-0`}
+        className={`w-full ${wide ? "max-w-3xl" : "max-w-lg"} rounded-3xl bg-white p-7 shadow-[0_24px_80px_rgba(0,0,0,.18)] max-sm:flex max-sm:max-h-full max-sm:flex-col max-sm:rounded-b-none max-sm:p-0 ${pantalla ? "max-sm:h-full max-sm:rounded-none max-sm:shadow-none" : ""}`}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="mb-5 flex items-center justify-between max-sm:mb-0 max-sm:shrink-0 max-sm:px-4 max-sm:py-2 max-sm:group-data-[bajo=si]/modal:py-0">
+        <div className={`mb-5 flex items-center justify-between max-sm:mb-0 max-sm:shrink-0 max-sm:px-4 max-sm:py-2 max-sm:group-data-[bajo=si]/modal:py-0 ${pantalla ? "max-sm:justify-start max-sm:gap-1 max-sm:pl-1 max-sm:pt-[calc(env(safe-area-inset-top)+8px)]" : ""}`}>
+          {pantalla && (
+            <button onClick={onClose} aria-label="Volver" className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-[34px] font-light leading-none text-ink active:bg-black/[.05] sm:hidden">
+              <span className="-mt-1">‹</span>
+            </button>
+          )}
           <h2 className="text-[22px] font-semibold max-sm:leading-tight">{title}</h2>
-          <button onClick={onClose} className="ml-3 grid h-10 w-10 max-sm:h-12 max-sm:w-12 max-sm:text-[24px] shrink-0 place-items-center rounded-full bg-black/[.05] text-xl leading-none text-ink-2 hover:bg-black/10" aria-label="Cerrar">
+          <button onClick={onClose} className={`ml-3 grid h-10 w-10 ${pantalla ? "max-sm:hidden" : ""} max-sm:h-12 max-sm:w-12 max-sm:text-[24px] shrink-0 place-items-center rounded-full bg-black/[.05] text-xl leading-none text-ink-2 hover:bg-black/10`} aria-label="Cerrar">
             ×
           </button>
         </div>

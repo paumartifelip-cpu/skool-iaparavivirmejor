@@ -17,8 +17,8 @@ const LOOK: Record<string, { bg: string }> = {
   "🎁": { bg: "#dce8ff" },
   "🛡️": { bg: "#d6f5e0" },
 };
-/** Premios con su bola de pelo (los sobres 🎁 y la bolsa grande 💰 aún no tienen la suya). */
-const PRIZE_BOLA: Record<string, BolaName | undefined> = { "🪙": "monedas", "🛡️": "defender" };
+/** Cada premio con su objeto (sin la bola de pelo). Los especiales (marco, corona) siguen con su dibujo. */
+const PRIZE_BOLA: Record<string, BolaName | undefined> = { "🪙": "o-monedas", "💰": "o-cofre", "🎁": "o-sobre", "✨": "o-sobre-oro", "🛡️": "o-escudo", "🖼️": "o-sobre-oro", "👑": "o-trofeo" };
 const SPECIAL = { bg: "radial-gradient(circle at 50% 60%, #3a3420, #15171c 70%)" };
 
 /**

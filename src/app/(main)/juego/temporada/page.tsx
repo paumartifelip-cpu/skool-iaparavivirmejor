@@ -48,6 +48,7 @@ export default async function TemporadaPage() {
           : `Empieza el ${fmt(SEASON_START)}. Hasta entonces es pretemporada: puedes jugar para practicar, pero ese día el mapa vuelve a empezar de cero (tus personajes, tu pasaporte y tu colección se quedan). Cada temporada dura 13 semanas: gana el equipo con más países al final.`
       }
       emoji="🏆"
+      bola="o-trofeo"
       accent="linear-gradient(155deg,#a855f7,#6d28d9)"
       aside={<Figure value={left} label={n > 0 ? (left === 1 ? "Día para el final" : "Días para el final") : left === 1 ? "Día para empezar" : "Días para empezar"} />}
     >
