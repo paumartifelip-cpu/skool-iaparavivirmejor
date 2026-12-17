@@ -912,3 +912,13 @@ body:has([data-game-claro]) [data-site-head] #head-slot a[aria-label^="Volver"] 
 @keyframes rec-bob { 0% { transform: scale(.6) rotate(-8deg); opacity: 0; } 60% { transform: scale(1.08) rotate(3deg); opacity: 1; } 100% { transform: none; } }
 .rec-bob { animation: rec-bob .55s cubic-bezier(.2,.8,.3,1) both; }
 @media (prefers-reduced-motion: reduce) { .rec-hole, .rec-coach { transition: none; } .rec-card, .rec-bob { animation: none !important; } }
+
+/* ===== Juego en claro, tono azul (Pau, 17-12-2026: «Cómo se juega» en claro, «un poquito diferente del gris claro normal»).
+   La pantalla pone <i data-game-claro="azul">: usa todo lo de «Objetivos en claro» de arriba, pero sobre #eef4fb. ===== */
+html:has([data-game-claro="azul"]), body:has([data-game-claro="azul"]) { background: #eef4fb !important; }
+body:has([data-game-claro="azul"]) .game-dark { background: #eef4fb; --color-page: #eef4fb; --color-ink: #14161f; --color-ink-2: #4a5163; --color-mute: #4a5163; }
+body:has([data-game-claro="azul"]) [data-site-head] { background: #eef4fb !important; }
+@media (min-width: 768px) {
+  body:has([data-pc]):has([data-game-claro="azul"]) [data-site-head] { background: #eef4fb !important; }
+  body:has([data-pc]):has([data-game-claro="azul"]) .desk-side { background: #fff; box-shadow: inset -1px 0 0 rgba(20, 22, 31, .06); }
+}
