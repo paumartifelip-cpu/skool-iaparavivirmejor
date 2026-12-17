@@ -828,3 +828,32 @@ html { background: var(--color-page); }
   /* A todo el ancho del juego y a pantalla entera, como su propia pantalla */
   [data-pc] #mapa { width: calc(100% + 112px); margin-left: -56px; height: calc(100vh - 64px) !important; }
 }
+
+/* ===== Objetivos en claro (Pau, 17-12-2026: «hay tres colores distintos; toda la página del mismo color, clara»).
+   GameTabs pone <i data-game-claro> en Objetivos y sus partes (pasaporte, racha, logros…): fuera la noche del juego,
+   la barra de arriba, la de la izquierda y la cabecera pasan al gris claro de la escuela. Móvil y ordenador. ===== */
+html:has([data-game-claro]), body:has([data-game-claro]) { background: #f2f2f6 !important; }
+body:has([data-game-claro]) .game-dark {
+  background: #f2f2f6; color: #14161f;
+  --color-page: #f2f2f6; --color-ink: #1d1d1f; --color-ink-2: #424245; --color-mute: #86868b; --color-line: #e8e8ed;
+}
+body:has([data-game-claro]) .game-dark > .pointer-events-none { display: none; }
+body:has([data-game-claro]) [data-capsule] { background: #fff !important; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08) !important; color: #14161f; }
+body:has([data-game-claro]) [data-desk-head] .text-white\/60 { color: #6b7080; }
+body:has([data-game-claro]) [data-desk-head] a[aria-label^="Volver"] { background: #14161f !important; color: #fff !important; }
+body:has([data-game-claro]) [data-obj-menu] { background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.07); }
+body:has([data-game-claro]) [data-obj-menu] a { color: #5f6370; }
+body:has([data-game-claro]) [data-obj-menu] a:hover { color: #14161f; }
+body:has([data-game-claro]) [data-obj-menu] a[aria-current] { background: #14161f; color: #fff; }
+body:has([data-game-claro]) [data-site-head] { background: #f2f2f6 !important; border-color: transparent !important; }
+body:has([data-game-claro]) [data-site-head] :is(a, button) { color: #424245; }
+body:has([data-game-claro]) [data-site-head] #head-slot a[aria-label^="Volver"] { background: #14161f !important; color: #fff !important; }
+@media (min-width: 768px) {
+  body:has([data-pc]):has([data-game-claro]) [data-site-head] { background: #f2f2f6 !important; color: #14161f; }
+  body:has([data-pc]):has([data-game-claro]) [data-site-head] .text-ink-2 { color: #424245; }
+  body:has([data-pc]):has([data-game-claro]) .desk-side { background: #f2f2f6; color: #14161f; box-shadow: none; }
+  body:has([data-pc]):has([data-game-claro]) .desk-side-sub { color: #8e8e93; }
+  body:has([data-pc]):has([data-game-claro]) .desk-tab { color: #5f6370; }
+  body:has([data-pc]):has([data-game-claro]) .desk-tab:hover { background: rgba(0,0,0,.04); color: #14161f; }
+  body:has([data-pc]):has([data-game-claro]) .desk-tab-on, body:has([data-pc]):has([data-game-claro]) .desk-tab-on:hover { color: #c2410c; background: #fff1e8; }
+}

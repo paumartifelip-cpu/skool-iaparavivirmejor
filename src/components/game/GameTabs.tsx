@@ -46,7 +46,7 @@ function ObjetivosMenu({ path }: { path: string }) {
     if (el && on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2 });
   }, [path]);
   return (
-    <nav ref={nav} data-tour-spot="obj-menu" className="relative inline-flex max-sm:hidden max-w-full items-center gap-1 overflow-x-auto [scrollbar-width:none] whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10 backdrop-blur-md" aria-label="Objetivos">
+    <nav ref={nav} data-tour-spot="obj-menu" data-obj-menu className="relative inline-flex max-sm:hidden max-w-full items-center gap-1 overflow-x-auto [scrollbar-width:none] whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10 backdrop-blur-md" aria-label="Objetivos">
       {OBJ_MENU.map((m) => (
         <Link
           key={m.href}
@@ -109,7 +109,7 @@ function DeskHeader({ path, team, coins, streak, xp }: { path: string; team: Tea
   const title = s.title ?? (isObjetivos(path) ? "Objetivos" : null);
   if (!title) return null;
   return (
-    <header className="pc-only mb-8 items-end justify-between gap-6">
+    <header data-desk-head className="pc-only mb-8 items-end justify-between gap-6">
       <div className="flex items-end gap-5">
         {s.back && (
           <Link href={s.back.href} aria-label={`Volver a ${s.back.name}`} className="mb-1.5 grid h-12 w-12 shrink-0 place-items-center rounded-full text-[28px] font-semibold leading-none" style={{ background: "#fff", color: "#14161f" }}>
@@ -140,6 +140,9 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
   if (current === "objetivos") {
     return (
       <>
+      {/* Objetivos y sus partes van EN CLARO de arriba abajo (Pau, 17-12-2026: «tres colores distintos; ponla clara»).
+          Esta marca la leen los estilos de globals.css («Objetivos en claro»). */}
+      <i data-game-claro hidden />
       {phone}
       <header className="mb-6 max-sm:mb-4 max-sm:hidden">
         {/* En el móvil, las partes están en la lista del Resumen: aquí solo hace falta volver */}

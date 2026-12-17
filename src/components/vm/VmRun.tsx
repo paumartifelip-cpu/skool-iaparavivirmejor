@@ -202,7 +202,8 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
         : { q: "max-sm:!text-[21px] max-sm:[@media(min-height:640px)]:!text-[26px]", o: "max-sm:!text-[18px] max-sm:min-h-[50px] max-sm:[@media(min-height:640px)]:!text-[21px] max-sm:[@media(min-height:640px)]:min-h-[68px]" };
   const dicho = fb ? (fb.correct ? `¡Bien! +${fb.points}` : fb.late && fb.choice === null ? "Se acabó el tiempo" : "Esa no era") : "";
   return (
-    <div ref={box} className="mx-auto max-w-[760px] scroll-mt-2 sm:py-6">
+    // Móvil girado (pantalla baja y táctil): todo más junto para que la pregunta y las cuatro respuestas quepan sin bajar
+    <div ref={box} className="mx-auto max-w-[760px] scroll-mt-2 sm:py-6 [@media(max-height:500px)_and_(pointer:coarse)]:!py-2">
       <div className="flex items-center justify-between text-[14px] text-white/50 max-sm:text-white/80">
         <span className="flex gap-1.5">
           {Array.from({ length: q.total }, (_, i) => (
@@ -214,7 +215,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
           <span className={dicho ? "max-sm:hidden" : ""}>{q.score + (fb?.points ?? 0)} puntos</span>
         </span>
       </div>
-      <div className="mt-3 h-1 max-sm:mt-2 max-sm:h-2 sm:mt-6 overflow-hidden rounded-full bg-white/10">
+      <div className="mt-3 h-1 max-sm:mt-2 max-sm:h-2 sm:mt-6 [@media(max-height:500px)_and_(pointer:coarse)]:!mt-3 overflow-hidden rounded-full bg-white/10">
         <div className={`h-full rounded-full transition-[width] duration-100 ${pct < 25 ? "bg-[#ff453a]" : "bg-white/95"}`} style={{ width: `${fb ? 0 : pct}%` }} />
       </div>
       {(q.cuts > 0 || q.removed.length > 0 || extra > 0 || q.bonus > 0) && (
@@ -237,14 +238,14 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
         </div>
       )}
       {q.lesson && (
-        <p className="mt-3 text-[13px] text-white/60 max-sm:hidden sm:mt-6">
+        <p className="mt-3 text-[13px] text-white/60 max-sm:hidden sm:mt-6 [@media(max-height:500px)_and_(pointer:coarse)]:!hidden">
           {q.lesson.done ? "De tu lección" : "De una lección que aún no has hecho"} · {q.lesson.title}
         </p>
       )}
-      <h2 key={q.idx} className={`cr-rise mt-2 ${tam.q} max-sm:mt-3 max-sm:!leading-[1.2] text-[26px] sm:mt-3 sm:min-h-[96px] font-semibold leading-tight tracking-[-0.02em] sm:text-[34px]`}>
+      <h2 key={q.idx} className={`cr-rise mt-2 ${tam.q} max-sm:mt-3 max-sm:!leading-[1.2] text-[26px] sm:mt-3 sm:min-h-[96px] font-semibold leading-tight tracking-[-0.02em] sm:text-[34px] [@media(max-height:500px)_and_(pointer:coarse)]:!min-h-0 [@media(max-height:500px)_and_(pointer:coarse)]:!text-[24px]`}>
         {q.question}
       </h2>
-      <div className="mt-4 grid gap-2.5 max-sm:mt-3 max-sm:gap-2 sm:mt-8 sm:grid-cols-2 sm:gap-3">
+      <div className="mt-4 grid gap-2.5 max-sm:mt-3 max-sm:gap-2 sm:mt-8 sm:grid-cols-2 sm:gap-3 [@media(max-height:500px)_and_(pointer:coarse)]:!mt-3 [@media(max-height:500px)_and_(pointer:coarse)]:!gap-2">
         {q.options.map((o, i) => {
           const isRight = fb && i === fb.right;
           const isWrong = fb && fb.choice === i && !fb.correct;
@@ -255,7 +256,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
               type="button"
               disabled={!!fb || gone || picked !== null}
               onClick={() => answer(i)}
-              className={`min-h-[60px] ${tam.o} rounded-[18px] px-4 py-3 max-sm:py-1.5 max-sm:leading-[1.25] max-sm:ring-white/25 sm:min-h-[72px] sm:rounded-[20px] sm:px-5 sm:py-4 text-left text-[17px] font-medium ring-1 transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
+              className={`min-h-[60px] ${tam.o} rounded-[18px] px-4 py-3 max-sm:py-1.5 max-sm:leading-[1.25] max-sm:ring-white/25 sm:min-h-[72px] sm:rounded-[20px] sm:px-5 sm:py-4 [@media(max-height:500px)_and_(pointer:coarse)]:!min-h-[52px] [@media(max-height:500px)_and_(pointer:coarse)]:!py-2 text-left text-[17px] font-medium ring-1 transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
                 isRight
                   ? "bg-[#30d158] text-black ring-[#30d158]"
                   : isWrong
@@ -272,7 +273,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
           );
         })}
       </div>
-      <p className="mt-4 h-6 sm:mt-6 text-center text-[16px] text-white/70 max-sm:hidden">
+      <p className="mt-4 h-6 sm:mt-6 [@media(max-height:500px)_and_(pointer:coarse)]:!mt-1 text-center text-[16px] text-white/70 max-sm:hidden">
         {dicho}
       </p>
     </div>

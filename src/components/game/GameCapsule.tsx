@@ -13,6 +13,7 @@ export default function GameCapsule({ streak, coins, xp, className = "", small =
   const icoCls = small ? "max-[359px]:!h-[21px] max-[359px]:!w-[21px]" : "";
   return (
     <div
+      data-capsule
       className={`inline-flex shrink-0 items-center rounded-full pl-1 font-bold ${small ? "h-[38px] gap-0.5 pr-2.5 text-[15px] max-[370px]:text-[14px] max-[359px]:h-[34px] max-[359px]:gap-0 max-[359px]:pr-1.5 max-[359px]:text-[13px]" : "h-[42px] gap-1.5 pr-3 text-[16px]"} leading-none text-white ${className}`}
       style={{ background: "rgba(255,255,255,.12)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.16)" }}
     >

@@ -18,7 +18,7 @@ export default async function PathLocked({ step }: { step: PathStep }) {
       </span>
       <h1 className="mt-6 max-sm:mt-2.5 max-sm:!text-[26px] max-sm:!font-normal text-[34px] font-semibold tracking-[-0.03em]">{step.name}</h1>
       {/* Móvil: una frase con lo que falta y un botón que lleva allí */}
-      <p className="mt-2 text-[17px] leading-snug text-white/85 sm:hidden">Aún está cerrado. {abre.text}</p>
+      <p className="mt-2 text-[17px] leading-snug text-white/85 sm:hidden">Aún no está abierto. {abre.text}</p>
       <Link href={abre.href} className="vm-white mt-4 flex min-h-14 w-full items-center justify-center rounded-full px-5 text-[17px] font-bold sm:hidden">
         {abre.go}
       </Link>

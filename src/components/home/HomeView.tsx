@@ -227,7 +227,7 @@ function UrgentRow({ s }: { s: HomeSignal }) {
       </span>
       {/* En dos líneas si no cabe (móvil pequeño o letra grande): antes se cortaba en «Tienes un pre…» */}
       <span className="min-w-0 flex-1 line-clamp-2 [font-size:16px] font-bold leading-snug text-[#14161f]">{s.title}</span>
-      <span className="shrink-0 [font-size:15px] font-semibold text-[#d4500c]">{s.go}</span>
+      <span className="shrink-0 [font-size:15px] font-semibold text-[#d4500c] max-[300px]:hidden">{s.go}</span>
     </Link>
   );
 }
