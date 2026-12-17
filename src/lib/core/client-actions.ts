@@ -46,9 +46,6 @@ export const toggleWatchlist = unwrap(A.toggleWatchlist);
 export const reorderCourses = unwrap(A.reorderCourses);
 export const reorderCourseTree = unwrap(A.reorderCourseTree);
 export const patchLesson = unwrap(A.patchLesson);
-export const saveSpecialCard = unwrap(A.saveSpecialCard);
-export const deleteSpecialCard = unwrap(A.deleteSpecialCard);
-export const awardCard = unwrap(A.awardCard);
 
 export const openNotifications = unwrap(S.openNotifications);
 export const savePost = unwrap(S.savePost);

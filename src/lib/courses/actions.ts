@@ -557,55 +557,6 @@ async function patchLessonImpl(
   revalidatePath("/classroom");
 }
 
-// ---------- Cromos especiales ----------
-
-async function saveSpecialCardImpl(form: FormData) {
-  const admin = await requireAdmin();
-  await audit(admin.id, "admin:saveSpecialCard", "");
-  const id = str(form.get("id"));
-  const name = str(form.get("card_name"), 80);
-  if (!name) throw new UserError("El cromo necesita un nombre.");
-  const f = cardFields(form, name);
-  const description = str(form.get("description"), 300);
-  if (id) {
-    await db.prepare(
-            "UPDATE cards SET name = ?, description = ?, image = ?, focus = ?, rarity = ?, active = ? WHERE id = ? AND course_id IS NULL"
-          ).run(f.name, description, f.image, f.focus, f.rarity, f.active, id);
-  } else {
-    await db.prepare(
-            "INSERT INTO cards (id, name, description, image, focus, rarity, active, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-          ).run(newId(), f.name, description, f.image, f.focus, f.rarity, f.active, await nextPosition("cards"));
-  }
-  revalidatePath("/album", "layout");
-}
-
-async function deleteSpecialCardImpl(id: string) {
-  const admin = await requireAdmin();
-  await audit(admin.id, "admin:deleteSpecialCard", id);
-  await db.prepare("DELETE FROM cards WHERE id = ? AND course_id IS NULL").run(id);
-  revalidatePath("/album", "layout");
-}
-
-/** Entrega un cromo (especial o de curso) a un miembro por su email. */
-async function awardCardImpl(cardId: string, email: string): Promise<string> {
-  const me = await requireAdmin();
-  await audit(me.id, "regalar-cromo", `${cardId} → ${String(email).slice(0, 120)}`);
-  const user = await db.prepare("SELECT id, name FROM users WHERE email = ?").get(email.trim().toLowerCase()) as
-    | { id: string; name: string }
-    | undefined;
-  if (!user) throw new UserError("No hay ningún miembro con ese email.");
-  if (!await db.prepare("SELECT 1 FROM cards WHERE id = ?").get(cardId)) throw new UserError("Cromo no encontrado.");
-  if (await db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(user.id, cardId)) {
-    return `${user.name} ya tenía este cromo.`;
-  }
-  // Un personaje de curso regalado por el admin cuenta como curso hecho (su certificado)
-  await db.prepare(
-        "INSERT INTO user_cards (id, user_id, card_id, earned_at) VALUES (?, ?, ?, CASE WHEN (SELECT course_id FROM cards WHERE id = ?) IS NOT NULL THEN datetime('now') END)"
-      ).run(newId(), user.id, cardId, cardId);
-  revalidatePath("/album", "layout");
-  return `¡Personaje entregado a ${user.name}!`;
-}
-
 // ---------- Acciones públicas (los errores esperados vuelven como valor, ver errors.ts) ----------
 
 export async function updateCommunity(...args: Parameters<typeof updateCommunityImpl>) {
@@ -650,13 +601,4 @@ export async function reorderCourseTree(...args: Parameters<typeof reorderCourse
 }
 export async function patchLesson(...args: Parameters<typeof patchLessonImpl>) {
   return guard(patchLessonImpl, args);
-}
-export async function saveSpecialCard(...args: Parameters<typeof saveSpecialCardImpl>) {
-  return guard(saveSpecialCardImpl, args);
-}
-export async function deleteSpecialCard(...args: Parameters<typeof deleteSpecialCardImpl>) {
-  return guard(deleteSpecialCardImpl, args);
-}
-export async function awardCard(...args: Parameters<typeof awardCardImpl>) {
-  return guard(awardCardImpl, args);
 }

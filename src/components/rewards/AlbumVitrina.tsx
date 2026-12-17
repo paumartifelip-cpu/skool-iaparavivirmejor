@@ -47,7 +47,7 @@ function Pegado({ c, onOpen }: { c: AlbumItem; onOpen: () => void }) {
 }
 
 /** Cabecera común: título, cuántos tienes y la barra. */
-function Cabecera({ cards, isMe, ownerName, isAdmin }: { cards: AlbumItem[]; isMe: boolean; ownerName: string; isAdmin: boolean }) {
+function Cabecera({ cards, isMe, ownerName }: { cards: AlbumItem[]; isMe: boolean; ownerName: string }) {
   const have = cards.filter((c) => c.unlocked_id).length;
   return (
     <section className="rounded-[28px] bg-[white] p-5 sm:p-7">
@@ -59,11 +59,6 @@ function Cabecera({ cards, isMe, ownerName, isAdmin }: { cards: AlbumItem[]; isM
             <b className="tabular-nums text-ink">{have}</b> de <span className="tabular-nums">{cards.length}</span> cromos
           </p>
         </div>
-        {isAdmin && (
-          <Link href="/album/gestionar" className="hidden min-h-11 items-center rounded-full bg-black/[.05] px-4 text-[14px] font-medium sm:flex">
-            Cromos especiales
-          </Link>
-        )}
       </div>
       <div className="mt-4">
         <Barra have={have} total={cards.length} />
@@ -84,7 +79,7 @@ type P = {
 export default function AlbumVitrina(p: P) {
   return (
     <div className="space-y-4 sm:space-y-6">
-      <Cabecera cards={p.cards} isMe={p.isMe} ownerName={p.ownerName} isAdmin={p.isAdmin} />
+      <Cabecera cards={p.cards} isMe={p.isMe} ownerName={p.ownerName} />
       {p.crew}
       <Vitrina {...p} />
     </div>

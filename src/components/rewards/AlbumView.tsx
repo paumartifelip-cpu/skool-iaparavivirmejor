@@ -4,12 +4,12 @@ import Bola from "@/components/ui/Bola";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { awardCard, vmClaimAlbum } from "@/lib/core/client-actions";
+import { vmClaimAlbum } from "@/lib/core/client-actions";
 import { albumCoins } from "@/lib/game/vm-rules";
 import { coinFly, haptic, sounds } from "@/lib/core/fx";
 import AlbumVitrina from "@/components/rewards/AlbumVitrina";
 import Cromo from "@/components/rewards/Cromo";
-import Modal, { btnPrimary, inputCls } from "@/components/ui/Modal";
+import Modal, { btnPrimary } from "@/components/ui/Modal";
 import ShareButtons from "@/components/ui/ShareButtons";
 import PsSounds from "@/components/game/PsSounds";
 import AlbumCrew from "@/components/rewards/AlbumCrew";
@@ -108,7 +108,6 @@ export default function AlbumView({
 function CardModal({
   card,
   isMe,
-  isAdmin,
   ownerName,
   baseUrl,
   onClose,
@@ -226,7 +225,6 @@ function CardModal({
             </p>
           )}
 
-          {isAdmin && <AwardForm cardId={card.id} />}
         </div>
       </div>
     </Modal>
@@ -241,48 +239,5 @@ function AbilityBox({ card }: { card: AlbumItem; isMe: boolean }) {
       <p className="text-[13px] font-bold uppercase tracking-wider text-[#b8740b] max-sm:normal-case max-sm:tracking-normal"><Bola name="o-monedas" size={22} className="-my-1 mr-1 align-middle" />Da {base} {base === 1 ? "moneda" : "monedas"} al día</p>
       {!card.unlocked_id && <p className="mt-1 text-[15px] text-ink-2 max-sm:hidden">Termina todas las lecciones del curso (las que tienen test, aprobándolo) y es tuyo.</p>}
     </div>
-  );
-}
-
-function AwardForm({ cardId }: { cardId: string }) {
-  const [email, setEmail] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  return (
-    <form
-      className="mt-2 border-t border-line pt-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        start(async () => {
-          try {
-            setMsg(await awardCard(cardId, email));
-            setEmail("");
-          } catch (err) {
-            setMsg((err as Error).message);
-          }
-        });
-      }}
-    >
-      <p className="mb-2 text-sm font-bold">
-        Entregar este cromo a un miembro (admin)
-      </p>
-      <div className="flex gap-2">
-        <input
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          type="email"
-          required
-          placeholder="email del miembro"
-          className={inputCls}
-        />
-        <button
-          disabled={pending}
-          className="shrink-0 rounded-lg bg-ink px-4 text-sm font-medium text-white disabled:opacity-60"
-        >
-          Entregar
-        </button>
-      </div>
-      {msg && <p className="mt-2 text-sm text-ink-2">{msg}</p>}
-    </form>
   );
 }
