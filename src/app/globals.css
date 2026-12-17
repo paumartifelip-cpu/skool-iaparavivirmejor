@@ -922,3 +922,6 @@ body:has([data-game-claro="azul"]) [data-site-head] { background: #eef4fb !impor
   body:has([data-pc]):has([data-game-claro="azul"]) [data-site-head] { background: #eef4fb !important; }
   body:has([data-pc]):has([data-game-claro="azul"]) .desk-side { background: #fff; box-shadow: inset -1px 0 0 rgba(20, 22, 31, .06); }
 }
+
+/* Prueba gratis: con el aviso de días arriba, el «Hola» del móvil no sube a la fila de la campana (quedaría debajo del aviso) */
+main:has([data-trial]) [data-mhead] { margin-top: 0; }
