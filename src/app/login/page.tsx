@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import ConsoleBackdrop from "@/components/about/ConsoleBackdrop";
+import LightEntry from "@/components/about/LightEntry";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { getCommunity } from "@/lib/courses/queries";
 import LoginForm from "./LoginForm";
@@ -10,10 +10,10 @@ export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/inicio");
   const community = await getCommunity();
   return (
-    <ConsoleBackdrop name={community.name} avatar={community.avatar}>
-      <main className="flex flex-1 items-center justify-center px-5 pb-20 max-sm:items-start max-sm:px-4 max-sm:pb-4 max-sm:pt-1">
+    <LightEntry name={community.name} wall="short" desk="wide">
+      <main className="flex flex-1 items-center justify-center pb-8 pt-2 max-sm:items-start max-sm:pb-4">
         <LoginForm canEmail={canEmail()} contactUrl={/^https:\/\//.test(process.env.CONTACT_URL ?? "") ? process.env.CONTACT_URL : null} />
       </main>
-    </ConsoleBackdrop>
+    </LightEntry>
   );
 }

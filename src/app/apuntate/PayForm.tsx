@@ -77,17 +77,64 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
         startTransition(() => action(f));
       }}
       noValidate
-      className="flex flex-col">
-      <h1 className="text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[40px]">Hazte alumno</h1>
-      <p className="mt-1.5 text-[17px] leading-snug text-[#4a5163]">Cursos, clases en directo y comunidad.</p>
+      className="flex flex-col lg:grid lg:grid-cols-[1fr_460px] lg:items-center lg:gap-14">
+      <div>
+      <h1 className="text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[40px] lg:text-[56px]">Hazte alumno</h1>
+      <p className="mt-1.5 text-[17px] leading-snug text-[#4a5163] lg:mt-3 lg:text-[20px]">Cursos, clases en directo y comunidad.</p>
       {cancelled && (
         <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-[15px] text-[#4a5163] ring-1 ring-black/[.08]">
           No se ha hecho ningún cobro. Puedes volver a intentarlo cuando quieras.
         </p>
       )}
 
-      {/* Los planes en una sola tarjeta: el elegido con el círculo relleno (forma, no solo color) */}
-      <div role="radiogroup" aria-label="Elige tu plan" className="mt-5 divide-y divide-black/[.07] overflow-hidden rounded-[22px] bg-white">
+      {/* Ordenador: la garantía grande a la izquierda, como antes. Lo mismo dicen las condiciones (/legal/condiciones). */}
+      <section aria-label="Garantía de 7 días" className="mt-8 hidden rounded-[28px] bg-white/90 p-8 shadow-[0_20px_50px_-30px_rgba(0,0,0,.35)] backdrop-blur lg:block">
+        <p className="text-[16px] font-semibold text-[#1e7d3a]">🛡️ Garantía de 7 días</p>
+        <h2 className="mt-2 text-[32px] font-bold leading-[1.12] tracking-[-0.02em]">Pruébalo 7 días. Si no te gusta, te devolvemos todo el dinero.</h2>
+        <ul className="mt-5 grid gap-3 text-[18px] font-semibold">
+          {["Todo el dinero, hasta el último céntimo", "Sin preguntas", "Sin complicaciones: nos lo dices y ya está"].map((t) => (
+            <li key={t} className="flex items-start gap-3">
+              <span aria-hidden className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#1e7d3a] text-[14px] font-bold text-white">✓</span>
+              {t}
+            </li>
+          ))}
+        </ul>
+      </section>
+      </div>
+
+      <div className="flex flex-col lg:rounded-[30px] lg:bg-white/80 lg:p-6 lg:shadow-[0_30px_70px_-35px_rgba(0,0,0,.4)] lg:ring-1 lg:ring-black/[.05] lg:backdrop-blur-xl">
+      {/* Ordenador: los dos planes lado a lado, y al elegir uno el otro se hace pequeño (el movimiento de antes) */}
+      <div role="radiogroup" aria-label="Elige tu plan" className="hidden grid-cols-2 gap-3 px-1 py-2 lg:grid">
+        {plans.map((p) => {
+          const on = p.plan === plan;
+          const monthly = plans.find((x) => x.plan === "mensual");
+          const save = p.plan === "anual" && monthly ? monthly.amount * 12 - p.amount : 0;
+          return (
+            <div key={p.plan} data-on={on} className={`plan-card grid ${p.plan === "mensual" ? "origin-right" : "origin-left"}`}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setPlan(p.plan)}
+                className={`relative rounded-3xl px-4 py-4 text-left transition ${on ? "bg-[#14161f] text-white shadow-[0_16px_30px_-14px_rgba(0,0,0,.5)]" : "bg-white text-[#14161f] ring-1 ring-black/10"}`}
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="text-[15px] font-semibold opacity-70">{p.plan === "mensual" ? "Mensual" : "Anual"}</span>
+                  <span aria-hidden className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[13px] ${on ? "plan-pop bg-[#ff6a1a] text-white" : "ring-2 ring-black/20"}`}>{on ? "✓" : ""}</span>
+                </span>
+                <span className="mt-2 block text-[30px] font-bold leading-none tracking-[-0.03em]">
+                  {money(p.amount, p.currency)}
+                  <span className="text-[15px] font-medium opacity-60"> / {p.plan === "mensual" ? "mes" : "año"}</span>
+                </span>
+                <span className="mt-2 block text-[13px] opacity-70">{p.plan === "mensual" ? "Sin permanencia" : `Ahorras ${money(save, p.currency)}`}</span>
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Móvil: los planes en una sola tarjeta: el elegido con el círculo relleno (forma, no solo color) */}
+      <div role="radiogroup" aria-label="Elige tu plan" className="mt-5 divide-y divide-black/[.07] overflow-hidden rounded-[22px] bg-white lg:hidden">
         {plans.map((p) => {
           const on = p.plan === plan;
           const monthly = plans.find((x) => x.plan === "mensual");
@@ -113,11 +160,11 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
       </div>
 
       {/* La garantía, una sola vez. Lo mismo dicen las condiciones (/legal/condiciones). */}
-      <p className="mt-3 flex items-center gap-2.5 rounded-2xl bg-[#e7f6ec] px-4 py-3 text-[15px] font-semibold leading-snug text-[#155c2c]">
+      <p className="mt-3 flex items-center gap-2.5 rounded-2xl bg-[#e7f6ec] lg:hidden px-4 py-3 text-[15px] font-semibold leading-snug text-[#155c2c]">
         <span aria-hidden>🛡️</span>Pruébalo 7 días: si no te gusta, te devolvemos todo el dinero.
       </p>
 
-      <div className="mt-4 grid gap-2.5">
+      <div className="mt-4 grid gap-2.5 lg:mt-3">
         <input name="name" required autoComplete="name" placeholder="Tu nombre" value={name} onChange={(e) => setName(e.target.value)} className={field} />
         <EmailField value={email} onChange={setEmail} check={check} className={field} light />
         <div className="relative">
@@ -155,7 +202,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
       {/* Trampa para robots: invisible para las personas */}
       <input name="web" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
-      <p className="mt-4 text-center text-[15px] text-[#6b7080]">
+      <p className="mt-4 text-center text-[15px] text-[#6b7080] lg:order-last lg:mt-3">
         ¿Ya eres alumno?{" "}
         <Link href="/login" className="font-semibold text-[#0a72ef] hover:underline">
           Entra aquí
@@ -163,7 +210,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
       </p>
 
       {/* Pagar, siempre a la vista: se queda pegado abajo mientras se baja por el formulario. Si falta algo, avisa aquí mismo y lleva a esa casilla. */}
-      <div className="sticky bottom-0 z-20 -mx-5 mt-3 bg-[#f2f2f6] px-5 pb-[max(.85rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_24px_-14px_#f2f2f6]">
+      <div className="sticky bottom-0 z-20 -mx-5 mt-3 bg-[#f2f2f6] px-5 pb-[max(.85rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_24px_-14px_#f2f2f6] lg:static lg:mx-0 lg:bg-transparent lg:p-0 lg:shadow-none">
         {error && (
           <div role="alert" className="mb-3 rounded-2xl bg-[#fdecec] px-4 py-3 text-[15px] font-semibold text-[#b91c1c]">
             {error.error}
@@ -196,6 +243,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
           )}
         </button>
         <p className="mt-2 text-center text-[13px] text-[#6b7080]">🔒 Pago seguro con Stripe · Tarjeta, Apple Pay o Google Pay</p>
+      </div>
       </div>
     </form>
   );

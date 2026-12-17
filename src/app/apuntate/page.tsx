@@ -21,7 +21,7 @@ export default async function ApuntatePage({ searchParams }: { searchParams: Pro
   const [c, sp, prices] = await Promise.all([getCommunity(), searchParams, planPrices().catch(() => [])]);
   const plans: PlanView[] = prices.length === 2 ? prices.map((p) => ({ plan: p.plan, amount: p.amount, currency: p.currency })) : FALLBACK;
   return (
-    <LightEntry name={c.name} wall="short">
+    <LightEntry name={c.name} wall="short" desk="wide">
       <PayForm plans={plans} initialPlan={sp.plan === "anual" ? "anual" : "mensual"} cancelled={sp.cancelado === "1"} />
     </LightEntry>
   );

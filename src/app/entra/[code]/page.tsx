@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import ConsoleBackdrop from "@/components/about/ConsoleBackdrop";
+import LightEntry from "@/components/about/LightEntry";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { inviteValid, TRIAL_DAYS } from "@/lib/auth/invite";
 import { getCommunity } from "@/lib/courses/queries";
@@ -27,29 +27,30 @@ export default async function InvitePage({ params }: PageProps<"/entra/[code]">)
   const { code } = await params;
   const [c, ok] = await Promise.all([getCommunity(), inviteValid(code)]);
   return (
-    <ConsoleBackdrop
+    <LightEntry
       name={c.name}
-      avatar={c.avatar}
+      wall="short"
+      desk="wide"
       right={
-        <Link href="/login" className="hidden rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/15 backdrop-blur hover:bg-white/15 sm:block">
+        <Link href="/login" className="hidden rounded-full bg-white/85 px-4 py-2 text-[14px] font-semibold text-[#14161f] shadow-[0_6px_20px_-8px_rgba(0,0,0,.25)] backdrop-blur-md hover:bg-white sm:block">
           Ya tengo cuenta · Entrar
         </Link>
       }
     >
-      <main className="flex flex-1 items-center justify-center px-5 pb-20 max-sm:items-start max-sm:px-4 max-sm:pb-4 max-sm:pt-1">
+      <main className="flex flex-1 items-center justify-center pb-8 pt-2 max-sm:items-start max-sm:pb-4">
         {ok ? (
           <InviteForm code={code} community={c.name} trialDays={TRIAL_DAYS[ok]} />
         ) : (
           <div className="mx-auto flex w-full max-w-[420px] flex-col items-center text-center">
-            <span className="grid h-20 w-20 place-items-center rounded-full bg-white/[.08] text-[38px] ring-1 ring-white/15">🔒</span>
+            <span className="grid h-20 w-20 place-items-center rounded-full bg-white text-[38px] ring-1 ring-black/[.08]">🔒</span>
             <h1 className="mt-6 text-[30px] font-semibold tracking-[-0.02em]">Este enlace ya no vale</h1>
-            <p className="mt-3 text-[17px] leading-snug text-white/70">Pídele a Pau el enlace nuevo por WhatsApp. Si ya tienes cuenta, entra con tu email y tu contraseña.</p>
-            <Link href="/login" className="ps-sel ps-big mt-8 w-full rounded-full bg-[rgb(255,255,255)] py-4 text-[17px] font-semibold text-[#0a0d1c] hover:bg-[rgb(229,229,234)]">
+            <p className="mt-3 text-[17px] leading-snug text-[#4a5163]">Pídele a Pau el enlace nuevo por WhatsApp. Si ya tienes cuenta, entra con tu email y tu contraseña.</p>
+            <Link href="/login" className="ps-sel ps-big mt-8 w-full rounded-full bg-[#14161f] py-4 text-[17px] font-semibold text-white hover:bg-black">
               Ir a la entrada
             </Link>
           </div>
         )}
       </main>
-    </ConsoleBackdrop>
+    </LightEntry>
   );
 }

@@ -16,6 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Portada para quien no ha entrado: como la pantalla de inicio de una consola (lo que se edita en Ajustes de la comunidad › Portada pública). */
+/**
+ * Las dos opciones. En el ordenador, al pasar de una a otra, la que se señala crece y la otra se apaga
+ * (el movimiento de consola de antes); en el móvil se quedan quietas.
+ */
+const OPT =
+  "flex items-center gap-3.5 rounded-[22px] px-4 py-4 outline-offset-4 lg:transition lg:duration-300 lg:ease-[cubic-bezier(.2,.8,.2,1)] lg:group-hover/opts:scale-[.97] lg:group-hover/opts:opacity-55 lg:hover:!scale-[1.03] lg:hover:!opacity-100 lg:hover:shadow-[0_22px_44px_-18px_rgba(0,0,0,.45)] lg:focus-visible:scale-[1.03] lg:px-5 lg:py-5";
+
 export default async function JoinPage() {
   if (await getCurrentUser()) redirect("/inicio");
   const [c, prices] = await Promise.all([getCommunity(), planPrices().catch(() => [])]);
@@ -35,12 +42,12 @@ export default async function JoinPage() {
   );
   return (
     <LightEntry name={c.name} right={ENTRAR}>
-      <h1 className="text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">{c.name}</h1>
+      <h1 className="text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[44px] lg:text-[60px]">{c.name}</h1>
       {c.description && <p className="mt-2 text-[17px] leading-snug text-[#4a5163] sm:text-[19px]">{c.description}</p>}
       {/* La pregunta de entrada, clara: ¿ya eres alumno o todavía no? Se distinguen por la luz (negro / blanco), no solo por el color */}
       <p className="mt-6 text-[15px] font-semibold text-[#6b7080]">¿Ya eres alumno de la escuela?</p>
-      <div className="mt-2.5 grid gap-2.5">
-        <Link href="/login" autoFocus className="group flex items-center gap-3.5 rounded-[22px] bg-[#14161f] px-4 py-4 text-white hover:bg-black">
+      <div className="group/opts mt-2.5 grid gap-2.5">
+        <Link href="/login" autoFocus className={`group ${OPT} bg-[#14161f] text-white hover:bg-black`}>
           <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15 text-[20px]">✓</span>
           <span className="min-w-0 flex-1">
             <span className="block text-[18px] font-bold leading-tight">Sí, ya soy alumno</span>
@@ -48,7 +55,7 @@ export default async function JoinPage() {
           </span>
           <span aria-hidden className="text-[22px] text-white/50 transition group-hover:translate-x-0.5">›</span>
         </Link>
-        <Link href="/apuntate" className="group flex items-center gap-3.5 rounded-[22px] bg-white px-4 py-4 ring-1 ring-black/[.08] hover:bg-[#fafafa]">
+        <Link href="/apuntate" className={`group ${OPT} bg-white ring-1 ring-black/[.08] hover:bg-[#fafafa]`}>
           <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ff6a1a] text-[24px] font-light text-white">+</span>
           <span className="min-w-0 flex-1">
             <span className="block text-[18px] font-bold leading-tight">Quiero hacerme alumno</span>
