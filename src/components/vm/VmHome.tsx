@@ -258,40 +258,57 @@ export default function VmHome({
     };
   }, [full]);
 
+  // Cómo va el país (propuesta B, Pau 17-12-2026): una frase corta y unas casillas que se llenan.
+  // Cada casilla es una partida ganada aquí (una partida = 3 preguntas).
   let status = "";
+  let note = "";
+  let slots: { total: number; filled: number; color: string; caption: string } | null = null;
   let action: "attack" | null = null;
-  const wins = (n: number) => (n === 1 ? "1 victoria" : `${n} victorias`);
+  const parts = (n: number) => (n === 1 ? "1 partida" : `${n} partidas`);
+  const boxes = (n: number) => (n === 1 ? "la casilla" : `las ${n} casillas`);
+  const mineColor = myTeam ? TEAMS[myTeam].color : "#fff";
   if (c) {
-    if (c.capital) status = `Capital del equipo ${TEAMS[c.owner!].name}. No se puede atacar.`;
-    else if (c.owner && c.owner === myTeam) status = `Es de tu equipo. Para quitároslo, otro equipo tendría que ganar aquí ${wins(c.defense)}. Cada lección que hacéis lo hace más difícil.`;
-    else if (c.owner) {
-      status = `Es del equipo ${TEAMS[c.owner].name}. Para quitárselo, tu equipo tiene que ganar aquí ${wins(c.defense)}.`;
-      if (c.shield) status += " Ahora tiene escudo: espera unas horas para retarlo.";
+    if (c.capital) status = `Es la capital del equipo ${TEAMS[c.owner!].name}: no se puede atacar.`;
+    else if (c.owner && c.owner === myTeam) {
+      status = "Es de tu equipo. Protección:";
+      slots = { total: c.defense, filled: c.defense, color: "#34c759", caption: `Otro equipo tendría que ganar aquí ${parts(c.defense)} para quitároslo.` };
+      note = "Cada lección que hacéis lo protege más.";
+    } else if (c.owner) {
+      status = `Es del equipo ${TEAMS[c.owner].name}. Llena ${boxes(c.defense)} y será vuestro.`;
+      slots = { total: c.defense, filled: 0, color: mineColor, caption: `0 de ${parts(c.defense)} ganadas` };
+      if (c.shield) note = "Ahora tiene escudo: espera unas horas para retarlo.";
       else if (canReto) action = "attack";
-      else if (myTeam) status += " Podrás retarlo cuando se abra en tus Primeros pasos.";
+      else if (myTeam) note = "Podrás retarlo cuando se abra en tus Primeros pasos.";
     } else {
+      const left = c.max - c.progress;
       status = !myTeam
-        ? `Nadie lo tiene todavía. Para conquistarlo hay que ganar aquí ${wins(c.max)}.`
+        ? `Está libre. Hacen falta ${parts(c.max)} ganadas para conquistarlo.`
         : c.progress
-          ? `Nadie lo tiene todavía. Tu equipo ya ha ganado aquí ${c.progress} de ${c.max} veces: os ${c.max - c.progress === 1 ? "falta" : "faltan"} ${wins(c.max - c.progress)}.`
-          : `Nadie lo tiene todavía. Si tu equipo gana aquí ${wins(c.max)}, es vuestro.`;
+          ? `Tu equipo ya lleva ${c.progress}. ¡${left === 1 ? "Falta 1" : `Faltan ${left}`}!`
+          : `Está libre. Llena ${boxes(c.max)} y es de tu equipo.`;
+      slots = { total: c.max, filled: c.progress, color: mineColor, caption: `${c.progress} de ${parts(c.max)} ganadas` };
       action = "attack";
     }
     if (!canAttack) action = null;
   }
-  // En el móvil, lo mismo en una frase corta
-  let short = "";
-  if (c) {
-    const left = c.max - c.progress;
-    const times = (n: number) => (n === 1 ? "1 vez" : `${n} veces`);
-    if (c.capital) short = `Es la capital del equipo ${TEAMS[c.owner!].name}: no se puede atacar.`;
-    else if (c.owner && c.owner === myTeam) short = "¡Ya es de tu equipo! Elige otro.";
-    else if (c.owner && c.shield) short = "Ahora tiene escudo. Elige otro.";
-    else if (c.owner) short = `Es del equipo ${TEAMS[c.owner].name}. ${canReto ? `Gana aquí ${times(c.defense)} y es vuestro.` : "Todavía no puedes retarlo: elige uno gris."}`;
-    else if (c.progress) short = left === 1 ? "¡Gana 1 vez más y es vuestro!" : `Gana ${times(left)} más y es vuestro.`;
-    else if (c.max === 1) short = "Está libre. ¡Gana aquí y es vuestro!";
-    else short = `Está libre. Gana aquí ${times(c.max)} y es vuestro.`;
-  }
+  // Las casillas: llenas = partidas ganadas (se ven por la luz, no solo por el color). Con muchas, una barra seguida.
+  const slotBar = slots && slots.total > 0 && (
+    <div className="mt-3">
+      {slots.total <= 12 ? (
+        <div className="flex gap-1.5" aria-hidden>
+          {Array.from({ length: slots.total }, (_, i) => (
+            <span key={i} className="h-3 flex-1 rounded-full" style={{ background: i < slots.filled ? slots.color : "rgba(255,255,255,.14)" }} />
+          ))}
+        </div>
+      ) : (
+        <span className="block h-3 overflow-hidden rounded-full bg-white/[.14]" aria-hidden>
+          <span className="block h-full rounded-full" style={{ width: `${(slots.filled / slots.total) * 100}%`, background: slots.color }} />
+        </span>
+      )}
+      <p className="mt-2 text-[14px] leading-snug text-white/70">{slots.caption}</p>
+    </div>
+  );
+  const short = status;
   // La razón de no poder atacar, siempre dicha (antes, con un ataque a medias, no salía nada)
   const why = !c || c.capital || c.owner === myTeam || canAttack || admin || !myTeam ? "" : playing ? "Antes, acaba el ataque que tienes a medias." : attacksLeft <= 0 ? "Ya has hecho tus ataques de hoy. Mañana, más." : "";
 
@@ -364,18 +381,9 @@ export default function VmHome({
                     ×
                   </button>
                 </div>
-                <p className="mt-2 text-[15px] leading-snug text-white/75">{status}</p>
-                {(c.owner || c.progress > 0) && !c.capital && (
-                  <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-white/10">
-                    <span
-                      className="block h-full rounded-full"
-                      style={{
-                        width: `${((c.owner ? c.defense : c.progress) / c.max) * 100}%`,
-                        background: c.owner ? TEAMS[c.owner].color : myTeam ? TEAMS[myTeam].color : "#fff",
-                      }}
-                    />
-                  </span>
-                )}
+                <p className="mt-2 text-[15px] leading-snug text-white/80">{status}</p>
+                {slotBar}
+                {note && <p className="mt-2 text-[14px] leading-snug text-white/60">{note}</p>}
                 {action === "attack" && (
                   <button
                     type="button"
@@ -403,7 +411,9 @@ export default function VmHome({
           ×
         </button>
       </div>
-      <p className="mt-1 text-[16px] leading-snug text-white/75">{short}</p>
+      <p className="mt-1 text-[16px] leading-snug text-white/80">{short}</p>
+      {slotBar}
+      {note && <p className="mt-2 text-[15px] leading-snug text-white/60">{note}</p>}
       {why && <p className="mt-2 text-[16px] leading-snug text-[#ffd60a]">{why}</p>}
       {admin && <p className="mt-2 text-[15px] text-white/70">Los administradores miran, pero no atacan.</p>}
       {error && <p className="mt-2 text-[16px] text-[#ff8a80]">{error}</p>}
