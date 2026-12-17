@@ -41,6 +41,8 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
   const [adding, setAdding] = useState(false);
   // Solo móvil: cuántas filas se ven y si están abiertos los filtros
   const [rows, setRows] = useState(10);
+  // Ordenador: también por tandas (con cientos de alumnos la página pesaba cientos de KB y tardaba en pintarse)
+  const [tiles, setTiles] = useState(48);
   const [filters, setFilters] = useState(false);
   // Al entrar: alguien conectado que no seas tú (o el primero de la lista)
   const first = members.find((m) => m.online && m.id !== meId) ?? members.find((m) => m.id !== meId) ?? members[0];
@@ -186,10 +188,15 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
           <p className="mt-8 rounded-[22px] bg-white p-10 text-center text-mute ring-1 ring-black/5">No hay nadie con esa búsqueda.</p>
         ) : (
           <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-3 lg:grid-cols-4">
-            {shown.map((m) => (
+            {shown.slice(0, tiles).map((m) => (
               <MemberTile key={m.id} m={m} on={m.id === focus?.id} isAdmin={isAdmin} isMe={m.id === meId} onHover={() => hover(m)} />
             ))}
           </ul>
+        )}
+        {shown.length > tiles && (
+          <button type="button" onClick={() => setTiles((n) => n + 48)} className="mx-auto mt-6 block min-h-12 rounded-full bg-white px-8 text-[16px] font-medium ring-1 ring-line">
+            Ver más personas
+          </button>
         )}
       </div>
     </div>
