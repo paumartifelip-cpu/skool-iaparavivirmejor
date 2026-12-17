@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import ChestReveal, { type ChestPrize } from "@/components/rewards/coins/ChestReveal";
 import VmPackReveal, { type Drop } from "@/components/vm/VmPackReveal";
-import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
+import { coinFly, fireworks, haptic, rain, sounds } from "@/lib/core/fx";
 
 export type Demo = { group: "sobre" | "cofre"; label: string; drop?: Drop; prize?: ChestPrize };
 
@@ -33,7 +33,7 @@ export default function DemoOpenings({ demos }: { demos: Demo[] }) {
         setTimeout(() => fireworks(4), 400);
       } else {
         sounds.coins();
-        rain(["coin"], 40, 2500);
+        coinFly(null, prize.coins);
       }
     }, 2000);
   }

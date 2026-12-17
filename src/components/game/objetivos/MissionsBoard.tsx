@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import Coin from "@/components/rewards/coins/Coin";
 import { claimWeekly, openChest } from "@/lib/core/client-actions";
-import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
+import { coinFly, fireworks, haptic, sounds } from "@/lib/core/fx";
 import { DAILY_CHEST } from "@/lib/rewards/earn-rules";
 import type { DailyState, WeeklyState } from "@/lib/rewards/quests";
 
@@ -47,7 +47,8 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
   const doneCount = daily.quests.filter((q) => q.done >= q.goal).length;
   const wDone = weekly.quest.done >= weekly.quest.goal;
 
-  function open() {
+  function open(e?: { currentTarget: Element }) {
+    const from = e?.currentTarget ?? null;
     setOpening(true);
     start(async () => {
       try {
@@ -58,8 +59,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
         if (!r.already) {
           if (r.xp >= 20) {
             sounds.coins();
-            rain(["coin", "coin"], 45, 2600);
-            fireworks(4);
+            coinFly(from, r.xp);
           } else sounds.fanfare();
           haptic([20, 40, 60]);
         }

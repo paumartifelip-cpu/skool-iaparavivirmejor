@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { openFreeChest } from "@/lib/core/client-actions";
-import { fireworks, haptic, rain, sounds } from "@/lib/core/fx";
+import { coinFly, fireworks, haptic, rain, sounds } from "@/lib/core/fx";
 import ChestReveal from "./ChestReveal";
 
 type Prizes = readonly { kind: string; name: string; emoji: string }[];
@@ -169,7 +169,7 @@ export default function FreeChest({
           setTimeout(() => fireworks(4), 400);
         } else if (r.kind === "monedas" || r.coins > 0) {
           sounds.coins();
-          rain(["coin"], 40, 2500);
+          coinFly(null, r.coins);
         } else {
           sounds.fanfare();
           rain(["✨"], 25);

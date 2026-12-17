@@ -2,11 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import Modal from "@/components/ui/Modal";
 import { ackNotices } from "@/lib/core/client-actions";
 import { fireworks, haptic, sounds } from "@/lib/core/fx";
 import { EmojiIcon } from "@/components/ui/EmojiText";
+import { isTeam } from "@/lib/game/vm-rules";
+
+// La celebración de un país conquistado (con el mapa del mundo dentro): solo se descarga cuando hace falta
+const ConquestShow = lazy(() => import("@/components/vm/conquest/ConquestShow"));
+
+/** «win:JP:azul:1712…:usuario» (los avisos antiguos no llevan el equipo: «win:JP:1712…:usuario»). */
+function conquest(code: string) {
+  const [kind, country, team] = code.split(":");
+  if (kind !== "win" || !country) return null;
+  return { country, team: isTeam(team) ? team : null };
+}
 
 type Notice = { code: string; emoji: string; title: string; text: string; href: string | null };
 const noop = () => () => {};
@@ -19,8 +30,9 @@ export default function GameNotices({ items }: { items: Notice[] }) {
   const path = usePathname();
   const inLesson = path.startsWith("/classroom/") || path.startsWith("/ver/");
   const current = inLesson ? undefined : items[i];
+  const won = current ? conquest(current.code) : null;
   useEffect(() => {
-    if (!mounted || !current || current.code.startsWith("pass:down:")) return;
+    if (!mounted || !current || current.code.startsWith("pass:down:") || current.code.startsWith("win:")) return;
     const t = setTimeout(() => {
       sounds.fanfare();
       haptic([20, 40, 30]);
@@ -36,6 +48,13 @@ export default function GameNotices({ items }: { items: Notice[] }) {
     if (last) ackNotices().catch(() => {});
     setI((x) => x + 1);
   }
+  // Un país conquistado: su celebración a pantalla completa en vez de la ventanita
+  if (won)
+    return (
+      <Suspense fallback={null}>
+        <ConquestShow key={current.code} country={won.country} team={won.team} onDone={next} />
+      </Suspense>
+    );
   return (
     <Modal title={current.emoji === "🔓" ? "¡Desbloqueado!" : bad ? "Ojo" : "¡Hola!"} onClose={next} guardKey={current.code}>
       <div className="text-center">

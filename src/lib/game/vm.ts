@@ -1236,7 +1236,7 @@ async function conquer(countryId: string, team: TeamId, from: TeamId | null, byU
   await db.prepare("DELETE FROM vm_progress WHERE country = ?").run(countryId);
   await db.prepare("INSERT INTO vm_log (kind, country, team, from_team, user_id) VALUES (?, ?, ?, ?, ?)").run(from ? "robo" : "conquista", countryId, team, from, byUser);
   if (byUser) await coins(byUser, scaled(PRIZE.conquer, await rankOf(byUser)), `final:${countryId}:${Date.now()}`, `Golpe final: ${c.name}`);
-  await noticeTeam(team, `win:${countryId}:${Date.now()}`, "🎉", `Habéis conquistado ${c.name}`);
+  await noticeTeam(team, `win:${countryId}:${team}:${Date.now()}`, "🎉", `Habéis conquistado ${c.name}`);
   if (from) await noticeTeam(from, `lost:${countryId}:${Date.now()}`, "🔴", `El equipo ${TEAMS[team].name.toLowerCase()} os ha quitado ${c.name}`);
   // La tienda ya no se abre aquí: la abren los Primeros pasos (game-path.ts), para que nada salte fuera de orden.
 }

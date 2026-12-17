@@ -243,9 +243,14 @@ export function burst(from: { x: number; y: number } | Element, opts: BurstOpts 
   setTimeout(() => layer.remove(), 1200);
 }
 
-/** Lluvia de algo (monedas, emojis…) por toda la pantalla. */
-export function rain(emoji: string[], count = 40, duration = 2600) {
+/**
+ * Lluvia de algo (emojis, confeti…) por toda la pantalla.
+ * Las monedas ya no caen nunca (a Pau no le gustaba): se quitan de la lista; para premiar con monedas, `coinFly`.
+ */
+export function rain(list: string[], count = 40, duration = 2600) {
   if (typeof document === "undefined" || reduced()) return;
+  const emoji = list.filter((e) => e !== "coin");
+  if (!emoji.length) return;
   const layer = document.createElement("div");
   layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden";
   document.body.appendChild(layer);
@@ -266,6 +271,153 @@ export function rain(emoji: string[], count = 40, duration = 2600) {
     );
   }
   setTimeout(() => layer.remove(), duration * 1.3 + 1000);
+}
+
+// ---------- Monedas que vuelan al contador ----------
+
+/** El contador de monedas que se ve ahora (la cápsula del juego; en el móvil y en el ordenador hay una cada uno). */
+function coinTarget(): HTMLElement | null {
+  for (const el of document.querySelectorAll<HTMLElement>("[data-coin-target]")) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) return el;
+  }
+  return null;
+}
+
+/** El número del contador sube poco a poco hasta lo ganado (sin romper lo que pinta React: solo cambia el texto). */
+function countUp(target: HTMLElement, amount: number, ms = 700) {
+  const span = target.querySelector<HTMLElement>("[data-coin-count]");
+  const node = span?.firstChild;
+  if (!node || node.nodeType !== Node.TEXT_NODE) return;
+  const from = Number((node.nodeValue ?? "").replace(/\D/g, "")) || 0;
+  const to = from + amount;
+  const t0 = performance.now();
+  const step = (t: number) => {
+    const p = Math.min(1, (t - t0) / ms);
+    node.nodeValue = Math.round(from + (to - from) * (1 - (1 - p) ** 3)).toLocaleString("es-ES");
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/** «+N» que sube y se apaga junto a un punto. */
+function plusLabel(layer: HTMLElement, x: number, y: number, amount: number, delay: number, big = false) {
+  if (amount <= 0) return;
+  const el = document.createElement("span");
+  el.textContent = `+${amount.toLocaleString("es-ES")}`;
+  el.style.cssText =
+    `position:absolute;left:${x}px;top:${y}px;translate:-50% -50%;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;` +
+    `font-size:${big ? 30 : 19}px;letter-spacing:-.01em;color:#fff;padding:${big ? "6px 16px" : "3px 10px"};border-radius:999px;` +
+    "background:#1a1204;box-shadow:0 0 0 1.5px #ffcd2e,0 8px 24px rgba(0,0,0,.35);opacity:0";
+  layer.appendChild(el);
+  el.animate(
+    [
+      { transform: "translateY(8px) scale(.7)", opacity: 0 },
+      { transform: "translateY(0) scale(1.06)", opacity: 1, offset: 0.18 },
+      { transform: "translateY(-4px) scale(1)", opacity: 1, offset: 0.7 },
+      { transform: "translateY(-18px) scale(.96)", opacity: 0 },
+    ],
+    { duration: 1500, delay, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" },
+  );
+}
+
+/**
+ * Premio en monedas, limpio: unas pocas monedas salen del sitio del premio y vuelan en curva hasta el contador
+ * de la cápsula, que late y sube su número. Sin cápsula a la vista: una sola moneda grande que aparece con un brillo.
+ * Con «reducir movimiento», solo el «+N» y el número nuevo.
+ */
+export function coinFly(from: { x: number; y: number } | Element | null | undefined, amount = 0) {
+  if (typeof document === "undefined") return;
+  const target = coinTarget();
+  const o = from instanceof Element ? center(from) : from ?? { x: innerWidth / 2, y: innerHeight * 0.5 };
+  const layer = document.createElement("div");
+  layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden";
+  document.body.appendChild(layer);
+  const end = (ms: number) => setTimeout(() => layer.remove(), ms);
+
+  if (reduced()) {
+    const t = target ? center(target) : o;
+    plusLabel(layer, t.x, t.y + (target ? 34 : 0), amount, 0, !target);
+    if (target && amount > 0) countUp(target, amount, 1);
+    end(1700);
+    return;
+  }
+
+  if (!target) {
+    // Una moneda grande con un halo dorado que se abre, gira una vez y se va
+    const glow = document.createElement("span");
+    glow.style.cssText = `position:absolute;left:${o.x}px;top:${o.y}px;width:220px;height:220px;translate:-50% -50%;border-radius:999px;background:radial-gradient(circle,rgba(255,214,80,.55),rgba(255,190,40,.18) 45%,transparent 70%)`;
+    layer.appendChild(glow);
+    glow.animate(
+      [{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: 0.3 }, { transform: "scale(1.25)", opacity: 0 }],
+      { duration: 1300, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" },
+    );
+    const coin = document.createElement("span");
+    coin.innerHTML = COIN_SVG;
+    coin.style.cssText = `position:absolute;left:${o.x}px;top:${o.y}px;width:84px;height:84px;translate:-50% -50%;filter:drop-shadow(0 10px 18px rgba(120,70,0,.45))`;
+    layer.appendChild(coin);
+    coin.animate(
+      [
+        { transform: "scale(.2) rotateY(0deg)", opacity: 0 },
+        { transform: "scale(1.12) rotateY(300deg)", opacity: 1, offset: 0.32 },
+        { transform: "scale(1) rotateY(360deg)", opacity: 1, offset: 0.45 },
+        { transform: "scale(1) rotateY(360deg) translateY(-6px)", opacity: 1, offset: 0.8 },
+        { transform: "scale(.85) rotateY(360deg) translateY(-26px)", opacity: 0 },
+      ],
+      { duration: 1500, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" },
+    );
+    plusLabel(layer, o.x, o.y + 70, amount, 280, true);
+    end(1900);
+    return;
+  }
+
+  const t = center(target);
+  const icon = target.querySelector("img,svg") ?? target;
+  const ti = center(icon);
+  const n = amount <= 0 ? 6 : Math.max(4, Math.min(8, Math.round(Math.sqrt(amount))));
+  const size = 30;
+  const FLY = 820;
+  const GAP = 70;
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("span");
+    el.innerHTML = COIN_SVG;
+    el.style.cssText = `position:absolute;left:${o.x - size / 2}px;top:${o.y - size / 2}px;width:${size}px;height:${size}px;filter:drop-shadow(0 4px 8px rgba(120,70,0,.35));opacity:0`;
+    layer.appendChild(el);
+    // Primero se abren un poco alrededor del premio; luego, curva (Bézier) hasta el icono de la moneda
+    const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+    const sx = Math.cos(ang) * 46;
+    const sy = Math.sin(ang) * 34;
+    const ex = ti.x - o.x;
+    const ey = ti.y - o.y;
+    const cx = sx + (ex - sx) * 0.2 + (i % 2 ? 60 : -60);
+    const cy = Math.min(sy, ey) - 90;
+    const frames: Keyframe[] = [
+      { transform: "translate(0,0) scale(.3)", opacity: 0, offset: 0 },
+      { transform: `translate(${sx}px,${sy}px) scale(1.1)`, opacity: 1, offset: 0.22, easing: "cubic-bezier(.5,0,.5,1)" },
+    ];
+    for (let k = 1; k <= 8; k++) {
+      const u = k / 8;
+      const x = (1 - u) ** 2 * sx + 2 * (1 - u) * u * cx + u * u * ex;
+      const y = (1 - u) ** 2 * sy + 2 * (1 - u) * u * cy + u * u * ey;
+      frames.push({ transform: `translate(${x}px,${y}px) scale(${1.1 - 0.5 * u})`, opacity: k === 8 ? 0.9 : 1, offset: 0.22 + 0.78 * u });
+    }
+    el.animate(frames, { duration: FLY + 300, delay: i * GAP, easing: "cubic-bezier(.45,0,.75,1)", fill: "forwards" });
+  }
+  // Cuando llega la primera, el contador late con un brillo y el número sube
+  const arrive = FLY + 300;
+  setTimeout(() => {
+    target.animate(
+      [
+        { transform: "scale(1)", filter: "brightness(1)" },
+        { transform: "scale(1.16)", filter: "brightness(1.35) drop-shadow(0 0 10px rgba(255,205,46,.9))", offset: 0.35 },
+        { transform: "scale(1)", filter: "brightness(1)" },
+      ],
+      { duration: 320 + n * GAP, easing: "ease-out" },
+    );
+    if (amount > 0) countUp(target, amount, 300 + n * GAP);
+  }, arrive);
+  plusLabel(layer, t.x, t.y + 36, amount, arrive);
+  end(arrive + n * GAP + 1700);
 }
 
 /** Fuegos artificiales: varias explosiones en sitios al azar. */

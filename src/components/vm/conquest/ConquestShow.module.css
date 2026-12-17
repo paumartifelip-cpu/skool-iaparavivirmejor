@@ -1,0 +1,294 @@
+/* La celebración al conquistar un país. Cada pieza tiene como estilo base su estado FINAL
+   y la animación la trae hasta ahí: con «reducir movimiento» o al saltarla, se ve directamente el final. */
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  height: 100dvh;
+  overflow: hidden;
+  color: #fff;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: fadeIn 0.25s ease-out both;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 45% at 50% 34%, color-mix(in srgb, var(--c1) 30%, transparent), transparent 70%),
+    radial-gradient(50% 40% at 50% 80%, color-mix(in srgb, var(--team) 16%, transparent), transparent 70%),
+    #070a12;
+}
+
+.rays {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 180vmax;
+  height: 180vmax;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.07) 0deg 7deg, transparent 7deg 22.5deg);
+  mask-image: radial-gradient(circle, #000 0%, transparent 42%);
+  opacity: 1;
+  animation: fadeIn 0.8s 0.6s ease-out both, spin 40s linear infinite;
+}
+
+/* Barrido de entrada con los colores de la bandera */
+.wipe span {
+  position: absolute;
+  top: -20vh;
+  left: 0;
+  width: 75vw;
+  height: 140vh;
+  transform: translateX(160vw) skewX(-16deg);
+  animation: wipe 0.95s cubic-bezier(0.7, 0, 0.25, 1) both;
+}
+.wipe span:nth-child(1) { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1); }
+
+/* Marco con los colores de la bandera (esquinas) */
+.bands {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 75vmin;
+  rotate: -38deg;
+}
+.bands span {
+  height: 11px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  animation: bandIn 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.tl { left: -30vmin; top: 7vmin; }
+.br { right: -30vmin; bottom: 7vmin; }
+.br span { animation-name: bandInR; }
+
+.sparkles span {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: twinkle 2.2s ease-in-out infinite both;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+/* Silueta del país */
+.map {
+  width: min(270px, 33dvh);
+  aspect-ratio: 1;
+  animation: mapIn 0.9s 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.map svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.outline {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  animation: draw 1s 0.55s cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+.fill {
+  fill: var(--team);
+  opacity: 0.92;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--team) 60%, transparent));
+  animation: fillIn 0.5s 1.3s ease-out both;
+}
+.ring {
+  fill: none;
+  stroke: var(--team);
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring 0.9s 1.4s ease-out both;
+}
+.pin { animation: pinDrop 0.5s 1.55s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+
+/* Dibujos del país */
+.icons { display: flex; gap: 14px; margin-top: 6px; }
+.disc {
+  display: grid;
+  width: 74px;
+  height: 74px;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c1) 55%, rgba(255, 255, 255, 0.25));
+  animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.disc svg { width: 48px; height: 48px; overflow: visible; }
+.disc path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: draw 0.7s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+
+/* Nombre en grande */
+.name {
+  margin-top: 18px;
+  max-width: 14ch;
+  font-size: clamp(52px, 15vw, 112px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.55);
+}
+.nameMid { font-size: clamp(42px, 11.5vw, 96px); }
+.nameLong { font-size: clamp(32px, 9vw, 72px); max-width: 16ch; }
+.word { display: inline-block; white-space: nowrap; margin: 0 0.12em; }
+.ch { display: inline-block; animation: letter 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
+
+.ribbon {
+  display: flex;
+  width: min(220px, 56vw);
+  height: 7px;
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+  transform-origin: center;
+  animation: grow 0.6s 1.9s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+.ribbon span { flex: 1; }
+
+.caption {
+  margin-top: 16px;
+  font-size: clamp(20px, 5.4vw, 28px);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: #fff;
+  animation: rise 0.6s 2.15s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.team {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  font-size: 17px;
+  font-weight: 650;
+  animation: rise 0.6s 2.4s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.dot { width: 14px; height: 14px; border-radius: 999px; background: var(--team); box-shadow: 0 0 0 2px #070a12, 0 0 0 3.5px rgba(255, 255, 255, 0.85); }
+
+.next {
+  margin-top: 26px;
+  min-height: 52px;
+  min-width: 200px;
+  padding: 0 34px;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 17px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+  transition: background 0.3s, color 0.3s, transform 0.2s;
+  animation: fadeIn 0.5s 0.8s both;
+}
+.done .next { background: #fff; color: #0b0e16; box-shadow: none; }
+.next:active { transform: scale(0.97); }
+
+/* Al saltarla (o con «reducir movimiento»): todo en su estado final */
+.done .wipe span,
+.done .map,
+.done .outline,
+.done .fill,
+.done .ring,
+.done .pin,
+.done .disc,
+.done .disc path,
+.done .ch,
+.done .ribbon,
+.done .bands span,
+.done .caption,
+.done .team {
+  animation: none;
+}
+.done .rays { animation: spin 40s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root { animation: none !important; }
+  .sparkles { display: none; }
+}
+
+@media (min-width: 768px) {
+  .map { width: min(380px, 40dvh); }
+  .disc { width: 88px; height: 88px; }
+  .disc svg { width: 56px; height: 56px; }
+  .icons { gap: 20px; margin-top: 10px; }
+  .name { font-size: clamp(64px, 11dvh, 120px); }
+  .nameMid { font-size: clamp(56px, 10dvh, 108px); }
+  .nameLong { font-size: clamp(44px, 8dvh, 84px); }
+  .caption { font-size: 30px; }
+  .ribbon { width: 260px; height: 8px; }
+  .bands { width: 90vmin; gap: 14px; }
+  .bands span { height: 16px; }
+  .tl { left: -32vmin; top: 12vmin; }
+  .br { right: -32vmin; bottom: 12vmin; }
+  .team { font-size: 18px; }
+}
+
+/* Móvil girado o pantallas muy bajas: más junto */
+@media (max-height: 560px) {
+  .map { width: 24dvh; }
+  .icons, .bands { display: none; }
+  .name { margin-top: 6px; font-size: clamp(30px, 9dvh, 60px); }
+  .caption { margin-top: 8px; }
+  .next { margin-top: 12px; }
+}
+
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes wipe {
+  0% { transform: translateX(-110vw) skewX(-16deg); }
+  50% { transform: translateX(10vw) skewX(-16deg); }
+  100% { transform: translateX(160vw) skewX(-16deg); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50% { opacity: 0.9; transform: scale(1) rotate(45deg); }
+}
+@keyframes mapIn { from { opacity: 0; transform: scale(0.7) translateY(16px); } }
+@keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes fillIn {
+  0% { opacity: 0; }
+  40% { opacity: 1; filter: brightness(1.6) drop-shadow(0 0 30px var(--team)); }
+}
+@keyframes ring {
+  0% { opacity: 0; transform: scale(0.2); }
+  6% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+@keyframes pinDrop {
+  0% { opacity: 0; transform: translateY(-70px) scale(0.8); }
+  60% { opacity: 1; }
+}
+@keyframes pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes letter { from { opacity: 0; transform: translateY(0.55em) scale(0.9); filter: blur(8px); } }
+@keyframes bandIn { from { transform: translateX(-80vmin); } }
+@keyframes bandInR { from { transform: translateX(80vmin); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }

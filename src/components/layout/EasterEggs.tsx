@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { foundEgg } from "@/lib/core/client-actions";
-import { burst, haptic, rain, sounds } from "@/lib/core/fx";
+import { burst, coinFly, haptic, rain, sounds } from "@/lib/core/fx";
 
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
 
@@ -79,7 +79,7 @@ export default function EasterEggs() {
         if (coinClicks.length >= 10) {
           coinClicks = [];
           sounds.coins();
-          rain(["coin"], 50, 2600);
+          coinFly(null, 0);
           void egg("contando");
         }
         return;
