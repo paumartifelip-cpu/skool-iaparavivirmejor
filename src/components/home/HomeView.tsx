@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Cover from "@/components/ui/Cover";
+import Bola, { type BolaName } from "@/components/ui/Bola";
 import type { Home, HomeHero, HomeSignal, HomeTile } from "@/lib/home/home-rules";
 
 /** Títulos de sección: en el móvil, finos y de tamaño normal (como PlayStation y Nintendo) */
@@ -10,6 +11,19 @@ const plain = (line: string) =>
     .split(" · ")
     .map((b) => b.replace(/^(\p{Extended_Pictographic}|\uFE0F|\u200D)+\s*/u, ""))
     .join(" · ");
+
+/** Las señales de «Para ti, hoy» que tienen su bola de pelo (las demás siguen con su emoji o bandera). */
+const SIGNAL_BOLA: Record<string, BolaName | undefined> = {
+  "rescate-racha": "racha",
+  "cofre-misiones": "cofre",
+  cofre: "cofre",
+  pasaporte: "pasaporte",
+  album: "album",
+  equipo: "juego",
+  misiones: "objetivos",
+  avisos: "comunidad",
+  clase: "calendario",
+};
 
 /** El Inicio, como la portada de una consola: lo tuyo a lo grande, tres señales y tus cursos. */
 export default function HomeView({ home }: { home: Home }) {
@@ -31,8 +45,8 @@ export default function HomeView({ home }: { home: Home }) {
 
       <section data-tour-spot="inicio-senales" className="mt-10 max-sm:mt-9">
         <h2 className={H2}>Para ti, hoy</h2>
-        {/* Móvil: fila que se desliza de lado (se ve asomar la siguiente) */}
-        <div className={`mt-4 grid grid-cols-1 gap-4 no-scrollbar max-sm:mt-3 max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:gap-3 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-1 md:gap-6 ${home.signals.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+        {/* Móvil: lista de filas enteras (Pau: nada de tarjetas cortadas por el borde) */}
+        <div className={`mt-4 grid grid-cols-1 gap-4 max-sm:mt-3 max-sm:gap-2.5 md:gap-6 ${home.signals.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {home.signals.map((s) => (
             <Signal key={s.kind} s={s} />
           ))}
@@ -47,7 +61,7 @@ export default function HomeView({ home }: { home: Home }) {
               Ver todos
             </Link>
           </div>
-          <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-7 no-scrollbar max-sm:mt-1 max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:gap-3 max-sm:overflow-x-auto max-sm:px-4 sm:grid-cols-2 md:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-7 max-sm:mt-2 max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-4 max-sm:[&>*:nth-child(n+5)]:hidden sm:grid-cols-2 md:grid-cols-3">
             {home.courses.map((c) => (
               <CourseTile key={c.id} c={c} />
             ))}
@@ -112,9 +126,9 @@ function HeroMobile({ h }: { h: HomeHero }) {
       <Link href={h.href} className="flex items-center gap-3.5" aria-hidden tabIndex={-1}>
         <span className="block w-[42%] max-w-[170px] shrink-0 overflow-hidden rounded-[14px] bg-black/[.04]">
           {h.cover ? (
-            <Cover src={h.cover} title={h.title} size="lg" loading="eager" className="aspect-[4/3] w-full" />
+            <Cover src={h.cover} title={h.title} size="lg" loading="eager" className="aspect-[16/9] w-full" />
           ) : (
-            <span className="grid aspect-[4/3] w-full place-items-center bg-[#eef3fb] text-[52px] leading-none">{h.emoji}</span>
+            <span className="grid aspect-[16/9] w-full place-items-center bg-[#eef3fb] text-[52px] leading-none">{h.emoji}</span>
           )}
         </span>
         <span className="min-w-0 flex-1 py-1">
@@ -140,10 +154,12 @@ function Signal({ s }: { s: HomeSignal }) {
       prefetch={false}
       href={s.href}
       data-home-signal={s.kind}
-      className="game-tile tile-row relative flex min-w-0 gap-4 overflow-hidden rounded-[24px] bg-white p-5 max-sm:w-[64%] max-sm:shrink-0 max-sm:snap-start max-sm:flex-col max-sm:gap-2.5 max-sm:rounded-[20px] max-sm:p-4 max-sm:shadow-none shadow-[0_14px_34px_-18px_rgba(15,23,42,.22)] ring-1 ring-black/[.06] md:flex-col md:gap-0 md:p-6"
+      className="game-tile tile-row relative flex min-w-0 gap-4 overflow-hidden rounded-[24px] bg-white p-5 max-sm:items-center max-sm:gap-3.5 max-sm:rounded-[18px] max-sm:p-3.5 max-sm:shadow-none shadow-[0_14px_34px_-18px_rgba(15,23,42,.22)] ring-1 ring-black/[.06] md:flex-col md:gap-0 md:p-6"
     >
       <span className="grid h-[68px] w-[68px] shrink-0 place-items-center max-sm:h-[44px] max-sm:w-[44px] md:h-[92px] md:w-[92px]" aria-hidden>
-        {s.image ? (
+        {SIGNAL_BOLA[s.kind] && !s.image ? (
+          <Bola name={SIGNAL_BOLA[s.kind]!} size={92} className="!h-full !w-full" />
+        ) : s.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img loading="lazy" decoding="async" src={s.image} alt="" className={`h-full w-full object-contain ${s.kind === "huevo-casi" || s.kind === "huevo-abierto" ? "egg-wobble" : ""}`} />
         ) : (
@@ -156,7 +172,7 @@ function Signal({ s }: { s: HomeSignal }) {
         <span className="text-[14px] font-semibold max-sm:hidden" style={{ color: `color-mix(in srgb, ${s.color} 58%, black)` }}>
           {s.eyebrow}
         </span>
-        <span className="mt-0.5 text-[20px] font-semibold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere] max-sm:mt-0 max-sm:line-clamp-2 max-sm:min-h-[2.5em] max-sm:text-[17px] max-sm:leading-snug max-sm:tracking-[-0.01em] md:text-[22px]">{s.title}</span>
+        <span className="mt-0.5 text-[20px] font-semibold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere] max-sm:mt-0 max-sm:line-clamp-2 max-sm:text-[17px] max-sm:leading-snug max-sm:tracking-[-0.01em] md:text-[22px]">{s.title}</span>
         <span className="mt-1.5 max-sm:hidden text-[15px] leading-snug text-ink-2 [overflow-wrap:anywhere]">{s.text}</span>
         {s.progress !== undefined && (
           <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-black/[.08]">
@@ -173,7 +189,7 @@ function Signal({ s }: { s: HomeSignal }) {
 
 function CourseTile({ c }: { c: HomeTile }) {
   return (
-    <Link prefetch={false} href={c.href} data-home-course={c.label} className="game-tile tile-row block min-w-0 rounded-[18px] max-sm:w-[56%] max-sm:shrink-0 max-sm:snap-start">
+    <Link prefetch={false} href={c.href} data-home-course={c.label} className="game-tile tile-row block min-w-0 rounded-[18px]">
       <span className="relative block aspect-[16/9] overflow-hidden rounded-[18px] bg-black/[.04] max-sm:rounded-[12px]">
         <Cover src={c.cover} title={c.title} loading="lazy" className="h-full w-full" />
         {c.pct > 0 && (

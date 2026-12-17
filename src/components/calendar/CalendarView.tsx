@@ -1,5 +1,6 @@
 "use client";
 
+import Bola from "@/components/ui/Bola";
 import { Plegable } from "@/components/game/Movil";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { sounds } from "@/lib/core/fx";
@@ -154,7 +155,7 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
         </>
       ) : (
         <section className="rounded-[32px] bg-white p-12 max-sm:p-6 text-center shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5">
-          <p className="text-[54px]">📅</p>
+          <Bola name="calendario" size={112} className="mx-auto max-sm:!h-20 max-sm:!w-20" />
           <p className="mt-2 text-[22px] font-bold">No hay próximos eventos</p>
           <p className="mt-1 text-mute">Cuando se programe la próxima clase o directo, aparecerá aquí. Abajo ves los que ya pasaron.</p>
         </section>

@@ -75,7 +75,7 @@ function Hero({ c }: { c: Item }) {
     <section className="mt-4 rounded-[22px] bg-white p-3 ring-1 ring-black/[.06]">
       <Link href={`/classroom/${c.id}`} className="flex items-center gap-3.5" aria-hidden tabIndex={-1}>
         <span className="block w-[42%] max-w-[170px] shrink-0 overflow-hidden rounded-[14px] bg-black/[.04]">
-          <Cover src={c.cover} title={c.title} size="lg" loading="eager" className="aspect-[4/3] w-full" />
+          <Cover src={c.cover} title={c.title} size="lg" loading="eager" className="aspect-[16/9] w-full" />
         </span>
         <span className="min-w-0 flex-1 py-1">
           <span className="line-clamp-3 [font-size:18px] font-semibold leading-snug tracking-[-0.01em] [overflow-wrap:anywhere]">{c.title}</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import Bola, { type BolaName } from "@/components/ui/Bola";
 import Coin from "@/components/rewards/coins/Coin";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -11,9 +12,9 @@ export type ChestPrize = {
 };
 
 /** Los premios que no son monedas ni sobre: su emoji, su color y lo que dicen. */
-const OTHER: Record<string, { emoji: string; color: string; label: string; title: string }> = {
-  ataque: { emoji: "⚔️", color: "#30d158", label: "Ataque extra", title: "Un ataque más en el mapa, solo para hoy" },
-  protector: { emoji: "🛡️", color: "#3b8bff", label: "Protector de racha", title: "Salva tu racha un día que fallas" },
+const OTHER: Record<string, { emoji: string; bola: BolaName; color: string; label: string; title: string }> = {
+  ataque: { emoji: "⚔️", bola: "batalla", color: "#30d158", label: "Ataque extra", title: "Un ataque más en el mapa, solo para hoy" },
+  protector: { emoji: "🛡️", bola: "defender", color: "#3b8bff", label: "Protector de racha", title: "Salva tu racha un día que fallas" },
 };
 
 /**
@@ -199,8 +200,8 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
               </>
             ) : other ? (
               <>
-                <span className="chest-prize-pop block text-[150px] leading-none" style={{ filter: `drop-shadow(0 0 40px ${other.color})` }}>
-                  {other.emoji}
+                <span className="chest-prize-pop block leading-none" style={{ filter: `drop-shadow(0 0 40px ${other.color})` }}>
+                  <Bola name={other.bola} size={180} />
                 </span>
                 <p className="vm-up mt-6 text-[14px] font-semibold uppercase tracking-[.25em] max-sm:normal-case max-sm:tracking-normal" style={{ color: other.color }}>
                   {other.label}

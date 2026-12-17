@@ -11,6 +11,7 @@ import { setSound, soundOn, sounds } from "@/lib/core/fx";
 import { FRAMES, type FrameId } from "@/lib/game/game-rules";
 import { canInstall, openInstall, useDevice } from "@/components/layout/InstallApp";
 import { initial } from "@/lib/core/initial";
+import Bola from "@/components/ui/Bola";
 
 const GAME_PATHS = ["/juego", "/album", "/logros", "/tienda"];
 
@@ -74,10 +75,12 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
           {!study && (
             <>
               {/* En el móvil están en «Más», en la barra de abajo */}
-              <Link href="/juego/objetivos/logros" onClick={() => setOpen(false)} className="hidden px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page md:block">
+              <Link href="/juego/objetivos/logros" onClick={() => setOpen(false)} className="hidden items-center gap-2.5 px-4 py-1.5 text-[15px] hover:bg-page md:flex">
+                <Bola name="logros" size={22} />
                 Mis logros y racha
               </Link>
-              <Link href="/album" onClick={() => setOpen(false)} className="hidden px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page md:block">
+              <Link href="/album" onClick={() => setOpen(false)} className="hidden items-center gap-2.5 px-4 py-1.5 text-[15px] hover:bg-page md:flex">
+                <Bola name="album" size={22} />
                 Mi álbum de cromos
               </Link>
             </>

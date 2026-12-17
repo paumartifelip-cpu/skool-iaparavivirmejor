@@ -1,8 +1,8 @@
 "use client";
 
+import Bola, { type BolaName } from "@/components/ui/Bola";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import Coin from "@/components/rewards/coins/Coin";
 import { claimLevel } from "@/lib/core/client-actions";
 import { fireworks, sounds } from "@/lib/core/fx";
 import type { LevelPrize } from "@/lib/game/vm-rules";
@@ -17,6 +17,8 @@ const LOOK: Record<string, { bg: string }> = {
   "🎁": { bg: "#dce8ff" },
   "🛡️": { bg: "#d6f5e0" },
 };
+/** Premios con su bola de pelo (los sobres 🎁 y la bolsa grande 💰 aún no tienen la suya). */
+const PRIZE_BOLA: Record<string, BolaName | undefined> = { "🪙": "monedas", "🛡️": "defender" };
 const SPECIAL = { bg: "radial-gradient(circle at 50% 60%, #3a3420, #15171c 70%)" };
 
 /**
@@ -121,7 +123,7 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
                 <div className="max-sm:h-[96px] relative grid h-[128px] place-items-center" style={{ background: look.bg }}>
                   {big && <span className="absolute left-3 top-3 rounded-full bg-[#ffcd2e] px-2 py-0.5 text-[11px] font-black uppercase tracking-[.08em] text-[#15171c] max-sm:left-2 max-sm:top-2">Especial</span>}
                   <span className={`text-[60px] leading-none ${done ? "opacity-35" : "drop-shadow-[0_8px_14px_rgba(0,0,0,.18)]"}`}>
-                    {l.prize.emoji === "🪙" ? <Coin size={64} /> : l.prize.emoji}
+                    {PRIZE_BOLA[l.prize.emoji] ? <Bola name={PRIZE_BOLA[l.prize.emoji]!} size={96} className="max-sm:!h-[76px] max-sm:!w-[76px]" /> : l.prize.emoji}
                   </span>
                   {done && <span className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-[#1f1f1f] px-3 py-1 text-[12px] font-bold text-white">✓ Recogido</span>}
                   {l.state === "listo" && <span className="absolute right-3 top-3 h-3 w-3 animate-pulse rounded-full bg-[#0b57d0]" />}

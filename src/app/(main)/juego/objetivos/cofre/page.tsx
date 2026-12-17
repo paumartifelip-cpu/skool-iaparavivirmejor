@@ -18,6 +18,7 @@ export default async function CofrePage() {
       title="Cofre gratis"
       text={`Cada ${hours} horas tienes un cofre gratis. Ábrelo y te llevas monedas, un ataque extra para hoy, un protector de racha o, con suerte, un sobre.`}
       emoji="🎁"
+      bola="cofre"
       accent="linear-gradient(155deg,#f59e0b,#b45309)"
     >
       {o.shopOpen ? (

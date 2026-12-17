@@ -1,5 +1,6 @@
 "use client";
 
+import Bola, { type BolaName } from "@/components/ui/Bola";
 import Coin from "@/components/rewards/coins/Coin";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,6 +12,8 @@ import ChestReveal from "./ChestReveal";
 type Prizes = readonly { kind: string; name: string; emoji: string }[];
 type Result = Awaited<ReturnType<typeof openFreeChest>>;
 const CHEST_EMOJI: Record<string, string> = { monedas: "🪙", ataque: "⚔️", protector: "🛡️", sobre: "🎁" };
+/** Lo que sale del cofre, como bola de pelo (el sobre aún no tiene la suya). */
+const CHEST_BOLA: Record<string, BolaName | undefined> = { monedas: "monedas", ataque: "batalla", protector: "defender" };
 const CHEST_TITLE: Record<string, string> = { ataque: "Un ataque extra en el mapa, para hoy", protector: "Un protector de racha" };
 
 function parts(ms: number) {
@@ -216,7 +219,13 @@ export default function FreeChest({
             }
           >
             {clean ? (
-              <Chest3D open={phase === "open"} ready={ready} />
+              phase === "open" && result && CHEST_BOLA[result.kind] ? (
+                <Bola name={CHEST_BOLA[result.kind]!} size={130} className="max-sm:!h-[92px] max-sm:!w-[92px]" />
+              ) : phase === "open" ? (
+                <Chest3D open ready={ready} />
+              ) : (
+                <Bola name="cofre" size={130} className="max-sm:!h-[92px] max-sm:!w-[92px]" />
+              )
             ) : phase === "open" && result ? (CHEST_EMOJI[result.kind] ?? "🎁") : "🎁"}
           </span>
         </button>

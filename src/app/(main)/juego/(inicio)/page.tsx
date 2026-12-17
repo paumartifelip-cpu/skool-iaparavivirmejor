@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Bola from "@/components/ui/Bola";
 import { SEASON_START, seasonOf, seasonRange } from "@/lib/game/vm-rules";
 import GameStage from "@/components/vm/GameStage";
 import VmHome from "@/components/vm/VmHome";
@@ -116,8 +117,12 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
       </span>
       {open.racha && (
         <span className="vm-chip tabular-nums">
-          🔥 {streak}
-          {protectors > 0 && <span className="text-white/60">· 🛡️ {protectors}</span>}
+          <Bola name="racha" size={20} className="-my-1" /> {streak}
+          {protectors > 0 && (
+            <span className="flex items-center gap-1 text-white/60">
+              · <Bola name="defender" size={18} className="-my-1" /> {protectors}
+            </span>
+          )}
         </span>
       )}
       <Link href="/juego/temporada" className="vm-chip tabular-nums" aria-label="La temporada">
@@ -252,10 +257,14 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
         return (
           <Link key={d.id} href={`/juego/defender/${d.id}`} className={`${bar} bg-[#ff453a]/15 ring-[#ff453a]/40 hover:bg-[#ff453a]/25`}>
             <span className="min-w-0 sm:truncate">
-              <b>⚔️ {d.attacker ?? "Alguien"} ataca {flag(d.country)} {d.countryName}</b>
+              <Bola name="batalla" size={22} className="-my-1 mr-1.5 align-middle" />
+              <b>{d.attacker ?? "Alguien"} ataca {flag(d.country)} {d.countryName}</b>
               <span className="ml-2 text-white/60 max-sm:hidden">quedan {hours} h · sacó {d.score} puntos</span>
             </span>
-            <span className="shrink-0 rounded-full vm-white px-4 py-1.5 text-[14px] font-semibold">Defender</span>
+            <span className="flex shrink-0 items-center gap-1.5 rounded-full vm-white px-4 py-1.5 text-[14px] font-semibold">
+              <Bola name="defender" size={20} className="-my-1 max-sm:hidden" />
+              Defender
+            </span>
           </Link>
         );
       })}

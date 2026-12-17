@@ -1,4 +1,4 @@
-import Coin from "@/components/rewards/coins/Coin";
+import Bola from "@/components/ui/Bola";
 import Link from "next/link";
 import { getCommunity } from "@/lib/courses/queries";
 import type { User } from "@/lib/auth/auth";
@@ -37,7 +37,7 @@ async function HeaderStatus({ user }: { user: User }) {
         }
         className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[14px] font-semibold max-sm:hidden ${s ? "bg-[#fff1e6] text-[#e8590c]" : "text-mute"}`}
       >
-        <span className={s ? "" : "grayscale"}>🔥</span>
+        <Bola name="racha" size={20} className={`-my-1 ${s ? "" : "opacity-50 grayscale"}`} />
         {s}
       </Link>
       <Link
@@ -51,7 +51,7 @@ async function HeaderStatus({ user }: { user: User }) {
         data-egg="coins"
         className="relative flex items-center gap-1 rounded-full max-sm:hidden bg-[#fff6d6] px-2.5 py-1 text-[14px] font-semibold text-[#8a5a00]"
       >
-        <Coin size={17} />
+        <Bola name="monedas" size={20} className="-my-1" />
         {coins}
         {chestReady && (
           <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full border-2 border-white bg-[#ff3b30]" />

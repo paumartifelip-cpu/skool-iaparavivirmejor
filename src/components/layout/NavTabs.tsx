@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { canInstall, openInstall, useDevice } from "@/components/layout/InstallApp";
+import Bola, { type BolaName } from "@/components/ui/Bola";
 
 /** Pestañas principales de la barra superior. */
 export const TABS = [
@@ -16,6 +17,18 @@ export const TABS = [
   { href: "/calendar", label: "Calendario", also: [] },
   { href: "/members", label: "Miembros", also: ["/map"] },
 ];
+
+/** La bola de pelo de cada pestaña (en el ordenador, delante del nombre; en el móvil, en el menú «Más»). */
+export const TAB_BOLA: Record<string, BolaName> = {
+  "/inicio": "inicio",
+  "/community": "comunidad",
+  "/classroom": "cursos",
+  "/album": "album",
+  "/juego": "juego",
+  "/juego/objetivos": "objetivos",
+  "/calendar": "calendario",
+  "/members": "miembros",
+};
 
 const OBJ_PATHS = ["/juego/objetivos", "/juego/pasaporte", "/juego/retos", "/juego/temporada", "/logros"];
 const inObjetivos = (pathname: string) => OBJ_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
@@ -57,10 +70,11 @@ export default function NavTabs({ dots = [], studyMode = false }: { dots?: strin
             data-tour={t.href}
             {...intent(t.href)}
             aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-full px-3.5 py-1.5 font-medium ${
+            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full py-1.5 pl-2 pr-3.5 font-medium ${
               active ? "bg-ink text-white" : "text-ink-2 hover:bg-black/[.05] hover:text-ink"
             }`}
           >
+            <Bola name={TAB_BOLA[t.href]} size={20} className="-my-1" />
             {t.label}
             {dots.includes(t.href) && (
               <span className="ml-1.5 inline-block h-2 w-2 -translate-y-[1px] rounded-full bg-[#ff3b30] align-middle" aria-label="novedades" />
@@ -144,7 +158,7 @@ export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; 
                     aria-current={active ? "page" : undefined}
                     className={`relative flex min-h-[56px] items-center gap-4 rounded-[16px] px-3 ${active ? "bg-black/[.05]" : "active:bg-black/[.04]"}`}
                   >
-                    {ICONS[t.href]}
+                    <Bola name={TAB_BOLA[t.href]} size={32} className="-mx-1" />
                     <span className={`[font-size:17px] ${active ? "font-semibold" : ""}`}>{t.label}</span>
                     {dots.includes(t.href) && <span className="ml-auto mr-2 h-3 w-3 rounded-full bg-[#ff3b30]" aria-label="novedades" />}
                   </Link>

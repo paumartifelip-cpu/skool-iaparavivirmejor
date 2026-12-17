@@ -1,5 +1,6 @@
 "use client";
 
+import Bola from "@/components/ui/Bola";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -437,7 +438,7 @@ function AbilityBox({ card }: { card: AlbumItem; isMe: boolean }) {
   const base = albumCoins(card.total);
   return (
     <div className="rounded-xl border border-dashed border-[#e2b54a] bg-[#fffbeb] p-4 max-sm:border-0 max-sm:bg-transparent max-sm:p-0">
-      <p className="text-[13px] font-bold uppercase tracking-wider text-[#b8740b] max-sm:normal-case max-sm:tracking-normal">🪙 Da {base} {base === 1 ? "moneda" : "monedas"} al día</p>
+      <p className="text-[13px] font-bold uppercase tracking-wider text-[#b8740b] max-sm:normal-case max-sm:tracking-normal"><Bola name="monedas" size={22} className="-my-1 mr-1 align-middle" />Da {base} {base === 1 ? "moneda" : "monedas"} al día</p>
       {!card.unlocked_id && <p className="mt-1 text-[15px] text-ink-2 max-sm:hidden">Termina todas las lecciones del curso (las que tienen test, aprobándolo) y es tuyo.</p>}
     </div>
   );

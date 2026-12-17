@@ -22,7 +22,10 @@ export default function GameStage({ children }: { children: React.ReactNode }) {
       html.style.overflow = small ? prev.overflow : "hidden";
       html.style.overscrollBehavior = small ? prev.overscroll : "none";
       const tabs = document.querySelector<HTMLElement>("[data-bottom-tabs]");
-      const below = tabs && tabs.offsetParent !== null ? tabs.offsetHeight : 0;
+      // La barra es «fixed»: offsetParent siempre es null y antes contaba 0 (el mapa se metía debajo y tapaba el «−»).
+      // Se mide cuánto ocupa de verdad desde abajo, con su margen flotante.
+      const tr = tabs && getComputedStyle(tabs).display !== "none" ? tabs.getBoundingClientRect() : null;
+      const below = tr && tr.height ? Math.max(0, window.innerHeight - tr.top) : 0;
       const map = el.querySelector<HTMLElement>("#mapa");
       if (small) {
         el.style.height = "auto";

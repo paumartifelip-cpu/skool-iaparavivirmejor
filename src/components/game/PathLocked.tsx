@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Bola from "@/components/ui/Bola";
 import { comoSeAbre } from "@/components/game/como-se-abre";
 import { requireUser } from "@/lib/auth/auth";
 import type { PathStep } from "@/lib/game/game-path";
@@ -12,7 +13,7 @@ export default async function PathLocked({ step }: { step: PathStep }) {
     <div data-tour-spot="juego-sub" className="max-sm:rounded-[24px] max-sm:px-5 max-sm:py-5 flex flex-col items-center rounded-[32px] bg-white/[.05] px-6 py-14 text-center ring-1 ring-white/10">
       <span className="relative grid h-[120px] w-[120px] max-sm:h-[72px] max-sm:w-[72px] max-sm:!text-[28px] place-items-center rounded-full text-[56px]" style={{ background: `radial-gradient(circle at 30% 25%, ${step.color}, #0b1020 120%)` }}>
         <span className="opacity-60 grayscale">{step.emoji}</span>
-        <span className="absolute -bottom-1 -right-1 grid h-11 w-11 max-sm:h-9 max-sm:w-9 max-sm:!text-[17px] place-items-center rounded-full bg-[#1a1d2b] text-[22px] ring-2 ring-white/20">🔒</span>
+        <Bola name="bloqueado" size={52} className="absolute -bottom-2 -right-3 max-sm:!h-10 max-sm:!w-10" />
       </span>
       <h1 className="mt-6 max-sm:mt-2.5 max-sm:!text-[26px] max-sm:!font-normal text-[34px] font-semibold tracking-[-0.03em]">{step.name}</h1>
       {/* Móvil: una frase con lo que falta y un botón que lleva allí */}
@@ -38,7 +39,7 @@ export function PathPreviewNote({ step }: { step: PathStep }) {
   const g = step.goal;
   return (
     <p className="rounded-[18px] bg-white/[.06] px-4 py-3 text-[15px] text-white/80 ring-1 ring-white/12">
-      🔒 Así es por dentro. Aún está cerrada<span className="max-sm:hidden">{g ? `: se abre con el paso ${step.goalIndex + 1} de los Primeros pasos (${g.emoji} ${g.goal})` : ""}</span>.
+      <Bola name="bloqueado" size={20} className="-my-1 mr-1.5 align-middle" />Así es por dentro. Aún está cerrada<span className="max-sm:hidden">{g ? `: se abre con el paso ${step.goalIndex + 1} de los Primeros pasos (${g.emoji} ${g.goal})` : ""}</span>.
     </p>
   );
 }

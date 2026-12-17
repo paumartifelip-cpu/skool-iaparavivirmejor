@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import ChestCountdown from "@/components/rewards/coins/ChestCountdown";
+import Bola, { type BolaName } from "@/components/ui/Bola";
 import ObjPage, { BLUE, Card, INK, INK2, MUTE, Progress } from "@/components/game/objetivos/ObjPage";
 import { comoSeAbre, textoIr } from "@/components/game/como-se-abre";
 import { objetivosOf } from "@/lib/game/objetivos-data";
@@ -11,6 +12,8 @@ export const metadata = { title: "Objetivos" };
 type Tile = {
   n: string;
   icon: string;
+  /** La bola de pelo (si hay una para este apartado); si no, el emoji. */
+  bola?: BolaName;
   href: string;
   title: string;
   value: ReactNode;
@@ -34,6 +37,9 @@ function TileCard({ t }: { t: Tile }) {
       <div className="hidden sm:contents">
       <span className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ background: t.bg }} />
       <div className="flex items-center justify-between gap-3">
+        {t.bola ? (
+          <Bola name={t.bola} size={56} className="-my-1 -ml-1" />
+        ) : (
         <span
           className="relative grid h-12 w-12 place-items-center rounded-[16px] text-[24px] shadow-[0_10px_22px_-8px_rgba(15,23,42,.35)]"
           style={{ background: t.bg }}
@@ -42,6 +48,7 @@ function TileCard({ t }: { t: Tile }) {
           <span className="absolute inset-0 rounded-[16px] bg-[radial-gradient(circle_at_30%_15%,rgba(255,255,255,.4),transparent_60%)]" />
           <span className="relative">{t.icon}</span>
         </span>
+        )}
         {t.hot ? (
           <span className="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[.08em] text-white shadow-sm" style={{ background: t.bg }}>
             {t.hot}
@@ -74,10 +81,17 @@ function TileCard({ t }: { t: Tile }) {
   );
 }
 
-/** Móvil: una fila de la lista (sin caja ni icono): el nombre, cómo vas y, si hay algo listo, en azul. */
+/** Móvil: una fila de la lista (sin caja): su bola de pelo, el nombre, cómo vas y, si hay algo listo, en azul. */
 function Row({ t }: { t: Tile }) {
   return (
     <Link href={t.href} data-tour-spot={`obj-${t.n}`} className="flex min-h-[60px] items-center gap-3 border-b py-2.5 last:border-b-0" style={{ borderColor: "rgba(15,23,42,.08)" }}>
+      {t.bola ? (
+        <Bola name={t.bola} size={40} />
+      ) : (
+        <span className="grid h-10 w-10 shrink-0 place-items-center text-[24px] leading-none" aria-hidden>
+          {t.icon}
+        </span>
+      )}
       <span className="min-w-0 flex-1">
         <span className="block text-[17px] leading-tight" style={{ color: INK }}>
           {t.title}
@@ -108,6 +122,7 @@ export default async function ObjetivosPage() {
     {
       n: "01",
       icon: "🧭",
+      bola: "inicio",
       href: "/juego/objetivos/pasos",
       title: "Primeros pasos",
       corto: `${o.doneCount} de ${o.goals.length} hechos`,
@@ -121,6 +136,7 @@ export default async function ObjetivosPage() {
     {
       n: "02",
       icon: "🎯",
+      bola: "objetivos",
       href: "/juego/objetivos/misiones",
       title: "Misiones de hoy",
       corto: `${o.missionsDone} de ${o.daily.quests.length} hechas`,
@@ -134,6 +150,7 @@ export default async function ObjetivosPage() {
     {
       n: "03",
       icon: "🎁",
+      bola: "cofre",
       href: "/juego/objetivos/cofre",
       title: "Cofre gratis",
       corto: !o.shopOpen ? cofre.text : o.chest ? <>Listo en <ChestCountdown readyAt={o.chest} serverNow={serverTime()} /></> : "Listo",
@@ -146,6 +163,7 @@ export default async function ObjetivosPage() {
     {
       n: "04",
       icon: "🥚",
+      bola: "huevo",
       href: "/juego/objetivos/racha",
       title: "Racha y huevo",
       corto: `${o.streak.current} ${o.streak.current === 1 ? "día seguido" : "días seguidos"}`,
@@ -158,6 +176,7 @@ export default async function ObjetivosPage() {
     {
       n: "05",
       icon: "🏅",
+      bola: "logros",
       href: "/juego/objetivos/logros",
       title: "Logros",
       corto: `${o.earned.size} de ${o.achievementsTotal} medallas`,
@@ -170,6 +189,7 @@ export default async function ObjetivosPage() {
     {
       n: "06",
       icon: "🛂",
+      bola: "pasaporte",
       href: "/juego/pasaporte",
       title: "Pasaporte",
       corto: o.rank.label,
@@ -208,6 +228,7 @@ export default async function ObjetivosPage() {
       title="Tus objetivos"
       text="Todo lo que puedes desbloquear y ganar en la escuela. Empieza por la siguiente jugada o elige un apartado."
       emoji="🎯"
+      bola="objetivos"
       accent="linear-gradient(155deg,#0a84ff,#6366f1)"
     >
       <div data-tour-spot="obj-siguiente">
@@ -241,7 +262,7 @@ export default async function ObjetivosPage() {
       </Card>
       </div>
 
-      {/* Móvil: dos listas limpias (sin cajas ni iconos), como en las apps del móvil */}
+      {/* Móvil: dos listas limpias (sin cajas, con la bola de pelo de cada apartado), como en las apps del móvil */}
       <div className="mt-8 space-y-8 sm:hidden">
         {(
           [

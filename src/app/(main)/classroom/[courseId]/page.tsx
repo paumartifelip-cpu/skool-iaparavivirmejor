@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Bola from "@/components/ui/Bola";
 import { notFound, redirect } from "next/navigation";
 import CourseSidebar from "@/components/courses/CourseSidebar";
 import EditCourseButton from "@/components/courses/EditCourseButton";
@@ -206,7 +207,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
             </div>
           ) : blockedBy ? (
             <div className="flex flex-col items-center py-24 max-sm:py-8 text-center">
-              <span className="text-[44px]">🔒</span>
+              <Bola name="bloqueado" size={96} className="max-sm:!h-20 max-sm:!w-20" />
               <h2 className="mt-4 text-[28px] font-semibold tracking-[-0.03em]">Esta lección aún está cerrada</h2>
               <p className="mt-2 max-w-[420px] text-[16px] text-mute">En este curso las lecciones van en orden. Termina primero «{blockedBy.title}».</p>
               <Link href={`/classroom/${course.id}?md=${blockedBy.id}`} className="mt-6 rounded-full bg-ink px-6 py-3 max-sm:w-full max-sm:py-4 text-[15px] font-semibold text-white transition hover:scale-[1.03]">

@@ -37,6 +37,7 @@ export default async function RachaPage() {
       title="Racha y huevo"
       text="Cada día que haces una lección o juegas una partida, tu racha sube y el huevo misterioso crece un poco más."
       emoji="🥚"
+      bola="huevo"
       accent="linear-gradient(155deg,#f97316,#c2410c)"
     >
       {/* Móvil: tu racha en grande y lo que hay que hacer hoy */}

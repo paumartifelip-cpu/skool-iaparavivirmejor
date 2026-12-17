@@ -38,7 +38,7 @@ export default function SeriesModal({
       <div className="mx-auto max-w-[880px] overflow-hidden rounded-lg bg-[#181818] text-white shadow-2xl max-sm:min-h-full max-sm:rounded-none max-sm:shadow-none">
         {/* Portada */}
         <div className="relative">
-          <Cover src={course.cover} title={course.title} size="none" className="aspect-[1.87] w-full max-sm:aspect-[4/3.6]" />
+          <Cover src={course.cover} title={course.title} size="none" className="aspect-[1.87] w-full max-sm:aspect-[16/9]" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#181818] via-[#181818]/10 to-transparent" />
           <Link
             href="/classroom"

@@ -55,7 +55,7 @@ export const SQUAD_SLOTS: { id: SquadSlotId; emoji: string; text: string; href: 
 export const MAX_ACTIVE_CARDS = SQUAD_SLOTS.length;
 // ---------- Tienda ----------
 /** Ofertas del día: 3 personajes con descuento, iguales para todos. */
-export const DEALS = 3;
+export const DEALS = 1; // Pau, 17-12-2026: una sola oferta del día
 export const DEAL_OFF = 0.4;
 /** Los sobres de la tienda valen lo que traen de media: no son un atajo para llenar la colección. */
 export const BIG_PACK = { n: 5, price: 900 };

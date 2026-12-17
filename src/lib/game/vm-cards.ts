@@ -227,7 +227,7 @@ const fnv = (x: string) => {
   for (const ch of x) n = Math.imul(n ^ ch.charCodeAt(0), 16777619) >>> 0;
   return n;
 };
-/** Las ofertas de hoy: 3 personajes al azar del día, iguales para todos. */
+/** La oferta de hoy: DEALS personajes al azar del día (ahora 1), iguales para todos. */
 async function dealIds(day = dayKey()): Promise<Set<string>> {
   return new Set(
     (await shopPool())

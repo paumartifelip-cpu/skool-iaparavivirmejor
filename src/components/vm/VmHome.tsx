@@ -1,5 +1,6 @@
 "use client";
 
+import Bola from "@/components/ui/Bola";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -222,7 +223,7 @@ export default function VmHome({
                   <div>
                     <p className="text-[13px] text-white/50">
                       {TIER_NAME[TIER.get(c.id) ?? 1]}
-                      {HOME.has(c.id) && <span className="ml-2 rounded-full bg-[#ffd60a]/15 px-2 py-0.5 text-[11.5px] font-semibold text-[#ffd60a]">🛡️ Defensa ×{HOME_X}</span>}
+                      {HOME.has(c.id) && <span className="ml-2 rounded-full bg-[#ffd60a]/15 px-2 py-0.5 text-[11.5px] font-semibold text-[#ffd60a]"><Bola name="defender" size={16} className="-my-1 mr-1 align-middle" />Defensa ×{HOME_X}</span>}
                     </p>
                     <h2 className="mt-0.5 text-[24px] font-semibold tracking-[-0.02em]">
                       {flag(c.id)} {NAMES.get(c.id)}
@@ -254,8 +255,9 @@ export default function VmHome({
                     type="button"
                     disabled={pending}
                     onClick={attack}
-                    className="mt-4 w-full rounded-full vm-white py-3.5 text-[16px] font-semibold transition hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(255,255,255,.35)] disabled:opacity-60"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-full vm-white py-3.5 text-[16px] font-semibold transition hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(255,255,255,.35)] disabled:opacity-60"
                   >
+                    <Bola name="batalla" size={26} className="-my-2" />
                     {pending ? "Preparando…" : c.owner ? "Retar" : "Atacar"}
                   </button>
                 )}
@@ -341,17 +343,18 @@ export default function VmHome({
             )}
             {!mobile && news}
             {/* Marcador: cuántos países tiene cada equipo */}
-            <div data-tour-spot="juego-marcador" className="pointer-events-none absolute left-3 right-20 top-3 flex flex-wrap gap-1.5 sm:left-4 sm:right-auto sm:top-4 sm:flex-col">
+            <div data-tour-spot="juego-marcador" className="pointer-events-none absolute left-3 right-20 top-3 flex flex-wrap gap-1.5 max-sm:flex-nowrap max-sm:gap-1 sm:left-4 sm:right-auto sm:top-4 sm:flex-col">
               {score.map(({ t, n }, i) => (
                 <div
                   key={t}
-                  className={`vm-in flex items-center gap-1.5 rounded-full bg-white/15 max-sm:bg-[#24408f]/90 max-sm:backdrop-blur-none py-0.5 pl-0.5 pr-2.5 text-[12px] font-semibold sm:gap-2 sm:py-1 sm:pl-1 sm:pr-3 sm:text-[13px] text-white ring-1 backdrop-blur-md ${t === myTeam ? "ring-white/70" : "ring-white/15"}`}
+                  className={`vm-in flex items-center gap-1.5 rounded-full bg-white/15 max-sm:bg-[#24408f]/90 max-sm:backdrop-blur-none py-0.5 pl-0.5 pr-2.5 text-[12px] font-semibold sm:gap-2 sm:py-1 sm:pl-1 sm:pr-3 sm:text-[13px] text-white ring-1 backdrop-blur-md ${t === myTeam ? "ring-white/70" : "ring-white/15 max-sm:pr-0.5"}`}
                   style={{ animationDelay: `${0.4 + i * 0.12}s` }}
                 >
                   <span className="grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[12px] font-bold tabular-nums" style={{ background: TEAMS[t].color, color: t === "amarillo" ? "#3d2c00" : "#fff" }}>
                     {n}
                   </span>
-                  {TEAMS[t].name}
+                  {/* Móvil: solo el número de cada color (y el nombre del tuyo): una fila, sin tapar el globo */}
+                  <span className={t === myTeam ? "" : "max-sm:sr-only"}>{TEAMS[t].name}</span>
                   {t === myTeam && <span className="hidden text-[11px] font-medium text-white/70 sm:inline">· tú</span>}
                 </div>
               ))}

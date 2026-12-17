@@ -432,7 +432,7 @@ export default async function ComoPage() {
               `Personaje ${TIERS[t].name}`,
               `${n(CHAR_PRICE[t].normal)} / ${n(CHAR_PRICE[t].fuerte)} / ${n(CHAR_PRICE[t].estrella)} monedas (normal / fuerte / ⭐ estrella)`,
             ]),
-            [`Ofertas del día (${DEALS} personajes, iguales para todos)`, `${Math.round(DEAL_OFF * 100)} % de descuento`],
+            [DEALS === 1 ? "Oferta del día (1 personaje, igual para todos)" : `Ofertas del día (${DEALS} personajes, iguales para todos)`, `${Math.round(DEAL_OFF * 100)} % de descuento`],
             [`Ataque extra (hasta ${MAX_EXTRA_BUY} al día)`, `${EXTRA_ATTACK_PRICE} monedas`],
             [`Protector de racha (caben ${MAX_PROTECTORS})`, `${PROTECTOR_PRICE} monedas`],
             ["Rescatar la racha", `${RESCUE_PRICE} monedas`],

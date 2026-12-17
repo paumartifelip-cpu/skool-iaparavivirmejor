@@ -206,7 +206,7 @@ function Hero({ course, pct }: { course: Course; pct: number }) {
   return (
     <div className="relative max-sm:mx-4 max-sm:overflow-hidden max-sm:rounded-[22px] max-sm:bg-[#1f1f1f] max-sm:ring-1 max-sm:ring-white/15 md:h-[min(53.5vw,calc(100svh-72px))] md:min-h-[460px]">
       <Link href={info(course)} scroll={false} tabIndex={-1} aria-hidden className="relative block md:absolute md:inset-0">
-        <Cover src={course.cover} title={course.title} size="none" className="aspect-[1.87] w-full max-sm:aspect-[16/10] max-sm:[@media(max-height:620px)]:aspect-[16/9] md:aspect-auto md:h-full" />
+        <Cover src={course.cover} title={course.title} size="none" className="aspect-[1.87] w-full max-sm:aspect-[16/9] md:aspect-auto md:h-full" />
         {trailer && (
           <Suspense>
             <HeroTrailer videoId={trailer} />

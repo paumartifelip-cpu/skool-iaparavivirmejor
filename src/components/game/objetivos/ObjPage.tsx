@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Bola, { type BolaName } from "@/components/ui/Bola";
 import type { CSSProperties, ReactNode } from "react";
 
 /**
@@ -29,6 +30,7 @@ export default function ObjPage({
   text,
   aside,
   emoji = "🎯",
+  bola,
   accent = "linear-gradient(155deg,#0a84ff,#4f46e5)",
   children,
 }: {
@@ -36,6 +38,8 @@ export default function ObjPage({
   text: string;
   aside?: ReactNode;
   emoji?: string;
+  /** La bola de pelo de este apartado (sustituye al emoji). */
+  bola?: BolaName;
   accent?: string;
   children: ReactNode;
 }) {
@@ -70,6 +74,9 @@ export default function ObjPage({
               </p>
               {aside && <div className="mt-5">{aside}</div>}
             </div>
+            {bola ? (
+              <Bola name={bola} size={150} className="mx-auto hidden drop-shadow-[0_18px_30px_rgba(15,23,42,.22)] lg:block" />
+            ) : (
             <span
               className="cr-float relative mx-auto hidden h-[136px] w-[136px] place-items-center rounded-[34px] text-[68px] shadow-[0_24px_50px_-14px_rgba(15,23,42,.35)] lg:grid"
               style={{ background: accent }}
@@ -78,6 +85,7 @@ export default function ObjPage({
               <span className="absolute inset-0 rounded-[34px] bg-[radial-gradient(circle_at_30%_15%,rgba(255,255,255,.4),transparent_58%)]" />
               <span className="relative drop-shadow-[0_8px_16px_rgba(0,0,0,.28)]">{emoji}</span>
             </span>
+            )}
           </div>
         </section>
 

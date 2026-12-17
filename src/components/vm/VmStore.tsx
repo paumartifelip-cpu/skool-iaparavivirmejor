@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Coin from "@/components/rewards/coins/Coin";
-import { FILA, FILA_ITEM } from "@/components/game/fila";
+import Bola from "@/components/ui/Bola";
 import { vmBuyBundle, vmBuyCharacter, vmBuyExtra, vmBuyPack, vmBuyProtector, vmOpenPack } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { KIND_COLOR, KIND_NAME, TIERS, type Tier } from "@/lib/game/vm-rules";
@@ -138,9 +138,9 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
         </section>
       )}
 
-      {/* Destacado: la gran oferta del día y las otras dos */}
+      {/* Destacado: una sola oferta del día (Pau, 17-12-2026: «solo debería estar una, no tres») */}
       {hero && (
-        <section id="destacado" className="scroll-mt-40 grid gap-4 max-sm:gap-2.5 lg:grid-cols-[1.7fr_1fr]">
+        <section id="destacado" className="scroll-mt-40 grid gap-4 max-sm:gap-2.5">
           <button
             type="button"
             onClick={() => setOpen(hero.id)}
@@ -161,27 +161,6 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
               </span>
             </span>
           </button>
-          <div className={`grid gap-4 ${FILA}`}>
-            {deals.filter((c) => c !== hero).map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setOpen(c.id)}
-                className={`ps-sel ps-big group ${FILA_ITEM} max-sm:w-[64%] relative min-h-[170px] max-sm:min-h-[110px] overflow-hidden rounded-[24px] max-sm:rounded-[16px] max-sm:ring-0 text-left ring-1 ring-white/15`}
-              >
-                {c.image && <Portrait src={c.image} sizes="260px" />}
-                <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,8,22,.95)_0%,rgba(4,8,22,.6)_50%,rgba(4,8,22,0)_80%)]" />
-                <span className="relative flex h-full flex-col justify-end p-5 max-sm:justify-center max-sm:p-4">
-                  <span className="w-fit rounded-md bg-[#0a72ef] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider max-sm:hidden">Oferta</span>
-                  <span className="mt-2 block max-sm:mt-0 max-sm:!text-[16px] max-sm:font-medium text-[22px] font-semibold leading-tight">{c.name}</span>
-                  <span className="mt-2 flex items-center gap-2">
-                    <s className="text-[14px] text-white/45">{c.full}</s>
-                    <Price n={c.price} size={18} />
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
         </section>
       )}
 
@@ -225,7 +204,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
           onBuy={() => buy(() => vmBuyBundle("oro"), "✨ ¡Sobre dorado comprado!")}
         />
         <Item
-          art={<span className="text-[64px]">⚔️</span>}
+          art={<Bola name="batalla" size={112} className="max-sm:!h-[72px] max-sm:!w-[72px]" />}
           bg="linear-gradient(150deg,#0f6b43,#0c2a2a)"
           title="Ataque extra"
           sub={`Un ataque más hoy · llevas ${prices.extra.bought} de ${prices.extra.max}`}
@@ -237,7 +216,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
           onBuy={() => buy(() => vmBuyExtra(), "⚔️ ¡Tienes un ataque más hoy!")}
         />
         <Item
-          art={<span className="text-[64px]">🛡️</span>}
+          art={<Bola name="defender" size={112} className="max-sm:!h-[72px] max-sm:!w-[72px]" />}
           bg="linear-gradient(150deg,#1b4d9e,#0f1f3d)"
           title="Protector de racha"
           sub={`Si un día no juegas, tu racha sigue · tienes ${prices.protector.have} de ${prices.protector.max}`}
