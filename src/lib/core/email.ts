@@ -75,7 +75,7 @@ export async function notifyUserByEmail(
 }
 
 /** El correo de bienvenida al crear la cuenta (invitación o pago). No para por nada si falla. */
-export async function sendWelcomeEmail(to: string, name: string): Promise<boolean> {
+export async function sendWelcomeEmail(to: string, name: string, trialDays = 0): Promise<boolean> {
   const { welcomeEmail } = await import("@/lib/core/welcome-email");
-  return sendEmail({ to, ...welcomeEmail(name, to, SITE_URL) });
+  return sendEmail({ to, ...welcomeEmail(name, to, SITE_URL, trialDays) });
 }

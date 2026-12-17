@@ -10,9 +10,9 @@ import { isOnline, listMembers, memberBilling, memberEmails, timeAgo } from "@/l
 export default async function MembersPage() {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
-  const [emails, invite, joins, billing] = isAdmin
-    ? await Promise.all([memberEmails(), inviteCode(true), recentInviteJoins(), memberBilling()])
-    : [null, "", [], null];
+  const [emails, invite, joins, billing, invite7, invite30] = isAdmin
+    ? await Promise.all([memberEmails(), inviteCode(true), recentInviteJoins(), memberBilling(), inviteCode(true, "7"), inviteCode(true, "30")])
+    : [null, "", [], null, "", ""];
   const members = (await listMembers()).map((m) => ({
     id: m.id,
     name: m.name,
@@ -31,7 +31,13 @@ export default async function MembersPage() {
   }));
   return (
     <>
-      {isAdmin && <InviteLink code={invite} joins={joins} />}
+      {isAdmin && (
+        <>
+          <InviteLink code={invite} joins={joins} />
+          <InviteLink kind="7" code={invite7} joins={[]} />
+          <InviteLink kind="30" code={invite30} joins={[]} />
+        </>
+      )}
       <MemberList members={members} isAdmin={isAdmin} meId={user.id} switcher={<MembersSwitch on="list" />} />
     </>
   );

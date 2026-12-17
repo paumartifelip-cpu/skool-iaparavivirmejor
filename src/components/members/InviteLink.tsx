@@ -44,7 +44,15 @@ const SECOND = "inline-flex min-h-12 items-center justify-center gap-2 rounded-f
 const QUIET = "inline-flex min-h-11 items-center rounded-full px-3 text-[15px] font-semibold transition-colors hover:bg-[#f2f2f6]";
 
 /** Solo para Pau: el enlace de invitación que se pasa por WhatsApp. Quien lo abre se crea la cuenta y entra sin esperar. */
-export default function InviteLink({ code: initial, joins }: { code: string; joins: { id: string; name: string; at: string }[] }) {
+/** Cada enlace: el gratis para siempre (alumnos de la antigua Skool) y las dos pruebas gratis (Pau, 17-12-2026). */
+const KIND = {
+  libre: { title: "Enlace gratis para siempre", off: "Enlace gratis para siempre apagado", desc: "Para los alumnos de la antigua Skool: se crea la cuenta y entra gratis, sin que tengas que aceptarle.", msg: "¡Hola! Ya tienes tu sitio en la nueva escuela IA para Vivir Mejor.\nToca el enlace, crea tu cuenta y entra:" },
+  "7": { title: "Prueba gratis de 7 días", off: "Prueba de 7 días apagada", desc: "Entra gratis 7 días y ve cuántos le quedan. Después, para seguir, la escuela le pide hacerse miembro (sin tarjeta al empezar).", msg: "¡Hola! Te invito a probar gratis 7 días la escuela IA para Vivir Mejor.\nToca el enlace, crea tu cuenta y entra (no hace falta tarjeta):" },
+  "30": { title: "Prueba gratis de 1 mes", off: "Prueba de 1 mes apagada", desc: "Entra gratis 1 mes y ve cuántos días le quedan. Después, para seguir, la escuela le pide hacerse miembro (sin tarjeta al empezar).", msg: "¡Hola! Te invito a probar gratis 1 mes la escuela IA para Vivir Mejor.\nToca el enlace, crea tu cuenta y entra (no hace falta tarjeta):" },
+} as const;
+
+export default function InviteLink({ code: initial, joins, kind = "libre" }: { code: string; joins: { id: string; name: string; at: string }[]; kind?: keyof typeof KIND }) {
+  const K = KIND[kind];
   const [code, setCode] = useState(initial);
   const [copied, setCopied] = useState(false);
   const [confirm, setConfirm] = useState<"cambiar" | "apagar" | null>(null);
@@ -52,12 +60,12 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
   const [pending, start] = useTransition();
   const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
   const url = code ? `${origin}/invitacion/${code}` : "";
-  const message = `¡Hola! Ya tienes tu sitio en la nueva escuela IA para Vivir Mejor.\nToca el enlace, crea tu cuenta y entra:\n${url}`;
+  const message = `${K.msg}\n${url}`;
 
   function change(on: boolean) {
     setError(null);
     start(async () => {
-      const r = await changeInvite(on);
+      const r = await changeInvite(on, kind);
       if (isActionFailure(r)) setError(r.actionError);
       else {
         setCode(r);
@@ -90,19 +98,21 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
   }
 
   return (
-    <section aria-labelledby="invita-titulo" className="mb-6 rounded-[28px] bg-white p-6 max-sm:mb-4 max-sm:rounded-[24px] max-sm:p-5 sm:p-7">
+    <section aria-labelledby={`invita-titulo-${kind}`} className="mb-6 rounded-[28px] bg-white p-6 max-sm:mb-4 max-sm:rounded-[24px] max-sm:p-5 sm:p-7">
       <div className="flex items-start gap-4">
         <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${code ? "bg-[#fff1e8] text-[#c2410c]" : "bg-[#f2f2f6] text-mute"}`}>
           <Ico className="h-6 w-6">{LINK}</Ico>
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id="invita-titulo" className="text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink">
-            {code ? "Invita a alguien" : "Enlace de invitación apagado"}
+          <h2 id={`invita-titulo-${kind}`} className="text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink">
+            {code ? K.title : K.off}
           </h2>
           <p className="mt-1 text-[16px] leading-snug text-ink-2">
             {code
-              ? "Pásale este enlace: se crea la cuenta y entra al momento, sin que tengas que aceptarle."
-              : "Ahora solo se entra pidiendo plaza y con tu permiso."}
+              ? K.desc
+              : kind === "libre"
+                ? "Ahora solo se entra pidiendo plaza y con tu permiso."
+                : "Nadie puede empezar la prueba con este enlace."}
           </p>
         </div>
       </div>

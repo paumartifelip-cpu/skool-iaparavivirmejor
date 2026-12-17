@@ -7,7 +7,7 @@ import { MONDAY_CLASS } from "@/lib/courses/monday-class";
  */
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function welcomeEmail(name: string, email: string, site: string) {
+export function welcomeEmail(name: string, email: string, site: string, trialDays = 0) {
   const first = name.trim().split(/\s+/)[0] || "";
   const hola = first && first !== "Alumno" ? `Hola, ${first}:` : "Hola:";
   const hour = `${String(MONDAY_CLASS.hour).padStart(2, "0")}:${String(MONDAY_CLASS.minute).padStart(2, "0")}`;
@@ -26,7 +26,7 @@ export function welcomeEmail(name: string, email: string, site: string) {
       <p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4a5163">IA para Vivir Mejor</p>
       <h1 style="margin:0 0 12px;font-size:26px;line-height:1.2;letter-spacing:-.02em">Te damos la bienvenida</h1>
       <p style="margin:0 0 6px;font-size:17px;line-height:1.5">${esc(hola)}</p>
-      <p style="margin:0 0 20px;font-size:17px;line-height:1.5;color:#2b2f3a">Ya tienes tu cuenta en la escuela. Así empiezas:</p>
+      <p style="margin:0 0 20px;font-size:17px;line-height:1.5;color:#2b2f3a">Ya tienes tu cuenta en la escuela.${trialDays ? ` Tienes <b style="color:#14161f">${trialDays === 30 ? "1 mes" : `${trialDays} días`} gratis</b> para probarla.` : ""} Así empiezas:</p>
       <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse">
         ${steps
           .map(
@@ -45,6 +45,6 @@ export function welcomeEmail(name: string, email: string, site: string) {
       <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(20,22,31,.08);font-size:14px;line-height:1.5;color:#4a5163">¿Dudas? Pregunta en la Comunidad de la escuela: te ayudamos.</p>
     </div>
   </div></body></html>`;
-  const text = `${hola}\n\nYa tienes tu cuenta en IA para Vivir Mejor. Así empiezas:\n\n${steps.map(([t, d], i) => `${i + 1}. ${t}: ${d}`).join("\n")}\n\nEntrar en la escuela: ${go}\n\nPara entrar: tu email ${email} y la contraseña que elegiste. Si la olvidas, pulsa «¿Has olvidado tu contraseña?».`;
+  const text = `${hola}\n\nYa tienes tu cuenta en IA para Vivir Mejor.${trialDays ? ` Tienes ${trialDays === 30 ? "1 mes" : `${trialDays} días`} gratis para probarla.` : ""} Así empiezas:\n\n${steps.map(([t, d], i) => `${i + 1}. ${t}: ${d}`).join("\n")}\n\nEntrar en la escuela: ${go}\n\nPara entrar: tu email ${email} y la contraseña que elegiste. Si la olvidas, pulsa «¿Has olvidado tu contraseña?».`;
   return { subject, title: "Te damos la bienvenida", body: "", ctaLabel: "Entrar en la escuela", ctaPath: "/inicio", service: true, html, text };
 }

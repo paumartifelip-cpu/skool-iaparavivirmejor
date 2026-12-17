@@ -5,6 +5,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import PlanPicker, { type PlanView } from "@/components/billing/PlanPicker";
 import { openPortal, renewCheckout, type CheckoutResult } from "@/lib/billing/billing-actions";
 import type { Membership } from "@/lib/billing/membership";
+import { trialDaysLeft, trialLeftText } from "@/lib/billing/trial";
 import { logoutAction } from "@/lib/courses/actions";
 
 const fmt = (d: string) => new Date(d.replace(" ", "T") + "Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
@@ -49,23 +50,43 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
       else setErr(r.error);
     });
 
-  const paying = m.access === "pago" && canEnter;
+  const active = !!m.status && ["active", "trialing", "past_due"].includes(m.status);
+  const paying = m.access === "pago" && active;
+  // Prueba gratis (enlace de 7 días o 1 mes) sin haber pagado todavía: dentro de plazo (canEnter) o terminada
+  const trial = m.access === "pago" && !active && !!m.trialUntil;
+  const left = trial ? trialDaysLeft(m.trialUntil) : 0;
   const trouble = !canEnter || (paying && m.status === "past_due");
-  const title = admin ? "Eres administrador" : m.access === "libre" ? "Tienes acceso libre" : paying ? (m.status === "past_due" ? "Hay un problema con el cobro" : "Tu suscripción está activa") : "Tu suscripción no está activa";
+  const title = admin
+    ? "Eres administrador"
+    : m.access === "libre"
+      ? "Tienes acceso libre"
+      : trial
+        ? canEnter
+          ? trialLeftText(left)
+          : "Tu prueba gratis ha terminado"
+        : paying
+          ? m.status === "past_due"
+            ? "Hay un problema con el cobro"
+            : "Tu suscripción está activa"
+          : "Tu suscripción no está activa";
   const text = admin
     ? "Entras siempre, sin pagar."
     : m.access === "libre"
       ? "Pau te ha dado acceso a la escuela: no tienes que pagar nada."
-      : paying
-        ? m.status === "past_due"
-          ? "El último cobro no ha podido hacerse. Stripe lo volverá a intentar: revisa tu tarjeta para no perder el acceso."
-          : m.cancel
-            ? "La cancelaste: no se te volverá a cobrar."
-            : "Todo en orden. No tienes que hacer nada."
-        : `Hola, ${name.split(" ")[0]}. Para volver a entrar en los cursos y la comunidad, elige un plan. Tu progreso, tus personajes y tu colección te esperan.`;
+      : trial
+        ? canEnter
+          ? `Estás probando la escuela gratis hasta el ${fmt(m.trialUntil!)}. Para seguir después, hazte miembro cuando quieras: todo lo que hagas se guarda.`
+          : `Hola, ${name.split(" ")[0]}. Para seguir entrando en los cursos y la comunidad, elige un plan. Tus lecciones, tus monedas y tu colección te esperan.`
+        : paying
+          ? m.status === "past_due"
+            ? "El último cobro no ha podido hacerse. Stripe lo volverá a intentar: revisa tu tarjeta para no perder el acceso."
+            : m.cancel
+              ? "La cancelaste: no se te volverá a cobrar."
+              : "Todo en orden. No tienes que hacer nada."
+          : `Hola, ${name.split(" ")[0]}. Para volver a entrar en los cursos y la comunidad, elige un plan. Tu progreso, tus personajes y tu colección te esperan.`;
   // El color del circulito va con su forma (marca o aviso), no solo con el tono
-  const badge = trouble ? "bg-[#fdecec] text-[#b91c1c]" : admin || m.access === "libre" ? "bg-[#fff1e8] text-[#c2410c]" : "bg-[#e7f6ec] text-[#15803d]";
-  const badgeIcon = trouble ? WARN : admin || m.access === "libre" ? STAR : OK;
+  const badge = trouble ? "bg-[#fdecec] text-[#b91c1c]" : admin || m.access === "libre" || trial ? "bg-[#fff1e8] text-[#c2410c]" : "bg-[#e7f6ec] text-[#15803d]";
+  const badgeIcon = trouble ? WARN : admin || m.access === "libre" || trial ? STAR : OK;
 
   return (
     <div className="mx-auto w-full max-w-[640px]">
@@ -83,7 +104,7 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
           </div>
         </div>
 
-        {!canEnter && (
+        {(!canEnter || trial) && (
           <>
             <div className="mt-7">
               <PlanPicker plans={plans} value={plan} onChange={setPlan} light />
@@ -93,7 +114,7 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
               onClick={() => go(() => renewCheckout(plan))}
               className="mt-6 inline-flex min-h-[56px] w-full items-center justify-center rounded-full bg-[#ff6a1a] px-6 text-[18px] font-semibold text-white transition-colors hover:bg-[#f25c0c] active:bg-[#e2530a] disabled:opacity-60"
             >
-              {pending ? "Abriendo el pago seguro…" : "Volver a suscribirme"}
+              {pending ? "Abriendo el pago seguro…" : trial ? "Hacerme miembro" : "Volver a suscribirme"}
             </button>
           </>
         )}

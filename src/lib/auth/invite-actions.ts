@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { createSession, getCurrentUser, requireAdmin } from "@/lib/auth/auth";
 import { audit } from "@/lib/auth/audit";
 import { clientIp } from "@/lib/auth/client-ip";
-import { inviteValid, newInviteCode, setInviteCode } from "@/lib/auth/invite";
+import { freshCode, INVITE_KINDS, inviteValid, setInviteCode, TRIAL_DAYS, type InviteKind } from "@/lib/auth/invite";
 import { hashPassword, passwordProblem } from "@/lib/auth/password";
 import { db, newId } from "@/lib/core/db";
 import { guard } from "@/lib/core/errors";
@@ -20,7 +20,9 @@ const PER_IP_HOUR = 20;
 export async function joinWithInvite(_prev: string | null, form: FormData): Promise<string | null> {
   if (await getCurrentUser()) redirect("/inicio");
   const code = String(form.get("code") ?? "");
-  if (!(await inviteValid(code))) return "Este enlace ya no vale. Pídele a Pau el nuevo.";
+  const kind = await inviteValid(code);
+  if (!kind) return "Este enlace ya no vale. Pídele a Pau el nuevo.";
+  const days = TRIAL_DAYS[kind];
   // Campo trampa invisible: las personas lo dejan vacío, los robots lo rellenan.
   if (String(form.get("web") ?? "")) return "No se ha podido crear la cuenta.";
   const name = String(form.get("name") ?? "").trim().slice(0, 80);
@@ -41,26 +43,32 @@ export async function joinWithInvite(_prev: string | null, form: FormData): Prom
     return "Ya tienes una cuenta con ese email. Entra con tu contraseña (si no la recuerdas, escríbele a Pau).";
   const id = newId();
   try {
-    await db.prepare("INSERT INTO users (id, email, name, password_hash, role) VALUES (?, ?, ?, ?, 'member')").run(id, email, name, hashPassword(password));
+    if (days)
+      // Prueba gratis: cuenta de pago que entra sin pagar hasta trial_until; luego la escuela le lleva a pagar (canEnter)
+      await db
+        .prepare("INSERT INTO users (id, email, name, password_hash, role, access, trial_until) VALUES (?, ?, ?, ?, 'member', 'pago', datetime('now', ?))")
+        .run(id, email, name, hashPassword(password), `+${days} days`);
+    else await db.prepare("INSERT INTO users (id, email, name, password_hash, role) VALUES (?, ?, ?, ?, 'member')").run(id, email, name, hashPassword(password));
   } catch (e) {
     // Dos clics a la vez en «Crear mi cuenta»: la segunda choca con la primera, que ya ha creado la cuenta.
     if ((e as { code?: string }).code === "23505") return "Ya tienes una cuenta con ese email. Entra con tu contraseña.";
     throw e;
   }
-  await audit(id, "alta-con-enlace", email);
+  await audit(id, "alta-con-enlace", days ? `${email} (prueba ${days} días)` : email);
   await createSession(id);
   // Correo de bienvenida (Pau, 17-12-2026). Si falla no pasa nada: la cuenta ya está creada.
-  await sendWelcomeEmail(email, name).catch(() => false);
+  await sendWelcomeEmail(email, name, days).catch(() => false);
   revalidatePath("/members");
   redirect("/inicio");
 }
 
 /** Pau cambia el enlace (el viejo deja de valer) o lo apaga. Devuelve el código nuevo («» si lo ha apagado). */
-async function changeInviteImpl(on: boolean): Promise<string> {
+async function changeInviteImpl(on: boolean, kind: InviteKind = "libre"): Promise<string> {
   const me = await requireAdmin();
-  const code = on ? newInviteCode() : "";
-  await setInviteCode(code);
-  await audit(me.id, on ? "enlace-invitacion-nuevo" : "enlace-invitacion-apagado");
+  if (!INVITE_KINDS.includes(kind)) throw new Error("Enlace no válido");
+  const code = on ? await freshCode() : "";
+  await setInviteCode(code, kind);
+  await audit(me.id, on ? "enlace-invitacion-nuevo" : "enlace-invitacion-apagado", kind);
   revalidatePath("/members");
   return code;
 }

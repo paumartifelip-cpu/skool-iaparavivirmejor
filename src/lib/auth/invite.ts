@@ -11,6 +11,13 @@ import { db } from "@/lib/core/db";
  */
 const KEY = "invite_code";
 
+/** Los tres enlaces: «libre» (gratis para siempre, alumnos de la antigua Skool) y las pruebas gratis de 7 días y de 1 mes (Pau, 17-12-2026). */
+export type InviteKind = "libre" | "7" | "30";
+export const INVITE_KINDS: InviteKind[] = ["libre", "7", "30"];
+/** Días gratis de cada enlace de prueba (después, para seguir, hay que pagar). */
+export const TRIAL_DAYS: Record<InviteKind, number> = { libre: 0, "7": 7, "30": 30 };
+const keyOf = (k: InviteKind) => (k === "libre" ? KEY : `${KEY}_${k}`);
+
 /** El código anterior: sigue abriendo la puerta (por si ya se ha mandado) hasta que Pau pulse «Cambiar» o «Apagar». */
 const OLD = "invite_code_old";
 
@@ -21,32 +28,48 @@ export const newInviteCode = () => String(randomInt(100000, 1000000));
 const FAILS_PER_HOUR = 30;
 
 /** El código actual («» si está apagado). La primera vez que Pau lo mira se crea uno. */
-export async function inviteCode(createIfMissing = false): Promise<string> {
-  const r = (await db.prepare("SELECT value FROM app_meta WHERE key = ?").get(KEY)) as { value: string } | undefined;
+export async function inviteCode(createIfMissing = false, kind: InviteKind = "libre"): Promise<string> {
+  const k = keyOf(kind);
+  const r = (await db.prepare("SELECT value FROM app_meta WHERE key = ?").get(k)) as { value: string } | undefined;
   if (r) return r.value;
   if (!createIfMissing) return "";
-  const code = newInviteCode();
-  await db.prepare("INSERT INTO app_meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO NOTHING").run(KEY, code);
-  return ((await db.prepare("SELECT value FROM app_meta WHERE key = ?").get(KEY)) as { value: string }).value;
+  const code = await freshCode();
+  await db.prepare("INSERT INTO app_meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO NOTHING").run(k, code);
+  return ((await db.prepare("SELECT value FROM app_meta WHERE key = ?").get(k)) as { value: string }).value;
 }
 
-export async function setInviteCode(code: string) {
-  await db.prepare("INSERT INTO app_meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").run(KEY, code);
-  await db.prepare("DELETE FROM app_meta WHERE key = ?").run(OLD);
+/** Un código que no use ya otro enlace (cada código dice a qué enlace pertenece). */
+export async function freshCode(): Promise<string> {
+  for (;;) {
+    const code = newInviteCode();
+    if (!(await db.prepare("SELECT 1 FROM app_meta WHERE key LIKE 'invite_code%' AND value = ?").get(code))) return code;
+  }
 }
 
-/** ¿Este código abre la puerta? (comparación en tiempo constante; da igual si lo escriben en mayúsculas) */
-export async function inviteValid(raw: unknown): Promise<boolean> {
-  if (typeof raw !== "string" || raw.length > 64) return false;
+export async function setInviteCode(code: string, kind: InviteKind = "libre") {
+  await db.prepare("INSERT INTO app_meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").run(keyOf(kind), code);
+  if (kind === "libre") await db.prepare("DELETE FROM app_meta WHERE key = ?").run(OLD);
+}
+
+/** ¿Este código abre la puerta, y de qué enlace es? null = no vale. (comparación en tiempo constante; da igual si lo escriben en mayúsculas) */
+export async function inviteValid(raw: unknown): Promise<InviteKind | null> {
+  if (typeof raw !== "string" || raw.length > 64) return null;
   const code = Buffer.from(raw.trim().toLowerCase());
-  const good = ((await db.prepare("SELECT value FROM app_meta WHERE key IN (?, ?) AND value <> ''").all(KEY, OLD)) as { value: string }[]).map((r) => Buffer.from(r.value));
-  if (!good.length) return false;
+  const rows = (await db
+    .prepare("SELECT key, value FROM app_meta WHERE key IN (?, ?, ?, ?) AND value <> ''")
+    .all(KEY, OLD, keyOf("7"), keyOf("30"))) as { key: string; value: string }[];
+  if (!rows.length) return null;
   const key = `invite-fail:${clientIp(await headers())}`;
   const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM rate_hits WHERE key = ? AND at >= datetime('now', '-3600 seconds')").get(key)) as { n: number };
-  if (Number(n) >= FAILS_PER_HOUR) return false;
-  if (good.some((g) => g.length === code.length && timingSafeEqual(g, code))) return true;
+  if (Number(n) >= FAILS_PER_HOUR) return null;
+  let hit: InviteKind | null = null;
+  for (const r of rows) {
+    const g = Buffer.from(r.value);
+    if (g.length === code.length && timingSafeEqual(g, code)) hit = r.key === keyOf("7") ? "7" : r.key === keyOf("30") ? "30" : "libre";
+  }
+  if (hit) return hit;
   await db.prepare("INSERT INTO rate_hits (key) VALUES (?)").run(key);
-  return false;
+  return null;
 }
 
 /** Los últimos que han entrado con el enlace (para que Pau los vea en Miembros). */

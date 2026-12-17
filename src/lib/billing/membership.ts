@@ -157,10 +157,12 @@ export type Membership = {
   until: string | null;
   cancel: boolean;
   customer: string | null;
+  /** Prueba gratis: hasta cuándo (null si no ha venido con un enlace de prueba). */
+  trialUntil: string | null;
 };
 export async function membershipOf(userId: string): Promise<Membership> {
-  const r = (await db.prepare("SELECT access, sub_status, sub_plan, sub_until, sub_cancel, stripe_customer FROM users WHERE id = ?").get(userId)) as
-    | { access: string; sub_status: string | null; sub_plan: string | null; sub_until: string | null; sub_cancel: number; stripe_customer: string | null }
+  const r = (await db.prepare("SELECT access, sub_status, sub_plan, sub_until, sub_cancel, stripe_customer, trial_until FROM users WHERE id = ?").get(userId)) as
+    | { access: string; sub_status: string | null; sub_plan: string | null; sub_until: string | null; sub_cancel: number; stripe_customer: string | null; trial_until: string | null }
     | undefined;
   return {
     access: r?.access === "pago" ? "pago" : "libre",
@@ -169,5 +171,6 @@ export async function membershipOf(userId: string): Promise<Membership> {
     until: r?.sub_until ?? null,
     cancel: !!r?.sub_cancel,
     customer: r?.stripe_customer ?? null,
+    trialUntil: r?.trial_until ?? null,
   };
 }

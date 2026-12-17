@@ -29,6 +29,8 @@ export type User = {
   /** Membresía: «libre» (entra siempre) o «pago» (entra mientras su suscripción de Stripe esté activa). */
   access?: string | null;
   sub_status?: string | null;
+  /** Prueba gratis: hasta esta fecha (texto UTC «AAAA-MM-DD HH:MM:SS») entra sin pagar aunque sea «pago». */
+  trial_until?: string | null;
   /** Modo Aventura/Master: viene con la sesión para no preguntarlo en cada página. */
   view_mode?: string | null;
   /** Recorrido por la escuela: 0 sin empezar … 99 hecho */
@@ -37,8 +39,14 @@ export type User = {
 
 /** Con estos estados de Stripe se entra («past_due»: el cobro ha fallado y Stripe lo reintenta, aún no se corta). */
 const ACTIVE_SUB = new Set(["active", "trialing", "past_due"]);
-export const canEnter = (u: Pick<User, "role" | "access" | "sub_status">) =>
-  u.role === "admin" || u.access !== "pago" || (!!u.sub_status && ACTIVE_SUB.has(u.sub_status));
+export const hasActiveSub = (u: Pick<User, "sub_status">) => !!u.sub_status && ACTIVE_SUB.has(u.sub_status);
+/** Ahora en el formato de las fechas de la base de datos (texto UTC «AAAA-MM-DD HH:MM:SS»). */
+export const nowSql = () => new Date().toISOString().slice(0, 19).replace("T", " ");
+/** ¿Está en su prueba gratis? (cuenta «pago» sin suscripción y con la fecha de fin aún por llegar) */
+export const inTrial = (u: Pick<User, "access" | "sub_status" | "trial_until">) =>
+  u.access === "pago" && !hasActiveSub(u) && !!u.trial_until && u.trial_until > nowSql();
+export const canEnter = (u: Pick<User, "role" | "access" | "sub_status" | "trial_until">) =>
+  u.role === "admin" || u.access !== "pago" || hasActiveSub(u) || inTrial(u);
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
@@ -110,7 +118,7 @@ export async function userFromToken(token: string | undefined): Promise<User | n
   const hashed = hashToken(token);
   const row = await db
       .prepare(
-        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, u.frame, u.access, u.sub_status, u.view_mode, u.tour_step, s.expires_at, s.last_used_at
+        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, u.frame, u.access, u.sub_status, u.trial_until, u.view_mode, u.tour_step, s.expires_at, s.last_used_at
        FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?`
       )
       .get(hashed) as (User & { expires_at: string; last_used_at: string | null }) | undefined;

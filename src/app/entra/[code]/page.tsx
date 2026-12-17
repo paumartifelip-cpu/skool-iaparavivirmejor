@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import ConsoleBackdrop from "@/components/about/ConsoleBackdrop";
 import { getCurrentUser } from "@/lib/auth/auth";
-import { inviteValid } from "@/lib/auth/invite";
+import { inviteValid, TRIAL_DAYS } from "@/lib/auth/invite";
 import { getCommunity } from "@/lib/courses/queries";
 import InviteForm from "./InviteForm";
 
@@ -38,7 +38,7 @@ export default async function InvitePage({ params }: PageProps<"/entra/[code]">)
     >
       <main className="flex flex-1 items-center justify-center px-5 pb-20 max-sm:items-start max-sm:px-4 max-sm:pb-4 max-sm:pt-1">
         {ok ? (
-          <InviteForm code={code} community={c.name} />
+          <InviteForm code={code} community={c.name} trialDays={TRIAL_DAYS[ok]} />
         ) : (
           <div className="mx-auto flex w-full max-w-[420px] flex-col items-center text-center">
             <span className="grid h-20 w-20 place-items-center rounded-full bg-white/[.08] text-[38px] ring-1 ring-white/15">🔒</span>

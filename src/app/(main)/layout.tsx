@@ -15,7 +15,9 @@ import GameNotices from "@/components/game/GameNotices";
 import Tour from "@/components/layout/Tour";
 import { tourMap } from "@/lib/courses/tour-map";
 import { checkAchievements, pendingCelebrations } from "@/lib/rewards/achievements";
-import { requireUser, type User } from "@/lib/auth/auth";
+import { inTrial, requireUser, type User } from "@/lib/auth/auth";
+import TrialBar from "@/components/layout/TrialBar";
+import { checkTrialMails } from "@/lib/billing/trial-mail";
 import { touchUser } from "@/lib/community/social";
 import { defer } from "@/lib/core/defer";
 import { viewModeCookie, type ViewMode } from "@/lib/courses/view";
@@ -66,13 +68,18 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   // Recorrido por la escuela: mientras dura, no salen avisos ni celebraciones (llegan al terminarlo)
   const touring = (user.tour_step ?? 99) < 99;
   if (studyMode) defer(() => touchUser(user.id));
+  // Avisos por correo de la prueba gratis (como mucho una vez por hora, en segundo plano)
+  defer(checkTrialMails);
   return (
     // Ordenador (Pau, 17-12-2026, «como en el móvil»): barra fija a la izquierda (data-pc="b"; ver globals.css). El móvil no cambia.
     <div data-pc="b" className="contents">
       <LightBackdrop />
       <DeskSide studyMode={studyMode} name={community.name.replace(/\s*\(.*\)$/, "")} avatar={community.avatar} />
       <Header user={user} studyMode={studyMode} pc="b" />
-      <main className="pc-main mx-auto max-w-[1120px] px-5 pb-32 pt-6 max-sm:px-4 max-sm:pb-24 md:py-10">{children}</main>
+      <main className="pc-main mx-auto max-w-[1120px] px-5 pb-32 pt-6 max-sm:px-4 max-sm:pb-24 md:py-10">
+        {user.role !== "admin" && inTrial(user) && <TrialBar until={user.trial_until!} />}
+        {children}
+      </main>
       {!studyMode && <EasterEggs />}
       {/* Las pestañas más usadas, listas antes de tocarlas (sobre todo en el móvil), y cualquier enlace en cuanto lo apuntas */}
       <Preload hrefs={studyMode ? ["/inicio", "/classroom"] : ["/inicio", "/classroom", "/juego"]} delay={1200} />

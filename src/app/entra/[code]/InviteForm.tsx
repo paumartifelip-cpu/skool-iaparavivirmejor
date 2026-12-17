@@ -10,7 +10,7 @@ const field =
   "w-full rounded-2xl bg-white/[.07] px-5 py-4 max-sm:min-h-[50px] max-sm:py-3 text-[17px] text-white placeholder-white/40 shadow-[0_8px_30px_-12px_rgba(0,0,0,.6)] outline-none ring-1 ring-white/15 backdrop-blur transition focus:ring-2 focus:ring-[#34c759]";
 
 /** Crear la cuenta con el enlace de invitación: nombre, email y contraseña, y dentro. */
-export default function InviteForm({ code, community }: { code: string; community: string }) {
+export default function InviteForm({ code, community, trialDays = 0 }: { code: string; community: string; trialDays?: number }) {
   const [show, setShow] = useState(false);
   // Todo controlado: si algo falla no se borra lo escrito. Avisos claros en vez de los del navegador.
   const [name, setName] = useState("");
@@ -43,6 +43,11 @@ export default function InviteForm({ code, community }: { code: string; communit
       <h1 className="mt-6 max-sm:mt-0 max-sm:text-[24px] text-center text-[32px] font-semibold tracking-[-0.02em]">¡Te han invitado!</h1>
       <p className="mt-1 text-center text-[16px] text-white/70 sm:hidden">Crea tu cuenta y entra ahora.</p>
       <p className="mt-1 text-center text-[16px] text-white/60 max-sm:hidden">Crea tu cuenta en {community} y entra ahora mismo.</p>
+      {trialDays > 0 && (
+        <p className="mx-auto mt-3 w-fit rounded-full bg-white/[.12] px-4 py-1.5 text-center text-[16px] font-semibold text-white ring-1 ring-white/20">
+          🎁 {trialDays === 30 ? "1 mes" : `${trialDays} días`} gratis · sin tarjeta
+        </p>
+      )}
 
       <input type="hidden" name="code" value={code} />
       <input
