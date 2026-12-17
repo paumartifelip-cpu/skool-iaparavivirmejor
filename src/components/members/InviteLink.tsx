@@ -1,14 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore, useTransition } from "react";
-import { Plegable } from "@/components/game/Movil";
+import { useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { changeInvite } from "@/lib/auth/invite-actions";
 import { isActionFailure } from "@/lib/core/errors";
 import { whatsappLink } from "@/lib/community/whatsapp";
 
 const noop = () => () => {};
 const when = (sql: string) => new Date(sql.replace(" ", "T") + (/[zZ+]/.test(sql) ? "" : "Z")).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+
+/** Icono de línea fina, del mismo trazo que los de la barra. */
+function Ico({ children, className = "h-5 w-5" }: { children: ReactNode; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {children}
+    </svg>
+  );
+}
+const LINK = (
+  <>
+    <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+    <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+  </>
+);
+const COPY = (
+  <>
+    <rect x="9" y="9" width="12" height="12" rx="3" />
+    <path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" />
+  </>
+);
+const CHECK = <path d="m5 12.5 4.5 4.5L19 7.5" />;
+const SHARE = (
+  <>
+    <path d="M12 3v12" />
+    <path d="m7.5 7.5 4.5-4.5 4.5 4.5" />
+    <path d="M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1" />
+  </>
+);
+const CHAT = <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z" />;
+
+const PRIMARY = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#ff6a1a] px-6 text-[17px] font-semibold text-white transition-colors hover:bg-[#f25c0c] active:bg-[#e2530a] disabled:opacity-50";
+const SECOND = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f2f2f6] px-5 text-[17px] font-semibold text-ink transition-colors hover:bg-[#e8e8ee] active:bg-[#dedee6] disabled:opacity-50";
+const QUIET = "inline-flex min-h-11 items-center rounded-full px-3 text-[15px] font-semibold transition-colors hover:bg-[#f2f2f6]";
 
 /** Solo para Pau: el enlace de invitación que se pasa por WhatsApp. Quien lo abre se crea la cuenta y entra sin esperar. */
 export default function InviteLink({ code: initial, joins }: { code: string; joins: { id: string; name: string; at: string }[] }) {
@@ -34,94 +67,128 @@ export default function InviteLink({ code: initial, joins }: { code: string; joi
     });
   }
 
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      /* sin permiso para copiar: el enlace sigue a la vista para copiarlo a mano */
+    }
+  }
+
+  async function share() {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "IA para Vivir Mejor", text: message.replace(`\n${url}`, ""), url });
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+    await copy();
+  }
+
   return (
-    <div className="mb-6 max-sm:mb-4">
-    <Plegable icon="🎟️" title="Enlace de invitación">
-    <section className="rounded-2xl border border-[#0071e3]/30 bg-[#eef5ff] p-5">
-      <h2 className="text-[17px] font-bold max-sm:hidden">Enlace de invitación</h2>
-      {code ? (
-        <>
-          <p className="mt-1 text-[14px] text-ink-2">
-            Pásalo por WhatsApp: quien lo abre se crea la cuenta y entra al momento, sin que tengas que aceptarle.
+    <section aria-labelledby="invita-titulo" className="mb-6 rounded-[28px] bg-white p-6 max-sm:mb-4 max-sm:rounded-[24px] max-sm:p-5 sm:p-7">
+      <div className="flex items-start gap-4">
+        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${code ? "bg-[#fff1e8] text-[#c2410c]" : "bg-[#f2f2f6] text-mute"}`}>
+          <Ico className="h-6 w-6">{LINK}</Ico>
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 id="invita-titulo" className="text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink">
+            {code ? "Invita a alguien" : "Enlace de invitación apagado"}
+          </h2>
+          <p className="mt-1 text-[16px] leading-snug text-ink-2">
+            {code
+              ? "Pásale este enlace: se crea la cuenta y entra al momento, sin que tengas que aceptarle."
+              : "Ahora solo se entra pidiendo plaza y con tu permiso."}
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <code className="min-w-0 flex-1 truncate rounded-lg bg-white px-3 py-2 text-[14px] ring-1 ring-line">{url.replace(/^https?:\/\//, "") || "…"}</code>
-            <button
-              type="button"
-              onClick={() => {
-                void navigator.clipboard.writeText(url);
-                setCopied(true);
-              }}
-              className="rounded-full bg-ink px-4 py-2 max-sm:min-h-12 max-sm:py-3 text-[14px] font-semibold text-white"
-            >
-              {copied ? "Copiado ✓" : "Copiar enlace"}
+        </div>
+      </div>
+
+      {code ? (
+        <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="flex min-h-12 min-w-0 flex-1 items-center rounded-full bg-[#f2f2f6] px-5">
+            <span className="sr-only">Tu enlace: </span>
+            <span className="min-w-0 truncate text-[16px] text-ink-2 select-all">{url.replace(/^https?:\/\//, "") || "…"}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+            <button type="button" onClick={copy} aria-live="polite" className={`${PRIMARY} col-span-2 sm:min-w-[11.5rem]`}>
+              <Ico>{copied ? CHECK : COPY}</Ico>
+              {copied ? "¡Copiado!" : "Copiar enlace"}
             </button>
-            <a
-              href={whatsappLink(message)}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full bg-[#25d366] px-4 py-2 max-sm:min-h-12 max-sm:py-3 text-[14px] font-semibold text-white hover:brightness-105"
-            >
-              Enviar por WhatsApp
+            <button type="button" onClick={share} className={SECOND}>
+              <Ico>{SHARE}</Ico>
+              Compartir
+            </button>
+            <a href={whatsappLink(message)} target="_blank" rel="noreferrer" className={SECOND} aria-label="Enviar por WhatsApp">
+              <Ico>{CHAT}</Ico>
+              WhatsApp
             </a>
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-mute">
-            <span>¿Se ha compartido donde no debía?</span>
-            <button type="button" onClick={() => setConfirm("cambiar")} className="max-sm:min-h-12 font-semibold text-[#0071e3] hover:underline">
-              Cambiar enlace
-            </button>
-            <button type="button" onClick={() => setConfirm("apagar")} className="max-sm:min-h-12 font-semibold text-[#c00] hover:underline">
-              Apagar
-            </button>
-          </div>
-        </>
-      ) : (
-        <div className="mt-1 flex flex-wrap items-center gap-3">
-          <p className="text-[14px] text-ink-2">Apagado: ahora solo se entra pidiendo plaza y con tu permiso.</p>
-          <button type="button" disabled={pending} onClick={() => change(true)} className="rounded-full bg-ink px-4 py-2 max-sm:min-h-12 max-sm:py-3 text-[14px] font-semibold text-white disabled:opacity-50">
-            {pending ? "Creando…" : "Crear enlace"}
-          </button>
         </div>
+      ) : (
+        <button type="button" disabled={pending} onClick={() => change(true)} className={`${PRIMARY} mt-5 max-sm:w-full`}>
+          <Ico>{LINK}</Ico>
+          {pending ? "Creando…" : "Crear enlace"}
+        </button>
       )}
+
       {confirm && (
-        <div className="mt-3 rounded-xl bg-white p-4 ring-1 ring-line">
-          <p className="text-[14px]">
+        <div role="alertdialog" aria-label={confirm === "cambiar" ? "Cambiar enlace" : "Apagar enlace"} className="mt-5 rounded-[20px] bg-[#f2f2f6] p-5">
+          <p className="text-[16px] leading-snug text-ink">
             {confirm === "cambiar"
               ? "El enlace de ahora dejará de valer y tendrás uno nuevo. Quien ya tiene cuenta no pierde nada."
               : "Nadie podrá crearse la cuenta con el enlace. Quien ya tiene cuenta no pierde nada."}
           </p>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="button"
               disabled={pending}
               onClick={() => change(confirm === "cambiar")}
-              className={`rounded-full px-4 py-1.5 max-sm:min-h-12 text-[14px] font-semibold text-white disabled:opacity-50 ${confirm === "cambiar" ? "bg-[#0071e3]" : "bg-[#c00]"}`}
+              className={`inline-flex min-h-12 items-center rounded-full px-6 text-[17px] font-semibold text-white disabled:opacity-50 ${confirm === "cambiar" ? "bg-ink" : "bg-[#b91c1c]"}`}
             >
               {pending ? "Un momento…" : confirm === "cambiar" ? "Sí, cambiarlo" : "Sí, apagarlo"}
             </button>
-            <button type="button" onClick={() => setConfirm(null)} className="rounded-full border border-line px-4 py-1.5 max-sm:min-h-12 text-[14px]">
+            <button type="button" onClick={() => setConfirm(null)} className="inline-flex min-h-12 items-center rounded-full bg-white px-6 text-[17px] font-semibold text-ink">
               Cancelar
             </button>
           </div>
         </div>
       )}
-      {error && <p className="mt-2 text-[14px] text-[#c00]">{error}</p>}
-      {joins.length > 0 && (
-        <p className="mt-3 text-[13px] text-mute">
-          Han entrado con el enlace:{" "}
-          {joins.map((j, i) => (
-            <span key={j.id}>
-              {i > 0 && ", "}
-              <Link prefetch={false} href={`/members/${j.id}`} className="font-semibold text-ink hover:underline">
-                {j.name}
-              </Link>{" "}
-              ({when(j.at)})
-            </span>
-          ))}
-        </p>
+      {error && <p className="mt-3 text-[15px] font-semibold text-[#b91c1c]">{error}</p>}
+
+      {(joins.length > 0 || (code && !confirm)) && (
+        <div className="mt-5 flex flex-col gap-3 border-t border-black/[.07] pt-4 sm:flex-row sm:items-center sm:justify-between">
+          {joins.length > 0 ? (
+            <p className="min-w-0 text-[15px] leading-relaxed text-mute">
+              Han entrado con el enlace:{" "}
+              {joins.map((j, i) => (
+                <span key={j.id}>
+                  {i > 0 && ", "}
+                  <Link prefetch={false} href={`/members/${j.id}`} className="font-semibold text-ink hover:underline">
+                    {j.name}
+                  </Link>{" "}
+                  <span className="whitespace-nowrap">({when(j.at)})</span>
+                </span>
+              ))}
+            </p>
+          ) : (
+            <span />
+          )}
+          {code && !confirm && (
+            <div className="-mx-3 flex shrink-0 flex-wrap items-center">
+              <button type="button" onClick={() => setConfirm("cambiar")} className={`${QUIET} text-ink-2`}>
+                Cambiar enlace
+              </button>
+              <button type="button" onClick={() => setConfirm("apagar")} className={`${QUIET} text-[#b91c1c]`}>
+                Apagar
+              </button>
+            </div>
+          )}
+        </div>
       )}
     </section>
-    </Plegable>
-    </div>
   );
 }
