@@ -22,7 +22,7 @@ const PATH_SHELF = "El camino";
 const DEFAULT_SHELF = "Todas las series";
 /** Ancho de cada tarjeta: siempre caben enteras (2 en móvil, 3 en tableta, 4 en ordenador). */
 /** En el móvil, una y media: la que asoma dice que hay más deslizando. */
-const CARD = "shrink-0 snap-start basis-[64%] sm:basis-[calc((100%-24px)/3)] lg:basis-[calc((100%-36px)/4)]";
+const CARD = "shrink-0 snap-start basis-[44%] sm:basis-[calc((100%-24px)/3)] lg:basis-[calc((100%-36px)/4)]";
 const isPath = (title: string) => /^\s*(\d|👉)/u.test(title);
 
 /** Vista «Cine»: portada destacada y filas de series para deslizar. */
@@ -77,7 +77,7 @@ export default function CourseCinema({
       {/* Móvil: arriba las chapas para cambiar de vista y debajo la portada protagonista */}
       <div className="relative max-sm:flex max-sm:flex-col max-sm:pt-3">
         <Hero course={hero} pct={pct(hero)} />
-        {toolbar && <div className="absolute right-6 top-5 z-[2] max-sm:static max-sm:order-first max-sm:mb-4 max-sm:flex max-sm:justify-center max-sm:px-4 md:right-10">{toolbar}</div>}
+        {toolbar && <div className="absolute right-6 top-5 z-[2] max-sm:static max-sm:order-first max-sm:mb-4 max-sm:flex max-sm:justify-center max-sm:px-4 max-sm:[&_[role=radiogroup]]:bg-white/[.12] max-sm:[&_[role=radio][aria-checked=false]]:text-white/80 md:right-10">{toolbar}</div>}
       </div>
 
       <div className="relative z-[1] -mt-10 space-y-8 max-sm:mt-8">
@@ -123,7 +123,7 @@ export default function CourseCinema({
 
         {apps.length > 0 && (
           <section className="px-6 max-sm:px-4 md:px-10">
-            <h2 className="mb-4 text-[20px] font-bold tracking-tight text-white md:text-[22px]">{APPS_SHELF}</h2>
+            <h2 className="mb-4 text-[20px] font-bold tracking-tight text-white max-sm:text-[18px] max-sm:font-semibold md:text-[22px]">{APPS_SHELF}</h2>
             <AppCircles apps={apps} dark hrefBase="/classroom?serie=" />
           </section>
         )}
@@ -206,7 +206,7 @@ function Hero({ course, pct }: { course: Course; pct: number }) {
   return (
     <div className="relative max-sm:mx-4 max-sm:overflow-hidden max-sm:rounded-[22px] max-sm:bg-[#1f1f1f] max-sm:ring-1 max-sm:ring-white/15 md:h-[min(53.5vw,calc(100svh-72px))] md:min-h-[460px]">
       <Link href={info(course)} scroll={false} tabIndex={-1} aria-hidden className="relative block md:absolute md:inset-0">
-        <Cover src={course.cover} title={course.title} size="none" className="aspect-[1.87] w-full max-sm:aspect-[4/3.6] max-sm:[@media(max-height:620px)]:aspect-[16/9] md:aspect-auto md:h-full" />
+        <Cover src={course.cover} title={course.title} size="none" className="aspect-[1.87] w-full max-sm:aspect-[16/10] max-sm:[@media(max-height:620px)]:aspect-[16/9] md:aspect-auto md:h-full" />
         {trailer && (
           <Suspense>
             <HeroTrailer videoId={trailer} />
@@ -216,14 +216,14 @@ function Hero({ course, pct }: { course: Course; pct: number }) {
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#141414] to-transparent max-sm:h-1/2 max-sm:from-[#1f1f1f] md:h-32" />
       </Link>
 
-      <div className="relative flex flex-col justify-end gap-3 px-6 pb-14 pt-1 max-sm:-mt-20 max-sm:items-center max-sm:px-4 max-sm:pb-4 max-sm:text-center md:absolute md:inset-y-0 md:left-0 md:max-w-[min(60%,760px)] md:gap-4 md:px-10 md:pb-24 lg:px-14">
+      <div className="relative flex flex-col justify-end gap-3 px-6 pb-14 pt-1 max-sm:-mt-14 max-sm:items-center max-sm:gap-2 max-sm:px-4 max-sm:pb-4 max-sm:text-center md:absolute md:inset-y-0 md:left-0 md:max-w-[min(60%,760px)] md:gap-4 md:px-10 md:pb-24 lg:px-14">
         <span className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.3em] text-[#f8d481] max-sm:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img loading="lazy" decoding="async" src="/app/logo-192.png" alt="" className="h-7 w-7 rounded-md ring-1 ring-white/20" />
           Serie original de la escuela
         </span>
-        <h1 className="line-clamp-3 break-words text-3xl font-black uppercase leading-[0.95] tracking-wide drop-shadow-lg max-sm:text-[30px] max-sm:drop-shadow-none md:text-4xl lg:text-5xl xl:text-6xl">{course.title}</h1>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-medium text-white/90 max-sm:justify-center">
+        <h1 className="line-clamp-3 break-words text-3xl font-black uppercase leading-[0.95] tracking-wide drop-shadow-lg max-sm:text-[21px] max-sm:font-bold max-sm:normal-case max-sm:leading-tight max-sm:tracking-[-0.01em] max-sm:drop-shadow-none md:text-4xl lg:text-5xl xl:text-6xl">{course.title}</h1>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-medium text-white/90 max-sm:justify-center max-sm:text-[15px] max-sm:font-normal max-sm:text-white/70">
           <span className="max-sm:hidden">Serie</span>
           <span className="max-sm:hidden">
             <Dot />
@@ -243,7 +243,7 @@ function Hero({ course, pct }: { course: Course; pct: number }) {
         <div className="flex flex-wrap gap-3 pt-1 max-sm:w-full max-sm:flex-col max-sm:gap-2.5">
           <Link
             href={href(course)}
-            className="flex items-center gap-2 rounded-md bg-white px-6 py-2.5 text-[17px] font-bold text-black transition hover:bg-white/80 max-sm:min-h-[56px] max-sm:justify-center max-sm:rounded-[12px] max-sm:text-[19px]"
+            className="flex items-center gap-2 rounded-md bg-white px-6 py-2.5 text-[17px] font-bold text-black transition hover:bg-white/80 max-sm:min-h-[48px] max-sm:justify-center max-sm:rounded-full max-sm:text-[17px] max-sm:font-semibold"
           >
             <span aria-hidden>▶</span> {started ? "Continuar" : pct === 100 ? "Volver a ver" : "Empezar"}
           </Link>
@@ -254,7 +254,10 @@ function Hero({ course, pct }: { course: Course; pct: number }) {
           >
             <span aria-hidden>ⓘ</span> Más información
           </Link>
-          <WatchlistButton key={String(course.inList)} courseId={course.id} inList={!!course.inList} variant="wide" />
+          {/* En el móvil, «Mi lista» está dentro de la ficha de la serie: aquí, un solo botón */}
+          <div className="contents max-sm:hidden">
+            <WatchlistButton key={String(course.inList)} courseId={course.id} inList={!!course.inList} variant="wide" />
+          </div>
         </div>
         {started && (
           <div className="h-1 w-64 overflow-hidden rounded-full bg-white/25 max-sm:hidden">

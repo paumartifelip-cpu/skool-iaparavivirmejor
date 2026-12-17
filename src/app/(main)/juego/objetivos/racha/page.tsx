@@ -99,7 +99,7 @@ export default async function RachaPage() {
 
       {hatched.length > 0 && (
         <section className="mt-10 max-sm:mt-2.5">
-          <Plegable plain title="Huevos abiertos" note={`${hatched.length}`}>
+          <Plegable plain thin title="Huevos abiertos" note={`${hatched.length}`}>
           <div className="max-sm:hidden"><BlockTitle right={`${hatched.length} ${hatched.length === 1 ? "huevo abierto" : "huevos abiertos"}`}>Historial de eclosiones</BlockTitle></div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {hatched.map((h) => (
@@ -123,7 +123,7 @@ export default async function RachaPage() {
       )}
 
       <section className="mt-12 max-sm:mt-2.5">
-        <Plegable plain title="Calendario" note="Últimas 5 semanas">
+        <Plegable plain thin title="Calendario" note="Últimas 5 semanas">
         <div className="max-sm:hidden"><BlockTitle right="Últimas 5 semanas">Calendario</BlockTitle></div>
         <Card className="p-6 max-sm:p-4 sm:p-8">
           <div className="grid max-w-[560px] grid-cols-7 gap-2">
@@ -157,7 +157,7 @@ export default async function RachaPage() {
       </section>
 
       <section className="mt-12 max-sm:mt-2.5">
-        <Plegable plain title="Cómo no perderla" note={`Tienes ${protectors} de ${MAX_PROTECTORS} protectores`}>
+        <Plegable plain thin title="Cómo no perderla" note={`Tienes ${protectors} de ${MAX_PROTECTORS} protectores`}>
         <div className="max-sm:hidden"><BlockTitle right={`Tienes ${protectors} de ${MAX_PROTECTORS} protectores`}>Cómo no perderla</BlockTitle></div>
         <div className="grid gap-4 md:grid-cols-3">
           {[

@@ -304,7 +304,7 @@ function ModuleBlock({
           <button
             onClick={() => setOpen((o) => !o)}
             className={`flex min-w-0 flex-1 items-center gap-2 text-left ${
-              modern ? "px-5 py-2.5 max-sm:min-h-14 max-sm:px-4 text-[#5f6368] hover:text-[#1f1f1f]" : "rounded-[12px] px-3 pb-1.5 pt-4 text-mute hover:text-ink"
+              modern ? "px-5 py-2.5 max-sm:min-h-[50px] max-sm:px-4 text-[#5f6368] hover:text-[#1f1f1f]" : "rounded-[12px] px-3 pb-1.5 pt-4 text-mute hover:text-ink"
             } ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""}`}
             {...attributes}
             {...listeners}
@@ -466,7 +466,7 @@ function ModernRow({
         href={`/classroom/${l.course_id || courseId}?md=${l.id}${isAdmin ? "&edit=1" : ""}${suffix}`}
         draggable={false}
         aria-current={active ? "page" : undefined}
-        className={`relative flex min-w-0 items-start gap-4 px-5 py-3.5 max-sm:min-h-14 max-sm:gap-2.5 max-sm:px-4 outline-none transition-colors focus-visible:bg-[#f8f9fa] ${
+        className={`relative flex min-w-0 items-start gap-4 px-5 py-3.5 max-sm:min-h-[50px] max-sm:gap-2.5 max-sm:px-4 outline-none transition-colors focus-visible:bg-[#f8f9fa] ${
           active ? "bg-[#e8f0fe]" : "hover:bg-[#f8f9fa]"
         } ${isAdmin ? "cursor-grab active:cursor-grabbing" : ""} ${closed ? "opacity-50" : ""}`}
       >

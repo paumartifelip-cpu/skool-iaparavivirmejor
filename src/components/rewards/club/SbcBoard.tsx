@@ -110,7 +110,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
             Tienes <b className="text-[#111827]">{totalCopies === 1 ? "1 personaje repetido" : `${totalCopies} personajes repetidos`}</b>.{totalCopies === 0 ? " Salen al abrir sobres." : ""}
           </p>
           {totalCopies === 0 && (
-            <Link href="/juego/tienda" className="flex min-h-14 items-center justify-center rounded-full bg-[#111827] px-5 text-[17px] font-bold text-white">
+            <Link href="/juego/tienda" className="flex min-h-12 items-center justify-center rounded-full bg-[#0a84ff] px-5 text-[17px] font-semibold text-white">
               Ir a por sobres
             </Link>
           )}
@@ -119,14 +119,14 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
             const isDone = done.includes(s.id);
             return (
               <button key={s.id} type="button" disabled={isDone} onClick={() => choose(s.id)} className="flex min-h-[76px] w-full items-center gap-4 py-3 text-left disabled:opacity-60">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[16px] text-[26px]" style={{ background: s.bg }} aria-hidden>
+                <span className="hidden h-12 w-12 shrink-0 place-items-center rounded-[16px] text-[26px]" style={{ background: s.bg }} aria-hidden>
                   {s.emoji}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[19px] font-bold leading-tight text-[#111827]">{s.name}</span>
-                  <span className="mt-0.5 block text-[16px] leading-snug text-[#6b7280]">{isDone ? (s.repeat === "week" ? "Hecho · vuelve el lunes" : "Hecho") : `Ganas ${s.reward.label}`}</span>
+                  <span className="block text-[17px] leading-tight text-[#111827]">{s.name}</span>
+                  <span className="mt-0.5 block text-[14px] leading-snug text-[#6b7280]">{isDone ? (s.repeat === "week" ? "Hecho · vuelve el lunes" : "Hecho") : `Ganas ${s.reward.label}`}</span>
                 </span>
-                <span className="shrink-0 text-[24px] text-[#6b7280]" aria-hidden>
+                <span className="shrink-0 text-[22px] text-[#9ca3af]" aria-hidden>
                   {isDone ? "✓" : "›"}
                 </span>
               </button>
@@ -174,7 +174,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
         <div key={sbc.id} className="cr-rise grid gap-6 rounded-[26px] bg-white p-6 max-sm:gap-4 max-sm:p-4 shadow-[0_12px_32px_-16px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] lg:grid-cols-[300px_1fr]">
           <div>
             <p className="text-[12px] font-bold uppercase tracking-[.2em] text-[#0a84ff] max-sm:hidden">{sbc.repeat === "week" ? "Cada semana" : sbc.repeat === "always" ? "Cuantas veces quieras" : "Una sola vez"}</p>
-            <h3 className="mt-1 text-[26px] font-bold tracking-[-0.02em] text-[#111827]">
+            <h3 className="mt-1 text-[26px] font-bold tracking-[-0.02em] text-[#111827] max-sm:!text-[20px] max-sm:font-medium">
               {sbc.emoji} {sbc.name}
             </h3>
             <p className="mt-1 text-[15px] text-[#3f4756] max-sm:hidden">{sbc.text}</p>
@@ -190,10 +190,10 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
               Premio: <b>{sbc.reward.label}</b>
             </p>
             <div className={`mt-5 flex flex-wrap gap-2 max-sm:mt-4 max-sm:flex-nowrap ${ready ? "max-sm:flex-col" : "max-sm:flex-col-reverse"}`}>
-              <button onClick={send} disabled={!ready || pending} className="max-sm:min-h-14 max-sm:!text-[19px] ps-sel rounded-full bg-[#111827] px-6 py-2.5 text-[15px] font-semibold text-white disabled:opacity-40">
+              <button onClick={send} disabled={!ready || pending} className="max-sm:min-h-12 max-sm:!text-[17px] max-sm:bg-[#0a84ff] ps-sel rounded-full bg-[#111827] px-6 py-2.5 text-[15px] font-semibold text-white disabled:opacity-40">
                 {pending ? "Entregando…" : "Entregar"}
               </button>
-              <button onClick={autofill} disabled={eligible.length === 0} className="max-sm:min-h-14 max-sm:!text-[18px] rounded-full bg-[#eef2f8] px-5 py-2.5 text-[15px] font-semibold text-[#111827] hover:bg-[#e2e8f2] disabled:opacity-40">
+              <button onClick={autofill} disabled={eligible.length === 0} className="max-sm:min-h-12 max-sm:!text-[17px] rounded-full bg-[#eef2f8] px-5 py-2.5 text-[15px] font-semibold text-[#111827] hover:bg-[#e2e8f2] disabled:opacity-40">
                 Rellenar solo
               </button>
             </div>
@@ -269,7 +269,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
                 <Link
                   href="/juego/tienda"
                   onClick={close}
-                  className="max-sm:!text-[19px] max-sm:min-h-14 max-sm:content-center inline-block rounded-full bg-white px-6 py-2.5 text-[15px] font-bold text-[#070a17]"
+                  className="max-sm:!text-[17px] max-sm:min-h-12 max-sm:content-center inline-block rounded-full bg-white px-6 py-2.5 text-[15px] font-bold text-[#070a17]"
                 >
                   Abrir en la Tienda →
                 </Link>

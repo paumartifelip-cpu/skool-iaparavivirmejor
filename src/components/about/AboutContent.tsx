@@ -28,11 +28,11 @@ export default async function AboutContent({ c, isAdmin, action }: { c: Communit
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <Link
               href="/community"
-              className="rounded-full bg-[rgb(255,255,255)] max-sm:min-h-14 max-sm:w-full max-sm:py-3.5 max-sm:text-center px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] shadow-[0_10px_30px_-8px_rgba(255,255,255,.45)] transition hover:bg-[rgb(229,229,234)]"
+              className="rounded-full bg-[rgb(255,255,255)] max-sm:min-h-[50px] max-sm:w-full max-sm:py-3.5 max-sm:text-center px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] shadow-[0_10px_30px_-8px_rgba(255,255,255,.45)] transition hover:bg-[rgb(229,229,234)]"
             >
               <span className="max-sm:hidden">▶ </span>Ir a la comunidad
             </Link>
-            <Link href="/members" className="rounded-full bg-white/15 max-sm:min-h-14 max-sm:w-full max-sm:py-3.5 max-sm:text-center px-5 py-3 text-[16px] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/25">
+            <Link href="/members" className="rounded-full bg-white/15 max-sm:min-h-[50px] max-sm:w-full max-sm:py-3.5 max-sm:text-center px-5 py-3 text-[16px] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/25">
               {isAdmin ? "Invitar gente" : "Ver miembros"}
             </Link>
             {action && <span className="text-ink sm:ml-auto">{action}</span>}

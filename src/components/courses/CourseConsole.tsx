@@ -80,7 +80,7 @@ export default function CourseConsole({
     <div className="game-light">
       {/* Las portadas, ya descargadas antes de llegar a ellas (si no, al bajar salen en blanco un segundo) */}
       <WarmImages urls={courses.map((c) => c.cover)} />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 max-sm:mb-0">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 max-sm:mb-4">
         <div>
           {/* En el móvil ya lo dice la cabecera */}
           <h1 className="text-[32px] font-semibold tracking-[-0.03em] max-sm:sr-only sm:text-[40px]">Cursos</h1>
@@ -88,16 +88,11 @@ export default function CourseConsole({
             {finished} de {courses.length} terminados · cada curso terminado te da su cromo
           </p>
         </div>
-        {toolbar && <div className="max-sm:hidden">{toolbar}</div>}
+        {/* En el móvil, arriba: cambiar de vista con una píldora segmentada */}
+        {toolbar && <div className="max-sm:w-full">{toolbar}</div>}
       </div>
 
       <CourseListMobile next={start?.locked ? undefined : start} groups={drawers} onLocked={open} />
-      {toolbar && (
-        <details className="mt-7 sm:hidden">
-          <summary className="flex min-h-14 cursor-pointer items-center justify-center rounded-full bg-white/70 text-[16px] font-semibold ring-1 ring-black/[.06]">Ver los cursos de otra forma</summary>
-          <div className="mt-3 flex justify-center">{toolbar}</div>
-        </details>
-      )}
 
       <div className="max-sm:hidden">
       {focus && <Showcase c={focus} />}

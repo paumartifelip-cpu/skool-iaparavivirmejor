@@ -10,11 +10,11 @@ export default async function PathLocked({ step }: { step: PathStep }) {
   const abre = comoSeAbre(await nextGoal((await requireUser()).id), g?.id);
   return (
     <div data-tour-spot="juego-sub" className="max-sm:rounded-[24px] max-sm:px-5 max-sm:py-5 flex flex-col items-center rounded-[32px] bg-white/[.05] px-6 py-14 text-center ring-1 ring-white/10">
-      <span className="relative grid h-[120px] w-[120px] max-sm:h-[72px] max-sm:w-[72px] max-sm:!text-[34px] place-items-center rounded-full text-[56px]" style={{ background: `radial-gradient(circle at 30% 25%, ${step.color}, #0b1020 120%)` }}>
+      <span className="relative grid h-[120px] w-[120px] max-sm:h-[72px] max-sm:w-[72px] max-sm:!text-[28px] place-items-center rounded-full text-[56px]" style={{ background: `radial-gradient(circle at 30% 25%, ${step.color}, #0b1020 120%)` }}>
         <span className="opacity-60 grayscale">{step.emoji}</span>
-        <span className="absolute -bottom-1 -right-1 grid h-11 w-11 max-sm:h-9 max-sm:w-9 max-sm:!text-[18px] place-items-center rounded-full bg-[#1a1d2b] text-[22px] ring-2 ring-white/20">🔒</span>
+        <span className="absolute -bottom-1 -right-1 grid h-11 w-11 max-sm:h-9 max-sm:w-9 max-sm:!text-[17px] place-items-center rounded-full bg-[#1a1d2b] text-[22px] ring-2 ring-white/20">🔒</span>
       </span>
-      <h1 className="mt-6 max-sm:mt-2.5 max-sm:!text-[26px] text-[34px] font-semibold tracking-[-0.03em]">{step.name}</h1>
+      <h1 className="mt-6 max-sm:mt-2.5 max-sm:!text-[26px] max-sm:!font-normal text-[34px] font-semibold tracking-[-0.03em]">{step.name}</h1>
       {/* Móvil: una frase con lo que falta y un botón que lleva allí */}
       <p className="mt-2 text-[17px] leading-snug text-white/85 sm:hidden">Aún está cerrado. {abre.text}</p>
       <Link href={abre.href} className="vm-white mt-4 flex min-h-14 w-full items-center justify-center rounded-full px-5 text-[17px] font-bold sm:hidden">

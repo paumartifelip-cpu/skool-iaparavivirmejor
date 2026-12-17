@@ -40,7 +40,7 @@ export default async function JoinPage() {
             {/* El número de alumnos solo se enseña cuando ya es grande (con pocos, resta en vez de sumar) */}
             Escuela privada{s.members >= 50 ? ` · ${s.members} alumnos` : ""}
           </p>
-          <h1 className="mt-4 max-sm:mt-0 max-sm:text-[36px] max-sm:leading-[1.05] text-[44px] font-semibold leading-[1] tracking-[-0.04em] [text-shadow:0_4px_30px_rgba(0,0,0,.5)] sm:text-[68px]">
+          <h1 className="mt-4 max-sm:mt-0 max-sm:text-[30px] max-sm:leading-[1.05] text-[44px] font-semibold leading-[1] tracking-[-0.04em] [text-shadow:0_4px_30px_rgba(0,0,0,.5)] sm:text-[68px]">
             {c.name}
           </h1>
           {c.description && <p className="mt-5 max-sm:mt-3 text-[19px] leading-snug text-white/80 sm:text-[21px]">{c.description}</p>}

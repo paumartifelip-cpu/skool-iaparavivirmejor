@@ -69,9 +69,9 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
           onChange={(e) => setQ(e.target.value)}
           placeholder="Busca un nombre"
           aria-label="Busca un nombre"
-          className="min-h-14 min-w-0 flex-1 rounded-full border border-line bg-white px-5 text-[17px] outline-none placeholder:text-mute focus:border-[#0071e3]"
+          className="min-h-12 min-w-0 flex-1 rounded-full border border-line bg-white px-5 text-[17px] outline-none placeholder:text-mute focus:border-[#0071e3]"
         />
-        <button type="button" onClick={() => setFilters((x) => !x)} aria-expanded={filters} aria-label="Filtrar" className={`grid min-h-14 w-14 shrink-0 place-items-center rounded-full border ${filters || tab !== "all" ? "border-[#0071e3] bg-[#e8f1fc] text-[#0060c7]" : "border-line bg-white text-ink-2"}`}>
+        <button type="button" onClick={() => setFilters((x) => !x)} aria-expanded={filters} aria-label="Filtrar" className={`grid min-h-12 w-12 shrink-0 place-items-center rounded-full border ${filters || tab !== "all" ? "border-[#0071e3] bg-[#e8f1fc] text-[#0060c7]" : "border-line bg-white text-ink-2"}`}>
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
             <path d="M4 7h16M7 12h10M10 17h4" />
           </svg>
@@ -102,12 +102,12 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
         </ul>
       )}
       {shown.length > rows && (
-        <button type="button" onClick={() => setRows((n) => n + 20)} className="min-h-14 w-full rounded-full bg-white text-[17px] font-semibold ring-1 ring-line">
+        <button type="button" onClick={() => setRows((n) => n + 20)} className="min-h-12 w-full rounded-full bg-white [font-size:16px] font-medium ring-1 ring-line">
           Ver más personas
         </button>
       )}
       {isAdmin && (
-        <button type="button" onClick={() => setAdding(true)} className="min-h-14 w-full rounded-full bg-ink text-[17px] font-semibold text-white">
+        <button type="button" onClick={() => setAdding(true)} className="min-h-12 w-full rounded-full bg-ink [font-size:16px] font-semibold text-white">
           + Añadir miembro
         </button>
       )}

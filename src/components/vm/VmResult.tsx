@@ -21,10 +21,10 @@ export default function VmResult({ s, viewer, now }: { s: AttackSummary; viewer:
   const hours = s.deadline ? Math.max(0, Math.round((Date.parse(s.deadline.replace(" ", "T") + "Z") - now) / 36e5)) : 0;
   return (
     <div className="cr-rise mx-auto max-w-[620px] py-12 text-center max-sm:py-4">
-      <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45 max-sm:!text-[19px] max-sm:normal-case max-sm:tracking-normal max-sm:text-white/80">
+      <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45 max-sm:!text-[16px] max-sm:normal-case max-sm:tracking-normal max-sm:text-white/60">
         {flag(s.country)} {s.countryName}
       </p>
-      <h1 className="max-sm:mt-2 max-sm:!text-[38px] mt-3 text-[48px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[60px]">{title}</h1>
+      <h1 className="max-sm:mt-1 max-sm:!text-[28px] max-sm:!font-medium mt-3 text-[48px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[60px]">{title}</h1>
       <div className="mx-auto mt-8 flex max-w-[420px] justify-center gap-10 max-sm:mt-4 max-sm:gap-5">
         <div>
           <p className="text-[40px] font-light tabular-nums">{s.score ?? "–"}</p>
@@ -42,18 +42,18 @@ export default function VmResult({ s, viewer, now }: { s: AttackSummary; viewer:
           </div>
         )}
       </div>
-      <p className="mx-auto mt-8 max-w-[440px] text-[17px] leading-relaxed text-white/70 max-sm:mt-4 max-sm:leading-snug max-sm:text-white/85">
+      <p className="mx-auto mt-8 max-w-[440px] text-[17px] leading-relaxed text-white/70 max-sm:mt-4 max-sm:!text-[16px] max-sm:leading-snug max-sm:text-white/75">
         {waiting
           ? `${s.defender ?? "Alguien"} del equipo ${s.defenderTeam ? TEAMS[s.defenderTeam].name : ""} tiene ${hours} h para defender. Si no responde, ganas tú.`
           : s.effect ||
             (s.kind === "libre" && !s.won ? "Te han faltado aciertos para ganar en este país libre." : "")}
       </p>
       {!waiting && s.won !== null && viewer !== "otro" && (
-        <p className="mt-2 text-[15px] text-white/45 max-sm:text-white/75">{iWon ? "Te llevas monedas (la primera victoria del día, más)." : "Te llevas monedas por participar."}</p>
+        <p className="mt-2 text-[15px] text-white/45 max-sm:!text-[14px] max-sm:text-white/55">{iWon ? "Te llevas monedas (la primera victoria del día, más)." : "Te llevas monedas por participar."}</p>
       )}
       <Link
         href="/juego"
-        className="max-sm:mt-6 max-sm:flex max-sm:min-h-[60px] max-sm:items-center max-sm:justify-center max-sm:!text-[20px] mt-10 inline-block rounded-full vm-white px-10 py-4 text-[17px] font-semibold transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,.35)]"
+        className="max-sm:mt-6 max-sm:flex max-sm:min-h-[52px] max-sm:items-center max-sm:justify-center max-sm:!text-[17px] max-sm:!shadow-none mt-10 inline-block rounded-full vm-white px-10 py-4 text-[17px] font-semibold transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,.35)]"
       >
         Volver al mapa
       </Link>

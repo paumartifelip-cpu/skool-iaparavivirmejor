@@ -231,7 +231,7 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
           <button onClick={() => (sounds.pop(), setOffset((o) => o - 1))} className="grid h-10 w-10 max-sm:h-12 max-sm:w-12 place-items-center rounded-full bg-black/[.05] text-xl hover:bg-black/10" aria-label="Mes anterior">
             ‹
           </button>
-          <h2 className="min-w-[190px] max-sm:min-w-0 max-sm:flex-1 max-sm:!text-[20px] text-center text-[22px] font-bold">{title}</h2>
+          <h2 className="min-w-[190px] max-sm:min-w-0 max-sm:flex-1 max-sm:!text-[19px] text-center text-[22px] font-bold">{title}</h2>
           <button onClick={() => (sounds.pop(), setOffset((o) => o + 1))} className="grid h-10 w-10 max-sm:h-12 max-sm:w-12 place-items-center rounded-full bg-black/[.05] text-xl hover:bg-black/10" aria-label="Mes siguiente">
             ›
           </button>
@@ -256,7 +256,7 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
               <div
                 key={d.toISOString()}
                 onDoubleClick={() => isAdmin && setEditing({ day: new Date(d) })}
-                className={`group min-h-[96px] rounded-2xl p-1.5 max-sm:min-h-[52px] max-sm:rounded-xl max-sm:p-0.5 transition ${
+                className={`group min-h-[96px] rounded-2xl p-1.5 max-sm:min-h-[48px] max-sm:rounded-xl max-sm:p-0.5 transition ${
                   isToday ? "bg-[#0a84ff]/[.06] ring-2 ring-[#0a84ff]" : inMonth ? "bg-black/[.025] hover:bg-black/[.05]" : "opacity-40"
                 }`}
               >
@@ -423,7 +423,7 @@ function EventDetail({ o, isAdmin, onClose, onEdit }: { o: Occ; isAdmin: boolean
     <Modal title={o.ev.title} onClose={onClose}>
       <div className="max-sm:flex max-sm:flex-col">
       <Cover src={o.ev.cover} title={o.ev.title} size="md" className="-mt-1 mb-4 max-sm:hidden aspect-[16/9] w-full rounded-lg" />
-      <div className="space-y-1 text-[15px] max-sm:text-[19px] max-sm:font-semibold">
+      <div className="space-y-1 text-[15px] max-sm:text-[18px] max-sm:font-semibold">
         <div>📅 {cap(o.start.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}</div>
         <div>
           🕒 {hm(o.start)} – {hm(o.end)}
@@ -437,15 +437,15 @@ function EventDetail({ o, isAdmin, onClose, onEdit }: { o: Occ; isAdmin: boolean
             href={o.ev.link}
             target="_blank"
             rel="noopener noreferrer"
-            className={`rounded-full px-4 py-2.5 text-[15px] max-sm:min-h-14 max-sm:w-full max-sm:py-3.5 max-sm:text-center font-semibold ${live ? "bg-[#22c55e] text-white" : "bg-ink text-white"}`}
+            className={`rounded-full px-4 py-2.5 text-[15px] max-sm:min-h-[50px] max-sm:w-full max-sm:py-3.5 max-sm:text-center font-semibold ${live ? "bg-[#22c55e] text-white" : "bg-ink text-white"}`}
           >
             {live ? "🔴 Unirme al directo" : ended ? "Enlace del evento" : "Unirme al directo"}
           </a>
         )}
-        <a href={gcalUrl(o, text)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line px-4 py-2.5 max-sm:min-h-14 max-sm:w-full max-sm:py-3.5 max-sm:text-center text-[15px] hover:bg-page">
+        <a href={gcalUrl(o, text)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line px-4 py-2.5 max-sm:min-h-[50px] max-sm:w-full max-sm:py-3.5 max-sm:text-center text-[15px] hover:bg-page">
           Añadir a Google Calendar
         </a>
-        <button onClick={() => downloadIcs(o, text)} className="rounded-full border border-line px-4 py-2.5 max-sm:min-h-14 max-sm:w-full max-sm:py-3.5 max-sm:text-center text-[15px] hover:bg-page">
+        <button onClick={() => downloadIcs(o, text)} className="rounded-full border border-line px-4 py-2.5 max-sm:min-h-[50px] max-sm:w-full max-sm:py-3.5 max-sm:text-center text-[15px] hover:bg-page">
           Descargar .ics
         </button>
         {isAdmin && (

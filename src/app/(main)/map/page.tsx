@@ -22,7 +22,7 @@ export default async function MapPage() {
           <span className="text-[15px] text-mute max-sm:hidden">
             {pins.length} de {members.length} en el mapa
           </span>
-          <Link href="/perfil#ubicacion" className="rounded-full bg-ink text-white px-4 py-2.5 max-sm:grid max-sm:min-h-14 max-sm:w-full max-sm:place-items-center max-sm:bg-[#0071e3] max-sm:text-[18px] text-sm font-semibold hover:bg-ink/85">
+          <Link href="/perfil#ubicacion" className="rounded-full bg-ink text-white px-4 py-2.5 max-sm:grid max-sm:w-full max-sm:place-items-center max-sm:min-h-12 max-sm:bg-[#0071e3] max-sm:text-[17px] text-sm font-semibold hover:bg-ink/85">
             {mine ? "Cambiar mi ubicación" : "📍 Ponme en el mapa"}
           </Link>
         </div>

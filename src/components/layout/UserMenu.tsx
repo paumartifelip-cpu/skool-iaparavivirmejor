@@ -49,7 +49,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
         onClick={() => setOpen((o) => !o)}
         aria-label="Tu menú"
         aria-expanded={open}
-        className="block h-9 w-9 max-sm:h-11 max-sm:w-11 overflow-hidden rounded-full bg-line [&>img]:rounded-full"
+        className="block h-9 w-9 overflow-hidden rounded-full bg-line [&>img]:rounded-full"
         style={ring ? { padding: 2.5, background: ring } : undefined}
       >
         {user.avatar ? (
@@ -60,7 +60,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-11 z-30 w-56 rounded-2xl max-md:max-h-[calc(100dvh-170px)] max-md:w-[290px] max-md:overflow-y-auto border border-line bg-white text-ink py-2 shadow-[0_16px_48px_rgba(0,0,0,.14)]">
+        <div className="absolute right-0 top-11 z-30 w-56 rounded-2xl max-md:max-h-[calc(100dvh-170px)] max-md:w-[290px] max-md:overflow-y-auto border border-line bg-white text-ink py-2 max-sm:rounded-[22px] max-sm:border-black/[.06] max-sm:py-3 shadow-[0_16px_48px_rgba(0,0,0,.14)]">
           <div className="px-4 pb-2 text-sm">
             <div className="font-medium">{user.name}</div>
             <div className="truncate text-mute">{user.email}</div>
@@ -91,7 +91,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
               }}
               className="block w-full px-4 py-2 max-sm:py-3 text-left text-[15px] hover:bg-page"
             >
-              📲 Instalar la app
+              <span className="max-sm:hidden">📲 </span>Instalar la app
             </button>
           )}
           <button
@@ -106,7 +106,7 @@ export default function UserMenu({ user, frame, studyMode = false }: { user: Use
             }
             className="block w-full px-4 py-2 max-sm:py-3 text-left text-[15px] hover:bg-page"
           >
-            🧭 Ver el recorrido por la escuela
+            <span className="max-sm:hidden">🧭 </span>Ver el recorrido por la escuela
           </button>
           <Link href="/about" onClick={() => setOpen(false)} className="block px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page">
             Acerca de la escuela

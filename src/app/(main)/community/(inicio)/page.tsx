@@ -50,12 +50,12 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
       {paged && (
         <div className="flex justify-center gap-3 pt-2 text-[15px]">
           {p > 1 && (
-            <Link href={href(p - 1)} className="rounded-full bg-white px-5 py-2.5 max-sm:flex max-sm:min-h-14 max-sm:flex-1 max-sm:items-center max-sm:justify-center font-medium text-ink-2 ring-1 ring-black/[.08] hover:text-ink">
+            <Link href={href(p - 1)} className="rounded-full bg-white px-5 py-2.5 max-sm:flex max-sm:min-h-[50px] max-sm:flex-1 max-sm:items-center max-sm:justify-center font-medium text-ink-2 ring-1 ring-black/[.08] hover:text-ink">
               ‹ Anteriores
             </Link>
           )}
           {hasMore && (
-            <Link href={href(p + 1)} className="rounded-full bg-white px-5 py-2.5 max-sm:flex max-sm:min-h-14 max-sm:flex-1 max-sm:items-center max-sm:justify-center font-medium text-ink-2 ring-1 ring-black/[.08] hover:text-ink">
+            <Link href={href(p + 1)} className="rounded-full bg-white px-5 py-2.5 max-sm:flex max-sm:min-h-[50px] max-sm:flex-1 max-sm:items-center max-sm:justify-center font-medium text-ink-2 ring-1 ring-black/[.08] hover:text-ink">
               Más publicaciones ›
             </Link>
           )}

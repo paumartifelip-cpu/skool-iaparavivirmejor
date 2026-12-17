@@ -106,7 +106,7 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
         </>
       )}
 
-      <p className={`relative h-5 text-[13px] font-medium uppercase tracking-[.22em] text-white/60 max-sm:h-7 max-sm:!text-[18px] max-sm:normal-case max-sm:tracking-normal max-sm:text-white/85 transition-opacity duration-500 ${phase === "done" ? "opacity-100" : "opacity-0"}`}>
+      <p className={`relative h-5 text-[13px] font-medium uppercase tracking-[.22em] text-white/60 max-sm:h-7 max-sm:!text-[17px] max-sm:normal-case max-sm:tracking-normal max-sm:text-white/85 transition-opacity duration-500 ${phase === "done" ? "opacity-100" : "opacity-0"}`}>
         {TIERS[drop.tier].emoji} {TIERS[drop.tier].name}
         {drop.repeat ? " · repetido" : " · ¡nuevo!"}
       </p>
@@ -160,11 +160,11 @@ export default function VmPackReveal({ drop, onClose }: { drop: Drop; onClose: (
             <b className="text-white">{drop.card.ability}:</b> {drop.card.text}.
           </p>
         )}
-        <button ref={btn} type="button" onClick={onClose} className="vm-white mt-6 rounded-full px-10 py-3.5 text-[17px] font-semibold max-sm:mt-4 max-sm:min-h-[60px] max-sm:w-full max-sm:!text-[20px]">
+        <button ref={btn} type="button" onClick={onClose} className="vm-white mt-6 rounded-full px-10 py-3.5 text-[17px] font-semibold max-sm:mt-4 max-sm:min-h-[52px] max-sm:w-full max-sm:!text-[17px]">
           Seguir
         </button>
       </div>
-      {phase === "charge" && <p className="absolute bottom-8 text-[13px] text-white/35 max-sm:!text-[18px] max-sm:text-white/80">Toca para darle la vuelta</p>}
+      {phase === "charge" && <p className="absolute bottom-8 text-[13px] text-white/35 max-sm:!text-[17px] max-sm:text-white/80">Toca para darle la vuelta</p>}
     </div>,
     document.body,
   );

@@ -200,7 +200,7 @@ export default function LessonQuiz({
           <button
             onClick={restart}
             disabled={left > 0}
-            className="rounded-lg bg-[#0071e3] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-50 max-sm:min-h-14 max-sm:w-full max-sm:rounded-full max-sm:text-[18px]"
+            className="rounded-lg bg-[#0071e3] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-50 max-sm:min-h-[50px] max-sm:w-full max-sm:rounded-full max-sm:text-[18px]"
           >
             {left > 0 ? `Repítelo en ${leftLabel}` : previous ? "Repetir test" : "Empezar test"}
           </button>
@@ -267,7 +267,7 @@ export default function LessonQuiz({
         <button
           onClick={restart}
           disabled={left > 0}
-          className="mt-5 max-sm:mt-3 max-sm:min-h-14 max-sm:w-full rounded-full border border-line bg-white px-5 py-2.5 text-[15px] hover:bg-page disabled:opacity-50"
+          className="mt-5 max-sm:mt-3 max-sm:min-h-[50px] max-sm:w-full rounded-full border border-line bg-white px-5 py-2.5 text-[15px] hover:bg-page disabled:opacity-50"
         >
           {left > 0 ? `Repetir en ${leftLabel}` : "Repetir"}
         </button>
@@ -294,7 +294,7 @@ export default function LessonQuiz({
       <div className="text-[13px] font-bold uppercase tracking-wide text-mute max-sm:normal-case max-sm:tracking-normal">
         Pregunta {i + 1} de {questions.length}
       </div>
-      <h3 className="mt-1 max-sm:mt-0.5 text-xl max-sm:text-[21px] max-sm:leading-[1.25] font-bold leading-snug">{q.question}</h3>
+      <h3 className="mt-1 max-sm:mt-0.5 text-xl max-sm:text-[20px] max-sm:leading-[1.25] font-bold leading-snug">{q.question}</h3>
       <div className="mt-4 max-sm:mt-3 grid max-sm:gap-2 gap-2.5">
         {q.options.map((o, k) => {
           const picked = answers[q.id] === k;
@@ -311,7 +311,7 @@ export default function LessonQuiz({
               key={k}
               onClick={(e) => choose(k, e.currentTarget)}
               disabled={!!feedback}
-              className={`flex items-center gap-3 rounded-xl border-2 bg-white px-4 py-3 max-sm:min-h-14 max-sm:px-3 max-sm:py-2 max-sm:leading-snug text-left text-[15px] transition ${
+              className={`flex items-center gap-3 rounded-xl border-2 bg-white px-4 py-3 max-sm:min-h-[50px] max-sm:px-3 max-sm:py-2 max-sm:leading-snug text-left text-[15px] transition ${
                 state === "right"
                   ? "border-[#16a34a] bg-[#effaf2]"
                   : state === "wrong"
@@ -353,7 +353,7 @@ export default function LessonQuiz({
         <button
           onClick={next}
           disabled={!feedback || pending}
-          className="rounded-lg bg-[#0071e3] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-40 max-sm:min-h-14 max-sm:w-full max-sm:rounded-full max-sm:text-[18px]"
+          className="rounded-lg bg-[#0071e3] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-40 max-sm:min-h-[50px] max-sm:w-full max-sm:rounded-full max-sm:text-[18px]"
         >
           {i < questions.length - 1
             ? "Siguiente ›"

@@ -4,7 +4,6 @@ import ChestCountdown from "@/components/rewards/coins/ChestCountdown";
 import ObjPage, { BLUE, Card, INK, INK2, MUTE, Progress } from "@/components/game/objetivos/ObjPage";
 import { comoSeAbre, textoIr } from "@/components/game/como-se-abre";
 import { objetivosOf } from "@/lib/game/objetivos-data";
-import { FILA, FILA_ITEM } from "@/components/game/fila";
 import { serverTime } from "@/lib/rewards/coins";
 
 export const metadata = { title: "Objetivos" };
@@ -75,19 +74,26 @@ function TileCard({ t }: { t: Tile }) {
   );
 }
 
-/** Móvil: una tarjeta de la fila que se desliza (icono grande, nombre y cómo vas). */
-function MiniTile({ t }: { t: Tile }) {
+/** Móvil: una fila de la lista (sin caja ni icono): el nombre, cómo vas y, si hay algo listo, en azul. */
+function Row({ t }: { t: Tile }) {
   return (
-    <Link href={t.href} data-tour-spot={`obj-${t.n}`} className={`${FILA_ITEM} flex w-[44%] flex-col rounded-[22px] bg-white p-4 ring-1 ring-black/[.07]`}>
-      <span className="grid h-14 w-14 place-items-center rounded-[18px] text-[28px]" style={{ background: t.bg }} aria-hidden>
-        {t.icon}
+    <Link href={t.href} data-tour-spot={`obj-${t.n}`} className="flex min-h-[60px] items-center gap-3 border-b py-2.5 last:border-b-0" style={{ borderColor: "rgba(15,23,42,.08)" }}>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[17px] leading-tight" style={{ color: INK }}>
+          {t.title}
+        </span>
+        <span className="mt-0.5 block truncate text-[14px] leading-snug" style={{ color: MUTE }}>
+          {t.corto}
+        </span>
       </span>
-      <span className="mt-3 block text-[18px] font-bold leading-tight" style={{ color: INK }}>
-        {t.title}
-      </span>
-      <span className={`mt-1 block text-[16px] leading-snug ${t.hot ? "font-bold" : ""}`} style={{ color: t.hot ? t.bar : INK2 }}>
-        {t.hot ?? t.corto}
-      </span>
+      {t.hot && (
+        <span className="shrink-0 text-[15px] font-medium" style={{ color: BLUE }}>
+          {t.hot}
+        </span>
+      )}
+      <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke={MUTE} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="m9 6 6 6-6 6" />
+      </svg>
     </Link>
   );
 }
@@ -221,16 +227,22 @@ export default async function ObjetivosPage() {
           {o.next.go}
         </Link>
       </Card>
-      <Card className="p-5 text-white sm:hidden" tone="linear-gradient(135deg, #0a84ff 0%, #3b5bdb 100%)">
-        <p className="text-[24px] font-bold leading-tight tracking-[-0.02em]">{directo.text}</p>
-        <Link href={directo.href} className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-white px-5 text-[17px] font-bold text-[#0b2a6b]">
+      {/* Móvil: lo que toca ahora y el único botón de la pantalla */}
+      <Card className="p-4 sm:hidden">
+        <p className="text-[14px]" style={{ color: MUTE }}>
+          Ahora toca
+        </p>
+        <p className="mt-0.5 text-[19px] leading-snug" style={{ color: INK }}>
+          {directo.text}
+        </p>
+        <Link href={directo.href} className="mt-4 flex min-h-12 items-center justify-center rounded-full px-5 text-[17px] font-semibold text-white" style={{ background: BLUE }}>
           {directo.go}
         </Link>
       </Card>
       </div>
 
-      {/* Móvil: dos filas que se deslizan de lado, como en las apps de cine */}
-      <div className="mt-7 space-y-6 sm:hidden">
+      {/* Móvil: dos listas limpias (sin cajas ni iconos), como en las apps del móvil */}
+      <div className="mt-8 space-y-8 sm:hidden">
         {(
           [
             ["Cada día", ["02", "03", "04"]],
@@ -238,13 +250,13 @@ export default async function ObjetivosPage() {
           ] as const
         ).map(([title, ns]) => (
           <section key={title}>
-            <h2 className="text-[23px] font-bold tracking-[-0.02em]" style={{ color: INK }}>
+            <h2 className="text-[18px] font-normal" style={{ color: INK }}>
               {title}
             </h2>
-            <div className={`mt-3 ${FILA}`}>
+            <div className="mt-1">
               {ns.map((n) => {
                 const t = tiles.find((x) => x.n === n)!;
-                return <MiniTile key={n} t={t} />;
+                return <Row key={n} t={t} />;
               })}
             </div>
           </section>
@@ -259,7 +271,7 @@ export default async function ObjetivosPage() {
 
       <p className="mt-10 text-center text-[14px] max-sm:mt-6" style={{ color: MUTE }}>
         <span className="max-sm:hidden">¿Dudas con las reglas? </span>
-        <Link href="/juego/como" className="max-sm:inline-flex max-sm:min-h-12 max-sm:items-center max-sm:text-[18px] font-semibold underline underline-offset-4" style={{ color: BLUE }}>
+        <Link href="/juego/como" className="max-sm:inline-flex max-sm:min-h-12 max-sm:items-center max-sm:text-[16px] max-sm:font-normal max-sm:no-underline font-semibold underline underline-offset-4" style={{ color: BLUE }}>
           Cómo se juega
         </Link>
       </p>

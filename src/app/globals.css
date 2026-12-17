@@ -653,32 +653,39 @@ body:has([data-cine]) header [class~="bg-white"] {
  */
 @media (max-width: 639px) {
   :root { --color-mute: #56565b; }
-  .text-\[10px\] { font-size: 14.5px; }
-  .text-\[11px\] { font-size: 15px; }
-  .text-\[11\.5px\] { font-size: 15.5px; }
-  .text-\[12px\] { font-size: 16px; }
-  .text-\[12\.5px\] { font-size: 16px; }
-  .text-\[13px\] { font-size: 16.5px; }
-  .text-\[13\.5px\] { font-size: 17px; }
-  .text-\[14px\] { font-size: 17px; }
-  .text-\[14\.5px\] { font-size: 17.5px; }
-  .text-\[15px\] { font-size: 18px; }
-  .text-\[15\.5px\] { font-size: 18.5px; }
-  .text-\[16px\] { font-size: 19px; }
-  .text-\[16\.5px\] { font-size: 19.5px; }
-  .text-\[17px\] { font-size: 20px; }
-  .text-\[18px\] { font-size: 21px; }
-  .text-\[19px\] { font-size: 22px; }
-  .text-\[20px\] { font-size: 23px; }
-  .text-\[21px\] { font-size: 24px; }
-  .text-\[22px\] { font-size: 25px; }
-  .text-xs { font-size: 16px; }
-  .text-sm { font-size: 17px; }
-  .text-base { font-size: 19px; }
-  .text-lg { font-size: 21px; }
-  .prose-lesson { font-size: 19.5px; line-height: 1.6; }
-  .prose-lesson pre { font-size: 16.5px; }
-  .prose-lesson a.lesson-btn { font-size: 18px; padding: 15px 26px; }
+  /* Escala tranquila (17-12-2026, Pau: «todo muy grande, recargado»): el cuerpo como el del iPhone (16-17 px)
+     y solo lo importante más grande. Antes todo subía 3 px y nada destacaba. */
+  .text-\[10px\] { font-size: 13px; }
+  .text-\[11px\] { font-size: 13px; }
+  .text-\[11\.5px\] { font-size: 13.5px; }
+  .text-\[12px\] { font-size: 14px; }
+  .text-\[12\.5px\] { font-size: 14px; }
+  .text-\[13px\] { font-size: 15px; }
+  .text-\[13\.5px\] { font-size: 15px; }
+  .text-\[14px\] { font-size: 16px; }
+  .text-\[14\.5px\] { font-size: 16px; }
+  .text-\[15px\] { font-size: 16.5px; }
+  .text-\[15\.5px\] { font-size: 17px; }
+  .text-\[16px\] { font-size: 17px; }
+  .text-\[16\.5px\] { font-size: 17px; }
+  .text-\[17px\] { font-size: 17.5px; }
+  .text-\[18px\] { font-size: 18px; }
+  .text-\[19px\] { font-size: 18.5px; }
+  .text-\[20px\] { font-size: 19px; }
+  .text-\[21px\] { font-size: 20px; }
+  .text-\[22px\] { font-size: 20px; }
+  .text-\[24px\] { font-size: 22px; }
+  .text-\[26px\] { font-size: 23px; }
+  .text-\[28px\] { font-size: 24px; }
+  .text-\[30px\] { font-size: 26px; }
+  .text-\[32px\] { font-size: 27px; }
+  .text-xs { font-size: 14px; }
+  .text-sm { font-size: 16px; }
+  .text-base { font-size: 17px; }
+  .text-lg { font-size: 18.5px; }
+  .prose-lesson { font-size: 18px; line-height: 1.6; }
+  .prose-lesson pre { font-size: 15px; }
+  .prose-lesson a.lesson-btn { font-size: 17px; padding: 13px 24px; }
   /* Con menos de 16 px, el iPhone acerca la página él solo al escribir */
   @layer base { input, textarea, select { font-size: 17px; } }
   :is(input, textarea, select):is(.text-\[12px\], .text-\[13px\], .text-xs) { font-size: 16px; }

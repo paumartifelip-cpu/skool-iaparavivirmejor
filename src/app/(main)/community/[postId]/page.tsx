@@ -53,7 +53,7 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
               categories={await listCategories()}
             />
           </div>
-          {post.title && <h1 className="mt-4 text-2xl font-bold leading-tight">{post.title}</h1>}
+          {post.title && <h1 className="mt-4 text-2xl font-bold leading-tight max-sm:text-[21px] max-sm:font-semibold">{post.title}</h1>}
           {post.body && <div className="prose-lesson mt-3" dangerouslySetInnerHTML={{ __html: post.body }} />}
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3">
             <LikeButton kind="post" id={post.id} count={post.likes} liked={!!post.liked} own={post.user_id === user.id} />

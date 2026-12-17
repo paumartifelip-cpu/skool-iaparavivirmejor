@@ -80,7 +80,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
           setDirty(true);
           setMsg(null);
         }}
-        className="space-y-5 rounded-2xl border border-line bg-white p-6 max-sm:flex max-sm:flex-col max-sm:gap-4 max-sm:space-y-0 max-sm:p-4"
+        className="space-y-5 rounded-2xl border border-line bg-white p-6 max-sm:flex max-sm:flex-col max-sm:gap-5 max-sm:space-y-0 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0"
       >
         <input type="hidden" name="avatar" value={avatar} />
         <input type="hidden" name="lat" value={pos?.lat ?? ""} />
@@ -137,7 +137,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
             </button>
           </div>
           <button type="button" onClick={() => setMap((x) => !x)} aria-expanded={map} className="min-h-12 w-full rounded-full border border-line px-4 text-[15px] font-medium sm:hidden">
-            {map ? "Esconder el mapa" : pos ? "📍 Cambiar mi sitio en el mapa" : "📍 Ponerme en el mapa"}
+            {map ? "Esconder el mapa" : pos ? "Cambiar mi sitio en el mapa" : "Ponerme en el mapa"}
           </button>
           <div className={map ? "" : "max-sm:hidden"}>{(!mobile || map) && <MapClient onPick={(lat, lng) => place({ lat: round(lat), lng: round(lng) })} value={pos} height={300} />}</div>
           <div className={`flex items-center justify-between text-[13px] text-mute max-sm:gap-3 ${map ? "" : "max-sm:hidden"}`}>
@@ -156,7 +156,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
             dirty ? "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(env(safe-area-inset-bottom)+67px)] max-sm:z-20 max-sm:border-t max-sm:border-black/[.06] max-sm:bg-white max-sm:px-4 max-sm:py-2" : ""
           }`}
         >
-          <button disabled={pending} className={`${btnPrimary} max-sm:w-full max-sm:bg-[#0071e3] max-sm:text-[18px]`}>
+          <button disabled={pending} className={`${btnPrimary} max-sm:min-h-[50px] max-sm:w-full max-sm:bg-[#0071e3] max-sm:text-[17px]`}>
             {pending ? "Guardando…" : "Guardar perfil"}
           </button>
           {msg && (
@@ -171,7 +171,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
       </form>
 
       <div>
-        <Plegable title="Cambiar contraseña">
+        <Plegable plain title={<span className="font-normal [font-size:17px]">Cambiar contraseña</span>}>
           <PasswordForm />
         </Plegable>
       </div>

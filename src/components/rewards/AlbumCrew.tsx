@@ -98,7 +98,7 @@ export default function AlbumCrew({
               type="button"
               onClick={onClaim}
               disabled={claiming}
-              className="max-sm:min-h-14 max-sm:w-full max-sm:justify-center max-sm:!text-[19px] ps-sel flex items-center gap-1.5 rounded-full bg-[#ffd60a] px-4 py-2 text-[14px] font-bold text-black shadow-sm transition hover:scale-[1.03] disabled:opacity-50"
+              className="max-sm:min-h-12 max-sm:w-full max-sm:justify-center max-sm:!text-[17px] ps-sel flex items-center gap-1.5 rounded-full bg-[#ffd60a] px-4 py-2 text-[14px] font-bold text-black shadow-sm transition hover:scale-[1.03] disabled:opacity-50"
             >
               {claiming ? "Recogiendo…" : <>Recoger <Coin size={15} /> {coins.coins}</>}
             </button>

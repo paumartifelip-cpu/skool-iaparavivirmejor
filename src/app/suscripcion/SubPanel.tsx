@@ -40,7 +40,7 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
 
   return (
     <div className="mx-auto w-full max-w-[560px]">
-      <h1 className="text-[34px] max-sm:text-[30px] font-semibold leading-tight tracking-[-0.03em]">{title}</h1>
+      <h1 className="text-[34px] max-sm:text-[26px] font-semibold leading-tight tracking-[-0.03em]">{title}</h1>
       <p className="mt-3 text-[17px] leading-snug text-white/75">{text}</p>
 
       {!canEnter && (
@@ -77,7 +77,7 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
 
       <div className="mt-8 flex items-center justify-center gap-6 max-sm:flex-col max-sm:gap-2 text-[15px]">
         {canEnter && (
-          <Link href="/inicio" className="font-semibold text-[#64b5ff] hover:underline max-sm:grid max-sm:min-h-14 max-sm:w-full max-sm:place-items-center max-sm:rounded-full max-sm:bg-[#0a72ef] max-sm:text-[18px] max-sm:text-white">
+          <Link href="/inicio" className="font-semibold text-[#64b5ff] hover:underline max-sm:grid max-sm:min-h-[50px] max-sm:w-full max-sm:place-items-center max-sm:rounded-full max-sm:bg-[#0a72ef] max-sm:text-[18px] max-sm:text-white">
             ‹ Volver a la escuela
           </Link>
         )}

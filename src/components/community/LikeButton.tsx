@@ -56,14 +56,18 @@ export default function LikeButton({
       onClick={click}
       title={own ? "Es tuyo: los Paúntos y las monedas te los dan los demás" : state.liked ? "Quitar tu Paúnto" : "Dar un Paúnto a quien lo ha escrito: le suma 1 Paúnto y 1 moneda"}
       className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 max-sm:min-h-12 max-sm:px-2.5 sm:px-2.5 ${fx?.kind === "dar" ? "pt-pop" : fx?.kind === "tuyo" ? "pt-shake" : ""} ${small ? "text-[13px]" : "text-[14px] sm:text-[15px]"} ${
-        state.liked ? "bg-[#fff4d6] font-semibold text-[#9a6700]" : "text-mute"
+        state.liked ? "bg-[#fff4d6] font-semibold text-[#9a6700] max-sm:bg-transparent" : "text-mute"
       } ${own ? "cursor-default" : state.liked ? "hover:bg-[#ffeeb8]" : "hover:bg-black/[.05] hover:text-ink"}`}
     >
       <span className={`grid place-items-center rounded-full font-bold ${small ? "h-4 min-w-4 px-1 text-[10px]" : "h-5 min-w-5 px-1 text-[11px]"} ${state.liked ? "bg-[#f5b400] text-white" : "border border-current"}`}>
         +1
       </span>
-      {own ? (n > 0 ? `${n} ${n === 1 ? "Paúnto" : "Paúntos"}` : small ? null : "Paúntos") : state.liked ? "Paúnto dado" : "Dar Paúnto"}
-      {!own && n > 0 && <span className="tabular-nums opacity-70">· {n}</span>}
+      {/* En el móvil, discreto: el +1 y el número (el texto, para lectores de pantalla) */}
+      <span className="max-sm:sr-only">
+        {own ? (n > 0 ? `${n} ${n === 1 ? "Paúnto" : "Paúntos"}` : small ? null : "Paúntos") : state.liked ? "Paúnto dado" : "Dar Paúnto"}
+      </span>
+      {!own && n > 0 && <span className="tabular-nums opacity-70 max-sm:opacity-100"><span className="max-sm:hidden">· </span>{n}</span>}
+      {own && n > 0 && <span className="tabular-nums sm:hidden">{n}</span>}
       {fx?.kind === "dar" && (
         <span aria-hidden className="pt-float pointer-events-none absolute bottom-full left-1/2 whitespace-nowrap rounded-full bg-[#f5b400] px-3 py-1 text-[14px] font-bold text-white shadow-[0_6px_18px_rgba(245,180,0,.45)]">
           +1 Paúnto ⭐ y +1 moneda

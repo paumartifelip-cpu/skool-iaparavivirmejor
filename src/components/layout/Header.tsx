@@ -67,7 +67,7 @@ function HeaderStatusFallback() {
     <>
       <span className="inline-block max-sm:hidden h-[29px] w-[52px] rounded-full bg-black/[.04]" aria-hidden />
       <span className="inline-block max-sm:hidden h-[29px] w-[62px] rounded-full bg-[#fff6d6]/60" aria-hidden />
-      <span className="inline-block h-9 w-9 max-sm:h-12 max-sm:w-12 rounded-full bg-black/[.04]" aria-hidden />
+      <span className="inline-block h-9 w-9 max-sm:h-11 max-sm:w-11 rounded-full bg-black/[.04]" aria-hidden />
     </>
   );
 }
@@ -90,19 +90,19 @@ export default async function Header({ user, studyMode = false }: { user: User; 
   const frame = user.frame ?? null;
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-black/[.06] bg-white/80 backdrop-blur-md backdrop-saturate-150 max-sm:bg-white max-sm:[backdrop-filter:none]">
-        <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-2 px-4 max-[360px]:px-3 sm:gap-5 sm:px-5">
+      <header className="sticky top-0 z-10 border-b border-black/[.06] bg-white/80 backdrop-blur-md backdrop-saturate-150 max-sm:border-black/[.04] max-sm:bg-white max-sm:[backdrop-filter:none]">
+        <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-2 px-4 max-sm:h-14 max-sm:gap-1 max-[360px]:px-3 sm:gap-5 sm:px-5">
           <Link
             href="/inicio"
             data-egg="logo"
-            className="flex min-w-0 shrink-0 items-center gap-2.5 max-sm:min-h-12 max-sm:shrink"
+            className="flex min-w-0 shrink-0 items-center gap-2.5 max-sm:min-h-12 max-sm:shrink max-sm:gap-2"
           >
             {community.avatar && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={community.avatar}
                 alt=""
-                className="h-8 w-8 shrink-0 rounded-[10px] object-cover max-sm:h-10 max-sm:w-10 max-[379px]:hidden"
+                className="h-8 w-8 shrink-0 rounded-[10px] object-cover max-sm:h-[30px] max-sm:w-[30px] max-sm:rounded-[9px] max-[379px]:hidden"
               />
             )}
             <span className="hidden truncate text-[16px] font-semibold tracking-[-0.01em] sm:inline">
@@ -121,13 +121,13 @@ export default async function Header({ user, studyMode = false }: { user: User; 
             </Suspense>
           </div>
           <span className="flex-1 md:hidden" />
-          <div className="flex items-center shrink-0 gap-1 text-ink-2 sm:gap-4">
+          <div className="flex items-center shrink-0 gap-1 text-ink-2 max-sm:gap-0 sm:gap-4">
             <Link
               href="/search"
               aria-label="Buscar"
-              className="grid h-12 w-12 place-items-center rounded-full hover:bg-black/[.05] md:hidden"
+              className="grid h-12 w-12 place-items-center rounded-full hover:bg-black/[.05] max-sm:h-11 max-sm:w-11 md:hidden"
             >
-              <SearchIcon className="h-7 w-7" />
+              <SearchIcon className="h-7 w-7 max-sm:h-[22px] max-sm:w-[22px]" />
             </Link>
             {studyMode ? (
               <Suspense fallback={<span className="inline-block h-9 w-9 rounded-full bg-black/[.04]" aria-hidden />}>

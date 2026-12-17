@@ -56,7 +56,7 @@ export default async function TemporadaPage() {
         <p className="text-[17px] leading-snug" style={{ color: INK2 }}>
           {n > 0 ? "Gana el equipo con más países." : `Empieza el ${fmt(SEASON_START)}.`} {left === 1 ? "Queda 1 día." : `Quedan ${left} días.`}
         </p>
-        <Link href="/juego" className="mt-3 flex min-h-14 items-center justify-center rounded-full bg-[#111827] px-5 text-[17px] font-bold text-white">
+        <Link href="/juego" className="mt-3 flex min-h-12 items-center justify-center rounded-full bg-[#111827] max-sm:bg-[#0a84ff] px-5 text-[17px] font-semibold text-white">
           Jugar ahora
         </Link>
       </div>
@@ -65,11 +65,11 @@ export default async function TemporadaPage() {
         {standings.map((s, i) => {
           const t = TEAMS[s.team];
           return (
-            <Card key={s.team} className="p-5 max-sm:flex max-sm:min-h-[60px] max-sm:items-center max-sm:gap-3 max-sm:rounded-none max-sm:!bg-transparent max-sm:px-1 max-sm:py-2.5 max-sm:shadow-none max-sm:ring-0" tone={me?.team === s.team ? t.soft : undefined}>
-              <p className="text-[13px] font-bold uppercase tracking-[.14em] max-sm:shrink-0 max-sm:!text-[18px] max-sm:normal-case max-sm:tracking-normal" style={{ color: MUTE }}>
+            <Card key={s.team} className="p-5 max-sm:flex max-sm:min-h-[52px] max-sm:items-center max-sm:gap-3 max-sm:rounded-none max-sm:!bg-transparent max-sm:px-1 max-sm:py-2.5 max-sm:shadow-none max-sm:ring-0" tone={me?.team === s.team ? t.soft : undefined}>
+              <p className="text-[13px] font-bold uppercase tracking-[.14em] max-sm:shrink-0 max-sm:!text-[17px] max-sm:normal-case max-sm:tracking-normal" style={{ color: MUTE }}>
                 {PLACE[i]}<span className="max-sm:hidden"> puesto{me?.team === s.team ? " · tu equipo" : ""}</span>
               </p>
-              <p className="mt-1 text-[22px] font-black max-sm:mt-0 max-sm:min-w-0 max-sm:flex-1 max-sm:!text-[19px] max-sm:leading-tight" style={{ color: INK }}>
+              <p className="mt-1 text-[22px] font-black max-sm:mt-0 max-sm:min-w-0 max-sm:flex-1 max-sm:!text-[17px] max-sm:font-normal max-sm:leading-tight" style={{ color: INK }}>
                 {t.emoji} {t.name}
                 {me?.team === s.team && <span className="text-[14px] font-semibold sm:hidden"> · el tuyo</span>}
               </p>
@@ -87,7 +87,7 @@ export default async function TemporadaPage() {
         El premio es para cada persona que haya jugado al menos una partida en ese equipo durante la temporada.
       </p>
       <div className="mt-5 sm:hidden">
-        <Plegable plain title="Qué gana cada equipo">
+        <Plegable plain thin title="Qué gana cada equipo">
           <Card className="overflow-hidden">
             {SEASON_PRIZES.map((p, i) => (
               <p key={p.label} className="px-4 py-3 text-[15px] leading-snug" style={{ color: INK2, borderTop: i ? `1px solid ${LINE}` : undefined }}>
@@ -102,7 +102,7 @@ export default async function TemporadaPage() {
       </div>
 
       <div className="mt-10 max-sm:mt-2.5">
-      <Plegable plain title="Personajes exclusivos" note="Tres premios para los mejores">
+      <Plegable plain thin title="Personajes exclusivos" note="Tres premios para los mejores">
       <div className="max-sm:hidden">
         <BlockTitle>Premios individuales: personajes exclusivos</BlockTitle>
       </div>
@@ -142,7 +142,7 @@ export default async function TemporadaPage() {
       </div>
 
       <div className="mt-10 max-sm:mt-2.5">
-      <Plegable plain title="Qué pasa al acabar">
+      <Plegable plain thin title="Qué pasa al acabar">
       <div className="max-sm:hidden">
         <BlockTitle>Qué pasa al acabar</BlockTitle>
       </div>
@@ -160,7 +160,7 @@ export default async function TemporadaPage() {
       </div>
 
       <div className="mt-10 max-sm:mt-2.5">
-      <Plegable plain title="Salón de la fama">
+      <Plegable plain thin title="Salón de la fama">
       <div className="max-sm:hidden">
         <BlockTitle>Salón de la fama</BlockTitle>
       </div>

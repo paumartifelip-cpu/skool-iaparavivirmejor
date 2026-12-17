@@ -39,13 +39,13 @@ export default async function PasaportePage() {
           <div className="max-sm:h-[96px] max-sm:w-[96px] max-sm:rounded-[24px] grid h-[150px] w-[150px] shrink-0 place-items-center rounded-[34px] bg-[#15171c] text-center text-white shadow-[0_24px_50px_-18px_rgba(0,0,0,.55)]">
             <div>
               <p className="text-[12px] font-black uppercase tracking-[.25em] text-[#ffcd2e] max-sm:tracking-normal">Nivel</p>
-              <p className="max-sm:!text-[42px] text-[70px] font-black leading-none tracking-[-0.05em] tabular-nums">{p.level}</p>
+              <p className="max-sm:!text-[32px] text-[70px] font-black leading-none tracking-[-0.05em] tabular-nums">{p.level}</p>
               <p className="mt-1 text-[12px] font-semibold text-white/55 max-sm:hidden">de {LEVEL_MAX}</p>
             </div>
           </div>
           <div className="min-w-[240px] flex-1 max-sm:min-w-0">
             <p className="text-[13px] font-black uppercase tracking-[.16em] text-[#0b57d0] max-sm:hidden">Pasaporte de {user.name.split(" ")[0]}</p>
-            <h1 className="mt-1 text-[40px] max-sm:mt-0 max-sm:!text-[26px] font-black leading-[1.02] tracking-[-0.04em] sm:text-[52px]">
+            <h1 className="mt-1 text-[40px] max-sm:mt-0 max-sm:!text-[26px] max-sm:!font-normal font-black leading-[1.02] tracking-[-0.04em] sm:text-[52px]">
               <span className="sm:hidden">Tu pasaporte</span>
               <span className="max-sm:hidden">{p.top ? "¡Nivel 100!" : `Nivel ${p.level}`}</span>
             </h1>
@@ -105,13 +105,13 @@ export default async function PasaportePage() {
                 )}
               </span>
             </span>
-            {!p.weekDone && <span className="shrink-0 font-semibold max-sm:flex max-sm:min-h-14 max-sm:w-full max-sm:items-center max-sm:justify-center max-sm:rounded-full max-sm:bg-[#7a4100] max-sm:text-[19px] max-sm:text-[#fff]">Hacer una lección<span className="max-sm:hidden"> →</span></span>}
+            {!p.weekDone && <span className="shrink-0 font-semibold max-sm:flex max-sm:min-h-12 max-sm:w-full max-sm:items-center max-sm:justify-center max-sm:rounded-full max-sm:bg-[#0a84ff] max-sm:text-[17px] max-sm:text-[#fff]">Hacer una lección<span className="max-sm:hidden"> →</span></span>}
           </Link>
         )}
 
         {/* Cómo se sube */}
         <section className="max-sm:order-last">
-          <Plegable plain title="Cómo se ganan Paúntos">
+          <Plegable plain thin title="Cómo se ganan Paúntos">
           <h2 className="text-[30px] font-black tracking-[-0.03em] max-sm:hidden">Cómo se ganan Paúntos</h2>
           <div className="mt-5 grid grid-cols-2 gap-4 max-sm:mt-0 max-sm:grid-cols-1 max-sm:gap-2 lg:grid-cols-3">
             {[
@@ -126,7 +126,7 @@ export default async function PasaportePage() {
               <div key={String(what)} tabIndex={0} className="ps-sel flex items-center gap-4 rounded-[22px] px-5 py-5 max-sm:px-4 max-sm:py-3 ring-1 ring-black/10" style={{ background: "#fff" }}>
                 <span className="text-[34px] leading-none">{icon}</span>
                 <span className="min-w-0">
-                  <b className="block max-sm:!text-[22px] text-[30px] font-black leading-none tracking-[-0.03em] tabular-nums text-[#0b57d0]">+{n} <span className="text-[15px] tracking-normal">Paúntos</span></b>
+                  <b className="block max-sm:!text-[18px] max-sm:font-semibold text-[30px] font-black leading-none tracking-[-0.03em] tabular-nums text-[#0b57d0]">+{n} <span className="text-[15px] tracking-normal">Paúntos</span></b>
                   <span className="mt-1 block text-[14px] font-semibold text-[#444746]">{what}</span>
                 </span>
               </div>

@@ -120,7 +120,7 @@ const TOC: [string, string][] = [
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 rounded-[26px] bg-white/[.05] p-6 ring-1 ring-white/10 max-sm:rounded-none max-sm:bg-transparent max-sm:p-0 max-sm:ring-0 sm:p-8">
-      <Plegable id={id} title={title} dark plain>
+      <Plegable id={id} title={title} dark plain thin>
         <h2 className="text-[26px] font-semibold tracking-[-0.02em] max-sm:hidden">{title}</h2>
         <div className="mt-4 space-y-3 text-[16.5px] leading-relaxed text-white/75 max-sm:mt-0 max-sm:px-1 max-sm:pb-4 max-sm:leading-normal max-sm:text-white/85">{children}</div>
       </Plegable>
@@ -153,7 +153,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
         <thead className="bg-white/[.06] text-white/60">
           <tr>
             {head.map((h) => (
-              <th key={h} className="px-4 py-2.5 font-medium max-sm:px-2 max-sm:text-[16px] max-sm:leading-tight">
+              <th key={h} className="px-4 py-2.5 font-medium max-sm:px-2 max-sm:text-[17px] max-sm:leading-tight">
                 {h}
               </th>
             ))}
@@ -163,7 +163,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
           {rows.map((r, i) => (
             <tr key={i} className="border-t border-white/[.07]">
               {r.map((c, j) => (
-                <td key={j} className="px-4 py-2.5 text-white/80 max-sm:px-2 max-sm:text-[16px] max-sm:leading-snug">
+                <td key={j} className="px-4 py-2.5 text-white/80 max-sm:px-2 max-sm:text-[17px] max-sm:leading-snug">
                   {c}
                 </td>
               ))}
@@ -189,21 +189,21 @@ export default async function ComoPage() {
   return (
     <div className="space-y-10 max-sm:space-y-0">
       <div className="pb-3 sm:hidden">
-        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.03em]">Cómo se juega</h1>
+        <h1 className="text-[26px] !font-normal leading-tight tracking-[-0.01em]">Cómo se juega</h1>
         <ol className="mt-4 space-y-1">
           {PASOS.map(([, t], i) => (
-            <li key={t} className="flex min-h-11 items-center gap-3 text-[19px] font-semibold leading-tight">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-[17px] font-bold tabular-nums" aria-hidden>
+            <li key={t} className="flex min-h-11 items-center gap-3 text-[17px] leading-tight">
+              <span className="w-5 shrink-0 text-[17px] tabular-nums text-white/45" aria-hidden>
                 {i + 1}
               </span>
               {t}
             </li>
           ))}
         </ol>
-        <Link href="/juego" className="vm-white mt-5 flex min-h-14 items-center justify-center rounded-full px-5 text-[17px] font-bold">
+        <Link href="/juego" className="vm-white mt-5 flex min-h-12 items-center justify-center rounded-full px-5 text-[17px] font-semibold">
           Jugar ahora
         </Link>
-        <h2 className="mt-9 text-[23px] font-bold">Todas las reglas</h2>
+        <h2 className="mt-10 text-[17px] font-normal text-white/60">Todas las reglas</h2>
       </div>
       <div className="max-sm:hidden">
         <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">Cómo se juega</p>

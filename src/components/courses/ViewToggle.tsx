@@ -21,7 +21,7 @@ export default function ViewToggle({ view, dark = false }: { view: "ilustrada" |
   }
   return (
     <div
-      className={`inline-flex p-1 text-[14px] ${dark ? "rounded-full bg-white/10 ring-1 ring-white/15" : "rounded-lg border border-line bg-white"} ${pending ? "opacity-60" : ""}`} role="radiogroup" aria-label="Vista de los cursos">
+      className={`inline-flex p-1 text-[14px] max-sm:flex max-sm:w-full ${dark ? "rounded-full bg-white/10 ring-1 ring-white/15" : "rounded-lg border border-line bg-white max-sm:rounded-full max-sm:border-0 max-sm:bg-black/[.06]"} ${pending ? "opacity-60" : ""}`} role="radiogroup" aria-label="Vista de los cursos">
       {OPTIONS.map((o) => (
         <button
           key={o.key}
@@ -29,14 +29,14 @@ export default function ViewToggle({ view, dark = false }: { view: "ilustrada" |
           aria-checked={view === o.key}
           title={o.title}
           onClick={() => view !== o.key && choose(o.key)}
-          className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 max-sm:min-h-11 max-sm:px-2.5 ${
+          className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 max-sm:min-h-10 max-sm:flex-1 max-sm:justify-center max-sm:px-2 max-sm:[font-size:15px] ${
             dark
               ? `rounded-full ${view === o.key ? "font-semibold" : "text-white/70 hover:bg-white/10 hover:text-white"}`
-              : `rounded-md ${view === o.key ? "bg-[#202124] font-medium text-white" : "text-ink-2 hover:bg-page"}`
+              : `rounded-md max-sm:rounded-full ${view === o.key ? "bg-[#202124] font-medium text-white max-sm:bg-white max-sm:text-ink max-sm:shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-ink-2 hover:bg-page max-sm:hover:bg-transparent"}`
           }`}
           style={dark && view === o.key ? { background: "#fff", color: "#070a17" } : undefined}
         >
-          <span aria-hidden className="max-[430px]:hidden">{o.icon}</span>
+          <span aria-hidden className="max-sm:hidden">{o.icon}</span>
           {o.label}
         </button>
       ))}

@@ -59,7 +59,7 @@ export default function Modal({
       >
         <div className="mb-5 flex items-center justify-between max-sm:mb-0 max-sm:shrink-0 max-sm:px-4 max-sm:py-2 max-sm:group-data-[bajo=si]/modal:py-0">
           <h2 className="text-[22px] font-semibold max-sm:leading-tight">{title}</h2>
-          <button onClick={onClose} className="ml-3 grid h-10 w-10 max-sm:h-12 max-sm:w-12 max-sm:text-[28px] shrink-0 place-items-center rounded-full bg-black/[.05] text-xl leading-none text-ink-2 hover:bg-black/10" aria-label="Cerrar">
+          <button onClick={onClose} className="ml-3 grid h-10 w-10 max-sm:h-12 max-sm:w-12 max-sm:text-[24px] shrink-0 place-items-center rounded-full bg-black/[.05] text-xl leading-none text-ink-2 hover:bg-black/10" aria-label="Cerrar">
             ×
           </button>
         </div>
@@ -72,10 +72,10 @@ export default function Modal({
 }
 
 export const inputCls =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] max-sm:min-h-[52px] outline-none transition focus:border-accent focus:shadow-[0_0_0_4px_rgba(0,113,227,.12)]";
+  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] max-sm:min-h-[48px] outline-none transition focus:border-accent focus:shadow-[0_0_0_4px_rgba(0,113,227,.12)]";
 export const btnPrimary =
-  "rounded-full bg-ink text-white px-5 py-2.5 text-[15px] font-semibold hover:bg-ink/85 disabled:opacity-60 max-sm:min-h-14";
+  "rounded-full bg-ink text-white px-5 py-2.5 text-[15px] font-semibold hover:bg-ink/85 disabled:opacity-60 max-sm:min-h-[50px]";
 /** La fila de botones de una ventana: en el móvil se queda pegada abajo, siempre a la vista. */
 export const modalFoot =
   "max-sm:sticky max-sm:bottom-[calc((env(safe-area-inset-bottom)+16px)*-1)] max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-line max-sm:bg-white max-sm:px-4 max-sm:pb-[calc(env(safe-area-inset-bottom)+10px)] max-sm:pt-2.5 max-sm:group-data-[bajo=si]/modal:py-1";
-export const btnGhost = "rounded-full px-4 py-2.5 text-[15px] font-medium text-mute hover:bg-page hover:text-ink max-sm:min-h-14";
+export const btnGhost = "rounded-full px-4 py-2.5 text-[15px] font-medium text-mute hover:bg-page hover:text-ink max-sm:min-h-[50px]";

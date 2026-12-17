@@ -136,7 +136,7 @@ export default function AlbumView({
             <AlbumLogo size={26} />
             <span className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0071e3]">Cromos</span>
           </div>
-          <h1 className="max-sm:mt-0 max-sm:!text-[28px] mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">{isMe ? "Mi álbum" : `Álbum de ${ownerName}`}</h1>
+          <h1 className="max-sm:mt-0 max-sm:!text-[26px] max-sm:!font-normal mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">{isMe ? "Mi álbum" : `Álbum de ${ownerName}`}</h1>
           <p className="text-[17px] text-ink-2 sm:hidden">
             {isMe ? "Tienes" : "Tiene"} {owned.length} de {cards.length} cromos
           </p>
@@ -187,10 +187,10 @@ export default function AlbumView({
           .filter(([, list]) => list.length > 0)
           .map(([title, list]) => (
             <section key={title}>
-              <h2 className="text-[23px] font-bold tracking-[-0.02em]">
-                {title} <span className="font-medium text-mute">{list.length}</span>
+              <h2 className="text-[17px] font-normal tracking-normal">
+                {title} <span className="text-[15px] text-mute">{list.length}</span>
               </h2>
-              <div className={`mt-3 ${FILA}`}>{list.map((c) => tile(c, `${FILA_ITEM} w-[40%]`))}</div>
+              <div className={`mt-3 ${FILA}`}>{list.map((c) => tile(c, `${FILA_ITEM} w-[42%]`))}</div>
             </section>
           ))}
       </div>
@@ -248,13 +248,13 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
         />
       )}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,.96)_0%,rgba(255,255,255,.82)_45%,rgba(255,255,255,.35)_100%)]" />
-      <div className="relative flex min-h-[420px] flex-col-reverse items-center gap-8 p-8 max-sm:min-h-0 max-sm:flex-row-reverse max-sm:items-start max-sm:gap-4 max-sm:p-4 max-sm:pb-[88px] sm:p-12 md:flex-row">
+      <div className="relative flex min-h-[420px] flex-col-reverse items-center gap-8 p-8 max-sm:min-h-0 max-sm:flex-row-reverse max-sm:items-start max-sm:gap-4 max-sm:p-4 sm:p-12 md:flex-row">
         <div key={card.id} className="cr-rise min-w-0 flex-1 max-sm:!animate-none">
           <p className="text-[13px] font-semibold uppercase tracking-[.22em] max-sm:hidden" style={{ color }}>
             📗 Cromo del álbum
             {card.number ? ` · Nº ${String(card.number).padStart(2, "0")}` : ""}
           </p>
-          <h2 className="max-sm:mt-0 max-sm:!text-[21px] max-sm:!leading-tight mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{got ? card.name : <><span className="max-sm:hidden">Cromo por descubrir</span><span className="sm:hidden">Tu próximo cromo</span></>}</h2>
+          <h2 className="max-sm:mt-0 max-sm:!text-[20px] max-sm:!font-medium max-sm:!leading-tight mt-3 text-[40px] font-bold leading-[1.02] tracking-[-0.035em] sm:text-[54px]">{got ? card.name : <><span className="max-sm:hidden">Cromo por descubrir</span><span className="sm:hidden">Tu próximo cromo</span></>}</h2>
           <p className="mt-2 text-[17px] text-ink-2 max-sm:mt-0.5 max-sm:leading-snug">{card.course_title ?? "Cromo especial"}</p>
           {card.course_id && (
             <p className="mt-4 flex items-center gap-1.5 text-[16px] text-ink max-sm:hidden">
@@ -282,12 +282,12 @@ function Showcase({ card, isMe, ownerName, onOpen }: { card: AlbumItem; isMe: bo
             <p className="mt-4 text-[15px] text-mute">Se consigue con los retos especiales de la comunidad.</p>
           )}
 
-          <div className="mt-7 flex flex-wrap gap-3 max-sm:absolute max-sm:inset-x-4 max-sm:bottom-4 max-sm:mt-0">
-            <button onClick={onOpen} className={`rounded-full bg-ink text-white px-7 py-3 text-[16px] font-semibold transition hover:scale-[1.03] max-sm:min-h-14 max-sm:w-full ${!got && card.course_id && isMe ? "max-sm:hidden" : ""}`}>
+          <div className="mt-7 flex flex-wrap gap-3 max-sm:mt-1">
+            <button onClick={onOpen} className={`rounded-full bg-ink text-white px-7 py-3 text-[16px] font-semibold transition hover:scale-[1.03] max-sm:min-h-11 max-sm:bg-transparent max-sm:px-0 max-sm:py-0 max-sm:font-medium max-sm:text-[#0a84ff] ${!got && card.course_id && isMe ? "max-sm:hidden" : ""}`}>
               {got ? "Ver cromo" : "Ver detalles"} ›
             </button>
             {!got && card.course_id && isMe && (
-              <Link href={`/classroom/${card.course_id}`} className="rounded-full bg-ink/[.06] px-6 py-3 text-[16px] font-semibold hover:bg-ink/10 max-sm:flex max-sm:min-h-14 max-sm:w-full max-sm:items-center max-sm:justify-center max-sm:bg-ink max-sm:text-white">
+              <Link href={`/classroom/${card.course_id}`} className="rounded-full bg-ink/[.06] px-6 py-3 text-[16px] font-semibold hover:bg-ink/10 max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:bg-transparent max-sm:px-0 max-sm:py-0 max-sm:font-medium max-sm:text-[#0a84ff]">
                 Ir al curso
               </Link>
             )}
@@ -380,7 +380,7 @@ function CardModal({
                   {card.course_id && !card.earned && card.total > 0 && (
                     <div className="rounded-xl bg-page p-4">
                       <p className="font-medium">Acaba el curso para conseguir tu certificado: llevas {card.done} de {card.total} lecciones.</p>
-                      <Link href={`/classroom/${card.course_id}`} className="max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-center max-sm:rounded-full max-sm:bg-ink max-sm:text-white max-sm:no-underline mt-3 inline-block font-medium underline">
+                      <Link href={`/classroom/${card.course_id}`} className="max-sm:flex max-sm:min-h-12 max-sm:items-center max-sm:justify-center max-sm:rounded-full max-sm:bg-ink max-sm:text-white max-sm:no-underline mt-3 inline-block font-medium underline">
                         Ir al curso →
                       </Link>
                     </div>
@@ -388,7 +388,7 @@ function CardModal({
                   {card.course_id && card.earned && (
                     <Link
                       href={`/certificado/${card.unlocked_id}`}
-                      className={`${btnPrimary} text-center max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-center`}
+                      className={`${btnPrimary} text-center max-sm:flex max-sm:min-h-12 max-sm:items-center max-sm:justify-center`}
                     >
                       🎓 Ver mi certificado
                     </Link>
@@ -413,7 +413,7 @@ function CardModal({
               )}
               <Link
                 href={`/classroom/${card.course_id}`}
-                className="max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-center max-sm:rounded-full max-sm:bg-ink max-sm:text-white max-sm:no-underline mt-4 inline-block font-medium underline"
+                className="max-sm:flex max-sm:min-h-12 max-sm:items-center max-sm:justify-center max-sm:rounded-full max-sm:bg-ink max-sm:text-white max-sm:no-underline mt-4 inline-block font-medium underline"
               >
                 Ir al curso →
               </Link>

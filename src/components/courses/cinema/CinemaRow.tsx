@@ -11,7 +11,7 @@ export default function CinemaRow({ title, children }: { title: string; children
   };
   return (
     <section className="group/row relative">
-      <h2 className="mb-3 px-6 max-sm:px-4 text-[20px] font-bold tracking-tight text-white md:px-10 md:text-[22px]">{title}</h2>
+      <h2 className="mb-3 px-6 max-sm:mb-2.5 max-sm:px-4 max-sm:text-[18px] max-sm:font-semibold text-[20px] font-bold tracking-tight text-white md:px-10 md:text-[22px]">{title}</h2>
       <div className="relative">
         {/* En el móvil sin franjas: la tarjeta que asoma por la derecha dice que hay más */}
         <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth scroll-px-6 px-6 pb-4 pt-1 max-sm:scroll-px-4 max-sm:px-4 max-sm:pb-1 md:scroll-px-10 md:px-10">

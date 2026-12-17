@@ -216,7 +216,7 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
 
             <div className="vm-up mt-8 flex max-sm:w-[calc(100vw-48px)] flex-wrap items-center justify-center gap-3">
               {prize.kind === "sobre" && (
-                <Link href="/juego/tienda" className="vm-white rounded-full px-8 py-3.5 text-[17px] font-semibold max-sm:min-h-14 max-sm:w-full max-sm:text-center max-sm:!text-[19px]">
+                <Link href="/juego/tienda" className="vm-white rounded-full px-8 py-3.5 text-[17px] font-semibold max-sm:min-h-12 max-sm:w-full max-sm:text-center max-sm:!text-[17px]">
                   Abrir el sobre
                 </Link>
               )}
@@ -224,7 +224,7 @@ export default function ChestReveal({ prize, next, onClose }: { prize: ChestPriz
                 ref={btn}
                 type="button"
                 onClick={onClose}
-                className={`rounded-full px-10 py-3.5 text-[17px] font-semibold max-sm:min-h-14 max-sm:w-full max-sm:!text-[19px] ${prize.kind === "sobre" ? "bg-white/10 ring-1 ring-white/20" : "vm-white"}`}
+                className={`rounded-full px-10 py-3.5 text-[17px] font-semibold max-sm:min-h-12 max-sm:w-full max-sm:!text-[17px] ${prize.kind === "sobre" ? "bg-white/10 ring-1 ring-white/20" : "vm-white"}`}
               >
                 ¡Genial!
               </button>

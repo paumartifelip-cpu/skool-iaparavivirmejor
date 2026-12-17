@@ -91,7 +91,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
     <div className="space-y-12 max-sm:space-y-6">
       <section>
         <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 className="text-[20px] font-semibold tracking-[-0.015em]" style={{ color: INK }}>
+          <h2 className="text-[20px] font-semibold tracking-[-0.015em] max-sm:!text-[17px] max-sm:font-normal" style={{ color: INK }}>
             Hoy
           </h2>
           <span className="text-[14px] tabular-nums" style={{ color: MUTE }}>
@@ -111,7 +111,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
                     {ok ? "✓" : i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[16px] font-semibold" style={{ color: ok ? MUTE : INK }}>
+                    <p className="text-[16px] font-semibold max-sm:font-normal" style={{ color: ok ? MUTE : INK }}>
                       {q.text}
                     </p>
                     {q.goal > 1 && !ok && (
@@ -126,7 +126,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
                     )}
                   </div>
                   {!ok && IR[q.code] && (
-                    <Link href={IR[q.code]} className="grid min-h-12 shrink-0 place-items-center rounded-full bg-[#111827] px-5 text-[16px] font-bold text-white sm:hidden">
+                    <Link href={IR[q.code]} className="grid min-h-11 shrink-0 place-items-center px-2 text-[16px] font-medium text-[#0a84ff] sm:hidden">
                       Ir
                     </Link>
                   )}
@@ -150,7 +150,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
                 </p>
               ) : (
                 <p className="mt-1 text-[16px]" style={{ color: INK }}>
-                  <span className="sm:hidden">🎁 {daily.complete ? "Tu cofre está listo." : `Haz las ${daily.quests.length} y ganas un cofre.`}</span>
+                  <span className="sm:hidden">{daily.complete ? "Tu cofre está listo." : `Haz las ${daily.quests.length} y ganas un cofre.`}</span>
                   <span className="max-sm:hidden">
                   {daily.complete ? "Misiones hechas. Ya puedes abrirlo." : `Haz las ${daily.quests.length} misiones para abrirlo: de ${DAILY_CHEST.min} a ${DAILY_CHEST.big} monedas.`}
                   </span>
@@ -158,7 +158,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
               )}
             </div>
             {chest === null && daily.complete && (
-              <button onClick={open} disabled={opening} className={`ps-sel rounded-full bg-[#111827] px-6 py-3 text-[15px] max-sm:min-h-14 max-sm:w-full max-sm:!text-[19px] font-semibold text-white ${opening ? "chest-open" : "chest-ready"}`}>
+              <button onClick={open} disabled={opening} className={`ps-sel rounded-full bg-[#111827] max-sm:bg-[#0a84ff] px-6 py-3 text-[15px] max-sm:min-h-12 max-sm:w-full max-sm:!text-[17px] font-semibold text-white ${opening ? "chest-open" : "chest-ready"}`}>
                 {opening ? "Abriendo…" : "Abrir el cofre"}
               </button>
             )}
@@ -168,7 +168,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
 
       <section>
         <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 className="text-[20px] font-semibold tracking-[-0.02em]" style={{ color: INK }}>
+          <h2 className="text-[20px] font-semibold tracking-[-0.02em] max-sm:!text-[17px] max-sm:font-normal" style={{ color: INK }}>
             Esta semana
           </h2>
           <span className="text-[14px]" style={{ color: MUTE }}>
@@ -176,7 +176,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
           </span>
         </div>
         <div className="rounded-[24px] bg-white p-6 max-sm:p-5 shadow-[0_10px_30px_-16px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] sm:p-7">
-          <p className="text-[22px] font-semibold leading-snug tracking-[-0.015em]" style={{ color: INK }}>
+          <p className="text-[22px] font-semibold leading-snug tracking-[-0.015em] max-sm:!text-[17px] max-sm:font-normal" style={{ color: INK }}>
             {weekly.quest.text}
           </p>
           <div className="mt-4 flex max-w-[420px] items-center gap-3">
@@ -188,7 +188,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
             </span>
           </div>
           {!wDone && weeklyXp === null && IR[weekly.quest.code] && (
-            <Link href={IR[weekly.quest.code]} className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#111827] px-5 text-[17px] font-bold text-white sm:hidden">
+            <Link href={IR[weekly.quest.code]} className="mt-3 flex min-h-11 items-center text-[16px] font-medium text-[#0a84ff] sm:hidden">
               {IR[weekly.quest.code] === "/classroom" ? "Ir a los cursos" : "Ir a la comunidad"}
             </Link>
           )}
@@ -198,7 +198,7 @@ export default function MissionsBoard({ daily, weekly }: { daily: DailyState; we
                 Superada · +{weeklyXp} <Coin size={14} />
               </p>
             ) : wDone ? (
-              <button onClick={claim} className="ps-sel inline-flex items-center gap-1.5 rounded-full bg-[#111827] px-6 py-3 text-[15px] max-sm:min-h-14 max-sm:w-full max-sm:justify-center max-sm:!text-[19px] font-semibold text-white">
+              <button onClick={claim} className="ps-sel inline-flex items-center gap-1.5 rounded-full bg-[#111827] max-sm:bg-[#0a84ff] px-6 py-3 text-[15px] max-sm:min-h-12 max-sm:w-full max-sm:justify-center max-sm:!text-[17px] font-semibold text-white">
                 Reclamar +{weekly.reward} <Coin size={14} />
               </button>
             ) : (

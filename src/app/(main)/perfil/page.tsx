@@ -8,6 +8,9 @@ import DevicesCard from "./DevicesCard";
 import EmailAlertsCard from "./EmailAlertsCard";
 import ProfileForm from "./ProfileForm";
 
+/** En el móvil, cada apartado plegado es una fila de lista sin caja, con letra normal (como en Gemini) */
+const Fila = ({ children }: { children: React.ReactNode }) => <span className="font-normal [font-size:17px]">{children}</span>;
+
 export default async function PerfilPage() {
   const user = await requireUser();
   const [m, sessions, since, phone] = await Promise.all([
@@ -37,7 +40,7 @@ export default async function PerfilPage() {
       </div>
 
       <div>
-      <Plegable title="Tu cuenta">
+      <Plegable plain title={<Fila>Tu cuenta</Fila>}>
       <section className="rounded-2xl border border-line bg-white p-6 max-sm:p-4">
         <h2 className="text-lg font-bold max-sm:hidden">Tu cuenta</h2>
         <dl className="mt-3 divide-y divide-line text-[15px]">
@@ -63,12 +66,12 @@ export default async function PerfilPage() {
 
       <ProfileForm profile={{ name: m!.name, bio: m!.bio, avatar: m!.avatar, location: m!.location, lat: m!.lat, lng: m!.lng, phone }} />
       <div>
-        <Plegable title="Avisos por email">
+        <Plegable plain title={<Fila>Avisos por email</Fila>}>
           <EmailAlertsCard enabled={(since?.email_alerts ?? 1) !== 0} />
         </Plegable>
       </div>
       <div>
-        <Plegable title="Dónde tienes la sesión abierta">
+        <Plegable plain title={<Fila>Dónde tienes la sesión abierta</Fila>}>
           <DevicesCard sessions={sessions} />
         </Plegable>
       </div>

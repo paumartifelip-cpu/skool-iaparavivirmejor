@@ -46,10 +46,10 @@ export default function VmDuo({ state, mates }: { state: State; mates: { id: str
         {state.kind === "invitacion" && (
           <>
             <span className="text-white/80">{state.from} quiere hacer racha contigo.</span>
-            <button type="button" disabled={pending} onClick={() => run(() => vmDuoAnswer(state.id, true))} className="vm-white rounded-full px-5 py-2 text-[15px] font-semibold max-sm:min-h-14 max-sm:flex-1">
+            <button type="button" disabled={pending} onClick={() => run(() => vmDuoAnswer(state.id, true))} className="vm-white rounded-full px-5 py-2 text-[15px] font-semibold max-sm:min-h-12 max-sm:flex-1">
               Aceptar
             </button>
-            <button type="button" disabled={pending} onClick={() => run(() => vmDuoAnswer(state.id, false))} className="rounded-full bg-white/10 px-5 py-2 text-[15px] max-sm:min-h-14 max-sm:flex-1">
+            <button type="button" disabled={pending} onClick={() => run(() => vmDuoAnswer(state.id, false))} className="rounded-full bg-white/10 px-5 py-2 text-[15px] max-sm:min-h-12 max-sm:flex-1">
               No, gracias
             </button>
           </>
@@ -58,7 +58,7 @@ export default function VmDuo({ state, mates }: { state: State; mates: { id: str
         {state.kind === "nada" &&
           (mates.length ? (
             <>
-              <select value={to} onChange={(e) => setTo(e.target.value)} className="rounded-full bg-white/10 px-4 py-2.5 text-[15px] text-white max-sm:min-h-14 max-sm:w-full">
+              <select value={to} onChange={(e) => setTo(e.target.value)} className="rounded-full bg-white/10 px-4 py-2.5 text-[15px] text-white max-sm:min-h-12 max-sm:w-full">
                 <option value="">Elige un compañero…</option>
                 {mates.map((m) => (
                   <option key={m.id} value={m.id} className="text-black">
@@ -66,7 +66,7 @@ export default function VmDuo({ state, mates }: { state: State; mates: { id: str
                   </option>
                 ))}
               </select>
-              <button type="button" disabled={!to || pending} onClick={() => run(() => vmDuoInvite(to))} className="vm-white rounded-full px-5 py-2.5 text-[15px] font-semibold disabled:opacity-40 max-sm:min-h-14 max-sm:w-full">
+              <button type="button" disabled={!to || pending} onClick={() => run(() => vmDuoInvite(to))} className="vm-white rounded-full px-5 py-2.5 text-[15px] font-semibold disabled:opacity-40 max-sm:min-h-12 max-sm:w-full">
                 Invitar
               </button>
               <span className="text-[14px] text-white/50 max-sm:hidden">Sube cada día que juguéis los dos. Si uno falla, se rompe.</span>

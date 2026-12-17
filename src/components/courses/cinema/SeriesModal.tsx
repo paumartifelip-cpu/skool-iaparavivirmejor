@@ -56,7 +56,7 @@ export default function SeriesModal({
                 🔒 {lockLabel(course)}
               </span>
             ) : (
-              <Link href={playHref} className="inline-flex items-center gap-2 rounded-md bg-white px-7 py-2.5 text-[17px] font-bold text-black hover:bg-white/80 max-sm:min-h-[52px] max-sm:flex-1 max-sm:justify-center max-sm:rounded-[12px] max-sm:px-4">
+              <Link href={playHref} className="inline-flex items-center gap-2 rounded-md bg-white px-7 py-2.5 text-[17px] font-bold text-black hover:bg-white/80 max-sm:min-h-[48px] max-sm:flex-1 max-sm:justify-center max-sm:rounded-[12px] max-sm:px-4">
                 <span aria-hidden>▶</span> {started ? "Siguiente episodio" : pct === 100 ? "Volver a ver" : "Empezar"}
               </Link>
             )}

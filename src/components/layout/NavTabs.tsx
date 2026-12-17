@@ -95,7 +95,7 @@ export const ICONS: Record<string, ReactNode> = {
 export const MOBILE_MAIN = new Set(["/inicio", "/community", "/classroom", "/juego"]);
 
 const MORE_ICON = ic(<><circle cx="5" cy="12" r="1.6" fill="currentColor" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><circle cx="19" cy="12" r="1.6" fill="currentColor" /></>);
-const DOT = "absolute right-[calc(50%-18px)] top-1.5 h-3 w-3 rounded-full border-2 border-[#1d1d1f] bg-[#ff3b30]";
+const DOT = "absolute right-[calc(50%-17px)] top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ff3b30]";
 
 /** En el móvil: las pestañas en una barra fija abajo, como en una app, siempre a mano con el pulgar. */
 export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; studyMode?: boolean }) {
@@ -106,10 +106,11 @@ export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; 
   const tabs = TABS.filter((t) => (studyMode ? !GAME_TABS.has(t.href) : MOBILE_MAIN.has(t.href)));
   const rest = studyMode ? [] : TABS.filter((t) => !MOBILE_MAIN.has(t.href));
   const inRest = rest.some((t) => isActive(t, pathname));
-  // Píldora oscura flotante: la pestaña en la que estás, en blanco con su fondo; las demás, en gris claro
+  // Píldora BLANCA flotante, ligera (como Nintendo y PlayStation): la pestaña en la que estás lleva un cuadrado gris
+  // detrás y la etiqueta en negrita; las demás, en gris. Iconos de línea y etiqueta pequeña.
   const item = (active: boolean) =>
-    `relative flex min-h-[58px] min-w-0 flex-auto flex-col items-center justify-center gap-0.5 rounded-full px-1.5 text-center font-semibold tracking-[-0.02em] ${active ? "bg-white/[.16] text-white" : "text-white/[.68] active:text-white"}`;
-  const label = "whitespace-nowrap text-[clamp(13px,3.7vw,15px)] leading-tight";
+    `relative flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-[20px] px-1 text-center tracking-[-0.01em] ${active ? "bg-black/[.06] font-semibold text-ink" : "font-medium text-[#6e6e73] active:bg-black/[.04]"}`;
+  const label = "whitespace-nowrap [font-size:12px] leading-none";
 
   useEffect(() => {
     if (!more) return;
@@ -127,10 +128,11 @@ export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; 
             role="dialog"
             aria-label="Más apartados"
             onClick={(e) => e.stopPropagation()}
-            className="sheet-in max-h-[90dvh] w-full overflow-y-auto rounded-t-[30px] bg-white px-4 pb-[calc(env(safe-area-inset-bottom)+82px)] pt-5 text-ink"
+            className="sheet-in max-h-[90dvh] w-full overflow-y-auto rounded-t-[28px] bg-[#fafafa] px-3 [&_svg]:[stroke-width:1.6] pb-[calc(env(safe-area-inset-bottom)+86px)] pt-3 text-ink"
           >
-            {/* Lista sencilla, sin cajas: icono + nombre */}
-            <div className="grid gap-1">
+            {/* Como el menú de Gemini: sin cajas, un icono fino y una palabra, con aire entre filas */}
+            <span className="mx-auto mb-2 block h-1 w-9 rounded-full bg-black/15" aria-hidden />
+            <div className="grid">
               {rest.map((t) => {
                 const active = isActive(t, pathname);
                 return (
@@ -140,16 +142,16 @@ export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; 
                     {...intent(t.href)}
                     onClick={() => setMore(false)}
                     aria-current={active ? "page" : undefined}
-                    className={`relative flex min-h-[60px] items-center gap-4 rounded-[18px] px-3 ${active ? "bg-[#e8f1fc] text-[#0060c7]" : "active:bg-page"}`}
+                    className={`relative flex min-h-[56px] items-center gap-4 rounded-[16px] px-3 ${active ? "bg-black/[.05]" : "active:bg-black/[.04]"}`}
                   >
                     {ICONS[t.href]}
-                    <span className="text-[17px] font-semibold">{t.label}</span>
+                    <span className={`[font-size:17px] ${active ? "font-semibold" : ""}`}>{t.label}</span>
                     {dots.includes(t.href) && <span className="ml-auto mr-2 h-3 w-3 rounded-full bg-[#ff3b30]" aria-label="novedades" />}
                   </Link>
                 );
               })}
             </div>
-            <Link href="/perfil" onClick={() => setMore(false)} className="mt-1 flex min-h-[60px] items-center rounded-[18px] px-3 text-[17px] font-semibold active:bg-page">
+            <Link href="/perfil" onClick={() => setMore(false)} className="flex min-h-[56px] items-center rounded-[16px] px-3 [font-size:17px] active:bg-black/[.04]">
               {ic(<><circle cx="12" cy="8.5" r="4" /><path d="M4.5 20c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5" /></>)}
               <span className="ml-4">Mi perfil</span>
             </Link>
@@ -160,22 +162,21 @@ export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; 
                   setMore(false);
                   openInstall();
                 }}
-                className="mt-3 flex min-h-[60px] w-full items-center rounded-[22px] bg-[#0071e3] px-5 text-[17px] font-semibold text-white"
+                className="mt-4 flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#0071e3] px-5 [font-size:17px] font-semibold text-white"
               >
-                {ic(<><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M12 7v7M9 11.5l3 3 3-3" /></>)}
-                <span className="ml-3">Instalar la app</span>
+                Instalar la app
               </button>
             )}
           </div>
         </div>
       )}
-      {/* Sin desenfoque (en el móvil frena al desplazar): píldora opaca que flota sobre la página */}
+      {/* Sin desenfoque (en el móvil frena al desplazar): píldora blanca opaca que flota sobre la página */}
       <nav
         aria-label="Secciones"
         data-bottom-tabs
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-2.5 pb-[calc(env(safe-area-inset-bottom)+8px)] md:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(env(safe-area-inset-bottom)+8px)] md:hidden"
       >
-        <div className="pointer-events-auto mx-auto flex max-w-[520px] gap-0.5 rounded-full bg-[#1d1d1f] p-1 shadow-[0_8px_24px_-8px_rgba(0,0,0,.45)]">
+        <div className="pointer-events-auto mx-auto flex max-w-[520px] gap-0.5 rounded-[26px] [&_svg]:[stroke-width:1.7] bg-white p-1 ring-1 ring-black/[.06] shadow-[0_6px_24px_-6px_rgba(0,0,0,.18)]">
           {tabs.map((t) => {
             const active = isActive(t, pathname) && !more;
             return (

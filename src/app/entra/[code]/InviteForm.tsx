@@ -7,7 +7,7 @@ import { sounds } from "@/lib/core/fx";
 import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 
 const field =
-  "w-full rounded-2xl bg-white/[.07] px-5 py-4 max-sm:min-h-[58px] max-sm:py-3 text-[17px] text-white placeholder-white/40 shadow-[0_8px_30px_-12px_rgba(0,0,0,.6)] outline-none ring-1 ring-white/15 backdrop-blur transition focus:ring-2 focus:ring-[#34c759]";
+  "w-full rounded-2xl bg-white/[.07] px-5 py-4 max-sm:min-h-[50px] max-sm:py-3 text-[17px] text-white placeholder-white/40 shadow-[0_8px_30px_-12px_rgba(0,0,0,.6)] outline-none ring-1 ring-white/15 backdrop-blur transition focus:ring-2 focus:ring-[#34c759]";
 
 /** Crear la cuenta con el enlace de invitación: nombre, email y contraseña, y dentro. */
 export default function InviteForm({ code, community }: { code: string; community: string }) {
@@ -40,7 +40,7 @@ export default function InviteForm({ code, community }: { code: string; communit
       noValidate
       className="mx-auto flex w-full max-w-[420px] flex-col items-center">
       <span className="grid max-sm:hidden h-20 w-20 place-items-center rounded-full bg-[linear-gradient(160deg,#34c759,#0a8f3c)] text-[38px] shadow-[0_20px_50px_-15px_rgba(52,199,89,.6)]">🎟️</span>
-      <h1 className="mt-6 max-sm:mt-0 max-sm:text-[28px] text-center text-[32px] font-semibold tracking-[-0.02em]">¡Te han invitado!</h1>
+      <h1 className="mt-6 max-sm:mt-0 max-sm:text-[24px] text-center text-[32px] font-semibold tracking-[-0.02em]">¡Te han invitado!</h1>
       <p className="mt-1 text-center text-[16px] text-white/70 sm:hidden">Crea tu cuenta y entra ahora.</p>
       <p className="mt-1 text-center text-[16px] text-white/60 max-sm:hidden">Crea tu cuenta en {community} y entra ahora mismo.</p>
 
@@ -94,7 +94,7 @@ export default function InviteForm({ code, community }: { code: string; communit
       <button
         disabled={pending}
         onMouseEnter={() => sounds.pop()}
-        className="ps-sel ps-big mt-6 max-sm:mt-3 max-sm:min-h-[58px] w-full rounded-full bg-[#34c759] max-sm:bg-[#15803d] py-4 max-sm:py-3 text-[17px] font-semibold text-white transition hover:bg-[#30d158] disabled:opacity-60"
+        className="ps-sel ps-big mt-6 max-sm:mt-3 max-sm:min-h-[50px] w-full rounded-full bg-[#34c759] max-sm:bg-[#15803d] py-4 max-sm:py-3 text-[17px] font-semibold text-white transition hover:bg-[#30d158] disabled:opacity-60"
       >
         {pending ? "Creando tu cuenta…" : "Crear mi cuenta y entrar"}
       </button>

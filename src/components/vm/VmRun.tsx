@@ -136,11 +136,11 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
               setStarted(true);
               void load();
             }}
-            className="rounded-full vm-white px-6 py-3 font-semibold max-sm:min-h-14 max-sm:text-[19px]"
+            className="rounded-full vm-white px-6 py-3 font-semibold max-sm:min-h-12 max-sm:text-[17px]"
           >
             Volver a intentarlo
           </button>
-          <button type="button" onClick={() => router.push("/juego")} className="rounded-full bg-white/10 px-6 py-3 font-semibold max-sm:min-h-14 max-sm:text-[18px] hover:bg-white/20">
+          <button type="button" onClick={() => router.push("/juego")} className="rounded-full bg-white/10 px-6 py-3 font-semibold max-sm:min-h-12 max-sm:bg-transparent max-sm:text-[16px] max-sm:font-normal max-sm:text-white/70 hover:bg-white/20">
             Volver al mapa
           </button>
         </div>
@@ -150,10 +150,10 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
   if (!started)
     return (
       <div className="cr-rise mx-auto max-w-[620px] py-14 text-center max-sm:py-5">
-        <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45 max-sm:!text-[17px] max-sm:normal-case max-sm:tracking-normal max-sm:text-white/75">{subtitle}</p>
-        <h1 className="max-sm:mt-2 max-sm:!text-[36px] mt-3 text-[44px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[56px]">{title}</h1>
+        <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45 max-sm:!text-[16px] max-sm:normal-case max-sm:tracking-normal max-sm:text-white/60">{subtitle}</p>
+        <h1 className="max-sm:mt-1 max-sm:!text-[28px] max-sm:!font-medium mt-3 text-[44px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[56px]">{title}</h1>
         <p className="mx-auto mt-5 max-w-[440px] text-[17px] leading-relaxed text-white/65 max-sm:mt-4 max-sm:text-white/85">
-          <span className="sm:hidden">⏱️ Tienes 20 segundos por pregunta.</span>
+          <span className="sm:hidden">Tienes 20 segundos por pregunta.</span>
           <span className="max-sm:hidden">
           Preguntas de los cursos, de una en una. Tienes 20 segundos para cada una: cuanto antes aciertes, más puntos.
           </span>
@@ -165,7 +165,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
             setStarted(true);
             void load();
           }}
-          className="max-sm:mt-6 max-sm:min-h-[60px] max-sm:w-full max-sm:!text-[20px] mt-10 rounded-full vm-white px-10 py-4 text-[17px] font-semibold transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,.35)]"
+          className="max-sm:mt-6 max-sm:min-h-[52px] max-sm:w-full max-sm:!text-[17px] mt-10 rounded-full vm-white px-10 py-4 text-[17px] font-semibold transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,.35)]"
         >
           Empezar
         </button>
@@ -180,10 +180,10 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
   const letras = q.question.length + q.options.reduce((n, o) => n + o.length, 0);
   const tam =
     letras > 215
-      ? { q: "max-sm:!text-[20px] max-sm:[@media(min-height:640px)]:!text-[23px]", o: "max-sm:!text-[17px] max-sm:min-h-[52px] max-sm:[@media(min-height:640px)]:!text-[19px] max-sm:[@media(min-height:640px)]:min-h-[60px]" }
+      ? { q: "max-sm:!text-[19px] max-sm:[@media(min-height:640px)]:!text-[23px]", o: "max-sm:!text-[17px] max-sm:min-h-[48px] max-sm:[@media(min-height:640px)]:!text-[19px] max-sm:[@media(min-height:640px)]:min-h-[60px]" }
       : letras > 150
-        ? { q: "max-sm:!text-[21px] max-sm:[@media(min-height:640px)]:!text-[25px]", o: "max-sm:!text-[18px] max-sm:min-h-[54px] max-sm:[@media(min-height:640px)]:!text-[20px] max-sm:[@media(min-height:640px)]:min-h-[64px]" }
-        : { q: "max-sm:!text-[23px] max-sm:[@media(min-height:640px)]:!text-[26px]", o: "max-sm:!text-[19px] max-sm:min-h-[56px] max-sm:[@media(min-height:640px)]:!text-[21px] max-sm:[@media(min-height:640px)]:min-h-[68px]" };
+        ? { q: "max-sm:!text-[20px] max-sm:[@media(min-height:640px)]:!text-[25px]", o: "max-sm:!text-[18px] max-sm:min-h-[54px] max-sm:[@media(min-height:640px)]:!text-[20px] max-sm:[@media(min-height:640px)]:min-h-[64px]" }
+        : { q: "max-sm:!text-[21px] max-sm:[@media(min-height:640px)]:!text-[26px]", o: "max-sm:!text-[18px] max-sm:min-h-[50px] max-sm:[@media(min-height:640px)]:!text-[21px] max-sm:[@media(min-height:640px)]:min-h-[68px]" };
   const dicho = fb ? (fb.correct ? `¡Bien! +${fb.points}` : fb.late && fb.choice === null ? "Se acabó el tiempo" : "Esa no era") : "";
   return (
     <div className="mx-auto max-w-[760px] sm:py-6">

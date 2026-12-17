@@ -48,12 +48,12 @@ export default function GameNotices({ items }: { items: Notice[] }) {
             <Link
               href={current.href}
               onClick={next}
-              className="rounded-full bg-[#6d4aff] px-5 py-2.5 text-[15px] max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-center max-sm:!text-[19px] font-bold text-white hover:brightness-110"
+              className="rounded-full bg-[#6d4aff] px-5 py-2.5 text-[15px] max-sm:flex max-sm:min-h-12 max-sm:items-center max-sm:justify-center max-sm:!text-[17px] font-bold text-white hover:brightness-110"
             >
               Ver ahora
             </Link>
           )}
-          <button onClick={next} className="rounded-full border border-line px-5 py-2.5 text-[15px] max-sm:min-h-14 max-sm:!text-[19px] font-semibold hover:bg-page">
+          <button onClick={next} className="rounded-full border border-line px-5 py-2.5 text-[15px] max-sm:min-h-12 max-sm:!text-[17px] font-semibold hover:bg-page">
             {last ? (bad ? "Entendido" : "¡Genial!") : `Siguiente (${items.length - i - 1})`}
           </button>
         </div>

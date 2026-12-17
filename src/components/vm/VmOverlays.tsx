@@ -44,7 +44,7 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
         {cur.kind === "u" ? (
           <>
             <div className="mx-auto grid h-28 w-28 place-items-center rounded-[34px] bg-white/[.08] text-[60px] ring-1 ring-white/15">{cur.u.emoji}</div>
-            <h2 className="max-sm:mt-5 max-sm:!text-[32px] mt-8 text-[38px] font-semibold leading-[1.05] tracking-[-0.03em]">{cur.u.title}</h2>
+            <h2 className="max-sm:mt-5 max-sm:!text-[24px] max-sm:!font-medium mt-8 text-[38px] font-semibold leading-[1.05] tracking-[-0.03em]">{cur.u.title}</h2>
             <p className="mt-4 text-[18px] leading-relaxed text-white/70">{cur.u.text}</p>
           </>
         ) : (
@@ -59,7 +59,7 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
             >
               {cur.c.image && <Image src={cur.c.image} alt="" fill sizes="240px" unoptimized className="object-cover" />}
             </div>
-            <h2 className="max-sm:mt-4 max-sm:!text-[28px] mt-6 text-[34px] font-semibold tracking-[-0.03em]">{cur.c.name}</h2>
+            <h2 className="max-sm:mt-4 max-sm:!text-[22px] max-sm:!font-medium mt-6 text-[34px] font-semibold tracking-[-0.03em]">{cur.c.name}</h2>
             {cur.c.text && <p className="mt-2 text-[18px] text-white/70">{cur.c.text[0].toUpperCase() + cur.c.text.slice(1)}.</p>}
           </>
         )}
@@ -67,7 +67,7 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
           type="button"
           onClick={next}
           autoFocus
-          className="max-sm:mt-6 max-sm:min-h-[60px] max-sm:w-full max-sm:!text-[20px] mt-10 rounded-full vm-white px-10 py-4 text-[17px] font-semibold transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,.35)]"
+          className="max-sm:mt-6 max-sm:min-h-[52px] max-sm:w-full max-sm:!text-[17px] mt-10 rounded-full vm-white px-10 py-4 text-[17px] font-semibold transition hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(255,255,255,.35)]"
         >
           {i === items.length - 1 ? "¡Vamos!" : "Siguiente"}
         </button>

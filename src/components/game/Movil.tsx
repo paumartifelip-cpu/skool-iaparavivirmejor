@@ -13,7 +13,7 @@ const LOOK = {
 };
 
 /** Un apartado que en el móvil se abre al tocarlo. Con «id», también se abre si el enlace apunta a él (#id). */
-export function Plegable({ id, icon, title, note, dark = false, plain = false, children }: { id?: string; icon?: string; title: ReactNode; note?: ReactNode; dark?: boolean; /** Fila de lista sin caja (solo una raya fina debajo), como en las apps del móvil */ plain?: boolean; children: ReactNode }) {
+export function Plegable({ id, icon, title, note, dark = false, plain = false, thin = false, children }: { id?: string; icon?: string; title: ReactNode; note?: ReactNode; dark?: boolean; /** Fila de lista sin caja (solo una raya fina debajo), como en las apps del móvil */ plain?: boolean; /** Letra normal (no negrita) y sin icono, como las listas de la app de PlayStation */ thin?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!id) return;
@@ -36,18 +36,18 @@ export function Plegable({ id, icon, title, note, dark = false, plain = false, c
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         style={plain ? { color: dark ? "#fff" : "#111827", boxShadow: `inset 0 -1px 0 ${dark ? "rgba(255,255,255,.12)" : "rgba(15,23,42,.1)"}` } : dark ? LOOK.oscuro : LOOK.claro}
-        className={`flex min-h-[64px] w-full items-center gap-3 text-left sm:hidden ${plain ? "px-1 py-3" : "rounded-[20px] px-4 py-3"}`}
+        className={`flex w-full items-center gap-3 text-left sm:hidden ${thin ? "min-h-[56px]" : "min-h-[64px]"} ${plain ? "px-1 py-3" : "rounded-[20px] px-4 py-3"}`}
       >
-        {icon && (
+        {icon && !thin && (
           <span className="shrink-0 text-[26px] leading-none" aria-hidden>
             {icon}
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className={`block font-semibold leading-snug ${plain ? "text-[19px]" : "text-[17px]"}`}>{title}</span>
+          <span className={`block leading-snug ${thin ? "text-[17px] font-normal" : plain ? "text-[19px] font-semibold" : "text-[17px] font-semibold"}`}>{title}</span>
           {note && <span className="block text-[14px] leading-snug opacity-70">{note}</span>}
         </span>
-        <svg viewBox="0 0 24 24" className={`h-6 w-6 shrink-0 opacity-60 transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg viewBox="0 0 24 24" className={`${thin ? "h-5 w-5 opacity-45" : "h-6 w-6 opacity-60"} shrink-0 transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="m6 9 6 6 6-6" />
         </svg>
       </button>

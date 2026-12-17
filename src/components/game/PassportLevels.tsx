@@ -59,7 +59,7 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
     <section className="space-y-5 max-sm:min-w-0 max-sm:space-y-2">
       <div className="flex flex-wrap items-end justify-between gap-4 max-sm:gap-2.5">
         <div className="max-sm:self-center">
-          <h2 className="max-sm:!text-[24px] text-[30px] font-black tracking-[-0.03em]">Pase de niveles</h2>
+          <h2 className="max-sm:!text-[17px] max-sm:!font-normal max-sm:tracking-normal text-[30px] font-black tracking-[-0.03em]">Pase de niveles</h2>
           <p className="mt-1 text-[15px] text-[#444746] max-sm:hidden">Un premio en cada nivel. Cada 10, un marco nuevo para tu foto y sobres dorados.</p>
         </div>
         <div className={`flex items-center gap-2 max-sm:flex-wrap max-sm:justify-end ${ready > 0 && !admin ? "max-sm:w-full" : ""}`}>
@@ -68,7 +68,7 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
               type="button"
               disabled={pending}
               onClick={() => claim("todos")}
-              className="max-sm:min-h-14 max-sm:w-full max-sm:!text-[19px] max-sm:font-bold rounded-full bg-[#0b57d0] px-5 py-2.5 text-[15px] font-medium text-white transition hover:bg-[#0842a0] disabled:opacity-60"
+              className="max-sm:min-h-12 max-sm:w-full max-sm:!text-[17px] max-sm:font-semibold max-sm:bg-[#0a84ff] rounded-full bg-[#0b57d0] px-5 py-2.5 text-[15px] font-medium text-white transition hover:bg-[#0842a0] disabled:opacity-60"
             >
               {pending ? "Recogiendo…" : ready === 1 ? "Recoger mi premio" : `Recoger ${ready} premios`}
             </button>
@@ -79,7 +79,7 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
               type="button"
               onClick={() => slide(d)}
               aria-label={d < 0 ? "Niveles anteriores" : "Niveles siguientes"}
-              className="max-sm:h-12 max-sm:w-12 grid h-10 w-10 place-items-center rounded-full border border-[#c4c7c5] text-[20px] leading-none text-[#444746] transition hover:border-[#1f1f1f] hover:text-[#1f1f1f]"
+              className="max-sm:hidden grid h-10 w-10 place-items-center rounded-full border border-[#c4c7c5] text-[20px] leading-none text-[#444746] transition hover:border-[#1f1f1f] hover:text-[#1f1f1f]"
               style={{ background: "#fff" }}
             >
               {d < 0 ? "‹" : "›"}
@@ -126,7 +126,7 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
                   {done && <span className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-[#1f1f1f] px-3 py-1 text-[12px] font-bold text-white">✓ Recogido</span>}
                   {l.state === "listo" && <span className="absolute right-3 top-3 h-3 w-3 animate-pulse rounded-full bg-[#0b57d0]" />}
                 </div>
-                <p className={`max-sm:h-[76px] max-sm:px-2 max-sm:!text-[16px] flex h-[62px] items-center justify-center px-3 text-center text-[14px] font-bold leading-snug ${big ? "text-white" : done ? "text-[#747775]" : "text-[#1f1f1f]"}`}>
+                <p className={`max-sm:h-[76px] max-sm:px-2 max-sm:!text-[17px] flex h-[62px] items-center justify-center px-3 text-center text-[14px] font-bold leading-snug ${big ? "text-white" : done ? "text-[#747775]" : "text-[#1f1f1f]"}`}>
                   {l.prize.label}
                 </p>
               </div>

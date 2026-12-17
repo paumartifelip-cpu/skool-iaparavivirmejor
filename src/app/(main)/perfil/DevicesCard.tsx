@@ -61,7 +61,7 @@ export default function DevicesCard({ sessions }: { sessions: DeviceSession[] })
                 {s.device}
                 {s.current && <span className="rounded-full bg-[#e8f7ee] px-2 py-0.5 text-[12px] font-semibold text-[#15803d]">Este dispositivo</span>}
               </div>
-              <div className="text-[13px] text-mute max-sm:text-[16px]">
+              <div className="text-[13px] text-mute max-sm:text-[17px]">
                 {s.current ? "Ahora mismo" : `Último uso ${ago(s.last_used_at)}`}
                 {day(s.created_at) && ` · entró el ${day(s.created_at)}`}
               </div>

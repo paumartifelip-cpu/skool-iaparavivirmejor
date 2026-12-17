@@ -173,7 +173,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
               </span>
               <span
                 data-on={active === "aventura"}
-                className="ps-sel mt-4 inline-flex max-sm:min-h-14 max-sm:w-full max-sm:justify-center sm:mt-5 items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] md:mt-7"
+                className="ps-sel mt-4 inline-flex max-sm:min-h-[50px] max-sm:w-full max-sm:justify-center sm:mt-5 items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#0a0d1c] md:mt-7"
               >
                 {picked === "aventura" ? "Entrando…" : "Empezar la Aventura"} <span aria-hidden>›</span>
               </span>
@@ -205,7 +205,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
               </span>
               <span
                 data-on={active === "master"}
-                className="ps-sel mt-4 inline-flex max-sm:min-h-14 max-sm:w-full max-sm:justify-center sm:mt-5 items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#030405] md:mt-7"
+                className="ps-sel mt-4 inline-flex max-sm:min-h-[50px] max-sm:w-full max-sm:justify-center sm:mt-5 items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-[#030405] md:mt-7"
               >
                 {picked === "master" ? "Entrando…" : "Entrar en Master"} <span aria-hidden>›</span>
               </span>
@@ -234,7 +234,7 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
           )}
           <span className="hidden truncate text-[16px] font-semibold text-white/85 lg:block">{name}</span>
         </span>
-        <span className="text-center text-[15px] max-sm:text-[19px] font-semibold text-white md:text-[17px]">¿Cómo quieres aprender?</span>
+        <span className="text-center text-[15px] max-sm:text-[18px] font-semibold text-white md:text-[17px]">¿Cómo quieres aprender?</span>
         <span className="hidden text-white/85 sm:block">
           <Clock />
         </span>

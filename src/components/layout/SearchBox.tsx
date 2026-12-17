@@ -171,7 +171,7 @@ function Box({ q, who, autoFocus }: { q: string; who: string; autoFocus: boolean
               setActive(-1);
               input.current?.focus();
             }}
-            className="-mr-2 grid h-8 w-8 max-sm:h-12 max-sm:w-12 max-sm:text-[26px] shrink-0 place-items-center rounded-full text-[18px] leading-none text-mute hover:bg-black/[.05]"
+            className="-mr-2 grid h-8 w-8 max-sm:h-12 max-sm:w-12 max-sm:text-[23px] shrink-0 place-items-center rounded-full text-[18px] leading-none text-mute hover:bg-black/[.05]"
           >
             ×
           </button>
@@ -189,7 +189,7 @@ function Box({ q, who, autoFocus }: { q: string; who: string; autoFocus: boolean
                   tabIndex={-1}
                   onClick={leave}
                   onPointerMove={(e) => e.pointerType === "mouse" && active !== i && setActive(i)}
-                  className={`block rounded-2xl px-2 py-2 max-sm:min-h-14 max-sm:py-3 ${i === active ? "bg-black/[.05]" : ""}`}
+                  className={`block rounded-2xl px-2 py-2 max-sm:min-h-[50px] max-sm:py-3 ${i === active ? "bg-black/[.05]" : ""}`}
                 >
                   <SearchRow item={h.item} words={h.w} text={h.text} />
                 </Link>

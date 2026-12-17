@@ -18,6 +18,19 @@ const BG = [
   "linear-gradient(150deg,#ff9f0a,#ff375f)",
   "linear-gradient(150deg,#64d2ff,#5e5ce6)",
 ];
+/** Un emoji al principio del título: en el ordenador se queda; en el móvil, fuera (menos ruido). */
+const LEAD = /^(\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*\s*)+/u;
+function TitleText({ title }: { title: string }) {
+  const lead = title.match(LEAD)?.[0] ?? "";
+  if (!lead) return <>{title}</>;
+  return (
+    <>
+      <span className="max-sm:hidden">{lead}</span>
+      {title.slice(lead.length)}
+    </>
+  );
+}
+
 export const bgFor = (s: string) => BG[[...s].reduce((n, c) => n + c.charCodeAt(0), 0) % BG.length];
 
 /** Una publicación como en Instagram: quién, la imagen grande (o una tarjeta de color con el título) y las acciones. */
@@ -76,8 +89,8 @@ export default function PostCard({
       {/* Lo que ha escrito: título (si tiene) y texto, sobre blanco */}
       {(post.title || text) && (
         <Link prefetch={false} href={link} className="block px-5 pt-3 max-sm:px-4">
-          {post.title && <h2 className="text-[20px] font-bold leading-snug tracking-[-0.015em] text-ink">{post.title}</h2>}
-          {text && <p className={`line-clamp-4 max-sm:line-clamp-3 text-[16px] leading-relaxed text-ink-2 ${post.title ? "mt-1" : ""}`}>{text}</p>}
+          {post.title && <h2 className="text-[20px] font-bold leading-snug tracking-[-0.015em] text-ink max-sm:text-[18px] max-sm:font-semibold"><TitleText title={post.title} /></h2>}
+          {text && <p className={`line-clamp-4 max-sm:line-clamp-3 text-[16px] leading-relaxed text-ink-2 max-sm:text-[16px] max-sm:leading-normal ${post.title ? "mt-1" : ""}`}>{text}</p>}
         </Link>
       )}
 
@@ -90,14 +103,14 @@ export default function PostCard({
       )}
 
       {/* Acciones */}
-      <div className="mt-3 flex items-center justify-between gap-0 border-t border-black/[.06] px-2 py-2 sm:justify-start sm:gap-1 sm:px-3">
+      <div className="mt-3 flex items-center justify-between gap-0 border-t border-black/[.06] px-2 py-2 max-sm:mt-1 max-sm:justify-start max-sm:gap-2 max-sm:border-0 max-sm:py-1 sm:justify-start sm:gap-1 sm:px-3">
         <LikeButton kind="post" id={post.id} count={post.likes} liked={!!post.liked} own={mine} />
-        <Link prefetch={false} href={`${link}#comentar`} className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 max-sm:min-h-12 max-sm:font-semibold max-sm:text-[#0060c7] text-[14px] text-mute hover:bg-black/[.05] hover:text-ink sm:px-2.5 sm:text-[15px]" aria-label="Comentar">
+        <Link prefetch={false} href={`${link}#comentar`} className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 max-sm:min-h-12 max-sm:px-3 text-[14px] text-mute hover:bg-black/[.05] hover:text-ink sm:px-2.5 sm:text-[15px]" aria-label="Comentar">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12Z" strokeLinejoin="round" />
           </svg>
-          Comentar
-          {post.comments > 0 && <span className="tabular-nums opacity-70">· {post.comments}</span>}
+          <span className="max-sm:sr-only">Comentar</span>
+          {post.comments > 0 && <span className="tabular-nums opacity-70 max-sm:opacity-100"><span className="max-sm:hidden">· </span>{post.comments}</span>}
         </Link>
         <ShareButton path={link} title={post.title || `Publicación de ${post.user_name}`} postId={post.id} />
       </div>

@@ -15,7 +15,7 @@ const subscribe = (cb: () => void) => {
 const readProfiles = () => localStorage.getItem(PROFILES_KEY) || "[]";
 
 const field =
-  "w-full rounded-2xl bg-white/[.07] px-5 py-4 max-sm:min-h-[58px] max-sm:py-3 text-[17px] text-white placeholder-white/40 shadow-[0_8px_30px_-12px_rgba(0,0,0,.6)] outline-none ring-1 ring-white/15 backdrop-blur transition focus:ring-2 focus:ring-[#0a84ff]";
+  "w-full rounded-2xl bg-white/[.07] px-5 py-4 max-sm:min-h-[50px] max-sm:py-3 text-[17px] text-white placeholder-white/40 shadow-[0_8px_30px_-12px_rgba(0,0,0,.6)] outline-none ring-1 ring-white/15 backdrop-blur transition focus:ring-2 focus:ring-[#0a84ff]";
 
 function Avatar({ p, size }: { p: { name: string; avatar: string | null }; size: number }) {
   return p.avatar ? (
@@ -81,7 +81,7 @@ export default function LoginForm({ contactUrl, canEmail = false }: { contactUrl
   if (step === null)
     return (
       <div className="flex flex-col items-center max-sm:w-full">
-        <h1 className="text-[34px] max-sm:text-[28px] max-sm:text-center max-sm:leading-tight font-semibold tracking-[-0.02em] sm:text-[44px]">¿Quién va a aprender hoy?</h1>
+        <h1 className="text-[34px] max-sm:text-[24px] max-sm:text-center max-sm:leading-tight font-semibold tracking-[-0.02em] sm:text-[44px]">¿Quién va a aprender hoy?</h1>
         <div className="mt-14 flex flex-wrap items-start justify-center gap-10 max-sm:mt-5 max-sm:w-full max-sm:flex-col max-sm:gap-3">
           {profiles.map((p, i) => (
             <button
@@ -102,7 +102,7 @@ export default function LoginForm({ contactUrl, canEmail = false }: { contactUrl
             onClick={() => choose("nuevo")}
             className="ps-group flex w-[150px] flex-col items-center gap-4 outline-none max-sm:w-full max-sm:flex-row max-sm:rounded-[22px] max-sm:bg-white/[.07] max-sm:p-3 max-sm:text-left max-sm:ring-1 max-sm:ring-white/15"
           >
-            <span className="ps-sel grid h-[132px] w-[132px] max-sm:h-14 max-sm:w-14 max-sm:shrink-0 max-sm:text-[32px] place-items-center rounded-full bg-white/[.07] text-[56px] font-light text-white/60 shadow-[0_12px_40px_-14px_rgba(0,0,0,.7)] ring-1 ring-white/15">+</span>
+            <span className="ps-sel grid h-[132px] w-[132px] max-sm:h-14 max-sm:w-14 max-sm:shrink-0 max-sm:text-[27px] place-items-center rounded-full bg-white/[.07] text-[56px] font-light text-white/60 shadow-[0_12px_40px_-14px_rgba(0,0,0,.7)] ring-1 ring-white/15">+</span>
             <span className="text-[18px] font-medium leading-tight text-white/60">Otro usuario</span>
           </button>
         </div>
@@ -121,14 +121,14 @@ export default function LoginForm({ contactUrl, canEmail = false }: { contactUrl
               <Avatar p={me} size={120} />
             </span>
           </span>
-          <h1 className="mt-5 max-sm:mt-3 max-sm:text-[26px] text-[30px] font-semibold tracking-[-0.02em]">{me.name}</h1>
+          <h1 className="mt-5 max-sm:mt-3 max-sm:text-[23px] text-[30px] font-semibold tracking-[-0.02em]">{me.name}</h1>
           <p className="mt-1 text-[15px] text-white/55">{me.email}</p>
           <input type="hidden" name="email" value={me.email} />
         </>
       ) : (
         <>
           <span className="mb-6 grid max-sm:hidden h-20 w-20 place-items-center rounded-full bg-[#0a72ef] text-[36px] shadow-[0_20px_50px_-15px_rgba(10,114,239,.7)]">✓</span>
-          <h1 className="text-[32px] max-sm:text-[28px] font-semibold tracking-[-0.02em]">Ya soy alumno</h1>
+          <h1 className="text-[32px] max-sm:text-[24px] font-semibold tracking-[-0.02em]">Ya soy alumno</h1>
           <p className="mt-1 text-[16px] text-white/55 max-sm:hidden">Entra con tu email y tu contraseña</p>
           <input
             name="email"
@@ -181,7 +181,7 @@ export default function LoginForm({ contactUrl, canEmail = false }: { contactUrl
       )}
       <button
         disabled={pending}
-        className="ps-sel ps-big mt-6 max-sm:mt-4 max-sm:min-h-[58px] w-full rounded-full bg-[#0a72ef] py-4 max-sm:py-3 text-[17px] font-semibold text-white transition hover:bg-[#1f84ff] disabled:opacity-60"
+        className="ps-sel ps-big mt-6 max-sm:mt-4 max-sm:min-h-[50px] w-full rounded-full bg-[#0a72ef] py-4 max-sm:py-3 text-[17px] font-semibold text-white transition hover:bg-[#1f84ff] disabled:opacity-60"
       >
         {pending ? "Entrando…" : "Entrar"}
       </button>
@@ -204,7 +204,7 @@ export default function LoginForm({ contactUrl, canEmail = false }: { contactUrl
                 formAction={linkAction}
                 formNoValidate
                 disabled={sending || (!me && !email.trim())}
-                className="ps-sel mt-3 max-sm:min-h-14 max-sm:w-full rounded-full bg-white px-5 py-2.5 text-[15px] font-semibold text-[#0a0d1c] hover:bg-[rgb(229,229,234)] disabled:opacity-50"
+                className="ps-sel mt-3 max-sm:min-h-[50px] max-sm:w-full rounded-full bg-white px-5 py-2.5 text-[15px] font-semibold text-[#0a0d1c] hover:bg-[rgb(229,229,234)] disabled:opacity-50"
               >
                 {sending ? "Enviando…" : "Enviarme un enlace"}
               </button>

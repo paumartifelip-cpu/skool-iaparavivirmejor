@@ -35,6 +35,9 @@ const KINDS = Object.keys(KIND_NAME) as AbilityKind[];
 const ring = (t: Tier) =>
   t === "oro" ? "ring-2 ring-[#ffd60a] shadow-[0_0_30px_-8px_rgba(255,214,10,.6)]" : t === "plata" ? "ring-2 ring-[#c9d4e2]/70" : "ring-1 ring-white/15";
 
+/** El mismo marco, solo en el móvil (allí la tarjeta del equipo es solo la imagen). Sin brillo: menos ruido. */
+const ringMovil = (t: Tier) => (t === "oro" ? "max-sm:ring-2 max-sm:ring-[#ffd60a]" : t === "plata" ? "max-sm:ring-2 max-sm:ring-[#c9d4e2]/70" : "max-sm:ring-1 max-sm:ring-white/15");
+
 /** Mejores primero: por forma (Oro, Plata, Normal) y luego por nombre. */
 const byBest = (a: CardView, b: CardView) => RANK[b.tier] - RANK[a.tier] || a.name.localeCompare(b.name, "es");
 
@@ -255,7 +258,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#5eb0ff] max-sm:hidden">Tu equipo</p>
-            <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em] max-sm:mt-0 max-sm:!text-[21px]">
+            <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em] max-sm:mt-0 max-sm:!text-[17px] max-sm:font-normal max-sm:tracking-normal">
               {team.length === 0 ? (size === 1 ? "Elige a tu titular" : `Elige a tus ${size} titulares`) : `${team.length} de ${size} ${size === 1 ? "titular" : "titulares"}`}
             </h2>
             <p className="mt-1 text-[14px] text-white/55 max-sm:hidden">Solo cuentan las habilidades de los que lleves aquí. Toca un hueco para elegir, o arrastra un personaje de tu colección hasta un hueco.</p>
@@ -265,7 +268,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
               type="button"
               disabled={pending}
               onClick={() => save(recommended, "Listo: tus mejores personajes, sin repetir habilidad.")}
-              className="max-sm:min-h-14 max-sm:w-full max-sm:!text-[19px] vm-white rounded-full px-5 py-2.5 text-[14px] font-semibold transition hover:scale-[1.03] disabled:opacity-50"
+              className="max-sm:min-h-12 max-sm:w-full max-sm:!bg-[#0a72ef] max-sm:!text-[17px] max-sm:!text-white max-sm:!shadow-none vm-white rounded-full px-5 py-2.5 text-[14px] font-semibold transition hover:scale-[1.03] disabled:opacity-50"
             >
               <span className="max-sm:hidden">Equipo recomendado</span>
               <span className="sm:hidden">Poner mis mejores</span>
@@ -284,15 +287,15 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                   data-slot={i}
                   disabled={pending}
                   onClick={() => (mine.length > team.length ? setPicker(i) : setMsg("No tienes más personajes. Consíguelos en los sobres de la tienda."))}
-                  className={`group ${FILA_ITEM} max-sm:w-[62%] max-sm:flex-col max-sm:justify-center max-sm:text-center flex min-h-[120px] items-center gap-4 rounded-[22px] border-2 border-dashed p-4 text-left transition hover:border-[#5eb0ff] hover:bg-[#0a72ef]/10 sm:min-h-[260px] sm:flex-col sm:justify-center sm:text-center ${drag?.over === i ? "scale-[1.02] border-[#5eb0ff] bg-[#0a72ef]/20" : drag ? "border-[#5eb0ff]/60" : "border-white/20"}`}
+                  className={`group ${FILA_ITEM} max-sm:aspect-[3/4] max-sm:w-[42%] max-sm:gap-2 max-sm:rounded-[14px] max-sm:border max-sm:flex-col max-sm:justify-center max-sm:text-center flex min-h-[120px] items-center gap-4 rounded-[22px] border-2 border-dashed p-4 text-left transition hover:border-[#5eb0ff] hover:bg-[#0a72ef]/10 sm:min-h-[260px] sm:flex-col sm:justify-center sm:text-center ${drag?.over === i ? "scale-[1.02] border-[#5eb0ff] bg-[#0a72ef]/20" : drag ? "border-[#5eb0ff]/60" : "border-white/20"}`}
                 >
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/[.08] text-[26px] leading-none text-white/80 ring-1 ring-white/15 transition group-hover:bg-[#0a72ef] group-hover:text-white">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/[.08] text-[26px] leading-none text-white/80 ring-1 ring-white/15 transition group-hover:bg-[#0a72ef] group-hover:text-white max-sm:h-10 max-sm:w-10 max-sm:text-[22px] max-sm:ring-0">
                     +
                   </span>
                   <span>
-                    <span className="block text-[16px] font-semibold">Hueco {i + 1} libre</span>
+                    <span className="block text-[16px] font-semibold max-sm:font-normal">Hueco {i + 1} libre</span>
                     <span className="block text-[13px] text-white/50 max-sm:hidden">{drag ? "Suéltalo aquí" : mine.length > team.length ? "Toca para elegir, o arrastra uno aquí" : "Consigue más en la tienda"}</span>
-                    <span className="block text-[16px] text-white/75 sm:hidden">{mine.length > team.length ? "Toca para elegir" : "Abre sobres"}</span>
+                    <span className="block text-[14px] text-white/55 sm:hidden">{mine.length > team.length ? "Toca para elegir" : "Abre sobres"}</span>
                   </span>
                 </button>
               );
@@ -301,31 +304,31 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
               <div
                 key={c.id}
                 data-slot={i}
-                className={`${FILA_ITEM} max-sm:w-[62%] flex flex-col rounded-[22px] bg-white/[.06] p-3 transition ${drag?.over === i && drag.id !== c.id ? "scale-[1.02] ring-2 ring-[#5eb0ff]" : ring(c.tier)} ${drag?.id === c.id ? "opacity-40" : ""}`}
+                className={`${FILA_ITEM} max-sm:w-[42%] max-sm:rounded-none max-sm:!bg-transparent max-sm:p-0 max-sm:!shadow-none max-sm:!ring-0 flex flex-col rounded-[22px] bg-white/[.06] p-3 transition ${drag?.over === i && drag.id !== c.id ? "scale-[1.02] ring-2 ring-[#5eb0ff]" : ring(c.tier)} ${drag?.id === c.id ? "opacity-40" : ""}`}
               >
                 <button
                   type="button"
                   {...dragProps(c.id)}
                   onClick={() => setSel(c.id)}
-                  className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[16px] bg-white/[.05]"
+                  className={`relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[16px] bg-white/[.05] max-sm:aspect-[3/4] max-sm:rounded-[14px] ${ringMovil(c.tier)}`}
                   aria-label={`Ver a ${c.name}`}
                 >
                   {c.image && <Image src={c.image} alt={c.name} fill sizes="(max-width: 640px) 240px, 300px" loading="lazy" unoptimized className="object-cover" style={{ objectPosition: POS }} />}
-                  <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-bold text-white/90">{i + 1}</span>
+                  <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-bold text-white/90 max-sm:hidden">{i + 1}</span>
                 </button>
-                <div className="flex min-w-0 flex-1 flex-col pt-3">
-                  <p className="flex items-center gap-1.5 text-[17px] font-semibold leading-tight">
+                <div className="flex min-w-0 flex-1 flex-col pt-3 max-sm:pt-2">
+                  <p className="flex items-center gap-1.5 text-[17px] font-semibold leading-tight max-sm:!text-[16px] max-sm:font-normal">
                     <span className="truncate">{c.name}</span>
-                    <span className="shrink-0 text-[12px]" style={{ color: TIERS[c.tier].color }}>
+                    <span className="shrink-0 text-[12px] max-sm:hidden" style={{ color: TIERS[c.tier].color }}>
                       {TIERS[c.tier].emoji}
                     </span>
                   </p>
-                  <p className="mt-1 text-[13px] font-semibold" style={{ color: KIND_COLOR[c.kind] }}>
-                    {KIND_EMOJI[c.kind]} {c.ability}
+                  <p className="mt-1 text-[13px] font-semibold max-sm:mt-0.5 max-sm:truncate max-sm:!text-[14px] max-sm:font-normal" style={{ color: KIND_COLOR[c.kind] }}>
+                    <span className="max-sm:hidden">{KIND_EMOJI[c.kind]} </span>{c.ability}
                   </p>
                   <p className="mt-1 line-clamp-3 text-[13px] leading-snug text-white/65 max-sm:hidden">{sentence(c.text)}</p>
                   {off && <p className="mt-1 text-[12px] text-[#ffb340] max-sm:hidden">No suma: {off} tiene la misma habilidad y es más fuerte.</p>}
-                  <div className="mt-auto flex gap-2 pt-3">
+                  <div className="mt-auto flex gap-2 pt-3 max-sm:hidden">
                     <button
                       type="button"
                       disabled={pending}
@@ -352,18 +355,18 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
             <Link
               key={l.id}
               href={l.href}
-              className={`group ${FILA_ITEM} max-sm:w-[62%] max-sm:flex-col max-sm:justify-center max-sm:text-center flex min-h-[120px] items-center gap-4 rounded-[22px] bg-black/25 p-4 text-left ring-1 ring-white/10 transition hover:bg-black/35 hover:ring-white/25 sm:min-h-[260px] sm:flex-col sm:justify-center sm:text-center`}
+              className={`group ${FILA_ITEM} max-sm:aspect-[3/4] max-sm:w-[42%] max-sm:gap-2 max-sm:rounded-[14px] max-sm:p-3 max-sm:ring-0 max-sm:bg-white/[.04] max-sm:flex-col max-sm:justify-center max-sm:text-center flex min-h-[120px] items-center gap-4 rounded-[22px] bg-black/25 p-4 text-left ring-1 ring-white/10 transition hover:bg-black/35 hover:ring-white/25 sm:min-h-[260px] sm:flex-col sm:justify-center sm:text-center`}
             >
-              <span className="max-sm:h-12 max-sm:w-12 grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/[.06] ring-1 ring-white/15">
+              <span className="max-sm:h-10 max-sm:w-10 max-sm:ring-0 grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/[.06] ring-1 ring-white/15">
                 <svg viewBox="0 0 24 24" className="h-7 w-7 text-white/55 transition group-hover:text-white/80" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
                   <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
                 </svg>
               </span>
               <span>
-                <span className="block text-[12px] font-semibold uppercase tracking-[.14em] text-white/40 max-sm:normal-case max-sm:tracking-normal max-sm:text-white/75"><span className="sm:hidden">Cerrado</span><span className="max-sm:hidden">Hueco {size + i + 1} · cerrado</span></span>
-                <span className="mt-1 block text-[15px] font-semibold leading-snug text-white/85">
-                  {l.emoji} {l.text}
+                <span className="block text-[12px] font-semibold uppercase tracking-[.14em] text-white/40 max-sm:hidden"><span className="sm:hidden">Cerrado</span><span className="max-sm:hidden">Hueco {size + i + 1} · cerrado</span></span>
+                <span className="mt-1 block text-[15px] font-semibold leading-snug text-white/85 max-sm:mt-0 max-sm:!text-[14px] max-sm:font-normal max-sm:text-white/60">
+                  <span className="max-sm:hidden">{l.emoji} </span>{l.text}
                 </span>
                 <span className="mt-1 block text-[12px] text-white/40 max-sm:hidden">y se abre para siempre</span>
               </span>
@@ -397,18 +400,18 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
       <section data-tour-spot="pj-coleccion">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-[24px] font-semibold tracking-[-0.02em]">Tu colección</h2>
-            <p className="mt-1 text-[14px] text-white/55 max-sm:text-white/80">
+            <h2 className="text-[24px] font-semibold tracking-[-0.02em] max-sm:!text-[17px] max-sm:font-normal max-sm:tracking-normal">Tu colección</h2>
+            <p className="mt-1 text-[14px] text-white/55">
               Tienes {mine.length} de {cards.length}.<span className="max-sm:hidden"> Toca uno para ver su habilidad, o arrástralo hasta un hueco de tu equipo.</span>
             </p>
           </div>
-          <Link href="/juego/tienda" className="text-[14px] font-medium text-[#5eb0ff] hover:underline max-sm:flex max-sm:min-h-14 max-sm:w-full max-sm:items-center max-sm:justify-center max-sm:rounded-full max-sm:bg-white/10 max-sm:!text-[18px] max-sm:text-white">
+          <Link href="/juego/tienda" className="text-[14px] font-medium text-[#5eb0ff] hover:underline max-sm:-my-2 max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:!text-[16px] max-sm:font-normal">
             Conseguir más<span className="max-sm:hidden"> en la tienda →</span>
           </Link>
         </div>
 
         {/* Filtros */}
-        <div className={`mt-4 flex flex-wrap items-center gap-2 max-sm:mt-3 max-sm:gap-2 ${FILA}`}>
+        <div className="mt-4 flex flex-wrap items-center gap-2 max-sm:mt-3 max-sm:flex-nowrap max-sm:gap-0.5 max-sm:rounded-full max-sm:bg-white/[.07] max-sm:p-1">
           {(
             [
               ["todos", `Todos ${cards.length}`],
@@ -420,7 +423,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
               key={k}
               type="button"
               onClick={() => setOwned(k)}
-              className={`${FILA_ITEM} max-sm:min-h-12 max-sm:px-5 rounded-full px-4 py-1.5 text-[14px] font-medium transition ${owned === k ? "bg-white text-[#070a17] !bg-[#fff]" : "bg-white/[.06] text-white/70 hover:bg-white/10"}`}
+              className={`max-sm:min-h-10 max-sm:flex-1 max-sm:px-2 max-sm:!text-[15px] max-sm:font-normal rounded-full px-4 py-1.5 text-[14px] font-medium transition ${owned === k ? "bg-white text-[#070a17] !bg-[#fff] max-sm:!bg-white/[.18] max-sm:!text-white" : "bg-white/[.06] text-white/70 hover:bg-white/10 max-sm:!bg-transparent max-sm:text-white/60"}`}
             >
               <span className="max-sm:hidden">{label}</span>
               <span className="sm:hidden">{k === "todos" ? "Todos" : k === "tengo" ? "Los tengo" : "Me faltan"}</span>
@@ -432,7 +435,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
               key={k}
               type="button"
               onClick={() => setKind(kind === k ? null : k)}
-              className={`${FILA_ITEM} max-sm:min-h-12 max-sm:px-5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition`}
+              className="rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition max-sm:hidden"
               style={kind === k ? { background: KIND_COLOR[k], color: "#070a17" } : { background: "rgba(255,255,255,.06)", color: KIND_COLOR[k] }}
             >
               {KIND_NAME[k]}
@@ -448,8 +451,9 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
             if (!list.length) return null;
             return (
               <div key={t} className="mt-7 max-sm:mt-5">
-                <p className="text-[13px] font-semibold uppercase tracking-[.18em] max-sm:!text-[18px] max-sm:normal-case max-sm:tracking-normal" style={{ color: TIERS[t].color }}>
-                  {TIERS[t].emoji} {TIERS[t].name} · {list.filter((c) => c.have).length} de {list.length}
+                <p className="text-[13px] font-semibold uppercase tracking-[.18em] max-sm:!text-[17px] max-sm:font-normal max-sm:normal-case max-sm:tracking-normal max-sm:!text-white" style={{ color: TIERS[t].color }}>
+                  <span className="max-sm:hidden">{TIERS[t].emoji} </span>
+                  {TIERS[t].name} <span className="max-sm:text-[15px] max-sm:text-white/45"><span className="max-sm:hidden">· </span>{list.filter((c) => c.have).length} de {list.length}</span>
                 </p>
                 <div className={`mt-3 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-6 ${FILA}`}>
                   {/* En el móvil, una fila que se desliza de lado */}
@@ -461,17 +465,17 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                         type="button"
                         {...(c.have ? dragProps(c.id) : {})}
                         onClick={() => setSel(c.id)}
-                        className={`ps-group group ${FILA_ITEM} max-sm:w-[40%] min-w-0 text-left outline-none ${drag?.id === c.id ? "opacity-40" : ""}`}
+                        className={`ps-group group ${FILA_ITEM} max-sm:w-[42%] min-w-0 text-left outline-none ${drag?.id === c.id ? "opacity-40" : ""}`}
                       >
-                        <span className={`ps-sel relative block aspect-[3/4] overflow-hidden rounded-[18px] bg-white/[.05] ${c.have ? ring(c.tier) : "ring-1 ring-white/10"}`}>
+                        <span className={`ps-sel relative block aspect-[3/4] overflow-hidden rounded-[18px] max-sm:rounded-[14px] bg-white/[.05] ${c.have ? ring(c.tier) : "ring-1 ring-white/10"}`}>
                           {c.image && (
                             <Image src={c.image} alt={c.name} fill sizes="200px" unoptimized loading="lazy" className={`object-cover ${c.have ? "" : "opacity-30 grayscale"}`} style={{ objectPosition: POS }} />
                           )}
                           {on && <span className="absolute left-2 top-2 rounded-full bg-[#30d158] px-2 py-0.5 text-[11px] font-bold text-[#052e16]"><span className="max-sm:hidden">En tu equipo</span><span className="sm:hidden">✓</span></span>}
                           {!c.have && <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-white/70 max-sm:hidden">{c.exclusive ? "🏆 Temporada" : "Te falta"}</span>}
                         </span>
-                        <b className={`mt-2 block truncate text-[14px] leading-tight ${c.have ? "" : "text-white/55"}`}>{c.name}</b>
-                        <span style={{ color: c.have ? KIND_COLOR[c.kind] : undefined }} className={`block truncate text-[12.5px] ${c.have ? "" : "text-white/40"}`}>
+                        <b className={`mt-2 block truncate text-[14px] leading-tight max-sm:!text-[16px] max-sm:font-normal ${c.have ? "" : "text-white/55"}`}>{c.name}</b>
+                        <span style={{ color: c.have ? KIND_COLOR[c.kind] : undefined }} className={`block truncate text-[12.5px] max-sm:mt-0.5 max-sm:!text-[14px] ${c.have ? "" : "text-white/40"}`}>
                           {c.ability}
                         </span>
                       </button>
@@ -582,14 +586,14 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                 <p className="text-[14px] font-semibold max-sm:text-center" style={{ color: TIERS[card.tier].color }}>
                   {TIERS[card.tier].emoji} {TIERS[card.tier].name}
                 </p>
-                <h3 className="mt-1 text-[30px] max-sm:text-center max-sm:!text-[26px] font-semibold leading-tight tracking-[-0.02em]">{card.name}</h3>
+                <h3 className="mt-1 text-[30px] max-sm:text-center max-sm:!text-[23px] font-semibold leading-tight tracking-[-0.02em]">{card.name}</h3>
 
                 <div className="mt-5 rounded-[22px] p-5 max-sm:mt-3 max-sm:p-4" style={{ background: `${KIND_COLOR[card.kind]}1f`, boxShadow: `inset 0 0 0 1.5px ${KIND_COLOR[card.kind]}66` }}>
                   <p className="text-[13px] font-semibold uppercase tracking-[.16em] text-white/60 max-sm:hidden">Su habilidad</p>
-                  <p className="mt-1 text-[26px] max-sm:mt-0 max-sm:!text-[21px] font-bold leading-tight" style={{ color: KIND_COLOR[card.kind] }}>
+                  <p className="mt-1 text-[26px] max-sm:mt-0 max-sm:!text-[20px] font-bold leading-tight" style={{ color: KIND_COLOR[card.kind] }}>
                     {KIND_EMOJI[card.kind]} {card.ability}
                   </p>
-                  <p className="mt-2 text-[20px] max-sm:mt-1 max-sm:!text-[18px] font-medium leading-snug text-white">{sentence(card.text)}</p>
+                  <p className="mt-2 text-[20px] max-sm:mt-1 max-sm:!text-[17px] font-medium leading-snug text-white">{sentence(card.text)}</p>
                   <p className="mt-3 text-[15px] text-white/65 max-sm:hidden">
                     <b className="text-white/85">{KIND_NAME[card.kind]}:</b> {KIND_HINT[card.kind]}
                   </p>
@@ -598,14 +602,14 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                 {!card.have && card.exclusive ? (
                   <>
                     <p className="mt-4 text-[16px] text-white/65 max-sm:mt-3 max-sm:text-white/85">Te falta. Es un premio de temporada<span className="max-sm:hidden">: no sale en sobres ni en la tienda</span>.</p>
-                    <Link href="/juego/temporada" className="max-sm:mt-3 max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-center max-sm:!text-[19px] mt-4 inline-block rounded-full vm-white px-6 py-3 text-[15px] font-semibold">
+                    <Link href="/juego/temporada" className="max-sm:mt-3 max-sm:flex max-sm:min-h-12 max-sm:items-center max-sm:justify-center max-sm:!text-[17px] mt-4 inline-block rounded-full vm-white px-6 py-3 text-[15px] font-semibold">
                       Ver la temporada
                     </Link>
                   </>
                 ) : !card.have ? (
                   <>
                     <p className="mt-4 text-[16px] text-white/65 max-sm:mt-3 max-sm:text-white/85"><span className="sm:hidden">Sale en los sobres y en la tienda.</span><span className="max-sm:hidden">Te falta. Sale en los sobres y lo puedes comprar en la tienda.</span></p>
-                    <Link href="/juego/tienda" className="max-sm:mt-3 max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-center max-sm:!text-[19px] mt-4 inline-block rounded-full vm-white px-6 py-3 text-[15px] font-semibold">
+                    <Link href="/juego/tienda" className="max-sm:mt-3 max-sm:flex max-sm:min-h-12 max-sm:items-center max-sm:justify-center max-sm:!text-[17px] mt-4 inline-block rounded-full vm-white px-6 py-3 text-[15px] font-semibold">
                       Ir a la tienda
                     </Link>
                   </>
@@ -616,11 +620,26 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                         ? `Está en tu equipo, pero no suma: ${shadowed.get(card.id)} tiene la misma habilidad y es más fuerte.`
                         : "✓ Está en tu equipo: su habilidad cuenta ahora."}
                     </p>
+                    {/* Móvil: en la fila del equipo no hay botones; aquí se cambia por otro */}
+                    {mine.length > team.length && (
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => {
+                          const i = team.findIndex((t) => t.id === card.id);
+                          setSel(null);
+                          setPicker(i);
+                        }}
+                        className="min-h-12 w-full rounded-full bg-[#0a72ef] text-[17px] font-semibold text-white disabled:opacity-50 sm:hidden"
+                      >
+                        Cambiar por otro
+                      </button>
+                    )}
                     <button
                       type="button"
                       disabled={pending}
                       onClick={() => remove(card.id)}
-                      className="max-sm:min-h-14 max-sm:w-full max-sm:!text-[19px] rounded-full bg-white/10 px-6 py-3 text-[15px] font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
+                      className="max-sm:min-h-11 max-sm:w-full max-sm:!bg-transparent max-sm:!text-[16px] max-sm:font-normal max-sm:text-white/70 rounded-full bg-white/10 px-6 py-3 text-[15px] font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
                     >
                       Quitar del equipo
                     </button>
@@ -630,7 +649,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                     type="button"
                     disabled={pending}
                     onClick={() => put(card.id, team.length)}
-                    className="max-sm:sticky max-sm:bottom-[calc(12px+env(safe-area-inset-bottom))] max-sm:mt-3 max-sm:min-h-14 max-sm:w-full max-sm:!text-[19px] max-sm:shadow-[0_0_0_12px_#0c1222] vm-white mt-5 rounded-full px-6 py-3 text-[15px] font-semibold disabled:opacity-50"
+                    className="max-sm:sticky max-sm:bottom-[calc(12px+env(safe-area-inset-bottom))] max-sm:mt-3 max-sm:min-h-12 max-sm:w-full max-sm:!text-[17px] max-sm:shadow-[0_0_0_12px_#0c1222] vm-white mt-5 rounded-full px-6 py-3 text-[15px] font-semibold disabled:opacity-50"
                   >
                     Poner en mi equipo<span className="max-sm:hidden"> ({team.length + 1}/{size})</span>
                   </button>
@@ -644,7 +663,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                           type="button"
                           disabled={pending}
                           onClick={() => put(card.id, i)}
-                          className="max-sm:min-h-12 max-sm:w-full max-sm:!text-[18px] rounded-full bg-white/12 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/15 transition hover:bg-white hover:text-[#070a17] disabled:opacity-50"
+                          className="max-sm:min-h-12 max-sm:w-full max-sm:!text-[17px] rounded-full bg-white/12 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/15 transition hover:bg-white hover:text-[#070a17] disabled:opacity-50"
                         >
                           En lugar de {a.name}
                         </button>

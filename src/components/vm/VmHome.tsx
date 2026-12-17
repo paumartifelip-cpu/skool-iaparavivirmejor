@@ -201,8 +201,8 @@ export default function VmHome({
       }
     >
                 <div className="flex items-center justify-between">
-                  <p className="font-semibold max-sm:text-[26px] sm:text-[13px] sm:uppercase sm:tracking-[.2em] sm:text-white/55">Lo último</p>
-                  <button type="button" onClick={() => setOpen(false)} className="grid h-8 w-8 max-sm:h-12 max-sm:w-12 max-sm:text-[24px] place-items-center rounded-full bg-white/10 text-white/70 hover:bg-white/20" aria-label="Cerrar">
+                  <p className="font-semibold max-sm:text-[22px] max-sm:font-normal sm:text-[13px] sm:uppercase sm:tracking-[.2em] sm:text-white/55">Lo último</p>
+                  <button type="button" onClick={() => setOpen(false)} className="grid h-8 w-8 max-sm:h-12 max-sm:w-12 max-sm:text-[22px] place-items-center rounded-full bg-white/10 text-white/70 hover:bg-white/20" aria-label="Cerrar">
                     ×
                   </button>
                 </div>
@@ -266,29 +266,29 @@ export default function VmHome({
             );
   // En el móvil, la ficha es una hoja pegada abajo, por encima de la barra: el botón «Atacar» se ve siempre entero
   const sheet = c && (
-    <div key={c.id} role="dialog" aria-label={NAMES.get(c.id)} className="sheet-in fixed inset-x-0 bottom-0 z-[160] rounded-t-[28px] bg-[#13205c] px-5 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-4 text-white shadow-[0_-20px_60px_rgba(0,0,0,.55)] ring-1 ring-white/25">
+    <div key={c.id} role="dialog" aria-label={NAMES.get(c.id)} className="sheet-in fixed inset-x-0 bottom-0 z-[160] rounded-t-[24px] bg-[#0f1838] px-5 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-4 text-white shadow-[0_-12px_30px_rgba(0,0,0,.45)] ring-1 ring-white/10">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="min-w-0 text-[28px] font-bold leading-tight tracking-[-0.02em]">
+        <h2 className="min-w-0 text-[22px] font-medium leading-tight tracking-[-0.01em]">
           {flag(c.id)} {NAMES.get(c.id)}
         </h2>
-        <button type="button" onClick={() => setSel(null)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/15 text-[26px] leading-none" aria-label="Cerrar">
+        <button type="button" onClick={() => setSel(null)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 text-[22px] leading-none" aria-label="Cerrar">
           ×
         </button>
       </div>
-      <p className="mt-1.5 text-[17px] leading-snug text-white/90">{short}</p>
-      {why && <p className="mt-2 text-[17px] font-semibold leading-snug text-[#ffd60a]">{why}</p>}
+      <p className="mt-1 text-[16px] leading-snug text-white/75">{short}</p>
+      {why && <p className="mt-2 text-[16px] leading-snug text-[#ffd60a]">{why}</p>}
       {admin && <p className="mt-2 text-[15px] text-white/70">Los administradores miran, pero no atacan.</p>}
       {error && <p className="mt-2 text-[16px] text-[#ff8a80]">{error}</p>}
       {action === "attack" ? (
-        <button type="button" disabled={pending} onClick={attack} className="vm-white mt-4 min-h-[64px] w-full rounded-full text-[22px] font-bold disabled:opacity-60">
-          {pending ? "Preparando…" : c.owner ? "⚔️ Retar" : "⚔️ Atacar"}
+        <button type="button" disabled={pending} onClick={attack} className="vm-white mt-4 min-h-[52px] w-full rounded-full text-[17px] font-semibold disabled:opacity-60">
+          {pending ? "Preparando…" : c.owner ? "Retar" : "Atacar"}
         </button>
       ) : playing && why ? (
-        <button type="button" onClick={() => router.push(`/juego/ataque/${playing}`)} className="vm-white mt-4 min-h-[64px] w-full rounded-full text-[20px] font-bold">
-          Seguir mi ataque →
+        <button type="button" onClick={() => router.push(`/juego/ataque/${playing}`)} className="vm-white mt-4 min-h-[52px] w-full rounded-full text-[17px] font-semibold">
+          Seguir mi ataque
         </button>
       ) : canAttack ? (
-        <button type="button" onClick={() => suggest()} className="vm-white mt-4 min-h-[64px] w-full rounded-full text-[20px] font-bold">
+        <button type="button" onClick={() => suggest()} className="vm-white mt-4 min-h-[52px] w-full rounded-full text-[17px] font-semibold">
           Buscar otro país
         </button>
       ) : null}
@@ -362,8 +362,8 @@ export default function VmHome({
               </a>
             )}
             {!c && myTeam && canAttack && !hasStep && (
-              <button type="button" onClick={() => suggest()} className="vm-in vm-white absolute bottom-3 left-3 right-[76px] min-h-[56px] rounded-full px-4 text-[18px] font-bold leading-tight shadow-[0_10px_30px_-10px_rgba(0,0,0,.5)] sm:hidden">
-                ⚔️ Elegir un país
+              <button type="button" onClick={() => suggest()} className="vm-in vm-white absolute bottom-3 left-3 right-[76px] min-h-[52px] rounded-full px-4 text-[17px] font-semibold leading-tight shadow-[0_10px_30px_-10px_rgba(0,0,0,.5)] sm:hidden">
+                Elegir un país
               </button>
             )}
             {!c && (myTeam || admin) && (

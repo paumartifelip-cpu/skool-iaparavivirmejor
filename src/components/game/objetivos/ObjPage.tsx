@@ -44,7 +44,7 @@ export default function ObjPage({
       <div className="mx-auto max-w-[1080px] px-5 pb-20 pt-8 max-sm:px-4 max-sm:pb-28 max-sm:pt-4">
         {/* En el móvil, sin portada ni introducción: el título y directo a lo que hay que hacer */}
         <div className="flex min-h-12 items-center gap-3 sm:hidden">
-          <h1 className="min-w-0 flex-1 text-[28px] font-bold leading-[1.1] tracking-[-0.03em]" style={{ color: INK }}>
+          <h1 className="min-w-0 flex-1 text-[26px] !font-normal leading-[1.1] tracking-[-0.01em]" style={{ color: INK }}>
             {title}
           </h1>
           {aside}
@@ -90,8 +90,8 @@ export default function ObjPage({
 /** Un dato grande con su etiqueta (para la cabecera). */
 export function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
-    <div className="inline-flex items-baseline gap-3 rounded-2xl bg-white/90 px-4 max-sm:shrink-0 max-sm:px-3 py-2.5 shadow-[0_6px_20px_-10px_rgba(15,23,42,.15)] ring-1 ring-black/[.07]">
-      <span className="text-[26px] font-bold leading-none tracking-[-0.03em] tabular-nums" style={{ color: INK }}>
+    <div className="inline-flex items-baseline gap-3 rounded-2xl bg-white/90 px-4 max-sm:shrink-0 max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none max-sm:ring-0 py-2.5 shadow-[0_6px_20px_-10px_rgba(15,23,42,.15)] ring-1 ring-black/[.07]">
+      <span className="text-[26px] font-bold leading-none tracking-[-0.03em] tabular-nums max-sm:!text-[17px] max-sm:font-normal max-sm:tracking-normal max-sm:!text-[#6b7280]" style={{ color: INK }}>
         {value}
       </span>
       <span className="text-[12px] font-bold uppercase tracking-[.14em] max-sm:sr-only" style={{ color: MUTE }}>
@@ -105,7 +105,7 @@ export function Figure({ value, label }: { value: ReactNode; label: string }) {
 export function Card({ children, className = "", tone }: { children: ReactNode; className?: string; tone?: string }) {
   return (
     <div
-      className={`rounded-[26px] shadow-[0_12px_32px_-16px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] ${className}`}
+      className={`rounded-[26px] shadow-[0_12px_32px_-16px_rgba(15,23,42,.12)] ring-1 ring-black/[.07] max-sm:rounded-[18px] max-sm:shadow-none ${className}`}
       style={{ background: tone ?? "#ffffff" }}
     >
       {children}
@@ -117,7 +117,7 @@ export function Card({ children, className = "", tone }: { children: ReactNode; 
 export function BlockTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <div className="mb-4 flex items-baseline justify-between gap-4 max-sm:mb-3">
-      <h2 className="text-[20px] font-bold tracking-[-0.02em]" style={{ color: INK }}>
+      <h2 className="text-[20px] font-bold tracking-[-0.02em] max-sm:!text-[17px] max-sm:font-normal max-sm:tracking-normal" style={{ color: INK }}>
         {children}
       </h2>
       {right && (
