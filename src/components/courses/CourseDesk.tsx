@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import Cover from "@/components/ui/Cover";
 import Go from "@/components/ui/Go";
 import { DeskHead } from "@/components/ui/MobileHead";
@@ -157,12 +157,19 @@ function Apps({ g, onOpen }: { g: Group; onOpen: (c: Item) => void }) {
 function V3({ next, groups, onOpen }: P) {
   const first = groups.find((g) => next && g.items.some((c) => c.id === next.id)) ?? groups[0];
   const [sel, setSel] = useState(first?.name);
+  // Las portadas se quedan fijas a la vista mientras bajas por la lista (Pau: «los de abajo… como están arriba, no se ven»)
+  const covers = useRef<HTMLDivElement>(null);
+  const pick = (name: string) => {
+    setSel(name);
+    sounds.pop();
+    covers.current?.scrollTo({ top: 0 });
+  };
   const g = groups.find((x) => x.name === sel) ?? first;
   return (
     <>
       {next && <Hero c={next} small />}
       <div className="mt-10 grid grid-cols-[minmax(230px,320px)_minmax(0,1fr)] items-start gap-6 xl:gap-8">
-        <div className="sticky top-6">
+        <div>
           <h2 className="mb-3 text-[24px] font-extrabold leading-tight text-[#14161f]">Apartados</h2>
           <ul className="overflow-hidden rounded-[28px] bg-white">
             {groups.map((x, i) => {
@@ -172,8 +179,8 @@ function V3({ next, groups, onOpen }: P) {
                 <li key={x.name} data-tour-shelf={x.name} className={i > 0 ? "border-t border-black/[.06]" : ""}>
                   <button
                     type="button"
-                    onClick={() => (setSel(x.name), sounds.pop())}
-                    className={`flex min-h-[64px] w-full items-center gap-3 py-2 pl-5 pr-3 text-left ${on ? "bg-[#fff1e8]" : "hover:bg-black/[.025]"}`}
+                    onClick={() => pick(x.name)}
+                    className={`flex min-h-[64px] w-full items-center outline-none focus-visible:bg-[#fff1e8] gap-3 py-2 pl-5 pr-3 text-left ${on ? "bg-[#fff1e8]" : "hover:bg-black/[.025]"}`}
                   >
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-[18px] font-bold leading-snug ${on ? "text-[#b23c05]" : "text-[#14161f]"}`}>{x.name}</span>
@@ -195,7 +202,7 @@ function V3({ next, groups, onOpen }: P) {
           </ul>
         </div>
         {g && (
-          <div key={g.name}>
+          <div ref={covers} key={g.name} className="sticky top-[96px] max-h-[calc(100vh-112px)] -mx-2 overflow-y-auto overscroll-contain px-2 pb-2 pt-1 [scrollbar-width:thin]">
             <div className="mb-4 flex min-h-[31px] items-end">
               <GroupTitle g={g} size={24} />
             </div>
