@@ -350,22 +350,29 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
               onClick={() => setOwned(k)}
               className={`max-sm:min-h-10 max-sm:flex-1 max-sm:px-2 max-sm:!text-[15px] max-sm:font-normal rounded-full px-4 py-1.5 text-[14px] font-medium transition max-sm:transition-none ${owned === k ? "bg-white text-[#070a17] !bg-[#fff] max-sm:!bg-white/[.18] max-sm:!text-white" : "bg-white/[.06] text-white/70 hover:bg-white/10 max-sm:!bg-transparent max-sm:text-white/60"}`}
             >
-              <span className="max-sm:hidden">{label}</span>
+              <span className="max-sm:hidden">{owned === k && "✓ "}{label}</span>
               <span className="sm:hidden">{k === "todos" ? "Todos" : k === "tengo" ? "Los tengo" : "Me faltan"}</span>
             </button>
           ))}
-          <span className="mx-1 h-5 w-px bg-white/15 max-sm:hidden" />
-          {KINDS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setKind(kind === k ? null : k)}
-              className="rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition max-sm:hidden"
-              style={kind === k ? { background: KIND_COLOR[k], color: "#070a17" } : { background: "rgba(255,255,255,.06)", color: KIND_COLOR[k] }}
-            >
-              {KIND_NAME[k]}
-            </button>
-          ))}
+        </div>
+        {/* Tipo: igual que el filtro de arriba (el elegido, en blanco y con ✓), no solo por el color (Pau, 17-12-2026) */}
+        <div className="mt-2 flex flex-wrap items-center gap-2 max-sm:hidden">
+          <span className="mr-1 text-[13px] text-white/50">Tipo:</span>
+          {([null, ...KINDS] as (AbilityKind | null)[]).map((k) => {
+            const on = kind === k;
+            return (
+              <button
+                key={k ?? "todos"}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setKind(k)}
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${on ? "!bg-[#fff] text-[#070a17]" : "bg-white/[.06] text-white/70 ring-1 ring-white/10 hover:bg-white/10"}`}
+              >
+                {on ? <span aria-hidden>✓</span> : k && <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: KIND_COLOR[k] }} />}
+                {k ? KIND_NAME[k] : "Todos los tipos"}
+              </button>
+            );
+          })}
         </div>
 
         {shown.length === 0 ? (
