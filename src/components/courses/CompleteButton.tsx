@@ -71,7 +71,7 @@ export default function CompleteButton({
           })
         }
         className={`relative flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 max-sm:min-h-[50px] max-sm:justify-center max-sm:text-[18px] text-sm font-semibold transition ${
-          optimistic ? "bg-[#34c759]/12 text-[#166534]" : "max-sm:bg-[#0071e3] max-sm:text-white max-sm:ring-0 bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,.06)] ring-1 ring-black/10 hover:ring-black/25"
+          optimistic ? "bg-[#e7f6ec] text-[#15803d]" : "max-sm:bg-[#ff6a1a] max-sm:text-white max-sm:ring-0 bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,.06)] ring-1 ring-black/10 hover:ring-black/25"
         }`}
       >
         {floats.map((id) => (

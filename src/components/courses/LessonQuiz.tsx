@@ -205,7 +205,7 @@ export default function LessonQuiz({
           <button
             onClick={restart}
             disabled={left > 0}
-            className="rounded-lg bg-[#0071e3] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-50 max-sm:min-h-[50px] max-sm:w-full max-sm:rounded-full max-sm:text-[18px]"
+            className="rounded-full bg-[#ff6a1a] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-50 max-sm:min-h-[50px] max-sm:w-full max-sm:rounded-full max-sm:text-[18px]"
           >
             {left > 0 ? `Repítelo en ${leftLabel}` : previous ? "Repetir test" : "Empezar test"}
           </button>
@@ -265,7 +265,7 @@ export default function LessonQuiz({
           <p className="mt-3 text-[14px] text-ink-2">Podrás repetirlo en {leftLabel}.</p>
         )}
         {final.passed && nextHref && (
-          <IntentLink href={nextHref} className="mt-5 grid min-h-14 place-items-center rounded-full bg-[#0071e3] px-5 text-[18px] font-semibold text-white sm:hidden">
+          <IntentLink href={nextHref} className="mt-5 grid min-h-14 place-items-center rounded-full bg-[#ff6a1a] px-5 text-[18px] font-semibold text-white sm:hidden">
             Siguiente clase ›
           </IntentLink>
         )}
@@ -292,7 +292,7 @@ export default function LessonQuiz({
         {questions.map((x, k) => (
           <span
             key={x.id}
-            className={`h-1.5 flex-1 rounded-full ${k < i ? "bg-[#0071e3]" : k === i ? "bg-[#0071e3]/50" : "bg-[#e3e0f5]"}`}
+            className={`h-1.5 flex-1 rounded-full ${k < i ? "bg-[#ff6a1a]" : k === i ? "bg-[#ff6a1a]/50" : "bg-[#e3e0f5]"}`}
           />
         ))}
       </div>
@@ -324,8 +324,8 @@ export default function LessonQuiz({
                     : state === "dim"
                       ? "border-line opacity-60"
                       : picked
-                        ? "border-[#0071e3]"
-                        : "border-line hover:border-[#0071e3] hover:shadow-sm"
+                        ? "border-[#ff6a1a]"
+                        : "border-line hover:border-[#ff6a1a] hover:shadow-sm"
               }`}
             >
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-page text-sm font-bold">
@@ -358,7 +358,7 @@ export default function LessonQuiz({
         <button
           onClick={next}
           disabled={!feedback || pending}
-          className="rounded-lg bg-[#0071e3] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-40 max-sm:min-h-[50px] max-sm:w-full max-sm:rounded-full max-sm:text-[18px]"
+          className="rounded-full bg-[#ff6a1a] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-40 max-sm:min-h-[50px] max-sm:w-full max-sm:rounded-full max-sm:text-[18px]"
         >
           {i < questions.length - 1
             ? "Siguiente ›"

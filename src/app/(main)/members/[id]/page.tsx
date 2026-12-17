@@ -1,5 +1,6 @@
 import Link from "next/link";
-import PageTitle from "@/components/layout/PageTitle";
+import MobileHead, { DeskHead } from "@/components/ui/MobileHead";
+import { Bolita, CARD_LIST, Chevron, ICONS, ROW, Textos, ic } from "@/app/(main)/perfil/Piezas";
 import { notFound } from "next/navigation";
 import Avatar from "@/components/ui/Avatar";
 import Cromo from "@/components/rewards/Cromo";
@@ -10,7 +11,6 @@ import { levelFor, levelName as rankLabel } from "@/lib/rewards/levels";
 import { formatDate } from "@/lib/core/site";
 import { getMember, isOnline, memberPhone, timeAgo } from "@/lib/community/social";
 import { ACHIEVEMENTS, earnedAchievements, streakOf } from "@/lib/rewards/achievements";
-import { TIER } from "@/lib/rewards/tiers";
 import { whatsappLink } from "@/lib/community/whatsapp";
 import { EmojiIcon } from "@/components/ui/EmojiText";
 import Bola from "@/components/ui/Bola";
@@ -37,145 +37,133 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
   const badges = ACHIEVEMENTS.filter((a) => earned.has(a.code));
   const streak = (await streakOf(m.id)).current;
 
+  const first = m.name.split(" ")[0];
+  const H2 = "mb-2 flex items-end justify-between gap-3 px-5 max-sm:px-4";
+  const MORE = "inline-flex min-h-11 items-center text-[16px] font-semibold text-[#c2410c] hover:underline";
+  const CARD = "rounded-[28px] bg-white p-6 max-sm:rounded-[24px] max-sm:p-5";
+
   return (
-    <div className="space-y-6 max-sm:space-y-4">
-      <Link href="/members" className="-mb-4 -mt-2 inline-flex min-h-12 items-center text-[15px] font-semibold text-[#0060c7] sm:hidden">
-        ‹ Miembros
-      </Link>
-      <PageTitle eyebrow="Miembro" title={m.name} />
-      <div className="grid gap-6 max-sm:gap-4 lg:grid-cols-[300px_1fr]">
-        <aside className="h-fit rounded-2xl border border-line bg-white p-6 max-sm:p-4 text-center">
-          <div className="flex justify-center">
-            <Avatar user={m} size={128} level={level} online={online} link={false} />
-          </div>
-          <div className="mt-4 text-[15px] font-medium text-[#0071e3]">{levelName}</div>
-          {m.bio && <p className="mt-3 whitespace-pre-wrap text-[15px] text-ink-2">{m.bio}</p>}
-          <div className="mt-4 space-y-1 text-[14px] text-mute">
-            {online ? (
-              <div className="text-[#16a34a]">● En línea ahora</div>
-            ) : (
-              m.last_seen_at && <div>Activo {timeAgo(m.last_seen_at)}</div>
+    <div className="mx-auto max-w-[1040px]">
+      <MobileHead eyebrow="Miembro" title={m.name} />
+      <DeskHead eyebrow="Miembro" title={m.name} />
+      <div className="grid items-start gap-6 max-sm:gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
+          <section className={`${CARD} flex flex-col items-center text-center`}>
+            <Avatar user={m} size={120} online={online} link={false} />
+            <p className="mt-4 text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-[#14161f] max-sm:hidden">{m.name}</p>
+            <p className="mt-0.5 text-[17px] text-[#6b7080] max-sm:mt-3">{levelName}</p>
+            {m.bio && <p className="mt-3 whitespace-pre-wrap text-[17px] leading-snug text-ink-2">{m.bio}</p>}
+            {phone && m.id !== me.id && (
+              <a
+                href={whatsappLink(`¡Hola, ${first}! Soy ${me.name.split(" ")[0]}, de IA para Vivir Mejor.`, phone)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#ff6a1a] px-6 text-[17px] font-semibold text-white hover:bg-[#f25c0c]"
+              >
+                Escribirle por WhatsApp
+              </a>
             )}
-            <div className="max-sm:hidden">Se unió el {formatDate(m.created_at)}</div>
-            {m.location && <div>{m.location}</div>}
-            {streak > 0 && (
-              <div className="font-medium text-[#e8590c]">
-                <Bola name="o-racha" size={18} className="-my-1 mr-1 align-middle" />Racha de {streak} {streak === 1 ? "día" : "días"}
-              </div>
+            {m.id === me.id && (
+              <Link href="/perfil" className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#f2f2f6] px-6 text-[17px] font-semibold text-ink hover:bg-[#e8e8ee]">
+                Editar mi perfil
+              </Link>
             )}
-          </div>
-          {phone && m.id !== me.id && (
-            <a
-              href={whatsappLink(`¡Hola, ${m.name.split(" ")[0]}! Soy ${me.name.split(" ")[0]}, de IA para Vivir Mejor.`, phone)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 block rounded-full bg-[#128c4a] px-4 py-3 max-sm:py-3.5 text-[16px] font-semibold text-white hover:bg-[#0f7a40]"
-            >
-              Envíame un mensaje
-            </a>
-          )}
-          {phone && m.id === me.id && <p className="mt-5 rounded-2xl bg-page px-3 py-2 text-[13px] text-mute">Tus compañeros ven aquí el botón «Envíame un mensaje».</p>}
-          <div className="mt-5 grid grid-cols-3 border-t border-line pt-4">
+            {phone && m.id === me.id && <p className="mt-3 text-[15px] leading-snug text-[#8e8e93]">Tus compañeros ven aquí el botón para escribirte por WhatsApp.</p>}
+          </section>
+
+          <div className="grid grid-cols-3 gap-3">
             <Stat n={m.points} label="Paúntos" />
             <Stat n={counts.posts} label="Publicaciones" />
             <Stat n={unlocked.length} label="Cromos" />
           </div>
-          {m.id === me.id && (
-            <Link href="/perfil" className="mt-5 block rounded-full border border-line py-2.5 max-sm:py-3.5 text-[15px] font-medium hover:bg-page">
-              Editar mi perfil
-            </Link>
-          )}
-        </aside>
 
-        <div className="min-w-0 space-y-6 max-sm:space-y-4">
-          <section className="rounded-2xl border border-line bg-white p-6 max-sm:p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">
-                Logros{" "}
-                <span className="font-normal text-mute">
-                  {badges.length}/{ACHIEVEMENTS.length}
-                </span>
+          <div className={CARD_LIST}>
+            <div className={ROW}>
+              <Bolita>{ic(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>)}</Bolita>
+              <Textos title={online ? "En línea ahora" : "Última vez"} sub={online ? "Está dentro de la escuela" : m.last_seen_at ? `Activo ${timeAgo(m.last_seen_at)}` : "Todavía no ha entrado"} />
+            </div>
+            {m.location && (
+              <div className={ROW}>
+                <Bolita>{ic(<><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21Z" /><circle cx="12" cy="10" r="2.4" /></>)}</Bolita>
+                <Textos title="Vive en" sub={m.location} />
+              </div>
+            )}
+            {streak > 0 && (
+              <div className={ROW}>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f2f2f6]"><Bola name="o-racha" size={26} /></span>
+                <Textos title="Racha" sub={`${streak} ${streak === 1 ? "día seguido" : "días seguidos"}`} />
+              </div>
+            )}
+            <div className={ROW}>
+              <Bolita>{ICONS.fecha}</Bolita>
+              <Textos title="En la escuela desde" sub={formatDate(m.created_at)} />
+            </div>
+          </div>
+        </div>
+
+        <div className="min-w-0 space-y-6 max-sm:space-y-5">
+          <section>
+            <div className={H2}>
+              <h2 className="text-[20px] font-bold tracking-[-0.01em] text-ink">
+                Logros <span className="font-medium text-[#8e8e93]">{badges.length} de {ACHIEVEMENTS.length}</span>
               </h2>
-              {m.id === me.id && (
-                <Link href="/juego/objetivos/logros" className="text-[15px] font-medium text-[#0071e3] hover:underline max-sm:inline-flex max-sm:min-h-12 max-sm:shrink-0 max-sm:items-center">
-                  Ver todos ›
-                </Link>
+              {m.id === me.id && <Link href="/juego/objetivos/logros" className={MORE}>Ver todos</Link>}
+            </div>
+            <div className={CARD}>
+              {badges.length === 0 ? (
+                <p className="text-[17px] text-[#6b7080]">Aún no tiene logros.</p>
+              ) : (
+                <div className="flex flex-wrap gap-3">
+                  {badges.map((a) => (
+                    <span key={a.code} title={`${a.name}: ${a.desc}`} className="grid h-14 w-14 place-items-center rounded-full bg-[#f2f2f6]">
+                      <EmojiIcon emoji={a.emoji} size={36} fallback="logros" />
+                    </span>
+                  ))}
+                </div>
               )}
             </div>
-            {badges.length === 0 ? (
-              <p className="text-[15px] text-mute">Aún no tiene logros.</p>
-            ) : (
-              <div className="flex flex-wrap gap-3">
-                {badges.map((a) => (
-                  <span
-                    key={a.code}
-                    title={`${a.name}: ${a.desc}`}
-                    className="grid h-12 w-12 place-items-center rounded-full text-2xl"
-                    style={{
-                      background: TIER[a.tier].bg,
-                      boxShadow: `0 0 0 2px ${TIER[a.tier].ring}`,
-                    }}
-                  >
-                    <EmojiIcon emoji={a.emoji} size={34} fallback="logros" />
-                  </span>
-                ))}
-              </div>
-            )}
           </section>
 
-          <section className="rounded-2xl border border-line bg-white p-6 max-sm:p-4">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold">
-                Álbum de cromos{" "}
-                <span className="font-normal text-mute">
-                  {unlocked.length}/{album.length}
-                </span>
+          <section>
+            <div className={H2}>
+              <h2 className="text-[20px] font-bold tracking-[-0.01em] text-ink">
+                Álbum de cromos <span className="font-medium text-[#8e8e93]">{unlocked.length} de {album.length}</span>
               </h2>
-              <Link href={m.id === me.id ? "/album" : `/album/${m.id}`} className="text-[15px] font-medium text-[#0071e3] hover:underline max-sm:inline-flex max-sm:min-h-12 max-sm:shrink-0 max-sm:items-center">
-                <span className="sm:hidden">Ver todo ›</span>
-                <span className="max-sm:hidden">Ver álbum completo ›</span>
-              </Link>
+              <Link href={m.id === me.id ? "/album" : `/album/${m.id}`} className={MORE}>Ver álbum</Link>
             </div>
-            {unlocked.length === 0 ? (
-              <p className="text-[15px] text-mute">Todavía no ha conseguido ningún cromo. Se consiguen al terminar cursos.</p>
-            ) : (
-              <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-5">
-                {unlocked
-                  .slice(-10)
-                  .reverse()
-                  .map((c) => (
-                    <Cromo
-                      key={c.id}
-                      card={{
-                        ...c,
-                        level: c.level ?? undefined,
-                      }}
-                      size="sm"
-                      interactive={false}
-                    />
-                  ))}
-              </div>
-            )}
+            <div className={CARD}>
+              {unlocked.length === 0 ? (
+                <p className="text-[17px] leading-snug text-[#6b7080]">Todavía no ha conseguido ningún cromo. Se consiguen al terminar cursos.</p>
+              ) : (
+                <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-5">
+                  {unlocked
+                    .slice(-10)
+                    .reverse()
+                    .map((c) => (
+                      <Cromo key={c.id} card={{ ...c, level: c.level ?? undefined }} size="sm" interactive={false} />
+                    ))}
+                </div>
+              )}
+            </div>
           </section>
 
-          <section className="rounded-2xl border border-line bg-white p-6 max-sm:p-4">
-            <h2 className="mb-3 text-lg font-bold">Actividad reciente</h2>
+          <section>
+            <div className={H2}>
+              <h2 className="text-[20px] font-bold tracking-[-0.01em] text-ink">Lo último que ha publicado</h2>
+            </div>
             {posts.length === 0 ? (
-              <p className="text-[15px] text-mute">
-                Aún no ha publicado nada
-                {counts.comments ? `, pero lleva ${counts.comments} comentarios` : ""}.
+              <p className={`${CARD} text-[17px] leading-snug text-[#6b7080]`}>
+                Aún no ha publicado nada{counts.comments ? `, pero lleva ${counts.comments} comentarios` : ""}.
               </p>
             ) : (
-              <ul className="divide-y divide-line">
+              <div className={CARD_LIST}>
                 {posts.map((p) => (
-                  <li key={p.id}>
-                    <Link prefetch={false} href={`/community/${p.id}`} className="flex items-center justify-between gap-3 py-2.5 max-sm:min-h-[50px] hover:underline">
-                      <span className="truncate text-[15px] font-medium max-sm:line-clamp-2 max-sm:whitespace-normal">{p.title}</span>
-                      <span className="shrink-0 text-[13px] text-mute">{timeAgo(p.created_at)}</span>
-                    </Link>
-                  </li>
+                  <Link key={p.id} prefetch={false} href={`/community/${p.id}`} className={`${ROW} hover:bg-black/[.02]`}>
+                    <Textos title={<span className="line-clamp-2">{p.title}</span>} sub={timeAgo(p.created_at)} />
+                    <Chevron />
+                  </Link>
                 ))}
-              </ul>
+              </div>
             )}
           </section>
         </div>
@@ -186,9 +174,9 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
 
 function Stat({ n, label }: { n: number; label: string }) {
   return (
-    <div>
-      <div className="text-lg font-bold">{n}</div>
-      <div className="text-xs text-mute">{label}</div>
+    <div className="rounded-[22px] bg-white px-2 py-4 text-center">
+      <div className="text-[24px] font-extrabold leading-none tracking-[-0.02em] text-[#14161f]">{n}</div>
+      <div className="mt-1.5 text-[14px] text-[#6b7080]">{label}</div>
     </div>
   );
 }

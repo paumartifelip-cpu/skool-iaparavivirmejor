@@ -70,7 +70,7 @@ export default function LessonView({
             <a
               href="#test"
               title="Aprueba el test de abajo para completar la lección"
-              className="flex shrink-0 items-center gap-1.5 rounded-full max-sm:min-h-[50px] max-sm:justify-center max-sm:bg-[#0071e3] max-sm:text-[17px] max-sm:text-white max-sm:ring-0 bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,.06)] ring-1 ring-black/10 transition hover:ring-black/25"
+              className="flex shrink-0 items-center gap-1.5 rounded-full max-sm:min-h-[50px] max-sm:justify-center max-sm:bg-[#ff6a1a] max-sm:text-[17px] max-sm:text-white max-sm:ring-0 bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,.06)] ring-1 ring-black/10 transition hover:ring-black/25"
             >
               Haz el test
             </a>
@@ -97,7 +97,7 @@ export default function LessonView({
       {quiz && <div className="max-sm:order-2">{quiz}</div>}
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4 max-sm:order-3 max-sm:group-has-[[data-test-en-curso]]/leccion:hidden max-sm:mt-5 max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2 pb-4 text-[15px]">
         {prevId ? (
-          <IntentLink href={prevHref ?? `${base}?md=${prevId}${q}`} className="rounded-full px-4 py-2.5 max-sm:grid max-sm:min-h-[50px] max-sm:place-items-center max-sm:ring-1 max-sm:ring-line font-medium text-mute transition hover:bg-black/[.05] hover:text-ink">
+          <IntentLink href={prevHref ?? `${base}?md=${prevId}${q}`} className="rounded-full px-4 py-2.5 max-sm:grid max-sm:min-h-[52px] max-sm:place-items-center max-sm:bg-[#f2f2f6] max-sm:text-[17px] max-sm:font-semibold max-sm:text-ink font-medium text-mute transition hover:bg-black/[.05] hover:text-ink">
             ‹ Anterior
           </IntentLink>
         ) : (
@@ -107,13 +107,13 @@ export default function LessonView({
           // A continuación: la siguiente lección
           <IntentLink
             href={nextHref ?? `${base}?md=${nextId}${q}`}
-            className="group flex min-w-0 max-w-full items-center gap-4 rounded-full max-sm:min-h-[56px] max-sm:rounded-[22px] bg-ink py-2.5 pl-6 pr-2.5 text-white transition hover:scale-[1.02] hover:shadow-[0_16px_40px_-14px_rgba(0,0,0,.5)] sm:max-w-[440px]"
+            className="group flex min-w-0 max-w-full items-center gap-4 rounded-full bg-ink py-2.5 pl-6 pr-2.5 text-white transition hover:scale-[1.02] max-sm:min-h-[76px] max-sm:rounded-[24px] max-sm:bg-[#f2f2f6] max-sm:py-3 max-sm:pl-5 max-sm:pr-3 max-sm:text-ink max-sm:hover:scale-100 sm:max-w-[440px]"
           >
             <span className="min-w-0 max-sm:flex-1">
-              <span className="block text-[12px] font-medium text-white/55 max-sm:text-white/75">A continuación</span>
-              <span className="block truncate text-[15px] max-sm:whitespace-normal max-sm:leading-snug font-semibold">{nextTitle ?? "Siguiente lección"}</span>
+              <span className="block text-[12px] font-medium text-white/55 max-sm:text-[15px] max-sm:text-[#6b7080]">A continuación</span>
+              <span className="block truncate text-[15px] max-sm:whitespace-normal max-sm:text-[17px] max-sm:leading-snug font-semibold">{nextTitle ?? "Siguiente lección"}</span>
             </span>
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[20px] text-ink">›</span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[20px] text-ink max-sm:h-12 max-sm:w-12 max-sm:bg-[#ff6a1a] max-sm:text-white">›</span>
           </IntentLink>
         )}
       </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import LegalFrame from "@/components/layout/LegalFrame";
 import { getCommunity } from "@/lib/courses/queries";
 import { LEGAL } from "@/lib/legal";
 
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ doc: stri
   return { title: DOCS[doc as Doc] ?? "Legal", robots: { index: false } };
 }
 
-const H = ({ children }: { children: React.ReactNode }) => <h2 className="mt-8 text-[19px] font-semibold text-[#1d1d1f]">{children}</h2>;
+const H = ({ children }: { children: React.ReactNode }) => <h2 className="mt-8 text-[21px] font-bold tracking-[-0.01em] text-[#14161f] first:mt-0">{children}</h2>;
 const P = ({ children }: { children: React.ReactNode }) => <p className="mt-3">{children}</p>;
 
 function Owner() {
@@ -45,13 +46,12 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
   const site = c.name;
 
   return (
-    <main className="min-h-screen bg-[#f5f5f7] px-5 py-10 text-[15px] leading-relaxed text-[#424245]">
-      <article className="mx-auto max-w-[720px] rounded-3xl bg-white p-7 shadow-sm ring-1 ring-black/5 sm:p-10">
-        <Link href="/" className="text-[14px] font-medium text-[#0a72ef] hover:underline">
-          ‹ {site}
-        </Link>
-        <h1 className="mt-4 text-[30px] font-semibold tracking-tight text-[#1d1d1f]">{DOCS[doc as Doc]}</h1>
-        <p className="mt-1 text-[13px] text-[#86868b]">Última actualización: {LEGAL.updated}</p>
+    <LegalFrame name={site}>
+    <main className="mx-auto w-full max-w-[760px] px-5 pb-12 pt-2 max-sm:px-4 max-sm:pb-6 sm:pt-6">
+      <p className="text-[20px] font-medium leading-tight text-[#6b7080] sm:text-[24px]">Información legal</p>
+      <h1 className="text-[34px] font-extrabold leading-[1.1] tracking-[-0.02em] text-[#14161f] sm:text-[44px]">{DOCS[doc as Doc]}</h1>
+      <p className="mt-2 text-[16px] text-[#6b7080]">Última actualización: {LEGAL.updated}</p>
+      <article className="mt-6 rounded-[28px] bg-white p-7 text-[17px] leading-relaxed text-ink-2 max-sm:rounded-[24px] max-sm:p-5 sm:p-10">
 
         {doc === "aviso" && (
           <>
@@ -191,16 +191,19 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
           </>
         )}
 
-        <nav className="mt-10 flex flex-wrap gap-4 border-t border-black/5 pt-5 text-[14px]">
-          {(Object.keys(DOCS) as Doc[])
-            .filter((d) => d !== doc)
-            .map((d) => (
-              <Link key={d} href={`/legal/${d}`} className="font-medium text-[#0a72ef] hover:underline">
-                {DOCS[d]}
-              </Link>
-            ))}
-        </nav>
       </article>
+      <h2 className="mb-2 mt-8 px-5 text-[16px] text-[#6b7080] max-sm:px-4">Otros textos legales</h2>
+      <nav className="divide-y divide-black/[.07] overflow-hidden rounded-[28px] bg-white max-sm:rounded-[24px]">
+        {(Object.keys(DOCS) as Doc[])
+          .filter((d) => d !== doc)
+          .map((d) => (
+            <Link key={d} href={`/legal/${d}`} className="flex min-h-[60px] items-center gap-3 px-5 text-[17px] text-ink hover:bg-black/[.02] max-sm:px-4">
+              <span className="flex-1">{DOCS[d]}</span>
+              <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[#c7c7cc]" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9.5 6 6 6-6 6" /></svg>
+            </Link>
+          ))}
+      </nav>
     </main>
+    </LegalFrame>
   );
 }

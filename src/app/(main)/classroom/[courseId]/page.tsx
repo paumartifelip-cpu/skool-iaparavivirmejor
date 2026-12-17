@@ -75,7 +75,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         </p>
         {course.access === "date" && course.premiere_at && <Countdown iso={course.premiere_at} />}
         {course.access === "after" && course.after_course && (
-          <Link href={`/classroom/${course.after_course}`} className="mt-4 inline-block rounded-full bg-[#0071e3] px-5 py-2.5 max-sm:py-4 text-[15px] font-semibold text-white">
+          <Link href={`/classroom/${course.after_course}`} className="mt-4 inline-block rounded-full bg-[#ff6a1a] px-6 py-3 max-sm:py-4 text-[17px] font-semibold text-white">
             Ir a «{course.after_title}»
           </Link>
         )}
@@ -157,7 +157,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
       {modern && <div aria-hidden className="pointer-events-none fixed inset-0 -z-[5] bg-white" />}
       {/* Barra mínima: volver, curso y progreso */}
       <div className="flex shrink-0 items-center gap-3 max-sm:gap-2">
-        <Link href="/classroom" aria-label="Volver a los cursos" className="grid h-10 w-10 max-sm:-ml-2 max-sm:flex max-sm:h-12 max-sm:w-auto max-sm:items-center max-sm:gap-1.5 max-sm:px-2 max-sm:font-semibold max-sm:text-[#0060c7] shrink-0 place-items-center rounded-full text-ink-2 transition hover:bg-black/[.06] hover:text-ink">
+        <Link href="/classroom" aria-label="Volver a los cursos" className="grid h-10 w-10 max-sm:-ml-2 max-sm:flex max-sm:h-12 max-sm:w-auto max-sm:items-center max-sm:gap-1.5 max-sm:px-2 max-sm:font-semibold max-sm:text-[#c2410c] shrink-0 place-items-center rounded-full text-ink-2 transition hover:bg-black/[.06] hover:text-ink">
           <ArrowLeftIcon className="h-5 w-5 max-sm:h-6 max-sm:w-6" />
           <span className="text-[16px] sm:hidden">Cursos</span>
         </Link>

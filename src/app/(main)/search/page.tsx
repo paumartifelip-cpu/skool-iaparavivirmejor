@@ -27,7 +27,8 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   );
   return (
     <div className="mx-auto max-w-3xl space-y-6 max-sm:space-y-4">
-      <div className="flex md:hidden">
+      {/* Por debajo de la barra de arriba: al bajar, el cuadro ya no la tapa (Pau, 17-12-2026) */}
+      <div className="relative z-[1] flex md:hidden">
         <Suspense fallback={<div className="h-10 flex-1 rounded-full bg-black/[.05]" />}>
           <SearchBox who={`${user.role}:${master ? "master" : "aventura"}`} autoFocus={!q} />
         </Suspense>

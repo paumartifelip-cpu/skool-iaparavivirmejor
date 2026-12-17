@@ -221,13 +221,36 @@ export default function VmHome({
     };
   }, [mobile, mapOpen]);
 
+  // Ordenador: «Mapa» abre el mundo en pantalla completa de verdad, sin barras del navegador (Pau, 17-12-2026)
+  function enterFull() {
+    setFull(true);
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  }
+  function exitFull() {
+    setFull(false);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }
+  // Al volver de la pantalla completa, el mapa de la página se vuelve a montar: que el escenario lo mida otra vez
+  // (si no, se quedaba pequeño y sin globo)
+  useEffect(() => {
+    if (full) return;
+    const id = requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+    return () => cancelAnimationFrame(id);
+  }, [full]);
+  // Si sale con Esc del navegador, también se cierra el mapa a pantalla completa
+  useEffect(() => {
+    const off = () => !document.fullscreenElement && setFull(false);
+    document.addEventListener("fullscreenchange", off);
+    return () => document.removeEventListener("fullscreenchange", off);
+  }, []);
+
   // Pantalla completa: la página de debajo no se mueve y Esc sale
   useEffect(() => {
     if (!full) return;
     const html = document.documentElement;
     const prev = html.style.overflow;
     html.style.overflow = "hidden";
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
+    const key = (e: KeyboardEvent) => e.key === "Escape" && exitFull();
     window.addEventListener("keydown", key);
     return () => {
       html.style.overflow = prev;
@@ -451,8 +474,9 @@ export default function VmHome({
     <div className="flex items-center gap-2 rounded-[28px] py-3 pl-2.5 pr-3" style={{ background: "#fff", color: "#14161f" }}>
       <Bola name={mission.icon} size={56} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[18px] font-bold leading-tight">{mission.title}</p>
-        <p className="truncate text-[15px] leading-snug max-sm:!text-[15px]" style={{ color: "#6b7080" }}>
+        {/* En dos líneas si no cabe y algo más pequeña en pantallas muy estrechas (con la letra grande salía «Conqui…») */}
+        <p className="line-clamp-2 text-[18px] font-bold leading-tight max-[340px]:!text-[16px]">{mission.title}</p>
+        <p className="line-clamp-2 text-[15px] leading-snug max-sm:!text-[15px]" style={{ color: "#6b7080" }}>
           {mission.sub}
         </p>
       </div>
@@ -492,8 +516,8 @@ export default function VmHome({
               data-tour-spot="juego-mapa"
               onClick={() => {
                 sounds.pop();
-                // Ordenador: el mapa está debajo de los bloques, en grande
-                if (!mobile) document.getElementById("mapa")?.scrollIntoView({ behavior: "smooth" });
+                // Ordenador: el mundo a pantalla completa (antes bajaba hasta el mapa)
+                if (!mobile) enterFull();
                 else openMap();
               }}
               className={cls}
@@ -604,7 +628,8 @@ export default function VmHome({
                 type="button"
                 onClick={() => {
                   sounds.pop();
-                  setFull((f) => !f);
+                  if (full) exitFull();
+                  else enterFull();
                 }}
                 className="vm-chip max-sm:hidden"
                 aria-label={full ? "Salir de pantalla completa" : "Pantalla completa"}

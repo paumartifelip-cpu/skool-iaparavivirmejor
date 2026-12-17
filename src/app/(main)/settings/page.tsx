@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth/auth";
 import { recentAudit } from "@/lib/auth/audit";
 import { getCommunity } from "@/lib/courses/queries";
 import SettingsForm from "./SettingsForm";
-import PageTitle from "@/components/layout/PageTitle";
+import MobileHead, { DeskHead } from "@/components/ui/MobileHead";
 import AboutEditor from "@/components/about/AboutEditor";
 
 const LABEL: Record<string, string> = {
@@ -30,13 +30,14 @@ export default async function SettingsPage() {
   const [log, community] = await Promise.all([recentAudit(60), getCommunity()]);
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageTitle eyebrow="Administración" title="Ajustes de la comunidad" />
-      <div className="rounded-2xl border border-line bg-white p-8">
+      <MobileHead eyebrow="Administración" title="Ajustes" />
+      <DeskHead eyebrow="Administración" title="Ajustes de la comunidad" />
+      <div className="rounded-[28px] bg-white p-8 max-sm:rounded-[24px] max-sm:p-5">
         <SettingsForm community={community} />
       </div>
 
       {/* Lo que antes se editaba en «Acerca de la escuela» (quitada): la portada que ven los visitantes en /unete */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-white p-8">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-white p-8 max-sm:rounded-[24px] max-sm:p-5">
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-bold">Portada pública</h2>
           <p className="mt-1 text-[15px] text-mute">
@@ -46,7 +47,7 @@ export default async function SettingsPage() {
         <AboutEditor c={community} />
       </section>
 
-      <section className="rounded-2xl border border-line bg-white p-8">
+      <section className="rounded-[28px] bg-white p-8 max-sm:rounded-[24px] max-sm:p-5">
         <h2 className="text-xl font-bold">Registro de seguridad</h2>
         <p className="mt-1 text-[14px] text-mute">
           Inicios de sesión, cambios de contraseña y acciones importantes de los administradores (últimos 180 días). Si ves

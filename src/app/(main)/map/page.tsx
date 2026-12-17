@@ -19,20 +19,20 @@ export default async function MapPage() {
       <div className="max-sm:[&_h1]:sr-only">
       <PageTitle eyebrow="Miembros" title="Mapa de la comunidad">
         <div className="flex items-center gap-3 max-sm:w-full">
-          <span className="text-[15px] text-mute max-sm:hidden">
+          <span className="text-[16px] text-[#6b7080] max-sm:hidden">
             {pins.length} de {members.length} en el mapa
           </span>
-          <Link href="/perfil#ubicacion" className="rounded-full bg-ink text-white px-4 py-2.5 max-sm:grid max-sm:w-full max-sm:place-items-center max-sm:min-h-12 max-sm:bg-[#0071e3] max-sm:text-[17px] text-sm font-semibold hover:bg-ink/85">
+          <Link href="/perfil#ubicacion" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#ff6a1a] px-6 text-[17px] font-semibold text-white hover:bg-[#f25c0c] max-sm:w-full">
             {mine ? "Cambiar mi ubicación" : "Ponme en el mapa"}
           </Link>
         </div>
       </PageTitle>
       </div>
       {/* En el móvil el mapa cabe en la pantalla, sin bajar */}
-      <div className="max-sm:[&>div]:!h-[max(240px,calc(100dvh-340px))]">
+      <div className="overflow-hidden rounded-[28px] bg-white p-2 max-sm:rounded-[24px] max-sm:[&>div]:!h-[max(240px,calc(100dvh-340px))] [&>div]:overflow-hidden [&>div]:rounded-[22px]">
         <MapClient pins={pins} />
       </div>
-      <p className="text-xs text-mute max-sm:hidden">Solo se muestra la ubicación aproximada que cada miembro elige en su perfil.</p>
+      <p className="px-5 text-[15px] text-[#6b7080] max-sm:hidden">Solo se muestra la ubicación aproximada que cada miembro elige en su perfil.</p>
     </div>
   );
 }
