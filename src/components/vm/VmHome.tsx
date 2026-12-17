@@ -314,7 +314,7 @@ export default function VmHome({
                   }}
                   aria-expanded={open}
                   data-tour-spot="juego-ultimo"
-                  className={`vm-chip relative max-sm:h-12 max-sm:min-w-12 ${open ? "vm-white" : ""}`}
+                  className={`vm-chip relative max-sm:h-12 max-sm:min-w-12 max-sm:bg-[#24408f]/90 max-sm:backdrop-blur-none ${open ? "vm-white" : ""}`}
                 >
                   📰<span className="hidden sm:inline"> Lo último</span>
                   {panelDot && !open && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#ff453a] shadow-[0_0_10px_#ff453a]" />}
@@ -345,7 +345,7 @@ export default function VmHome({
               {score.map(({ t, n }, i) => (
                 <div
                   key={t}
-                  className={`vm-in flex items-center gap-1.5 rounded-full bg-white/15 py-0.5 pl-0.5 pr-2.5 text-[12px] font-semibold sm:gap-2 sm:py-1 sm:pl-1 sm:pr-3 sm:text-[13px] text-white ring-1 backdrop-blur-md ${t === myTeam ? "ring-white/70" : "ring-white/15"}`}
+                  className={`vm-in flex items-center gap-1.5 rounded-full bg-white/15 max-sm:bg-[#24408f]/90 max-sm:backdrop-blur-none py-0.5 pl-0.5 pr-2.5 text-[12px] font-semibold sm:gap-2 sm:py-1 sm:pl-1 sm:pr-3 sm:text-[13px] text-white ring-1 backdrop-blur-md ${t === myTeam ? "ring-white/70" : "ring-white/15"}`}
                   style={{ animationDelay: `${0.4 + i * 0.12}s` }}
                 >
                   <span className="grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[12px] font-bold tabular-nums" style={{ background: TEAMS[t].color, color: t === "amarillo" ? "#3d2c00" : "#fff" }}>
