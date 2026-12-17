@@ -29,8 +29,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="es" className={inter.variable} suppressHydrationWarning>
       <body className="min-h-screen font-sans antialiased" suppressHydrationWarning>
-        {/* Android ofrece instalar la app a veces antes de que cargue la página: se guarda para el botón «Instalar» */}
-        <script dangerouslySetInnerHTML={{ __html: `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__instalar=e;dispatchEvent(new Event("instalable"))})` }} />
+        {/* Android ofrece instalar la app a veces antes de que cargue la página: se guarda para el botón «Instalar».
+            Y el traductor de Chrome: mete cada texto en <font>, y React se rompía al quitar o cambiar un texto (en
+            «Apúntate» no salía el aviso del email y pulsar «Pagar» no hacía nada). Si el nodo ya no está donde React
+            cree, no se toca en vez de fallar (el arreglo conocido de React, issue 11538). */}
+        <script dangerouslySetInnerHTML={{ __html: `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__instalar=e;dispatchEvent(new Event("instalable"))});(function(P){if(!P)return;var r=P.removeChild,i=P.insertBefore;P.removeChild=function(c){return c&&c.parentNode!==this?c:r.apply(this,arguments)};P.insertBefore=function(n,f){return f&&f.parentNode!==this?n:i.apply(this,arguments)}})(typeof Node=="function"&&Node.prototype)` }} />
         <NewVersionWatch />
         <AppWorker />
         {children}
