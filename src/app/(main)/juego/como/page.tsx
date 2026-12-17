@@ -39,7 +39,7 @@ const PASOS: Paso[] = [
 /** Lo que va pasando cada día, aparte de las partidas. */
 const CADA_DIA: { id: string; icono: BolaName; titulo: string; linea: string }[] = [
   { id: "monedas", icono: "o-monedas", titulo: "Monedas", linea: "Por jugar y aprender. Del juego, no dinero real." },
-  { id: "racha", icono: "o-racha", titulo: "Racha", linea: "Sube cada día que aprendes o juegas." },
+  { id: "racha", icono: "o-racha", titulo: "Racha", linea: "Sube cada día que entras en la escuela." },
   { id: "pasaporte", icono: "pasaporte", titulo: "Pasaporte", linea: "Tu nivel. Cuanto más alto, más premios." },
   { id: "tienda", icono: "o-cofre", titulo: "Cofre gratis", linea: `Cada ${CHEST_HOURS} horas, en la Tienda.` },
 ];

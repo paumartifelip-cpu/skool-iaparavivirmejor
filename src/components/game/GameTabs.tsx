@@ -193,7 +193,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         {/* Racha, Paúntos y monedas, siempre a la vista */}
         <Link
           href="/juego/objetivos/racha"
-          title={streak ? `Racha de ${streak} ${streak === 1 ? "día" : "días"} seguidos` : "Haz una lección o juega cada día para empezar una racha"}
+          title={streak ? `Racha de ${streak} ${streak === 1 ? "día" : "días"} seguidos` : "Entra cada día en la escuela para empezar una racha"}
           className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-10 max-sm:gap-1 max-sm:px-2 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10 max-sm:bg-transparent max-sm:ring-0 max-sm:!text-[15px]"
         >
           <Bola name="o-racha" size={22} className={`-my-1 max-sm:!h-[20px] max-sm:!w-[20px] ${streak ? "" : "opacity-50 grayscale"}`} /> {streak}
