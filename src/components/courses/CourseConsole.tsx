@@ -1,5 +1,6 @@
 "use client";
 
+import CourseDesk from "@/components/courses/CourseDesk";
 import { lockLabel } from "@/lib/courses/course-lock";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
@@ -80,7 +81,7 @@ export default function CourseConsole({
     <div className="game-light">
       {/* Las portadas, ya descargadas antes de llegar a ellas (si no, al bajar salen en blanco un segundo) */}
       <WarmImages urls={courses.map((c) => c.cover)} />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 max-sm:hidden">
+      <div className="pc-hide mb-6 flex flex-wrap items-center justify-between gap-3 max-sm:hidden">
         <div>
           {/* En el móvil ya lo dice la cabecera */}
           <h1 className="text-[32px] font-semibold tracking-[-0.03em] max-sm:sr-only sm:text-[40px]">Cursos</h1>
@@ -93,8 +94,9 @@ export default function CourseConsole({
       </div>
 
       <CourseListMobile next={start?.locked ? undefined : start} groups={drawers} onLocked={open} toolbar={toolbar} />
+      <CourseDesk next={start?.locked ? undefined : start} groups={drawers} onOpen={open} toolbar={toolbar} />
 
-      <div className="max-sm:hidden">
+      <div className="pc-hide max-sm:hidden">
       {focus && <Showcase c={focus} />}
 
       {/* Pestañas de biblioteca */}

@@ -123,9 +123,13 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
           <Link
             href="/classroom?editar=1"
             title="Solo lo ves tú (administrador)"
-            className="rounded-full bg-[#ff9f0a]/12 px-4 py-2 text-[14px] font-semibold text-[#a35400] ring-1 ring-[#ff9f0a]/40 transition hover:bg-[#ff9f0a]/20"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white pl-3.5 pr-4 text-[15px] font-semibold text-[#14161f] shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)] transition hover:bg-[#f7f7f9]"
           >
-            Ordenar y editar
+            <svg aria-hidden viewBox="0 0 24 24" className="h-[18px] w-[18px] text-[#c2410c]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+              <path d="m13.5 6.5 4 4" />
+            </svg>
+            Editar cursos
           </Link>
         )}
         {!studyMode && <ViewToggle view={view} />}

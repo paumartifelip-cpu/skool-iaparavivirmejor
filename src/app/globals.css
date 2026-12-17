@@ -771,6 +771,8 @@ html { background: var(--color-page); }
   [data-pc=b] [data-site-head] { margin-left: 248px; background: #f2f2f6; border-color: transparent; }
   [data-pc=b] .pc-head-row { max-width: none; padding: 0 56px; }
   [data-pc=b] .pc-main { margin-left: 248px; margin-right: 0; max-width: none; padding-left: 56px; padding-right: 56px; padding-top: 16px; }
+  /* La vista Cine va de borde a borde, pero en el ordenador sin meterse debajo de la barra de la izquierda (antes se cortaba por los dos lados) */
+  [data-pc=b] [data-cine] { width: calc(100vw - 248px); }
   [data-pc=b] .game-dark { left: 0; translate: 0 0 !important; transform: none; width: calc(100% + 112px); margin-left: -56px; max-width: none !important; margin-top: -16px; }
   /* El juego: arriba todo del mismo azul noche (barra incluida) */
   body:has([data-pc]):has(.game-dark) [data-site-head] { background: #070a17; border-color: transparent; color: #fff; }
