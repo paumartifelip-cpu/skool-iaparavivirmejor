@@ -34,7 +34,7 @@ async function login(password) {
 const get = (p, token) => fetch(BASE + p, { redirect: "manual", headers: token ? { cookie: `__Host-session=${token}` } : {} });
 
 try {
-  await sql`INSERT INTO users (id, email, name, password_hash, role) VALUES (${id}, ${email}, 'Alumna Prueba', ${hash(pass)}, 'member')`;
+  await sql`INSERT INTO users (id, email, name, password_hash, role, access, sub_status, view_mode) VALUES (${id}, ${email}, 'Alumna Prueba', ${hash(pass)}, 'member', 'pago', 'active', 'aventura')`;
   const [lesson] = await sql`SELECT l.id, l.course_id FROM lessons l JOIN courses c ON c.id = l.course_id
     WHERE l.published = 1 AND c.published = 1 AND c.access = 'open' ORDER BY c.position, l.position LIMIT 1`;
   if (!lesson) throw new Error("No hay ninguna lección publicada en un curso abierto para probar.");

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { sounds } from "@/lib/core/fx";
 import Modal from "@/components/ui/Modal";
 import type { EventRow } from "@/lib/community/social";
+import type { ClassPreview } from "@/lib/community/next-class";
 import EventForm from "./EventForm";
 import MondayClassButton from "./MondayClassButton";
 import Cover from "@/components/ui/Cover";
@@ -26,11 +27,14 @@ function occurrences(events: EventRow[], from: Date, to: Date): Occ[] {
     const dur = ev.duration_min * 60e3;
     if (ev.recurrence === "weekly") {
       let t = first.getTime();
-      if (t < from.getTime() - dur) t += Math.ceil((from.getTime() - dur - t) / WEEK) * WEEK;
+      // Una semana antes de lo justo: con el cambio de hora la clase de hoy puede ir una hora más tarde
+      // (si no, en invierno la clase en directo desaparecía justo al empezar).
+      if (t < from.getTime() - dur) t += (Math.ceil((from.getTime() - dur - t) / WEEK) - 1) * WEEK;
       for (; t < to.getTime(); t += WEEK) {
         // Respetamos la hora local aunque cambie el horario de verano.
         const s = new Date(t);
         s.setHours(first.getHours(), first.getMinutes(), 0, 0);
+        if (s.getTime() + dur < from.getTime() || s >= to) continue;
         out.push({ ev, start: s, end: new Date(s.getTime() + dur) });
       }
     } else if (first.getTime() + dur >= from.getTime() && first < to) {
@@ -89,7 +93,7 @@ function until(ms: number) {
   return `${m} min`;
 }
 
-export default function CalendarView({ events, isAdmin, mondayClass }: { events: EventRow[]; isAdmin: boolean; mondayClass?: string }) {
+export default function CalendarView({ events, isAdmin, mondayClass, preview }: { events: EventRow[]; isAdmin: boolean; mondayClass?: string; preview?: ClassPreview | null }) {
   // La hora local solo se conoce en el navegador: en el servidor no pintamos fechas.
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [offset, setOffset] = useState(0);
@@ -119,7 +123,14 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
   const title = `${cap(monthName)} ${month.getFullYear()}`;
   const tz = ready ? Intl.DateTimeFormat().resolvedOptions().timeZone : "";
 
-  if (!ready) return <div className="h-[600px] rounded-[32px] bg-black/[.03]" />;
+  if (!ready)
+    return (
+      <>
+        {/* Mientras carga: en el móvil, la próxima clase ya calculada en el servidor con tu zona horaria (se ve al momento) */}
+        {preview && <NextClassCard p={preview} />}
+        <div className={`h-[600px] rounded-[32px] bg-black/[.03] ${preview ? "max-sm:hidden" : ""}`} />
+      </>
+    );
 
   function hover(o: Occ) {
     if (focus && keyOf(o) === keyOf(focus)) return;
@@ -323,6 +334,25 @@ function DateChip({ d, className = "" }: { d: Date; className?: string }) {
       <span className="block bg-[#ff3b30] py-0.5 text-[10px] font-bold uppercase text-white">{d.toLocaleDateString("es-ES", { month: "short" })}</span>
       <span className="block py-0.5 text-[22px] font-bold leading-tight">{d.getDate()}</span>
     </span>
+  );
+}
+
+/** La misma tarjeta que NextClass, pintada en el servidor antes de que cargue la página (los botones aún no hacen nada). */
+function NextClassCard({ p }: { p: ClassPreview }) {
+  const big = "flex min-h-14 w-full items-center justify-center rounded-full px-2 text-[18px] font-semibold";
+  return (
+    <div className="game-light space-y-9 max-sm:space-y-4 sm:hidden">
+      <section className="rounded-[26px] bg-white p-5 text-center shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5">
+        <h1 className={`text-[18px] font-semibold ${p.live ? "text-[#d70015]" : "text-mute"}`}>{p.live ? "● En directo ahora" : "Próxima clase"}</h1>
+        <p className="mt-2 text-[32px] font-bold leading-[1.1] tracking-[-0.03em]">{p.day}</p>
+        <p className="mt-1 text-[52px] font-bold leading-none tracking-[-0.03em] text-[#0071e3]">{p.time}</p>
+        <p className="mt-3 text-[17px] leading-snug">{p.title}</p>
+        <div className="mt-4 space-y-2">
+          <span className={`${big} ${p.live ? "bg-[#15803d]" : "bg-[#0071e3]"} text-white`}>{p.live ? "Entrar en la clase" : "Ver la clase"}</span>
+          <span className={`${big} text-[#0060c7]`}>Apuntar en mi calendario</span>
+        </div>
+      </section>
+    </div>
   );
 }
 

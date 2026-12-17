@@ -12,10 +12,12 @@ if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) {
 const sql = connect();
 const id = "sec" + randomBytes(6).toString("hex");
 const token = randomBytes(32).toString("hex");
-await sql`INSERT INTO users (id, email, name, password_hash, role) VALUES (${id}, ${`${id}@prueba.test`}, 'Prueba Seguridad', 'x', 'member')`;
+await sql`INSERT INTO users (id, email, name, password_hash, role, access, sub_status, view_mode) VALUES (${id}, ${`${id}@prueba.test`}, 'Prueba Seguridad', 'x', 'member', 'pago', 'active', 'aventura')`;
 await sql`INSERT INTO sessions (token, user_id, expires_at) VALUES (${createHash("sha256").update(token).digest("hex")}, ${id}, ${new Date(Date.now() + 3600e3).toISOString()})`;
 const cookie = `session=${token}; __Host-session=${token}`;
 const get = (p, init = {}) => fetch(BASE + p, { redirect: "manual", ...init, headers: { cookie, ...(init.headers ?? {}) } });
+// Con la carga por partes de Next, «no existe» puede llegar con código 200: entonces miramos que sea esa página.
+const denied = (html) => html.includes("NEXT_HTTP_ERROR_FALLBACK;404") || html.includes("Esta página no existe");
 
 let fails = 0;
 async function check(name, fn) {
@@ -37,7 +39,7 @@ try {
   for (const p of ["/album/gestionar", "/album/gestionar/apertura", "/juego/demo"]) {
     await check(`Un miembro no entra en ${p}`, async () => {
       const r = await get(p);
-      expect(r.status !== 200, `devolvió 200`);
+      expect(r.status !== 200 || denied(await r.text()), `devolvió la página (200)`);
     });
   }
   await check("Un miembro no ve emails de otros en Miembros", async () => {
@@ -49,7 +51,7 @@ try {
     const [c] = await sql`SELECT id FROM courses WHERE access = 'private' OR published = 0 LIMIT 1`;
     if (!c) return;
     const r = await get(`/classroom/${c.id}`);
-    expect(r.status === 404, `status ${r.status}`);
+    expect(r.status === 404 || denied(await r.text()), `status ${r.status}`);
   });
   await check("Un miembro no sube vídeos ni archivos (solo su foto)", async () => {
     for (const kind of ["video", "file", "image", "constructor", "__proto__"]) {

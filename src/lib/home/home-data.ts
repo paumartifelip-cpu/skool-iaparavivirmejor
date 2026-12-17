@@ -1,4 +1,6 @@
 import "server-only";
+import { nextEvent } from "@/lib/community/next-class";
+export { nextEvent };
 import { courseLocked } from "@/lib/auth/access";
 import type { User } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
@@ -72,27 +74,6 @@ const lastNews = () =>
 const approved = () => cached("home:approved", 300_000, approvedCount, ["game_questions"]);
 
 const utc = (s: string) => Date.parse(s.replace(" ", "T") + (s.endsWith("Z") ? "" : "Z"));
-
-/** La próxima clase que aún no ha terminado (las semanales se repiten a la misma hora de España aunque cambie el horario de verano). */
-export function nextEvent(rows: { title: string; starts_at: string; duration_min: number; recurrence: string }[], now: number) {
-  const hourIn = (t: number) => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" }).format(t));
-  let best: { title: string; start: number; end: number } | null = null;
-  for (const e of rows) {
-    const first = Date.parse(e.starts_at);
-    if (Number.isNaN(first)) continue;
-    const dur = e.duration_min * 6e4;
-    let start = first;
-    if (e.recurrence === "weekly" && start + dur <= now) {
-      start += Math.ceil((now - dur - start + 1) / (7 * 864e5)) * 7 * 864e5;
-      const diff = hourIn(first) - hourIn(start);
-      start += (diff > 12 ? diff - 24 : diff < -12 ? diff + 24 : diff) * 36e5;
-      if (start + dur <= now) start += 7 * 864e5;
-    }
-    if (start + dur <= now) continue;
-    if (!best || start < best.start) best = { title: e.title, start, end: start + dur };
-  }
-  return best;
-}
 
 /** Los días seguidos, contando hoy (al entrar ya cuenta), el récord y cuántos días llevaba sin venir. */
 export function streakFrom(daysDesc: string[], today: string) {

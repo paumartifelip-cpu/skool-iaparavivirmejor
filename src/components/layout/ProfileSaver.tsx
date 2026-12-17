@@ -28,5 +28,14 @@ export default function ProfileSaver({ email, name, avatar }: SavedProfile) {
     } catch {}
     keepSessionAlive().catch(() => {});
   }, []);
+
+  // Su zona horaria, para que el servidor pinte fechas y horas como las verá (por ejemplo, la próxima clase)
+  useEffect(() => {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz && !document.cookie.split("; ").includes(`tz=${encodeURIComponent(tz)}`))
+        document.cookie = `tz=${encodeURIComponent(tz)}; path=/; max-age=31536000; samesite=lax; secure`;
+    } catch {}
+  }, []);
   return null;
 }
