@@ -26,14 +26,15 @@ export function classPageUrl(site: string, id: string, start: number): string {
   return `${site.replace(/\/$/, "")}/directo/${encodeURIComponent(id)}?d=${start}`;
 }
 
-export function liveShareText(ev: ShareableClass, start: number, site: string, topic = ev.topic): string {
+/** `blankTopic`: deja la línea «De qué vamos a hablar:» aunque esté vacía (para que Pau la rellene en el propio mensaje). */
+export function liveShareText(ev: ShareableClass, start: number, site: string, topic = ev.topic, blankTopic = false): string {
   const end = start + ev.duration_min * 60e3;
   const lines = [
     `Clase en directo: *${ev.title}*`,
     `${spainDay(start)}, de ${spainTime(start)} a ${spainTime(end)} (hora de España)${ev.recurrence === "weekly" ? ". Cada semana" : ""}`,
   ];
   const t = topic?.trim();
-  if (t) lines.push("", `De qué vamos a hablar: ${t}`);
+  if (t || blankTopic) lines.push("", `De qué vamos a hablar: ${t ?? ""}`);
   lines.push("", "La hora en tu país y toda la información:", classPageUrl(site, ev.id, start));
   if (ev.link) lines.push("", "Entrar en la clase (Zoom):", ev.link);
   lines.push("", `¿Aún no estás en la escuela IA para Vivir Mejor? Apúntate aquí: ${site.replace(/\/$/, "")}/unete`);
@@ -42,6 +43,11 @@ export function liveShareText(ev: ShareableClass, start: number, site: string, t
 
 export function liveShareWhatsapp(ev: ShareableClass, start: number, site: string, topic?: string | null): string {
   return whatsappLink(liveShareText(ev, start, site, topic === undefined ? ev.topic : topic));
+}
+
+/** Lo que Pau ha escrito en la línea «De qué vamos a hablar:» del mensaje (para guardarlo para los alumnos). */
+export function topicFromText(text: string): string {
+  return /^De qu[eé] vamos a hablar:[ \t]*(.*)$/im.exec(text)?.[1].trim() ?? "";
 }
 
 const WEEK = 7 * 864e5;

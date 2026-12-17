@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Modal from "@/components/ui/Modal";
 import { saveEventTopic } from "@/lib/core/client-actions";
-import { liveShareText, liveShareWhatsapp, type ShareableClass } from "@/lib/community/live-share";
+import { whatsappLink } from "@/lib/community/whatsapp";
+import { liveShareText, liveShareWhatsapp, topicFromText, type ShareableClass } from "@/lib/community/live-share";
 
 /** El logo de WhatsApp (el bocadillo con el teléfono). */
 function WaIcon({ className = "h-6 w-6" }: { className?: string }) {
@@ -20,8 +21,8 @@ const waBtn =
 
 /**
  * «Compartir por WhatsApp» de una clase en directo.
- * Alumnos: va directo a WhatsApp con el mensaje ya escrito. Pau (admin): antes le deja escribir «De qué vamos a
- * hablar» y ver el mensaje; al pulsar «Enviar por WhatsApp» lo guarda para todos y abre WhatsApp.
+ * Alumnos: va directo a WhatsApp con el mensaje ya escrito. Pau (admin): ve el mensaje entero y lo escribe ahí mismo
+ * (Pau, 17-12-2026); lo que pone en «De qué vamos a hablar:» se guarda para cuando lo compartan los alumnos.
  */
 export default function ShareLive({ ev, start, isAdmin, className = "" }: { ev: ShareableClass; start: number; isAdmin: boolean; className?: string }) {
   const [open, setOpen] = useState(false);
@@ -43,13 +44,14 @@ export default function ShareLive({ ev, start, isAdmin, className = "" }: { ev: 
 }
 
 function AdminShare({ ev, start, site, onClose }: { ev: ShareableClass; start: number; site: string; onClose: () => void }) {
-  const [topic, setTopic] = useState(ev.topic ?? "");
+  const first = () => liveShareText(ev, start, site, ev.topic, true);
+  const [text, setText] = useState(first);
   const [saved, setSaved] = useState(ev.topic ?? "");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const text = liveShareText(ev, start, site, topic);
 
   function save() {
-    if (topic.trim() === saved.trim()) return;
+    const topic = topicFromText(text);
+    if (topic === saved.trim()) return;
     setSaved(topic);
     saveEventTopic(ev.id, topic).catch((e: Error) => {
       setSaved("");
@@ -61,27 +63,26 @@ function AdminShare({ ev, start, site, onClose }: { ev: ShareableClass; start: n
     <Modal title="Compartir por WhatsApp" onClose={onClose} pantalla>
       <div className="space-y-4 max-sm:overflow-y-auto max-sm:px-4 max-sm:pb-[calc(env(safe-area-inset-bottom)+16px)]">
         <label className="block">
-          <span className="mb-1 block text-[16px] font-semibold">De qué vamos a hablar</span>
+          <span className="mb-1 block text-[16px] font-semibold">Así queda el mensaje</span>
+          <span className="mb-2 block text-[14px] text-mute">Escribe aquí mismo: cambia lo que quieras. Lo que pongas en «De qué vamos a hablar» les saldrá también a los alumnos.</span>
           <textarea
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            maxLength={500}
-            rows={3}
-            placeholder="Por ejemplo: cómo pedirle a ChatGPT que te organice la semana"
-            className="w-full rounded-2xl border border-line bg-white px-4 py-3 text-[16px] leading-snug outline-none focus:border-ink"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={2000}
+            rows={15}
+            data-share-preview
+            className="w-full rounded-2xl bg-[#e7f6ea] p-4 text-[16px] leading-snug text-[#14161f] outline-none ring-1 ring-[#0b6b3a]/25 focus:ring-2 focus:ring-[#0b6b3a]"
           />
-          <span className="mt-1 block text-[14px] text-mute">Lo verán también los alumnos cuando compartan esta clase.</span>
         </label>
-        <div>
-          <p className="mb-1 text-[16px] font-semibold">Así queda el mensaje</p>
-          <div className="whitespace-pre-wrap break-words rounded-2xl bg-[#e7f6ea] p-4 text-[15px] leading-snug text-[#14161f] ring-1 ring-[#0b6b3a]/20" data-share-preview>
-            {text}
-          </div>
-          {!ev.link && <p className="mt-2 text-[14px] font-semibold text-badge">Esta clase aún no tiene enlace de Zoom: ponlo en «Editar».</p>}
-        </div>
+        {text !== first() && (
+          <button type="button" onClick={() => setText(first())} className="text-[15px] font-semibold text-mute underline">
+            Volver al mensaje de antes
+          </button>
+        )}
+        {!ev.link && <p className="text-[14px] font-semibold text-badge">Esta clase aún no tiene enlace de Zoom: ponlo en «Editar».</p>}
         {msg && <p className={`text-[15px] font-semibold ${msg.ok ? "text-[#0b6b3a]" : "text-badge"}`}>{msg.ok ? "✓ " : ""}{msg.text}</p>}
         <div className="flex flex-col gap-2 sm:flex-row">
-          <a href={liveShareWhatsapp(ev, start, site, topic)} target="_blank" rel="noopener noreferrer" onClick={save} className={`${waBtn} flex-1`}>
+          <a href={whatsappLink(text)} target="_blank" rel="noopener noreferrer" onClick={save} className={`${waBtn} flex-1`}>
             <WaIcon /> Enviar por WhatsApp
           </a>
           <button
