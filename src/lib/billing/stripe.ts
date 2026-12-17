@@ -65,9 +65,18 @@ export const PLAN_LOOKUP: Record<Plan, string> = { mensual: "escuela_mensual", a
 export type PlanPrice = { plan: Plan; id: string; amount: number; currency: string; interval: "month" | "year" };
 
 const g = globalThis as { __stripePrices?: { at: number; data: PlanPrice[] } };
+const PRICES_KEY = "https://escuela-cache.internal/stripe-precios-v1";
 /** Los dos precios de la escuela, buscados por su «lookup key» (si Pau cambia el precio en Stripe, aquí no hay que tocar nada). */
 export async function planPrices(): Promise<PlanPrice[]> {
   if (g.__stripePrices && Date.now() - g.__stripePrices.at < 10 * 60_000) return g.__stripePrices.data;
+  // En Cloudflare cada copia de la web dura poco y casi siempre empieza sin los precios: se guardan también en la
+  // caché compartida de Cloudflare (son públicos), y así «Apúntate» no espera a Stripe en cada visita.
+  const edge = (globalThis as { caches?: { default?: Cache } }).caches?.default;
+  const shared = await edge?.match(PRICES_KEY).then((r) => (r ? (r.json() as Promise<PlanPrice[]>) : null)).catch(() => null);
+  if (shared?.length) {
+    g.__stripePrices = { at: Date.now(), data: shared };
+    return shared;
+  }
   const r = await stripe<{ data: { id: string; lookup_key: string; unit_amount: number; currency: string; recurring: { interval: "month" | "year" } }[] }>(
     "GET",
     "/v1/prices",
@@ -80,6 +89,8 @@ export async function planPrices(): Promise<PlanPrice[]> {
     })
     .filter((x): x is PlanPrice => !!x);
   g.__stripePrices = { at: Date.now(), data };
+  if (edge && data.length)
+    await edge.put(PRICES_KEY, new Response(JSON.stringify(data), { headers: { "content-type": "application/json", "cache-control": "public, max-age=600" } })).catch(() => {});
   return data;
 }
 
