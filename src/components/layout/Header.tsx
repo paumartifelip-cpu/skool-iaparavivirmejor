@@ -13,6 +13,7 @@ import SearchBox from "@/components/layout/SearchBox";
 import NavTabs, { BottomTabs } from "@/components/layout/NavTabs";
 import { SearchIcon } from "@/components/ui/icons";
 import UserMenu from "@/components/layout/UserMenu";
+import SectionName from "@/components/layout/SectionName";
 
 /** Racha, monedas y campana: se cargan en paralelo sin frenar la cabecera ni el contenido de la página. */
 async function HeaderStatus({ user }: { user: User }) {
@@ -89,7 +90,7 @@ export default async function Header({ user, studyMode = false }: { user: User; 
   const frame = user.frame ?? null;
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-black/[.06] bg-white/80 backdrop-blur-md backdrop-saturate-150">
+      <header className="sticky top-0 z-10 border-b border-black/[.06] bg-white/80 backdrop-blur-md backdrop-saturate-150 max-sm:bg-white max-sm:[backdrop-filter:none]">
         <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-2 px-4 max-[360px]:px-3 sm:gap-5 sm:px-5">
           <Link
             href="/inicio"
@@ -101,14 +102,14 @@ export default async function Header({ user, studyMode = false }: { user: User; 
               <img
                 src={community.avatar}
                 alt=""
-                className="h-8 w-8 shrink-0 rounded-[10px] object-cover max-sm:h-10 max-sm:w-10"
+                className="h-8 w-8 shrink-0 rounded-[10px] object-cover max-sm:h-10 max-sm:w-10 max-[379px]:hidden"
               />
             )}
             <span className="hidden truncate text-[16px] font-semibold tracking-[-0.01em] sm:inline">
               {community.name}
             </span>
-            {/* En el móvil, sin lo de entre paréntesis, para que quepa */}
-            <span className="truncate text-[clamp(16px,4.3vw,19px)] font-semibold tracking-[-0.03em] max-[374px]:hidden sm:hidden">{community.name.replace(/\s*\(.*\)$/, "")}</span>
+            {/* En el móvil, el nombre del apartado en grande (sin lo de entre paréntesis si no hay apartado) */}
+            <SectionName fallback={community.name.replace(/\s*\(.*\)$/, "")} />
           </Link>
           <div className="hidden min-w-0 flex-1 md:flex">
             <Suspense

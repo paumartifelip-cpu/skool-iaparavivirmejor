@@ -114,16 +114,17 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
               Ir a por sobres
             </Link>
           )}
+          <div className="divide-y divide-black/[.08] pt-2">
           {sbcs.map((s) => {
             const isDone = done.includes(s.id);
             return (
-              <button key={s.id} type="button" disabled={isDone} onClick={() => choose(s.id)} className="flex min-h-[76px] w-full items-center gap-4 rounded-[20px] bg-white px-4 py-3 text-left ring-1 ring-black/[.07] disabled:opacity-60">
+              <button key={s.id} type="button" disabled={isDone} onClick={() => choose(s.id)} className="flex min-h-[76px] w-full items-center gap-4 py-3 text-left disabled:opacity-60">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[16px] text-[26px]" style={{ background: s.bg }} aria-hidden>
                   {s.emoji}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[17px] font-bold leading-tight text-[#111827]">{s.name}</span>
-                  <span className="mt-0.5 block text-[14px] leading-snug text-[#3f4756]">{isDone ? (s.repeat === "week" ? "Hecho · vuelve el lunes" : "Hecho") : `Ganas ${s.reward.label}`}</span>
+                  <span className="block text-[19px] font-bold leading-tight text-[#111827]">{s.name}</span>
+                  <span className="mt-0.5 block text-[16px] leading-snug text-[#6b7280]">{isDone ? (s.repeat === "week" ? "Hecho · vuelve el lunes" : "Hecho") : `Ganas ${s.reward.label}`}</span>
                 </span>
                 <span className="shrink-0 text-[24px] text-[#6b7280]" aria-hidden>
                   {isDone ? "✓" : "›"}
@@ -131,6 +132,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
               </button>
             );
           })}
+          </div>
         </div>
       )}
       <div className="max-sm:hidden flex items-baseline justify-between gap-4">

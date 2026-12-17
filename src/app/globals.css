@@ -505,6 +505,13 @@ body:has([data-cine]) header [class~="bg-white"] {
 @media (max-width: 639px) {
   .vm-sky, .game-glow { animation: none }
   .game-glow { opacity: .4 }
+  /* El desenfoque de lo que hay detrás (barras, ventanas, chapas) es lo más caro de pintar en el iPhone:
+     se recalcula en cada imagen al moverse. En el móvil, fuera; los fondos ya son casi opacos. */
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  /* Brillos de cromos y barras: pasan una vez y se paran (repetidos sin fin repintaban toda la página) */
+  .cromo-shine::after { animation-iteration-count: 1; }
+  .cromo-holo::before { animation: none; }
+  .shimmer, .pc-sheen { animation-iteration-count: 2; }
 }
 
 /* Álbum estilo consola: el cromo destacado flota y el fondo aparece suave */

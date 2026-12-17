@@ -39,7 +39,8 @@ export default function PostCard({
   const text = excerpt(post.body, 240);
   const link = `/community/${post.id}`;
   return (
-    <article className="overflow-hidden rounded-[24px] bg-white shadow-[0_1px_2px_rgba(0,0,0,.05),0_8px_28px_rgba(0,0,0,.06)] ring-1 ring-black/[.06] transition hover:shadow-[0_1px_2px_rgba(0,0,0,.05),0_14px_40px_rgba(0,0,0,.09)]">
+    // En el móvil, sin tarjeta: cada publicación de lado a lado, separadas por una franja gris
+    <article className="overflow-hidden rounded-[24px] bg-white max-sm:-mx-4 max-sm:rounded-none max-sm:!shadow-none max-sm:ring-0 shadow-[0_1px_2px_rgba(0,0,0,.05),0_8px_28px_rgba(0,0,0,.06)] ring-1 ring-black/[.06] transition hover:shadow-[0_1px_2px_rgba(0,0,0,.05),0_14px_40px_rgba(0,0,0,.09)]">
       {/* Quién */}
       <header className="flex items-center gap-3 px-5 pt-4 max-sm:px-4">
         <Avatar user={{ id: post.user_id, name: post.user_name, avatar: post.user_avatar, frame: post.user_frame }} size={40} level={levelFor(post.user_points)} />
@@ -54,7 +55,11 @@ export default function PostCard({
           </div>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          {post.pinned ? <span className="rounded-full bg-[#0071e3] px-3 py-1 text-[12px] font-semibold text-white">📌 Fijado</span> : null}
+          {post.pinned ? (
+            <span className="rounded-full bg-[#0071e3] px-3 py-1 text-[12px] font-semibold text-white max-sm:bg-transparent max-sm:px-1 max-sm:text-mute">
+              <span className="max-sm:hidden">📌 </span>Fijado
+            </span>
+          ) : null}
           {/* Editar / Borrar: tus publicaciones (y el admin, todas) */}
           {(mine || isAdmin) && (
             <PostActions
@@ -98,7 +103,7 @@ export default function PostCard({
       </div>
 
       {post.comments > 0 && (
-        <Link prefetch={false} href={`${link}#comentarios`} className="flex items-center gap-2 border-t border-black/[.06] px-5 py-3 max-sm:min-h-12 max-sm:px-4 text-[14px] text-mute hover:text-ink">
+        <Link prefetch={false} href={`${link}#comentarios`} className="flex items-center gap-2 border-t border-black/[.06] px-5 py-3 max-sm:hidden text-[14px] text-mute hover:text-ink">
           {commenters.length > 0 && (
             <span className="flex -space-x-2">
               {commenters.map((c, i) => (

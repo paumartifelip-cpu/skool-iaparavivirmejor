@@ -46,7 +46,7 @@ export default function WatchlistButton({ courseId, inList, variant }: { courseI
       onClick={click}
       disabled={pending}
       title={label}
-      className="flex items-center gap-2 rounded-md bg-white/20 px-5 py-2.5 text-[17px] font-bold text-white backdrop-blur transition hover:bg-white/30 disabled:opacity-70"
+      className="flex items-center gap-2 rounded-md bg-white/20 px-5 py-2.5 text-[17px] font-bold text-white backdrop-blur transition hover:bg-white/30 disabled:opacity-70 max-sm:min-h-[52px] max-sm:justify-center max-sm:rounded-[12px] max-sm:bg-white/[.14] max-sm:backdrop-blur-none"
     >
       {icon} Mi lista
     </button>

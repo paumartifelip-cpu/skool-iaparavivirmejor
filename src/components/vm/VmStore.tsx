@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Children, useRef, useState, useTransition, type ReactNode } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Coin from "@/components/rewards/coins/Coin";
-import { Plegable, VerMas } from "@/components/game/Movil";
+import { FILA, FILA_ITEM } from "@/components/game/fila";
 import { vmBuyBundle, vmBuyCharacter, vmBuyExtra, vmBuyPack, vmBuyProtector, vmOpenPack } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { KIND_COLOR, KIND_NAME, TIERS, type Tier } from "@/lib/game/vm-rules";
@@ -93,6 +93,15 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
         />
       )}
 
+      {/* Móvil: tu saldo, grande y centrado (lo único que hay que saber antes de comprar) */}
+      <div className="py-3 text-center sm:hidden">
+        <p className="flex items-center justify-center gap-2 text-[52px] font-bold leading-none tracking-[-0.04em] tabular-nums">
+          <Coin size={40} />
+          {coins.toLocaleString("es-ES")}
+        </p>
+        <p className="mt-2 text-[17px] text-white/60">Tus monedas</p>
+      </div>
+
       {/* Barra de la tienda: secciones y saldo */}
       <div className="max-sm:hidden sticky top-[110px] z-30 -mx-3 flex items-center gap-2 rounded-full px-3 py-2 backdrop-blur-xl [background:rgba(8,12,24,.75)]">
         <nav className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
@@ -157,13 +166,13 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
               </span>
             </span>
           </button>
-          <div className="grid gap-4 max-sm:gap-2.5">
+          <div className={`grid gap-4 ${FILA}`}>
             {deals.filter((c) => c !== hero).map((c) => (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => setOpen(c.id)}
-                className="ps-sel ps-big group relative min-h-[170px] max-sm:min-h-[120px] overflow-hidden rounded-[24px] text-left ring-1 ring-white/15"
+                className={`ps-sel ps-big group ${FILA_ITEM} max-sm:w-[78%] relative min-h-[170px] max-sm:min-h-[130px] overflow-hidden rounded-[24px] text-left ring-1 ring-white/15`}
               >
                 {c.image && <Portrait src={c.image} sizes="260px" />}
                 <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,8,22,.95)_0%,rgba(4,8,22,.6)_50%,rgba(4,8,22,0)_80%)]" />
@@ -259,7 +268,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
       {/* Ficha del producto */}
       {product &&
         createPortal(
-          <div className="fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4 backdrop-blur-md max-sm:place-items-end max-sm:p-0" onClick={() => setOpen(null)}>
+          <div className="fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4 backdrop-blur-md max-sm:place-items-end max-sm:backdrop-blur-none max-sm:bg-black/80 max-sm:p-0" onClick={() => setOpen(null)}>
             <div
               className="max-sm:max-h-[calc(100dvh-24px)] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none vm-in relative grid w-full max-w-[860px] overflow-hidden rounded-[30px] bg-[#0b1024] text-white ring-1 ring-white/15 sm:grid-cols-[1fr_1.1fr]"
               onClick={(e) => e.stopPropagation()}
@@ -312,7 +321,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
       {toast && (
         <div
           role="status"
-          className={`vm-in fixed inset-x-3 bottom-24 z-[90] mx-auto max-w-[520px] rounded-[20px] px-5 py-4 text-center text-[15px] font-medium shadow-2xl ring-1 backdrop-blur-xl sm:bottom-6 ${
+          className={`vm-in fixed inset-x-3 bottom-24 z-[90] mx-auto max-w-[520px] rounded-[20px] px-5 py-4 text-center text-[15px] font-medium shadow-2xl ring-1 backdrop-blur-xl max-sm:backdrop-blur-none sm:bottom-6 ${
             toast.ok ? "bg-[#0c1a12]/95 text-white ring-[#30d158]/40" : "bg-[#1a0c0c]/95 text-white ring-[#ff453a]/40"
           }`}
         >
@@ -346,22 +355,11 @@ const COLS = {
 function Shelf({ id, title, count, cols = "chars", children }: { id: string; title: string; count?: number; cols?: keyof typeof COLS; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   // Las flechas pasan una página entera (lo que se ve + el hueco), y cada tarjeta encaja al borde.
-  const items = Children.toArray(children);
-  const lista = (
-    <div className={`grid ${cols === "products" ? "gap-2.5" : "grid-cols-2 gap-x-3 gap-y-5"}`}>
-      {cols === "products" ? items : items.slice(0, 6)}
-      {cols !== "products" && items.length > 6 && (
-        <VerMas dark label={`Ver los ${items.length}`}>
-          {items.slice(6)}
-        </VerMas>
-      )}
-    </div>
-  );
   const move = (d: number) => ref.current?.scrollBy({ left: d * (ref.current.clientWidth - 12), behavior: "smooth" });
   return (
     <section id={id} className="scroll-mt-40">
-      <div className={`flex items-center justify-between gap-3 ${cols === "products" ? "" : "max-sm:hidden"}`}>
-        <h2 className="text-[22px] font-semibold tracking-[-0.02em]">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[22px] font-semibold tracking-[-0.02em] max-sm:!text-[23px]">
           {title}
           {count !== undefined && <span className="ml-2 text-[15px] font-normal text-white/40">{count}</span>}
         </h2>
@@ -373,17 +371,11 @@ function Shelf({ id, title, count, cols = "chars", children }: { id: string; tit
           ))}
         </div>
       </div>
-      {/* Móvil: nada de lado. Los productos en lista y los personajes plegados por forma, de dos en dos */}
-      <div className="sm:hidden">
-        {cols === "products" ? (
-          <div className="mt-3">{lista}</div>
-        ) : (
-          <Plegable dark icon={title.slice(0, title.indexOf(" "))} title={`Personajes ${id === "comun" ? "Normales" : `de ${title.slice(title.indexOf(" ") + 1)}`}`} note={`${items.length} para elegir`}>
-            {lista}
-          </Plegable>
-        )}
-      </div>
-      <div ref={ref} className={`max-sm:hidden -mx-3 mt-2 grid snap-x snap-mandatory scroll-px-4 grid-flow-col gap-5 overflow-x-auto scroll-smooth px-4 pb-4 pt-3 [scrollbar-width:none] ${COLS[cols]}`}>
+      {/* En el móvil, la misma fila que se desliza de lado (asomando la siguiente para que se note) */}
+      <div
+        ref={ref}
+        className={`-mx-3 mt-2 grid snap-x snap-mandatory scroll-px-4 grid-flow-col gap-5 overflow-x-auto scroll-smooth px-4 pb-4 pt-3 [scrollbar-width:none] max-sm:-mx-4 max-sm:gap-3 max-sm:overscroll-x-contain max-sm:pb-2 max-sm:pt-2 max-sm:scroll-auto ${COLS[cols]} ${cols === "products" ? "max-sm:auto-cols-[64%]" : "max-sm:auto-cols-[42%]"}`}
+      >
         {children}
       </div>
     </section>
@@ -397,7 +389,7 @@ function Shelf({ id, title, count, cols = "chars", children }: { id: string; tit
 function Portrait({ src, sizes }: { src: string; sizes: string }) {
   return (
     <>
-      <Image src={src} alt="" fill sizes="200px" unoptimized aria-hidden className="scale-125 object-cover opacity-60 blur-2xl" />
+      <Image src={src} alt="" fill sizes="200px" unoptimized aria-hidden className="scale-125 object-cover opacity-60 blur-2xl max-sm:hidden" />
       <span className="absolute inset-y-0 right-0 aspect-[3/4] h-full [mask-image:linear-gradient(90deg,transparent,#000_30%)]">
         <Image src={src} alt="" fill sizes={sizes} unoptimized className="object-contain transition duration-700 group-hover:scale-105" />
       </span>
@@ -417,6 +409,7 @@ function CharTile({ c, off, onOpen }: { c: ShopChar; off: number; onOpen: () => 
             fill
             sizes="190px"
             unoptimized
+            loading="lazy"
             className="object-cover transition duration-500 group-hover:scale-105"
             style={{ objectPosition: POS }}
           />
@@ -424,7 +417,7 @@ function CharTile({ c, off, onOpen }: { c: ShopChar; off: number; onOpen: () => 
         {c.band === "estrella" && <span className="absolute right-2 top-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[12px] font-bold">⭐ Estrella</span>}
         {c.deal && c.state === "libre" && <span className="absolute left-2 top-2 rounded-md bg-[#0a72ef] px-1.5 py-0.5 text-[12px] font-bold whitespace-nowrap">−{Math.round(off * 100)} %</span>}
       </span>
-      <span className="mt-2.5 block truncate text-[15px] font-medium">{c.name}</span>
+      <span className="mt-2.5 block truncate text-[15px] font-medium max-sm:!text-[17px] max-sm:font-semibold">{c.name}</span>
       <span className="block truncate text-[12.5px]" style={{ color: KIND_COLOR[c.kind] }}>
         {c.ability}
       </span>
@@ -470,34 +463,24 @@ function Item({
 }) {
   return (
     <div className="ps-group group w-full min-w-0 snap-start">
-      {/* Móvil: una fila con lo que es, lo que cuesta y el botón */}
-      <div className="rounded-[20px] bg-white/[.07] p-3.5 ring-1 ring-white/12 sm:hidden">
-        <div className="flex items-center gap-3.5">
-          <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[16px] [&>span]:!text-[30px]" style={{ background: bg }} aria-hidden>
-            {art}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[17px] font-semibold leading-tight">{title}</span>
-            <span className="mt-0.5 block text-[14px] leading-snug text-white/75">{sub}</span>
-          </span>
-        </div>
+      {/* Móvil: una tarjeta de la fila (lo que es, lo que cuesta y el botón) */}
+      <div className="flex h-full flex-col rounded-[22px] bg-white/[.07] p-3 sm:hidden">
+        <span className="grid h-[96px] place-items-center rounded-[16px] [&>span]:!text-[44px] [&>span]:!drop-shadow-none" style={{ background: bg }} aria-hidden>
+          {art}
+        </span>
+        <span className="mt-3 block text-[18px] font-semibold leading-tight">{title}</span>
+        <span className="mt-1 line-clamp-2 text-[16px] leading-snug text-white/70">{sub}</span>
+        <span className="mt-auto flex items-center gap-2 pt-3">
+          {was && <s className="text-[16px] text-white/40">{was}</s>}
+          <Price n={price} size={18} />
+        </span>
         <button
           type="button"
           disabled={pending || off || coins < price}
           onClick={onBuy}
-          className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0a72ef] px-4 text-[16px] font-semibold disabled:bg-white/10 disabled:text-white/75"
+          className="mt-3 min-h-12 w-full rounded-full bg-[#0a72ef] px-3 text-[17px] font-semibold disabled:bg-white/10 disabled:text-white/75"
         >
-          {off ? (
-            "Hoy no puedes más"
-          ) : coins < price ? (
-            <>
-              Vale <Price n={price} size={18} />: te faltan {(price - coins).toLocaleString("es-ES")}
-            </>
-          ) : (
-            <>
-              Comprar por <Price n={price} size={18} />
-            </>
-          )}
+          {off ? "Hoy no puedes más" : coins < price ? `Te faltan ${(price - coins).toLocaleString("es-ES")}` : "Comprar"}
         </button>
       </div>
       <div className="max-sm:hidden ps-sel relative grid aspect-square place-items-center overflow-hidden rounded-[20px] ring-1 ring-white/10" style={{ background: bg }}>

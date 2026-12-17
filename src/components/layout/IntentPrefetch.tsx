@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 /** Páginas que se pueden cargar por adelantado: verlas no cambia nada. Las partidas y lo del administrador, no. */
@@ -13,6 +13,8 @@ const NO = /^\/juego\/(ataque|defender|ejemplo|admin)|\/gestionar|[?&](editar|ed
  */
 export default function IntentPrefetch() {
   const router = useRouter();
+  // Cada vez que se cambia de página se vuelve a mirar (lo ya cargado no se pide otra vez)
+  const path = usePathname();
   useEffect(() => {
     let wait = 0;
     let last = "";
@@ -36,13 +38,29 @@ export default function IntentPrefetch() {
       const href = link(e);
       if (href) go(href);
     };
+    // En el móvil no hay ratón que avise: con la página ya quieta, se cargan por adelantado las pestañas de abajo
+    // y las del juego (son pocas y se tocan mucho). Así se abren al instante.
+    const touch = matchMedia("(hover: none)").matches;
+    let idle = 0;
+    const ahead = () => {
+      const seen = new Set<string>();
+      document.querySelectorAll<HTMLAnchorElement>("[data-bottom-tabs] a[href], nav[aria-label='Juego'] a[href]").forEach((a) => {
+        const href = a.pathname + a.search;
+        if (!seen.has(href) && OK.test(href) && !NO.test(href) && href !== location.pathname) {
+          seen.add(href);
+          go(href);
+        }
+      });
+    };
+    if (touch) idle = window.setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(ahead, { timeout: 2000 }) : ahead()), 1500);
     document.addEventListener("pointerover", over, { passive: true });
     document.addEventListener("pointerdown", down, { passive: true });
     return () => {
       window.clearTimeout(wait);
+      window.clearTimeout(idle);
       document.removeEventListener("pointerover", over);
       document.removeEventListener("pointerdown", down);
     };
-  }, [router]);
+  }, [router, path]);
   return null;
 }

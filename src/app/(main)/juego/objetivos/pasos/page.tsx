@@ -27,7 +27,7 @@ export default async function PasosPage() {
       )}
 
       <section className="mt-12 max-sm:mt-4">
-        <Plegable icon="📋" title="Todos los pasos" note={`${o.doneCount} de ${o.goals.length} hechos`}>
+        <Plegable plain title="Todos los pasos" note={`${o.doneCount} de ${o.goals.length} hechos`}>
         <div className="max-sm:hidden"><BlockTitle right={`${o.doneCount} de ${o.goals.length}`}>Todos los pasos</BlockTitle></div>
         <Card className="overflow-hidden">
           <ol>

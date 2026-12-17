@@ -37,6 +37,8 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
   const [hint, setHint] = useState("");
   const deadline = useRef(0);
   const sent = useRef(false);
+  // La respuesta tocada se marca al momento, sin esperar al servidor (en el móvil tarda medio segundo)
+  const [picked, setPicked] = useState<number | null>(null);
   const next = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Al salir de la pantalla, no se sigue pidiendo la siguiente pregunta
@@ -61,6 +63,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
       deadline.current = performance.now() + s.msLeft;
       setLeft(s.msLeft);
       setQ(s);
+      setPicked(null);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -94,6 +97,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
   async function answer(choice: number) {
     if (!q || sent.current) return;
     sent.current = true;
+    if (choice >= 0) setPicked(choice);
     haptic(10);
     try {
       const r = await retry(() => vmAnswer(attackId, side, q.idx, choice));
@@ -233,14 +237,16 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
             <button
               key={i}
               type="button"
-              disabled={!!fb || gone}
+              disabled={!!fb || gone || picked !== null}
               onClick={() => answer(i)}
               className={`min-h-[60px] ${tam.o} rounded-[18px] px-4 py-3 max-sm:py-1.5 max-sm:leading-[1.25] max-sm:ring-white/25 sm:min-h-[72px] sm:rounded-[20px] sm:px-5 sm:py-4 text-left text-[17px] font-medium ring-1 transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
                 isRight
                   ? "bg-[#30d158] text-black ring-[#30d158]"
                   : isWrong
                     ? "bg-[#ff453a] text-white ring-[#ff453a]"
-                    : fb || gone
+                    : !fb && picked === i
+                      ? "bg-white text-black ring-white"
+                      : fb || gone || picked !== null
                       ? `bg-white/[.04] text-white/40 ring-white/5 ${gone ? "line-through opacity-40" : ""}`
                       : "bg-white/[.07] ring-white/10 hover:scale-[1.015] hover:bg-white/[.12] hover:ring-white/60 hover:shadow-[0_0_30px_-6px_rgba(255,255,255,.35)]"
               }`}

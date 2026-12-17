@@ -13,7 +13,7 @@ const LOOK = {
 };
 
 /** Un apartado que en el móvil se abre al tocarlo. Con «id», también se abre si el enlace apunta a él (#id). */
-export function Plegable({ id, icon, title, note, dark = false, children }: { id?: string; icon?: string; title: ReactNode; note?: ReactNode; dark?: boolean; children: ReactNode }) {
+export function Plegable({ id, icon, title, note, dark = false, plain = false, children }: { id?: string; icon?: string; title: ReactNode; note?: ReactNode; dark?: boolean; /** Fila de lista sin caja (solo una raya fina debajo), como en las apps del móvil */ plain?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!id) return;
@@ -31,14 +31,20 @@ export function Plegable({ id, icon, title, note, dark = false, children }: { id
   }, [id]);
   return (
     <>
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} style={dark ? LOOK.oscuro : LOOK.claro} className="flex min-h-[64px] w-full items-center gap-3 rounded-[20px] px-4 py-3 text-left sm:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        style={plain ? { color: dark ? "#fff" : "#111827", boxShadow: `inset 0 -1px 0 ${dark ? "rgba(255,255,255,.12)" : "rgba(15,23,42,.1)"}` } : dark ? LOOK.oscuro : LOOK.claro}
+        className={`flex min-h-[64px] w-full items-center gap-3 text-left sm:hidden ${plain ? "px-1 py-3" : "rounded-[20px] px-4 py-3"}`}
+      >
         {icon && (
           <span className="shrink-0 text-[26px] leading-none" aria-hidden>
             {icon}
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-semibold leading-snug">{title}</span>
+          <span className={`block font-semibold leading-snug ${plain ? "text-[19px]" : "text-[17px]"}`}>{title}</span>
           {note && <span className="block text-[14px] leading-snug opacity-70">{note}</span>}
         </span>
         <svg viewBox="0 0 24 24" className={`h-6 w-6 shrink-0 opacity-60 transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

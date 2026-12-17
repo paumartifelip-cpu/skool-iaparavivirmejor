@@ -18,7 +18,7 @@ export default function SeriesModalShell({ closeHref, children }: { closeHref: s
   }, [router, closeHref]);
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/75 px-2 py-6 md:py-10"
+      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/75 px-2 py-6 max-sm:bg-[#181818] max-sm:p-0 md:py-10"
       onClick={(e) => e.target === e.currentTarget && router.push(closeHref, { scroll: false })}
       role="dialog"
       aria-modal="true"

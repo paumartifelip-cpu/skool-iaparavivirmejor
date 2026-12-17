@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition, type ReactNode } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { awardCard, vmClaimAlbum } from "@/lib/core/client-actions";
 import Coin from "@/components/rewards/coins/Coin";
@@ -11,7 +11,7 @@ import AlbumLogo from "@/components/rewards/AlbumLogo";
 import Cromo from "@/components/rewards/Cromo";
 import Modal, { btnPrimary, inputCls } from "@/components/ui/Modal";
 import ShareButtons from "@/components/ui/ShareButtons";
-import { VerMas } from "@/components/game/Movil";
+import { FILA, FILA_ITEM } from "@/components/game/fila";
 import PsSounds from "@/components/game/PsSounds";
 import AlbumCrew from "@/components/rewards/AlbumCrew";
 
@@ -101,6 +101,28 @@ export default function AlbumView({
     sounds.pop();
   }
 
+  const tile = (c: AlbumItem, extra = "") => (
+    <button
+      key={c.id}
+      onClick={() => setOpen(c)}
+      onMouseEnter={() => hover(c)}
+      onFocus={() => hover(c)}
+      data-on={!extra && c.id === focus?.id}
+      className={`game-tile rounded-[18px] text-left ${extra}`}
+    >
+      <Cromo
+        size="sm"
+        locked={!c.unlocked_id}
+        card={{ ...c, level: c.level ?? undefined, subtitle: c.unlocked_id ? (c.course_title ?? "Cromo especial") : c.course_title }}
+      />
+      {!c.unlocked_id && c.course_id && c.total > 0 && (
+        <div className="mx-1 mt-2 h-1.5 overflow-hidden rounded-full bg-ink/[.06]">
+          <div className="h-full rounded-full bg-[#5eb0ff]" style={{ width: `${(c.done / c.total) * 100}%` }} />
+        </div>
+      )}
+    </button>
+  );
+
   return (
     <div className="game-light max-sm:flex max-sm:flex-col">
       <PsSounds />
@@ -154,8 +176,28 @@ export default function AlbumView({
         onClaim={claim}
       />
 
+      {/* Móvil: filas que se deslizan de lado, como en las apps de cine (lo que tienes y lo que te falta) */}
+      <div className="mt-6 space-y-6 sm:hidden">
+        {(
+          [
+            ["Los tengo", cards.filter((c) => c.unlocked_id)],
+            ["Me faltan", cards.filter((c) => !c.unlocked_id)],
+          ] as [string, AlbumItem[]][]
+        )
+          .filter(([, list]) => list.length > 0)
+          .map(([title, list]) => (
+            <section key={title}>
+              <h2 className="text-[23px] font-bold tracking-[-0.02em]">
+                {title} <span className="font-medium text-mute">{list.length}</span>
+              </h2>
+              <div className={`mt-3 ${FILA}`}>{list.map((c) => tile(c, `${FILA_ITEM} w-[40%]`))}</div>
+            </section>
+          ))}
+      </div>
+
       {/* Pestañas, como en la biblioteca de la consola */}
-      <nav className="mt-7 flex gap-6 overflow-x-auto border-b border-line [scrollbar-width:none] max-sm:mt-5 max-sm:grid max-sm:grid-cols-3 max-sm:gap-1 max-sm:rounded-full max-sm:border-0 max-sm:bg-ink/[.06] max-sm:p-1">
+      <div className="max-sm:hidden">
+      <nav className="mt-7 flex gap-6 overflow-x-auto border-b border-line [scrollbar-width:none]">
         {(
           [
             ["todos", "Todos", cards.length],
@@ -166,11 +208,10 @@ export default function AlbumView({
           <button
             key={f}
             onClick={() => (setFilter(f), sounds.pop())}
-            className={`relative shrink-0 pb-3 text-[16px] font-semibold transition max-sm:min-h-12 max-sm:rounded-full max-sm:pb-0 max-sm:!text-[17px] ${filter === f ? "text-ink max-sm:bg-white max-sm:shadow-sm" : "text-mute hover:text-ink"}`}
+            className={`relative shrink-0 pb-3 text-[16px] font-semibold transition ${filter === f ? "text-ink" : "text-mute hover:text-ink"}`}
           >
-            <span className="sm:hidden">{f === "todos" ? "Todos" : f === "tengo" ? "Los tengo" : "Me faltan"}</span>
-            <span className="max-sm:hidden">{label}</span> <span className="text-[13px] text-mute max-sm:hidden">{n}</span>
-            {filter === f && <span className="max-sm:hidden absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-ink" />}
+            {label} <span className="text-[13px] text-mute">{n}</span>
+            {filter === f && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-ink" />}
           </button>
         ))}
       </nav>
@@ -180,44 +221,12 @@ export default function AlbumView({
           No hay cromos aquí.
         </p>
       ) : (
-        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-7 max-sm:mt-4 max-sm:gap-x-3 max-sm:gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
-          {/* En el móvil, los 6 primeros; el resto, detrás del botón */}
-          <Corta key={filter} list={shown} label={`Ver los ${shown.length} cromos`} item={(c) => (
-            <button
-              key={c.id}
-              onClick={() => setOpen(c)}
-              onMouseEnter={() => hover(c)}
-              onFocus={() => hover(c)}
-              data-on={c.id === focus?.id}
-              className="game-tile rounded-[18px] text-left"
-            >
-              <Cromo
-                size="sm"
-                locked={!c.unlocked_id}
-                card={{ ...c, level: c.level ?? undefined, subtitle: c.unlocked_id ? (c.course_title ?? "Cromo especial") : c.course_title }}
-              />
-              {!c.unlocked_id && c.course_id && c.total > 0 && (
-                <div className="mx-1 mt-2 h-1.5 overflow-hidden rounded-full bg-ink/[.06]">
-                  <div className="h-full rounded-full bg-[#5eb0ff]" style={{ width: `${(c.done / c.total) * 100}%` }} />
-                </div>
-              )}
-            </button>
-          )} />
-        </div>
+        <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">{shown.map((c) => tile(c))}</div>
       )}
+      </div>
 
       {open && <CardModal card={open} isMe={isMe} isAdmin={isAdmin} balance={balance} ownerName={ownerName} baseUrl={baseUrl} onClose={() => setOpen(null)} />}
     </div>
-  );
-}
-
-/** Los 6 primeros a la vista y el resto, en el móvil, detrás de un botón. */
-function Corta({ list, label, item }: { list: AlbumItem[]; label: string; item: (c: AlbumItem) => ReactNode }) {
-  return (
-    <>
-      {list.slice(0, 6).map(item)}
-      {list.length > 6 && <VerMas label={label}>{list.slice(6).map(item)}</VerMas>}
-    </>
   );
 }
 

@@ -4,6 +4,7 @@ import ChestCountdown from "@/components/rewards/coins/ChestCountdown";
 import ObjPage, { BLUE, Card, INK, INK2, MUTE, Progress } from "@/components/game/objetivos/ObjPage";
 import { comoSeAbre, textoIr } from "@/components/game/como-se-abre";
 import { objetivosOf } from "@/lib/game/objetivos-data";
+import { FILA, FILA_ITEM } from "@/components/game/fila";
 import { serverTime } from "@/lib/rewards/coins";
 
 export const metadata = { title: "Objetivos" };
@@ -29,25 +30,8 @@ function TileCard({ t }: { t: Tile }) {
     <Link
       href={t.href}
       data-tour-spot={`obj-${t.n}`}
-      className="game-tile group relative flex flex-col overflow-hidden rounded-[26px] bg-white p-6 shadow-[0_14px_34px_-16px_rgba(15,23,42,.15)] ring-1 ring-black/[.07] max-sm:rounded-[20px] max-sm:p-0"
+      className="game-tile group relative flex flex-col overflow-hidden rounded-[26px] bg-white p-6 shadow-[0_14px_34px_-16px_rgba(15,23,42,.15)] ring-1 ring-black/[.07]"
     >
-      {/* Móvil: una fila grande (icono, nombre, una línea y flecha) */}
-      <span className="flex min-h-[76px] items-center gap-4 px-4 py-3 sm:hidden">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[16px] text-[24px]" style={{ background: t.bg }} aria-hidden>
-          {t.icon}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-bold leading-tight" style={{ color: INK }}>
-            {t.title}
-          </span>
-          <span className={`mt-0.5 block text-[14px] leading-snug ${t.hot ? "font-bold" : ""}`} style={{ color: t.hot ? t.bar : INK2 }}>
-            {t.hot ?? t.corto}
-          </span>
-        </span>
-        <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" fill="none" stroke={MUTE} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="m9 5 7 7-7 7" />
-        </svg>
-      </span>
       <div className="hidden sm:contents">
       <span className="pointer-events-none absolute inset-x-0 top-0 h-1.5" style={{ background: t.bg }} />
       <div className="flex items-center justify-between gap-3">
@@ -87,6 +71,23 @@ function TileCard({ t }: { t: Tile }) {
         Entrar <span aria-hidden>→</span>
       </span>
       </div>
+    </Link>
+  );
+}
+
+/** Móvil: una tarjeta de la fila que se desliza (icono grande, nombre y cómo vas). */
+function MiniTile({ t }: { t: Tile }) {
+  return (
+    <Link href={t.href} data-tour-spot={`obj-${t.n}`} className={`${FILA_ITEM} flex w-[44%] flex-col rounded-[22px] bg-white p-4 ring-1 ring-black/[.07]`}>
+      <span className="grid h-14 w-14 place-items-center rounded-[18px] text-[28px]" style={{ background: t.bg }} aria-hidden>
+        {t.icon}
+      </span>
+      <span className="mt-3 block text-[18px] font-bold leading-tight" style={{ color: INK }}>
+        {t.title}
+      </span>
+      <span className={`mt-1 block text-[16px] leading-snug ${t.hot ? "font-bold" : ""}`} style={{ color: t.hot ? t.bar : INK2 }}>
+        {t.hot ?? t.corto}
+      </span>
     </Link>
   );
 }
@@ -228,13 +229,35 @@ export default async function ObjetivosPage() {
       </Card>
       </div>
 
-      <div className="mt-8 grid gap-5 max-sm:mt-5 max-sm:gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Móvil: dos filas que se deslizan de lado, como en las apps de cine */}
+      <div className="mt-7 space-y-6 sm:hidden">
+        {(
+          [
+            ["Cada día", ["02", "03", "04"]],
+            ["Tu camino", ["01", "05", "06", "07", "08"]],
+          ] as const
+        ).map(([title, ns]) => (
+          <section key={title}>
+            <h2 className="text-[23px] font-bold tracking-[-0.02em]" style={{ color: INK }}>
+              {title}
+            </h2>
+            <div className={`mt-3 ${FILA}`}>
+              {ns.map((n) => {
+                const t = tiles.find((x) => x.n === n)!;
+                return <MiniTile key={n} t={t} />;
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <div className="mt-8 grid gap-5 max-sm:hidden sm:grid-cols-2 lg:grid-cols-3">
         {tiles.map((t) => (
           <TileCard key={t.n} t={t} />
         ))}
       </div>
 
-      <p className="mt-10 text-center text-[14px] max-sm:mt-4" style={{ color: MUTE }}>
+      <p className="mt-10 text-center text-[14px] max-sm:mt-6" style={{ color: MUTE }}>
         <span className="max-sm:hidden">¿Dudas con las reglas? </span>
         <Link href="/juego/como" className="max-sm:inline-flex max-sm:min-h-12 max-sm:items-center max-sm:text-[18px] font-semibold underline underline-offset-4" style={{ color: BLUE }}>
           Cómo se juega

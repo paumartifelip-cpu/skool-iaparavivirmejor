@@ -80,9 +80,10 @@ export default function CourseConsole({
     <div className="game-light">
       {/* Las portadas, ya descargadas antes de llegar a ellas (si no, al bajar salen en blanco un segundo) */}
       <WarmImages urls={courses.map((c) => c.cover)} />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 max-sm:mb-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 max-sm:mb-0">
         <div>
-          <h1 className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[40px]">Cursos</h1>
+          {/* En el móvil ya lo dice la cabecera */}
+          <h1 className="text-[32px] font-semibold tracking-[-0.03em] max-sm:sr-only sm:text-[40px]">Cursos</h1>
           <p className="mt-1 text-[15px] text-mute max-sm:hidden">
             {finished} de {courses.length} terminados · cada curso terminado te da su cromo
           </p>
@@ -230,7 +231,7 @@ function Showcase({ c }: { c: Item }) {
     <section className="relative isolate min-h-[440px] overflow-hidden rounded-[32px] [transform:translateZ(0)]">
       {c.cover && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={c.id} src={c.cover} alt="" className="album-bg absolute -inset-16 h-[calc(100%+8rem)] w-[calc(100%+8rem)] max-w-none object-cover" style={{ filter: "blur(40px) saturate(1.4)" }} />
+        <img loading="lazy" decoding="async" key={c.id} src={c.cover} alt="" className="album-bg absolute -inset-16 h-[calc(100%+8rem)] w-[calc(100%+8rem)] max-w-none object-cover" style={{ filter: "blur(40px) saturate(1.4)" }} />
       )}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,.96)_0%,rgba(255,255,255,.82)_45%,rgba(255,255,255,.45)_100%)]" />
       <div className="relative grid min-h-[440px] items-center gap-8 p-8 sm:p-12 lg:grid-cols-[1fr_minmax(0,500px)]">
@@ -270,7 +271,7 @@ function Showcase({ c }: { c: Item }) {
               <span className="flex items-center gap-3 rounded-full bg-white/80 py-1.5 pl-1.5 pr-4 text-[14px] ring-1 ring-black/10">
                 {c.card_image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={c.card_image}
                     alt=""
                     className="h-10 w-10 rounded-full object-cover"

@@ -171,7 +171,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
       </form>
 
       <div>
-        <Plegable icon="🔑" title="Cambiar contraseña">
+        <Plegable title="Cambiar contraseña">
           <PasswordForm />
         </Plegable>
       </div>

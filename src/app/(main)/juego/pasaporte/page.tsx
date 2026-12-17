@@ -111,7 +111,7 @@ export default async function PasaportePage() {
 
         {/* Cómo se sube */}
         <section className="max-sm:order-last">
-          <Plegable icon="⭐" title="Cómo se ganan Paúntos">
+          <Plegable plain title="Cómo se ganan Paúntos">
           <h2 className="text-[30px] font-black tracking-[-0.03em] max-sm:hidden">Cómo se ganan Paúntos</h2>
           <div className="mt-5 grid grid-cols-2 gap-4 max-sm:mt-0 max-sm:grid-cols-1 max-sm:gap-2 lg:grid-cols-3">
             {[

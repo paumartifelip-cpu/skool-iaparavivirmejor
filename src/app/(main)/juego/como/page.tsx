@@ -120,34 +120,13 @@ const TOC: [string, string][] = [
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 rounded-[26px] bg-white/[.05] p-6 ring-1 ring-white/10 max-sm:rounded-none max-sm:bg-transparent max-sm:p-0 max-sm:ring-0 sm:p-8">
-      <Plegable id={id} icon={ICON[id]} title={title} dark>
+      <Plegable id={id} title={title} dark plain>
         <h2 className="text-[26px] font-semibold tracking-[-0.02em] max-sm:hidden">{title}</h2>
         <div className="mt-4 space-y-3 text-[16.5px] leading-relaxed text-white/75 max-sm:mt-0 max-sm:px-1 max-sm:pb-4 max-sm:leading-normal max-sm:text-white/85">{children}</div>
       </Plegable>
     </section>
   );
 }
-
-const ICON: Record<string, string> = {
-  resumen: "⭐",
-  equipos: "🤝",
-  partida: "❓",
-  ataques: "⚔️",
-  libres: "🗺️",
-  retos: "🛡️",
-  mapa: "🌍",
-  temporadas: "🏆",
-  monedas: "🪙",
-  tienda: "🛒",
-  sobres: "🎁",
-  personajes: "🃏",
-  habilidades: "✨",
-  pasaporte: "🛂",
-  pasos: "🧭",
-  racha: "🔥",
-  album: "📗",
-  mas: "➕",
-};
 
 /** El juego en 4 pasos muy cortos (solo en el móvil, arriba del todo). */
 const PASOS: [string, string][] = [
@@ -208,23 +187,23 @@ export default async function ComoPage() {
   const firstFrame = Math.min(...Object.values(LEVEL_FRAMES));
 
   return (
-    <div className="space-y-10 max-sm:space-y-2.5">
+    <div className="space-y-10 max-sm:space-y-0">
       <div className="pb-3 sm:hidden">
         <h1 className="text-[28px] font-bold leading-tight tracking-[-0.03em]">Cómo se juega</h1>
-        <ol className="mt-2.5 overflow-hidden rounded-[22px] bg-white/[.07] ring-1 ring-white/12">
-          {PASOS.map(([icon, t], i) => (
-            <li key={t} className={`flex min-h-10 items-center gap-3 px-4 py-1 text-[17px] font-semibold leading-tight ${i ? "border-t border-white/10" : ""}`}>
-              <span className="w-8 shrink-0 text-center text-[24px] leading-none" aria-hidden>
-                {icon}
+        <ol className="mt-4 space-y-1">
+          {PASOS.map(([, t], i) => (
+            <li key={t} className="flex min-h-11 items-center gap-3 text-[19px] font-semibold leading-tight">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-[17px] font-bold tabular-nums" aria-hidden>
+                {i + 1}
               </span>
-              {i + 1}. {t}
+              {t}
             </li>
           ))}
         </ol>
-        <Link href="/juego" className="vm-white mt-3 flex min-h-14 items-center justify-center rounded-full px-5 text-[17px] font-bold">
+        <Link href="/juego" className="vm-white mt-5 flex min-h-14 items-center justify-center rounded-full px-5 text-[17px] font-bold">
           Jugar ahora
         </Link>
-        <h2 className="mt-7 text-[20px] font-bold">Todas las reglas</h2>
+        <h2 className="mt-9 text-[23px] font-bold">Todas las reglas</h2>
       </div>
       <div className="max-sm:hidden">
         <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/45">Cómo se juega</p>

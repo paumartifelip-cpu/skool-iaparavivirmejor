@@ -28,8 +28,9 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
   );
 
   return (
-    <div className="game-light mx-auto max-w-[760px] space-y-5 max-sm:space-y-4">
-      <h1 className="text-[30px] font-bold tracking-[-0.03em] sm:text-[34px]">Comunidad</h1>
+    <div className="game-light mx-auto max-w-[760px] space-y-5 max-sm:space-y-2.5">
+      {/* En el móvil ya lo dice la cabecera */}
+      <h1 className="text-[30px] font-bold tracking-[-0.03em] max-sm:sr-only sm:text-[34px]">Comunidad</h1>
 
       <PostComposer user={user} categories={categories} isAdmin={isAdmin} />
 
@@ -40,7 +41,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
           {posts.slice(0, FIRST).map(card)}
           {posts.length > FIRST && (
             <VerMas label="Ver más publicaciones">
-              <div className={`space-y-5 max-sm:space-y-4 ${paged ? "sm:mb-5" : ""}`}>{posts.slice(FIRST).map(card)}</div>
+              <div className={`space-y-5 max-sm:space-y-2.5 ${paged ? "sm:mb-5" : ""}`}>{posts.slice(FIRST).map(card)}</div>
             </VerMas>
           )}
         </>

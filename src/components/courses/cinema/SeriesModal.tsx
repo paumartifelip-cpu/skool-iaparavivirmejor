@@ -35,28 +35,28 @@ export default function SeriesModal({
 
   return (
     <SeriesModalShell closeHref="/classroom">
-      <div className="mx-auto max-w-[880px] overflow-hidden rounded-lg bg-[#181818] text-white shadow-2xl">
+      <div className="mx-auto max-w-[880px] overflow-hidden rounded-lg bg-[#181818] text-white shadow-2xl max-sm:min-h-full max-sm:rounded-none max-sm:shadow-none">
         {/* Portada */}
         <div className="relative">
-          <Cover src={course.cover} title={course.title} size="none" className="aspect-[1.87] w-full" />
+          <Cover src={course.cover} title={course.title} size="none" className="aspect-[1.87] w-full max-sm:aspect-[4/3.6]" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#181818] via-[#181818]/10 to-transparent" />
           <Link
             href="/classroom"
             scroll={false}
             aria-label="Cerrar"
-            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-[#181818] text-2xl leading-none hover:bg-[#2a2a2a]"
+            className="absolute right-4 top-4 grid h-10 w-10 max-sm:right-3 max-sm:top-3 max-sm:h-12 max-sm:w-12 place-items-center rounded-full bg-[#181818] text-2xl leading-none hover:bg-[#2a2a2a]"
           >
             ×
           </Link>
-          <div className="absolute inset-x-0 bottom-0 px-6 pb-6 md:px-12 md:pb-10">
+          <div className="absolute inset-x-0 bottom-0 px-6 pb-6 max-sm:px-4 max-sm:pb-4 md:px-12 md:pb-10">
             <h1 className="mb-4 line-clamp-2 text-3xl font-black uppercase leading-[0.95] tracking-wide drop-shadow-lg md:text-5xl">{course.title}</h1>
             <div className="flex flex-wrap items-center gap-3">
             {locked ? (
-              <span className="inline-flex items-center gap-2 rounded-md bg-white/20 px-6 py-2.5 text-[17px] font-bold backdrop-blur">
+              <span className="inline-flex items-center gap-2 rounded-md bg-white/20 px-6 py-2.5 text-[17px] font-bold backdrop-blur max-sm:backdrop-blur-none">
                 🔒 {lockLabel(course)}
               </span>
             ) : (
-              <Link href={playHref} className="inline-flex items-center gap-2 rounded-md bg-white px-7 py-2.5 text-[17px] font-bold text-black hover:bg-white/80">
+              <Link href={playHref} className="inline-flex items-center gap-2 rounded-md bg-white px-7 py-2.5 text-[17px] font-bold text-black hover:bg-white/80 max-sm:min-h-[52px] max-sm:flex-1 max-sm:justify-center max-sm:rounded-[12px] max-sm:px-4">
                 <span aria-hidden>▶</span> {started ? "Siguiente episodio" : pct === 100 ? "Volver a ver" : "Empezar"}
               </Link>
             )}
@@ -73,7 +73,7 @@ export default function SeriesModal({
                 <span>
                   {seasons.length} {seasons.length === 1 ? "temporada" : "temporadas"}
                 </span>
-                <span className="rounded border border-white/40 px-1.5 text-[12px]">HD</span>
+                <span className="rounded border border-white/40 px-1.5 text-[12px] max-sm:hidden">HD</span>
                 {course.newLessons > 0 && <span className="rounded bg-[#e11d48] px-1.5 py-0.5 text-[12px] font-bold text-white">Episodios nuevos</span>}
                 {course.access === "level" && (
                   <span className="rounded bg-[#f97316] px-1.5 py-0.5 text-[12px] font-bold text-white">{levelName(course.min_level)}+</span>
@@ -113,9 +113,10 @@ export default function SeriesModal({
                   </p>
                 )
               )}
-              {course.description && <p className="mt-4 text-[17px] leading-relaxed">{course.description}</p>}
+              {course.description && <p className="mt-4 text-[17px] leading-relaxed max-sm:line-clamp-4">{course.description}</p>}
             </div>
-            <div className="space-y-3 text-[14px] leading-snug">
+            {/* Ficha técnica: en el móvil sobra (ya se ve arriba) */}
+            <div className="space-y-3 text-[14px] leading-snug max-sm:hidden">
               <p>
                 <span className="text-white/50">Profe: </span>Pau
               </p>
@@ -153,8 +154,8 @@ export default function SeriesModal({
                       const thumb = videoThumb(l.video_url) ?? firstThumb(l.content) ?? course.cover;
                       const isNext = l.id === course.nextLesson;
                       const row = (
-                        <div className={`flex items-center gap-4 rounded-md px-3 py-5 transition md:gap-6 md:px-5 ${isNext ? "bg-white/10" : "hover:bg-white/5"}`}>
-                          <span className="w-6 shrink-0 text-center text-2xl text-white/70">{i + 1}</span>
+                        <div className={`flex items-center gap-4 rounded-md px-3 py-5 transition max-sm:gap-3 max-sm:px-1 max-sm:py-3.5 md:gap-6 md:px-5 ${isNext ? "bg-white/10" : "hover:bg-white/5"}`}>
+                          <span className="w-6 shrink-0 text-center text-2xl text-white/70 max-sm:hidden">{i + 1}</span>
                           <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded bg-[#2a2a2a] md:w-36">
                             <Cover src={thumb} title={l.title} size="none" loading="lazy" className="h-full w-full" />
                             {!locked && (
@@ -169,7 +170,7 @@ export default function SeriesModal({
                                 {done ? "✓ Visto" : isNext ? "Te toca" : !l.published ? "Oculto" : ""}
                               </span>
                             </div>
-                            {l.content && <p className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-white/70">{excerpt(l.content, 200)}</p>}
+                            {l.content && <p className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-white/70 max-sm:hidden">{excerpt(l.content, 200)}</p>}
                           </div>
                         </div>
                       );
@@ -211,7 +212,7 @@ export default function SeriesModal({
                     </div>
                     <div className="p-4">
                       <h3 className="line-clamp-2 font-bold leading-snug">{s.title}</h3>
-                      {s.description && <p className="mt-2 line-clamp-3 text-[14px] leading-relaxed text-white/70">{s.description}</p>}
+                      {s.description && <p className="mt-2 line-clamp-3 text-[14px] leading-relaxed text-white/70 max-sm:hidden">{s.description}</p>}
                     </div>
                   </Link>
                 ))}

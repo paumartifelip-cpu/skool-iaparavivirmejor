@@ -15,6 +15,8 @@ export default async function MapPage() {
   return (
     <div className="space-y-4">
       <MembersSwitch on="map" />
+      {/* En el móvil el título sobra: ya lo dice la pestaña «Mapa» */}
+      <div className="max-sm:[&_h1]:sr-only">
       <PageTitle eyebrow="Miembros" title="Mapa de la comunidad">
         <div className="flex items-center gap-3 max-sm:w-full">
           <span className="text-[15px] text-mute max-sm:hidden">
@@ -25,8 +27,9 @@ export default async function MapPage() {
           </Link>
         </div>
       </PageTitle>
+      </div>
       {/* En el móvil el mapa cabe en la pantalla, sin bajar */}
-      <div className="max-sm:[&>div]:!h-[max(240px,calc(100dvh-390px))]">
+      <div className="max-sm:[&>div]:!h-[max(240px,calc(100dvh-340px))]">
         <MapClient pins={pins} />
       </div>
       <p className="text-xs text-mute max-sm:hidden">Solo se muestra la ubicación aproximada que cada miembro elige en su perfil.</p>

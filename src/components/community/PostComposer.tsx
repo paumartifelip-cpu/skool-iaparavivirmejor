@@ -63,9 +63,9 @@ export default function PostComposer({
       {!post && user && (
         <button
           onClick={() => setOpen(true)}
-          className="group flex w-full items-center gap-4 rounded-[26px] bg-white/85 px-4 py-3.5 text-left max-sm:min-h-[60px] max-sm:justify-center max-sm:rounded-full max-sm:bg-[#0071e3] max-sm:py-2 shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] ring-1 ring-black/[.04] backdrop-blur-xl transition hover:shadow-[0_18px_40px_rgba(0,0,0,.09)]"
+          className="group flex w-full items-center gap-4 rounded-[26px] bg-white/85 px-4 py-3.5 text-left max-sm:min-h-[60px] max-sm:justify-center max-sm:rounded-full max-sm:bg-[#0071e3] max-sm:py-2 shadow-[0_1px_2px_rgba(0,0,0,.04),0_10px_30px_rgba(0,0,0,.05)] ring-1 ring-black/[.04] backdrop-blur-xl max-sm:backdrop-blur-none transition hover:shadow-[0_18px_40px_rgba(0,0,0,.09)]"
         >
-          <span className="text-[18px] font-semibold text-white sm:hidden">✍️ Escribe o pregunta algo</span>
+          <span className="text-[18px] font-semibold text-white sm:hidden">Escribe o pregunta algo</span>
           {user.avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={user.avatar} alt="" className="h-11 w-11 rounded-full object-cover max-sm:hidden" />

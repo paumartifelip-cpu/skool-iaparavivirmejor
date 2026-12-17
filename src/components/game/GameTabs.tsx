@@ -79,18 +79,20 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
   const battle = /^\/juego\/(ataque|defender)\//.test(path);
   return (
     <header className={`${battle ? "max-sm:hidden" : ""} mb-6 max-sm:mb-3 flex flex-wrap items-center justify-between gap-4 max-sm:gap-2.5`}>
-      <nav data-tour-spot="juego-menu" className="flex max-w-full items-center gap-1 max-sm:w-full overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10" aria-label="Juego">
+      <nav data-tour-spot="juego-menu" className="flex max-w-full items-center gap-1 max-sm:w-full max-sm:gap-6 max-sm:rounded-none max-sm:bg-transparent max-sm:p-0 max-sm:ring-0 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10 [scrollbar-width:none]" aria-label="Juego">
         {TABS.map((t) => (
           <Link
             key={t.id}
             href={t.href}
             data-tour-sub={t.href}
-            className={`relative flex items-center rounded-full px-4 py-2 text-[15px] font-medium transition max-sm:min-h-12 max-sm:flex-auto max-sm:justify-center max-sm:px-2 sm:px-5 ${current === t.id ? "vm-white" : "text-white/70 hover:text-white"}`}
+            aria-current={current === t.id ? "page" : undefined}
+            // En el móvil, pestañas de texto grandes (la abierta en blanco, las otras apagadas), sin cajas
+            className={`relative flex items-center rounded-full px-4 py-2 text-[15px] font-medium transition max-sm:min-h-12 max-sm:px-0 max-sm:!text-[22px] max-sm:font-bold max-sm:tracking-[-0.02em] sm:px-5 ${current === t.id ? "vm-white max-sm:!bg-transparent max-sm:!text-white" : "text-white/70 hover:text-white max-sm:text-white/40"}`}
           >
             {t.id === "equipo" ? (
               <span>
-                <span className="max-[359px]:hidden">Mis personajes</span>
-                <span className="hidden max-[359px]:inline">Personajes</span>
+                <span className="max-sm:hidden">Mis personajes</span>
+                <span className="sm:hidden">Personajes</span>
               </span>
             ) : (
               t.name
@@ -99,9 +101,9 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         ))}
       </nav>
       {claimable && <span className="sr-only">Tienes un premio de objetivo por reclamar</span>}
-      <div data-tour-spot="juego-datos" className="flex flex-wrap items-center gap-2 text-[15px] max-sm:w-full max-sm:flex-nowrap max-sm:justify-between max-sm:gap-1.5 sm:gap-3">
+      <div data-tour-spot="juego-datos" className="flex flex-wrap items-center gap-2 text-[15px] max-sm:-mt-1 max-sm:w-full max-sm:flex-nowrap max-sm:justify-start max-sm:gap-1 sm:gap-3">
         {team && (
-          <span className="flex items-center gap-2 rounded-full bg-white/[.06] px-4 py-2 max-sm:min-h-12 max-sm:px-3 ring-1 ring-white/10">
+          <span className="flex items-center gap-2 rounded-full bg-white/[.06] px-4 py-2 max-sm:min-h-12 max-sm:px-3 ring-1 ring-white/10 max-sm:bg-transparent max-sm:ring-0 max-sm:!text-[18px] max-sm:font-semibold">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: TEAMS[team].color, boxShadow: `0 0 12px ${TEAMS[team].color}` }} />
             <span className="max-sm:hidden">Equipo</span>
             <span className="max-[379px]:sr-only">{TEAMS[team].name}</span>
@@ -111,7 +113,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         <Link
           href="/juego/objetivos/racha"
           title={streak ? `Racha de ${streak} ${streak === 1 ? "día" : "días"} seguidos` : "Haz una lección o juega cada día para empezar una racha"}
-          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-12 max-sm:px-2.5 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10"
+          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-12 max-sm:px-2.5 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10 max-sm:bg-transparent max-sm:ring-0 max-sm:!text-[18px] max-sm:font-semibold"
         >
           <span className={streak ? "" : "grayscale"} aria-hidden>🔥</span> {streak}
           <span className="sr-only">días de racha</span>
@@ -119,7 +121,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         <Link
           href="/juego/pasaporte"
           title="Tus Paúntos: suben con cada lección, partida y día que entras"
-          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-12 max-sm:px-2.5 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10"
+          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-12 max-sm:px-2.5 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10 max-sm:bg-transparent max-sm:ring-0 max-sm:!text-[18px] max-sm:font-semibold"
         >
           <span aria-hidden>⭐</span> {xp.toLocaleString("es-ES")}
           <span className="text-white/60 max-sm:sr-only">Paúntos</span>
@@ -127,7 +129,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
         <Link
           href="/juego/tienda"
           title="Tus monedas: gástalas en la tienda"
-          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-12 max-sm:px-2.5 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10"
+          className="flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-2 max-sm:min-h-12 max-sm:px-2.5 tabular-nums sm:px-4 ring-1 ring-white/10 hover:bg-white/10 max-sm:bg-transparent max-sm:ring-0 max-sm:!text-[18px] max-sm:font-semibold"
         >
           <Coin size={16} /> {coins.toLocaleString("es-ES")}
           <span className="sr-only">monedas</span>

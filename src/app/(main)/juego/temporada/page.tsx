@@ -61,11 +61,11 @@ export default async function TemporadaPage() {
         </Link>
       </div>
       <BlockTitle>Cómo van los equipos</BlockTitle>
-      <div className="grid gap-3 max-sm:gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 max-sm:gap-0 max-sm:divide-y max-sm:divide-black/[.08] sm:grid-cols-2 lg:grid-cols-4">
         {standings.map((s, i) => {
           const t = TEAMS[s.team];
           return (
-            <Card key={s.team} className="p-5 max-sm:flex max-sm:min-h-[60px] max-sm:items-center max-sm:gap-3 max-sm:rounded-[18px] max-sm:px-4 max-sm:py-2.5" tone={me?.team === s.team ? t.soft : undefined}>
+            <Card key={s.team} className="p-5 max-sm:flex max-sm:min-h-[60px] max-sm:items-center max-sm:gap-3 max-sm:rounded-none max-sm:!bg-transparent max-sm:px-1 max-sm:py-2.5 max-sm:shadow-none max-sm:ring-0" tone={me?.team === s.team ? t.soft : undefined}>
               <p className="text-[13px] font-bold uppercase tracking-[.14em] max-sm:shrink-0 max-sm:!text-[18px] max-sm:normal-case max-sm:tracking-normal" style={{ color: MUTE }}>
                 {PLACE[i]}<span className="max-sm:hidden"> puesto{me?.team === s.team ? " · tu equipo" : ""}</span>
               </p>
@@ -87,7 +87,7 @@ export default async function TemporadaPage() {
         El premio es para cada persona que haya jugado al menos una partida en ese equipo durante la temporada.
       </p>
       <div className="mt-5 sm:hidden">
-        <Plegable icon="🎁" title="Qué gana cada equipo">
+        <Plegable plain title="Qué gana cada equipo">
           <Card className="overflow-hidden">
             {SEASON_PRIZES.map((p, i) => (
               <p key={p.label} className="px-4 py-3 text-[15px] leading-snug" style={{ color: INK2, borderTop: i ? `1px solid ${LINE}` : undefined }}>
@@ -102,7 +102,7 @@ export default async function TemporadaPage() {
       </div>
 
       <div className="mt-10 max-sm:mt-2.5">
-      <Plegable icon="🌟" title="Personajes exclusivos" note="Tres premios para los mejores">
+      <Plegable plain title="Personajes exclusivos" note="Tres premios para los mejores">
       <div className="max-sm:hidden">
         <BlockTitle>Premios individuales: personajes exclusivos</BlockTitle>
       </div>
@@ -142,7 +142,7 @@ export default async function TemporadaPage() {
       </div>
 
       <div className="mt-10 max-sm:mt-2.5">
-      <Plegable icon="🏁" title="Qué pasa al acabar">
+      <Plegable plain title="Qué pasa al acabar">
       <div className="max-sm:hidden">
         <BlockTitle>Qué pasa al acabar</BlockTitle>
       </div>
@@ -160,7 +160,7 @@ export default async function TemporadaPage() {
       </div>
 
       <div className="mt-10 max-sm:mt-2.5">
-      <Plegable icon="🏆" title="Salón de la fama">
+      <Plegable plain title="Salón de la fama">
       <div className="max-sm:hidden">
         <BlockTitle>Salón de la fama</BlockTitle>
       </div>

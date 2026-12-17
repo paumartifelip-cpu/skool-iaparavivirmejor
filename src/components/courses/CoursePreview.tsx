@@ -110,7 +110,7 @@ export default function CoursePreview({ c, onClose }: { c: Item; onClose: () => 
               <span className="ml-auto flex items-center gap-3 rounded-full bg-black/[.03] py-1.5 pl-1.5 pr-4 text-[14px] ring-1 ring-black/10">
                 {c.card_image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={c.card_image}
                     alt=""
                     className="h-10 w-10 rounded-full object-cover"

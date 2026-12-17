@@ -51,7 +51,7 @@ export default async function CofrePage() {
       )}
 
       <section className="mt-12 max-sm:mt-4">
-        <Plegable icon="🎲" title="Qué puede salir">
+        <Plegable plain title="Qué puede salir">
         <div className="max-sm:hidden"><BlockTitle>Qué puede salir</BlockTitle></div>
         <Card className="overflow-hidden">
           {CHEST_PRIZES.map((p, i) => (
