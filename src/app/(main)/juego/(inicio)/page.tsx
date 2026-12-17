@@ -4,13 +4,13 @@ import { SEASON_START, seasonOf, seasonRange } from "@/lib/game/vm-rules";
 import GameStage from "@/components/vm/GameStage";
 import VmHome from "@/components/vm/VmHome";
 import VmDuo from "@/components/vm/VmDuo";
+import VmNews from "@/components/vm/VmNews";
 import VmOverlays from "@/components/vm/VmOverlays";
 import { streakOf } from "@/lib/rewards/achievements";
 import { requireUser } from "@/lib/auth/auth";
 import { balanceOf, serverTime } from "@/lib/rewards/coins";
 import { xpOf } from "@/lib/game/game-rank";
 import { db } from "@/lib/core/db";
-import { timeAgo } from "@/lib/community/social";
 import {
   almostThere,
   approvedCount,
@@ -38,7 +38,6 @@ import { flag } from "@/lib/game/world-rules";
 import NextGoal from "@/components/game/NextGoal";
 import { GOALS } from "@/lib/game/game-path";
 import { nextGoal } from "@/lib/game/objectives";
-import { EmojiIcon } from "@/components/ui/EmojiText";
 
 export const metadata = { title: "La vuelta al mundo" };
 
@@ -103,7 +102,6 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
   const vista = team && powers.vista ? weakest(team, powers.vista.value, view.countries) : [];
   const streak = streakInfo?.current ?? 0;
 
-  const ago = (at: string) => timeAgo(at);
   // La temporada del mapa: los días que le quedan (o los que faltan para la primera)
   const today = new Date().toISOString().slice(0, 10);
   const season = seasonOf(today);
@@ -156,69 +154,14 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
   );
 
   const panel = (
-    <div className="space-y-6">
-      {vista.length > 0 && (
-        <section>
-          <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-white/55">Los enemigos más débiles</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {vista.map((v) => (
-              <span key={v.id} className="rounded-full bg-white/[.06] px-3 py-1.5 text-[14px] ring-1 ring-white/10">
-                {flag(v.id)} {v.name} · cae con {v.defense === 1 ? "1 victoria" : `${v.defense} victorias`}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
-      <ul className="space-y-3 text-[15px]">
-        {notices.map((n, i) => (
-          <li key={`n${i}`}>
-            {n.href ? (
-              <Link href={n.href} className="hover:underline">
-                <EmojiIcon emoji={n.emoji} size={20} className="-my-1 mr-1.5 align-middle" />{n.title}
-              </Link>
-            ) : (
-              <span>
-                <EmojiIcon emoji={n.emoji} size={20} className="-my-1 mr-1.5 align-middle" />{n.title}
-              </span>
-            )}
-            <span className="ml-2 text-white/40">{ago(n.created_at)}</span>
-          </li>
-        ))}
-        {news.map((n, i) => (
-          <li key={i} className="text-white/75">
-            <span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: TEAMS[n.team]?.color ?? "#fff" }} />
-            {n.kind === "leyenda" ? <Bola name="o-sobre-oro" size={20} className="-my-1 mr-1.5 align-middle" /> : n.kind === "defensa" ? <Bola name="o-escudo" size={20} className="-my-1 mr-1.5 align-middle" /> : n.kind === "robo" ? <Bola name="o-ataque" size={20} className="-my-1 mr-1.5 align-middle" /> : null}
-            {n.kind === "leyenda"
-              ? `${n.user_name ?? "Alguien"} ha sacado un Oro`
-              : n.kind === "defensa"
-                ? `${n.user_name ?? "Alguien"} ha defendido ${countryName(n.country)}`
-                : n.kind === "robo"
-                  ? `El equipo ${TEAMS[n.team].name.toLowerCase()} ha robado ${countryName(n.country)}${n.from_team ? ` al ${TEAMS[n.from_team].name.toLowerCase()}` : ""}`
-                  : `El equipo ${TEAMS[n.team].name.toLowerCase()} ha conquistado ${countryName(n.country)}`}
-            <span className="ml-2 text-white/40">{ago(n.at)}</span>
-          </li>
-        ))}
-        {waiting.map((w) => (
-          <li key={w.id}>
-            <Link href={`/juego/ataque/${w.id}`} className="text-white/75 hover:underline">
-              Tu reto en {flag(w.country)} {countryName(w.country)}: quedan {w.hours} h
-            </Link>
-          </li>
-        ))}
-        {recent
-          .filter((r) => r.status === "terminado")
-          .slice(0, 3)
-          .map((r) => (
-            <li key={r.id}>
-              <Link href={`/juego/ataque/${r.id}`} className="text-white/60 hover:underline">
-                {r.won ? <Bola name="o-trofeo" size={20} className="-my-1 align-middle" /> : "·"} {flag(r.country)} {r.countryName}: {r.won ? "ganaste" : "perdiste"}
-              </Link>
-            </li>
-          ))}
-        {!notices.length && !news.length && !waiting.length && !recent.length && <li className="text-white/50">Aún no ha pasado nada. ¡Sé el primero en conquistar un país!</li>}
-      </ul>
-      {duo && <VmDuo state={duo} mates={mates.filter((m) => m.id !== user.id).map((m) => ({ id: m.id, name: m.name }))} />}
-    </div>
+    <VmNews
+      vista={vista}
+      notices={notices}
+      news={news}
+      waiting={waiting}
+      recent={recent}
+      duo={duo && <VmDuo state={duo} mates={mates.filter((m) => m.id !== user.id).map((m) => ({ id: m.id, name: m.name }))} />}
+    />
   );
 
   // Lo urgente va en una franja fina encima del mapa; lo demás, dentro del mapa.

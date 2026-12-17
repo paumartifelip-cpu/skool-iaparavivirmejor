@@ -28,10 +28,11 @@ export default function VmAdminMove({ userId, team }: { userId: string; team: Te
           }
         });
       }}
-      className="rounded-full bg-white/10 px-3 py-1 text-[13px]"
+      className="rounded-full bg-[#eef4fb] px-3 py-1.5 text-[15px] font-semibold text-[#14161f] ring-1 ring-black/10"
+      aria-label="Cambiar de equipo"
     >
       {TEAM_IDS.map((t) => (
-        <option key={t} value={t} className="text-black">
+        <option key={t} value={t}>
           {TEAMS[t].name}
         </option>
       ))}

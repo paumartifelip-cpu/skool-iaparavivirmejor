@@ -326,7 +326,9 @@ export default function VmHome({
       }
     >
                 <div className="flex items-center justify-between">
-                  <p className="font-semibold max-sm:text-[22px] max-sm:font-normal sm:text-[13px] sm:uppercase sm:tracking-[.2em] sm:text-white/55">Lo último</p>
+                  <p className="flex items-center gap-2.5 text-[24px] font-bold tracking-[-0.01em]">
+                    <Bola name="b-jugar" size={40} /> Lo último
+                  </p>
                   <button type="button" onClick={() => setOpen(false)} className="grid h-8 w-8 max-sm:h-12 max-sm:w-12 max-sm:text-[22px] place-items-center rounded-full bg-white/10 text-white/70 hover:bg-white/20" aria-label="Cerrar">
                     ×
                   </button>

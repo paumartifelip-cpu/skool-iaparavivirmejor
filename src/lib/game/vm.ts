@@ -1462,6 +1462,7 @@ export async function attackSummary(a: AttackRow) {
     effect: a.effect,
     deadline: a.deadline,
     total: (JSON.parse(a.questions) as string[]).length,
+    at: a.finished_at ?? a.created_at,
   };
 }
 export type AttackSummary = Awaited<ReturnType<typeof attackSummary>>;
