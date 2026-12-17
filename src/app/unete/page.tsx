@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import ConsoleBackdrop from "@/components/about/ConsoleBackdrop";
+import LightEntry from "@/components/about/LightEntry";
+import { planPrices } from "@/lib/billing/stripe";
 import VideoPlayer from "@/components/courses/VideoPlayer";
 import { getCurrentUser } from "@/lib/auth/auth";
-import { communityStats } from "@/lib/community/social";
 import { getCommunity } from "@/lib/courses/queries";
 import { toEmbed } from "@/lib/courses/video";
-import { getOwnerName } from "@/lib/rewards/cards";
 import { excerpt } from "@/lib/core/text";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,89 +18,65 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Portada para quien no ha entrado: como la pantalla de inicio de una consola (lo que se edita en Ajustes de la comunidad › Portada pública). */
 export default async function JoinPage() {
   if (await getCurrentUser()) redirect("/inicio");
-  const [c, s, owner] = await Promise.all([getCommunity(), communityStats(), getOwnerName()]);
+  const [c, prices] = await Promise.all([getCommunity(), planPrices().catch(() => [])]);
+  const monthly = prices.find((p) => p.plan === "mensual");
+  // El precio de Stripe, como en «Hazte alumno» (si Stripe no contesta, el de siempre)
+  const cur = monthly?.currency.toLowerCase();
+  const n = monthly ? monthly.amount / 100 : 59;
+  const desde = !monthly || cur === "usd" ? `$${n}` : cur === "eur" ? `${n} €` : `${n} ${cur!.toUpperCase()}`;
   const media = c.about_media;
   const isImage = !!media && /\.(png|jpe?g|webp|gif|avif)$/i.test(media);
   const isVideo = !!media && !isImage && !!toEmbed(media);
 
+  const ENTRAR = (
+    <Link href="/login" className="hidden min-h-11 items-center rounded-full bg-white/85 px-4 text-[14px] font-semibold shadow-[0_6px_20px_-8px_rgba(0,0,0,.25)] backdrop-blur-md hover:bg-white sm:inline-flex">
+      Ya soy alumno · Entrar
+    </Link>
+  );
   return (
-    <ConsoleBackdrop
-      name={c.name}
-      cover="full"
-      right={
-        <Link href="/login" className="hidden rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/15 backdrop-blur hover:bg-white/15 sm:block">
-          Ya soy alumno · Entrar
+    <LightEntry name={c.name} right={ENTRAR}>
+      <h1 className="text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">{c.name}</h1>
+      {c.description && <p className="mt-2 text-[17px] leading-snug text-[#4a5163] sm:text-[19px]">{c.description}</p>}
+      {/* La pregunta de entrada, clara: ¿ya eres alumno o todavía no? Se distinguen por la luz (negro / blanco), no solo por el color */}
+      <p className="mt-6 text-[15px] font-semibold text-[#6b7080]">¿Ya eres alumno de la escuela?</p>
+      <div className="mt-2.5 grid gap-2.5">
+        <Link href="/login" autoFocus className="group flex items-center gap-3.5 rounded-[22px] bg-[#14161f] px-4 py-4 text-white hover:bg-black">
+          <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15 text-[20px]">✓</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[18px] font-bold leading-tight">Sí, ya soy alumno</span>
+            <span className="mt-0.5 block text-[14px] text-white/65">Entra con tu email</span>
+          </span>
+          <span aria-hidden className="text-[22px] text-white/50 transition group-hover:translate-x-0.5">›</span>
         </Link>
-      }
-    >
-      <section className="mx-auto flex w-full max-w-[1200px] flex-1 items-end px-6 pb-12 pt-[18vh] max-sm:items-center max-sm:px-4 max-sm:pb-4 max-sm:pt-0 sm:px-10 md:items-center md:pt-10">
-        <div className="max-w-[680px] max-sm:w-full">
-          <p className="text-[13px] font-medium uppercase tracking-[.22em] text-white/55 max-sm:hidden">
-            {/* El número de alumnos solo se enseña cuando ya es grande (con pocos, resta en vez de sumar) */}
-            Escuela privada{s.members >= 50 ? ` · ${s.members} alumnos` : ""}
-          </p>
-          <h1 className="mt-4 max-sm:mt-0 max-sm:text-[30px] max-sm:leading-[1.05] text-[44px] font-semibold leading-[1] tracking-[-0.04em] [text-shadow:0_4px_30px_rgba(0,0,0,.5)] sm:text-[68px]">
-            {c.name}
-          </h1>
-          {c.description && <p className="mt-5 max-sm:mt-3 text-[19px] leading-snug text-white/80 sm:text-[21px]">{c.description}</p>}
-          {/* La pregunta de entrada, clara: ¿ya eres alumno o todavía no? */}
-          <p className="mt-9 max-sm:mt-5 max-sm:text-white text-[15px] font-medium text-white/70">¿Ya eres alumno de la escuela?</p>
-          <div className="mt-3 max-sm:mt-2 grid max-sm:gap-3 gap-5 sm:grid-cols-2">
-            <Link
-              href="/login"
-              autoFocus
-              className="ps-sel ps-big group flex items-center gap-4 rounded-3xl bg-[rgb(255,255,255)] p-5 max-sm:p-4 text-[#0a0d1c] shadow-[0_20px_50px_-20px_rgba(0,0,0,.8)] hover:bg-[rgb(242,242,247)]"
-            >
-              <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#0a72ef] text-[22px] text-white">✓</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[19px] font-semibold leading-tight">Sí, ya soy alumno</span>
-                <span className="mt-0.5 block text-[14px] text-[#3c3c43]/70 max-sm:hidden">Entra con tu email y tu contraseña</span>
-              </span>
-              <span aria-hidden className="text-[22px] text-[#0a72ef] transition group-hover:translate-x-0.5">›</span>
-            </Link>
-            <Link
-              href="/apuntate"
-              className="ps-sel ps-big group flex items-center gap-4 rounded-3xl bg-white/[.09] p-5 max-sm:p-4 text-white ring-1 ring-white/20 backdrop-blur-xl hover:bg-white/[.14]"
-            >
-              <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(160deg,#34c759,#0a8f3c)] text-[24px] font-light">+</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[19px] font-semibold leading-tight">Quiero hacerme alumno</span>
-                <span className="mt-0.5 block text-[14px] text-white/65">Desde $59 al mes · Cancelas cuando quieras</span>
-              </span>
-              <span aria-hidden className="text-[22px] text-white/70 transition group-hover:translate-x-0.5">›</span>
-            </Link>
-          </div>
-          {(c.about_html || isVideo) && (
-            <a href="#mas" className="mt-5 inline-block max-sm:mt-2 max-sm:min-h-12 max-sm:py-3 text-[15px] font-medium text-white/65 hover:text-white">
-              Saber más sobre la escuela ↓
-            </a>
-          )}
-          <div className="mt-8 flex max-sm:hidden flex-wrap gap-2 text-[14px] text-white/70">
-            <span className="rounded-full bg-white/[.07] px-3.5 py-1.5 ring-1 ring-white/10">🔒 Solo para miembros</span>
-            {c.price_text && <span className="rounded-full bg-white/[.07] px-3.5 py-1.5 ring-1 ring-white/10">🏷️ {c.price_text}</span>}
-            <span className="rounded-full bg-white/[.07] px-3.5 py-1.5 ring-1 ring-white/10">👤 Creada por {owner}</span>
-          </div>
-        </div>
-      </section>
+        <Link href="/apuntate" className="group flex items-center gap-3.5 rounded-[22px] bg-white px-4 py-4 ring-1 ring-black/[.08] hover:bg-[#fafafa]">
+          <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ff6a1a] text-[24px] font-light text-white">+</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[18px] font-bold leading-tight">Quiero hacerme alumno</span>
+            <span className="mt-0.5 block text-[14px] text-[#6b7080]">Desde {desde} al mes · sin permanencia</span>
+          </span>
+          <span aria-hidden className="text-[22px] text-[#8e8e93] transition group-hover:translate-x-0.5">›</span>
+        </Link>
+      </div>
+      {(c.about_html || isVideo) && (
+        <a href="#mas" className="mt-4 inline-flex min-h-11 items-center text-[15px] font-semibold text-[#6b7080] hover:text-[#14161f]">
+          Saber más sobre la escuela ↓
+        </a>
+      )}
 
       {(c.about_html || isVideo) && (
-        <section id="mas" className="mx-auto w-full max-w-[900px] scroll-mt-8 px-6 max-sm:px-4 max-sm:pb-8 pb-24 sm:px-10">
-          <div className="rounded-3xl bg-white/[.055] p-6 max-sm:p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,.08),0_20px_60px_-20px_rgba(0,0,0,.6)] backdrop-blur-xl sm:p-10">
-            {isVideo && <VideoPlayer url={media!} />}
-            {c.about_html && <div className={`prose-lesson ${isVideo ? "mt-8" : ""}`} dangerouslySetInnerHTML={{ __html: c.about_html }} />}
-            <div className="mt-10 text-center">
-              <div className="flex flex-wrap justify-center gap-3">
-                <Link href="/apuntate" className="ps-sel ps-big inline-flex rounded-full bg-[rgb(255,255,255)] max-sm:w-full max-sm:justify-center px-8 py-4 text-[17px] font-semibold text-[#0a0d1c] hover:bg-[rgb(229,229,234)]">
-                  Quiero apuntarme
-                </Link>
-                <Link href="/login" className="ps-sel rounded-full bg-white/10 max-sm:w-full px-7 py-4 text-[17px] font-semibold text-white ring-1 ring-white/15 backdrop-blur hover:bg-white/15">
-                  Ya soy alumno
-                </Link>
-              </div>
-            </div>
+        <section id="mas" className="mt-6 scroll-mt-6 rounded-[24px] bg-white p-5 sm:p-8">
+          {isVideo && <VideoPlayer url={media!} />}
+          {c.about_html && <div className={`prose-lesson ${isVideo ? "mt-6" : ""}`} dangerouslySetInnerHTML={{ __html: c.about_html }} />}
+          <div className="mt-8 grid gap-2.5 sm:grid-cols-2">
+            <Link href="/apuntate" className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-[#ff6a1a] px-6 text-[17px] font-semibold text-white hover:bg-[#f25c0c]">
+              Quiero apuntarme
+            </Link>
+            <Link href="/login" className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-[#14161f] px-6 text-[17px] font-semibold text-white hover:bg-black">
+              Ya soy alumno
+            </Link>
           </div>
         </section>
       )}
-    </ConsoleBackdrop>
+    </LightEntry>
   );
 }

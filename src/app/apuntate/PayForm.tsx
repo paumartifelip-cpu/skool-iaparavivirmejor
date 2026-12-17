@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useState } from "react";
-import PlanPicker, { money, type PlanView } from "@/components/billing/PlanPicker";
+import { money, type PlanView } from "@/components/billing/PlanPicker";
 import { startCheckout, type CheckoutResult } from "@/lib/billing/billing-actions";
 import { sounds } from "@/lib/core/fx";
 import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
@@ -10,7 +10,7 @@ import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 const DRAFT = "apuntate";
 
 const field =
-  "w-full rounded-2xl bg-white/[.07] px-5 py-4 text-[17px] text-white placeholder-white/40 outline-none ring-1 ring-white/15 transition focus:ring-2 focus:ring-[#0a72ef]";
+  "w-full rounded-2xl bg-white px-4 py-[15px] text-[17px] text-[#14161f] placeholder-[#8e8e93] outline-none ring-1 ring-black/[.08] transition focus:ring-2 focus:ring-[#ff6a1a]";
 
 /** Lleva a la casilla que falta: el botón de pagar está siempre a la vista, y esa casilla puede quedar lejos. */
 function goTo(field: string) {
@@ -77,42 +77,49 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
         startTransition(() => action(f));
       }}
       noValidate
-      className="mx-auto grid w-full max-w-[460px] gap-x-12 gap-y-5 lg:max-w-[1040px] lg:grid-cols-[1fr_460px] lg:gap-y-6">
-      <div className="lg:self-center">
-        <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.03em] lg:text-[52px]">Hazte alumno</h1>
-        <p className="mt-1 text-[16px] leading-snug text-white/70 lg:mt-3 lg:text-[19px]">Cursos, clases en directo y comunidad.</p>
-        {cancelled && (
-          <p className="mt-4 rounded-2xl bg-white/[.08] px-4 py-3 text-[15px] text-white/85 ring-1 ring-white/15">
-            No se ha hecho ningún cobro. Puedes volver a intentarlo cuando quieras.
-          </p>
-        )}
+      className="flex flex-col">
+      <h1 className="text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[40px]">Hazte alumno</h1>
+      <p className="mt-1.5 text-[17px] leading-snug text-[#4a5163]">Cursos, clases en directo y comunidad.</p>
+      {cancelled && (
+        <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-[15px] text-[#4a5163] ring-1 ring-black/[.08]">
+          No se ha hecho ningún cobro. Puedes volver a intentarlo cuando quieras.
+        </p>
+      )}
+
+      {/* Los planes en una sola tarjeta: el elegido con el círculo relleno (forma, no solo color) */}
+      <div role="radiogroup" aria-label="Elige tu plan" className="mt-5 divide-y divide-black/[.07] overflow-hidden rounded-[22px] bg-white">
+        {plans.map((p) => {
+          const on = p.plan === plan;
+          const monthly = plans.find((x) => x.plan === "mensual");
+          const save = p.plan === "anual" && monthly ? monthly.amount * 12 - p.amount : 0;
+          return (
+            <button
+              key={p.plan}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setPlan(p.plan)}
+              className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-black/[.02]"
+            >
+              <span aria-hidden className={`h-[22px] w-[22px] shrink-0 rounded-full ${on ? "border-[7px] border-[#14161f]" : "border-2 border-[#c7c7cc]"}`} />
+              <span className="min-w-0 flex-1 text-[17px] font-bold">
+                {money(p.amount, p.currency)}{" "}
+                <span className="text-[15px] font-medium text-[#6b7080]">{p.plan === "mensual" ? "al mes · sin permanencia" : "al año"}</span>
+              </span>
+              {save > 0 && <span className="shrink-0 rounded-full bg-[#e7f6ec] px-2.5 py-1 text-[13px] font-bold text-[#1e7d3a]">Ahorras {money(save, p.currency)}</span>}
+            </button>
+          );
+        })}
       </div>
 
-      <div className="lg:self-end">
-        <PlanPicker plans={plans} value={plan} onChange={setPlan} compact />
-      </div>
+      {/* La garantía, una sola vez. Lo mismo dicen las condiciones (/legal/condiciones). */}
+      <p className="mt-3 flex items-center gap-2.5 rounded-2xl bg-[#e7f6ec] px-4 py-3 text-[15px] font-semibold leading-snug text-[#155c2c]">
+        <span aria-hidden>🛡️</span>Pruébalo 7 días: si no te gusta, te devolvemos todo el dinero.
+      </p>
 
-      {/* La garantía, clara pero sin empujar el pago hacia abajo. Lo mismo dicen las condiciones (/legal/condiciones). */}
-      <section aria-label="Garantía de 7 días" className="rounded-3xl bg-[#34c759]/[.14] p-5 ring-2 ring-[#34c759]/60 lg:self-start lg:p-8">
-        <p className="hidden text-[16px] font-semibold text-[#7ee29a] lg:block">🛡️ Garantía de 7 días</p>
-        <h2 className="text-[23px] font-bold leading-[1.15] tracking-[-0.02em] lg:mt-3 lg:text-[36px] lg:leading-[1.1]">
-          <span className="lg:hidden">🛡️ </span>Pruébalo 7 días. Si no te gusta, te devolvemos todo el dinero.
-        </h2>
-        <p className="mt-2 text-[16px] font-medium leading-snug text-[#7ee29a] lg:hidden">Sin preguntas. Sin complicaciones.</p>
-        <ul className="mt-5 hidden gap-3 text-[19px] font-semibold lg:grid">
-          {["Todo el dinero, hasta el último céntimo", "Sin preguntas", "Sin complicaciones: nos lo dices y ya está"].map((t) => (
-            <li key={t} className="flex items-start gap-3">
-              <span aria-hidden className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#34c759] text-[14px] font-bold text-[#04210d]">✓</span>
-              {t}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <div className="min-w-0">
-      <div className="grid gap-3">
+      <div className="mt-4 grid gap-2.5">
         <input name="name" required autoComplete="name" placeholder="Tu nombre" value={name} onChange={(e) => setName(e.target.value)} className={field} />
-        <EmailField value={email} onChange={setEmail} check={check} className={field} />
+        <EmailField value={email} onChange={setEmail} check={check} className={field} light />
         <div className="relative">
           <input
             name="password"
@@ -128,19 +135,19 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
           <button
             type="button"
             onClick={() => setShow((s) => !s)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-semibold text-white/85 hover:bg-white/20"
+            className="absolute right-3 top-1/2 min-h-9 -translate-y-1/2 rounded-full bg-[#f2f2f6] px-3 text-[13px] font-semibold text-[#14161f] hover:bg-[#e8e8ee]"
           >
             {show ? "Ocultar" : "Ver"}
           </button>
         </div>
       </div>
-      <p className="mt-1 px-2 text-[13px] text-white/45">Mínimo 8 letras o números. Apúntatela: la usarás para entrar.</p>
+      <p className="mt-1.5 px-2 text-[13px] text-[#6b7080]">Mínimo 8 letras o números. Apúntatela: la usarás para entrar.</p>
 
-      <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl bg-white/[.05] p-4 text-[14px] leading-snug text-white/75 ring-1 ring-white/10">
-        <input type="checkbox" name="acepto" required checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#0a72ef]" />
+      <label className="mt-4 flex cursor-pointer items-start gap-3 px-1 text-[13px] leading-snug text-[#4a5163]">
+        <input type="checkbox" name="acepto" required checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[#14161f]" />
         <span>
-          Acepto las <Link href="/legal/condiciones" target="_blank" className="underline hover:text-white">condiciones</Link> y la{" "}
-          <Link href="/legal/privacidad" target="_blank" className="underline hover:text-white">privacidad</Link>, y quiero entrar ya. Tengo 7
+          Acepto las <Link href="/legal/condiciones" target="_blank" className="underline hover:text-[#14161f]">condiciones</Link> y la{" "}
+          <Link href="/legal/privacidad" target="_blank" className="underline hover:text-[#14161f]">privacidad</Link>, y quiero entrar ya. Tengo 7
           días para pedir que me devuelvan todo el dinero. Al entrar al momento, esa garantía es la que vale, y no el desistimiento legal de 14 días.
         </span>
       </label>
@@ -148,25 +155,23 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
       {/* Trampa para robots: invisible para las personas */}
       <input name="web" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
-      <p className="mt-4 text-center text-[13px] text-white/50">🔒 Pago seguro con Stripe · Tarjeta, Apple Pay o Google Pay</p>
-      <p className="mt-2 text-center text-[15px] text-white/60">
+      <p className="mt-4 text-center text-[15px] text-[#6b7080]">
         ¿Ya eres alumno?{" "}
-        <Link href="/login" className="font-semibold text-[#64b5ff] hover:underline">
+        <Link href="/login" className="font-semibold text-[#0a72ef] hover:underline">
           Entra aquí
         </Link>
       </p>
-      </div>
 
       {/* Pagar, siempre a la vista: se queda pegado abajo mientras se baja por el formulario. Si falta algo, avisa aquí mismo y lleva a esa casilla. */}
-      <div className="sticky bottom-0 z-20 -mx-5 bg-[#070a17] px-5 pb-[max(.85rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_30px_-12px_#070a17] lg:col-start-2 lg:mx-0 lg:rounded-t-3xl lg:px-0">
+      <div className="sticky bottom-0 z-20 -mx-5 mt-3 bg-[#f2f2f6] px-5 pb-[max(.85rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_24px_-14px_#f2f2f6]">
         {error && (
-          <div role="alert" className="mb-3 rounded-2xl bg-[#4a1512] px-4 py-3 text-[15px] text-[#ffb4ae] ring-1 ring-[#ff453a]/40">
+          <div role="alert" className="mb-3 rounded-2xl bg-[#fdecec] px-4 py-3 text-[15px] font-semibold text-[#b91c1c]">
             {error.error}
             {error.login && (
               <Link
                 href="/login"
                 onClick={() => sessionStorage.setItem("login_email", email.trim().toLowerCase())}
-                className="ml-2 font-semibold text-white underline"
+                className="ml-2 font-bold text-[#14161f] underline"
               >
                 Entrar ›
               </Link>
@@ -175,7 +180,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
         )}
         <button
           disabled={going}
-          className="ps-sel ps-big w-full rounded-full bg-[#0a72ef] py-4 text-[18px] font-semibold text-white transition hover:bg-[#1a82ff] disabled:opacity-70"
+          className="w-full rounded-full bg-[#ff6a1a] py-4 text-[18px] font-bold text-white transition hover:bg-[#f25c0c] disabled:opacity-70"
         >
           {going ? (
             "Abriendo el pago seguro…"
@@ -186,12 +191,11 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
                 <span key={plan} className="price-in">
                   {money(chosen.amount, chosen.currency)} al {plan === "anual" ? "año" : "mes"}
                 </span>
-              )}{" "}
-              ›
+              )}
             </>
           )}
         </button>
-        <p className="mt-2 text-center text-[14px] font-semibold text-[#7ee29a]">Si no te gusta, te devolvemos todo</p>
+        <p className="mt-2 text-center text-[13px] text-[#6b7080]">🔒 Pago seguro con Stripe · Tarjeta, Apple Pay o Google Pay</p>
       </div>
     </form>
   );
