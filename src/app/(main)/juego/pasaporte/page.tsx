@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Plegable } from "@/components/game/Movil";
 import PassportLevels from "@/components/game/PassportLevels";
 import { requireUser } from "@/lib/auth/auth";
 import { passportView } from "@/lib/game/passport";
@@ -59,6 +58,8 @@ export default async function PasaportePage() {
                 </p>
               </>
             )}
+            {/* Pau, 17-12-2026: abajo del todo quedaba cortado y no se entendía. Aquí, entero y a la vista. */}
+            <p className="mt-2 text-[15px] leading-snug text-[#0d652d] sm:hidden">Tu nivel nunca baja: lo que ganas es tuyo para siempre.</p>
           </div>
           {nextPrize && (
             <div className="max-sm:hidden ps-sel w-[170px] shrink-0 overflow-hidden rounded-[22px] ring-1 ring-black/10" tabIndex={0} style={{ background: "#fff" }}>
@@ -77,7 +78,7 @@ export default async function PasaportePage() {
         {!admin && (
           <Link
             href="/classroom"
-            className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] px-6 py-4 max-sm:order-1 max-sm:gap-3 max-sm:px-4 transition hover:opacity-90"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] px-6 py-4 max-sm:order-3 max-sm:gap-3 max-sm:px-4 transition hover:opacity-90"
             style={{ background: p.weekDone ? "#e6f4ea" : "#fef7e0", color: p.weekDone ? "#0d652d" : "#7a4100" }}
           >
             <span className="flex items-center gap-4 max-sm:flex-col max-sm:items-start max-sm:gap-2.5">
@@ -109,11 +110,10 @@ export default async function PasaportePage() {
           </Link>
         )}
 
-        {/* Cómo se sube */}
-        <section className="max-sm:order-last">
-          <Plegable plain thin title="Cómo se ganan Paúntos">
-          <h2 className="text-[30px] font-black tracking-[-0.03em] max-sm:hidden">Cómo se ganan Paúntos</h2>
-          <div className="mt-5 grid grid-cols-2 gap-4 max-sm:mt-0 max-sm:grid-cols-1 max-sm:gap-2 lg:grid-cols-3">
+        {/* Cómo se sube. En el móvil, a la vista y arriba (antes iba plegado al final y no se veía: Pau, 17-12-2026) */}
+        <section className="max-sm:order-2">
+          <h2 className="text-[30px] font-black tracking-[-0.03em] max-sm:!text-[19px] max-sm:font-semibold max-sm:tracking-normal">Cómo se ganan Paúntos</h2>
+          <div className="mt-5 grid grid-cols-2 gap-4 max-sm:mt-2 max-sm:grid-cols-1 max-sm:gap-0 max-sm:overflow-hidden max-sm:rounded-[20px] max-sm:bg-white max-sm:ring-1 max-sm:ring-black/10 lg:grid-cols-3">
             {[
               ["📘", "Haz una lección", XP.lesson],
               ["🏆", "Gana una partida", XP.win + XP.played],
@@ -123,24 +123,23 @@ export default async function PasaportePage() {
               ["⭐", "Te dan un Paúnto en la comunidad", XP.given],
               ["📤", "Compartes una publicación fuera", XP.share],
             ].map(([icon, what, n]) => (
-              <div key={String(what)} tabIndex={0} className="ps-sel flex items-center gap-4 rounded-[22px] px-5 py-5 max-sm:px-4 max-sm:py-3 ring-1 ring-black/10" style={{ background: "#fff" }}>
-                <EmojiIcon emoji={String(icon)} size={44} fallback="comunidad" className="max-sm:!h-9 max-sm:!w-9" />
-                <span className="min-w-0">
-                  <b className="block max-sm:!text-[18px] max-sm:font-semibold text-[30px] font-black leading-none tracking-[-0.03em] tabular-nums text-[#0b57d0]">+{n} <span className="text-[15px] tracking-normal">Paúntos</span></b>
-                  <span className="mt-1 block text-[14px] font-semibold text-[#444746]">{what}</span>
+              <div key={String(what)} tabIndex={0} className="ps-sel flex items-center gap-4 rounded-[22px] px-5 py-5 ring-1 ring-black/10 max-sm:rounded-none max-sm:px-4 max-sm:py-2.5 max-sm:ring-0 max-sm:[&+&]:border-t max-sm:[&+&]:border-black/[.07]" style={{ background: "#fff" }}>
+                <EmojiIcon emoji={String(icon)} size={44} fallback="comunidad" className="max-sm:hidden" />
+                {/* Móvil: «Haz una lección ······ +10» en una fila */}
+                <span className="min-w-0 max-sm:flex max-sm:flex-1 max-sm:items-center max-sm:justify-between max-sm:gap-3">
+                  <b className="block max-sm:order-2 max-sm:shrink-0 max-sm:!text-[17px] max-sm:font-bold text-[30px] font-black leading-none tracking-[-0.03em] tabular-nums text-[#0b57d0]">+{n} <span className="text-[15px] tracking-normal max-sm:hidden">Paúntos</span></b>
+                  <span className="mt-1 block text-[14px] font-semibold text-[#444746] max-sm:mt-0 max-sm:!text-[16px] max-sm:font-normal max-sm:leading-snug max-sm:text-[#1f1f1f]">{what}</span>
                 </span>
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[14px] text-[#444746]">
-            <span className="sm:hidden">Tu nivel nunca baja.</span>
-            <span className="max-sm:hidden">Los Paúntos suben tu nivel del pasaporte, y lo que más da es aprender. Tu nivel nunca baja: lo que ganas es tuyo para siempre.</span>
+          <p className="mt-3 text-[14px] text-[#444746] max-sm:hidden">
+            Los Paúntos suben tu nivel del pasaporte, y lo que más da es aprender. Tu nivel nunca baja: lo que ganas es tuyo para siempre.
           </p>
-          </Plegable>
         </section>
 
         {/* En el móvil, si hay premios por recoger, van antes que la semana */}
-        <div className={`max-sm:min-w-0 ${p.ready > 0 && !admin ? "" : "max-sm:order-2"}`}>
+        <div className={`max-sm:min-w-0 ${p.ready > 0 && !admin ? "max-sm:order-1" : "max-sm:order-4"}`}>
           <PassportLevels levels={p.levels} current={p.level} ready={p.ready} admin={admin} />
         </div>
       </div>

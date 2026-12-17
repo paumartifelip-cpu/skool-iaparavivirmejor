@@ -57,20 +57,46 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
     });
   }
 
+  const waiting = levels.filter((l) => l.state === "listo");
+  const first = waiting[0];
   return (
     <section className="space-y-5 max-sm:min-w-0 max-sm:space-y-2">
+      {/* Móvil: si hay premios por recoger, un aviso grande que se entiende solo (Pau, 17-12-2026: «no se entiende
+          que tienes que recogerlo»). El premio, qué es y un botón grande. */}
+      {first && !admin && !got && (
+        <div className="mb-4 rounded-[24px] p-4 sm:hidden" style={{ background: "#e8f0fe", boxShadow: "inset 0 0 0 2px #0b57d0" }}>
+          <div className="flex items-center gap-3">
+            <Bola name={PRIZE_BOLA[first.prize.emoji] ?? "o-sobre"} size={64} className="shrink-0" />
+            <div className="min-w-0">
+              <p className="text-[19px] font-bold leading-tight text-[#0b57d0]">{ready === 1 ? "¡Tienes un premio!" : `¡Tienes ${ready} premios!`}</p>
+              <p className="mt-1 text-[16px] leading-snug text-[#1f1f1f]">
+                {ready === 1 ? `Has llegado al nivel ${first.level}: ${first.prize.label}.` : `Has subido de nivel y te esperan ${ready} premios.`} Tócalo para quedártelo.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => claim("todos")}
+            className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#0b57d0] text-[18px] font-bold text-white disabled:opacity-60"
+          >
+            {pending ? "Recogiendo…" : ready === 1 ? "Recoger mi premio" : `Recoger los ${ready} premios`}
+          </button>
+        </div>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-4 max-sm:gap-2.5">
         <div className="max-sm:self-center">
           <h2 className="max-sm:!text-[17px] max-sm:!font-normal max-sm:tracking-normal text-[30px] font-black tracking-[-0.03em]">Pase de niveles</h2>
           <p className="mt-1 text-[15px] text-[#444746] max-sm:hidden">Un premio en cada nivel. Cada 10, un marco nuevo para tu foto y sobres dorados.</p>
         </div>
-        <div className={`flex items-center gap-2 max-sm:flex-wrap max-sm:justify-end ${ready > 0 && !admin ? "max-sm:w-full" : ""}`}>
+        <div className="flex items-center gap-2 max-sm:hidden">
           {ready > 0 && !admin && (
             <button
+              // En el móvil ya está el aviso grande de arriba
               type="button"
               disabled={pending}
               onClick={() => claim("todos")}
-              className="max-sm:min-h-12 max-sm:w-full max-sm:!text-[17px] max-sm:font-semibold max-sm:bg-[#0a84ff] rounded-full bg-[#0b57d0] px-5 py-2.5 text-[15px] font-medium text-white transition hover:bg-[#0842a0] disabled:opacity-60"
+              className="max-sm:hidden rounded-full bg-[#0b57d0] px-5 py-2.5 text-[15px] font-medium text-white transition hover:bg-[#0842a0] disabled:opacity-60"
             >
               {pending ? "Recogiendo…" : ready === 1 ? "Recoger mi premio" : `Recoger ${ready} premios`}
             </button>
@@ -126,7 +152,8 @@ export default function PassportLevels({ levels, current, ready, admin }: { leve
                     {PRIZE_BOLA[l.prize.emoji] ? <Bola name={PRIZE_BOLA[l.prize.emoji]!} size={96} className="max-sm:!h-[76px] max-sm:!w-[76px]" /> : <Bola name="o-sobre" size={96} className="max-sm:!h-[76px] max-sm:!w-[76px]" />}
                   </span>
                   {done && <span className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-[#1f1f1f] px-3 py-1 text-[12px] font-bold text-white">✓ Recogido</span>}
-                  {l.state === "listo" && <span className="absolute right-3 top-3 h-3 w-3 animate-pulse rounded-full bg-[#0b57d0]" />}
+                  {l.state === "listo" && <span className="absolute right-3 top-3 h-3 w-3 animate-pulse rounded-full bg-[#0b57d0] max-sm:hidden" />}
+                  {l.state === "listo" && !admin && <span className="absolute inset-x-0 top-2 mx-auto w-fit rounded-full bg-[#0b57d0] px-3 py-1 text-[13px] font-bold text-white sm:hidden">Por recoger</span>}
                 </div>
                 <p className={`max-sm:h-[76px] max-sm:px-2 max-sm:!text-[17px] flex h-[62px] items-center justify-center px-3 text-center text-[14px] font-bold leading-snug ${big ? "text-white" : done ? "text-[#747775]" : "text-[#1f1f1f]"}`}>
                   {l.prize.label}
