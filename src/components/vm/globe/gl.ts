@@ -250,7 +250,8 @@ export function createGL(canvas: HTMLCanvasElement): Painter | null {
       const z = cam.view.z;
       const lift = Math.min(8, Math.max(3.5, 5 * Math.sqrt(z))) * s; // alto del relieve
       // Las fronteras no encajan al milímetro: un trazo del color de cada país tapa los huecos
-      const seal = (fine ? 1.2 + z * 0.15 : 1.6 + z * 1.6) * s;
+      // Con tope: al acercar, un trazo gordo del color del equipo se comía a los países vecinos (Pau, 17-12-2026)
+      const seal = (fine ? 1.2 + z * 0.15 : Math.min(2.4, 1.6 + z * 0.5)) * s;
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, table);
 
@@ -337,7 +338,7 @@ export function createGL(canvas: HTMLCanvasElement): Painter | null {
         };
         if (soft) haze(0, lift * 0.7, lift * 1.8, 5 * s, 0.5);
         land(1, lift, seal, 0); // canto, un poco más abajo: da el relieve
-        if (soft) haze(1, 0, 0, 10 * s, 0.7);
+        if (soft) haze(1, 0, 0, 5 * s, 0.3); // brillo de los equipos, suave: antes el color se difuminaba fuera del país
         land(2, fine ? -s : -lift * 0.35, fine ? 1.5 * s : seal + 1.2 * s, 0); // bisel de luz
         land(0, 0, seal, s); // el país
         land(3, 0, Math.max(1, 0.9 * s), 0); // frontera

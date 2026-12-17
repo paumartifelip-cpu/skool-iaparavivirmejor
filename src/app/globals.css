@@ -816,10 +816,11 @@ html { background: var(--color-page); }
   }
   /* El fondo del juego, como la pantalla del mapa del móvil: azul liso que se oscurece, sin luces moradas ni puntitos */
   [data-pc] .game-dark > .game-glow, [data-pc] .game-dark > div:nth-child(4) { display: none; }
-  /* El degradado va fijado a la pantalla y la barra de arriba usa el MISMO: así barra y página son un solo cielo, sin línea
-     (Pau, 17-12-2026: «la barra de arriba, donde pone Buscar, del mismo color que toda la página»; la lateral no) */
-  [data-pc] .game-dark > div:first-child { background: radial-gradient(130% 70% at 50% 0%, #18306b 0%, #0b1433 50%, #060b1f 100%) fixed; }
-  body:has([data-pc]):has(.game-dark):not(:has([data-game-claro])) [data-site-head] { background: radial-gradient(130% 70% at 50% 0%, #18306b 0%, #0b1433 50%, #060b1f 100%) fixed; }
+  /* La barra de arriba es del MISMO azul liso con el que empieza el fondo (que se oscurece hacia abajo): un solo cielo,
+     sin línea (Pau, 17-12-2026: «la barra de arriba, donde pone Buscar, del mismo color que toda la página»; la lateral no) */
+  [data-pc] .game-dark > div:first-child { background: linear-gradient(180deg, #142a63 0%, #0d1a45 38%, #0b1433 60%, #060b1f 100%); }
+  /* Sin desenfoque ni borde: si no, se nota una línea */
+  body:has([data-pc]):has(.game-dark):not(:has([data-game-claro])) [data-site-head] { background: #142a63; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: transparent; }
   [data-pc] #mapa [data-tour-spot="juego-marcador"] { left: 50%; right: auto; top: 10px; flex-direction: row; translate: -50% 0 !important; }
   [data-pc] #mapa button[aria-label="Pantalla completa"] { display: none; }
   [data-pc] #mapa div:has(> button[aria-label="Acercar"]) {

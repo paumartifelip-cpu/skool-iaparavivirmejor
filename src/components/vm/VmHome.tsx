@@ -631,10 +631,16 @@ export default function VmHome({
                   if (full) exitFull();
                   else enterFull();
                 }}
-                className="vm-chip max-sm:hidden"
+                className={full ? "flex min-h-[52px] items-center gap-2 rounded-full bg-[#ff6a1a] px-6 text-[18px] font-bold text-white shadow-[0_10px_30px_-8px_rgba(0,0,0,.6)] transition hover:bg-[#f25c0c] max-sm:hidden" : "vm-chip max-sm:hidden"}
                 aria-label={full ? "Salir de pantalla completa" : "Pantalla completa"}
               >
-                {full ? "✕ Salir" : "⛶"}
+                {full ? (
+                  <>
+                    <span aria-hidden className="text-[22px] leading-none">×</span> Salir
+                  </>
+                ) : (
+                  "⛶"
+                )}
               </button>
             </div>
             {/* A punto de caer: a la derecha, sin tapar el globo */}
