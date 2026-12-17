@@ -200,7 +200,6 @@ export default function Reglas() {
             <>
               <B>Tu primer ataque es de práctica:</B> en un país gris, con solo {GUIDED_QUESTIONS} preguntas, lo ganas seguro y no gasta ninguno de tus ataques del día. En Primeros pasos te llevas {firstGoal}.
             </>,
-            "Las capitales de los equipos (una por equipo) no se pueden atacar.",
             "Si sales a media partida, al volver sigues con la misma.",
           ]}
         />
