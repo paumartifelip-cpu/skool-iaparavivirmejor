@@ -21,7 +21,7 @@ export function welcomeEmail(name: string, email: string, site: string) {
   const subject = "Ya estás dentro de IA para Vivir Mejor";
   const html = `<!doctype html><html lang="es"><body style="margin:0;padding:20px 12px;background:#eef4fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#14161f">
   <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:22px;overflow:hidden;border:1px solid rgba(20,22,31,.08)">
-    <img src="${esc(img)}" width="560" alt="La mascota de IA para Vivir Mejor te da la bienvenida" style="display:block;width:100%;height:auto;border:0">
+    <a href="${esc(go)}" target="_blank" style="display:block"><img src="${esc(img)}" width="560" alt="La mascota de IA para Vivir Mejor te da la bienvenida" style="display:block;width:100%;height:auto;border:0"></a>
     <div style="padding:26px 26px 22px">
       <p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4a5163">IA para Vivir Mejor</p>
       <h1 style="margin:0 0 12px;font-size:26px;line-height:1.2;letter-spacing:-.02em">Te damos la bienvenida</h1>
@@ -35,7 +35,12 @@ export function welcomeEmail(name: string, email: string, site: string) {
           )
           .join("")}
       </table>
-      <a href="${esc(go)}" style="display:block;margin:6px 0 18px;background:#cf5a2a;color:#ffffff;text-decoration:none;font-weight:700;font-size:18px;text-align:center;padding:15px 22px;border-radius:999px">Entrar en la escuela</a>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:6px 0 10px;border-collapse:separate">
+        <tr><td align="center" bgcolor="#cf5a2a" style="background:#cf5a2a;border-radius:30px">
+          <a href="${esc(go)}" target="_blank" style="display:block;padding:16px 22px;color:#ffffff;text-decoration:none;font-weight:700;font-size:19px;line-height:1.2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">Entrar en la escuela &rarr;</a>
+        </td></tr>
+      </table>
+      <p style="margin:0 0 18px;font-size:14px;line-height:1.5;color:#4a5163;text-align:center">O entra aquí: <a href="${esc(go)}" target="_blank" style="color:#b44a1e;font-weight:700">${esc(go.replace(/^https?:\/\//, ""))}</a></p>
       <p style="margin:0;font-size:15px;line-height:1.5;color:#4a5163">Para entrar: tu email <b style="color:#14161f">${esc(email)}</b> y la contraseña que elegiste. Si la olvidas, en la entrada pulsa «¿Has olvidado tu contraseña?».</p>
       <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(20,22,31,.08);font-size:14px;line-height:1.5;color:#4a5163">¿Dudas? Pregunta en la Comunidad de la escuela: te ayudamos.</p>
     </div>
