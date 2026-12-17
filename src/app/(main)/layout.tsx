@@ -82,7 +82,9 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       <EmbedResizer />
       {!cookieMode && <ViewModeSync />}
       <InstallApp quiet={touring} />
-      <ProfileSaver email={user.email} name={user.name} avatar={user.avatar} />
+      <Suspense fallback={null}>
+        <ProfileSaver email={user.email} name={user.name} avatar={user.avatar} />
+      </Suspense>
       {/* En Master no salen avisos del juego ni celebraciones. */}
       {touring && <Tour start={user.tour_step ?? 0} name={user.name} studyMode={studyMode} map={await tourMap(user.role === "admin")} />}
       {!studyMode && !touring && (

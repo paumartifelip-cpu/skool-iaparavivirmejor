@@ -12,7 +12,7 @@ import { courseVisibleTo, lessonCourseFor } from "@/lib/auth/access";
 import { limit } from "@/lib/auth/rate-limit";
 import { audit } from "@/lib/auth/audit";
 import { clientIp } from "@/lib/auth/client-ip";
-import { createSession, destroySession, requireAdmin, requireUser } from "@/lib/auth/auth";
+import { createSession, destroySession, pathAfterLogin, requireAdmin, requireUser } from "@/lib/auth/auth";
 import { hashPassword, needsRehash, verifyPassword } from "@/lib/auth/password";
 import { copiesOf } from "@/lib/courses/copies";
 import { completePendingFor } from "@/lib/billing/membership";
@@ -65,7 +65,8 @@ export async function loginAction(_prev: string | null, form: FormData): Promise
   await db.prepare("DELETE FROM login_attempts WHERE key = ?").run(keys[0]);
   await createSession(user.id);
   await audit(user.id, "login");
-  redirect("/inicio");
+  // Si la sesión le caducó a media lección, vuelve a esa lección y no a Inicio
+  redirect(await pathAfterLogin());
 }
 
 export async function logoutAction() {

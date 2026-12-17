@@ -86,6 +86,23 @@ export async function destroySession() {
   const token = jar.get(SESSION_COOKIE)?.value;
   if (token) await db.prepare("DELETE FROM sessions WHERE token = ?").run(hashToken(token));
   jar.delete(SESSION_COOKIE);
+  // Quien sale a propósito no vuelve a la última página: el siguiente que entre empieza en Inicio
+  jar.delete(RETURN_COOKIE);
+}
+
+/** Última página que ha visto el alumno (la apunta ProfileSaver), para volver a ella al entrar tras caducar la sesión. */
+export const RETURN_COOKIE = "volver";
+const RETURN_OK = /^\/(classroom|community|calendar|members|perfil|search|album|map|juego|logros|yo|settings)(?:[/?#]|$)/;
+
+/** Adónde ir tras entrar: la última página si es de la escuela; si no, Inicio. La cookie se gasta. */
+export async function pathAfterLogin(): Promise<string> {
+  const jar = await cookies();
+  let path = "";
+  try {
+    path = decodeURIComponent(jar.get(RETURN_COOKIE)?.value ?? "");
+  } catch {}
+  if (jar.get(RETURN_COOKIE)) jar.delete(RETURN_COOKIE);
+  return path.length < 300 && RETURN_OK.test(path) && !/[\\\s]|\/\//.test(path) ? path : "/inicio";
 }
 
 export async function userFromToken(token: string | undefined): Promise<User | null> {

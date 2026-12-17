@@ -5,7 +5,7 @@ import { norm, type Item } from "@/lib/search/engine";
 
 const LABEL: Record<Item["k"], string> = { pagina: "", curso: "Curso", leccion: "Lección", post: "Publicación", miembro: "Miembro" };
 const ICON: Partial<Record<string, BolaName>> = {
-  cursos: "cursos", comunidad: "comunidad", calendario: "calendario", miembros: "miembros", mapa: "miembros", perfil: "miembros", about: "inicio",
+  cursos: "cursos", comunidad: "comunidad", calendario: "calendario", miembros: "miembros", mapa: "miembros", perfil: "miembros", certificados: "objetivos", about: "inicio",
   album: "album", juego: "juego", como: "juego", tienda: "tienda", objetivos: "objetivos", pasaporte: "pasaporte", personajes: "album",
 };
 

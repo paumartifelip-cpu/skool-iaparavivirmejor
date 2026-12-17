@@ -100,6 +100,16 @@ export async function getCertificateId(userId: string, courseId: string): Promis
   return r?.id ?? null;
 }
 
+/** Los certificados que ya tiene el alumno (uno por curso terminado), el último primero. Para el buscador. */
+export async function listCertificates(userId: string): Promise<{ id: string; title: string; course_id: string; earned_at: string }[]> {
+  return (await db
+    .prepare(
+      `SELECT u.id, c.title, c.id AS course_id, u.earned_at FROM user_cards u JOIN cards k ON k.id = u.card_id JOIN courses c ON c.id = k.course_id
+       WHERE u.user_id = ? AND u.earned_at IS NOT NULL ORDER BY u.earned_at DESC LIMIT 60`,
+    )
+    .all(userId)) as { id: string; title: string; course_id: string; earned_at: string }[];
+}
+
 export async function getOwnerName(): Promise<string> {
   const r = await db.prepare("SELECT name FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1").get() as
     | { name: string }

@@ -7,6 +7,8 @@ import { searchAll } from "@/lib/search/data";
 import { VerMas } from "@/components/game/Movil";
 import PageTitle from "@/components/layout/PageTitle";
 import SearchRow from "@/components/layout/SearchParts";
+import { listCertificates } from "@/lib/rewards/cards";
+import { norm } from "@/lib/search/engine";
 
 /** Móvil: los primeros resultados y, el resto, detrás de un botón. */
 const FIRST = 8;
@@ -16,7 +18,13 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const raw = (await searchParams).q;
   const q = (typeof raw === "string" ? raw : "").trim().slice(0, 100);
   const master = await isStudyMode();
-  const hits = q.length >= 2 ? await searchAll({ isAdmin: user.role === "admin", master }, q) : [];
+  // «certificado», «diploma», «título»…: sus certificados de verdad, arriba del todo (o cómo se consiguen)
+  const wantsCert = /\b(certif|diplom|acredit)/.test(norm(q));
+  const [found, certs] = await Promise.all([
+    q.length >= 2 ? searchAll({ isAdmin: user.role === "admin", master }, q) : [],
+    wantsCert ? listCertificates(user.id) : [],
+  ]);
+  const hits = wantsCert ? found.filter((h) => h.item.id !== "certificados") : found;
 
   const row = (h: (typeof hits)[number]) => (
     <li key={h.item.h} className="max-sm:border-b max-sm:border-line max-sm:last:border-b-0">
@@ -54,7 +62,30 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
       )}
       {q.length < 2 && <p className="text-mute sm:hidden">Escribe una palabra arriba.</p>}
       {q.length < 2 && <p className="text-mute max-sm:hidden">Escribe al menos 2 letras en el buscador de arriba. Da igual si no pones tildes o te equivocas en una letra.</p>}
-      {q.length >= 2 && hits.length === 0 && !/^42$/.test(q) && <p className="text-mute">No hay nada con «{q}». Prueba con otra palabra.</p>}
+      {wantsCert && (
+        <div className="rounded-3xl border border-line bg-white p-5 max-sm:p-4">
+          <h2 className="text-[18px] font-semibold text-ink">🎓 Tus certificados</h2>
+          {certs.length ? (
+            <ul className="mt-2">
+              {certs.map((c) => (
+                <li key={c.id} className="max-sm:border-b max-sm:border-line max-sm:last:border-b-0">
+                  <Link href={`/certificado/${c.id}`} prefetch={false} className="block rounded-2xl px-2 py-2.5 max-sm:py-3.5 text-[16px] text-ink hover:bg-page">
+                    Certificado de «{c.title}» <span className="text-mute">›</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-[16px] leading-snug text-ink-2">
+              Todavía no tienes ninguno. Te lo damos al terminar todas las lecciones de un curso: entonces sale aquí, para verlo, imprimirlo o ponerlo en LinkedIn.
+            </p>
+          )}
+          <Link href="/classroom" className="mt-3 inline-flex min-h-12 items-center rounded-full bg-ink px-5 text-[16px] font-semibold text-white">
+            Ir a mis cursos
+          </Link>
+        </div>
+      )}
+      {q.length >= 2 && hits.length === 0 && !wantsCert && !/^42$/.test(q) && <p className="text-mute">No hay nada con «{q}». Prueba con otra palabra.</p>}
 
       {hits.length > 0 && (
         <ul className="rounded-3xl border border-line bg-white p-2 max-sm:p-1.5">

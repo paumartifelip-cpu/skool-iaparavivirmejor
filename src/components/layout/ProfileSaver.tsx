@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { keepSessionAlive } from "@/lib/auth/session-actions";
 
 export type SavedProfile = { email: string; name: string; avatar: string | null };
@@ -12,6 +13,14 @@ const RENEWED_KEY = "iavm:sesion-renovada";
  * Y una vez al día alarga la sesión: quien entra a menudo no vuelve a ver la pantalla de la contraseña.
  */
 export default function ProfileSaver({ email, name, avatar }: SavedProfile) {
+  // La página en la que está (con la lección elegida): si la sesión caduca, al volver a entrar vuelve aquí
+  const path = usePathname();
+  const query = useSearchParams().toString();
+  useEffect(() => {
+    const here = path + (query ? `?${query}` : "");
+    if (here.length < 300) document.cookie = `volver=${encodeURIComponent(here)}; path=/; max-age=1209600; samesite=lax; secure`;
+  }, [path, query]);
+
   useEffect(() => {
     try {
       const list: SavedProfile[] = JSON.parse(localStorage.getItem(PROFILES_KEY) || "[]");
