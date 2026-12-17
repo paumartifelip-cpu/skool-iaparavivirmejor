@@ -115,8 +115,8 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
     <div className="game-light space-y-9 max-sm:hidden">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Miembros</p>
-          <h1 className="mt-1 text-[36px] font-bold tracking-[-0.03em] sm:text-[44px]">La comunidad</h1>
+          <p className="text-[24px] font-medium leading-tight text-[#6b7080]">Miembros</p>
+          <h1 className="text-[36px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[#14161f] sm:text-[48px]">La comunidad</h1>
           <p className="mt-1 text-[15px] text-mute">
             {members.length} {members.length === 1 ? "persona" : "personas"} · <span className="text-[#16a34a]">{online.length} en línea ahora</span>
           </p>

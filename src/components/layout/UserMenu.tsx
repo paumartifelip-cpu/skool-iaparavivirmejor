@@ -147,9 +147,6 @@ export default function UserMenu({ user, frame, studyMode = false, dots = [] }: 
           >
             Ver el recorrido por la escuela
           </button>
-          <Link href="/about" onClick={() => setOpen(false)} className="block px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page">
-            Acerca de la escuela
-          </Link>
           {user.role === "admin" && (
             <Link href="/settings" onClick={() => setOpen(false)} className="block px-4 py-2 max-sm:py-3 text-[15px] hover:bg-page">
               Ajustes de la comunidad

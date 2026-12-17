@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import PlanPicker, { type PlanView } from "@/components/billing/PlanPicker";
 import { openPortal, renewCheckout, type CheckoutResult } from "@/lib/billing/billing-actions";
 import type { Membership } from "@/lib/billing/membership";
@@ -10,6 +10,33 @@ import { logoutAction } from "@/lib/courses/actions";
 const fmt = (d: string) => new Date(d.replace(" ", "T") + "Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
 const PLAN = { mensual: "Mensual", anual: "Anual" } as Record<string, string>;
 
+const ic = (d: ReactNode, cls = "h-[22px] w-[22px]") => (
+  <svg viewBox="0 0 24 24" className={`${cls} shrink-0`} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    {d}
+  </svg>
+);
+const OK = <path d="m5 12.5 4.5 4.5L19 7.5" />;
+const WARN = <><path d="M12 7.5v6" /><circle cx="12" cy="17" r=".8" fill="currentColor" /></>;
+const STAR = <path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6Z" />;
+const CARD_I = <><rect x="2.5" y="5.5" width="19" height="13" rx="2.5" /><path d="M2.5 10h19M6.5 15h4" /></>;
+const CAL = <><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>;
+const PLAN_I = <><path d="M4 6.5h16M4 12h16M4 17.5h10" /></>;
+const CHEV = <path d="m9.5 6 6 6-6 6" />;
+
+const ROW = "flex min-h-[64px] w-full items-center gap-3.5 px-5 py-2.5 text-left max-sm:px-4";
+const Bolita = ({ children }: { children: ReactNode }) => <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f2f2f6] text-[#3a3a3c]">{children}</span>;
+const Textos = ({ title, sub }: { title: ReactNode; sub?: ReactNode }) => (
+  <span className="min-w-0 flex-1">
+    <span className="block text-[17px] leading-snug text-ink">{title}</span>
+    {sub && <span className="block text-[15px] leading-snug text-[#8e8e93]">{sub}</span>}
+  </span>
+);
+
+/**
+ * Mi suscripción con la estética nueva (Pau, 17-12-2026): fondo gris claro, título grande, una tarjeta blanca con cómo
+ * está (con su icono: marca si está activa, aviso si no) y, debajo, los datos del plan en lista y «Gestionar».
+ * Solo la ve la propia persona: los pagos de cada uno no los ve nadie más (Pau, desde el panel de Stripe).
+ */
 export default function SubPanel({ name, admin, canEnter, m, plans }: { name: string; admin: boolean; canEnter: boolean; m: Membership; plans: PlanView[] }) {
   const [plan, setPlan] = useState<"mensual" | "anual">(m.plan === "anual" ? "anual" : "mensual");
   const [err, setErr] = useState<string | null>(null);
@@ -23,7 +50,8 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
     });
 
   const paying = m.access === "pago" && canEnter;
-  const title = admin ? "Eres administrador" : m.access === "libre" ? "Tienes acceso libre" : paying ? "Tu suscripción está activa" : "Tu suscripción no está activa";
+  const trouble = !canEnter || (paying && m.status === "past_due");
+  const title = admin ? "Eres administrador" : m.access === "libre" ? "Tienes acceso libre" : paying ? (m.status === "past_due" ? "Hay un problema con el cobro" : "Tu suscripción está activa") : "Tu suscripción no está activa";
   const text = admin
     ? "Entras siempre, sin pagar."
     : m.access === "libre"
@@ -31,58 +59,84 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
       : paying
         ? m.status === "past_due"
           ? "El último cobro no ha podido hacerse. Stripe lo volverá a intentar: revisa tu tarjeta para no perder el acceso."
-          : m.until
-            ? m.cancel
-              ? `La cancelaste: tienes acceso hasta el ${fmt(m.until)} y no se te volverá a cobrar.`
-              : `Plan ${PLAN[m.plan ?? ""] ?? ""}. Se renueva sola el ${fmt(m.until)}.`
-            : `Plan ${PLAN[m.plan ?? ""] ?? ""}.`
+          : m.cancel
+            ? "La cancelaste: no se te volverá a cobrar."
+            : "Todo en orden. No tienes que hacer nada."
         : `Hola, ${name.split(" ")[0]}. Para volver a entrar en los cursos y la comunidad, elige un plan. Tu progreso, tus personajes y tu colección te esperan.`;
+  // El color del circulito va con su forma (marca o aviso), no solo con el tono
+  const badge = trouble ? "bg-[#fdecec] text-[#b91c1c]" : admin || m.access === "libre" ? "bg-[#fff1e8] text-[#c2410c]" : "bg-[#e7f6ec] text-[#15803d]";
+  const badgeIcon = trouble ? WARN : admin || m.access === "libre" ? STAR : OK;
 
   return (
-    <div className="mx-auto w-full max-w-[560px]">
-      <h1 className="text-[34px] max-sm:text-[26px] font-semibold leading-tight tracking-[-0.03em]">{title}</h1>
-      <p className="mt-3 text-[17px] leading-snug text-white/75">{text}</p>
+    <div className="mx-auto w-full max-w-[640px]">
+      <header className="mb-6">
+        <p className="text-[20px] font-medium leading-tight text-[#6b7080] sm:text-[24px]">Tu cuenta</p>
+        <h1 className="text-[34px] font-extrabold leading-[1.1] tracking-[-0.02em] text-[#14161f] sm:text-[48px]">Mi suscripción</h1>
+      </header>
 
-      {!canEnter && (
-        <>
-          <div className="mt-7">
-            <PlanPicker plans={plans} value={plan} onChange={setPlan} />
+      <section className="rounded-[28px] bg-white p-6 max-sm:rounded-[24px] max-sm:p-5">
+        <div className="flex items-start gap-4">
+          <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${badge}`}>{ic(badgeIcon, "h-6 w-6")}</span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ink">{title}</h2>
+            <p className="mt-1 text-[17px] leading-snug text-ink-2">{text}</p>
           </div>
-          <button
-            disabled={pending}
-            onClick={() => go(() => renewCheckout(plan))}
-            className="ps-sel ps-big mt-6 w-full rounded-full bg-[#0a72ef] py-4 text-[18px] font-semibold text-white disabled:opacity-70"
-          >
-            {pending ? "Abriendo el pago seguro…" : "Volver a suscribirme ›"}
-          </button>
-        </>
-      )}
+        </div>
 
-      {m.customer && (
-        <button
-          disabled={pending}
-          onClick={() => go(openPortal)}
-          className={`ps-sel ps-big mt-4 w-full rounded-full py-4 text-[17px] font-semibold disabled:opacity-70 ${canEnter ? "bg-[rgb(255,255,255)] text-[#0a0d1c]" : "bg-white/10 text-white ring-1 ring-white/20"}`}
-        >
-          {pending ? "Abriendo…" : "Gestionar mi suscripción ›"}
-        </button>
+        {!canEnter && (
+          <>
+            <div className="mt-7">
+              <PlanPicker plans={plans} value={plan} onChange={setPlan} light />
+            </div>
+            <button
+              disabled={pending}
+              onClick={() => go(() => renewCheckout(plan))}
+              className="mt-6 inline-flex min-h-[56px] w-full items-center justify-center rounded-full bg-[#ff6a1a] px-6 text-[18px] font-semibold text-white transition-colors hover:bg-[#f25c0c] active:bg-[#e2530a] disabled:opacity-60"
+            >
+              {pending ? "Abriendo el pago seguro…" : "Volver a suscribirme"}
+            </button>
+          </>
+        )}
+      </section>
+
+      {(paying || m.customer) && (
+        <div className="mt-6 divide-y divide-black/[.07] overflow-hidden rounded-[28px] bg-white max-sm:mt-4 max-sm:rounded-[24px]">
+          {paying && m.plan && (
+            <div className={ROW}>
+              <Bolita>{ic(PLAN_I)}</Bolita>
+              <Textos title="Plan" sub={PLAN[m.plan] ?? m.plan} />
+            </div>
+          )}
+          {paying && m.until && (
+            <div className={ROW}>
+              <Bolita>{ic(CAL)}</Bolita>
+              <Textos title={m.cancel ? "Tienes acceso hasta el" : "Se renueva sola el"} sub={fmt(m.until)} />
+            </div>
+          )}
+          {m.customer && (
+            <button type="button" disabled={pending} onClick={() => go(openPortal)} className={`${ROW} hover:bg-black/[.02] active:bg-black/[.04] disabled:opacity-60`}>
+              <Bolita>{ic(CARD_I)}</Bolita>
+              <Textos title={pending ? "Abriendo…" : "Gestionar mi suscripción"} sub="Cambiar la tarjeta, ver tus facturas, pasar a anual o cancelar" />
+              <span className="text-[#c7c7cc]">{ic(CHEV, "h-5 w-5")}</span>
+            </button>
+          )}
+        </div>
       )}
-      {m.customer && <p className="mt-2 text-center text-[13px] text-white/50">Cambiar la tarjeta, ver tus facturas, pasar a anual o cancelar.</p>}
 
       {err && (
-        <p role="alert" className="mt-4 rounded-2xl bg-[#ff453a]/15 px-4 py-3 text-[15px] text-[#ffb4ae] ring-1 ring-[#ff453a]/30">
+        <p role="alert" className="mt-4 rounded-[20px] bg-[#fdecec] px-5 py-4 text-[16px] font-semibold text-[#b91c1c]">
           {err}
         </p>
       )}
 
-      <div className="mt-8 flex items-center justify-center gap-6 max-sm:flex-col max-sm:gap-2 text-[15px]">
+      <div className="mt-8 flex flex-col items-center gap-2 sm:flex-row sm:justify-center sm:gap-4">
         {canEnter && (
-          <Link href="/inicio" className="font-semibold text-[#64b5ff] hover:underline max-sm:grid max-sm:min-h-[50px] max-sm:w-full max-sm:place-items-center max-sm:rounded-full max-sm:bg-[#0a72ef] max-sm:text-[18px] max-sm:text-white">
-            ‹ Volver a la escuela
+          <Link href="/inicio" className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#14161f] px-7 text-[17px] font-semibold text-white hover:bg-black sm:w-auto">
+            Volver a la escuela
           </Link>
         )}
-        <form action={logoutAction}>
-          <button className="text-white/55 hover:text-white max-sm:min-h-12 max-sm:px-6">Cerrar sesión</button>
+        <form action={logoutAction} className="max-sm:w-full">
+          <button className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full px-6 text-[17px] font-semibold text-[#6b7080] hover:bg-black/[.04]">Cerrar sesión</button>
         </form>
       </div>
     </div>

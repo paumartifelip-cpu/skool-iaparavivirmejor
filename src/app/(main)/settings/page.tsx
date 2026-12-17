@@ -4,6 +4,7 @@ import { recentAudit } from "@/lib/auth/audit";
 import { getCommunity } from "@/lib/courses/queries";
 import SettingsForm from "./SettingsForm";
 import PageTitle from "@/components/layout/PageTitle";
+import AboutEditor from "@/components/about/AboutEditor";
 
 const LABEL: Record<string, string> = {
   login: "Inicio de sesión",
@@ -26,13 +27,24 @@ const LABEL: Record<string, string> = {
 export default async function SettingsPage() {
   const user = await requireUser();
   if (user.role !== "admin") redirect("/inicio");
-  const log = await recentAudit(60);
+  const [log, community] = await Promise.all([recentAudit(60), getCommunity()]);
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageTitle eyebrow="Administración" title="Ajustes de la comunidad" />
       <div className="rounded-2xl border border-line bg-white p-8">
-        <SettingsForm community={await getCommunity()} />
+        <SettingsForm community={community} />
       </div>
+
+      {/* Lo que antes se editaba en «Acerca de la escuela» (quitada): la portada que ven los visitantes en /unete */}
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-white p-8">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl font-bold">Portada pública</h2>
+          <p className="mt-1 text-[15px] text-mute">
+            Lo que ven quienes todavía no son alumnos en <a href="/unete" className="underline">/unete</a>: frase, precio, vídeo o imagen y todo lo que incluye.
+          </p>
+        </div>
+        <AboutEditor c={community} />
+      </section>
 
       <section className="rounded-2xl border border-line bg-white p-8">
         <h2 className="text-xl font-bold">Registro de seguridad</h2>

@@ -14,7 +14,6 @@ const PAGES: (Omit<Item, "k"> & { game?: boolean })[] = [
   { id: "mapa", t: "Mapa de miembros", h: "/map", s: "De dónde somos", x: "gente vive ubicacion ciudad pais donde viven cerca" },
   { id: "perfil", t: "Mi perfil", h: "/perfil", s: "Tu foto, tu nombre y tu contraseña", x: "poner mi foto cuenta cambiar contrasena clave password foto nombre correo email datos ajustes configuracion editar dispositivos sesion biografia" },
   { id: "suscripcion", t: "Mi suscripción", h: "/suscripcion", s: "Pagos, facturas y baja", x: "subscripcion pagar pago cuota cancelar baja darme borrarme factura recibo tarjeta renovar mensualidad precio plan anual" },
-  { id: "about", t: "Sobre la escuela", h: "/about", s: "Qué es y quién la lleva", x: "informacion acerca quienes somos pau" },
   { id: "album", t: "Álbum", h: "/album", s: "Tus cromos", x: "cromos coleccion personajes cartas estampas pegatinas", game: true },
   { id: "juego", t: "Juego", h: "/juego", s: "La vuelta al mundo", x: "jugar mapa mundo paises conquistar equipo atacar partida vuelta", game: true },
   { id: "como", t: "Cómo se juega", h: "/juego/como", s: "Las normas del juego", x: "reglas normas instrucciones ayuda juego jugar", game: true },

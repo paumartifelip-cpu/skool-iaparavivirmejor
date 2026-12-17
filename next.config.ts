@@ -54,6 +54,8 @@ const nextConfig: NextConfig = {
       { source: "/leaderboards", destination: "/juego/objetivos", permanent: false },
       { source: "/juego/division", destination: "/juego/objetivos", permanent: false },
       { source: "/juego/carta", destination: "/juego/pasaporte", permanent: false },
+      // «Acerca de la escuela» se quitó (Pau, 17-12-2026): lo que decía ya está en la portada pública (/unete)
+      { source: "/about", destination: "/inicio", permanent: false },
       // La dirección antigua (workers.dev) manda a la nueva, con la misma página. Los avisos de Stripe
       // se siguen aceptando en la antigua por si alguno llega tarde.
       // Quien escribe la dirección con «http://» va a la versión segura (sin ella no se puede entrar:

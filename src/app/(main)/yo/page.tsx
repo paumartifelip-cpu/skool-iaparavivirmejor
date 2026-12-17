@@ -83,7 +83,6 @@ export default async function YoPage() {
 
       <Grupo title="Ayuda">
         <RecorridoFila />
-        {fila("/about", "acerca", "Acerca de la escuela")}
       </Grupo>
 
       <Grupo title="Ajustes">

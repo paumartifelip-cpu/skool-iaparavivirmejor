@@ -131,8 +131,8 @@ export default function CalendarView({ events, isAdmin, mondayClass }: { events:
     <div className="game-light space-y-9 max-sm:space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-sm:hidden">
-          <p className="text-[13px] font-semibold uppercase tracking-[.22em] text-[#0a84ff]">Calendario</p>
-          <h1 className="mt-1 text-[36px] font-bold tracking-[-0.03em] sm:text-[44px]">Clases y directos</h1>
+          <p className="text-[24px] font-medium leading-tight text-[#6b7080]">Calendario</p>
+          <h1 className="text-[36px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[#14161f] sm:text-[48px]">Clases y directos</h1>
         </div>
         {isAdmin && (
           <div className="flex flex-wrap gap-2">

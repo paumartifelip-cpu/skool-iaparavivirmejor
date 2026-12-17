@@ -15,10 +15,10 @@ export default function AboutEditor({ c }: { c: Community }) {
   return (
     <>
       <button onClick={() => (setMedia(c.about_media ?? ""), setOpen(true))} className="rounded-full border border-line bg-white px-4 py-2 text-[15px] font-medium hover:bg-page">
-        ✎ Editar página
+        Editar portada
       </button>
       {open && (
-        <Modal title="Editar «Acerca de»" onClose={() => setOpen(false)} wide pantalla>
+        <Modal title="Editar la portada pública" onClose={() => setOpen(false)} wide pantalla>
           <form
             action={(f) =>
               start(async () => {

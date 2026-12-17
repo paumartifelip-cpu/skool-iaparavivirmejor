@@ -22,7 +22,6 @@ const NAMES: [string, string][] = [
   ["/perfil", "Mi perfil"],
   ["/settings", "Ajustes"],
   ["/search", "Buscar"],
-  ["/about", "La escuela"],
   ["/yo", "Tú"],
 ];
 

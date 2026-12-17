@@ -31,7 +31,7 @@ await check("La página de entrar carga", async () => {
 });
 
 for (const path of [
-  "/inicio", "/community", "/classroom", "/members", "/settings", "/perfil", "/logros", "/about", "/calendar", "/album",
+  "/inicio", "/community", "/classroom", "/members", "/settings", "/perfil", "/logros", "/calendar", "/album",
   "/juego", "/juego/ciudad", "/juego/pasaporte", "/juego/tienda", "/juego/personajes", "/juego/objetivos",
   "/map", "/search", "/ver/x", "/classroom/x", "/community/x", "/members/x", "/album/gestionar",
   "/juego/como", "/juego/temporada", "/juego/admin", "/juego/ataque/x", "/juego/defender/x",
@@ -43,7 +43,7 @@ for (const path of [
 }
 
 // Direcciones antiguas: mandan a su sitio nuevo (que a su vez pide entrar).
-for (const [from, to] of [["/tienda", "/juego/tienda"], ["/leaderboards", "/juego/objetivos"], ["/juego/division", "/juego/objetivos"], ["/juego/carta", "/juego/pasaporte"]]) {
+for (const [from, to] of [["/tienda", "/juego/tienda"], ["/leaderboards", "/juego/objetivos"], ["/juego/division", "/juego/objetivos"], ["/juego/carta", "/juego/pasaporte"], ["/about", "/inicio"]]) {
   await check(`${from} manda a ${to}`, async () => {
     const r = await get(from);
     expect([307, 308].includes(r.status) && new URL(r.headers.get("location") ?? "", BASE).pathname === to, `status ${r.status}`);

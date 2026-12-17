@@ -16,9 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: c.name, description, openGraph: { title: c.name, description, images: c.about_media?.startsWith("/media/public/") ? [c.about_media] : ["/opengraph-image.png"] } };
 }
 
-/** Portada para quien no ha entrado: como la pantalla de inicio de una consola (lo que se edita en «Acerca de»). */
+/** Portada para quien no ha entrado: como la pantalla de inicio de una consola (lo que se edita en Ajustes de la comunidad › Portada pública). */
 export default async function JoinPage() {
-  if (await getCurrentUser()) redirect("/about");
+  if (await getCurrentUser()) redirect("/inicio");
   const [c, s, owner] = await Promise.all([getCommunity(), communityStats(), getOwnerName()]);
   const media = c.about_media;
   const isImage = !!media && /\.(png|jpe?g|webp|gif|avif)$/i.test(media);

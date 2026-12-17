@@ -17,11 +17,14 @@ export default function PlanPicker({
   value,
   onChange,
   compact = false,
+  light = false,
 }: {
   plans: PlanView[];
   value: "mensual" | "anual";
   onChange: (p: "mensual" | "anual") => void;
   compact?: boolean;
+  /** Sobre fondo claro (Mi suscripción): tarjetas blancas, la elegida con borde naranja grueso y su marca. */
+  light?: boolean;
 }) {
   const monthly = plans.find((p) => p.plan === "mensual");
   const yearly = plans.find((p) => p.plan === "anual");
@@ -33,7 +36,7 @@ export default function PlanPicker({
         .map((p) => {
           const on = value === p.plan;
           return (
-            <div key={p.plan} data-on={on} className={`plan-card grid ${p.plan === "mensual" ? "origin-right" : "origin-left"}`}>
+            <div key={p.plan} data-on={on} className={light ? "grid" : `plan-card grid ${p.plan === "mensual" ? "origin-right" : "origin-left"}`}>
               <button
                 type="button"
                 role="radio"
@@ -43,15 +46,23 @@ export default function PlanPicker({
                   if (!on) sounds.select();
                   onChange(p.plan);
                 }}
-                className={`ps-sel ps-flat relative rounded-3xl ${compact ? "px-4 py-4" : "p-5"} text-left transition ${on ? "bg-[rgb(255,255,255)] text-[#0a0d1c]" : "bg-white/[.07] text-white ring-1 ring-white/15 hover:bg-white/[.11]"}`}
+                className={`${light ? "" : "ps-sel ps-flat"} relative rounded-3xl ${compact ? "px-4 py-4" : "p-5"} text-left transition ${
+                  light
+                    ? on
+                      ? "bg-white text-ink ring-[3px] ring-[#ff6a1a]"
+                      : "bg-white text-ink ring-1 ring-black/10 hover:ring-black/25"
+                    : on
+                      ? "bg-[rgb(255,255,255)] text-[#0a0d1c]"
+                      : "bg-white/[.07] text-white ring-1 ring-white/15 hover:bg-white/[.11]"
+                }`}
               >
                 <span className="flex items-center justify-between gap-2">
-                  <span className={`text-[15px] font-semibold opacity-70 ${compact ? "" : "uppercase tracking-[.12em]"}`}>
+                  <span className={`text-[15px] font-semibold opacity-70 ${compact || light ? "" : "uppercase tracking-[.12em]"}`}>
                     {p.plan === "mensual" ? "Mensual" : "Anual"}
                   </span>
                   <span
                     key={String(on)}
-                    className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[13px] ${on ? "plan-pop bg-[#0a72ef] text-white" : "ring-2 ring-white/30"}`}
+                    className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[13px] ${on ? `plan-pop ${light ? "bg-[#ff6a1a]" : "bg-[#0a72ef]"} text-white` : light ? "ring-2 ring-black/20" : "ring-2 ring-white/30"}`}
                   >
                     {on ? "✓" : ""}
                   </span>
@@ -75,7 +86,7 @@ export default function PlanPicker({
                 </span>
                 {p.plan === "anual" && saving > 0 && (
                   <span
-                    className={`absolute -top-3 right-3 whitespace-nowrap rounded-full bg-[#0a72ef] py-0.5 text-[12px] font-bold text-white ${compact ? "px-2.5" : "px-3 uppercase tracking-[.1em]"}`}
+                    className={`absolute -top-3 right-3 whitespace-nowrap rounded-full ${light ? "bg-[#c2410c]" : "bg-[#0a72ef]"} py-0.5 text-[12px] font-bold text-white ${compact || light ? "px-2.5" : "px-3 uppercase tracking-[.1em]"}`}
                   >
                     Ahorra {Math.round((saving / (monthly!.amount * 12)) * 100)} %
                   </span>
