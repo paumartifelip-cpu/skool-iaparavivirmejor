@@ -265,14 +265,15 @@ async function saveEventImpl(form: FormData) {
     cleanUrl(str(form.get("link"))),
     cleanUrl(str(form.get("cover"))),
     form.get("recurrence") === "weekly" ? "weekly" : "none",
+    cleanTopic(String(form.get("topic") ?? "")),
   ];
   if (id) {
     await db.prepare(
-            "UPDATE events SET title = ?, description = ?, starts_at = ?, duration_min = ?, link = ?, cover = ?, recurrence = ? WHERE id = ?"
+            "UPDATE events SET title = ?, description = ?, starts_at = ?, duration_min = ?, link = ?, cover = ?, recurrence = ?, topic = ? WHERE id = ?"
           ).run(...values, id);
   } else {
     await db.prepare(
-            "INSERT INTO events (title, description, starts_at, duration_min, link, cover, recurrence, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+            "INSERT INTO events (title, description, starts_at, duration_min, link, cover, recurrence, topic, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
           ).run(...values, newId());
   }
   revalidatePath("/calendar");
@@ -298,6 +299,20 @@ async function scheduleMondayClassImpl(rawLink: string) {
   }
   revalidatePath("/calendar");
   return { startsAt, updated: !!existing };
+}
+
+/** «De qué vamos a hablar»: texto plano, corto (sale en el mensaje de WhatsApp y en la página pública de la clase). */
+function cleanTopic(raw: string): string | null {
+  const t = raw.replace(/<[^>]*>/g, "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 500);
+  return t || null;
+}
+
+/** Pau cambia «De qué vamos a hablar» desde el botón «Compartir por WhatsApp», sin abrir todo el evento. */
+async function saveEventTopicImpl(id: string, topic: string) {
+  const admin = await requireAdmin();
+  await audit(admin.id, "admin:saveEventTopic", id);
+  await db.prepare("UPDATE events SET topic = ? WHERE id = ?").run(cleanTopic(String(topic ?? "")), String(id));
+  revalidatePath("/calendar");
 }
 
 async function deleteEventImpl(id: string) {
@@ -449,6 +464,9 @@ export async function saveEvent(...args: Parameters<typeof saveEventImpl>) {
 }
 export async function scheduleMondayClass(...args: Parameters<typeof scheduleMondayClassImpl>) {
   return guard(scheduleMondayClassImpl, args);
+}
+export async function saveEventTopic(...args: Parameters<typeof saveEventTopicImpl>) {
+  return guard(saveEventTopicImpl, args);
 }
 export async function deleteEvent(...args: Parameters<typeof deleteEventImpl>) {
   return guard(deleteEventImpl, args);

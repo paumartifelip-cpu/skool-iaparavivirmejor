@@ -251,12 +251,23 @@ export type EventRow = {
   link: string | null;
   cover: string | null;
   recurrence: "none" | "weekly";
+  /** «De qué vamos a hablar» (texto corto para compartir por WhatsApp) */
+  topic: string | null;
 };
 
 export async function listEvents(): Promise<EventRow[]> {
   return await db
-      .prepare("SELECT id, title, description, starts_at, duration_min, link, cover, recurrence FROM events ORDER BY starts_at")
+      .prepare("SELECT id, title, description, starts_at, duration_min, link, cover, recurrence, topic FROM events ORDER BY starts_at")
       .all() as EventRow[];
+}
+
+/** Lo público de una clase, para la página que se comparte por WhatsApp (sin enlace de Zoom ni datos de alumnos). */
+export type PublicEvent = Pick<EventRow, "id" | "title" | "starts_at" | "duration_min" | "cover" | "recurrence" | "topic">;
+export async function getPublicEvent(id: string): Promise<PublicEvent | null> {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return null;
+  return ((await db
+    .prepare("SELECT id, title, starts_at, duration_min, cover, recurrence, topic FROM events WHERE id = ?")
+    .get(id)) as PublicEvent | undefined) ?? null;
 }
 
 // ---------- Notificaciones ----------

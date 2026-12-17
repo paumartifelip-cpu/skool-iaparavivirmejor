@@ -68,6 +68,9 @@ export default function EventForm({ event, day, onClose }: { event?: EventRow; d
         <Field label="Enlace (Zoom, Meet, YouTube…)">
           <input name="link" defaultValue={event?.link ?? ""} className={inputCls} placeholder="https://meet.google.com/…" />
         </Field>
+        <Field label="De qué vamos a hablar (sale al compartir por WhatsApp)">
+          <textarea name="topic" defaultValue={event?.topic ?? ""} maxLength={500} rows={2} className={inputCls} placeholder="Una o dos frases: el tema de la clase" />
+        </Field>
         <Field label="Descripción">
           <RichTextEditor name="description" initial={event?.description ?? ""} placeholder="De qué va el evento, qué hay que preparar…" />
         </Field>

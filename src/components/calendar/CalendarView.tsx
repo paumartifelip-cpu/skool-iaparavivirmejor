@@ -10,6 +10,7 @@ import type { ClassPreview } from "@/lib/community/next-class";
 import EventForm from "./EventForm";
 import MondayClassButton from "./MondayClassButton";
 import Cover from "@/components/ui/Cover";
+import ShareLive from "./ShareLive";
 
 type Occ = { ev: EventRow; start: Date; end: Date };
 
@@ -159,9 +160,9 @@ export default function CalendarView({ events, isAdmin, mondayClass, preview }: 
       {focus ? (
         <>
           {/* En el móvil, siempre la más cercana */}
-          <NextClass o={upcoming[0]} now={now} onOpen={() => setOpen(upcoming[0])} />
+          <NextClass o={upcoming[0]} now={now} isAdmin={isAdmin} onOpen={() => setOpen(upcoming[0])} />
           <div className="max-sm:hidden">
-            <Hero o={focus} now={now} onOpen={() => setOpen(focus)} />
+            <Hero o={focus} now={now} isAdmin={isAdmin} onOpen={() => setOpen(focus)} />
           </div>
         </>
       ) : (
@@ -357,7 +358,7 @@ function NextClassCard({ p }: { p: ClassPreview }) {
 }
 
 /** Móvil: la próxima clase, con el día y la hora muy grandes y un solo botón principal. */
-function NextClass({ o, now, onOpen }: { o: Occ; now: number; onOpen: () => void }) {
+function NextClass({ o, now, isAdmin, onOpen }: { o: Occ; now: number; isAdmin: boolean; onOpen: () => void }) {
   const live = now >= o.start.getTime() - 15 * 60e3 && now <= o.end.getTime();
   const big = "flex min-h-14 w-full items-center justify-center rounded-full px-2 text-[18px] font-semibold";
   return (
@@ -379,13 +380,14 @@ function NextClass({ o, now, onOpen }: { o: Occ; now: number; onOpen: () => void
         <a href={gcalUrl(o, "")} target="_blank" rel="noopener noreferrer" className={`${big} text-[#0060c7]`}>
           Apuntar en mi calendario
         </a>
+        <ShareLive ev={o.ev} start={o.start.getTime()} isAdmin={isAdmin} className="w-full !min-h-14 !text-[18px]" />
       </div>
     </section>
   );
 }
 
 /** El evento elegido a lo grande, con su cuenta atrás. */
-function Hero({ o, now, onOpen }: { o: Occ; now: number; onOpen: () => void }) {
+function Hero({ o, now, isAdmin, onOpen }: { o: Occ; now: number; isAdmin: boolean; onOpen: () => void }) {
   const live = now >= o.start.getTime() - 15 * 60e3 && now <= o.end.getTime();
   const k = o.ev.id + o.start.getTime();
   return (
@@ -429,6 +431,7 @@ function Hero({ o, now, onOpen }: { o: Occ; now: number; onOpen: () => void }) {
             >
               Añadir a mi calendario
             </a>
+            <ShareLive ev={o.ev} start={o.start.getTime()} isAdmin={isAdmin} className="!min-h-0 !px-6 !py-3" />
           </div>
         </div>
         <div key={`i${k}`} className="cr-rise hidden overflow-hidden rounded-[24px] shadow-[0_30px_70px_-25px_rgba(0,40,120,.45)] ring-1 ring-black/5 lg:block">
@@ -461,6 +464,12 @@ function EventDetail({ o, isAdmin, onClose, onEdit }: { o: Occ; isAdmin: boolean
           {o.ev.recurrence === "weekly" && <span className="ml-2 text-mute">· cada semana</span>}
         </div>
       </div>
+      {o.ev.topic && (
+        <div className="mt-4 rounded-2xl bg-page p-4 text-[16px] max-sm:text-[17px]">
+          <b className="block">De qué vamos a hablar</b>
+          <span className="whitespace-pre-line">{o.ev.topic}</span>
+        </div>
+      )}
       {o.ev.description && <div className="prose-lesson mt-4 max-sm:order-last" dangerouslySetInnerHTML={{ __html: o.ev.description }} />}
       <div className="mt-6 flex flex-wrap gap-2 max-sm:mt-4">
         {o.ev.link && (
@@ -476,6 +485,7 @@ function EventDetail({ o, isAdmin, onClose, onEdit }: { o: Occ; isAdmin: boolean
         <a href={gcalUrl(o, text)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line px-4 py-2.5 max-sm:min-h-[50px] max-sm:w-full max-sm:py-3.5 max-sm:text-center text-[15px] hover:bg-page">
           Añadir a Google Calendar
         </a>
+        {!ended && <ShareLive ev={o.ev} start={o.start.getTime()} isAdmin={isAdmin} className="max-sm:w-full !text-[15px] max-sm:!text-[16px]" />}
         <button onClick={() => downloadIcs(o, text)} className="rounded-full border border-line px-4 py-2.5 max-sm:min-h-[50px] max-sm:w-full max-sm:py-3.5 max-sm:text-center text-[15px] hover:bg-page">
           Descargar .ics
         </button>

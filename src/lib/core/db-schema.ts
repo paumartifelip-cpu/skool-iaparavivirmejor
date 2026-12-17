@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 31;
+export const SCHEMA_VERSION = 32;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -215,6 +215,8 @@ CREATE TABLE IF NOT EXISTS events (
   recurrence TEXT NOT NULL DEFAULT 'none',
   created_at TEXT NOT NULL DEFAULT datetime('now')
 );
+-- «De qué vamos a hablar»: frase corta que escribe Pau y sale en el mensaje de «Compartir por WhatsApp»
+ALTER TABLE events ADD COLUMN IF NOT EXISTS topic TEXT;
 CREATE TABLE IF NOT EXISTS notifications (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
