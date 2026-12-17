@@ -10,13 +10,9 @@ export default function NotFound() {
     <main className="flex min-h-[80vh] items-center justify-center px-4 py-10">
       <LightBackdrop />
       <div className="w-full max-w-[520px] rounded-[28px] bg-white p-8 text-center max-sm:rounded-[24px] max-sm:p-6">
-        <span aria-hidden className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#fff1e8] text-[#c2410c]">
-          <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m15.5 15.5 5 5" />
-          </svg>
-        </span>
-        <h1 className="mt-5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[#14161f]">Esta página no existe</h1>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/iconos/error-perdido.webp" alt="La mascota, perdida con un mapa" width={200} height={200} className="mx-auto h-[200px] w-[200px] max-sm:h-[170px] max-sm:w-[170px]" />
+        <h1 className="mt-2 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[#14161f]">Esta página no existe</h1>
         <p className="mt-2 text-[17px] leading-snug text-ink-2">Puede que el enlace esté mal escrito o que el contenido ya no esté disponible para ti.</p>
         <Link href="/inicio" className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#ff6a1a] px-7 text-[17px] font-semibold text-white hover:bg-[#f25c0c]">
           Ir al inicio
