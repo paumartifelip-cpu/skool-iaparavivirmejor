@@ -14,6 +14,7 @@ import { vmSetSquad } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { KIND_COLOR, KIND_EMOJI, KIND_HINT, KIND_NAME, sentence, TIER_ORDER, TIERS, type AbilityKind, type Tier } from "@/lib/game/vm-rules";
 
+import EquipoCampo from "./EquipoCampo";
 export type CardView = {
   id: string;
   name: string;
@@ -40,7 +41,6 @@ const ring = (t: Tier) =>
   t === "oro" ? "ring-2 ring-[#ffd60a] shadow-[0_0_30px_-8px_rgba(255,214,10,.6)]" : t === "plata" ? "ring-2 ring-[#c9d4e2]/70" : "ring-1 ring-white/15";
 
 /** El mismo marco, solo en el móvil (allí la tarjeta del equipo es solo la imagen). Sin brillo: menos ruido. */
-const ringMovil = (t: Tier) => (t === "oro" ? "max-sm:ring-2 max-sm:ring-[#ffd60a]" : t === "plata" ? "max-sm:ring-2 max-sm:ring-[#c9d4e2]/70" : "max-sm:ring-1 max-sm:ring-white/15");
 
 /** Mejores primero: por forma (Oro, Plata, Normal) y luego por nombre. */
 const byBest = (a: CardView, b: CardView) => RANK[b.tier] - RANK[a.tier] || a.name.localeCompare(b.name, "es");
@@ -71,7 +71,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
   // En el móvil se empieza por los tuyos (lo que falta, en «Me faltan» o «Todos»)
   const hasAny = cards.some((c) => c.have);
   useEffect(() => {
-    if (!hasAny || !window.matchMedia("(max-width: 639px)").matches) return;
+    if (!hasAny || !window.matchMedia("(max-width: 767px)").matches) return;
     const t = setTimeout(() => setOwned("tengo"), 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -259,130 +259,32 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
     .filter((c) => (owned === "tengo" ? c.have : owned === "faltan" ? !c.have : true))
     .filter((c) => !kind || c.kind === kind);
 
+  const freeSlot = (i: number) => (mine.length > team.length ? setPicker(i) : setMsg("No tienes más personajes. Consíguelos en los sobres de la tienda."));
+
   return (
     <div className="space-y-10 max-sm:space-y-6">
       {inCol && <SubHead dark back="Mi equipo" title="Tu colección" sub={`Tienes ${mine.length} de ${cards.length}`} onBack={closeVer} />}
 
       {/* ---------- Tu equipo ---------- */}
       <section data-tour-spot="pj-equipo" className={`${inCol ? "max-sm:hidden" : ""} rounded-[28px] bg-white/[.045] p-5 ring-1 ring-white/12 max-sm:rounded-none max-sm:bg-transparent max-sm:p-0 max-sm:ring-0 sm:p-7`}>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#5eb0ff] max-sm:hidden">Tu equipo</p>
-            <h2 className="mt-1 text-[24px] font-semibold tracking-[-0.02em] max-sm:mt-0 max-sm:!text-[17px] max-sm:font-normal max-sm:tracking-normal">
-              {team.length === 0 ? (size === 1 ? "Elige a tu titular" : `Elige a tus ${size} titulares`) : `${team.length} de ${size} ${size === 1 ? "titular" : "titulares"}`}
-            </h2>
-            <p className="mt-1 text-[14px] text-white/55 max-sm:hidden">Solo cuentan las habilidades de los que lleves aquí. Toca un hueco para elegir, o arrastra un personaje de tu colección hasta un hueco.</p>
-          </div>
-          {mine.length > 0 && !isRecommended && (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => save(recommended, "Listo: tus mejores personajes, sin repetir habilidad.")}
-              className="max-sm:min-h-12 max-sm:w-full max-sm:!bg-[#0a72ef] max-sm:!text-[17px] max-sm:!text-white max-sm:!shadow-none vm-white rounded-full px-5 py-2.5 text-[14px] font-semibold transition hover:scale-[1.03] disabled:opacity-50"
-            >
-              <span className="max-sm:hidden">Equipo recomendado</span>
-              <span className="sm:hidden">Poner mis mejores</span>
-            </button>
-          )}
-        </div>
-
-        <div className={`mt-5 grid gap-3 max-sm:mt-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 ${FILA}`}>
-          {Array.from({ length: size }, (_, i) => {
-            const c = team[i];
-            if (!c)
-              return (
-                <button
-                  key={`hueco-${i}`}
-                  type="button"
-                  data-slot={i}
-                  disabled={pending}
-                  onClick={() => (mine.length > team.length ? setPicker(i) : setMsg("No tienes más personajes. Consíguelos en los sobres de la tienda."))}
-                  className={`group ${FILA_ITEM} max-sm:aspect-[3/4] max-sm:w-[42%] max-sm:gap-2 max-sm:rounded-[14px] max-sm:border max-sm:flex-col max-sm:justify-center max-sm:text-center flex min-h-[120px] items-center gap-4 rounded-[22px] border-2 border-dashed p-4 text-left transition hover:border-[#5eb0ff] hover:bg-[#0a72ef]/10 sm:min-h-[260px] sm:flex-col sm:justify-center sm:text-center ${drag?.over === i ? "scale-[1.02] border-[#5eb0ff] bg-[#0a72ef]/20" : drag ? "border-[#5eb0ff]/60" : "border-white/20"}`}
-                >
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/[.08] text-[26px] leading-none text-white/80 ring-1 ring-white/15 transition group-hover:bg-[#0a72ef] group-hover:text-white max-sm:h-10 max-sm:w-10 max-sm:text-[22px] max-sm:ring-0">
-                    +
-                  </span>
-                  <span>
-                    <span className="block text-[16px] font-semibold max-sm:font-normal">Hueco {i + 1} libre</span>
-                    <span className="block text-[13px] text-white/50 max-sm:hidden">{drag ? "Suéltalo aquí" : mine.length > team.length ? "Toca para elegir, o arrastra uno aquí" : "Consigue más en la tienda"}</span>
-                    <span className="block text-[14px] text-white/55 sm:hidden">{mine.length > team.length ? "Toca para elegir" : "Abre sobres"}</span>
-                  </span>
-                </button>
-              );
-            const off = shadowed.get(c.id);
-            return (
-              <div
-                key={c.id}
-                data-slot={i}
-                className={`${FILA_ITEM} max-sm:w-[42%] max-sm:rounded-none max-sm:!bg-transparent max-sm:p-0 max-sm:!shadow-none max-sm:!ring-0 flex flex-col rounded-[22px] bg-white/[.06] p-3 transition ${drag?.over === i && drag.id !== c.id ? "scale-[1.02] ring-2 ring-[#5eb0ff]" : ring(c.tier)} ${drag?.id === c.id ? "opacity-40" : ""}`}
-              >
-                <button
-                  type="button"
-                  {...dragProps(c.id)}
-                  onClick={() => setSel(c.id)}
-                  className={`relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[16px] bg-white/[.05] max-sm:aspect-[3/4] max-sm:rounded-[14px] ${ringMovil(c.tier)}`}
-                  aria-label={`Ver a ${c.name}`}
-                >
-                  {c.image && <Image src={c.image} alt={c.name} fill sizes="(max-width: 640px) 240px, 300px" loading="lazy" unoptimized className="object-cover" style={{ objectPosition: POS }} />}
-                  <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-bold text-white/90 max-sm:hidden">{i + 1}</span>
-                </button>
-                <div className="flex min-w-0 flex-1 flex-col pt-3 max-sm:pt-2">
-                  <p className="flex items-center gap-1.5 text-[17px] font-semibold leading-tight max-sm:!text-[16px] max-sm:font-normal">
-                    <span className="truncate">{c.name}</span>
-                    <span className="shrink-0 text-[12px] max-sm:hidden" style={{ color: TIERS[c.tier].color }}>
-                      ●
-                    </span>
-                  </p>
-                  <p className="mt-1 text-[13px] font-semibold max-sm:mt-0.5 max-sm:truncate max-sm:!text-[14px] max-sm:font-normal" style={{ color: KIND_COLOR[c.kind] }}>
-                    <span className="max-sm:hidden"><EmojiIcon emoji={KIND_EMOJI[c.kind]} size={18} className="-my-1 mr-1 inline-block align-middle" /></span>{c.ability}
-                  </p>
-                  <p className="mt-1 line-clamp-3 text-[13px] leading-snug text-white/65 max-sm:hidden">{sentence(c.text)}</p>
-                  {off && <p className="mt-1 text-[12px] text-[#ffb340] max-sm:hidden">No suma: {off} tiene la misma habilidad y es más fuerte.</p>}
-                  <div className="mt-auto flex gap-2 pt-3 max-sm:hidden">
-                    <button
-                      type="button"
-                      disabled={pending}
-                      onClick={() => setPicker(i)}
-                      className="max-sm:min-h-12 flex-1 rounded-full bg-white/10 px-3 py-2 text-[13px] font-semibold transition hover:bg-white/20 disabled:opacity-50"
-                    >
-                      Cambiar
-                    </button>
-                    <button
-                      type="button"
-                      disabled={pending}
-                      onClick={() => remove(c.id)}
-                      className="max-sm:hidden rounded-full px-3 py-2 text-[13px] font-medium text-white/60 transition hover:bg-[#ff453a]/20 hover:text-white disabled:opacity-50"
-                    >
-                      Quitar
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-          {/* Los huecos que aún no tienes: con candado y lo que hay que hacer para abrirlos */}
-          {locked.map((l, i) => (
-            <Link
-              key={l.id}
-              href={l.href}
-              className={`group ${FILA_ITEM} max-sm:aspect-[3/4] max-sm:w-[42%] max-sm:gap-2 max-sm:rounded-[14px] max-sm:p-3 max-sm:ring-0 max-sm:bg-white/[.04] max-sm:flex-col max-sm:justify-center max-sm:text-center flex min-h-[120px] items-center gap-4 rounded-[22px] bg-black/25 p-4 text-left ring-1 ring-white/10 transition hover:bg-black/35 hover:ring-white/25 sm:min-h-[260px] sm:flex-col sm:justify-center sm:text-center`}
-            >
-              <span className="max-sm:h-10 max-sm:w-10 max-sm:ring-0 grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/[.06] ring-1 ring-white/15">
-                <svg viewBox="0 0 24 24" className="h-7 w-7 text-white/55 transition group-hover:text-white/80" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
-                  <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
-                </svg>
-              </span>
-              <span>
-                <span className="block text-[12px] font-semibold uppercase tracking-[.14em] text-white/40 max-sm:hidden"><span className="sm:hidden">Cerrado</span><span className="max-sm:hidden">Hueco {size + i + 1} · cerrado</span></span>
-                <span className="mt-1 block text-[15px] font-semibold leading-snug text-white/85 max-sm:mt-0 max-sm:!text-[14px] max-sm:font-normal max-sm:text-white/60">
-                  <span className="max-sm:hidden"><EmojiIcon emoji={l.emoji} size={20} className="-my-1 mr-1.5 align-middle" /></span>{l.text}
-                </span>
-                <span className="mt-1 block text-[12px] text-white/40 max-sm:hidden">y se abre para siempre</span>
-              </span>
-            </Link>
-          ))}
-        </div>
+        {/* Pau, 17-12-2026 (propuesta B): el equipo como un campo, con los 5 huecos a la vista */}
+        <EquipoCampo
+          p={{
+            size,
+            team,
+            locked,
+            mine: mine.length,
+            total: cards.length,
+            pending,
+            over: drag?.over ?? null,
+            dragging: drag?.id ?? null,
+            dragProps,
+            onFree: freeSlot,
+            onOpen: setSel,
+            onChange: setPicker,
+            best: { show: mine.length > 0, done: isRecommended, run: () => save(recommended, "Listo: tus mejores personajes, sin repetir habilidad.") },
+          }}
+        />
 
         {/* Lo que te da el equipo, en limpio */}
         {team.length > 0 && (
@@ -653,7 +555,7 @@ export default function VmCards({ cards, activeIds, slots }: { cards: CardView[]
                           setSel(null);
                           setPicker(i);
                         }}
-                        className="min-h-12 w-full rounded-full bg-[#0a72ef] text-[17px] font-semibold text-white disabled:opacity-50 sm:hidden"
+                        className="min-h-12 w-full rounded-full bg-[#0a72ef] text-[17px] font-semibold text-white disabled:opacity-50 sm:max-w-[320px]"
                       >
                         Cambiar por otro
                       </button>
