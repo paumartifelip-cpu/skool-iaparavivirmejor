@@ -113,7 +113,9 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
   const inner = wide ? "max-w-[min(520px,calc(40vw-6rem))]" : "max-w-[520px]";
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-black" onPointerMove={follow}>
+    <>
+    <MobileChooser name={name} chars={chars} picked={picked} error={error} onChoose={choose} />
+    <div className="fixed inset-0 overflow-hidden bg-black max-md:hidden" onPointerMove={follow}>
       <style>{`
         .mc-in-l { animation: mcInL .9s ${EASE} both; }
         .mc-in-r { animation: mcInR .9s ${EASE} .08s both; }
@@ -247,6 +249,86 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
           <p className="rounded-full bg-white px-5 py-2 text-[14px] font-semibold text-[#c62828] shadow-lg">No se ha podido guardar. Vuelve a intentarlo.</p>
         </div>
       )}
+    </div>
+    </>
+  );
+}
+
+/**
+ * Móvil (propuesta A, Pau 17-12-2026): dos tarjetas claras, una encima de otra. Tocas una, se marca
+ * (círculo relleno y borde negro: forma, no solo color) y el botón de abajo dice a cuál entras.
+ * En el ordenador sigue la pantalla partida con movimiento.
+ */
+function MobileChooser({
+  name,
+  chars,
+  picked,
+  error,
+  onChoose,
+}: {
+  name: string;
+  chars: { src: string; name: string }[];
+  picked: Side | null;
+  error: boolean;
+  onChoose: (side: Side) => void;
+}) {
+  const [sel, setSel] = useState<Side>("aventura");
+  const card = (side: Side) =>
+    `relative w-full rounded-[24px] bg-white p-[18px] text-left transition duration-300 ${
+      sel === side ? "shadow-[0_0_0_3px_#14161f,0_18px_40px_-22px_rgba(0,0,0,.5)]" : "shadow-[0_14px_34px_-22px_rgba(0,0,0,.35)]"
+    }`;
+  const radio = (side: Side) => (
+    <span aria-hidden className={`h-6 w-6 shrink-0 rounded-full transition-all ${sel === side ? "border-[8px] border-[#14161f]" : "border-2 border-[#c7c7cc]"}`} />
+  );
+  const pick = (side: Side) => {
+    if (side !== sel) sounds.pop();
+    setSel(side);
+  };
+  return (
+    <div className="flex min-h-screen flex-col bg-[#f2f2f6] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] text-[#14161f] md:hidden">
+      <div className="flex items-center gap-2.5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/app/logo-192.png" alt="" className="h-10 w-10 rounded-[11px]" />
+        <b className="truncate text-[15px]">{name}</b>
+      </div>
+      <h1 className="mt-6 text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em]">¿Cómo quieres aprender?</h1>
+      <p className="mt-1.5 text-[16px] leading-snug text-[#4a5163]">Elige uno. Puedes cambiarlo cuando quieras.</p>
+
+      <div role="radiogroup" aria-label="Cómo quieres aprender" className="mt-5 grid gap-3">
+        <button type="button" role="radio" aria-checked={sel === "aventura"} onClick={() => pick("aventura")} className={card("aventura")}>
+          <span className="flex items-start justify-between">
+            <span aria-hidden className="flex items-end gap-2">
+              {chars.map((c, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={c.src} src={c.src} alt="" className="h-[84px] w-16 rounded-xl object-cover shadow-[0_8px_18px_-10px_rgba(0,0,0,.5)]" style={{ marginBottom: i === 1 ? 8 : 0 }} />
+              ))}
+            </span>
+            {radio("aventura")}
+          </span>
+          <span className="mt-3.5 inline-block rounded-full bg-[#ff6a1a] px-2.5 py-1 text-[12px] font-extrabold tracking-[.02em] text-white">★ RECOMENDADO</span>
+          <span className="mt-2 block text-[26px] font-extrabold tracking-[-0.02em]">Aventura</span>
+          <span className="mt-1 block text-[15px] leading-snug text-[#4a5163]">Aprendes jugando: cada lección te da puntos, personajes y países en el mapa.</span>
+        </button>
+        <button type="button" role="radio" aria-checked={sel === "master"} onClick={() => pick("master")} className={card("master")}>
+          <span className="flex items-center justify-between">
+            <span aria-hidden className="text-[34px]">📚</span>
+            {radio("master")}
+          </span>
+          <span className="mt-2 block text-[26px] font-extrabold tracking-[-0.02em]">Master</span>
+          <span className="mt-1 block text-[15px] leading-snug text-[#4a5163]">Solo las clases, sin juego. Ordenado y tranquilo.</span>
+        </button>
+      </div>
+
+      {error && <p role="alert" className="mt-4 rounded-2xl bg-[#fdecec] px-4 py-3 text-[15px] font-semibold text-[#b91c1c]">No se ha podido guardar. Vuelve a intentarlo.</p>}
+      <button
+        type="button"
+        disabled={picked !== null}
+        onClick={() => onChoose(sel)}
+        className="mt-5 min-h-[54px] w-full rounded-full bg-[#ff6a1a] py-4 text-[17px] font-bold text-white transition hover:bg-[#f25c0c] disabled:opacity-70"
+      >
+        {picked ? "Entrando…" : sel === "aventura" ? "Empezar la Aventura" : "Entrar en Master"}
+      </button>
+      <p className="mt-3 text-center text-[13px] text-[#6b7080]">Puedes cambiarlo cuando quieras desde tu foto, arriba a la derecha.</p>
     </div>
   );
 }
