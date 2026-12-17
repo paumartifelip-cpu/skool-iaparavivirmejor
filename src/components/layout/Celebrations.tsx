@@ -50,6 +50,7 @@ export default function Celebrations({ items }: { items: Celebration[] }) {
     <Modal
       title={c.type === "level" ? "¡Has subido de nivel!" : c.secret ? "¡Has descubierto un secreto!" : "¡Logro desbloqueado!"}
       onClose={closeAll}
+      guardKey={sig}
     >
       <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
         {Array.from({ length: 50 }, (_, k) => (

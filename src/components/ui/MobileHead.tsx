@@ -3,6 +3,16 @@
  * Sube hasta la fila de la cabecera, al lado de tu inicial (la cabecera se vuelve transparente: ver data-mhead en globals.css).
  * En el ordenador no sale.
  */
+/** Ordenador (con data-pc): el mismo título en dos líneas, en grande. */
+export function DeskHead({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return (
+    <header className="pc-only-block mb-9">
+      <p className="text-[28px] font-medium leading-tight text-[#6b7080]">{eyebrow}</p>
+      <h1 className="text-[60px] font-extrabold leading-[1.05] tracking-[-0.025em] text-[#14161f]">{title}</h1>
+    </header>
+  );
+}
+
 export default function MobileHead({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <header data-mhead className="-mt-[54px] mb-[22px] sm:hidden">

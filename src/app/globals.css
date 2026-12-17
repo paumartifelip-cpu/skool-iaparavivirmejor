@@ -694,8 +694,16 @@ body:has([data-cine]) header [class~="bg-white"] {
 }
 /* Al tocar, sin destello gris ni espera de doble toque, como en una app */
 @layer base { a, button, summary, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; } }
+/* Pantallas táctiles: dejar el dedo sobre un botón, una tarjeta o un dibujo no abre el menú del iPhone (vista previa del enlace,
+   «Guardar en Fotos»), ni selecciona su letra, ni lo arrastra. El texto de lecciones y publicaciones se sigue pudiendo copiar. */
+@media (hover: none) and (pointer: coarse) {
+  :where(a, button, summary, label, [role="button"], img, svg) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+  :where(.prose-lesson) :where(a, img) { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; }
+}
 /* Con el teclado abierto queda muy poca pantalla: la barra de abajo se aparta */
 @media (max-width: 639px) and (max-height: 400px) { [data-bottom-tabs] { display: none; } }
+/* Móvil girado (apaisado): la pantalla es muy baja y la cabecera fija se comía un tercio; se queda arriba y se va al bajar */
+@media (max-height: 500px) and (pointer: coarse) { [data-site-head] { position: static; } }
 
 /* Móvil: Inicio, Cursos y Comunidad llevan su título grande en dos líneas («Hola, / Carmen») junto a tu inicial,
    como en la maqueta B de Pau. En esas páginas la cabecera se funde con el fondo gris y no se queda fija. */
@@ -743,4 +751,80 @@ html { background: var(--color-page); }
   .game-tile:not([data-on="true"]):hover, .community-tile:not([data-on="true"]):hover, .lift:hover {
     transform: none; outline-color: transparent; box-shadow: none;
   }
+}
+
+/* ===== Ordenador como el móvil (Pau, 17-12-2026): barra a la izquierda (DeskNav), títulos grandes y bloques de color.
+   Todo va con data-pc (lo pone (main)/layout.tsx) y desde 768 px: el móvil no cambia. ===== */
+.pc-only, .pc-only-block { display: none; }
+@media (min-width: 768px) {
+  html:has([data-pc]), body:has([data-pc]) { background: #f2f2f6; }
+  [data-pc] .pc-hide { display: none !important; }
+  [data-pc] .pc-only { display: flex; }
+  [data-pc] .pc-only-block { display: block; }
+  [data-pc] [data-site-head] { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: rgba(0,0,0,.06); }
+  .desk-tab { color: #5f6370; }
+  .desk-tab:hover { background: rgba(0,0,0,.04); color: #14161f; }
+  .desk-tab-on, .desk-tab-on:hover { color: #c2410c; background: #fff1e8; }
+  /* Barra a la izquierda; arriba, solo buscar, tus datos, la campana y tu foto, sobre el mismo gris */
+  .desk-side { background: #fff; box-shadow: inset -1px 0 0 rgba(0,0,0,.06); color: #14161f; }
+  .desk-side-sub { color: #8e8e93; }
+  [data-pc=b] [data-site-head] { margin-left: 248px; background: #f2f2f6; border-color: transparent; }
+  [data-pc=b] .pc-head-row { max-width: none; padding: 0 56px; }
+  [data-pc=b] .pc-main { margin-left: 248px; margin-right: 0; max-width: none; padding-left: 56px; padding-right: 56px; padding-top: 16px; }
+  [data-pc=b] .game-dark { left: 0; translate: 0 0 !important; transform: none; width: calc(100% + 112px); margin-left: -56px; max-width: none !important; margin-top: -16px; }
+  /* El juego: arriba todo del mismo azul noche (barra incluida) */
+  body:has([data-pc]):has(.game-dark) [data-site-head] { background: #070a17; border-color: transparent; color: #fff; }
+  body:has([data-pc]):has(.game-dark) [data-site-head] .text-ink-2 { color: rgba(255,255,255,.8); }
+  body:has([data-pc]):has(.game-dark) [data-site-head] a[href^="/juego/objetivos/racha"],
+  body:has([data-pc]):has(.game-dark) [data-site-head] a[data-egg="coins"] { display: none; }
+  body:has([data-pc]):has(.game-dark) .desk-tab { color: rgba(255,255,255,.62); }
+  body:has([data-pc]):has(.game-dark) .desk-tab:hover { background: rgba(255,255,255,.07); color: #fff; }
+  body:has([data-pc]):has(.game-dark) .desk-tab-on { color: #fff; background: rgba(255,255,255,.13); }
+  body:has([data-pc]):has(.game-dark) .desk-side { background: #070a17; color: #fff; box-shadow: inset -1px 0 0 rgba(255,255,255,.07); }
+  body:has([data-pc]):has(.game-dark) .desk-side-sub { color: rgba(255,255,255,.45); }
+  /* Portada del juego: los 4 bloques en una fila, y el reto de ahora debajo */
+  [data-pc] .pc-stage { left: 0; translate: 0 0 !important; transform: none; width: 100%; max-width: 1120px; margin-inline: auto; }
+  [data-pc] .pc-hub { display: block !important; margin-bottom: 28px; }
+  [data-pc] .pc-hub > * + * { margin-top: 20px; }
+  [data-pc] .pc-blocks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  [data-pc] .pc-block { height: 232px !important; border-radius: 32px; }
+  [data-pc] .pc-block:hover { filter: brightness(1.05); }
+  [data-pc] .pc-block-bola { width: 150px !important; height: 150px !important; right: 12px; top: 12px; object-fit: contain; }
+  [data-pc] .pc-block-label { font-size: 28px !important; left: 24px; bottom: 24px; }
+}
+@media (min-width: 768px) {
+  [data-pc] .pc-show-block { display: block !important; }
+  /* Tienda: a la izquierda la oferta del día (un solo bloque verde); a la derecha, tus sobres y los estantes */
+  [data-pc] .pc-store { display: grid; grid-template-columns: 400px minmax(0, 1fr); column-gap: 28px; row-gap: 16px; align-items: start; }
+  [data-pc] .pc-store > * { margin-top: 0 !important; }
+  [data-pc] .pc-store-hero { display: block !important; grid-column: 1; grid-row: 1 / span 3; }
+  [data-pc] .pc-store-r { grid-column: 2; }
+  [data-pc] ul.pc-store-r { display: block !important; }
+  [data-pc] .pc-store-r button { min-height: 80px; }
+}
+@media (min-width: 768px) { [data-pc] .pc-store-r > button { background: rgba(255,255,255,.08) !important; box-shadow: none !important; } }
+
+
+/* ===== Mapa del juego en el ordenador, como el del móvil (Pau eligió la propuesta 2): sin caja ni borde, más claro,
+   a todo el ancho y alto de la zona del juego; marcador arriba en el centro y la píldora blanca «− +». ===== */
+@media (min-width: 768px) {
+  [data-pc] #mapa {
+    background: radial-gradient(ellipse 62% 70% at 50% 42%, #2a55b8 0%, #1a3576 38%, rgba(11,20,51,0) 76%) !important;
+    border-radius: 0; box-shadow: none !important; animation: none; overflow: visible;
+  }
+  /* El fondo del juego, como la pantalla del mapa del móvil: azul liso que se oscurece, sin luces moradas ni puntitos */
+  [data-pc] .game-dark > .game-glow, [data-pc] .game-dark > div:nth-child(4) { display: none; }
+  [data-pc] .game-dark > div:first-child { background: radial-gradient(130% 70% at 50% 0%, #18306b 0%, #0b1433 50%, #060b1f 100%); }
+  [data-pc] #mapa [data-tour-spot="juego-marcador"] { left: 50%; right: auto; top: 10px; flex-direction: row; translate: -50% 0 !important; }
+  [data-pc] #mapa button[aria-label="Pantalla completa"] { display: none; }
+  [data-pc] #mapa div:has(> button[aria-label="Acercar"]) {
+    right: 16px; bottom: 16px; flex-direction: row-reverse; gap: 0; overflow: hidden; border-radius: 28px; background: #fff;
+  }
+  [data-pc] #mapa button:is([aria-label="Acercar"], [aria-label="Alejar"]) {
+    width: 72px; height: 52px; border-radius: 0; background: #fff; color: #0b1433; font-size: 30px; font-weight: 500;
+    box-shadow: none; transform: none; scale: none; backdrop-filter: none;
+  }
+  [data-pc] #mapa button[aria-label="Alejar"] { border-right: 1px solid #d5d8e2; }
+  /* A todo el ancho del juego y a pantalla entera, como su propia pantalla */
+  [data-pc] #mapa { width: calc(100% + 112px); margin-left: -56px; height: calc(100vh - 64px) !important; }
 }

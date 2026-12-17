@@ -231,7 +231,7 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
 
       {/* En el móvil, «Tu siguiente paso» va debajo de los bloques (y si es atacar, ya lo dice la tarjeta del reto) */}
       {goal && (
-        <div className="contents max-sm:hidden">
+        <div className="pc-hide contents max-sm:hidden">
           <NextGoal goal={goal} total={GOALS.length} />
         </div>
       )}

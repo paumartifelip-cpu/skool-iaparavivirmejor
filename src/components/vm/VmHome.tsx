@@ -8,6 +8,7 @@ import GameCapsule from "@/components/game/GameCapsule";
 import { BLOQUE, OBJ } from "@/components/game/objetos";
 import { createPortal } from "react-dom";
 import VmGlobe, { type GlobeCountry } from "./VmGlobe";
+import AfterPaint from "@/components/ui/AfterPaint";
 import { vmAttack } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { useMobile } from "@/lib/core/use-mobile";
@@ -461,8 +462,8 @@ export default function VmHome({
   const phoneError = error && !c && <p className="rounded-[20px] px-4 py-3 text-[16px] text-[#ff8a80]" style={{ background: "rgba(255,69,58,.12)" }}>{error}</p>;
 
   const phoneHome = phone && (
-    <div className="space-y-3 sm:hidden">
-      <nav data-tour-spot="juego-menu" aria-label="Juego" className="grid grid-cols-2 gap-3">
+    <div className="pc-hub space-y-3 sm:hidden">
+      <nav data-tour-spot="juego-menu" aria-label="Juego" className="pc-blocks grid grid-cols-2 gap-3">
         {BLOCKS.map((b) => {
           const inner = (
             <>
@@ -470,15 +471,15 @@ export default function VmHome({
               <Bola
                 name={b.icon}
                 size={116}
-                className={`absolute right-1.5 top-1.5 ${b.id === "equipo" ? "!h-[min(104px,64%)] !w-[min(148px,92%)]" : "!h-[min(116px,72%)] !w-[min(116px,72%)]"}`}
+                className={`pc-block-bola absolute right-1.5 top-1.5 ${b.id === "equipo" ? "!h-[min(104px,64%)] !w-[min(148px,92%)]" : "!h-[min(116px,72%)] !w-[min(116px,72%)]"}`}
               />
-              <span className="absolute bottom-4 left-[18px] !text-[22px] font-extrabold leading-none tracking-[-0.01em]">{b.name}</span>
+              <span className="pc-block-label absolute bottom-4 left-[18px] !text-[22px] font-extrabold leading-none tracking-[-0.01em]">{b.name}</span>
               {b.id === "objetivos" && phone.prize && (
                 <span role="status" aria-label="Tienes un premio por reclamar" className="absolute left-[18px] top-4 h-3.5 w-3.5 rounded-full ring-[3px] ring-white" style={{ background: "#ff3b30" }} />
               )}
             </>
           );
-          const cls = "relative block h-[clamp(128px,calc((100dvh-420px)/2),170px)] overflow-hidden rounded-[28px] text-left active:opacity-90";
+          const cls = "pc-block relative block h-[clamp(128px,calc((100dvh-420px)/2),170px)] overflow-hidden rounded-[28px] text-left active:opacity-90";
           const style = { background: b.bg, color: b.ink };
           return b.href ? (
             <Link key={b.id} href={b.href} data-tour-sub={b.href} className={cls} style={style}>
@@ -491,7 +492,9 @@ export default function VmHome({
               data-tour-spot="juego-mapa"
               onClick={() => {
                 sounds.pop();
-                openMap();
+                // Ordenador: el mapa está debajo de los bloques, en grande
+                if (!mobile) document.getElementById("mapa")?.scrollIntoView({ behavior: "smooth" });
+                else openMap();
               }}
               className={cls}
               style={style}
@@ -549,7 +552,10 @@ export default function VmHome({
         ))}
       </div>
       <div data-tour-spot="juego-mapa" className="vm-phone-map relative min-h-0 flex-1">
-        <VmGlobe countries={countries} myTeam={myTeam} selected={sel} onSelect={choose} focus={focus} lift={!!c} />
+        {/* El globo, un fotograma después: la pantalla del mapa sale al instante al tocar «Mapa» */}
+        <AfterPaint>
+          <VmGlobe countries={countries} myTeam={myTeam} selected={sel} onSelect={choose} focus={focus} lift={!!c} />
+        </AfterPaint>
       </div>
       <div className="px-4 pt-3" style={{ paddingBottom: below + 12 }}>
         {phoneError}

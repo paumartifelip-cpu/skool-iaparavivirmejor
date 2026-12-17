@@ -9,6 +9,7 @@ import ProfileSaver from "@/components/layout/ProfileSaver";
 import Preload from "@/components/ui/Preload";
 import IntentPrefetch from "@/components/layout/IntentPrefetch";
 import NavFeedback from "@/components/layout/NavFeedback";
+import TouchCalm from "@/components/layout/TouchCalm";
 import EmbedResizer from "@/components/ui/EmbedResizer";
 import GameNotices from "@/components/game/GameNotices";
 import Tour from "@/components/layout/Tour";
@@ -19,6 +20,8 @@ import { touchUser } from "@/lib/community/social";
 import { defer } from "@/lib/core/defer";
 import { viewModeCookie, type ViewMode } from "@/lib/courses/view";
 import ViewModeSync from "@/components/layout/ViewModeSync";
+import { DeskSide } from "@/components/layout/DeskNav";
+import { getCommunity } from "@/lib/courses/queries";
 import { xpOf } from "@/lib/game/game-rank";
 import { pendingNotices, syncUnlocks, welcomeBack } from "@/lib/game/unlocks";
 import { shouldCheckProgress } from "@/lib/core/progress-check";
@@ -50,7 +53,7 @@ async function LayoutActivity({ user }: { user: User }) {
 }
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
-  const [user, cookieMode] = await Promise.all([requireUser(), viewModeCookie()]);
+  const [user, cookieMode, community] = await Promise.all([requireUser(), viewModeCookie(), getCommunity()]);
   // Aventura o Master: si este navegador no lo sabe, lo mira en la cuenta; si nunca lo ha elegido, a elegirlo
   let mode: ViewMode | null = cookieMode;
   if (!mode) {
@@ -64,15 +67,18 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   const touring = (user.tour_step ?? 99) < 99;
   if (studyMode) defer(() => touchUser(user.id));
   return (
-    <>
+    // Ordenador (Pau, 17-12-2026, «como en el móvil»): barra fija a la izquierda (data-pc="b"; ver globals.css). El móvil no cambia.
+    <div data-pc="b" className="contents">
       <LightBackdrop />
-      <Header user={user} studyMode={studyMode} />
-      <main className="mx-auto max-w-[1120px] px-5 pb-32 pt-6 max-sm:px-4 max-sm:pb-24 md:py-10">{children}</main>
+      <DeskSide studyMode={studyMode} name={community.name.replace(/\s*\(.*\)$/, "")} avatar={community.avatar} />
+      <Header user={user} studyMode={studyMode} pc="b" />
+      <main className="pc-main mx-auto max-w-[1120px] px-5 pb-32 pt-6 max-sm:px-4 max-sm:pb-24 md:py-10">{children}</main>
       {!studyMode && <EasterEggs />}
       {/* Las pestañas más usadas, listas antes de tocarlas (sobre todo en el móvil), y cualquier enlace en cuanto lo apuntas */}
       <Preload hrefs={studyMode ? ["/inicio", "/classroom"] : ["/inicio", "/classroom", "/juego"]} delay={1200} />
       <IntentPrefetch />
       <NavFeedback />
+      <TouchCalm />
       <EmbedResizer />
       {!cookieMode && <ViewModeSync />}
       <InstallApp quiet={touring} />
@@ -84,6 +90,6 @@ export default async function MainLayout({ children }: { children: React.ReactNo
           <LayoutActivity user={user} />
         </Suspense>
       )}
-    </>
+    </div>
   );
 }

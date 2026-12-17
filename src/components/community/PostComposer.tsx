@@ -10,6 +10,26 @@ import { initial } from "@/lib/core/initial";
 
 export type EditablePost = { id: string; title: string; body: string; category_id: string | null };
 
+/** Borrador de la publicación nueva: si la ventana se cierra sin querer (tocar fuera, el gesto de volver), no se pierde lo escrito. */
+const DRAFT = "borrador:publicacion";
+type Draft = { title: string; body: string };
+function readDraft(): Draft | null {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT) ?? "null") as Draft | null;
+    return d && (d.title || d.body) ? d : null;
+  } catch {
+    return null;
+  }
+}
+function saveDraft(part: Partial<Draft>) {
+  try {
+    const d = { title: "", body: "", ...readDraft(), ...part };
+    const empty = !d.title.trim() && !d.body.replace(/<[^>]*>|&nbsp;/g, "").trim() && !/<(img|iframe)\b/i.test(d.body);
+    if (empty) localStorage.removeItem(DRAFT);
+    else localStorage.setItem(DRAFT, JSON.stringify(d));
+  } catch {}
+}
+
 /** Caja «Escribe algo…» que abre el editor; también sirve para editar (`post` + `onClose`). */
 export default function PostComposer({
   user,
@@ -49,6 +69,7 @@ export default function PostComposer({
     start(async () => {
       try {
         const id = await savePost(form);
+        if (!post) saveDraft({ title: "", body: "" });
         close();
         if (!post) router.push(`/community/${id}`);
         else router.refresh();
@@ -58,6 +79,8 @@ export default function PostComposer({
     });
   }
 
+  // Solo al escribir una nueva (al editar, manda lo publicado)
+  const draft = open && !post ? readDraft() : null;
   return (
     <>
       {/* Móvil (maqueta B de Pau): botón oscuro flotante «Escribir», justo encima de la barra de abajo (sin taparla) */}
@@ -94,9 +117,21 @@ export default function PostComposer({
         <Modal title={post ? "Editar publicación" : "Nueva publicación"} onClose={close} wide>
           <form action={submit} className="space-y-4 max-sm:space-y-2">
             {post && <input type="hidden" name="id" value={post.id} />}
-            <input name="title" defaultValue={post?.title} placeholder="Título (si quieres)" maxLength={200} className={`${inputCls} text-lg font-bold ${withTitle ? "" : "max-sm:hidden"}`} />
-            <RichTextEditor name="body" initial={post?.body ?? ""} placeholder="Escribe algo… (pega un enlace de YouTube y se convierte en vídeo)" />
-            {!withTitle && (
+            <input
+              name="title"
+              defaultValue={post?.title ?? draft?.title}
+              onChange={post ? undefined : (e) => saveDraft({ title: e.target.value })}
+              placeholder="Título (si quieres)"
+              maxLength={200}
+              className={`${inputCls} text-lg font-bold ${withTitle || draft?.title ? "" : "max-sm:hidden"}`}
+            />
+            <RichTextEditor
+              name="body"
+              initial={post?.body ?? draft?.body ?? ""}
+              onChange={post ? undefined : (html) => saveDraft({ body: html })}
+              placeholder="Escribe algo… (pega un enlace de YouTube y se convierte en vídeo)"
+            />
+            {!withTitle && !draft?.title && (
               <button type="button" onClick={() => setWithTitle(true)} className="min-h-12 px-1 text-[15px] font-medium text-[#0060c7] sm:hidden">
                 + Poner un título
               </button>

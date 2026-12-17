@@ -5,7 +5,7 @@
  */
 export default function LightBackdrop() {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden max-sm:hidden">
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden max-sm:hidden md:hidden">
       <div className="game-glow absolute -left-40 -top-32 h-[520px] w-[520px] rounded-full bg-[#7cb8ff] opacity-40 blur-[150px]" />
       <div className="game-glow absolute -right-32 top-[20%] h-[460px] w-[460px] rounded-full bg-[#c9a7ff] opacity-35 blur-[150px] [animation-delay:2s]" />
       <div className="absolute bottom-[-200px] left-[30%] h-[420px] w-[520px] rounded-full bg-[#ffd6e8] opacity-40 blur-[160px]" />

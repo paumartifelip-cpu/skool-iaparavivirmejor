@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { vmSeen } from "@/lib/core/client-actions";
 import { haptic, sounds } from "@/lib/core/fx";
 import { EmojiIcon } from "@/components/ui/EmojiText";
+import { useFreshGuard } from "@/lib/core/use-fresh-guard";
 
 type Unlock = { code: string; emoji: string; title: string; text: string };
 type Intro = { id: string; name: string; image: string | null; text: string | null; rarity: string; tier: string };
@@ -20,6 +21,8 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
   const items = [...unlocks.map((u) => ({ kind: "u" as const, u })), ...intros.map((c) => ({ kind: "c" as const, c }))];
   const [i, setI] = useState(0);
   const cur = items[i];
+  // Cada pantalla, recién salida, no hace caso a los toques (un doble toque no se salta la siguiente)
+  const { block } = useFreshGuard(i);
   useEffect(() => {
     if (!mounted || !cur) return;
     const t = setTimeout(() => {
@@ -40,7 +43,7 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
   }
   // Va directo al <body>: así ninguna animación de la página lo mueve hacia abajo
   return createPortal(
-    <div className="fixed inset-0 z-[200] grid h-[100dvh] place-items-center overflow-hidden bg-[#04060c]/95 p-6 max-sm:p-4 text-white backdrop-blur-xl" role="dialog" aria-modal>
+    <div className="fixed inset-0 z-[200] grid h-[100dvh] place-items-center overflow-hidden bg-[#04060c]/95 p-6 max-sm:p-4 text-white backdrop-blur-xl" role="dialog" aria-modal onClickCapture={block}>
       <div key={i} className="cr-rise max-w-[480px] text-center max-sm:w-full">
         {cur.kind === "u" ? (
           <>

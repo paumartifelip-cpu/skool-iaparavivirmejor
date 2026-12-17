@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useBackClose } from "@/lib/core/use-back-close";
+import { useFreshGuard } from "@/lib/core/use-fresh-guard";
 
 /**
  * Ventana. En el móvil es una hoja pegada abajo, del alto que queda libre (también con el teclado abierto):
@@ -15,13 +16,18 @@ export default function Modal({
   children,
   wide,
   pantalla,
+  guardKey,
 }: {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
   wide?: boolean;
   pantalla?: boolean;
+  /** Cambia con cada pantalla nueva dentro de la misma ventana (celebraciones en fila): vuelve a protegerla. */
+  guardKey?: unknown;
 }) {
+  // Recién salida no hace caso a los toques: el que ya iba hacia otra cosa no cae en sus botones
+  const { fresh, block } = useFreshGuard(guardKey);
   // «Volver» del móvil (gesto del iPhone, flecha de Android) cierra la ventana en vez de irse de la página
   useBackClose(true, onClose);
   useEffect(() => {
@@ -55,7 +61,8 @@ export default function Modal({
     <div
       ref={back}
       className={`group/modal fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 p-4 pt-[8vh] backdrop-blur-sm max-sm:bottom-auto max-sm:top-[var(--arriba,0px)] max-sm:h-[var(--alto,100dvh)] max-sm:items-end max-sm:overflow-hidden max-sm:bg-black/45 max-sm:p-0 max-sm:pt-3 ${pantalla ? "max-sm:!bg-white max-sm:!pt-0" : ""}`}
-      onMouseDown={onClose}
+      onMouseDown={() => !fresh() && onClose()}
+      onClickCapture={block}
     >
       <div
         role="dialog"

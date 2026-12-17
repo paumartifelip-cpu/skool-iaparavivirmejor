@@ -37,7 +37,7 @@ export default function GameNotices({ items }: { items: Notice[] }) {
     setI((x) => x + 1);
   }
   return (
-    <Modal title={current.emoji === "🔓" ? "¡Desbloqueado!" : bad ? "Ojo" : "¡Hola!"} onClose={next}>
+    <Modal title={current.emoji === "🔓" ? "¡Desbloqueado!" : bad ? "Ojo" : "¡Hola!"} onClose={next} guardKey={current.code}>
       <div className="text-center">
         <div className="cr-appear mx-auto grid h-24 w-24 place-items-center rounded-[28px] bg-[linear-gradient(135deg,#2a1a6b,#6d4aff)] text-[48px] shadow-[0_12px_40px_rgba(109,74,255,.45)]">
           <EmojiIcon emoji={current.emoji} size={64} fallback="juego" />

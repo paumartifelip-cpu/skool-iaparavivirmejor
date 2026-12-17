@@ -7,6 +7,7 @@ import Modal, { modalFoot } from "@/components/ui/Modal";
 import { useMobile } from "@/lib/core/use-mobile";
 import { levelFor } from "@/lib/rewards/levels";
 import { addComment, deleteComment } from "@/lib/core/client-actions";
+import { shieldTaps } from "@/lib/core/tap-shield";
 import LikeButton from "./LikeButton";
 
 export type CommentView = {
@@ -171,7 +172,22 @@ function CommentItem({
 
 /** Móvil: la ventana para escribir, con «Enviar» siempre a la vista encima del teclado. */
 function CommentSheet({ postId, parentId, title, onClose, onSent }: { postId: string; parentId?: string; title: string; onClose: () => void; onSent?: () => void }) {
-  const [text, setText] = useState("");
+  // Borrador: si la ventana se cierra sin querer (tocar fuera, el gesto de volver), lo escrito sigue ahí al volver a abrirla
+  const draftKey = `borrador:comentario:${postId}:${parentId ?? ""}`;
+  const [text, setTextState] = useState(() => {
+    try {
+      return localStorage.getItem(draftKey) ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const setText = (v: string) => {
+    setTextState(v);
+    try {
+      if (v.trim()) localStorage.setItem(draftKey, v);
+      else localStorage.removeItem(draftKey);
+    } catch {}
+  };
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   function send() {
@@ -182,6 +198,9 @@ function CommentSheet({ postId, parentId, title, onClose, onSent }: { postId: st
       try {
         onSent?.();
         await addComment(postId, body, parentId);
+        setText("");
+        // El segundo toque de un doble toque en «Enviar» no vuelve a abrir la ventana (el botón de debajo)
+        shieldTaps();
         onClose();
       } catch (e) {
         setError((e as Error).message);
@@ -195,6 +214,7 @@ function CommentSheet({ postId, parentId, title, onClose, onSent }: { postId: st
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={3}
+        maxLength={5000}
         placeholder="Escribe aquí…"
         aria-label={title}
         className="block w-full resize-none rounded-2xl border border-line bg-white px-4 py-3 text-[17px] leading-snug outline-none focus:border-[#0071e3]"

@@ -54,7 +54,7 @@ export default async function PersonajesPage() {
       {gate && <PathPreviewNote step={gate} />}
       {/* Durante el recorrido por la escuela no salen: se ven al terminarlo */}
       {(user.tour_step ?? 99) >= 99 && <VmOverlays unlocks={[]} intros={intros} />}
-      <div className="flex flex-wrap items-baseline justify-between gap-2 max-sm:hidden">
+      <div className="pc-hide flex flex-wrap items-baseline justify-between gap-2 max-sm:hidden">
         <h1 className="max-sm:!text-[24px] text-[30px] font-semibold leading-none tracking-[-0.03em] sm:text-[36px]">Tus personajes</h1>
         <p className="text-[14px] text-white/60 max-sm:hidden">
           Cada uno tiene una habilidad y solo cuentan los de tu equipo: tienes <b className="text-white">{open} de {MAX_ACTIVE_CARDS} huecos</b> abiertos.

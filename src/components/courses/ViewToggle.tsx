@@ -29,7 +29,7 @@ export default function ViewToggle({ view, dark = false }: { view: "ilustrada" |
           aria-checked={view === o.key}
           title={o.title}
           onClick={() => view !== o.key && choose(o.key)}
-          className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 max-sm:min-h-10 max-sm:flex-1 max-sm:justify-center max-sm:px-2 max-sm:[font-size:15px] ${
+          className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 max-sm:min-h-10 max-sm:flex-1 max-sm:justify-center max-sm:px-2 max-sm:[font-size:15px] max-[319px]:whitespace-normal max-[319px]:text-center max-[319px]:leading-tight ${
             dark
               ? `rounded-full ${view === o.key ? "font-semibold" : "text-white/70 hover:bg-white/10 hover:text-white"}`
               : `rounded-md max-sm:rounded-full ${view === o.key ? "bg-[#202124] font-medium text-white max-sm:bg-white max-sm:text-ink max-sm:shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-ink-2 hover:bg-page max-sm:hover:bg-transparent"}`

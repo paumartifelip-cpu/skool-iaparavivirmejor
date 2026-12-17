@@ -52,7 +52,8 @@ export default function IntentPrefetch() {
         }
       });
     };
-    if (touch) idle = window.setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(ahead, { timeout: 2000 }) : ahead()), 1500);
+    // A los 0,6 s (antes 1,5 s): en la simulación de 10 móviles, quien toca rápido llegaba antes que la carga
+    if (touch) idle = window.setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(ahead, { timeout: 1200 }) : ahead()), 600);
     document.addEventListener("pointerover", over, { passive: true });
     document.addEventListener("pointerdown", down, { passive: true });
     return () => {

@@ -103,12 +103,40 @@ function PhoneHeader({ path, team, coins, streak, xp }: { path: string; team: Te
   );
 }
 
+/** Ordenador (con data-pc): como el móvil, «‹», el título grande en dos líneas y la cápsula a la derecha. */
+function DeskHeader({ path, team, coins, streak, xp }: { path: string; team: TeamId | null; coins: number; streak: number; xp: number }) {
+  const s = phoneScreen(path);
+  const title = s.title ?? (isObjetivos(path) ? "Objetivos" : null);
+  if (!title) return null;
+  return (
+    <header className="pc-only mb-8 items-end justify-between gap-6">
+      <div className="flex items-end gap-5">
+        {s.back && (
+          <Link href={s.back.href} aria-label={`Volver a ${s.back.name}`} className="mb-1.5 grid h-12 w-12 shrink-0 place-items-center rounded-full text-[28px] font-semibold leading-none" style={{ background: "#fff", color: "#14161f" }}>
+            <span aria-hidden className="-mt-0.5">‹</span>
+          </Link>
+        )}
+        <div>
+          <p className="text-[24px] font-medium text-white/60">{s.back ? (s.kicker ?? s.back.name) : team ? `Equipo ${TEAMS[team].name}` : "La vuelta al mundo"}</p>
+          <h1 className="text-[56px] font-extrabold leading-[1.05] tracking-[-0.025em]">{title}</h1>
+        </div>
+      </div>
+      <GameCapsule streak={streak} coins={coins} xp={xp} className="mb-2 origin-right scale-110" />
+    </header>
+  );
+}
+
 export default function GameTabs({ team, coins, streak, xp, claimable }: { team: TeamId | null; coins: number; streak: number; xp: number; claimable: boolean }) {
   const path = usePathname();
   const current = sectionOf(path);
   // En plena batalla (hay reloj), el móvil deja toda la pantalla para la pregunta y sus cuatro respuestas
   const battle = /^\/juego\/(ataque|defender)\//.test(path);
-  const phone = !battle && <PhoneHeader path={path} team={team} coins={coins} streak={streak} xp={xp} />;
+  const phone = !battle && (
+    <>
+      <PhoneHeader path={path} team={team} coins={coins} streak={streak} xp={xp} />
+      <DeskHeader path={path} team={team} coins={coins} streak={streak} xp={xp} />
+    </>
+  );
   if (current === "objetivos") {
     return (
       <>
@@ -128,7 +156,7 @@ export default function GameTabs({ team, coins, streak, xp, claimable }: { team:
   return (
     <>
     {phone}
-    <header className={`max-sm:hidden mb-6 max-sm:mb-4 flex flex-wrap items-center justify-between gap-4 max-sm:gap-1`}>
+    <header className={`pc-hide max-sm:hidden mb-6 max-sm:mb-4 flex flex-wrap items-center justify-between gap-4 max-sm:gap-1`}>
       <nav data-tour-spot="juego-menu" className="flex max-w-full items-center gap-1 max-sm:w-full max-sm:gap-0.5 max-sm:bg-white/[.07] max-sm:ring-0 overflow-x-auto whitespace-nowrap rounded-full bg-white/[.06] p-1 ring-1 ring-white/10 [scrollbar-width:none]" aria-label="Juego">
         {TABS.map((t) => (
           <Link

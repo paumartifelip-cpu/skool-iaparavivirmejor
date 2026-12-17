@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { toggleLike } from "@/lib/core/client-actions";
 import { burst, haptic, sounds } from "@/lib/core/fx";
 import Bola from "@/components/ui/Bola";
@@ -27,9 +27,14 @@ export default function LikeButton({
   const [, start] = useTransition();
   // Animaciones: «fx» se cambia en cada clic para que la animación vuelva a empezar
   const [fx, setFx] = useState<{ k: number; kind: "dar" | "tuyo" } | null>(null);
+  // Un doble toque daba «Me gusta» y lo quitaba al momento (y avisaba dos veces al autor): solo cuenta el primero
+  const lastTap = useRef(0);
   function click(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
+    const t = performance.now();
+    if (t - lastTap.current < 700) return;
+    lastTap.current = t;
     if (own) {
       setFx({ k: Date.now(), kind: "tuyo" });
       haptic(20);

@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth/auth";
 import { communityStats, lastCommenters, listCategories, listEvents, listPosts } from "@/lib/community/social";
 import { cached } from "@/lib/core/memo";
 import { nextEvent } from "@/lib/home/home-data";
-import MobileHead from "@/components/ui/MobileHead";
+import MobileHead, { DeskHead } from "@/components/ui/MobileHead";
 
 const TZ = "Europe/Madrid";
 const dayKey = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone: TZ });
@@ -54,10 +54,11 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
 
   return (
     <div className="game-light mx-auto max-w-[760px] space-y-5 max-sm:space-y-3">
-      <h1 className="text-[30px] font-bold tracking-[-0.03em] max-sm:hidden sm:text-[34px]">Comunidad</h1>
+      <h1 className="pc-hide text-[30px] font-bold tracking-[-0.03em] max-sm:hidden sm:text-[34px]">Comunidad</h1>
       {/* Móvil (maqueta B de Pau): «128 compañeros, / Comunidad» y la próxima clase en un bloque morado */}
-      <div className="px-1 sm:hidden">
+      <div className="pc-show-block px-1 sm:hidden">
         <MobileHead eyebrow={`${stats.members} ${stats.members === 1 ? "compañero" : "compañeros"},`} title="Comunidad" />
+        <DeskHead eyebrow={`${stats.members} ${stats.members === 1 ? "compañero" : "compañeros"},`} title="Comunidad" />
         {/* La próxima clase: una fila fina (Pau: «más pequeño»), un cuadrito con el día, la frase y la flecha */}
         {notice && (
           <Link prefetch={false} href="/calendar" className="flex min-h-[60px] items-center gap-3 rounded-[20px] bg-white py-2 pl-2 pr-3 active:bg-white/70">

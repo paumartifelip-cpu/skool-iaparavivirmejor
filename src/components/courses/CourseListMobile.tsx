@@ -97,7 +97,8 @@ function Hero({ c }: { c: Item }) {
       <Link href={`/classroom/${c.id}`} aria-hidden tabIndex={-1} className="block overflow-hidden rounded-[20px] bg-black/[.04]">
         <Cover src={c.cover} title={c.title} size="lg" loading="eager" className="aspect-[16/9] w-full" />
       </Link>
-      <div className="flex items-center gap-3 px-1.5 pb-1 pt-3">
+      {/* Con la letra del teléfono muy grande (menos de 300 px), el botón baja debajo: el nombre se cortaba en «Em-piez…» */}
+      <div className="flex items-center gap-3 px-1.5 pb-1 pt-3 max-[300px]:flex-wrap">
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 [font-size:21px] font-extrabold leading-tight tracking-[-0.01em] text-[#14161f] [overflow-wrap:break-word] hyphens-auto">{formalTitle(c.title)}</p>
           <p className="mt-0.5 [font-size:16px] text-[#6b7080]">
@@ -111,7 +112,7 @@ function Hero({ c }: { c: Item }) {
         </div>
         <Link
           href={`/classroom/${c.id}`}
-          className="flex min-h-[52px] shrink-0 items-center justify-center rounded-full bg-[#ff7d2e] px-6 [font-size:18px] font-extrabold text-white active:bg-[#e86a1c]"
+          className="flex min-h-[52px] shrink-0 items-center justify-center rounded-full bg-[#ff7d2e] px-6 [font-size:18px] font-extrabold text-white active:bg-[#e86a1c] max-[300px]:w-full"
         >
           {finished ? "Repasar" : started ? "Seguir" : "Empezar"}
         </Link>

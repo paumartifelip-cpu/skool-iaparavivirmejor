@@ -94,19 +94,20 @@ async function HeaderMenu({ user, frame }: { user: User; frame: string | null })
   return <UserMenu user={user} frame={frame} dots={await tabDots(user)} />;
 }
 
-export default async function Header({ user, studyMode = false }: { user: User; studyMode?: boolean }) {
+/** «pc="b"»: en el ordenador, los apartados van en la barra de la izquierda (DeskSide); arriba, solo buscar, tus datos, la campana y tu foto. */
+export default async function Header({ user, studyMode = false, pc = null }: { user: User; studyMode?: boolean; pc?: "b" | null }) {
   // getCommunity() está en memoria (cached): la cabecera se pinta al instante sin esperar al resto de consultas.
   const community = await getCommunity();
   const frame = user.frame ?? null;
   return (
     <>
       <header data-site-head className="sticky top-0 z-10 border-b border-black/[.06] bg-white/80 backdrop-blur-md backdrop-saturate-150 max-sm:border-black/[.04] max-sm:bg-white max-sm:[backdrop-filter:none]">
-        <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-2 px-4 max-sm:h-14 max-sm:gap-1 max-[360px]:px-3 sm:gap-5 sm:px-5">
+        <div className="pc-head-row mx-auto flex h-16 max-w-[1120px] items-center gap-2 px-4 max-sm:h-14 max-sm:gap-1 max-[360px]:px-3 sm:gap-5 sm:px-5">
           <Link
             href="/inicio"
             data-egg="logo"
             aria-label={community.name}
-            className="flex min-w-0 shrink-0 items-center gap-2.5 max-sm:min-h-12 max-sm:shrink max-sm:gap-2"
+            className={`flex min-w-0 shrink-0 items-center gap-2.5 max-sm:min-h-12 max-sm:shrink max-sm:gap-2 ${pc === "b" ? "md:hidden" : ""}`}
           >
             {community.avatar && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -122,7 +123,7 @@ export default async function Header({ user, studyMode = false }: { user: User; 
             {/* En el móvil, sin logo: solo el nombre del apartado (en Inicio, Cursos y Comunidad, el título grande de la página) */}
             <SectionName fallback={community.name.replace(/\s*\(.*\)$/, "")} />
           </Link>
-          <div className="hidden min-w-0 flex-1 md:flex">
+          <div className={`hidden min-w-0 flex-1 md:flex ${pc === "b" ? "max-w-[420px]" : ""}`}>
             <Suspense
               fallback={
                 <div className="h-10 flex-1 rounded-full bg-black/[.05]" />
@@ -134,7 +135,7 @@ export default async function Header({ user, studyMode = false }: { user: User; 
           {/* Móvil, en el juego: aquí se mete «‹» y la cápsula de racha, monedas y Paúntos (GameTabs), así arriba hay
               UNA sola barra fija con todo, no dos (Pau, 17-12-2026) */}
           <div id="head-slot" className="flex min-w-0 items-center gap-2 empty:hidden sm:hidden" />
-          <span className="flex-1 md:hidden" />
+          <span className={`flex-1 ${pc === "b" ? "" : "md:hidden"}`} />
           <div className="flex items-center shrink-0 gap-1 text-ink-2 max-sm:gap-0 sm:gap-4">
             <Link
               href="/search"
@@ -162,7 +163,7 @@ export default async function Header({ user, studyMode = false }: { user: User; 
             )}
           </div>
         </div>
-        {studyMode ? (
+        {pc ? null : studyMode ? (
           <NavTabs studyMode />
         ) : (
           <Suspense fallback={<NavTabs />}>

@@ -32,6 +32,17 @@ export default function GameStage({ children }: { children: React.ReactNode }) {
         el.style.height = "auto";
         return;
       }
+      // Ordenador con la barra de la izquierda (data-pc): arriba los 4 bloques y, debajo, el mapa grande (la página baja)
+      if (document.querySelector("[data-pc]") && window.matchMedia("(min-width: 768px)").matches) {
+        html.style.overflow = prev.overflow;
+        html.style.overscrollBehavior = prev.overscroll;
+        el.style.height = "auto";
+        if (map) {
+          map.style.flex = "none";
+          map.style.height = `${Math.max(560, window.innerHeight - 120)}px`;
+        }
+        return;
+      }
       if (map) map.style.flex = map.style.height = "";
       // Desde donde empieza en pantalla ahora mismo (si la página ha bajado, el escenario crece hasta abajo)
       const top = Math.max(0, el.getBoundingClientRect().top);
@@ -53,7 +64,7 @@ export default function GameStage({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div ref={box} className="relative left-1/2 flex h-[calc(100dvh-210px)] w-[min(calc(100vw-24px),1700px)] max-sm:h-auto -translate-x-1/2 flex-col gap-3">
+    <div ref={box} className="pc-stage relative left-1/2 flex h-[calc(100dvh-210px)] w-[min(calc(100vw-24px),1700px)] max-sm:h-auto -translate-x-1/2 flex-col gap-3">
       {children}
     </div>
   );

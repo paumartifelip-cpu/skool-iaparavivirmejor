@@ -10,6 +10,7 @@ import { celebrateGolden } from "@/components/courses/CompleteButton";
 import IntentLink from "@/components/ui/IntentLink";
 import type { PublicQuestion, QuizResult } from "@/lib/courses/quiz";
 import { burst, fireworks, haptic, sounds } from "@/lib/core/fx";
+import { shieldTaps } from "@/lib/core/tap-shield";
 import Bola from "@/components/ui/Bola";
 
 type Feedback = { correct: boolean; choice: number; correctIndex: number | null; explanation: string };
@@ -121,6 +122,8 @@ export default function LessonQuiz({
   function next() {
     setErr(null);
     if (i < questions.length - 1) {
+      // Con un doble toque en «Siguiente», el segundo contestaba sin querer la pregunta nueva
+      shieldTaps();
       setFeedback(null);
       return setI(i + 1);
     }
@@ -160,6 +163,7 @@ export default function LessonQuiz({
   }
 
   function restart() {
+    shieldTaps();
     setI(0);
     setAnswers({});
     setFeedback(null);

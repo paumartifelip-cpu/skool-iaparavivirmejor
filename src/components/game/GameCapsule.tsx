@@ -24,7 +24,8 @@ export default function GameCapsule({ streak, coins, xp, className = "", small =
         <Bola name={OBJ.monedas} size={ico} className={icoCls} />
         <span aria-hidden>{coins.toLocaleString("es-ES")}</span>
       </Link>
-      <Link href="/juego/pasaporte" className={item} aria-label={`${xp.toLocaleString("es-ES")} Paúntos`}>
+      {/* Con la letra del teléfono muy grande (menos de 300 px) no cabía y tu foto lo tapaba: los Paúntos siguen en tu pasaporte */}
+      <Link href="/juego/pasaporte" className={`${item} ${small ? "max-[300px]:hidden" : ""}`} aria-label={`${xp.toLocaleString("es-ES")} Paúntos`}>
         <Bola name={OBJ.pauntos} size={ico} className={icoCls} />
         <span aria-hidden>{xp.toLocaleString("es-ES")}</span>
       </Link>

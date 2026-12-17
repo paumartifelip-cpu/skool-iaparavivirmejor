@@ -18,6 +18,9 @@ export function setSound(on: boolean) {
 // ---------- Vibración ----------
 export function haptic(pattern: number | number[] = 12) {
   if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+    // Sin un toque antes, Chrome no vibra y deja un error en la consola (las celebraciones al abrir la página)
+    const act = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+    if (act && !act.hasBeenActive) return;
     try {
       navigator.vibrate(pattern);
     } catch {

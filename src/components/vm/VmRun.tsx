@@ -80,6 +80,21 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Con el móvil girado (pantalla baja), la pregunta se pone arriba del todo: si no, quedaba debajo de la cabecera
+  // y el reloj corría sin verla (simulación «mayores», 17-12-2026). En el ordenador no se mueve nada.
+  const box = useRef<HTMLDivElement>(null);
+  const qIdx = q?.idx ?? -1;
+  useEffect(() => {
+    if (qIdx < 0) return;
+    const fit = () => {
+      if (window.innerHeight > 500 || !window.matchMedia("(pointer: coarse)").matches) return;
+      box.current?.scrollIntoView({ block: "start" });
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [qIdx]);
+
   // Cuenta atrás (solo para enseñar: el servidor manda)
   useEffect(() => {
     if (!q || fb) return;
@@ -187,7 +202,7 @@ export default function VmRun({ attackId, side, title, subtitle, resumed }: { at
         : { q: "max-sm:!text-[21px] max-sm:[@media(min-height:640px)]:!text-[26px]", o: "max-sm:!text-[18px] max-sm:min-h-[50px] max-sm:[@media(min-height:640px)]:!text-[21px] max-sm:[@media(min-height:640px)]:min-h-[68px]" };
   const dicho = fb ? (fb.correct ? `¡Bien! +${fb.points}` : fb.late && fb.choice === null ? "Se acabó el tiempo" : "Esa no era") : "";
   return (
-    <div className="mx-auto max-w-[760px] sm:py-6">
+    <div ref={box} className="mx-auto max-w-[760px] scroll-mt-2 sm:py-6">
       <div className="flex items-center justify-between text-[14px] text-white/50 max-sm:text-white/80">
         <span className="flex gap-1.5">
           {Array.from({ length: q.total }, (_, i) => (

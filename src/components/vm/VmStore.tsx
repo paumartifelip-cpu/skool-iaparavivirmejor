@@ -12,6 +12,7 @@ import Go from "@/components/ui/Go";
 import { useSub } from "@/components/ui/use-sub";
 import { vmBuyBundle, vmBuyCharacter, vmBuyExtra, vmBuyPack, vmBuyProtector, vmOpenPack } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
+import { shieldTaps } from "@/lib/core/tap-shield";
 import { KIND_COLOR, KIND_NAME, TIERS, type Tier } from "@/lib/game/vm-rules";
 import type { ShopChar } from "@/lib/game/vm-cards";
 import VmPackReveal, { type Drop } from "./VmPackReveal";
@@ -62,13 +63,16 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
   const tiers = SHELVES.map((r) => ({ ...r, list: chars.filter((c) => c.tier === r.id) })).filter((r) => r.list.length);
   const subs = [{ id: "ventajas", title: "Sobres y ventajas", line: "Sobres, ataque extra y protector", art: OBJ.lote }, ...tiers.map((r) => ({ id: r.id as string, title: r.id === "comun" ? "Personajes normales" : `Personajes de ${r.title}`, line: `${r.list.length} personajes`, art: r.id === "oro" ? OBJ.sobreOro : OBJ.sobre }))];
   const sub = subs.find((x) => x.id === ver);
-  const phone = (id: string) => (sub ? (sub.id === id ? "" : "max-sm:hidden") : "max-sm:hidden");
+  // Ordenador (data-pc): como en el móvil, cada estante solo sale en su pantalla
+  const phone = (id: string) => (sub ? (sub.id === id ? "" : "max-sm:hidden pc-hide") : "max-sm:hidden pc-hide");
 
   function openPack() {
     setToast(null);
     start(async () => {
       try {
         const r = await vmOpenPack();
+        // Un doble toque en «Abrir» no se salta el sobre que aparece
+        shieldTaps();
         setOpening((o) => ({ n: (o?.n ?? 0) + 1, drop: r.drop }));
       } catch (e) {
         sounds.wrong();
@@ -84,6 +88,8 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
         await fn();
         sounds.coins();
         setToast({ ok: true, text: ok });
+        // La ficha se cierra: el segundo toque de un doble toque no cae en la barra de abajo (se iba al juego sin ver «¡Comprado!»)
+        shieldTaps();
         setOpen(null);
         setSheet(null);
         router.refresh();
@@ -96,7 +102,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
   const buyChar = (c: ShopChar) => buy(() => vmBuyCharacter(c.id), `¡${c.name} es tuyo! Equípalo en Mis personajes.`);
 
   return (
-    <div className="space-y-12 max-sm:space-y-7">
+    <div className={`space-y-12 max-sm:space-y-7 ${sub ? "" : "pc-store"}`}>
       {opening && (
         <VmPackReveal
           key={opening.n}
@@ -109,7 +115,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
       )}
 
       {/* Barra de la tienda: secciones y saldo */}
-      <div className="max-sm:hidden sticky top-[110px] z-30 -mx-3 flex items-center gap-2 rounded-full px-3 py-2 backdrop-blur-xl [background:rgba(8,12,24,.75)]">
+      <div className="pc-hide max-sm:hidden sticky top-[110px] z-30 -mx-3 flex items-center gap-2 rounded-full px-3 py-2 backdrop-blur-xl [background:rgba(8,12,24,.75)]">
         <nav className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
           {[
             ...(packs > 0 ? [["#tus-sobres", `Tus sobres (${packs})`]] : []),
@@ -131,7 +137,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
 
       {/* Tus sobres por abrir (siempre arriba cuando tienes alguno) */}
       {packs > 0 && (
-        <section id="tus-sobres" className={`scroll-mt-40 ${sub ? "max-sm:hidden" : ""}`}>
+        <section id="tus-sobres" className={`pc-store-r scroll-mt-40 ${sub ? "max-sm:hidden" : ""}`}>
           <button
             type="button"
             onClick={openPack}
@@ -156,7 +162,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
       {/* Destacado: una sola oferta del día (Pau, 17-12-2026: «solo debería estar una, no tres») */}
       {/* Móvil (maqueta B · Switch): un solo bloque verde con la oferta del día y un botón blanco liso */}
       {hero && !sub && (
-        <section className="sm:hidden">
+        <section className="pc-store-hero sm:hidden">
           <div className="rounded-[28px] px-5 pb-[22px] pt-[18px] text-center text-white" style={{ background: "#3fb489" }}>
             <span className="inline-block rounded-[12px] px-3 py-[5px] text-[14px] font-extrabold tracking-[.05em] max-sm:!text-[14px]" style={{ background: "#fff", color: "#0c7a4f" }}>
               OFERTA DEL DÍA
@@ -192,7 +198,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
 
       {/* Móvil: el resto de la tienda, una fila por estante; cada una abre su pantalla */}
       {!sub && (
-        <ul className="overflow-hidden rounded-[28px] bg-white/[.08] sm:hidden">
+        <ul className="pc-store-r overflow-hidden rounded-[28px] bg-white/[.08] sm:hidden">
           {subs.map((x, i) => (
             <li key={x.id} className={i > 0 ? "border-t border-white/[.08]" : ""}>
               <button type="button" onClick={() => openVer(x.id)} className="flex min-h-[72px] w-full items-center gap-3 py-2 pl-3 pr-3.5 text-left active:bg-white/[.05]">
@@ -208,7 +214,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
         </ul>
       )}
       {hero && (
-        <section id="destacado" className="max-sm:hidden scroll-mt-40 grid gap-4 max-sm:gap-2.5">
+        <section id="destacado" className="pc-hide max-sm:hidden scroll-mt-40 grid gap-4 max-sm:gap-2.5">
           <button
             type="button"
             onClick={() => setOpen(hero.id)}
@@ -314,7 +320,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
         );
       })}
 
-      <p className="text-center text-[14px] text-white/45 max-sm:hidden">Cuanto más fuerte es un personaje, más vale: las estrellas son los mejores de su forma. Tu equipo empieza con 1 hueco y se abren hasta 5. Los cromos del álbum no se venden: se consiguen acabando cursos.</p>
+      <p className="pc-hide text-center text-[14px] text-white/45 max-sm:hidden">Cuanto más fuerte es un personaje, más vale: las estrellas son los mejores de su forma. Tu equipo empieza con 1 hueco y se abren hasta 5. Los cromos del álbum no se venden: se consiguen acabando cursos.</p>
 
       {/* Ficha del producto */}
       {product &&
