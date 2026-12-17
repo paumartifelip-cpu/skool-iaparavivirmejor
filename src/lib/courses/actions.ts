@@ -336,8 +336,13 @@ const TEST_SQL = `SELECT (SELECT COUNT(*) FROM quiz_questions WHERE lesson_id = 
   (SELECT best_score::float / NULLIF(total, 0) FROM quiz_results WHERE user_id = ? AND lesson_id = ?) AS pct,
   EXISTS (SELECT 1 FROM lesson_progress WHERE user_id = ? AND lesson_id = ?) AS done`;
 
-/** `onlyMark`: solo completa (si ya lo estaba, no la desmarca). Es lo que hace el test al aprobarlo. */
-async function toggleLessonCompleteImpl(lessonId: string, onlyMark = false): Promise<CompleteResult> {
+/**
+ * `want`: lo que quiere el alumno. `true` solo completa (si ya lo estaba, no la desmarca: el test al aprobarlo, el
+ * vídeo al acabar); `false` solo desmarca. Sin él, cambia de estado. El botón siempre lo dice: con la página vieja
+ * abierta en otro dispositivo, «Marcar como completada» desmarcaba la lección que ya había hecho en el móvil.
+ */
+async function toggleLessonCompleteImpl(lessonId: string, want?: boolean): Promise<CompleteResult> {
+  const onlyMark = want === true;
   const user = await requireUser();
   // Solo lecciones que el usuario puede abrir: si no, se podría conseguir el certificado de un curso cerrado.
   // Lo que no depende de lo anterior va a la vez (cada viaje a la base de datos son ~20 ms).
@@ -350,6 +355,7 @@ async function toggleLessonCompleteImpl(lessonId: string, onlyMark = false): Pro
   ]);
   if (!courseId) throw new UserError("Esta lección no está disponible.");
   if (test.done && onlyMark === true) return { unlock: null, golden: 0, reward: null };
+  if (!test.done && want === false) return { unlock: null, golden: 0, reward: null };
   // Cursos con lecciones en orden: no se puede marcar una lección si antes hay alguna sin hacer (desmarcar, sí)
   if (outOfOrder) throw new UserError("Este curso va en orden: primero termina la lección anterior.");
   // Lección con test: se completa aprobándolo (así sabemos que la ha visto). Desmarcar, sí se puede.
@@ -358,7 +364,7 @@ async function toggleLessonCompleteImpl(lessonId: string, onlyMark = false): Pro
   // Marcar es lo normal: se intenta apuntar y, si ya estaba, es que la quiere desmarcar (un viaje en vez de dos)
   // Al volver a marcar una lección ya hecha antes, cuenta la fecha de la primera vez (si no, desmarcar y marcar
   // una lección vieja contaría como «lección de hoy» para misiones, racha y Paúntos de la semana)
-  const added = await db.prepare(MARK_SQL).run(user.id, lessonId, user.id, lessonId);
+  const added = want === false ? { changes: 0 } : await db.prepare(MARK_SQL).run(user.id, lessonId, user.id, lessonId);
   // Solo completar: si otra pestaña la acaba de marcar, no la desmarcamos
   if (onlyMark === true && !added.changes) return { unlock: null, golden: 0, reward: null };
   const done = !added.changes;

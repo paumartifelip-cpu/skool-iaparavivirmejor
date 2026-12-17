@@ -55,7 +55,8 @@ export default function CompleteButton({
               celebrate(celebration);
             }
             try {
-              const result = await toggleLessonComplete(lessonId);
+              // Decimos lo que quiere (marcar o desmarcar): si otra pestaña ya lo hizo, no se deshace
+              const result = await toggleLessonComplete(lessonId, !optimistic);
               if (result.golden) celebrateGolden(result.golden, setNote);
               if (result.unlock) setUnlocked(result.unlock);
               else if (result.reward) {

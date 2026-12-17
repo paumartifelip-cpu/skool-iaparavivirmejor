@@ -95,7 +95,7 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
     sounds.done();
     haptic(15);
     try {
-      const r = await toggleLessonComplete(lesson.id);
+      const r = await toggleLessonComplete(lesson.id, true); // solo completa: si ya estaba hecha en otro sitio, no la desmarca
       // Huevo de pascua: episodio dorado.
       if (r.golden) {
         sounds.coins();
