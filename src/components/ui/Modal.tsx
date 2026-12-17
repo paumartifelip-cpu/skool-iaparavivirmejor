@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useBackClose } from "@/lib/core/use-back-close";
 
 /**
  * Ventana. En el móvil es una hoja pegada abajo, del alto que queda libre (también con el teclado abierto):
@@ -21,6 +22,8 @@ export default function Modal({
   wide?: boolean;
   pantalla?: boolean;
 }) {
+  // «Volver» del móvil (gesto del iPhone, flecha de Android) cierra la ventana en vez de irse de la página
+  useBackClose(true, onClose);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", esc);

@@ -8,6 +8,7 @@ import { lockLabel } from "@/lib/courses/course-lock";
 import { courseOutline } from "@/lib/courses/preview-actions";
 import { LockIcon } from "@/components/ui/icons";
 import Cover from "@/components/ui/Cover";
+import { useBackClose } from "@/lib/core/use-back-close";
 
 type Item = Course & { locked: boolean };
 
@@ -29,6 +30,9 @@ export default function CoursePreview({ c, onClose }: { c: Item; onClose: () => 
       alive = false;
     };
   }, [c.id]);
+
+  // «Volver» del móvil cierra esta ventana (no salta a la página anterior)
+  const salir = useBackClose(true, onClose);
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -108,7 +112,7 @@ export default function CoursePreview({ c, onClose }: { c: Item; onClose: () => 
                 <LockIcon className="h-4 w-4" /> {lockLabel(c)}
               </span>
             ) : (
-              <Link href={`/classroom/${c.id}`} className="rounded-full bg-ink px-9 py-3.5 text-[17px] font-semibold text-white transition hover:scale-[1.03]">
+              <Link href={`/classroom/${c.id}`} replace onClick={salir} className="rounded-full bg-ink px-9 py-3.5 text-[17px] font-semibold text-white transition hover:scale-[1.03]">
                 ▶ {cta}
               </Link>
             )}

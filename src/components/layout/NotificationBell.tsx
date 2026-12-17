@@ -6,6 +6,7 @@ import { openNotifications } from "@/lib/core/client-actions";
 import { type NotificationItem } from "@/lib/community/social-actions";
 import Avatar from "@/components/ui/Avatar";
 import { BellIcon } from "@/components/ui/icons";
+import { useBackClose } from "@/lib/core/use-back-close";
 
 const TEXT: Record<NotificationItem["kind"], string> = {
   like_post: "te ha dado un Paúnto por tu publicación",
@@ -40,6 +41,9 @@ export default function NotificationBell({ unread }: { unread: number }) {
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, []);
+
+  // «Volver» del móvil cierra Avisos y te deja donde estabas (antes saltaba a la página anterior con Avisos abierto)
+  const salir = useBackClose(open, () => setOpen(false));
 
   async function toggle() {
     if (open) return setOpen(false);
@@ -78,7 +82,11 @@ export default function NotificationBell({ unread }: { unread: number }) {
                 <Link
                   key={n.id}
                   prefetch={false} href={`/community/${n.post_id}${n.kind === "like_post" ? "" : "#comentarios"}`}
-                  onClick={() => setOpen(false)}
+                  replace
+                  onClick={() => {
+                    salir();
+                    setOpen(false);
+                  }}
                   className={`flex gap-3 px-4 py-3 text-[14px] max-sm:py-3.5 max-sm:[font-size:16px] leading-snug text-ink hover:bg-page ${n.read ? "" : "bg-[#e8f1fc]"}`}
                 >
                   <Avatar user={{ name: n.actor_name, avatar: n.actor_avatar }} size={36} link={false} />

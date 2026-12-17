@@ -727,10 +727,10 @@ body:has([data-cine]) header [class~="bg-white"] {
 }
 
 /* Pau, 17-12-2026: al tirar de la pantalla hacia abajo (o al llegar al final) se veía un hueco gris o blanco.
-   El móvil ya no «rebota» y, en el juego, lo que asoma por detrás es del mismo azul oscuro. */
+   El rebote del iPhone se queda (sin él «queda muy sólido»), pero lo que asoma por detrás es del mismo color
+   que cada pantalla: azul oscuro en el juego, gris claro en Inicio, Cursos y Comunidad. */
 html { background: var(--color-page); }
 @media (max-width: 639px) {
-  html, body { overscroll-behavior-y: none; }
   html:has([data-mhead]) { background: #f2f2f6; }
   html:has(.game-dark), body:has(.game-dark) { background: #070a17; }
   /* En una pantalla de dentro del juego (la colección…) sobra la cabecera de arriba: ya hay «‹ Mi equipo» */
