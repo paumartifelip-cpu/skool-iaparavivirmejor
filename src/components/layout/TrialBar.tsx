@@ -14,7 +14,7 @@ export default function TrialBar({ until }: { until: string }) {
       data-trial
       className={`mb-5 flex flex-wrap items-center gap-3 rounded-[22px] px-4 py-3 max-sm:mb-5 sm:flex-nowrap sm:px-5 ${last ? "bg-[#14161f] text-white" : "bg-[#fff1e8] text-[#14161f] ring-1 ring-[#f6d3bd]"}`}
     >
-      <span aria-hidden className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${last ? "bg-white/15" : "bg-white"}`}>
+      <span aria-hidden data-trial-ico className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${last ? "bg-white/15" : "bg-white"}`}>
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
           {last ? (
             <>
@@ -31,7 +31,7 @@ export default function TrialBar({ until }: { until: string }) {
       </span>
       <p className="min-w-0 flex-1 basis-[calc(100%-52px)] text-[17px] font-semibold leading-snug sm:basis-auto">
         {trialLeftText(days)}
-        <span className={`block text-[14px] font-normal ${last ? "text-white/75" : "text-[#4a5163]"}`}>Después, para seguir, hazte miembro.</span>
+        <span data-trial-sub className={`block text-[14px] font-normal ${last ? "text-white/75" : "text-[#4a5163]"}`}>Después, para seguir, hazte miembro.</span>
       </p>
       <Link
         href="/suscripcion"
