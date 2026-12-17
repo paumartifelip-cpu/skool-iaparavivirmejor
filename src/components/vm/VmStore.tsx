@@ -16,6 +16,7 @@ import { shieldTaps } from "@/lib/core/tap-shield";
 import { KIND_COLOR, KIND_NAME, TIERS, type Tier } from "@/lib/game/vm-rules";
 import type { ShopChar } from "@/lib/game/vm-cards";
 import VmPackReveal, { type Drop } from "./VmPackReveal";
+import VmBuyReveal, { prepareReveal, type RevealArt } from "./VmBuyReveal";
 
 type Prices = {
   pack: number;
@@ -55,6 +56,10 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
   const [opening, setOpening] = useState<{ n: number; drop: Drop } | null>(null);
   // Móvil: la ficha de un sobre o ventaja (en la fila solo se ve qué es y lo que cuesta)
   const [sheet, setSheet] = useState<ItemInfo | null>(null);
+  // El personaje que acabas de comprar (su gran presentación)
+  const [won, setWon] = useState<{ char: ShopChar; art: RevealArt } | null>(null);
+  // Un doble toque en «Comprar» no lanza dos compras (el botón tarda un instante en desactivarse)
+  const buying = useRef(false);
   const deals = chars.filter((c) => c.deal);
   const hero = [...deals].sort((a, b) => b.full - a.full)[0];
   const product = open ? chars.find((c) => c.id === open) : null;
@@ -99,7 +104,29 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
       }
     });
   }
-  const buyChar = (c: ShopChar) => buy(() => vmBuyCharacter(c.id), `¡${c.name} es tuyo! Equípalo en Mis personajes.`);
+  /** Comprar un personaje: en vez de un aviso, su presentación a lo grande (VmBuyReveal). */
+  function buyChar(c: ShopChar) {
+    if (buying.current) return;
+    buying.current = true;
+    setToast(null);
+    // La imagen se prepara (recortada de su fondo) mientras el servidor contesta
+    const art = prepareReveal(c.image);
+    start(async () => {
+      try {
+        await vmBuyCharacter(c.id);
+        shieldTaps();
+        setOpen(null);
+        const ready = await Promise.race([art, new Promise<RevealArt>((res) => setTimeout(() => res({ src: c.image, cut: false, colors: [] }), 900))]);
+        setWon({ char: c, art: ready });
+        router.refresh();
+      } catch (e) {
+        sounds.wrong();
+        setToast({ ok: false, text: (e as Error).message });
+      } finally {
+        buying.current = false;
+      }
+    });
+  }
 
   return (
     <div className={`space-y-12 max-sm:space-y-7 ${sub ? "" : "pc-store"}`}>
@@ -111,6 +138,18 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
             setOpening(null);
             router.refresh();
           }}
+        />
+      )}
+
+      {won && (
+        <VmBuyReveal
+          char={won.char}
+          art={won.art}
+          onTeam={() => {
+            setWon(null);
+            router.push("/juego/personajes");
+          }}
+          onClose={() => setWon(null)}
         />
       )}
 

@@ -1,0 +1,456 @@
+/* Comprar un personaje: la pantalla se oscurece, un foco, la silueta cae dando vueltas, tiembla,
+   destello y sale a todo color con confeti de sus colores; el nombre letra a letra y «¡Es tuyo!».
+   Cada pieza tiene como estilo base su estado FINAL y la animación la trae hasta ahí: con «reducir movimiento»
+   o al saltarla (.skip) se ve directamente el final. Los tiempos van en segundos desde que sale (el golpe, a 2,1 s). */
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  color: #fff;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+  animation: fadeIn 0.3s ease-out both;
+}
+
+/* Fondo: casi negro; tras el golpe, un halo de los colores del personaje */
+.bg {
+  position: absolute;
+  inset: 0;
+  background: #04060d;
+}
+.bgGlow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 40% at 50% 36%, color-mix(in srgb, var(--c1) 34%, transparent), transparent 70%),
+    radial-gradient(70% 45% at 50% 100%, color-mix(in srgb, var(--c2) 18%, transparent), transparent 70%);
+  animation: fadeIn 0.8s 2.1s ease-out both;
+}
+
+/* El foco que baja desde arriba */
+.beam {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(120vw, 900px);
+  height: 62dvh;
+  translate: -50% 0;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 70%, transparent);
+  clip-path: polygon(44% 0, 56% 0, 78% 100%, 22% 100%);
+  filter: blur(10px);
+  opacity: 0.7;
+  animation: beamIn 0.7s 0.1s ease-out both;
+}
+
+/* La escena del personaje */
+.stage {
+  position: relative;
+  flex: none;
+  height: min(44dvh, 430px);
+  aspect-ratio: 3 / 4;
+  max-width: 86vw;
+  perspective: 1200px;
+}
+
+/* Luz en el suelo donde cae */
+.floor {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: 92%;
+  height: 16%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.5), color-mix(in srgb, var(--c1) 35%, transparent) 55%, transparent);
+  filter: blur(6px);
+  animation: floorIn 1.4s 0.2s ease-out both;
+}
+
+/* Rayos que giran detrás (salen con el golpe) */
+.rays {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 230vmax;
+  height: 230vmax;
+  translate: -50% -50%;
+  opacity: var(--rays, 0.5);
+  animation: raysIn 0.7s 2.1s ease-out both;
+  pointer-events: none;
+}
+.raysSpin {
+  width: 100%;
+  height: 100%;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c1) 45%, transparent) 0deg 5deg, transparent 5deg 15deg);
+  mask-image: radial-gradient(circle, #000 0%, transparent 30%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 30%);
+  animation: spin 26s linear infinite;
+}
+
+/* El aura que se carga mientras tiembla y estalla con el golpe */
+.aura {
+  position: absolute;
+  inset: 8% 4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c1) 80%, #fff), color-mix(in srgb, var(--c1) 40%, transparent) 55%, transparent);
+  filter: blur(18px);
+  opacity: 0.55;
+  animation: auraCharge 2.4s 0.4s ease-in both;
+}
+
+/* Ondas del golpe */
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 0 30px var(--c1), inset 0 0 30px var(--c1);
+  translate: -50% -50%;
+  opacity: 0;
+  scale: 3;
+  animation: ring 0.9s 2.1s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.ring2 {
+  animation-delay: 2.28s;
+  border-color: var(--c1);
+}
+
+/* El personaje: cae dando vueltas (.drop), tiembla (.charge) y estira y aplasta al salir (.pop) */
+.drop {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 92%;
+  animation: drop 1.15s 0.35s cubic-bezier(0.45, 0, 0.6, 1) both;
+}
+.charge {
+  position: absolute;
+  inset: 0;
+  animation: shake 0.65s 1.45s linear both;
+}
+.pop {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 92%;
+  animation: pop 0.85s 2.1s cubic-bezier(0.3, 0.6, 0.35, 1) both;
+}
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+/* Recortado: suelto, con un brillo de su color; el borde de abajo se difumina (reflejos del suelo) */
+.cut {
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--c1) 55%, transparent)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6));
+  mask-image: linear-gradient(to bottom, #000 88%, transparent 99%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 99%);
+}
+/* Sin recortar (si el recorte no sale): la imagen entera como un cromo */
+.card {
+  object-fit: cover;
+  border-radius: 26px;
+  box-shadow: 0 0 0 3px var(--tier), 0 0 70px -6px var(--c1);
+}
+.color {
+  position: absolute;
+  inset: 0;
+  animation: colorIn 0.9s 2.1s ease-out both;
+}
+/* La silueta: el mismo dibujo en negro con un canto de luz */
+.sil {
+  filter: brightness(0) drop-shadow(0 0 2px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.55));
+  opacity: 0;
+  animation: silOut 0.2s 2.1s linear both;
+}
+
+/* Destello a pantalla completa */
+.flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, #fff 0%, #fff 35%, color-mix(in srgb, var(--c1) 60%, #fff) 100%);
+  opacity: 0;
+  pointer-events: none;
+  animation: flash 0.75s 2.06s ease-out both;
+}
+
+/* Confeti de sus colores, desde el centro del personaje */
+.confetti {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.bit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  border-radius: var(--br);
+  background: var(--col);
+  opacity: 0;
+  animation: confetti var(--t) calc(2.1s + var(--d)) cubic-bezier(0.12, 0.75, 0.3, 1) both;
+}
+
+/* Destellos de estrella alrededor (salen con el golpe y luego parpadean) */
+.spark {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  translate: -50% -50%;
+  animation: sparkIn 0.5s calc(2.25s + var(--d)) cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  pointer-events: none;
+}
+.spark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 6px var(--c1));
+  animation: twinkle 1.6s calc(var(--d) * 3) ease-in-out infinite;
+}
+
+/* Textos */
+.text {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+  margin-top: 14px;
+}
+.yours {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-shadow: 0 0 24px color-mix(in srgb, var(--c1) 70%, transparent);
+  animation: up 0.45s 2.3s ease-out both;
+}
+.name {
+  margin-top: 2px;
+  font-size: clamp(32px, 9vw, 44px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: pre-wrap;
+}
+.letter {
+  display: inline-block;
+  animation: letter 0.4s calc(2.4s + var(--i) * 55ms) cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 800;
+  animation: badge 0.5s calc(2.45s + var(--n) * 55ms) cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.ability {
+  margin-top: 10px;
+  font-size: 17px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.86);
+  animation: up 0.45s 3.05s ease-out both;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  animation: up 0.45s 3.2s ease-out both;
+}
+.actions button {
+  flex: 1;
+  min-height: 54px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 800;
+  transition: transform 0.15s;
+}
+.actions button:active {
+  transform: scale(0.97);
+}
+.primary {
+  background: #fff;
+  color: #070a17;
+  box-shadow: 0 0 36px -4px color-mix(in srgb, var(--c1) 70%, transparent);
+}
+.secondary {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+}
+.hint {
+  position: absolute;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 17px;
+  color: rgba(255, 255, 255, 0.8);
+  opacity: 0;
+  animation: hint 2.5s 0.6s ease-in-out both;
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .actions {
+    flex-direction: column;
+  }
+}
+/* Ordenador: más grande (sobra sitio) */
+@media (min-width: 900px) and (min-height: 760px) {
+  .stage {
+    height: min(52dvh, 520px);
+  }
+  .name {
+    font-size: 52px;
+  }
+  .yours {
+    font-size: 22px;
+  }
+  .ability {
+    font-size: 18px;
+  }
+}
+@media (max-height: 700px) {
+  .stage {
+    height: 38dvh;
+  }
+  .name {
+    font-size: 30px;
+  }
+  .actions {
+    margin-top: 12px;
+  }
+}
+
+/* Saltada: todo a su estado final (los rayos y los destellos siguen girando y parpadeando) */
+.skip,
+.skip :where(.bgGlow, .beam, .floor, .rays, .aura, .ring, .drop, .charge, .pop, .color, .sil, .flash, .bit, .spark, .yours, .letter, .badge, .ability, .actions, .hint) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root * {
+    animation: none !important;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+@keyframes beamIn {
+  from { opacity: 0; transform: scaleX(0.3); }
+}
+@keyframes floorIn {
+  0% { opacity: 0; transform: scale(0.3); }
+  70% { opacity: 0.4; transform: scale(0.8); }
+  80% { opacity: 1; transform: scale(1.25); }
+}
+@keyframes raysIn {
+  from { opacity: 0; scale: 0.2; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes auraCharge {
+  0% { opacity: 0; transform: scale(0.3); }
+  45% { opacity: 0.15; transform: scale(0.5); }
+  70% { opacity: 0.9; transform: scale(0.85); }
+  71% { opacity: 1; transform: scale(1.5); }
+  100% { opacity: 0.55; transform: scale(1); }
+}
+@keyframes ring {
+  0% { opacity: 0; scale: 0.2; }
+  1% { opacity: 1; scale: 0.2; }
+}
+@keyframes drop {
+  0% { transform: translateY(-115dvh) rotateY(0deg) rotate(-18deg) scale(0.55, 0.55); }
+  78% { transform: translateY(0) rotateY(1080deg) rotate(0deg) scale(1, 1); animation-timing-function: ease-out; }
+  86% { transform: translateY(0) rotateY(1080deg) rotate(0deg) scale(1.2, 0.78); }
+  93% { transform: translateY(-3%) rotateY(1080deg) rotate(0deg) scale(0.93, 1.08); }
+  100% { transform: translateY(0) rotateY(1080deg) rotate(0deg) scale(1, 1); }
+}
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  10% { transform: translate(-2px, 0) rotate(-1deg); }
+  20% { transform: translate(2px, -1px) rotate(1deg); }
+  30% { transform: translate(-3px, 1px) rotate(-1.5deg); }
+  40% { transform: translate(3px, 0) rotate(1.5deg); }
+  50% { transform: translate(-4px, -1px) rotate(-2deg); }
+  60% { transform: translate(5px, 1px) rotate(2.5deg); }
+  70% { transform: translate(-6px, 0) rotate(-3deg); }
+  80% { transform: translate(7px, -2px) rotate(3deg); }
+  90% { transform: translate(-8px, 1px) rotate(-3.5deg); }
+}
+@keyframes pop {
+  0% { transform: translateY(0) scale(1, 1); }
+  14% { transform: translateY(-10%) scale(0.8, 1.25); }
+  36% { transform: translateY(0) scale(1.24, 0.8); }
+  56% { transform: translateY(-3%) scale(0.93, 1.08); }
+  76% { transform: translateY(0) scale(1.04, 0.97); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes colorIn {
+  0% { opacity: 0; filter: brightness(3) saturate(0); }
+  2% { opacity: 1; filter: brightness(3) saturate(0); }
+  100% { opacity: 1; }
+}
+@keyframes silOut {
+  from { opacity: 1; }
+}
+@keyframes flash {
+  0% { opacity: 0; }
+  10% { opacity: 0.95; }
+}
+@keyframes confetti {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(0.4); }
+  3% { opacity: 1; }
+  55% { opacity: 1; transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) rotate(var(--r)) scale(1); }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1.12 - 50%), calc(var(--y) + 26vh - 50%)) rotate(calc(var(--r) * 2)) scale(0.8); }
+}
+@keyframes sparkIn {
+  from { opacity: 0; scale: 0; rotate: -90deg; }
+}
+@keyframes twinkle {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.55); opacity: 0.55; }
+}
+@keyframes up {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes letter {
+  0% { opacity: 0; transform: translateY(0.45em) scale(1.8); filter: blur(6px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes badge {
+  from { opacity: 0; transform: scale(2.2); }
+}
+@keyframes hint {
+  0% { opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
