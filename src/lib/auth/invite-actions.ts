@@ -6,11 +6,11 @@ import { redirect } from "next/navigation";
 import { createSession, getCurrentUser, requireAdmin } from "@/lib/auth/auth";
 import { audit } from "@/lib/auth/audit";
 import { clientIp } from "@/lib/auth/client-ip";
-import { freshCode, INVITE_KINDS, inviteValid, setInviteCode, TRIAL_DAYS, type InviteKind } from "@/lib/auth/invite";
+import { freshCode, INVITE_KINDS, inviteCode, inviteValid, setInviteCode, TRIAL_DAYS, type InviteKind } from "@/lib/auth/invite";
 import { hashPassword, passwordProblem } from "@/lib/auth/password";
 import { db, newId } from "@/lib/core/db";
-import { guard } from "@/lib/core/errors";
-import { sendWelcomeEmail } from "@/lib/core/email";
+import { guard, UserError } from "@/lib/core/errors";
+import { canEmail, sendInviteEmail, sendWelcomeEmail } from "@/lib/core/email";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Como mucho tantas cuentas nuevas por conexión cada hora: si el enlace acaba en manos de un robot no puede crear cientos, pero en una charla con 15 personas en el mismo wifi entran todas. */
@@ -74,4 +74,22 @@ async function changeInviteImpl(on: boolean, kind: InviteKind = "libre"): Promis
 }
 export async function changeInvite(...a: Parameters<typeof changeInviteImpl>) {
   return guard(changeInviteImpl, a);
+}
+
+/** Pau manda la invitación por correo (Pau, 17-12-2026): el mismo enlace que por WhatsApp, con el aspecto del correo de bienvenida. */
+async function emailInviteImpl(to: string, kind: InviteKind = "libre"): Promise<string> {
+  const me = await requireAdmin();
+  if (!INVITE_KINDS.includes(kind)) throw new Error("Enlace no válido");
+  const email = to.trim().toLowerCase().replace(/\s+/g, "");
+  if (!EMAIL.test(email) || email.length > 200) throw new UserError("Revisa el email: le falta algo (por ejemplo, la @ o el «.com»).");
+  if (!canEmail()) throw new UserError("El correo no está configurado: no se puede enviar.");
+  const code = await inviteCode(false, kind);
+  if (!code) throw new UserError("Este enlace está apagado: créalo primero.");
+  const ok = await sendInviteEmail(email, code, kind === "libre" ? 0 : TRIAL_DAYS[kind]);
+  if (!ok) throw new UserError("No se ha podido enviar. Prueba otra vez en un momento.");
+  await audit(me.id, "invitacion-por-correo", kind);
+  return email;
+}
+export async function emailInvite(...a: Parameters<typeof emailInviteImpl>) {
+  return guard(emailInviteImpl, a);
 }

@@ -234,14 +234,17 @@ export default function ModeChooser({ name, avatar, chars }: { name: string; ava
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatar} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover ring-1 ring-white/15" />
           )}
-          <span className="hidden truncate text-[16px] font-semibold text-white/85 lg:block">{name}</span>
+          {/* La pregunta va junto al logo, dentro de un solo lado: en el centro la cortaba la línea del medio (Pau) */}
+          <span className="min-w-0">
+            <span className="block truncate text-[13px] font-medium text-white/60">{name}</span>
+            <span className="block text-[19px] font-semibold leading-tight text-white">¿Cómo quieres aprender?</span>
+          </span>
         </span>
-        <span className="text-center text-[15px] max-sm:text-[18px] font-semibold text-white md:text-[17px]">¿Cómo quieres aprender?</span>
         <span className="hidden text-white/85 sm:block">
           <Clock />
         </span>
       </header>
-      <div className="mc-fade pointer-events-none absolute inset-x-0 bottom-0 z-30 hidden justify-center p-5 md:flex">
+      <div className="mc-fade pointer-events-none absolute inset-x-0 bottom-0 z-30 hidden justify-start px-10 py-6 md:flex">
         <p className="text-[13px] text-white/55">Puedes cambiarlo cuando quieras desde tu foto, arriba a la derecha.</p>
       </div>
       {error && (

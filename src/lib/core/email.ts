@@ -79,3 +79,9 @@ export async function sendWelcomeEmail(to: string, name: string, trialDays = 0):
   const { welcomeEmail } = await import("@/lib/core/welcome-email");
   return sendEmail({ to, ...welcomeEmail(name, to, SITE_URL, trialDays) });
 }
+
+/** La invitación por correo que manda Pau desde «Enlaces de invitación» (con el mismo enlace que por WhatsApp). */
+export async function sendInviteEmail(to: string, code: string, trialDays = 0): Promise<boolean> {
+  const { inviteEmail } = await import("@/lib/core/invite-email");
+  return sendEmail({ to, ...inviteEmail(`${SITE_URL}/invitacion/${code}`, SITE_URL, trialDays) });
+}

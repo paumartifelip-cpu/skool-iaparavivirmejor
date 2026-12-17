@@ -17,7 +17,7 @@ export default async function EnlacesPage() {
         ‹ Miembros
       </Link>
       <h1 className="mb-1 mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-[#14161f] sm:text-[36px]">Enlaces de invitación</h1>
-      <p className="mb-5 text-[15px] text-mute">Solo los ves tú. Cópialos o mándalos por WhatsApp.</p>
+      <p className="mb-5 text-[15px] text-mute">Solo los ves tú. Cópialos o mándalos por WhatsApp o por correo.</p>
       <InviteLink code={libre} joins={joins} />
       <InviteLink kind="7" code={siete} joins={[]} />
       <InviteLink kind="30" code={mes} joins={[]} />

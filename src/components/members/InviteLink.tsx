@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
-import { changeInvite } from "@/lib/auth/invite-actions";
+import { changeInvite, emailInvite } from "@/lib/auth/invite-actions";
 import { isActionFailure } from "@/lib/core/errors";
 import { whatsappLink } from "@/lib/community/whatsapp";
 
@@ -38,6 +38,12 @@ const SHARE = (
   </>
 );
 const CHAT = <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z" />;
+const MAIL = (
+  <>
+    <rect x="3" y="5" width="18" height="14" rx="3" />
+    <path d="m4 7 8 6 8-6" />
+  </>
+);
 
 const PRIMARY = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#ff6a1a] px-5 text-[15px] font-semibold text-white transition-colors hover:bg-[#f25c0c] active:bg-[#e2530a] disabled:opacity-50";
 const SECOND = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#f2f2f6] px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-[#e8e8ee] active:bg-[#dedee6] disabled:opacity-50";
@@ -58,6 +64,26 @@ export default function InviteLink({ code: initial, joins, kind = "libre" }: { c
   const [confirm, setConfirm] = useState<"cambiar" | "apagar" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // Invitar por correo: la casilla del email se abre al pulsar «Correo»
+  const [mailOpen, setMailOpen] = useState(false);
+  const [to, setTo] = useState("");
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [mailError, setMailError] = useState<string | null>(null);
+  const [sending, startSend] = useTransition();
+
+  function sendMail(e: React.FormEvent) {
+    e.preventDefault();
+    setMailError(null);
+    setSentTo(null);
+    startSend(async () => {
+      const r = await emailInvite(to, kind);
+      if (isActionFailure(r)) setMailError(r.actionError);
+      else {
+        setSentTo(r);
+        setTo("");
+      }
+    });
+  }
   const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
   const url = code ? `${origin}/invitacion/${code}` : "";
   const message = `${K.msg}\n${url}`;
@@ -118,24 +144,38 @@ export default function InviteLink({ code: initial, joins, kind = "libre" }: { c
       </div>
 
       {code ? (
-        <div className="mt-4 flex flex-col gap-2.5 lg:flex-row lg:items-center">
+        <div className="mt-4 flex flex-col gap-2.5">
           <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-full bg-[#f2f2f6] px-4">
             <span className="sr-only">Tu enlace: </span>
             <span className="min-w-0 truncate text-[15px] text-ink-2 select-all">{url.replace(/^https?:\/\//, "") || "…"}</span>
           </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
-            <button type="button" onClick={copy} aria-live="polite" className={`${PRIMARY} col-span-2 sm:min-w-[10rem]`}>
+          <div className="grid grid-cols-3 gap-2.5 sm:flex sm:flex-wrap">
+            <button type="button" onClick={copy} aria-live="polite" className={`${PRIMARY} col-span-3 sm:min-w-[10rem]`}>
               <Ico>{copied ? CHECK : COPY}</Ico>
               {copied ? "¡Copiado!" : "Copiar enlace"}
             </button>
-            <button type="button" onClick={share} className={SECOND}>
-              <Ico>{SHARE}</Ico>
-              Compartir
-            </button>
-            <a href={whatsappLink(message)} target="_blank" rel="noreferrer" className={SECOND} aria-label="Enviar por WhatsApp">
+            <a href={whatsappLink(message)} target="_blank" rel="noreferrer" className={`${SECOND} max-sm:min-h-[64px] max-sm:flex-col max-sm:gap-1 max-sm:rounded-2xl max-sm:px-1 max-sm:text-[14px]`} aria-label="Enviar por WhatsApp">
               <Ico>{CHAT}</Ico>
               WhatsApp
             </a>
+            <button
+              type="button"
+              onClick={() => {
+                setMailOpen((x) => !x);
+                setSentTo(null);
+                setMailError(null);
+              }}
+              aria-expanded={mailOpen}
+              className={`${SECOND} max-sm:min-h-[64px] max-sm:flex-col max-sm:gap-1 max-sm:rounded-2xl max-sm:px-1 max-sm:text-[14px] ${mailOpen ? "!bg-[#14161f] !text-white" : ""}`}
+              aria-label="Enviar por correo electrónico"
+            >
+              <Ico>{MAIL}</Ico>
+              Correo
+            </button>
+            <button type="button" onClick={share} className={`${SECOND} max-sm:min-h-[64px] max-sm:flex-col max-sm:gap-1 max-sm:rounded-2xl max-sm:px-1 max-sm:text-[14px]`}>
+              <Ico>{SHARE}</Ico>
+              Compartir
+            </button>
           </div>
         </div>
       ) : (
@@ -143,6 +183,44 @@ export default function InviteLink({ code: initial, joins, kind = "libre" }: { c
           <Ico>{LINK}</Ico>
           {pending ? "Creando…" : "Crear enlace"}
         </button>
+      )}
+
+      {code && mailOpen && (
+        <form onSubmit={sendMail} noValidate className="mt-3 rounded-[20px] bg-[#f2f2f6] p-4">
+          <label htmlFor={`invita-correo-${kind}`} className="block text-[15px] font-semibold text-ink">
+            ¿A qué correo se lo mandamos?
+          </label>
+          <p className="mt-0.5 text-[14px] leading-snug text-ink-2">Le llega un correo con «¡Te han invitado!» y un botón para crear su cuenta.</p>
+          <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
+            <input
+              id={`invita-correo-${kind}`}
+              type="email"
+              inputMode="email"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              autoFocus
+              placeholder="nombre@gmail.com"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              className="min-h-11 min-w-0 flex-1 rounded-full bg-white px-4 text-[16px] text-ink outline-none ring-1 ring-black/[.08] focus:ring-2 focus:ring-[#ff6a1a]"
+            />
+            <button type="submit" disabled={sending || !to.trim()} className={PRIMARY}>
+              <Ico>{MAIL}</Ico>
+              {sending ? "Enviando…" : "Enviar invitación"}
+            </button>
+          </div>
+          {sentTo && (
+            <p role="status" className="mt-3 text-[15px] font-semibold text-[#1e7d3a]">
+              ✓ Enviada a <span className="break-all">{sentTo}</span>. Puedes mandar otra.
+            </p>
+          )}
+          {mailError && (
+            <p role="alert" className="mt-3 text-[15px] font-semibold text-[#b91c1c]">
+              {mailError}
+            </p>
+          )}
+        </form>
       )}
 
       {confirm && (
