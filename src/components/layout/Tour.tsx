@@ -2,7 +2,8 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { QUIZ_PASS } from "@/lib/rewards/earn-rules";
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
+import TourNext, { type Variant } from "@/components/layout/TourNext";
 import { GAME_TABS, ICONS, isActive, MOBILE_MAIN, TABS } from "@/components/layout/NavTabs";
 import { saveTourStep } from "@/lib/community/tour-actions";
 import { haptic, rain, sounds } from "@/lib/core/fx";
@@ -449,7 +450,24 @@ const primary =
 const card =
   "tour-in rounded-[28px] bg-[#0b1020]/[.97] text-white shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] ring-1 ring-white/10 backdrop-blur-xl";
 
-export default function Tour({
+/**
+ * Recorrido nuevo (Pau, 17-12-2026, propuesta A): luz sobre la pantalla real y una tarjeta corta, en 5 pasos.
+ * «?recorrido=b|c» enseña las otras propuestas y «?recorrido=0» el de antes (se queda en la cookie «recorrido»).
+ */
+const readVariant = (): string => {
+  const q = new URLSearchParams(location.search).get("recorrido");
+  if (q !== null) document.cookie = `recorrido=${q}; path=/; max-age=31536000`;
+  const v = q ?? document.cookie.match(/(?:^|; )recorrido=([^;]*)/)?.[1] ?? "";
+  return v === "0" ? "" : v === "b" || v === "c" ? v : "a";
+};
+const noSub = () => () => {};
+
+export default function Tour(props: { start: number; name: string; studyMode: boolean; map: TourMap }) {
+  const v = useSyncExternalStore(noSub, readVariant, () => "a");
+  return v ? <TourNext variant={v as Variant} {...props} /> : <TourOld {...props} />;
+}
+
+function TourOld({
   start,
   name,
   studyMode,

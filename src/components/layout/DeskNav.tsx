@@ -60,7 +60,7 @@ export function DeskSide({ studyMode = false, name, avatar }: { studyMode?: bool
         {rest.map((t) => {
           const on = isActive(t, path);
           return (
-            <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined} className={`desk-tab flex h-11 items-center gap-3.5 rounded-[14px] px-4 text-[15px] font-medium ${on ? "desk-tab-on" : ""}`}>
+            <Link key={t.href} href={t.href} data-tour={t.href} aria-current={on ? "page" : undefined} className={`desk-tab flex h-11 items-center gap-3.5 rounded-[14px] px-4 text-[15px] font-medium ${on ? "desk-tab-on" : ""}`}>
               <span className="opacity-70">{ICONS[t.href]}</span>
               {t.label}
             </Link>

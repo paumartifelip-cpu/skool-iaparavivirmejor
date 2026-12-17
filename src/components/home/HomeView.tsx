@@ -189,6 +189,7 @@ function HomeMobile({ home, name, master }: { home: Home; name: string; master: 
             key={b.href}
             href={b.href}
             prefetch={false}
+            data-tour-block={b.href}
             className="relative block aspect-[1/0.92] max-h-[170px] w-full overflow-hidden rounded-[28px] active:brightness-95 [@media(max-height:620px)]:aspect-[5/4]"
             style={{ background: b.bg, color: b.ink ?? (b.dark ? "#3b2a00" : "#fff") }}
           >
@@ -344,6 +345,7 @@ function HomeDesk({ home, name, master }: { home: Home; name: string; master: bo
             key={b.href}
             href={b.href}
             prefetch={false}
+            data-tour-block={b.href}
             className="relative block h-[232px] overflow-hidden rounded-[32px] transition-[filter] hover:brightness-[1.04]"
             style={{ background: b.bg, color: b.ink ?? (b.dark ? "#3b2a00" : "#fff") }}
           >
