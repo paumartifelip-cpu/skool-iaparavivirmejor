@@ -11,6 +11,19 @@ import { useFreshGuard } from "@/lib/core/use-fresh-guard";
 type Unlock = { code: string; emoji: string; title: string; text: string };
 type Intro = { id: string; name: string; image: string | null; text: string | null; rarity: string; tier: string };
 const noop = () => () => {};
+/**
+ * Lo que ya se ha cerrado en esta pestaña. La página del juego se guarda un minuto en el navegador (al volver atrás
+ * sale al instante): sin esto, al volver salía otra vez «¡Eres del equipo…!» aunque ya se hubiera pulsado «¡Vamos!».
+ */
+const SEEN = "iavm:pantallas-vistas";
+const readSeen = () => (typeof window === "undefined" ? "" : sessionStorage.getItem(SEEN) || "");
+function rememberSeen(keys: string[]) {
+  try {
+    const all = new Set(readSeen().split("|").filter(Boolean));
+    keys.forEach((k) => all.add(k));
+    sessionStorage.setItem(SEEN, [...all].slice(-200).join("|"));
+  } catch {}
+}
 
 /**
  * Pantallas a todo color, una detrás de otra: lo que se acaba de abrir (9.1) y cada personaje nuevo (9.3).
@@ -18,7 +31,11 @@ const noop = () => () => {};
  */
 export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; intros: Intro[] }) {
   const mounted = useSyncExternalStore(noop, () => true, () => false);
-  const items = [...unlocks.map((u) => ({ kind: "u" as const, u })), ...intros.map((c) => ({ kind: "c" as const, c }))];
+  const seen = useSyncExternalStore(noop, readSeen, () => "");
+  const done = new Set(seen.split("|"));
+  const fresh = unlocks.filter((u) => !done.has(`u:${u.code}`));
+  const freshIntros = intros.filter((c) => !done.has(`c:${c.id}`));
+  const items = [...fresh.map((u) => ({ kind: "u" as const, u })), ...freshIntros.map((c) => ({ kind: "c" as const, c }))];
   const [i, setI] = useState(0);
   const cur = items[i];
   // Cada pantalla, recién salida, no hace caso a los toques (un doble toque no se salta la siguiente)
@@ -34,11 +51,13 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
   }, [mounted, cur]);
   if (!mounted || !cur) return null;
   function next() {
-    if (i === items.length - 1)
+    if (i === items.length - 1) {
+      rememberSeen([...fresh.map((u) => `u:${u.code}`), ...freshIntros.map((c) => `c:${c.id}`)]);
       vmSeen(
-        unlocks.map((u) => u.code),
-        intros.map((c) => c.id),
+        fresh.map((u) => u.code),
+        freshIntros.map((c) => c.id),
       ).catch(() => {});
+    }
     setI((x) => x + 1);
   }
   // Va directo al <body>: así ninguna animación de la página lo mueve hacia abajo
