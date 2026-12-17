@@ -178,7 +178,8 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
         )}
       </div>
 
-      <div className={`flex min-h-0 flex-1 flex-col md:flex-row ${modern ? "gap-10 max-sm:gap-5 md:items-start" : "gap-8"}`}>
+      {/* Índice a la izquierda solo cuando cabe al lado de la lección (desde 1024 px); en pantallas medianas, debajo, como en el móvil */}
+      <div className={`flex min-h-0 flex-1 flex-col lg:flex-row ${modern ? "gap-10 max-sm:gap-5 lg:items-start" : "gap-8"}`}>
         <CourseSidebar
           course={{ id: course.id, title }}
           // Solo lo que enseña el índice: ni el texto ni los vídeos de las demás lecciones viajan al navegador

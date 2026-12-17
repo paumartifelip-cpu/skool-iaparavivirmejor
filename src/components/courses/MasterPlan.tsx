@@ -96,7 +96,7 @@ export default function MasterPlan({ modules, isAdmin, toolbar }: { modules: Mod
               </div>
 
               <div className="mt-5 overflow-hidden rounded-[12px] border border-[#e3e3e3]">
-                <div className="hidden grid-cols-[84px_1fr_64px_96px_160px] gap-4 border-b border-[#e3e3e3] bg-[#f8f9fa] px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[.08em] text-[#5f6368] sm:grid">
+                <div className="hidden grid-cols-[64px_1fr_44px_72px_120px] gap-3 border-b lg:grid-cols-[84px_1fr_64px_96px_160px] lg:gap-4 border-[#e3e3e3] bg-[#f8f9fa] px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[.08em] text-[#5f6368] sm:grid">
                   <span>Código</span>
                   <span>Asignatura</span>
                   <span title="Carácter: OB obligatoria, OP optativa, CO complementaria">Tipo</span>
@@ -111,7 +111,7 @@ export default function MasterPlan({ modules, isAdmin, toolbar }: { modules: Mod
                       <li key={c.code} className="border-b border-[#f1f3f4] last:border-b-0">
                         <IntentLink
                           href={c.href}
-                          className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-4 transition-colors hover:bg-[#f8f9fa] sm:grid-cols-[84px_1fr_64px_96px_160px]"
+                          className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-4 transition-colors hover:bg-[#f8f9fa] sm:grid-cols-[64px_1fr_44px_72px_120px] sm:gap-x-3 lg:grid-cols-[84px_1fr_64px_96px_160px] lg:gap-x-4"
                         >
                           <span className="order-2 col-span-2 text-[12px] font-medium tabular-nums text-[#5f6368] sm:order-none sm:col-span-1 sm:text-[13px]">
                             {c.code}

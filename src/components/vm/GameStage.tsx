@@ -13,7 +13,7 @@ export default function GameStage({ children }: { children: React.ReactNode }) {
 
   useLayoutEffect(() => {
     const el = box.current!;
-    const phone = window.matchMedia("(max-width: 639px)");
+    const phone = window.matchMedia("(max-width: 767px)");
     const html = document.documentElement;
     const prev = { overflow: html.style.overflow, overscroll: html.style.overscrollBehavior };
     window.scrollTo(0, 0);

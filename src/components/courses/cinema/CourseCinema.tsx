@@ -205,7 +205,7 @@ function Hero({ course, pct }: { course: Course; pct: number }) {
   const video = course.nextLesson ? course.nextVideo : course.firstVideo;
   const trailer = video ? youTubeId(video) : null;
   return (
-    <div className="relative max-sm:mx-4 max-sm:overflow-hidden max-sm:rounded-[22px] max-sm:bg-[#1f1f1f] max-sm:ring-1 max-sm:ring-white/15 md:h-[min(53.5vw,calc(100svh-72px))] md:min-h-[460px]">
+    <div className="relative max-sm:mx-4 max-sm:overflow-hidden max-sm:rounded-[22px] max-sm:bg-[#1f1f1f] max-sm:ring-1 max-sm:ring-white/15 md:h-[min(53.5vw,calc(100svh-72px))] md:min-h-[560px] lg:min-h-[460px]">
       <Link href={info(course)} scroll={false} tabIndex={-1} aria-hidden className="relative block md:absolute md:inset-0">
         <Cover src={course.cover} title={course.title} size="none" className="aspect-[1.87] w-full max-sm:aspect-[16/9] md:aspect-auto md:h-full" />
         {trailer && (
@@ -217,7 +217,7 @@ function Hero({ course, pct }: { course: Course; pct: number }) {
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#141414] to-transparent max-sm:h-1/2 max-sm:from-[#1f1f1f] md:h-32" />
       </Link>
 
-      <div className="relative flex flex-col justify-end gap-3 px-6 pb-14 pt-1 max-sm:-mt-14 max-sm:items-center max-sm:gap-2 max-sm:px-4 max-sm:pb-4 max-sm:text-center md:absolute md:inset-y-0 md:left-0 md:max-w-[min(60%,760px)] md:gap-4 md:px-10 md:pb-24 lg:px-14">
+      <div className="relative flex flex-col justify-end gap-3 px-6 pb-14 pt-1 max-sm:-mt-14 max-sm:items-center max-sm:gap-2 max-sm:px-4 max-sm:pb-4 max-sm:text-center md:absolute md:inset-y-0 md:left-0 md:max-w-[85%] md:gap-4 lg:max-w-[min(60%,760px)] md:px-10 md:pb-24 lg:px-14">
         <span className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.3em] text-[#f8d481] max-sm:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img loading="lazy" decoding="async" src="/app/logo-192.png" alt="" className="h-7 w-7 rounded-md ring-1 ring-white/20" />

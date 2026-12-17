@@ -910,7 +910,7 @@ function TourOld({
     // El hueco no baja más allá de la tarjeta (en el móvil, la tarjeta ocupa la mitad de abajo)
     const camino = sh?.name === "El camino";
     // El camino es lo importante: su tarjeta es más alta (para ver del 1 al 5) y el hueco, más bajo
-    const limit = mobile ? vh * (camino ? 0.4 : vw < 640 ? 0.46 : 0.56) - 84 : vh - 24;
+    const limit = mobile ? vh * (camino ? 0.4 : 0.46) - 84 : vh - 24;
     const hole = shelfRect
       ? {
           left: Math.max(6, shelfRect.left - 10),

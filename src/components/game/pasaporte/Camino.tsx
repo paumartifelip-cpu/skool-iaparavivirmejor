@@ -102,7 +102,7 @@ export default function PasaporteCamino({ d }: { d: PassData }) {
       <ReadyBanner d={d} c={c} />
       <ClaimResult {...c} />
       <div className="rounded-[28px] bg-[white] px-2 pb-6 pt-4 ring-1 ring-black/[.05]">
-        <div className="relative mx-auto" style={{ width: W, height: list.length * ROW }}>
+        <div className="pass-camino relative mx-auto" style={{ width: W, height: list.length * ROW }}>
           <svg className="absolute inset-0" width={W} height={list.length * ROW} aria-hidden>
             <path d={curve(0, list.length - 1)} fill="none" stroke="#e3e3ea" strokeWidth={14} strokeLinecap="round" strokeDasharray="2 22" />
             {hereI > 0 && <path d={curve(0, hereI)} fill="none" stroke={C.ink} strokeWidth={10} strokeLinecap="round" />}

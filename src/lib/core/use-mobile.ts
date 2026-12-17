@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-const Q = "(max-width: 639px)";
+const Q = "(max-width: 767px)";
 const subscribe = (cb: () => void) => {
   const m = window.matchMedia(Q);
   m.addEventListener("change", cb);

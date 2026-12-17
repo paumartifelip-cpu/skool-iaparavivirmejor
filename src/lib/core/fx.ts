@@ -289,6 +289,8 @@ function countUp(target: HTMLElement, amount: number, ms = 700) {
   const span = target.querySelector<HTMLElement>("[data-coin-count]");
   const node = span?.firstChild;
   if (!node || node.nodeType !== Node.TEXT_NODE) return;
+  // Cifra en corto («191 mil», en la barra del móvil): no se cuenta de uno en uno
+  if (/[a-z]/i.test(node.nodeValue ?? "")) return;
   const from = Number((node.nodeValue ?? "").replace(/\D/g, "")) || 0;
   const to = from + amount;
   const t0 = performance.now();

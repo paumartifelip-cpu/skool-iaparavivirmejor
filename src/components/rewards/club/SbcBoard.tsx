@@ -46,7 +46,7 @@ export default function SbcBoard({ sbcs, done, copies }: { sbcs: Sbc[]; done: st
     setOn(id === on ? null : id);
     setPicks({});
     // En el móvil el puzle ocupa el sitio de la lista: se empieza a leer desde arriba
-    if (window.matchMedia("(max-width: 639px)").matches) window.scrollTo(0, 0);
+    if (window.matchMedia("(max-width: 767px)").matches) window.scrollTo(0, 0);
   }
 
   function add(c: Copy, d: number) {

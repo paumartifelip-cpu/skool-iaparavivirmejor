@@ -86,7 +86,7 @@ export default function NextGoal({ goal, total, big = false }: { goal: GoalView;
           href={goal.href}
           // En el móvil ya se ve el mapa: en vez de no pasar nada, elige un país y abre su ficha
           onClick={(e) => {
-            if (!goal.href.startsWith("/juego#") || !window.matchMedia("(max-width: 639px)").matches) return;
+            if (!goal.href.startsWith("/juego#") || !window.matchMedia("(max-width: 767px)").matches) return;
             e.preventDefault();
             window.dispatchEvent(new CustomEvent(PICK_EVENT, { detail: goal.id === "reto" }));
           }}

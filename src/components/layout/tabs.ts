@@ -16,5 +16,5 @@ export const TABS = [
 
 /** En el móvil, la barra de abajo lleva 4 pestañas grandes (en Master, las 5 que hay). */
 export const MOBILE_MAIN = new Set(["/inicio", "/community", "/classroom", "/juego"]);
-/** Lo que no cabe en la barra y va en /yo (móvil; entre 640 y 767 px, en el menú de tu foto). */
+/** Lo que no cabe en la barra y va en /yo (móvil y hasta 767 px). */
 export const MENU_TABS = TABS.filter((t) => !MOBILE_MAIN.has(t.href));

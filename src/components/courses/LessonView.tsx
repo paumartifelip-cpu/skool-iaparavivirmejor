@@ -44,16 +44,16 @@ export default function LessonView({
   return (
     <article className="group/leccion max-sm:flex max-sm:flex-col">
       {/* En el móvil: título, vídeo a todo el ancho, «Haz el test» justo debajo y «Completar» al final, cuando ya se ha leído */}
-      <div className="mb-6 flex flex-col items-start gap-4 max-sm:contents sm:flex-row sm:justify-between">
+      <div className="mb-6 flex flex-col items-start gap-4 max-sm:contents sm:flex-row sm:flex-wrap sm:justify-between">
         {(() => {
           const m = kicker ? [lesson.title, kicker, lesson.title] : modern ? /^(.{0,24}?\d+)\s*[—–:\-]\s+(.+)$/.exec(lesson.title) : null;
           return m ? (
-            <div className="min-w-0 max-sm:-order-3 max-sm:mb-3">
+            <div className="min-w-0 max-sm:-order-3 max-sm:mb-3 sm:flex-[1_1_300px]">
               <p className="text-[14px] font-medium text-[#1a73e8]">{m[1].trim()}</p>
               <h2 className="mt-1 max-sm:text-[21px] text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#202124] sm:text-[34px]">{m[2]}</h2>
             </div>
           ) : (
-            <h2 className="min-w-0 max-w-full max-sm:-order-3 max-sm:mb-3 max-sm:text-[21px] break-words text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[34px]">{lesson.title}</h2>
+            <h2 className="min-w-0 max-w-full max-sm:-order-3 max-sm:mb-3 max-sm:text-[21px] sm:flex-[1_1_300px] break-words text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[34px]">{lesson.title}</h2>
           );
         })()}
         <div className={`flex max-w-full flex-wrap items-center gap-2 max-sm:mt-5 max-sm:flex-col-reverse max-sm:items-stretch sm:shrink-0 sm:flex-nowrap ${needsTest && lesson.video_url ? "max-sm:-order-1" : "max-sm:order-1"}`}>

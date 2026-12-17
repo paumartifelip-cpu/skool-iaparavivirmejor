@@ -46,7 +46,7 @@ export default function Comments({
   useEffect(() => {
     if (window.location.hash !== "#comentar") return;
     const t = setTimeout(() => {
-      if (!window.matchMedia("(max-width: 639px)").matches) return;
+      if (!window.matchMedia("(max-width: 767px)").matches) return;
       setWriting(true);
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     }, 0);

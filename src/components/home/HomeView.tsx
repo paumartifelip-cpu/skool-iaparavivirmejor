@@ -339,14 +339,14 @@ function HomeDesk({ home, name, master }: { home: Home; name: string; master: bo
         <p className="text-[28px] font-medium leading-tight text-[#6b7080]">Hola,</p>
         <h1 className="text-[60px] font-extrabold leading-[1.05] tracking-[-0.025em] text-[#14161f]">{first || "¡Hola!"}</h1>
       </header>
-      <nav aria-label="Apartados" className="grid grid-cols-4 gap-5">
+      <nav aria-label="Apartados" className="grid grid-cols-2 gap-4 min-[1200px]:grid-cols-4 min-[1200px]:gap-5">
         {(master ? BLOCKS_MASTER : BLOCKS).map((b) => (
           <Link
             key={b.href}
             href={b.href}
             prefetch={false}
             data-tour-block={b.href}
-            className="relative block h-[232px] overflow-hidden rounded-[32px] transition-[filter] hover:brightness-[1.04]"
+            className="relative block h-[200px] overflow-hidden rounded-[32px] transition-[filter] hover:brightness-[1.04] min-[1200px]:h-[232px]"
             style={{ background: b.bg, color: b.ink ?? (b.dark ? "#3b2a00" : "#fff") }}
           >
             <span aria-hidden className="absolute -right-[40px] -top-[50px] h-[200px] w-[200px] rounded-full bg-white/[.14]" />
@@ -355,7 +355,7 @@ function HomeDesk({ home, name, master }: { home: Home; name: string; master: bo
           </Link>
         ))}
       </nav>
-      <div className="mt-11 grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-8">
+      <div className="mt-11 grid grid-cols-1 gap-8 min-[1200px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <section data-tour-spot="inicio-ahora">
           <h2 className={H}>{started ? "Sigue donde lo dejaste" : h.eyebrow}</h2>
           <Link href={h.href} data-home-hero={h.kind} className="mt-4 flex items-center gap-6 rounded-[28px] bg-white p-4 pr-6 hover:bg-white/80">

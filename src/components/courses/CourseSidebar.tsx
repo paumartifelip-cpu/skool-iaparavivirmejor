@@ -188,8 +188,8 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
 
   return (
     <aside
-      className={`order-last flex w-full shrink-0 flex-col md:order-none md:h-full ${
-        modern ? "rounded-[12px] border border-[#e3e3e3] bg-white md:w-[340px] md:self-start" : "md:w-[300px]"
+      className={`order-last flex w-full shrink-0 flex-col lg:order-none lg:h-full ${
+        modern ? "rounded-[12px] border border-[#e3e3e3] bg-white lg:w-[340px] lg:self-start" : "lg:w-[300px]"
       }`}
     >
       {modern ? (
