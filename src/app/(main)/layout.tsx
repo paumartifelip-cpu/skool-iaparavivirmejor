@@ -1,3 +1,4 @@
+import { unlocksOf } from "@/lib/game/vm";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import Celebrations from "@/components/layout/Celebrations";
@@ -36,9 +37,11 @@ import { checkStreakEgg } from "@/lib/game/streak-egg-server";
 async function LayoutActivity({ user }: { user: User }) {
   if (await touchUser(user.id)) await welcomeBack(user.id);
   if (await shouldCheckProgress(user.id)) await Promise.all([checkAchievements(user.id), syncUnlocks(user), checkStreakEgg(user.id)]);
+  // Los logros llegan a su día en el juego: hasta entonces se ganan igual, pero sin la ventana de «¡Logro desbloqueado!»
+  const u = user.role === "admin" ? null : await unlocksOf(user);
   const [notices, celebrations] = await Promise.all([
     pendingNotices(user.id),
-    pendingCelebrations(user.id, xpOf(user.id)),
+    pendingCelebrations(user.id, xpOf(user.id), !u || !u.libres || u.logros),
   ]);
   if (celebrations.length > 0) {
     return (

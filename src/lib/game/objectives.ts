@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { db, tx } from "@/lib/core/db";
 import { UserError } from "@/lib/core/errors";
-import { claimedGoals, GOALS, stepOf, type GoalId, type Reward } from "@/lib/game/game-path";
+import { claimedGoals, GOALS, pathOf, stepOf, type GoalId, type Reward } from "@/lib/game/game-path";
 import { givePack } from "@/lib/game/vm";
 
 /**
@@ -52,6 +52,8 @@ export type GoalView = (typeof GOALS)[number] & {
   opensName: string;
   opensEmoji: string;
   rewardText: string;
+  /** Ya lo podrías hacer, pero lo que necesita aún no se ha abierto («Mañana se abre la tienda»). */
+  wait: string | null;
 };
 
 export const rewardText = (r: Reward) =>
@@ -59,7 +61,8 @@ export const rewardText = (r: Reward) =>
 
 /** Los Primeros pasos de un alumno: hechos, el que toca (o listo para reclamar) y los que vienen. */
 export async function goalsOf(userId: string): Promise<GoalView[]> {
-  const [claimed, p] = await Promise.all([claimedGoals(userId), progress(userId)]);
+  const [claimed, p, path] = await Promise.all([claimedGoals(userId), progress(userId), pathOf({ id: userId, role: "alumno" })]);
+  const steps = new Map(path.map((s) => [s.id, s]));
   let current = false;
   return GOALS.map((g, i) => {
     const [have, needN] = p[g.id];
@@ -72,7 +75,9 @@ export async function goalsOf(userId: string): Promise<GoalView[]> {
     const s = g.opens ? stepOf(g.opens) : null;
     // Ningún otro equipo tiene países: el paso del reto se cambia por ganar 3 partidas (nunca se queda bloqueado)
     const alt = g.id === "reto" && needN === 3 ? { goal: "Gana 3 partidas", how: "Ahora ningún otro equipo tiene países que retar: mientras tanto, cuenta ganar 3 partidas en países libres." } : {};
-    return { ...g, ...alt, n: i + 1, have: Math.min(have, needN), needN, state, opensName: s?.name ?? "", opensEmoji: s?.emoji ?? "", rewardText: rewardText(g.reward) };
+    const need = g.needs && state === "ahora" ? steps.get(g.needs) : null;
+    const wait = need && need.state !== "open" ? need.wait : null;
+    return { ...g, ...alt, n: i + 1, have: Math.min(have, needN), needN, state, opensName: s?.name ?? "", opensEmoji: s?.emoji ?? "", rewardText: rewardText(g.reward), wait };
   });
 }
 
@@ -106,7 +111,15 @@ export function claimGoal(userId: string, goalId: unknown) {
     for (let i = 1; i <= (g.reward.packs ?? 0); i++) await givePack(userId, "objetivo", `${g.id}:${i}`);
     if (g.reward.coins)
       await db.prepare("INSERT INTO coin_ledger (user_id, amount, kind, ref, note) VALUES (?, ?, 'objetivo', ?, ?) ON CONFLICT DO NOTHING").run(userId, g.reward.coins, g.id, `Objetivo: ${g.goal}`);
-    if (g.opens) await db.prepare("INSERT INTO path_open (user_id, step) VALUES (?, ?) ON CONFLICT DO NOTHING").run(userId, g.opens);
-    return { reward: card ? g.rewardText.replace("un personaje", card) : g.rewardText, opens: g.opensName, emoji: g.opensEmoji, href: g.opens ? stepOf(g.opens).href : "/juego" };
+    // Lo que abre llega a su ritmo (una novedad por día de juego): puede abrirse ahora o «mañana»
+    const step = g.opens ? (await pathOf({ id: userId, role: "alumno" })).find((x) => x.id === g.opens) : null;
+    const now = step?.state === "open";
+    return {
+      reward: card ? g.rewardText.replace("un personaje", card) : g.rewardText,
+      opens: now ? g.opensName : "",
+      later: step && !now ? step.wait : null,
+      emoji: g.opensEmoji,
+      href: now && g.opens ? stepOf(g.opens).href : "/juego",
+    };
   }, "u:" + userId);
 }

@@ -12,7 +12,7 @@ import { EmojiIcon } from "@/components/ui/EmojiText";
 type Claimed = Awaited<ReturnType<typeof claimObjective>>;
 
 /** Un objetivo de los Primeros pasos: qué hacer, su premio, qué abre y, si ya está, el botón de reclamar. */
-export default function NextGoal({ goal, total, big = false }: { goal: GoalView; total: number; big?: boolean }) {
+export default function NextGoal({ goal, total, big = false, soon = null }: { goal: GoalView; total: number; big?: boolean; soon?: string | null }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [done, setDone] = useState<Claimed | null>(null);
@@ -44,6 +44,7 @@ export default function NextGoal({ goal, total, big = false }: { goal: GoalView;
             <EmojiIcon emoji={done.emoji} size={22} className="-my-1 mr-1.5 align-middle" />Se abre <b>{done.opens}</b>
           </p>
         )}
+        {done.later && <p className="mt-2 text-[17px] text-white/85">🔒 {done.later}</p>}
         <Link href={done.href} className="ps-sel mt-5 inline-block rounded-full vm-white px-6 py-3 text-[16px] font-semibold">
           {done.opens ? `Ir a ${done.opens}` : "Seguir jugando"} →
         </Link>
@@ -75,9 +76,12 @@ export default function NextGoal({ goal, total, big = false }: { goal: GoalView;
             </span>
           </div>
         )}
+        {/* Ya lo podría hacer, pero lo que necesita llega otro día (una novedad por día de juego) */}
+        {goal.wait && <p className="mt-1 text-[15px] font-semibold leading-snug text-white sm:text-[16px]">🔒 {goal.wait}</p>}
+        {soon && <p className="mt-1.5 text-[14px] leading-snug text-white/75 sm:text-[15px]">🔒 {soon}</p>}
         {error && <p className="mt-2 text-[14px] text-[#ff8a80]">{error}</p>}
       </div>
-      {ready ? (
+      {goal.wait && !ready ? null : ready ? (
         <button type="button" disabled={pending} onClick={claim} className="ps-sel ps-big shrink-0 rounded-full bg-[#30d158] px-4 py-2.5 max-sm:min-h-12 text-[15px] font-bold text-black disabled:opacity-60 sm:px-7 sm:py-3.5 sm:text-[17px]">
           {pending ? "Reclamando…" : <>Reclamar<span className="max-sm:hidden"> premio</span></>}
         </button>

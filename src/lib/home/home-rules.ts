@@ -45,7 +45,7 @@ export type HomeGame = {
   passReady: number;
   albumCoins: number;
   chestReady: boolean;
-  missions: { left: number; total: number; claimed: boolean; next: string | null };
+  missions: { open: boolean; left: number; total: number; claimed: boolean; next: string | null };
   coins: number;
   rescue: { streak: number; price: number } | null;
   egg: { stage: number; days: number; hatched: string | null; fresh: boolean };
@@ -312,7 +312,7 @@ export function buildHome(f: HomeFacts): Home {
       add({ kind: "rescate-racha", group: "racha", score: 88, emoji: "🔥", eyebrow: "Casi la pierdes", title: `Salva tu racha de ${game.rescue.streak} días`, text: `Te saltaste un día. Se recupera con ${game.rescue.price} monedas y tú tienes ${game.coins}.`, go: "Salvar mi racha", href: "/juego/objetivos/racha", color: COLOR.naranja });
     if (game.packs > 0 && game.shopOpen)
       add({ kind: "sobres", group: "premio", score: 80, emoji: "🎁", eyebrow: "Sin abrir", title: game.packs === 1 ? "Tienes un sobre" : `Tienes ${game.packs} sobres`, text: game.packs === 1 ? "Dentro hay un personaje para tu equipo." : "Dentro de cada uno hay un personaje.", go: game.packs === 1 ? "Abrirlo" : "Abrirlos", href: "/juego/tienda", color: COLOR.morado });
-    if (game.missions.left === 0 && !game.missions.claimed)
+    if (game.missions.open && game.missions.left === 0 && !game.missions.claimed)
       add({ kind: "cofre-misiones", group: "premio", score: 78, emoji: "🧰", eyebrow: "Misiones de hoy: hechas", title: "Abre tu cofre sorpresa", text: "Has hecho las misiones de hoy. Te has ganado el cofre.", go: "Abrirlo", href: "/juego/objetivos/misiones", color: COLOR.verde });
     if (game.passReady > 0)
       add({ kind: "pasaporte", group: "premio", score: 76, emoji: "🛂", eyebrow: "Has subido de nivel", title: game.passReady === 1 ? "Tienes un premio de nivel" : `Tienes ${game.passReady} premios de nivel`, text: game.passReady === 1 ? "Te espera en tu pasaporte." : "Te esperan en tu pasaporte.", go: game.passReady === 1 ? "Recogerlo" : "Recogerlos", href: "/juego/pasaporte", color: COLOR.oro });
@@ -371,7 +371,7 @@ export function buildHome(f: HomeFacts): Home {
         href: "/juego/objetivos/racha",
         color: COLOR.naranja,
       });
-    if (game.missions.left > 0 && !game.missions.claimed)
+    if (game.missions.open && game.missions.left > 0 && !game.missions.claimed)
       add({
         kind: "misiones",
         group: "misiones",

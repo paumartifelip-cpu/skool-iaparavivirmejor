@@ -502,7 +502,7 @@ export const COURSE_PACKS_WEEK = 3;
 export const COURSE_PACK_COINS = 50;
 
 /** Lo que se abre poco a poco (9.1). */
-export type UnlockId = "libres" | "racha" | "tienda" | "retos" | "personajes" | "social";
+export type UnlockId = "libres" | "racha" | "tienda" | "retos" | "personajes" | "social" | "hoy" | "logros";
 export const UNLOCKS: Record<UnlockId, { emoji: string; title: string; text: string }> = {
   libres: { emoji: "🌍", title: "¡Bienvenido a la vuelta al mundo!", text: "Ataca países libres respondiendo 5 preguntas de los cursos." },
   racha: { emoji: "🔥", title: "¡Se abre la racha!", text: "Cada día que hagas una lección o un ataque, tu racha sube." },
@@ -510,4 +510,6 @@ export const UNLOCKS: Record<UnlockId, { emoji: string; title: string; text: str
   retos: { emoji: "⚔️", title: "¡Ya puedes retar!", text: "Ataca países de otros equipos. Alguien de ese equipo tendrá 24 horas para defenderlo." },
   personajes: { emoji: "🃏", title: "¡Tus personajes!", text: "Cada personaje del juego tiene una habilidad. Solo cuentan los de tu equipo: empiezas con 1 hueco y vas abriendo más (hasta 5) mientras juegas." },
   social: { emoji: "🤝", title: "¡Juega con tu equipo!", text: "Haz racha con un compañero de tu equipo." },
+  hoy: { emoji: "🎁", title: "¡El cofre y las misiones!", text: "Un cofre gratis cada pocas horas y misiones nuevas cada día. Están en Objetivos." },
+  logros: { emoji: "🏅", title: "¡Se abren los logros!", text: "Medallas por aprender, jugar y ayudar. Muchas son secretas. Están en Objetivos." },
 };

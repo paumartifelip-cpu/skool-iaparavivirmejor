@@ -341,6 +341,8 @@ export async function unlocksOf(user: Who): Promise<UnlockState> {
     retos: !!path.get("retos"),
     personajes: !!path.get("personajes") && cards > 0,
     social: !!path.get("social"),
+    hoy: !!path.get("hoy"),
+    logros: !!path.get("logros"),
   };
   const add = db.prepare("INSERT INTO vm_unlocks (user_id, code) VALUES (?, ?) ON CONFLICT DO NOTHING");
   await Promise.all(all.filter((k) => now[k] && !have.has(k)).map((k) => add.run(user.id, k)));
@@ -361,6 +363,12 @@ export async function newUnlocks(user: Who) {
     codes = codes.filter((c) => c !== "racha");
   }
   return codes.map((c) => ({ code: c, ...UNLOCKS[c] }));
+}
+
+/** Para lo que también existe fuera del juego (cofre, misiones): solo se frena a quien juega y aún no lo tiene abierto. */
+export async function requireUnlockIfPlaying(user: Who, k: UnlockId) {
+  const u = await unlocksOf(user);
+  if (u.libres && !u[k]) throw new UserError("Eso aún no se ha abierto. Sigue jugando y se abrirá solo.");
 }
 
 export async function requireUnlock(user: Who, k: UnlockId) {

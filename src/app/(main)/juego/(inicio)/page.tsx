@@ -38,6 +38,8 @@ import { flag } from "@/lib/game/world-rules";
 import NextGoal from "@/components/game/NextGoal";
 import { GOALS } from "@/lib/game/game-path";
 import { nextGoal } from "@/lib/game/objectives";
+import { upcomingOf } from "@/lib/game/game-path";
+import VmTour from "@/components/vm/VmTour";
 
 export const metadata = { title: "La vuelta al mundo" };
 
@@ -166,16 +168,22 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
 
   // Lo urgente va en una franja fina encima del mapa; lo demás, dentro del mapa.
   const bar = "flex min-h-[52px] items-center justify-between gap-4 rounded-[18px] px-5 max-sm:gap-3 max-sm:px-4 py-2.5 text-[15px] ring-1 transition";
+  // «Mañana se abre…»: lo siguiente que llega solo con los días (si el paso de ahora ya no lo dice)
+  // Solo lo de mañana: lo que falta más días se dice en su sitio, aquí sería ruido
+  const next = admin || goal?.wait ? null : ((await upcomingOf(user))?.wait ?? null);
+  const soon = next && /^(Mañana|Juega hoy)/.test(next) ? next : null;
   return (
     <GameStage>
       {/* Durante el recorrido por la escuela no salen: se ven al terminarlo */}
       {(user.tour_step ?? 99) >= 99 && <VmOverlays unlocks={screens} intros={intros} />}
+      {/* La primera vez: recorrido corto de 4 pasos con luz (después de la bienvenida) */}
+      {(user.tour_step ?? 99) >= 99 && !admin && team && <VmTour />}
       <h1 className="sr-only">La vuelta al mundo</h1>
 
       {/* En el móvil, «Tu siguiente paso» va debajo de los bloques (y si es atacar, ya lo dice la tarjeta del reto) */}
       {goal && (
         <div className="pc-hide contents max-sm:hidden">
-          <NextGoal goal={goal} total={GOALS.length} />
+          <NextGoal goal={goal} total={GOALS.length} soon={soon} />
         </div>
       )}
 
@@ -228,7 +236,7 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
         myTeam={team}
         almost={almost.map((a) => ({ id: a.id, name: a.name, owner: a.owner, done: a.done, max: a.max }))}
         canAttack={!!team && left > 0 && enough && !playing}
-        hasStep={!!goal?.href.startsWith("/juego#")}
+        hasStep={!!goal?.href.startsWith("/juego#") && !goal.wait}
         playing={playing?.id ?? null}
         canReto={open.retos}
         attacksLeft={left}
@@ -251,8 +259,9 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
               }
             : null,
           playingCountry: playing?.country ?? null,
-          extra: goal && (goal.state === "reclamar" || !goal.href.startsWith("/juego#")) ? <NextGoal goal={goal} total={GOALS.length} /> : null,
+          extra: goal && (goal.state === "reclamar" || !goal.href.startsWith("/juego#") || goal.wait || soon) ? <NextGoal goal={goal} total={GOALS.length} soon={soon} /> : null,
           prize: goal?.state === "reclamar",
+          soon: goal?.wait ?? soon,
         }}
       />
     </GameStage>

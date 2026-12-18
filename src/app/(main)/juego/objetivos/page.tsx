@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import ChestCountdown from "@/components/rewards/coins/ChestCountdown";
 import Bola, { type BolaName } from "@/components/ui/Bola";
 import ObjPage, { BLUE, Card, INK, INK2, MUTE, Progress } from "@/components/game/objetivos/ObjPage";
-import { comoSeAbre, textoIr } from "@/components/game/como-se-abre";
+import { textoIr } from "@/components/game/como-se-abre";
 import { objetivosOf } from "@/lib/game/objetivos-data";
 import { serverTime } from "@/lib/rewards/coins";
 import { EmojiIcon } from "@/components/ui/EmojiText";
@@ -116,7 +116,6 @@ function Row({ t }: { t: Tile }) {
 /** Objetivos: el resumen. Qué toca ahora y una casilla jugable por cada apartado. */
 export default async function ObjetivosPage() {
   const o = await objetivosOf();
-  const cofre = comoSeAbre(o.current, o.goals.find((g) => g.opens === "tienda")?.id);
   // En el móvil, el paso que toca se hace con un solo toque (sin pasar por la página de los pasos)
   const directo = o.current?.state === "ahora" && o.next.href === "/juego/objetivos/pasos" ? { text: o.current.goal, href: o.current.href, go: textoIr(o.current.go) } : o.next;
   const tiles: Tile[] = [
@@ -140,11 +139,11 @@ export default async function ObjetivosPage() {
       bola: "o-sobre",
       href: "/juego/objetivos/misiones",
       title: "Misiones de hoy",
-      corto: `${o.missionsDone} de ${o.daily.quests.length} hechas`,
-      value: `${o.missionsDone}/${o.daily.quests.length}`,
-      progress: (o.missionsDone / Math.max(1, o.daily.quests.length)) * 100,
-      line: o.daily.claimedXp !== null ? "Cofre sorpresa abierto. Mañana hay misiones nuevas." : o.daily.complete ? "Hechas. Abre el cofre sorpresa." : "Termínalas y se abre el cofre sorpresa del día.",
-      hot: o.daily.complete && o.daily.claimedXp === null ? "Cofre listo" : undefined,
+      corto: o.hoyClosed ?? `${o.missionsDone} de ${o.daily.quests.length} hechas`,
+      value: o.hoyClosed ? "Cerrado" : `${o.missionsDone}/${o.daily.quests.length}`,
+      progress: o.hoyClosed ? undefined : (o.missionsDone / Math.max(1, o.daily.quests.length)) * 100,
+      line: o.hoyClosed ? o.hoyClosed : o.daily.claimedXp !== null ? "Cofre sorpresa abierto. Mañana hay misiones nuevas." : o.daily.complete ? "Hechas. Abre el cofre sorpresa." : "Termínalas y se abre el cofre sorpresa del día.",
+      hot: !o.hoyClosed && o.daily.complete && o.daily.claimedXp === null ? "Cofre listo" : undefined,
       bg: "linear-gradient(155deg,#7c3aed,#4c1d95)",
       bar: "#7c3aed",
     },
@@ -154,9 +153,9 @@ export default async function ObjetivosPage() {
       bola: "o-cofre",
       href: "/juego/objetivos/cofre",
       title: "Cofre gratis",
-      corto: !o.shopOpen ? cofre.text : o.chest ? <>Listo en <ChestCountdown readyAt={o.chest} serverNow={serverTime()} /></> : "Listo",
-      value: !o.shopOpen ? "Cerrado" : o.chest ? <ChestCountdown readyAt={o.chest} serverNow={serverTime()} /> : "Listo",
-      line: !o.shopOpen ? `Se abre con el paso ${o.shopStep} de los Primeros pasos.` : o.chest ? "Falta para el siguiente." : "Ábrelo: monedas, un ataque extra, un protector o un sobre.",
+      corto: o.hoyClosed ? o.hoyClosed : o.chest ? <>Listo en <ChestCountdown readyAt={o.chest} serverNow={serverTime()} /></> : "Listo",
+      value: o.hoyClosed ? "Cerrado" : o.chest ? <ChestCountdown readyAt={o.chest} serverNow={serverTime()} /> : "Listo",
+      line: o.hoyClosed ? o.hoyClosed : o.chest ? "Falta para el siguiente." : "Ábrelo: monedas, un ataque extra, un protector o un sobre.",
       hot: o.chestReady ? "Ábrelo" : undefined,
       bg: "linear-gradient(155deg,#f59e0b,#b45309)",
       bar: "#d97706",
@@ -180,10 +179,10 @@ export default async function ObjetivosPage() {
       bola: "o-escudo",
       href: "/juego/objetivos/logros",
       title: "Logros",
-      corto: `${o.earned.size} de ${o.achievementsTotal} medallas`,
-      value: `${o.earned.size}/${o.achievementsTotal}`,
-      progress: (o.earned.size / o.achievementsTotal) * 100,
-      line: "Medallas por aprender, coleccionar, la racha y la comunidad.",
+      corto: o.logrosClosed ?? `${o.earned.size} de ${o.achievementsTotal} medallas`,
+      value: o.logrosClosed ? "Cerrado" : `${o.earned.size}/${o.achievementsTotal}`,
+      progress: o.logrosClosed ? undefined : (o.earned.size / o.achievementsTotal) * 100,
+      line: o.logrosClosed ?? "Medallas por aprender, coleccionar, la racha y la comunidad.",
       bg: "linear-gradient(155deg,#10b981,#047857)",
       bar: "#059669",
     },

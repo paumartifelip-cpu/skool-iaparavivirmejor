@@ -1,5 +1,6 @@
 import ObjPage, { Figure } from "@/components/game/objetivos/ObjPage";
 import AchievementsGrid from "@/components/rewards/AchievementsGrid";
+import Cerrado from "@/components/game/objetivos/Cerrado";
 import { objetivosOf } from "@/lib/game/objetivos-data";
 
 export const metadata = { title: "Logros" };
@@ -14,9 +15,9 @@ export default async function LogrosPage() {
       emoji="🏅"
       bola="o-escudo"
       accent="linear-gradient(155deg,#10b981,#047857)"
-      aside={<Figure value={`${o.earned.size}/${o.achievementsTotal}`} label="Conseguidas" />}
+      aside={o.logrosClosed ? undefined : <Figure value={`${o.earned.size}/${o.achievementsTotal}`} label="Conseguidas" />}
     >
-      <AchievementsGrid stats={o.stats} earned={o.earned} />
+      {o.logrosClosed ? <Cerrado bola="o-escudo" when={o.logrosClosed} /> : <AchievementsGrid stats={o.stats} earned={o.earned} />}
     </ObjPage>
   );
 }

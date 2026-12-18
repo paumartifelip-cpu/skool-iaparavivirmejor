@@ -50,6 +50,7 @@ export default function GoalCard({ goal, total }: { goal: GoalView; total: numbe
             Se abre <b>{done.opens}</b>.
           </p>
         )}
+        {done.later && <p className="mt-1 text-[16px] text-[#3f4756]">🔒 {done.later}</p>}
         <Link href={done.href} className="ps-sel mt-5 inline-block rounded-full px-6 py-3 text-[15px] font-semibold text-white max-sm:flex max-sm:min-h-12 max-sm:items-center max-sm:justify-center max-sm:!text-[17px]" style={{ background: GREEN }}>
           {done.opens ? `Ir a ${done.opens}` : "Seguir jugando"}
         </Link>
@@ -120,6 +121,9 @@ export default function GoalCard({ goal, total }: { goal: GoalView; total: numbe
           <button type="button" disabled={pending} onClick={claim} className="ps-sel rounded-full px-7 py-3.5 text-[15px] font-semibold text-white disabled:opacity-60 max-sm:min-h-12 max-sm:w-full max-sm:!text-[17px]" style={{ background: GREEN }}>
             {pending ? "Reclamando…" : "Reclamar premio"}
           </button>
+        ) : goal.wait ? (
+          // Lo que necesita llega otro día: lo dice en vez del botón
+          <p className="rounded-[16px] bg-[#f4f7fc] px-4 py-3 text-[17px] font-semibold text-[#111827] ring-1 ring-black/[.05]">🔒 {goal.wait}</p>
         ) : (
           <Link href={goal.href} className="ps-sel inline-block rounded-full bg-[#111827] px-7 py-3.5 text-[15px] font-semibold text-white max-sm:flex max-sm:min-h-12 max-sm:items-center max-sm:justify-center max-sm:!text-[17px]">
             <span className="max-sm:hidden">{goal.go}</span>

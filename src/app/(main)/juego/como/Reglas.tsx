@@ -1,7 +1,7 @@
 import { EGG_REWARDS } from "@/lib/game/streak-egg";
 import type { ReactNode } from "react";
 import { WELCOME_COINS, WELCOME_DAYS } from "@/lib/game/game-rules";
-import { GOALS, PATH } from "@/lib/game/game-path";
+import { GOALS, OPEN_DAY, PATH } from "@/lib/game/game-path";
 import { rewardText } from "@/lib/game/objectives";
 import { MAX_PROTECTORS, PACK_PRICE, PROTECTOR_PRICE } from "@/lib/game/vm-cards";
 import {
@@ -201,7 +201,7 @@ export default function Reglas() {
       </Section>
 
       <Section id="retos" title="Países de otro equipo: retar y defender">
-        <p>Se abre en los Primeros pasos, con «{retoGoal}».</p>
+        <p>Se abre en los Primeros pasos, con «{retoGoal}», y como pronto el día {OPEN_DAY.retos} que juegas.</p>
         <List
           items={[
             <>
@@ -389,7 +389,20 @@ export default function Reglas() {
 
       <Section id="pasos" title="Primeros pasos">
         <p>Una lista de pasos para aprender a jugar. Cada uno tiene premio y abre una parte del juego que ya no se cierra.</p>
-        <Table head={["#", "Paso", "Premio", "Abre"]} rows={GOALS.map((g, i) => [i + 1, g.goal, rewardText(g.reward), g.opens ? PATH.find((p) => p.id === g.opens)!.name : "—"])} />
+        <p>
+          <B>El juego se abre poco a poco:</B> como mucho, una cosa nueva por cada día que juegas. Aunque ya hayas hecho el paso, lo que abre llega en su día (te lo dice: «Mañana se abre…»).
+        </p>
+        <Table
+          head={["#", "Paso", "Premio", "Abre"]}
+          rows={GOALS.map((g, i) => {
+            const p = g.opens ? PATH.find((x) => x.id === g.opens)! : null;
+            const from = p ? OPEN_DAY[p.id] : undefined;
+            return [i + 1, g.goal, rewardText(g.reward), p ? `${p.name}${from && from > 1 ? ` (desde el día ${from})` : ""}` : "—"];
+          })}
+        />
+        <p className="text-[#4a5163]">
+          Sin paso, solo con los días: {PATH.filter((p) => OPEN_DAY[p.id] && !GOALS.some((g) => g.opens === p.id)).map((p) => `${p.name.charAt(0).toLowerCase()}${p.name.slice(1)} (día ${OPEN_DAY[p.id]})`).join(" y ")}.
+        </p>
         <p className="text-[#4a5163]">Si no hay ningún país de otro equipo que retar, el paso del reto se cambia por ganar 3 partidas.</p>
       </Section>
 

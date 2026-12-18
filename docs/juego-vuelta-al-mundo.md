@@ -428,6 +428,27 @@ La barra con las 4 secciones sale arriba en todas las pantallas del juego. El pa
 | 7 | 🎮 Juega 10 partidas | 80 monedas | 🤝 Juega con tu equipo |
 | 8 | 🥇 Consigue un personaje de Oro | 3 sobres | — |
 
+**El ritmo: una novedad por día de juego (Pau, 18-12-2026: «todo se abre demasiado rápido»).** Como dicen los libros de diseño de juegos (la curva de interés de Jesse Schell, el camino novato → habitual → experto de Amy Jo Kim), el gancho va el primer día y después llega algo nuevo cada día, sin soltarlo todo de golpe ni dejar días vacíos.
+
+- **Día de juego** = días distintos en los que has atacado (el primero es el 1; hoy cuenta aunque aún no hayas jugado). Quien vuelve tras una semana fuera no se encuentra todo abierto.
+- Cada parte se abre cuando has hecho su paso **y** ha llegado su día, y **como mucho se abre una cosa al día**:
+
+| Día de juego | Se abre | Además hace falta |
+|---|---|---|
+| 1 | El mapa (atacar países libres), la racha y tu pasaporte | — |
+| 2 | 🛒 La tienda: abres el sobre que ganaste el día 1 | Paso 1 |
+| 3 | 🃏 Mis personajes | Paso 2 |
+| 4 | 🎁 El cofre gratis y las misiones (con la de la semana) | — |
+| 5 | ⚔️ Retar a otros equipos | Paso 4 |
+| 8 | 🤝 Juega con tu equipo | Paso 7 |
+| 15 | 🏅 Los logros | — |
+
+- Si ya has hecho el paso pero aún no es su día, el premio se recoge igual y la pantalla lo dice: «Mañana se abre la tienda», «Juega hoy y mañana se abre…» o «Se abre cuando lleves 5 días jugando».
+- En Jugar sale siempre una línea con lo siguiente que llega («Mañana se abre…»).
+- Quien ya jugaba antes del 19-12-2026 conserva abierto todo lo que tenía, también el cofre, las misiones y los logros.
+- La primera vez que se entra, después de «¡Eres del equipo…!», sale un recorrido de 4 pasos con luz: los apartados, lo que toca ahora, el mapa y los equipos (una vez por dispositivo).
+- Los números están en src/lib/game/game-path.ts (OPEN_DAY).
+
 El paso «Completa un Puzle» se quitó con los Puzles (diciembre 2026); quien ya lo había reclamado no pierde nada.
 
 **El primer minuto (diciembre 2026).** Lo primero que ve un alumno nuevo es **una sola pantalla**: «¡Eres del equipo X!» y qué hacer (toca un país gris, pulsa Atacar, responde 3 preguntas). La bienvenida, el objetivo de arriba y el mapa dicen lo mismo. Nada más se abre por su cuenta: la tienda ya no se abre al conquistar (solo con el paso 2), la racha no tiene pantalla propia el primer día y el aviso de desgaste del equipo no sale en la primera semana.
@@ -492,7 +513,7 @@ Si es del álbum, la frase dice cuántas monedas te da al día.
 Cada alumno tiene **un pasaporte** con **su nivel, del 01 al 100**. El 100 es el más alto. Es el único nivel de la escuela: sale en tu foto, en la comunidad y en miembros, y abre los cursos «por nivel». Sustituye a la ficha de alumno y al rango (Bronce, Plata…), que se quitaron en diciembre de 2026.
 
 - **Se sube con XP:** 10 por lección acabada, 3 por victoria, 1 por partida jugada y 2 por cada día que entras. Lo que más sube es aprender.
-- **La curva:** los dos primeros niveles cuestan muy poco (el primer día se sube al 2 o al 3) y después cada nivel pide un 4,5 % más que el anterior. Un alumno normal llega a un nivel cercano al 50 en un año. Nunca se reinicia.
+- **La curva:** los dos primeros niveles cuestan muy poco (el primer día se sube al 3 o al 4); hasta el 24 cada nivel pide un 4,5 % más que el anterior y desde el 25 un 9 % más, con un máximo de 400 Paúntos por nivel. Un alumno normal está en el 8 la primera semana, en el 18 al mes y cerca del 50 al año. Nunca se reinicia.
 - **Cada nivel trae un premio distinto**, que se recoge en el pasaporte (una sola vez por nivel, aunque bajes y vuelvas a subir):
   - cada 10 niveles: **un marco de foto nuevo** (bronce 10, plata 20, oro 40, neón 50, fuego 60, hielo 70, diamante 80, arcoíris 90, galaxia 100) y sobres dorados; el 50 y el 100 traen además monedas;
   - cada 5: sobres (1; desde el 55, 2);

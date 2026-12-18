@@ -481,7 +481,7 @@ export type Celebration =
   | { type: "level"; level: number };
 
 /** Logros sin ver y subidas de nivel pendientes de celebrar. */
-export async function pendingCelebrations(userId: string, xp: number | Promise<number>): Promise<Celebration[]> {
+export async function pendingCelebrations(userId: string, xp: number | Promise<number>, withAchievements = true): Promise<Celebration[]> {
   const out: Celebration[] = [];
   // Los logros sin ver, el último rango celebrado y la XP, todo a la vez.
   const [unseen, lastRow, points] = await Promise.all([
@@ -489,7 +489,8 @@ export async function pendingCelebrations(userId: string, xp: number | Promise<n
     db.prepare("SELECT last_rank FROM users WHERE id = ?").get(userId) as Promise<{ last_rank: number }>,
     xp,
   ]);
-  for (const r of unseen) {
+  // Si en el juego aún no se han abierto los logros, se guardan sin salir (ver game-path.ts, OPEN_DAY)
+  for (const r of withAchievements ? unseen : []) {
     const a = ACHIEVEMENTS.find((x) => x.code === r.code);
     if (a) out.push({ type: "achievement", code: a.code, emoji: a.emoji, name: a.name, desc: a.desc, xp: a.xp, tier: a.tier, secret: !!a.secret, gift: giftText(a.gift) });
   }

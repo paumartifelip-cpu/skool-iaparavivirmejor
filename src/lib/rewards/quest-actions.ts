@@ -8,6 +8,7 @@ import { db } from "@/lib/core/db";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { guard, UserError } from "@/lib/core/errors";
 import { limit } from "@/lib/auth/rate-limit";
+import { requireUnlockIfPlaying } from "@/lib/game/vm";
 import { dailyState, weeklyState } from "@/lib/rewards/quests";
 import { ACHIEVEMENTS, EGG_CODES, grantAchievement } from "@/lib/rewards/achievements";
 
@@ -22,6 +23,7 @@ const player = async () => {
 /** Abre el cofre del día (si las 3 misiones están hechas). Devuelve el XP que tocaba. */
 async function openChestImpl() {
   const user = await player();
+  await requireUnlockIfPlaying(user, "hoy");
   const s = await dailyState(user.id);
   if (s.claimedXp !== null) return { xp: s.claimedXp, already: true };
   if (!s.complete) throw new UserError("Aún te faltan misiones de hoy.");
@@ -36,6 +38,7 @@ async function openChestImpl() {
 
 async function claimWeeklyImpl() {
   const user = await player();
+  await requireUnlockIfPlaying(user, "hoy");
   const s = await weeklyState(user.id);
   if (s.claimedXp !== null) return { xp: s.claimedXp, already: true };
   if (s.quest.done < s.quest.goal) throw new UserError("El reto de esta semana aún no está completo.");

@@ -49,6 +49,8 @@ export type PhoneHome = {
   extra?: ReactNode;
   /** Hay un premio por reclamar: el bloque Objetivos lleva un puntito */
   prize?: boolean;
+  /** «Mañana se abre…»: lo siguiente que llega con los días. */
+  soon?: string | null;
 };
 
 const noop = () => () => {};
@@ -542,7 +544,9 @@ export default function VmHome({
       </nav>
       {phoneError}
       {/* UNA sola tarjeta (Pau: «muy cargado»): defender > ataque a medias > reto > paso o premio */}
-      {playable ? missionCard : (phone.extra ?? missionCard)}
+      <div data-tour-spot="juego-ahora">{playable ? missionCard : (phone.extra ?? missionCard)}</div>
+      {/* Lo que llega otro día («Mañana se abre la tienda»), si la tarjeta de arriba no lo dice */}
+      {phone.soon && (playable || !phone.extra) && <p className="px-2 text-center text-[16px] leading-snug text-white/80">🔒 {phone.soon}</p>}
     </div>
   );
 

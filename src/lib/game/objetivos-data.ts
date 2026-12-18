@@ -31,11 +31,18 @@ export const objetivosOf = cache(async () => {
   const earned = new Map(earnedRows.map((e) => [e.code, e.earned_at]));
   const current = admin ? undefined : goals.find((g) => g.state === "reclamar" || g.state === "ahora");
   const doneCount = goals.filter((g) => g.state === "hecho").length;
-  // El cofre y el rescate se abren con la tienda (Primeros pasos).
+  // El rescate se paga en la tienda; el cofre y las misiones llegan el 4.º día de juego, y los logros más tarde (game-path.ts, OPEN_DAY).
   const shop = path.find((s) => s.id === "tienda");
   const shopOpen = admin || !shop || shop.state === "open";
   const shopStep = shop ? shop.goalIndex + 1 : 0;
-  const chestReady = shopOpen && !chest;
+  const step = (id: string) => path.find((s) => s.id === id);
+  const closedWhen = (id: string) => {
+    const s = step(id);
+    return admin || !s || s.state === "open" ? null : (s.wait ?? "Se abre jugando unos días más.");
+  };
+  const hoyClosed = closedWhen("hoy");
+  const logrosClosed = closedWhen("logros");
+  const chestReady = !hoyClosed && !chest;
   const canRescue = shopOpen && !!rescue;
   const missionsDone = daily.quests.filter((q) => q.done >= q.goal).length;
 
@@ -48,8 +55,10 @@ export const objetivosOf = cache(async () => {
         : canRescue
           ? { text: "Ayer no entraste. Rescata tu racha antes de que se pierda.", href: "/juego/objetivos/racha", go: "Rescatar la racha" }
           : current
-            ? { text: `Siguiente paso: ${current.goal}.`, href: "/juego/objetivos/pasos", go: "Ver el paso" }
-            : !daily.complete
+            ? current.wait
+              ? { text: current.wait, href: "/juego", go: "Ir a jugar" }
+              : { text: `Siguiente paso: ${current.goal}.`, href: "/juego/objetivos/pasos", go: "Ver el paso" }
+            : !hoyClosed && !daily.complete
               ? { text: "Completa las misiones de hoy para abrir el cofre sorpresa.", href: "/juego/objetivos/misiones", go: "Ver las misiones" }
               : { text: "Lo de hoy está hecho. Juega una partida o haz una lección más.", href: "/juego", go: "Ir a jugar" };
 
@@ -71,6 +80,8 @@ export const objetivosOf = cache(async () => {
     achievementsTotal: ACHIEVEMENTS.length,
     shopOpen,
     shopStep,
+    hoyClosed,
+    logrosClosed,
     chestReady,
     canRescue,
     missionsDone,

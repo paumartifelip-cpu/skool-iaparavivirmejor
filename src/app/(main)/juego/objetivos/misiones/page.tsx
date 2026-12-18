@@ -1,5 +1,6 @@
 import MissionsBoard from "@/components/game/objetivos/MissionsBoard";
 import ObjPage, { Figure } from "@/components/game/objetivos/ObjPage";
+import Cerrado from "@/components/game/objetivos/Cerrado";
 import { objetivosOf } from "@/lib/game/objetivos-data";
 
 export const metadata = { title: "Misiones" };
@@ -14,9 +15,9 @@ export default async function MisionesPage() {
       emoji="🎯"
       bola="o-sobre"
       accent="linear-gradient(155deg,#7c3aed,#4c1d95)"
-      aside={<Figure value={`${o.missionsDone}/${o.daily.quests.length}`} label="Hechas hoy" />}
+      aside={o.hoyClosed ? undefined : <Figure value={`${o.missionsDone}/${o.daily.quests.length}`} label="Hechas hoy" />}
     >
-      <MissionsBoard key={`${o.daily.day}-${o.daily.quests.map((q) => q.done).join()}-${o.weekly.quest.done}`} daily={o.daily} weekly={o.weekly} />
+      {o.hoyClosed ? <Cerrado bola="o-sobre" when={o.hoyClosed} /> : <MissionsBoard key={`${o.daily.day}-${o.daily.quests.map((q) => q.done).join()}-${o.weekly.quest.done}`} daily={o.daily} weekly={o.weekly} />}
     </ObjPage>
   );
 }

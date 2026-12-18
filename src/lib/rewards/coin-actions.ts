@@ -8,7 +8,7 @@ import { guard, UserError } from "@/lib/core/errors";
 import { limit } from "@/lib/auth/rate-limit";
 import { balanceOf, CHEST_PRIZES, type ChestPrize, chestReadyAt, RESCUE_PRICE, rescueOffer } from "@/lib/rewards/coins";
 import { givePack, MAX_PROTECTORS } from "@/lib/game/vm-cards";
-import { addExtra, teamOf } from "@/lib/game/vm";
+import { addExtra, requireUnlockIfPlaying, teamOf } from "@/lib/game/vm";
 
 /** Quien juega: con sesión y sin pasarse de velocidad (frena scripts que pulsan mil veces). */
 const player = async () => {
@@ -27,6 +27,7 @@ export type ChestResult = {
 /** Abre el cofre gratis (uno cada CHEST_HOURS horas): monedas, un ataque extra para hoy, un protector o, a veces, un sobre. */
 async function openFreeChestImpl(): Promise<ChestResult> {
   const user = await player();
+  await requireUnlockIfPlaying(user, "hoy");
   const result = await tx(async () => {
     if (await chestReadyAt(user.id)) throw new UserError("Tu cofre aún se está cargando.");
     let roll = randomInt(100);

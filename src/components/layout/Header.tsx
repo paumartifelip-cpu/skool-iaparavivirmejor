@@ -20,8 +20,8 @@ async function HeaderStatus({ user }: { user: User }) {
   const [streak, coins, chestReady, unread] = await Promise.all([
     touchUser(user.id).then(() => streakOf(user.id)),
     balanceOf(user.id),
-    // El punto rojo del cofre solo si la tienda ya está abierta (si no, llevaría a un candado).
-    Promise.all([pathIsOpen(user, "tienda"), chestReadyAt(user.id)]).then(([open, at]) => open && at === null),
+    // El punto rojo del cofre solo si el cofre ya está abierto (si no, llevaría a un candado).
+    Promise.all([pathIsOpen(user, "hoy"), chestReadyAt(user.id)]).then(([open, at]) => open && at === null),
     unreadNotifications(user.id),
   ]);
   const s = streak.current;

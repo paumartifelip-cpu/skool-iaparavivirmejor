@@ -175,8 +175,9 @@ async function gameFacts(user: User, now: number): Promise<HomeGame> {
     packs,
     passReady: pass,
     albumCoins: album.coins,
-    chestReady: chest === null,
+    chestReady: opened.has("hoy") && chest === null,
     missions: {
+      open: opened.has("hoy"),
       left: missions.quests.filter((q) => q.done < q.goal).length,
       total: missions.quests.length,
       claimed: missions.claimedXp !== null,
