@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { postName } from "@/lib/core/text";
 import MobileHead, { DeskHead } from "@/components/ui/MobileHead";
 import { Bolita, CARD_LIST, Chevron, ICONS, ROW, Textos, ic } from "@/app/(main)/perfil/Piezas";
 import { notFound } from "next/navigation";
@@ -25,8 +26,8 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
   const [album, phone] = await Promise.all([getAlbum(m.id), memberPhone(m.id)]);
   const unlocked = album.filter((c) => c.unlocked_id);
   const posts = (await db
-    .prepare("SELECT id, title, created_at FROM posts WHERE user_id = ? ORDER BY created_at DESC LIMIT 5")
-    .all(m.id)) as { id: string; title: string; created_at: string }[];
+    .prepare("SELECT id, title, body, created_at FROM posts WHERE user_id = ? ORDER BY created_at DESC LIMIT 5")
+    .all(m.id)) as { id: string; title: string; body: string; created_at: string }[];
   const counts = (await db
     .prepare(
       `SELECT (SELECT COUNT(*) FROM posts WHERE user_id = ?) AS posts, (SELECT COUNT(*) FROM comments WHERE user_id = ?) AS comments`,
@@ -159,7 +160,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
               <div className={CARD_LIST}>
                 {posts.map((p) => (
                   <Link key={p.id} prefetch={false} href={`/community/${p.id}`} className={`${ROW} hover:bg-black/[.02]`}>
-                    <Textos title={<span className="line-clamp-2">{p.title}</span>} sub={timeAgo(p.created_at)} />
+                    <Textos title={<span className="line-clamp-2">{postName(p)}</span>} sub={timeAgo(p.created_at)} />
                     <Chevron />
                   </Link>
                 ))}

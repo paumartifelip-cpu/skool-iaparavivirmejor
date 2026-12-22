@@ -8,6 +8,7 @@ import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
 import { addMember, memberLoginLink, removeMember, resetMemberPassword, setMemberAccess, setRole } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
 import { whatsappLink } from "@/lib/community/whatsapp";
+import { onForm } from "@/lib/core/on-form";
 
 export type MemberView = {
   id: string;
@@ -490,7 +491,7 @@ function AddMember({ onClose }: { onClose: () => void }) {
         </div>
       ) : (
         <form
-          action={(f) =>
+          onSubmit={onForm((f) =>
             start(async () => {
               setError(null);
               try {
@@ -500,8 +501,8 @@ function AddMember({ onClose }: { onClose: () => void }) {
               } catch (e) {
                 setError((e as Error).message);
               }
-            })
-          }
+            }),
+          )}
           className="space-y-3"
         >
           <input name="name" required placeholder="Nombre" className={inputCls} autoFocus />
@@ -527,7 +528,7 @@ const STATUS: Record<string, string> = { active: "", trialing: "prueba", past_du
 function PayBadge({ pay }: { pay: { access: string; status: string | null; plan: string | null; trial?: string | null } }) {
   if (pay.access !== "pago") return <span className="mt-2 inline-block rounded-full bg-[#34c759]/12 px-2.5 py-0.5 text-[12px] font-semibold text-[#1e7d3a]">Acceso libre</span>;
   const ok = pay.status === "active" || pay.status === "trialing" || pay.status === "past_due";
-  if (!ok && pay.trial) {
+  if (!pay.status && pay.trial) {
     const d = trialDaysLeft(pay.trial);
     return (
       <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${d > 0 ? "bg-[#ff9f0a]/15 text-[#a35a00]" : "bg-[#ff3b30]/10 text-[#c62828]"}`}>

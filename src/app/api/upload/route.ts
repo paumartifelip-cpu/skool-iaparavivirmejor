@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { SESSION_COOKIE, userFromToken } from "@/lib/auth/auth";
+import { canEnter, SESSION_COOKIE, userFromToken } from "@/lib/auth/auth";
 import { newId } from "@/lib/core/db";
 import { deleteFile, PLATFORM_MAX_BYTES, saveFile } from "@/lib/core/files";
 import { allow, LIMITS } from "@/lib/auth/rate-limit";
@@ -46,7 +46,7 @@ function sameOrigin(req: NextRequest): boolean {
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return Response.json({ error: "Origen no permitido" }, { status: 403 });
   const user = await userFromToken(req.cookies.get(SESSION_COOKIE)?.value);
-  if (!user) return Response.json({ error: "No autorizado" }, { status: 401 });
+  if (!user || !canEnter(user)) return Response.json({ error: "Tu sesión ha caducado. Vuelve a entrar en la escuela." }, { status: 401 });
   const kind = req.nextUrl.searchParams.get("kind") ?? "";
   const isAdmin = user.role === "admin";
   if (!isAdmin && kind !== "public") return Response.json({ error: "No autorizado" }, { status: 403 });

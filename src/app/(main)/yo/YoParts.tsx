@@ -47,7 +47,11 @@ export function RecorridoFila() {
         disabled={pending}
         onClick={() =>
           start(async () => {
-            await restartTour();
+            try {
+              await restartTour();
+            } catch {
+              return alert("No hay conexión. Vuelve a probar en un momento.");
+            }
             router.push("/inicio");
             router.refresh();
           })
@@ -95,7 +99,11 @@ export function AprendesFila({ studyMode }: { studyMode: boolean }) {
     if (study === next) return;
     start(async () => {
       setStudy(next);
-      await setStudyMode(next);
+      try {
+        await setStudyMode(next);
+      } catch {
+        return alert("No hay conexión. Vuelve a probar en un momento.");
+      }
       router.refresh();
     });
   }

@@ -6,6 +6,7 @@ import PlanPicker, { type PlanView } from "@/components/billing/PlanPicker";
 import { openPortal, renewCheckout, type CheckoutResult } from "@/lib/billing/billing-actions";
 import type { Membership } from "@/lib/billing/membership";
 import { trialDaysLeft, trialLeftText } from "@/lib/billing/trial";
+import EmailAlertsCard from "@/app/(main)/perfil/EmailAlertsCard";
 import { logoutAction } from "@/lib/courses/actions";
 
 const fmt = (d: string) => new Date(d.replace(" ", "T") + "Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
@@ -38,7 +39,7 @@ const Textos = ({ title, sub }: { title: ReactNode; sub?: ReactNode }) => (
  * está (con su icono: marca si está activa, aviso si no) y, debajo, los datos del plan en lista y «Gestionar».
  * Solo la ve la propia persona: los pagos de cada uno no los ve nadie más (Pau, desde el panel de Stripe).
  */
-export default function SubPanel({ name, admin, canEnter, m, plans }: { name: string; admin: boolean; canEnter: boolean; m: Membership; plans: PlanView[] }) {
+export default function SubPanel({ name, admin, canEnter, m, plans, alerts = true }: { name: string; admin: boolean; canEnter: boolean; alerts?: boolean; m: Membership; plans: PlanView[] }) {
   const [plan, setPlan] = useState<"mensual" | "anual">(m.plan === "anual" ? "anual" : "mensual");
   const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -51,9 +52,11 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
     });
 
   const active = !!m.status && ["active", "trialing", "past_due"].includes(m.status);
-  const paying = m.access === "pago" && active;
+  // Con acceso libre puede seguir teniendo una suscripción que se cobra: hay que decírselo
+  const paying = active;
+  const freeButCharged = m.access === "libre" && active && !m.cancel;
   // Prueba gratis (enlace de 7 días o 1 mes) sin haber pagado todavía: dentro de plazo (canEnter) o terminada
-  const trial = m.access === "pago" && !active && !!m.trialUntil;
+  const trial = m.access === "pago" && !m.status && !!m.trialUntil;
   const left = trial ? trialDaysLeft(m.trialUntil) : 0;
   const trouble = !canEnter || (paying && m.status === "past_due");
   const title = admin
@@ -72,7 +75,9 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
   const text = admin
     ? "Entras siempre, sin pagar."
     : m.access === "libre"
-      ? "Pau te ha dado acceso a la escuela: no tienes que pagar nada."
+      ? freeButCharged
+        ? "Pau te ha dado acceso a la escuela, pero tu suscripción sigue activa y se te seguirá cobrando. Si no la quieres, cancélala abajo, en «Gestionar mi suscripción»."
+        : "Pau te ha dado acceso a la escuela: no tienes que pagar nada."
       : trial
         ? canEnter
           ? `Estás probando la escuela gratis hasta el ${fmt(m.trialUntil!)}. Para seguir después, hazte miembro cuando quieras: todo lo que hagas se guarda.`
@@ -141,6 +146,12 @@ export default function SubPanel({ name, admin, canEnter, m, plans }: { name: st
               <span className="text-[#c7c7cc]">{ic(CHEV, "h-5 w-5")}</span>
             </button>
           )}
+        </div>
+      )}
+
+      {!canEnter && (
+        <div className="mt-6 overflow-hidden rounded-[28px] bg-white max-sm:mt-4 max-sm:rounded-[24px]">
+          <EmailAlertsCard enabled={alerts} />
         </div>
       )}
 

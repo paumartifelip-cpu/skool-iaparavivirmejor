@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { SESSION_COOKIE, userFromToken, type User } from "@/lib/auth/auth";
+import { canEnter, SESSION_COOKIE, userFromToken, type User } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { fileSize, readFile, safeKey } from "@/lib/core/files";
 import { lessonCourseFor } from "@/lib/auth/access";
@@ -42,7 +42,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/media/[...path]"
   const isPublic = parts[0] === "public";
   if (!isPublic) {
     const user = await userFromToken(req.cookies.get(SESSION_COOKIE)?.value);
-    if (!user) return new Response("No autorizado", { status: 401 });
+    if (!user || !canEnter(user)) return new Response("No autorizado", { status: 401 });
     if (!await canOpen(user, `/media/${parts.map(encodeURIComponent).join("/")}`)) return new Response("No tienes acceso a este archivo", { status: 403 });
   }
   const key = safeKey(parts);

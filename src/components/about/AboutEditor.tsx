@@ -6,6 +6,7 @@ import RichTextEditor from "@/components/ui/RichTextEditor";
 import UploadButton from "@/components/ui/UploadButton";
 import type { Community } from "@/lib/courses/queries";
 import { updateAbout } from "@/lib/core/client-actions";
+import { onForm } from "@/lib/core/on-form";
 
 export default function AboutEditor({ c }: { c: Community }) {
   const [open, setOpen] = useState(false);
@@ -20,7 +21,7 @@ export default function AboutEditor({ c }: { c: Community }) {
       {open && (
         <Modal title="Editar la portada pública" onClose={() => setOpen(false)} wide pantalla>
           <form
-            action={(f) =>
+            onSubmit={onForm((f) =>
               start(async () => {
                 setError(null);
                 try {
@@ -29,8 +30,8 @@ export default function AboutEditor({ c }: { c: Community }) {
                 } catch (e) {
                   setError((e as Error).message);
                 }
-              })
-            }
+              }),
+            )}
             className="space-y-4"
           >
             <label className="block">

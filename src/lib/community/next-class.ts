@@ -3,7 +3,7 @@ import type { EventRow } from "@/lib/community/social";
 /**
  * La próxima clase, calculada en el servidor con la zona horaria del alumno (la guarda su navegador en la
  * cookie «tz»). Sirve para pintar la tarjeta «Próxima clase» del Calendario sin esperar al JavaScript: hace
- * las mismas cuentas que CalendarView (las clases semanales mantienen su hora local aunque cambie el horario
+ * las mismas cuentas que CalendarView (las clases semanales mantienen su hora de España aunque cambie el horario
  * de verano), así que el navegador pinta luego exactamente lo mismo.
  */
 export type ClassPreview = { live: boolean; day: string; time: string; title: string };
@@ -28,6 +28,16 @@ function instant(y: number, mo: number, d: number, h: number, mi: number, tz: st
   return t;
 }
 
+const SPAIN = "Europe/Madrid";
+/** La clase que se repite, `k` semanas después: siempre a la misma hora de ESPAÑA (en América, el reloj puede cambiar una hora). */
+export function weeklyStart(first: number, k: number): number {
+  const f = wall(first, SPAIN);
+  const w = wall(first + k * WEEK, SPAIN);
+  return instant(w.y, w.mo, w.d, f.h, f.mi, SPAIN);
+}
+/** Qué semana mirar primero para no perderse la clase en curso (una de margen, por el cambio de hora). */
+export const firstWeek = (first: number, dur: number, from: number) => Math.max(0, Math.ceil((from - dur - first) / WEEK) - 1);
+
 export function validTimeZone(tz: string | undefined): string | null {
   if (!tz || tz.length > 64) return null;
   try {
@@ -47,14 +57,8 @@ export function nextClassPreview(events: EventRow[], tz: string, now = Date.now(
     const dur = ev.duration_min * 60e3;
     const cands: number[] = [];
     if (ev.recurrence === "weekly") {
-      const fw = wall(first, tz);
-      let t = first;
-      // Una semana antes de lo justo: con el cambio de hora la clase de hoy puede ir una hora más tarde.
-      if (t < now - dur) t += (Math.ceil((now - dur - t) / WEEK) - 1) * WEEK;
-      for (; t < to && cands.length < 4; t += WEEK) {
-        const w = wall(t, tz);
-        cands.push(instant(w.y, w.mo, w.d, fw.h, fw.mi, tz));
-      }
+      const k = firstWeek(first, dur, now);
+      for (let i = k; i < k + 4; i++) cands.push(weeklyStart(first, i));
     } else cands.push(first);
     for (const s of cands) {
       if (s + dur <= now || s >= to) continue;
@@ -74,7 +78,6 @@ export function nextClassPreview(events: EventRow[], tz: string, now = Date.now(
 
 /** La próxima clase que aún no ha terminado (las semanales se repiten a la misma hora de España aunque cambie el horario de verano). */
 export function nextEvent(rows: { title: string; starts_at: string; duration_min: number; recurrence: string }[], now: number) {
-  const hourIn = (t: number) => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" }).format(t));
   let best: { title: string; start: number; end: number } | null = null;
   for (const e of rows) {
     const first = Date.parse(e.starts_at);
@@ -82,13 +85,9 @@ export function nextEvent(rows: { title: string; starts_at: string; duration_min
     const dur = e.duration_min * 6e4;
     let start = first;
     if (e.recurrence === "weekly" && start + dur <= now) {
-      // Empezamos una semana antes de lo justo: con el cambio de hora la clase de hoy puede ir una hora más
-      // tarde (antes, en invierno, el aviso «en directo» desaparecía justo al empezar la clase).
-      const k = Math.max(0, Math.ceil((now - dur - first + 1) / (7 * 864e5)) - 1);
-      for (let i = k; i <= k + 2; i++) {
-        start = first + i * 7 * 864e5;
-        const diff = hourIn(first) - hourIn(start);
-        start += (diff > 12 ? diff - 24 : diff < -12 ? diff + 24 : diff) * 36e5;
+      const k = firstWeek(first, dur, now);
+      for (let i = k; i <= k + 3; i++) {
+        start = weeklyStart(first, i);
         if (start + dur > now) break;
       }
     }

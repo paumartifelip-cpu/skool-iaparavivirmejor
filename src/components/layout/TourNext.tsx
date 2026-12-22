@@ -185,13 +185,13 @@ export default function TourNext({ variant, start, name, studyMode, map }: { var
     sounds.tick();
     haptic(8);
     setAtState(n);
-    startSave(() => saveTourStep(n));
+    startSave(() => saveTourStep(n).catch(() => {})); // sin conexión no pasa nada: se sigue y ya se guardará
   }
   function finish(to: string) {
     sounds.done();
     setClosed(true);
     startSave(async () => {
-      await saveTourStep(99);
+      await saveTourStep(99).catch(() => {});
       router.push(to);
       router.refresh();
     });

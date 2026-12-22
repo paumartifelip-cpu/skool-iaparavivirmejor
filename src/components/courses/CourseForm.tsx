@@ -11,6 +11,7 @@ import { DIFFICULTY, difficultyOf } from "@/lib/courses/course-difficulty";
 import { BADGES, badgeOf } from "@/lib/courses/course-badge";
 import { levelName } from "@/lib/rewards/levels";
 import Bola from "@/components/ui/Bola";
+import { onForm } from "@/lib/core/on-form";
 
 export type CourseInput = {
   id?: string;
@@ -133,7 +134,7 @@ export default function CourseForm({ course, others = [], onClose }: { course?: 
   return createPortal(
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/50 p-3 backdrop-blur-sm sm:p-6" onMouseDown={onClose}>
       <form
-        action={submit}
+        onSubmit={onForm(submit)}
         onMouseDown={(e) => e.stopPropagation()}
         className="flex max-h-[96dvh] w-full max-w-[1180px] flex-col overflow-hidden rounded-[32px] bg-[#f5f5f7] text-ink shadow-[0_40px_120px_-30px_rgba(0,0,0,.55)] ring-[3px] ring-[#ff9f0a]"
       >

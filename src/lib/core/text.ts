@@ -82,3 +82,8 @@ export function linkify(html: string): string {
     })
     .join("");
 }
+
+/** Cómo llamar a una publicación: su título o, si no tiene (casi nadie lo pone), sus primeras palabras. */
+export function postName(p: { title: string; body: string }, max = 70): string {
+  return p.title.trim() || excerpt(p.body, max) || (/<iframe\b/i.test(p.body) ? "Un vídeo" : "Una foto");
+}

@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { sounds } from "@/lib/core/fx";
+import { useBackClose } from "@/lib/core/use-back-close";
 
 /**
  * La escuela como app en el móvil (PWA): un aviso discreto y una hoja que explica cómo ponerla en la pantalla de inicio,
@@ -116,6 +117,7 @@ export default function InstallApp({ quiet = false }: { quiet?: boolean }) {
   const device = useDevice();
   const [later, setLater] = useState(true);
   const [open, setOpen] = useState(false);
+  useBackClose(open, () => setOpen(false)); // «atrás» de Android cierra la hoja, no la página de detrás
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {

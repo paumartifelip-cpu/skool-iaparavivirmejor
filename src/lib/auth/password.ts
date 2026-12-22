@@ -32,6 +32,15 @@ export function verifyPassword(password: string, stored: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/**
+ * Lo mismo, perdonando los espacios del principio y del final: al copiarla o con el teclado del móvil se cuela uno.
+ * También vale al revés: hubo contraseñas guardadas con ese espacio. Hace siempre las mismas cuentas cuando falla.
+ */
+export function matchPassword(password: string, stored: string): boolean {
+  const trimmed = password.trim();
+  return [...new Set([password, trimmed, `${trimmed} `])].some((p) => verifyPassword(p, stored));
+}
+
 /** La contraseña está guardada con un formato antiguo o más débil: conviene volver a guardarla. */
 export function needsRehash(stored: string): boolean {
   return !stored.startsWith(`s2$${N}$`);

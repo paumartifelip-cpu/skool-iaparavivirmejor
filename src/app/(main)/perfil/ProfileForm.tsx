@@ -10,6 +10,7 @@ import { showPhone } from "@/lib/community/phone";
 import { useMobile } from "@/lib/core/use-mobile";
 import { changePassword, updateProfile } from "@/lib/core/client-actions";
 import { CARD, FIELD, H2, ICONS, LABEL, PRIMARY, SECOND } from "./Piezas";
+import { onForm } from "@/lib/core/on-form";
 
 type Profile = { name: string; bio: string | null; avatar: string | null; location: string | null; lat: number | null; lng: number | null; phone: string | null };
 
@@ -74,7 +75,7 @@ export default function ProfileForm({ profile, userId }: { profile: Profile; use
 
   return (
     <form
-      action={submit}
+      onSubmit={onForm(submit)}
       onInput={() => {
         setDirty(true);
         setMsg(null);
@@ -194,19 +195,23 @@ export default function ProfileForm({ profile, userId }: { profile: Profile; use
 export function PasswordForm() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  // Al cambiarla se vacían las casillas (formulario nuevo); si hay un error, se queda lo escrito
+  const [version, setVersion] = useState(0);
   return (
     <form
-      action={(f) =>
+      key={version}
+      onSubmit={onForm((f) =>
         start(async () => {
           setMsg(null);
           if (f.get("next") !== f.get("repeat")) return setMsg({ ok: false, text: "Las contraseñas nuevas no coinciden." });
           try {
             setMsg({ ok: true, text: await changePassword(String(f.get("current")), String(f.get("next"))) });
+            setVersion((n) => n + 1);
           } catch (e) {
             setMsg({ ok: false, text: (e as Error).message });
           }
-        })
-      }
+        }),
+      )}
       className="space-y-3"
     >
       <input type="password" name="current" required placeholder="Contraseña actual" aria-label="Contraseña actual" autoComplete="current-password" className={FIELD} />

@@ -67,6 +67,7 @@ export default function GameNotices({ items }: { items: Notice[] }) {
           {current.href && (
             <Link
               href={current.href}
+              replace
               onClick={next}
               className="rounded-full bg-[#6d4aff] px-5 py-2.5 text-[15px] max-sm:flex max-sm:min-h-12 max-sm:items-center max-sm:justify-center max-sm:!text-[17px] font-bold text-white hover:brightness-110"
             >

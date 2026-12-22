@@ -3,6 +3,19 @@
 import { useCallback, useEffect, useRef } from "react";
 
 /**
+ * Se está yendo a otra página ahora mismo: la capa que se cierre en este momento no debe hacer «atrás», porque anularía el
+ * viaje (te quedabas en la misma página y había que tocar otra vez). Se apunta solo al tocar un enlace; llámalo antes de un
+ * router.push o router.replace que cierre una capa.
+ */
+let away = 0;
+export const goingAway = () => void (away = Date.now());
+const AWAY_MS = 1500;
+function noteLink(e: Event) {
+  const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+  if (a && a.target !== "_blank" && a.origin === window.location.origin && a.pathname + a.search !== window.location.pathname + window.location.search) goingAway();
+}
+
+/**
  * Una capa que se abre encima de la página (Avisos, una ventana, el avance de un curso…) se cierra con el
  * «volver» del móvil (deslizar desde el borde en el iPhone, la flecha de Android) en vez de saltar a la página
  * anterior y dejar la capa abierta (Pau, 17-12-2026).
@@ -31,9 +44,13 @@ export function useBackClose(open: boolean, onClose: () => void) {
       close.current();
     };
     window.addEventListener("popstate", onPop);
+    document.addEventListener("pointerdown", noteLink, true);
+    document.addEventListener("click", noteLink, true);
     return () => {
       window.removeEventListener("popstate", onPop);
-      if (!popped && !leaving.current && window.history.state?.capa === mark) window.history.back();
+      document.removeEventListener("pointerdown", noteLink, true);
+      document.removeEventListener("click", noteLink, true);
+      if (!popped && !leaving.current && Date.now() - away > AWAY_MS && window.history.state?.capa === mark) window.history.back();
     };
   }, [open]);
 

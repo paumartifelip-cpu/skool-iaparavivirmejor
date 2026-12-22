@@ -13,7 +13,7 @@ import { limit } from "@/lib/auth/rate-limit";
 import { audit } from "@/lib/auth/audit";
 import { clientIp } from "@/lib/auth/client-ip";
 import { createSession, destroySession, pathAfterLogin, requireAdmin, requireUser } from "@/lib/auth/auth";
-import { hashPassword, needsRehash, verifyPassword } from "@/lib/auth/password";
+import { hashPassword, matchPassword, needsRehash, verifyPassword } from "@/lib/auth/password";
 import { copiesOf } from "@/lib/courses/copies";
 import { completePendingFor } from "@/lib/billing/membership";
 import { COURSE_PACK_COINS, COURSE_PACKS_WEEK } from "@/lib/game/vm-rules";
@@ -49,10 +49,9 @@ export async function loginAction(_prev: string | null, form: FormData): Promise
   const user = (await findUser()) ?? ((await completePendingFor(email)) ? await findUser() : undefined);
   // Si el email no existe comprobamos igualmente contra un hash falso: así la respuesta tarda lo mismo
   // y no se puede averiguar quién es miembro midiendo el tiempo.
-  // Al copiar la contraseña (del WhatsApp, de una nota…) se suele colar un espacio al principio o al final: también vale sin él.
-  const trimmed = password.trim();
-  const ok = !!user && (verifyPassword(password, user.password_hash) || (trimmed !== password && verifyPassword(trimmed, user.password_hash)));
-  if (!user) verifyPassword(password, DUMMY_HASH);
+  // Los espacios de más al principio o al final no cuentan (ver matchPassword).
+  const ok = !!user && matchPassword(password, user.password_hash);
+  if (!user) matchPassword(password, DUMMY_HASH);
   if (!ok) {
     if (user && (await fails(keys[0])) === 5) await audit(user.id, "login-bloqueado", "5 contraseñas incorrectas seguidas");
     return "Email o contraseña incorrectos.";
@@ -61,7 +60,8 @@ export async function loginAction(_prev: string | null, form: FormData): Promise
   await db
     .prepare("DELETE FROM login_attempts WHERE ctid = (SELECT ctid FROM login_attempts WHERE key = ? ORDER BY at DESC LIMIT 1)")
     .run(keys[1]);
-  if (needsRehash(user.password_hash)) await db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(password), user.id);
+  // Formato antiguo, o guardada con un espacio de más: se guarda bien
+  if (needsRehash(user.password_hash) || !verifyPassword(password.trim(), user.password_hash)) await db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(password.trim()), user.id);
   await db.prepare("DELETE FROM login_attempts WHERE key = ?").run(keys[0]);
   await createSession(user.id);
   await audit(user.id, "login");

@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/core/db";
 import { cached } from "@/lib/core/memo";
-import { htmlToText } from "@/lib/core/text";
+import { htmlToText, postName } from "@/lib/core/text";
 import { masterAbout, masterCourseTitle, masterLessonTitle, masterModuleTitle } from "@/lib/courses/master";
 import { blend, buildIndex, norm, rank, textTerms, type Hit, type Index, type Item } from "@/lib/search/engine";
 
@@ -44,7 +44,7 @@ export function searchItems({ isAdmin, master }: Who): Promise<Item[]> {
              WHERE TRUE ${isAdmin ? "" : "AND l.published = 1"} ${pub} ORDER BY c.position, m.position, l.position, l.id`,
           )
           .all() as Promise<{ id: string; title: string; course_id: string; video_url: string | null; module_id: string; module: string }[]>,
-        db.prepare("SELECT p.id, p.title, u.name FROM posts p JOIN users u ON u.id = p.user_id ORDER BY p.created_at DESC LIMIT 400").all() as Promise<{ id: string; title: string; name: string }[]>,
+        db.prepare("SELECT p.id, p.title, LEFT(p.body, 1500) AS body, u.name FROM posts p JOIN users u ON u.id = p.user_id ORDER BY p.created_at DESC LIMIT 400").all() as Promise<{ id: string; title: string; body: string; name: string }[]>,
         db.prepare("SELECT id, name, avatar, location FROM users ORDER BY created_at LIMIT 2000").all() as Promise<{ id: string; name: string; avatar: string | null; location: string | null }[]>,
       ]);
       const byId = new Map(courses.map((c) => [c.id, c]));
@@ -93,7 +93,7 @@ export function searchItems({ isAdmin, master }: Who): Promise<Item[]> {
           x: (master && masterModuleTitle(l.module_id)) || l.module,
         });
       }
-      for (const p of posts) items.push({ k: "post", id: p.id, t: p.title, h: `/community/${p.id}`, s: p.name });
+      for (const p of posts) items.push({ k: "post", id: p.id, t: postName(p), h: `/community/${p.id}`, s: p.name });
       for (const m of members) items.push({ k: "miembro", id: m.id, t: m.name, h: `/members/${m.id}`, s: m.location ?? undefined, i: m.avatar });
       return items;
     },

@@ -38,8 +38,14 @@ await rule("Lo que llevan puesto del mercado lo tienen comprado", q(`SELECT u.na
 const cols = async (t) => (await q(`SELECT column_name AS name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = ?`, t)).map((c) => c.name);
 if ((await cols("users")).includes("celebration"))
   await rule("La celebración que llevan puesta la tienen comprada", q(`SELECT u.name, u.celebration FROM users u WHERE u.celebration IS NOT NULL AND NOT EXISTS (SELECT 1 FROM user_items i WHERE i.user_id = u.id AND i.item_id = 'fx:' || u.celebration)`));
-await rule("Cada compra del mercado se pagó una vez", q(`SELECT i.user_id, i.item_id FROM user_items i WHERE i.item_id NOT LIKE 'design:coleccionista'
-  AND NOT EXISTS (SELECT 1 FROM coin_ledger l WHERE l.user_id = i.user_id AND l.kind = 'market' AND l.ref = i.item_id)`));
+// Hay logros que regalan una insignia o un marco (gift.badge, gift.frame): esos no se pagan, basta con tener el logro
+const gifts = new Map();
+for (const m of readFileSync(path.join(process.cwd(), "src", "lib", "rewards", "achievements.ts"), "utf8").matchAll(/code: "([^"]+)".*?gift: \{([^}]*)\}/g))
+  for (const g of m[2].matchAll(/\b(badge|frame): "([^"]+)"/g)) gifts.set(`${g[1]}:${g[2]}`, [...(gifts.get(`${g[1]}:${g[2]}`) ?? []), m[1]]);
+const won = new Set((await q(`SELECT user_id, code FROM user_achievements`)).map((r) => `${r.user_id} ${r.code}`));
+await rule("Cada compra del mercado se pagó una vez", (await q(`SELECT i.user_id, i.item_id FROM user_items i WHERE i.item_id NOT LIKE 'design:coleccionista'
+  AND NOT EXISTS (SELECT 1 FROM coin_ledger l WHERE l.user_id = i.user_id AND l.kind = 'market' AND l.ref = i.item_id)`))
+  .filter((r) => !(gifts.get(r.item_id) ?? []).some((code) => won.has(`${r.user_id} ${code}`))));
 await rule("Un solo alumno de la semana por semana y nunca un admin", q(`SELECT s.week FROM student_of_week s JOIN users u ON u.id = s.user_id WHERE u.role = 'admin'`));
 const has = async (t) => (await q(`SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = ?`, t)).length > 0;
 if (await has("world_owners")) {

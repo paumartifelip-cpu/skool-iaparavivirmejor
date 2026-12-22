@@ -23,7 +23,7 @@ export async function checkTrialMails() {
       body: "Tu prueba gratis de la escuela acaba en 2 días. Si quieres seguir con los cursos, la clase de los lunes y la comunidad, hazte miembro: todo lo que has hecho se guarda.",
       ctaLabel: "Hacerme miembro",
       ctaPath: "/suscripcion",
-    });
+    }, true);
   }
   const ended = (await db
     .prepare(`SELECT id FROM users WHERE ${NOT_PAID} AND trial_mail < 2 AND trial_until <= datetime('now') AND trial_until > datetime('now', '-7 days')`)
@@ -36,6 +36,6 @@ export async function checkTrialMails() {
       body: "Gracias por probar la escuela. Para seguir entrando, elige un plan: tus lecciones, tus monedas y tu colección te esperan tal como las dejaste.",
       ctaLabel: "Hacerme miembro",
       ctaPath: "/suscripcion",
-    });
+    }, true);
   }
 }

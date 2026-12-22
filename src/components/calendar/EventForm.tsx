@@ -5,6 +5,7 @@ import Modal, { btnGhost, btnPrimary, inputCls, modalFoot } from "@/components/u
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import UploadButton from "@/components/ui/UploadButton";
 import { deleteEvent, saveEvent } from "@/lib/core/client-actions";
+import { onForm } from "@/lib/core/on-form";
 import type { EventRow } from "@/lib/community/social";
 
 /** "2026-12-02T18:00" en hora local a partir de un ISO. */
@@ -39,7 +40,7 @@ export default function EventForm({ event, day, onClose }: { event?: EventRow; d
 
   return (
     <Modal title={event ? "Editar evento" : "Nuevo evento"} onClose={onClose} wide pantalla>
-      <form action={submit} className="space-y-4">
+      <form onSubmit={onForm(submit)} className="space-y-4">
         {event && <input type="hidden" name="id" value={event.id} />}
         <input type="hidden" name="cover" value={cover} />
         <Field label="Título">
@@ -95,8 +96,12 @@ export default function EventForm({ event, day, onClose }: { event?: EventRow; d
               onClick={() =>
                 confirm(event.recurrence === "weekly" ? "¿Borrar este evento y todas sus repeticiones?" : "¿Borrar este evento?") &&
                 start(async () => {
-                  await deleteEvent(event.id);
-                  onClose();
+                  try {
+                    await deleteEvent(event.id);
+                    onClose();
+                  } catch (e) {
+                    setError((e as Error).message);
+                  }
                 })
               }
             >

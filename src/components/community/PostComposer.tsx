@@ -6,6 +6,8 @@ import Modal, { btnGhost, btnPrimary, inputCls, modalFoot } from "@/components/u
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import { savePost } from "@/lib/core/client-actions";
 import type { Category } from "@/lib/community/social";
+import { onForm } from "@/lib/core/on-form";
+import { goingAway } from "@/lib/core/use-back-close";
 import { initial } from "@/lib/core/initial";
 
 export type EditablePost = { id: string; title: string; body: string; category_id: string | null };
@@ -70,8 +72,10 @@ export default function PostComposer({
       try {
         const id = await savePost(form);
         if (!post) saveDraft({ title: "", body: "" });
+        // La ventana se cierra y la publicación nueva ocupa su sitio (sin esto, el «atrás» de la ventana anulaba el viaje)
+        if (!post) goingAway();
         close();
-        if (!post) router.push(`/community/${id}`);
+        if (!post) router.replace(`/community/${id}`);
         else router.refresh();
       } catch (e) {
         setError((e as Error).message);
@@ -115,7 +119,7 @@ export default function PostComposer({
       )}
       {open && (
         <Modal title={post ? "Editar publicación" : "Nueva publicación"} onClose={close} wide>
-          <form action={submit} className="space-y-4 max-sm:space-y-2">
+          <form onSubmit={onForm(submit)} className="space-y-4 max-sm:space-y-2">
             {post && <input type="hidden" name="id" value={post.id} />}
             <input
               name="title"
@@ -127,6 +131,7 @@ export default function PostComposer({
             />
             <RichTextEditor
               name="body"
+              uploadKind="public"
               initial={post?.body ?? draft?.body ?? ""}
               onChange={post ? undefined : (html) => saveDraft({ body: html })}
               placeholder="Escribe algo… (pega un enlace de YouTube y se convierte en vídeo)"

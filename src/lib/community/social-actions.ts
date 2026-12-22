@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import sanitizeHtml from "sanitize-html";
 import { SHARE_DAILY } from "@/lib/game/vm-rules";
-import { linkify } from "@/lib/core/text";
+import { linkify, postName } from "@/lib/core/text";
 import { guard, UserError } from "@/lib/core/errors";
 import { requireAdmin, requireUser, revokeOtherSessions } from "@/lib/auth/auth";
 import { db, newId } from "@/lib/core/db";
@@ -16,7 +16,8 @@ import { levelFor } from "@/lib/rewards/levels";
 import { xpOf } from "@/lib/game/game-rank";
 import { limit } from "@/lib/auth/rate-limit";
 import { audit } from "@/lib/auth/audit";
-import { hashPassword, passwordProblem, verifyPassword } from "@/lib/auth/password";
+import { hashPassword, matchPassword, passwordProblem } from "@/lib/auth/password";
+import { stillCharged } from "@/lib/billing/membership";
 import { MONDAY_CLASS, nextMondayClass } from "@/lib/courses/monday-class";
 
 const str = (v: FormDataEntryValue | null, max = 5000) => String(v ?? "").trim().slice(0, max);
@@ -199,7 +200,7 @@ async function addCommentImpl(postId: string, body: string, parentId?: string | 
   const text = String(body ?? "").trim().slice(0, 5000);
   if (!text) return;
   await limit(user, "comment");
-  const post = await db.prepare("SELECT user_id, title FROM posts WHERE id = ?").get(postId) as { user_id: string; title: string } | undefined;
+  const post = await db.prepare("SELECT user_id, title, body FROM posts WHERE id = ?").get(postId) as { user_id: string; title: string; body: string } | undefined;
   if (!post) throw new UserError("La publicación ya no existe.");
   const parent = parentId
     ? (await db.prepare("SELECT user_id FROM comments WHERE id = ? AND post_id = ?").get(parentId, postId) as { user_id: string } | undefined)
@@ -210,13 +211,14 @@ async function addCommentImpl(postId: string, body: string, parentId?: string | 
       );
   await notify(post.user_id, user.id, "comment", postId, commentId);
   if (parent && parent.user_id !== post.user_id) await notify(parent.user_id, user.id, "reply", postId, commentId);
+  const about = postName(post, 60);
   const snippet = text.length > 140 ? `${text.slice(0, 140)}…` : text;
   if (post.user_id !== user.id) {
     defer(() =>
       notifyUserByEmail(post.user_id, {
-        subject: `💬 ${user.name} ha comentado en «${post.title}»`,
+        subject: `💬 ${user.name} ha comentado en «${about}»`,
         title: `${user.name} te ha respondido en Comunidad`,
-        body: `En «${post.title}»: «${snippet}»`,
+        body: `En «${about}»: «${snippet}»`,
         ctaLabel: "Ver conversación",
         ctaPath: `/community/${postId}`,
       }),
@@ -227,7 +229,7 @@ async function addCommentImpl(postId: string, body: string, parentId?: string | 
       notifyUserByEmail(parent.user_id, {
         subject: `💬 ${user.name} ha respondido a tu comentario`,
         title: `${user.name} te ha respondido en Comunidad`,
-        body: `En «${post.title}»: «${snippet}»`,
+        body: `En «${about}»: «${snippet}»`,
         ctaLabel: "Ver respuesta",
         ctaPath: `/community/${postId}`,
       }),
@@ -347,16 +349,17 @@ async function updateProfileImpl(form: FormData) {
   revalidatePath("/", "layout");
 }
 
-async function changePasswordImpl(current: string, next: string) {
+async function changePasswordImpl(current: string, typed: string) {
   const user = await requireUser();
   // Frena a quien intente adivinar la contraseña actual con una sesión robada.
   await limit(user, "password");
-  if (typeof current !== "string" || typeof next !== "string") throw new UserError("Datos no válidos.");
+  if (typeof current !== "string" || typeof typed !== "string") throw new UserError("Datos no válidos.");
+  const next = typed.trim(); // el teclado del móvil añade a veces un espacio al final
   const weak = passwordProblem(next, user.email);
   if (weak) throw new UserError(weak);
   if (next === current) throw new UserError("La nueva contraseña tiene que ser distinta de la actual.");
   const row = await db.prepare("SELECT password_hash FROM users WHERE id = ?").get(user.id) as { password_hash: string };
-  if (!verifyPassword(current, row.password_hash)) throw new UserError("La contraseña actual no es correcta.");
+  if (!matchPassword(current, row.password_hash)) throw new UserError("La contraseña actual no es correcta.");
   await db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(next), user.id);
   await revokeOtherSessions(user.id);
   await audit(user.id, "cambio-contraseña");
@@ -411,6 +414,8 @@ async function setRoleImpl(userId: string, role: "admin" | "member") {
 async function removeMemberImpl(userId: string) {
   const me = await requireAdmin();
   if (userId === me.id) throw new UserError("No puedes eliminarte a ti mismo.");
+  if (await stillCharged(userId))
+    throw new UserError("Esta persona está pagando una suscripción y se le seguiría cobrando. Cancélala antes en Stripe (Clientes → su email → Cancelar suscripción) y vuelve a probar.");
   const target = await db.prepare("SELECT email FROM users WHERE id = ?").get(userId) as { email: string } | undefined;
   // Primero se cierran sus sesiones (por si acaso), después se borra la cuenta.
   await db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);

@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createSession, getCurrentUser, requireAdmin, requireUser, revokeOtherSessions } from "@/lib/auth/auth";
+import { createSession, getCurrentUser, requireAdmin, revokeOtherSessions } from "@/lib/auth/auth";
 import { audit } from "@/lib/auth/audit";
 import { canSetPasswordFromLink, createLoginLink, markPasswordSet, spendLoginLink } from "@/lib/auth/login-link";
 import { hashPassword, passwordProblem } from "@/lib/auth/password";
@@ -43,9 +43,11 @@ export async function enterWithLink(_prev: string | null, form: FormData): Promi
 
 /** Justo después de entrar con el enlace: ponerse una contraseña nueva sin saber la anterior (opcional). */
 export async function setPasswordFromLink(_prev: string | null, form: FormData): Promise<string | null> {
-  const user = await requireUser();
+  // Sin requireUser: quien ya no tiene acceso (prueba terminada, baja) también puede ponerse contraseña
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
   if (!(await canSetPasswordFromLink(user.id))) return "Ha pasado demasiado rato. Cámbiala en Mi perfil → Ajustes.";
-  const password = String(form.get("password") ?? "");
+  const password = String(form.get("password") ?? "").trim();
   const weak = passwordProblem(password, user.email);
   if (weak) return weak;
   await db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(password), user.id);

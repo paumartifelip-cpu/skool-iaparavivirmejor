@@ -8,6 +8,10 @@ function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+/** Lo mismo que canEnter (auth.ts), para las consultas: quién puede entrar hoy en la escuela. */
+export const CAN_ENTER_SQL =
+  "(role = 'admin' OR COALESCE(access, '') <> 'pago' OR COALESCE(sub_status, '') IN ('active', 'trialing', 'past_due') OR COALESCE(trial_until, '') > datetime('now'))";
+
 export type EmailMessage = {
   to: string;
   subject: string;
@@ -66,12 +70,14 @@ export async function sendEmail(msg: EmailMessage): Promise<boolean> {
 export async function notifyUserByEmail(
   userId: string,
   msg: Omit<EmailMessage, "to">,
+  /** Solo los de su prueba gratis: los demás no se mandan a quien ya no puede entrar en la escuela. */
+  evenWithoutAccess = false,
 ): Promise<boolean> {
   if (!process.env.RESEND_API_KEY?.trim()) return false;
   const row = (await db
-    .prepare("SELECT email, email_alerts FROM users WHERE id = ?")
-    .get(userId)) as { email: string; email_alerts: number } | undefined;
-  if (!row || !row.email_alerts) return false;
+    .prepare(`SELECT email, email_alerts, ${CAN_ENTER_SQL} AS enters FROM users WHERE id = ?`)
+    .get(userId)) as { email: string; email_alerts: number; enters: boolean } | undefined;
+  if (!row || !row.email_alerts || (!row.enters && !evenWithoutAccess)) return false;
   return sendEmail({ ...msg, to: row.email });
 }
 

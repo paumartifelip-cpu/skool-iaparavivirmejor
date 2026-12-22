@@ -170,24 +170,33 @@ function CommentItem({
   );
 }
 
-/** Móvil: la ventana para escribir, con «Enviar» siempre a la vista encima del teclado. */
-function CommentSheet({ postId, parentId, title, onClose, onSent }: { postId: string; parentId?: string; title: string; onClose: () => void; onSent?: () => void }) {
-  // Borrador: si la ventana se cierra sin querer (tocar fuera, el gesto de volver), lo escrito sigue ahí al volver a abrirla
-  const draftKey = `borrador:comentario:${postId}:${parentId ?? ""}`;
-  const [text, setTextState] = useState(() => {
-    try {
-      return localStorage.getItem(draftKey) ?? "";
-    } catch {
-      return "";
-    }
-  });
+/** Borrador: si se cierra sin querer (tocar fuera, «volver», recargar la página), lo escrito sigue ahí al volver. */
+function useDraft(postId: string, parentId?: string) {
+  const key = `borrador:comentario:${postId}:${parentId ?? ""}`;
+  const [text, setTextState] = useState("");
+  // Se lee después de pintar: el servidor no sabe qué hay guardado en este navegador
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved) setTextState((now) => now || saved);
+      } catch {}
+    }, 0);
+    return () => clearTimeout(t);
+  }, [key]);
   const setText = (v: string) => {
     setTextState(v);
     try {
-      if (v.trim()) localStorage.setItem(draftKey, v);
-      else localStorage.removeItem(draftKey);
+      if (v.trim()) localStorage.setItem(key, v);
+      else localStorage.removeItem(key);
     } catch {}
   };
+  return [text, setText] as const;
+}
+
+/** Móvil: la ventana para escribir, con «Enviar» siempre a la vista encima del teclado. */
+function CommentSheet({ postId, parentId, title, onClose, onSent }: { postId: string; parentId?: string; title: string; onClose: () => void; onSent?: () => void }) {
+  const [text, setText] = useDraft(postId, parentId);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   function send() {
@@ -244,7 +253,7 @@ function CommentBox({
   onDone?: () => void;
   autoFocus?: boolean;
 }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useDraft(postId, parentId);
   const [pending, start] = useTransition();
   const ref = useRef<HTMLTextAreaElement>(null);
   function send() {

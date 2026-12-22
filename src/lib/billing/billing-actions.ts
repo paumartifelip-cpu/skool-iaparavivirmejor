@@ -7,7 +7,7 @@ import { clientIp } from "@/lib/auth/client-ip";
 import { hashPassword, passwordProblem } from "@/lib/auth/password";
 import { db } from "@/lib/core/db";
 import { ENV_URL } from "@/lib/core/site-url";
-import { completeCheckout, isActiveStatus, membershipOf } from "@/lib/billing/membership";
+import { completeCheckout, completePendingFor, isActiveStatus, membershipOf } from "@/lib/billing/membership";
 import { planPrices, stripe, stripeReady, StripeError, type Plan } from "@/lib/billing/stripe";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -74,6 +74,8 @@ export async function startCheckout(_prev: CheckoutResult | null, form: FormData
   const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM rate_hits WHERE key = ? AND at >= datetime('now', '-3600 seconds')").get(key)) as { n: number };
   if (n > PER_IP_HOUR) return { error: "Demasiados intentos seguidos desde aquí. Espera un rato y vuelve a probar." };
 
+  // Ya pagó hace un momento y ha vuelto atrás (el aviso de Stripe aún no ha llegado): se termina su alta, sin cobrarle otra vez
+  await completePendingFor(email);
   const existing = (await db.prepare("SELECT id, access, sub_status FROM users WHERE email = ?").get(email)) as
     | { id: string; access: string; sub_status: string | null }
     | undefined;
@@ -103,8 +105,10 @@ export async function renewCheckout(plan: string): Promise<CheckoutResult> {
   const user = await getCurrentUser();
   if (!user) return { error: "Entra primero con tu email y contraseña.", login: true };
   if (!stripeReady()) return { error: "Los pagos todavía no están activados. Escríbele a Pau." };
+  // Antes de abrir otro pago: si el anterior ya está pagado, se le activa ahora; si no, se caduca (que no pague dos veces)
+  await completePendingFor(user.email, true);
   const m = await membershipOf(user.id);
-  if (m.access === "pago" && isActiveStatus(m.status)) return { error: "Tu suscripción ya está activa." };
+  if (isActiveStatus(m.status)) return { error: "Tu suscripción ya está activa. Recarga la página para entrar." };
   try {
     const cs = await createCheckout({ plan: plan === "anual" ? "anual" : "mensual", email: user.email, name: user.name, userId: user.id, customer: m.customer });
     await db

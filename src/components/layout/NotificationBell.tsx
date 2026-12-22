@@ -26,6 +26,7 @@ function ago(sql: string) {
 export default function NotificationBell({ unread }: { unread: number }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [count, setCount] = useState(unread);
   const [prevUnread, setPrevUnread] = useState(unread);
   const ref = useRef<HTMLDivElement>(null);
@@ -48,8 +49,13 @@ export default function NotificationBell({ unread }: { unread: number }) {
   async function toggle() {
     if (open) return setOpen(false);
     setOpen(true);
-    setItems(await openNotifications());
-    setCount(0);
+    setFailed(false);
+    try {
+      setItems(await openNotifications());
+      setCount(0);
+    } catch {
+      setFailed(true);
+    }
   }
 
   return (
@@ -73,7 +79,9 @@ export default function NotificationBell({ unread }: { unread: number }) {
             <span className="sm:hidden">Avisos</span>
           </div>
           <div className="max-h-[420px] overflow-y-auto max-sm:max-h-none max-sm:flex-1 max-sm:overscroll-contain">
-            {items === null ? (
+            {failed ? (
+              <p className="p-6 text-center text-sm text-mute max-sm:text-[16px]">No se han podido cargar. Mira tu conexión y vuelve a abrirlos.</p>
+            ) : items === null ? (
               <p className="p-6 text-center text-sm text-mute">Cargando…</p>
             ) : items.length === 0 ? (
               <p className="p-6 text-center text-sm text-mute max-sm:text-[16px]">Nada nuevo por aquí. Cuando alguien comente o te dé un Paúnto, lo verás aquí.</p>

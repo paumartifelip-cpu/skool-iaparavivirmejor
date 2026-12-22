@@ -62,7 +62,7 @@ export default function VmOverlays({ unlocks, intros }: { unlocks: Unlock[]; int
   }
   // Va directo al <body>: así ninguna animación de la página lo mueve hacia abajo
   return createPortal(
-    <div data-vm-overlay className="fixed inset-0 z-[200] grid h-[100dvh] place-items-center overflow-hidden bg-[#04060c]/95 p-6 max-sm:p-4 text-white backdrop-blur-xl" role="dialog" aria-modal onClickCapture={block}>
+    <div data-vm-overlay className="fixed inset-0 z-[200] grid h-[100dvh] place-items-center overflow-hidden bg-[#04060c]/95 p-6 max-sm:p-4 text-white backdrop-blur-xl max-sm:bg-[#04060c] max-sm:backdrop-blur-none" role="dialog" aria-modal onClickCapture={block}>
       <div key={i} className="cr-rise max-w-[480px] text-center max-sm:w-full">
         {cur.kind === "u" ? (
           <>

@@ -50,19 +50,23 @@ export default function RichTextEditor({
   initial,
   onChange,
   bare,
+  uploadKind = "image",
   placeholder = "Escribe aquí el contenido de la lección… (pega un enlace de YouTube y se convierte en vídeo)",
 }: {
   name?: string;
   initial: string;
   onChange?: (html: string) => void;
   bare?: boolean;
+  /** «public» en la Comunidad: es lo único que pueden subir los alumnos. */
+  uploadKind?: "image" | "public";
   placeholder?: string;
 }) {
   const [more, setMore] = useState(false);
   // En el móvil los botones de formato van plegados debajo: lo primero es escribir
   const [tools, setTools] = useState(false);
   const area = useRef<HTMLDivElement>(null);
-  const hidden = useRef<HTMLInputElement>(null);
+  // Lo que se envía con el formulario. Va en el estado: como valor inicial suelto, React lo devolvía al texto viejo al repintar
+  const [value, setValue] = useState(initial);
   const imgInput = useRef<HTMLInputElement>(null);
 
   // El HTML inicial se pone una sola vez: si lo pasáramos en cada render, el cursor saltaría al guardar.
@@ -73,7 +77,7 @@ export default function RichTextEditor({
 
   const sync = () => {
     const html = area.current?.innerHTML ?? "";
-    if (hidden.current) hidden.current.value = html;
+    if (name) setValue(html);
     onChange?.(html);
   };
   const exec = (cmd: string, value?: string) => {
@@ -94,7 +98,7 @@ export default function RichTextEditor({
   async function insertImages(files: File[]) {
     for (const f of files.filter((f) => f.type.startsWith("image/"))) {
       try {
-        exec("insertImage", await uploadFile(f, "image"));
+        exec("insertImage", await uploadFile(f, uploadKind));
       } catch (err) {
         alert((err as Error).message);
       }
@@ -211,7 +215,7 @@ export default function RichTextEditor({
           e.target.value = "";
         }}
       />
-      {name && <input ref={hidden} type="hidden" name={name} defaultValue={initial} />}
+      {name && <input type="hidden" name={name} value={value} readOnly />}
       <div
         ref={area}
         contentEditable

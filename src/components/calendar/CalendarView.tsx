@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { sounds } from "@/lib/core/fx";
 import Modal from "@/components/ui/Modal";
 import type { EventRow } from "@/lib/community/social";
-import type { ClassPreview } from "@/lib/community/next-class";
+import { firstWeek, weeklyStart, type ClassPreview } from "@/lib/community/next-class";
 import EventForm from "./EventForm";
 import MondayClassButton from "./MondayClassButton";
 import Cover from "@/components/ui/Cover";
@@ -22,20 +22,15 @@ const hm = (d: Date) => d.toLocaleTimeString("es-ES", { hour: "2-digit", minute:
 /** Todas las apariciones de los eventos entre `from` y `to` (las semanales se repiten). */
 function occurrences(events: EventRow[], from: Date, to: Date): Occ[] {
   const out: Occ[] = [];
-  const WEEK = 7 * 864e5;
   for (const ev of events) {
     const first = new Date(ev.starts_at);
     const dur = ev.duration_min * 60e3;
     if (ev.recurrence === "weekly") {
-      let t = first.getTime();
-      // Una semana antes de lo justo: con el cambio de hora la clase de hoy puede ir una hora más tarde
-      // (si no, en invierno la clase en directo desaparecía justo al empezar).
-      if (t < from.getTime() - dur) t += (Math.ceil((from.getTime() - dur - t) / WEEK) - 1) * WEEK;
-      for (; t < to.getTime(); t += WEEK) {
-        // Respetamos la hora local aunque cambie el horario de verano.
-        const s = new Date(t);
-        s.setHours(first.getHours(), first.getMinutes(), 0, 0);
-        if (s.getTime() + dur < from.getTime() || s >= to) continue;
+      // Siempre a la misma hora de España, aunque aquí o allí cambie el horario de verano
+      for (let k = firstWeek(first.getTime(), dur, from.getTime()); ; k++) {
+        const s = new Date(weeklyStart(first.getTime(), k));
+        if (Number.isNaN(s.getTime()) || s >= to) break;
+        if (s.getTime() + dur < from.getTime()) continue;
         out.push({ ev, start: s, end: new Date(s.getTime() + dur) });
       }
     } else if (first.getTime() + dur >= from.getTime() && first < to) {
@@ -45,34 +40,55 @@ function occurrences(events: EventRow[], from: Date, to: Date): Occ[] {
   return out.sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
+/** «20261221T190000» en hora de España. */
+const spain = (d: Date) => new Date(d.getTime() + madridOffset(d)).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z/, "");
+function madridOffset(d: Date) {
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Madrid", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(d);
+  const n = (k: string) => Number(p.find((x) => x.type === k)?.value);
+  return Date.UTC(n("year"), n("month") - 1, n("day"), n("hour"), n("minute")) - Math.floor(d.getTime() / 6e4) * 6e4;
+}
+const MADRID = [
+  "BEGIN:VTIMEZONE", "TZID:Europe/Madrid",
+  "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT",
+  "BEGIN:STANDARD", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD",
+  "END:VTIMEZONE",
+];
+
 function gcalUrl(o: Occ, text: string) {
+  const weekly = o.ev.recurrence === "weekly";
   const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const q = new URLSearchParams({
     action: "TEMPLATE",
     text: o.ev.title,
-    dates: `${f(o.start)}/${f(o.end)}`,
+    // Las semanales, en hora de España: si no, tras el cambio de hora se quedaban una hora movidas
+    dates: weekly ? `${spain(o.start)}/${spain(o.end)}` : `${f(o.start)}/${f(o.end)}`,
     details: [text, o.ev.link].filter(Boolean).join("\n\n"),
   });
-  if (o.ev.recurrence === "weekly") q.set("recur", "RRULE:FREQ=WEEKLY");
+  if (weekly) {
+    q.set("recur", "RRULE:FREQ=WEEKLY");
+    q.set("ctz", "Europe/Madrid");
+  }
   return `https://calendar.google.com/calendar/render?${q}`;
 }
 
 function downloadIcs(o: Occ, text: string) {
+  const weekly = o.ev.recurrence === "weekly";
   const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const esc = (s: string) => s.replace(/[\\,;]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//IA para Vivir Mejor//ES",
+    ...(weekly ? MADRID : []),
     "BEGIN:VEVENT",
     `UID:${o.ev.id}@iaparavivirmejor`,
     `DTSTAMP:${f(new Date())}`,
-    `DTSTART:${f(o.start)}`,
-    `DTEND:${f(o.end)}`,
+    weekly ? `DTSTART;TZID=Europe/Madrid:${spain(o.start)}` : `DTSTART:${f(o.start)}`,
+    weekly ? `DTEND;TZID=Europe/Madrid:${spain(o.end)}` : `DTEND:${f(o.end)}`,
     `SUMMARY:${esc(o.ev.title)}`,
     `DESCRIPTION:${esc([text, o.ev.link].filter(Boolean).join("\n\n"))}`,
     o.ev.link ? `URL:${o.ev.link}` : "",
-    o.ev.recurrence === "weekly" ? "RRULE:FREQ=WEEKLY" : "",
+    weekly ? "RRULE:FREQ=WEEKLY" : "",
     "END:VEVENT",
     "END:VCALENDAR",
   ].filter(Boolean);

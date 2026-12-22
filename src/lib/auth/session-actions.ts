@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { closeSession, getCurrentUser, renewSession, requireUser, revokeOtherSessions } from "@/lib/auth/auth";
 import { audit } from "@/lib/auth/audit";
 import { db } from "@/lib/core/db";
@@ -25,9 +26,12 @@ async function closeOtherDevicesImpl() {
 }
 
 async function setEmailAlertsImpl(on: boolean) {
-  const user = await requireUser();
+  // Sin requireUser: quien ya no tiene acceso también tiene que poder dejar de recibir correos
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
   await db.prepare("UPDATE users SET email_alerts = ? WHERE id = ?").run(on ? 1 : 0, user.id);
   revalidatePath("/perfil");
+  revalidatePath("/suscripcion");
 }
 
 export async function closeDevice(...args: Parameters<typeof closeDeviceImpl>) {

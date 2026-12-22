@@ -60,7 +60,7 @@ export default function Modal({
   return createPortal(
     <div
       ref={back}
-      className={`group/modal fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 p-4 pt-[8vh] backdrop-blur-sm max-sm:bottom-auto max-sm:top-[var(--arriba,0px)] max-sm:h-[var(--alto,100dvh)] max-sm:items-end max-sm:overflow-hidden max-sm:bg-black/45 max-sm:p-0 max-sm:pt-3 ${pantalla ? "max-sm:!bg-white max-sm:!pt-0" : ""}`}
+      className={`group/modal fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 p-4 pt-[8vh] backdrop-blur-sm max-sm:backdrop-blur-none max-sm:bottom-auto max-sm:top-[var(--arriba,0px)] max-sm:h-[var(--alto,100dvh)] max-sm:items-end max-sm:overflow-hidden max-sm:bg-black/45 max-sm:p-0 max-sm:pt-3 ${pantalla ? "max-sm:!bg-white max-sm:!pt-0" : ""}`}
       onMouseDown={() => !fresh() && onClose()}
       onClickCapture={block}
     >

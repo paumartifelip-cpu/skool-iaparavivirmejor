@@ -20,7 +20,7 @@ export default function InviteForm({ code, community, trialDays = 0 }: { code: s
   const [error, action, pending] = useActionState(async (prev: string | null, f: FormData) => {
     if (!name.trim()) return "Escribe tu nombre.";
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim().replace(/\s+/g, ""))) return "Revisa tu email: le falta algo (por ejemplo, la @ o el «.com»).";
-    if (password.length < 8) return `La contraseña necesita al menos 8 letras o números (ahora tiene ${password.length}).`;
+    if (password.trim().length < 8) return `La contraseña necesita al menos 8 letras o números (ahora tiene ${password.trim().length}).`;
     if (check.stop()) return null;
     f.set("email", email.trim().replace(/\s+/g, ""));
     return joinWithInvite(prev, f);

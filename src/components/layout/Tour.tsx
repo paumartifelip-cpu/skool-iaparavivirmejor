@@ -496,7 +496,7 @@ function TourOld({
     setStepState(s);
     setAt(0);
     setMissing([]);
-    startSave(() => saveTourStep(s));
+    startSave(() => saveTourStep(s).catch(() => {}));
   }
 
   const tab = step >= 1 && step <= n ? tabs[step - 1] : null;
@@ -606,7 +606,7 @@ function TourOld({
     sounds.done();
     setClosed(true);
     startSave(async () => {
-      await saveTourStep(99);
+      await saveTourStep(99).catch(() => {});
       router.push(go);
       router.refresh();
     });

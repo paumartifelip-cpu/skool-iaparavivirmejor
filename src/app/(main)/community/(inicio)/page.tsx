@@ -5,21 +5,24 @@ import PostComposer from "@/components/community/PostComposer";
 import { requireUser } from "@/lib/auth/auth";
 import { communityStats, lastCommenters, listCategories, listEvents, listPosts } from "@/lib/community/social";
 import { cached } from "@/lib/core/memo";
-import { nextEvent } from "@/lib/home/home-data";
+import { cookies } from "next/headers";
+import { nextEvent, validTimeZone } from "@/lib/community/next-class";
 import MobileHead, { DeskHead } from "@/components/ui/MobileHead";
 
 const TZ = "Europe/Madrid";
-const dayKey = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone: TZ });
 
 /** Móvil: la próxima clase en directo, dicha fácil («Mañana hay clase», «Lunes · 18:00»). Solo si es en las próximas 2 semanas. */
-function classNotice(ev: { title: string; start: number; end: number } | null, now: number) {
+function classNotice(ev: { title: string; start: number; end: number } | null, now: number, tz: string | null) {
+  // En la hora del alumno (la guarda su navegador); si aún no se sabe, la de España, y se dice
+  const zone = tz ?? TZ;
+  const dayKey = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone: zone });
   if (!ev || ev.start - now > 14 * 864e5) return null;
   const live = now >= ev.start;
   const day = dayKey(ev.start);
   const title = live ? "La clase ya ha empezado" : day === dayKey(now) ? "Hoy hay clase" : day === dayKey(now + 864e5) ? "Mañana hay clase" : "Próxima clase";
-  const wd = new Date(ev.start).toLocaleDateString("es-ES", { weekday: "long", timeZone: TZ });
-  const hour = new Date(ev.start).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
-  return { title, when: live ? "En directo ahora" : `${wd.charAt(0).toUpperCase()}${wd.slice(1)} · ${hour}`, live };
+  const wd = new Date(ev.start).toLocaleDateString("es-ES", { weekday: "long", timeZone: zone });
+  const hour = new Date(ev.start).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: zone });
+  return { title, when: live ? "En directo ahora" : `${wd.charAt(0).toUpperCase()}${wd.slice(1)} · ${hour}${tz ? "" : " (España)"}`, live };
 }
 
 /** Móvil: las primeras publicaciones y, el resto, detrás de un botón. */
@@ -42,7 +45,7 @@ export default async function CommunityPage({ searchParams }: PageProps<"/commun
   ]);
   // eslint-disable-next-line react-hooks/purity -- la hora de ahora, en el servidor, para decir si la clase es hoy o mañana
   const now = Date.now();
-  const notice = classNotice(nextEvent(evs, now), now);
+  const notice = classNotice(nextEvent(evs, now), now, validTimeZone((await cookies()).get("tz")?.value));
   const commenters = await lastCommenters(posts.map((x) => x.id));
 
   const href = (n: number) => (n > 1 ? `/community?p=${n}` : "/community");

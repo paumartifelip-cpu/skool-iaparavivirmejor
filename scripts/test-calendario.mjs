@@ -14,7 +14,7 @@ const jueves = Date.parse("2026-12-17T15:00:00Z");
 let p = nextClassPreview([lunes], "Europe/Madrid", jueves);
 check(p?.day === "Lunes, 21 de diciembre" && p?.time === "19:00" && !p.live, `Madrid en invierno: ${p?.day} ${p?.time}`);
 p = nextClassPreview([lunes], "America/Mexico_City", jueves);
-check(p?.day === "Lunes, 21 de diciembre" && p?.time === "11:00", `México: ${p?.day} ${p?.time}`);
+check(p?.day === "Lunes, 21 de diciembre" && p?.time === "12:00", `México (19:00 de España): ${p?.day} ${p?.time}`);
 
 // Durante la clase (y 15 minutos antes) sale «En directo».
 p = nextClassPreview([lunes], "Europe/Madrid", Date.parse("2026-12-21T18:20:00Z"));
@@ -29,11 +29,12 @@ p = nextClassPreview([pasada, lunes, pronto], "Europe/Madrid", jueves);
 check(p?.title === "Taller" && p.time === "10:00", `la más cercana: ${p?.title} ${p?.time}`);
 check(nextClassPreview([pasada], "Europe/Madrid", jueves) === null, "sin clases futuras → nada");
 
-// Igual que el navegador: comparamos con las cuentas de CalendarView en la zona del sistema.
+// Una clase semanal es siempre a la misma hora de España; en cada país, la que toque.
 for (const tz of ["Europe/Madrid", "America/Bogota", "Atlantic/Canary", "America/Argentina/Buenos_Aires"]) {
   const r = nextClassPreview([lunes], tz, Date.parse("2027-03-30T08:00:00Z"));
-  const f = new Intl.DateTimeFormat("es-ES", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(Date.parse(lunes.starts_at));
-  check(r?.time === f, `${tz}: misma hora que al crearla (${f}) tras el cambio de hora`);
+  // Lunes 5 de abril de 2027 a las 19:00 de España (17:00 UTC), en la hora de cada país
+  const f = new Intl.DateTimeFormat("es-ES", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(Date.parse("2027-04-05T17:00:00Z"));
+  check(r?.time === f, `${tz}: a las 19:00 de España (${f}) tras el cambio de hora`);
 }
 
 // Inicio y Comunidad: el aviso de la clase sigue ahí mientras dura (también en invierno).

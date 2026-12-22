@@ -10,6 +10,7 @@ import { freshCode, INVITE_KINDS, inviteCode, inviteValid, setInviteCode, TRIAL_
 import { hashPassword, passwordProblem } from "@/lib/auth/password";
 import { db, newId } from "@/lib/core/db";
 import { guard, UserError } from "@/lib/core/errors";
+import { stillCharged } from "@/lib/billing/membership";
 import { canEmail, sendInviteEmail, sendWelcomeEmail } from "@/lib/core/email";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -27,7 +28,7 @@ export async function joinWithInvite(_prev: string | null, form: FormData): Prom
   if (String(form.get("web") ?? "")) return "No se ha podido crear la cuenta.";
   const name = String(form.get("name") ?? "").trim().slice(0, 80);
   const email = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 200);
-  const password = String(form.get("password") ?? "");
+  const password = String(form.get("password") ?? "").trim();
   if (!name) return "Escribe tu nombre.";
   if (!EMAIL.test(email)) return "Ese email no parece correcto. Revísalo.";
   const weak = passwordProblem(password, email);
@@ -39,8 +40,11 @@ export async function joinWithInvite(_prev: string | null, form: FormData): Prom
   const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM rate_hits WHERE key = ? AND at >= datetime('now', '-3600 seconds')").get(key)) as { n: number };
   if (n > PER_IP_HOUR) return "Se han creado varias cuentas seguidas desde aquí. Espera un rato y vuelve a probar.";
 
-  if (await db.prepare("SELECT 1 FROM users WHERE email = ?").get(email))
-    return "Ya tienes una cuenta con ese email. Entra con tu contraseña (si no la recuerdas, escríbele a Pau).";
+  const had = (await db.prepare("SELECT access FROM users WHERE email = ?").get(email)) as { access: string } | undefined;
+  if (had)
+    return kind === "libre" && had.access === "pago"
+      ? "Ya tienes una cuenta con ese email. Entra con tu contraseña y después vuelve a tocar este mismo enlace: tu cuenta pasará a ser gratis."
+      : "Ya tienes una cuenta con ese email. Entra con tu contraseña (si no la recuerdas, toca «¿Has olvidado tu contraseña?»).";
   const id = newId();
   try {
     if (days)
@@ -58,6 +62,21 @@ export async function joinWithInvite(_prev: string | null, form: FormData): Prom
   await createSession(id);
   // Correo de bienvenida (Pau, 17-12-2026). Si falla no pasa nada: la cuenta ya está creada.
   await sendWelcomeEmail(email, name, days).catch(() => false);
+  revalidatePath("/members");
+  redirect("/inicio");
+}
+
+/**
+ * Quien ya tenía cuenta de prueba (o se dio de baja) y recibe después el enlace gratis para siempre: su cuenta pasa a ser
+ * de acceso libre. Antes el enlace no le decía nada y la escuela le pedía pagar.
+ */
+export async function claimFreeInvite(_prev: string | null, form: FormData): Promise<string | null> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if ((await inviteValid(String(form.get("code") ?? ""))) !== "libre") return "Este enlace ya no vale. Pídele a Pau el nuevo.";
+  if (await stillCharged(user.id)) return "Ahora mismo pagas una suscripción. Cancélala primero en «Mi suscripción» y vuelve a tocar este enlace.";
+  await db.prepare("UPDATE users SET access = 'libre' WHERE id = ? AND access = 'pago'").run(user.id);
+  await audit(user.id, "acceso-libre-con-enlace");
   revalidatePath("/members");
   redirect("/inicio");
 }

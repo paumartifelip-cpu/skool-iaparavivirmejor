@@ -2,7 +2,7 @@ import "server-only";
 import { audit } from "@/lib/auth/audit";
 import { db, newId, tx } from "@/lib/core/db";
 import { sendWelcomeEmail } from "@/lib/core/email";
-import { planOfPrice, stripe, type Plan } from "@/lib/billing/stripe";
+import { planOfPrice, planPrices, stripe, type Plan } from "@/lib/billing/stripe";
 
 /**
  * La membresía de cada alumno según Stripe. La verdad siempre la tiene Stripe: cada aviso vuelve a leer la
@@ -37,6 +37,18 @@ type StripeCheckout = {
 const idOf = (x: string | { id: string } | null | undefined) => (typeof x === "string" ? x : (x?.id ?? null));
 const iso = (sec?: number) => (sec ? new Date(sec * 1000).toISOString().slice(0, 19).replace("T", " ") : null);
 
+/**
+ * ¿Es una suscripción de la escuela? En la misma cuenta de Stripe se venden otras cosas (Rumbo) y Stripe manda aquí los
+ * avisos de todas: sin esto, quien comprara otra cosa entraría en la escuela, o al cancelarla perdería su acceso.
+ * Es nuestra si lleva la marca de la web o uno de nuestros dos precios. Si Stripe no contesta, falla y se reintenta.
+ */
+async function isSchoolSub(sub: StripeSub | null | undefined): Promise<boolean> {
+  if (!sub) return false;
+  if (sub.metadata?.app) return sub.metadata.app === "escuela";
+  const ours = new Set((await planPrices()).map((p) => p.id));
+  return sub.items?.data?.some((i) => ours.has(i.price.id)) ?? false;
+}
+
 /** Guarda el estado de una suscripción en la cuenta del alumno (buscado por cliente de Stripe o por la marca de la web). */
 export async function applySubscription(sub: StripeSub, userIdHint?: string | null): Promise<string | null> {
   const customer = idOf(sub.customer);
@@ -44,6 +56,8 @@ export async function applySubscription(sub: StripeSub, userIdHint?: string | nu
   const row = ((byMeta && (await db.prepare("SELECT id, sub_id FROM users WHERE id = ?").get(byMeta))) ||
     (customer && (await db.prepare("SELECT id, sub_id FROM users WHERE stripe_customer = ?").get(customer)))) as { id: string; sub_id: string | null } | undefined;
   if (!row) return null;
+  // La que ya tiene apuntada es de la escuela seguro; otra, solo si lo es de verdad
+  if (row.sub_id !== sub.id && !(await isSchoolSub(sub))) return null;
   // Si el alumno tiene otra suscripción activa más nueva, una vieja que se cancela no le quita el acceso
   if (row.sub_id && row.sub_id !== sub.id && !isActiveStatus(sub.status)) {
     const cur = (await db.prepare("SELECT sub_status FROM users WHERE id = ?").get(row.id)) as { sub_status: string | null };
@@ -76,6 +90,12 @@ export async function refreshSubscription(subId: string, userIdHint?: string | n
 export async function completeCheckout(sessionId: string): Promise<{ userId: string; created: boolean } | null> {
   const cs = await stripe<StripeCheckout>("GET", `/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, { expand: ["subscription"] });
   if (cs.mode !== "subscription" || cs.status !== "complete" || (cs.payment_status !== "paid" && cs.payment_status !== "no_payment_required")) return null;
+
+  // Un pago que no se empezó en la web de la escuela solo cuenta si es de la escuela
+  if (!(await db.prepare("SELECT 1 FROM stripe_checkouts WHERE session_id = ?").get(cs.id))) {
+    const sub = typeof cs.subscription === "string" ? await stripe<StripeSub>("GET", `/v1/subscriptions/${encodeURIComponent(cs.subscription)}`) : cs.subscription;
+    if (!(await isSchoolSub(sub))) return null;
+  }
 
   const userId = await tx(async () => {
     const pending = (await db.prepare("SELECT * FROM stripe_checkouts WHERE session_id = ?").get(cs.id)) as
@@ -131,23 +151,31 @@ export async function completeCheckout(sessionId: string): Promise<{ userId: str
 /**
  * Para la entrada: alguien que acaba de pagar y entra antes de que llegue el aviso de Stripe (o si el aviso
  * nunca llega, por ejemplo tras cambiar de dominio). Si ese email tiene un pago reciente sin terminar, se le
- * pregunta a Stripe y, si está pagado, se crea la cuenta en ese momento. Devuelve si ha creado alguna.
+ * pregunta a Stripe y, si está pagado, se termina en ese momento (cuenta nueva o renovación). Devuelve si había alguno pagado.
+ * `expire`: los que siguen sin pagar se caducan en Stripe, para que nadie pague dos veces con dos pestañas abiertas.
  */
-export async function completePendingFor(email: string): Promise<boolean> {
+export async function completePendingFor(email: string, expire = false): Promise<boolean> {
   const rows = (await db
     .prepare(
-      "SELECT session_id FROM stripe_checkouts WHERE email = ? AND user_id IS NULL AND password_hash IS NOT NULL AND created_at >= datetime('now', '-7 days') ORDER BY created_at DESC LIMIT 3",
+      "SELECT session_id FROM stripe_checkouts WHERE email = ? AND user_id IS NULL AND created_at >= datetime('now', '-7 days') ORDER BY created_at DESC LIMIT 3",
     )
     .all(email)) as { session_id: string }[];
   let done = false;
   for (const r of rows) {
     try {
       if (await completeCheckout(r.session_id)) done = true;
+      else if (expire) await stripe("POST", `/v1/checkout/sessions/${encodeURIComponent(r.session_id)}/expire`).catch(() => {});
     } catch (e) {
       console.error("[stripe] completar al entrar", (e as Error).message);
     }
   }
   return done;
+}
+
+/** ¿Se le va a volver a cobrar? (suscripción activa y sin cancelar) */
+export async function stillCharged(userId: string): Promise<boolean> {
+  const r = (await db.prepare("SELECT sub_status, sub_cancel FROM users WHERE id = ?").get(userId)) as { sub_status: string | null; sub_cancel: number } | undefined;
+  return !!r && isActiveStatus(r.sub_status) && !r.sub_cancel;
 }
 
 export type Membership = {

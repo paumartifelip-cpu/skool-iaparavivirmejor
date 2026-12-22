@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
 import { scheduleMondayClass } from "@/lib/core/client-actions";
 import Bola from "@/components/ui/Bola";
+import { onForm } from "@/lib/core/on-form";
 
 const madrid = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString("es-ES", { timeZone: "Europe/Madrid", ...o });
 
@@ -56,7 +57,7 @@ export default function MondayClassButton({ startsAt, currentLink }: { startsAt:
             </div>
           ) : (
             <form
-              action={submit}
+              onSubmit={onForm(submit)}
               className="space-y-4"
             >
               <div className="rounded-2xl bg-[#0a84ff]/10 px-4 py-3 text-[15px]">
