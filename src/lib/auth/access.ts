@@ -31,15 +31,19 @@ export async function daysIn(userId: string): Promise<number> {
   return Math.max(0, Math.floor((Date.now() - t) / 864e5));
 }
 
-/** ¿Ha terminado todas las lecciones publicadas de este curso? */
+/**
+ * ¿Ha terminado todas las lecciones publicadas de este curso? También cuenta si ya lo terminó en su día (tiene su
+ * certificado): si después se añade una lección nueva, no se le vuelve a cerrar el curso que venía detrás.
+ */
 export async function courseFinished(userId: string, courseId: string): Promise<boolean> {
   const r = await db
       .prepare(
         `SELECT (SELECT COUNT(*) FROM lessons WHERE course_id = ? AND published = 1) AS total,
-         (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id WHERE l.course_id = ? AND l.published = 1 AND p.user_id = ?) AS done`
+         (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id WHERE l.course_id = ? AND l.published = 1 AND p.user_id = ?) AS done,
+         EXISTS (SELECT 1 FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = ? AND k.course_id = ? AND u.earned_at IS NOT NULL) AS earned`
       )
-      .get(courseId, courseId, userId) as { total: number; done: number };
-  return r.total > 0 && r.done >= r.total;
+      .get(courseId, courseId, userId, userId, courseId) as { total: number; done: number; earned: boolean };
+  return r.earned || (r.total > 0 && r.done >= r.total);
 }
 
 /** ¿Está cerrado este curso para este usuario? Privado, por nivel, por tiempo, tras otro curso o por estreno. Los administradores lo ven todo. */

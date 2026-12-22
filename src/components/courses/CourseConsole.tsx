@@ -34,9 +34,10 @@ export default function CourseConsole({
   toolbar: React.ReactNode;
 }) {
   const [filter, setFilter] = useState<Filter>("todos");
-  // Al entrar: el curso que tienes a medias (o el primero que puedes empezar)
+  // Al entrar: de los que tienes a medias, el último en el que hiciste algo (o el primero que puedes empezar).
+  // Una lección copiada en dos cursos cuenta en los dos a la vez: gana el que llevas más avanzado.
   const start = useMemo(
-    () => courses.find((c) => !c.locked && stateOf(c) === "curso") ?? courses.find((c) => !c.locked && stateOf(c) === "nuevo") ?? courses[0],
+    () => courses.filter((c) => !c.locked && stateOf(c) === "curso").sort((a, b) => (b.last_at ?? "").localeCompare(a.last_at ?? "") || pctOf(b) - pctOf(a))[0] ?? courses.find((c) => !c.locked && stateOf(c) === "nuevo") ?? courses[0],
     [courses],
   );
   const [focusId, setFocusId] = useState<string | null>(null);

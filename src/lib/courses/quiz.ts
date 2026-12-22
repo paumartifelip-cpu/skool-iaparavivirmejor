@@ -43,6 +43,13 @@ export async function getTry(userId: string, lessonId: string): Promise<Try | un
   return r && { answers: JSON.parse(r.answers || "{}"), failed_at: r.failed_at };
 }
 
+/** Lo que ya había contestado en este intento (recargó a media prueba o vuelve otro día): qué preguntas y si las acertó. */
+export async function quizResume(userId: string, lessonId: string): Promise<Record<string, boolean>> {
+  const [t, quiz] = await Promise.all([getTry(userId, lessonId), getQuiz(lessonId)]);
+  if (!t || waitLeft(t) > 0) return {};
+  return Object.fromEntries(quiz.filter((q) => q.id in t.answers).map((q) => [q.id, t.answers[q.id] === q.correct]));
+}
+
 /** Cuánto le falta para poder repetir el test (0 si ya puede). */
 export async function quizWait(userId: string, lessonId: string) {
   return waitLeft(await getTry(userId, lessonId));

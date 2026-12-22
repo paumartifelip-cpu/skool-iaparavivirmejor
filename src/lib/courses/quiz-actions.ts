@@ -77,7 +77,15 @@ async function submitQuizImpl(lessonId: string) {
   let out = { score: 0, total: quiz.length, passed: false, perfect: false, gained: 0 };
   await tx(async () => {
     const t = await getTry(user.id, lessonId);
-    if (!t || !Object.keys(t.answers).length) throw new UserError("Empieza el test otra vez: no hay respuestas guardadas.");
+    if (!t || !Object.keys(t.answers).length) {
+      // Ya se corrigió, pero la nota no llegó al alumno (se cortó la conexión a la vuelta) y lo reintenta
+      const r = await db.prepare("SELECT best_score, total FROM quiz_results WHERE user_id = ? AND lesson_id = ?").get(user.id, lessonId) as
+        | { best_score: number; total: number }
+        | undefined;
+      const passed = !!r && !t?.failed_at && r.best_score / r.total >= QUIZ_PASS - 1e-9;
+      if (r && passed) return void (out = { score: r.best_score, total: r.total, passed, perfect: r.best_score === r.total, gained: 0 });
+      throw new UserError(waitLeft(t) > 0 ? "Este intento ya se ha corregido y no llegaste. Recarga la página para ver cuándo puedes repetirlo." : "Empieza el test otra vez: no hay respuestas guardadas.");
+    }
     const score = quiz.filter((q) => t.answers[q.id] === q.correct).length;
     const total = quiz.length;
     const passed = score / total >= QUIZ_PASS - 1e-9;

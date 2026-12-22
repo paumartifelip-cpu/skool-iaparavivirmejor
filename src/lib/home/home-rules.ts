@@ -54,6 +54,8 @@ export type HomeGame = {
 
 export type HomeFacts = {
   now: number;
+  /** Su zona horaria (si se sabe): «hoy hay clase» es según su día, como en el Calendario */
+  tz?: string | null;
   mode: "aventura" | "master";
   admin: boolean;
   name: string;
@@ -111,8 +113,8 @@ const COLOR = { rojo: "#e5342b", naranja: "#e8590c", azul: "#0a72ef", verde: "#0
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const at = (s: string) => Date.parse(s.replace(" ", "T") + (s.endsWith("Z") ? "" : "Z"));
-/** Día del calendario en España, para decir «hoy» o «mañana» sin equivocarse por la hora. */
-const dayOf = (t: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(t);
+/** Día del calendario del alumno (o el de España si no se sabe), para decir «hoy» o «mañana» sin equivocarse por la hora. */
+const dayIn = (tz: string | null | undefined) => (t: number) => new Intl.DateTimeFormat("en-CA", { timeZone: tz || "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(t);
 const lower = (s: string) => s.charAt(0).toLocaleLowerCase("es") + s.slice(1);
 /** Un título, sin pasarse de largo. */
 const short = (s: string, max = 70) => (s.length > max ? s.slice(0, max).replace(/[\uD800-\uDBFF]$/, "").replace(/[\s,.:;–—-]+\S*$/, "") + "…" : s);
@@ -268,6 +270,7 @@ export function buildHome(f: HomeFacts): Home {
   const add = (x: HomeSignal) => s.push(x);
 
   if (f.event) {
+    const dayOf = dayIn(f.tz);
     const mins = Math.round((f.event.start - f.now) / 6e4);
     const live = f.now >= f.event.start;
     const sameDay = dayOf(f.event.start) === dayOf(f.now);

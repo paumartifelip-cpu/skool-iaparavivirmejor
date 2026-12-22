@@ -2,6 +2,7 @@
 
 import { EARN } from "@/lib/rewards/earn-rules";
 import Coin from "@/components/rewards/coins/Coin";
+import Link from "next/link";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import { toggleLessonComplete } from "@/lib/core/client-actions";
 import { type UnlockResult } from "@/lib/courses/actions";
@@ -23,7 +24,10 @@ export default function CompleteButton({
   lessonId,
   done,
   celebration,
+  study = false,
 }: {
+  /** Modo Master: solo estudio, sin monedas ni cromos. */
+  study?: boolean;
   lessonId: string;
   done: boolean;
   celebration?: { rain: string[]; shout?: string } | null;
@@ -33,6 +37,7 @@ export default function CompleteButton({
   const [floats, setFloats] = useState<number[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [certificate, setCertificate] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const btn = useRef<HTMLButtonElement>(null);
   return (
@@ -47,16 +52,22 @@ export default function CompleteButton({
             setOptimistic(!optimistic);
             if (!optimistic) {
               const id = Date.now();
-              setFloats((f) => [...f, id]);
-              setTimeout(() => setFloats((f) => f.filter((x) => x !== id)), 1500);
+              if (!study) {
+                setFloats((f) => [...f, id]);
+                setTimeout(() => setFloats((f) => f.filter((x) => x !== id)), 1500);
+              }
               if (btn.current) burst(btn.current, { colors: ["#34c759", "#30d158", "#0071e3", "#ffd60a"], count: 16, spread: 60 });
               sounds.done();
               haptic(15);
-              celebrate(celebration);
+              if (!study) celebrate(celebration);
             }
             try {
               // Decimos lo que quiere (marcar o desmarcar): si otra pestaña ya lo hizo, no se deshace
               const result = await toggleLessonComplete(lessonId, !optimistic);
+              if (study) {
+                if (result.unlock) setCertificate(result.unlock.unlockedId);
+                return;
+              }
               if (result.golden) celebrateGolden(result.golden, setNote);
               if (result.unlock) setUnlocked(result.unlock);
               else if (result.reward) {
@@ -90,6 +101,11 @@ export default function CompleteButton({
           </>
         )}
       </button>
+      {certificate && (
+        <Link href={`/certificado/${certificate}`} className="toast-in fixed bottom-24 left-1/2 z-50 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-[16px] font-semibold text-white shadow-lg md:bottom-6">
+          Curso terminado · Ver mi certificado
+        </Link>
+      )}
       {(error || note) && (
         <p
           role="status"

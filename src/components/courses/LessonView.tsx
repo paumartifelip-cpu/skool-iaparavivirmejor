@@ -19,7 +19,10 @@ export default function LessonView({
   kicker,
   prevHref,
   nextHref,
+  study = false,
 }: {
+  /** Modo Master: sin monedas ni cromos al completar. */
+  study?: boolean;
   /** Enlaces a la anterior/siguiente si no son del mismo curso (asignaturas del máster). */
   prevHref?: string;
   nextHref?: string;
@@ -75,7 +78,7 @@ export default function LessonView({
               Haz el test
             </a>
           ) : (
-            <CompleteButton lessonId={lesson.id} done={done} celebration={celebration} />
+            <CompleteButton lessonId={lesson.id} done={done} celebration={celebration} study={study} />
           )}
         </div>
       </div>

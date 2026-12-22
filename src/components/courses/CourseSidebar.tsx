@@ -56,7 +56,7 @@ function SidebarInner({ course, modules: initial, completed, currentLessonId, pc
   const done = new Set(completed);
   const total = modules.reduce((n, m) => n + m.lessons.length, 0);
   const order = new Map(modules.flatMap((m) => m.lessons).map((l, i) => [l.id, i]));
-  const isClosed = (id: string) => lockedFrom !== null && (order.get(id) ?? 0) >= lockedFrom;
+  const isClosed = (id: string) => lockedFrom !== null && !completed.includes(id) && (order.get(id) ?? 0) >= lockedFrom;
   const numOf = (id: string) => (order.get(id) ?? 0) + 1;
   const doneHere = modules.reduce((n, m) => n + m.lessons.filter((l) => done.has(l.id)).length, 0);
   const sensors = useSensors(

@@ -43,6 +43,8 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
   const vid = useRef<HTMLVideoElement>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const marked = useRef(lesson.done);
+  /** Si falla al guardar «visto», hasta cuándo no se vuelve a intentar */
+  const retryAt = useRef(0);
 
   const controllable = video?.type === "youtube" || video?.type === "file";
   /** Episodio sin vídeo: se lee. Barras sólidas, progreso de lectura y «visto» al llegar al final. */
@@ -87,15 +89,16 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
 
   const markDone = useCallback(async () => {
     // Con test: el episodio se completa aprobando el test, no al acabar el vídeo
-    if (marked.current || quiz) return;
+    if (marked.current || quiz || Date.now() < retryAt.current) return;
     marked.current = true;
-    setDone(true);
-    setToast(`+${EARN.lesson} monedas · Episodio visto`);
-    setTimeout(() => setToast(null), 3500);
-    sounds.done();
-    haptic(15);
     try {
       const r = await toggleLessonComplete(lesson.id, true); // solo completa: si ya estaba hecha en otro sitio, no la desmarca
+      // Se celebra cuando ya está guardado (sin conexión, antes se celebraba sin parar y no se guardaba nada)
+      setDone(true);
+      setToast(`+${EARN.lesson} monedas · Episodio visto`);
+      setTimeout(() => setToast(null), 3500);
+      sounds.done();
+      haptic(15);
       // Huevo de pascua: episodio dorado.
       if (r.golden) {
         sounds.coins();
@@ -112,7 +115,9 @@ export default function CinemaPlayer({ courseId, courseTitle, lesson, video, nex
       }
     } catch {
       marked.current = false;
-      setDone(false);
+      retryAt.current = Date.now() + 15_000;
+      setToast("No se ha podido guardar. Lo intento otra vez en unos segundos.");
+      setTimeout(() => setToast(null), 5000);
     }
   }, [lesson.id, quiz]);
 

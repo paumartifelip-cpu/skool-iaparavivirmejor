@@ -8,7 +8,7 @@ import LessonInlineEditor from "@/components/courses/LessonInlineEditor";
 import LessonQuiz from "@/components/courses/LessonQuiz";
 import LessonView from "@/components/courses/LessonView";
 import QuizEditor from "@/components/courses/QuizEditor";
-import { getQuiz, getQuizResult, publicQuiz, quizWait } from "@/lib/courses/quiz";
+import { getQuiz, getQuizResult, publicQuiz, QUIZ_PASS, quizWait } from "@/lib/courses/quiz";
 import { CELEBRATIONS } from "@/lib/rewards/card-designs";
 import { equipped } from "@/lib/rewards/market";
 import { ArrowLeftIcon } from "@/components/ui/icons";
@@ -16,7 +16,9 @@ import { requireUser } from "@/lib/auth/auth";
 import { getCompletedLessonIds, getCourse, getCourseTree, listCourses } from "@/lib/courses/queries";
 import { courseLocked } from "@/lib/auth/access";
 import { lockLabel } from "@/lib/courses/course-lock";
-import { courseTitle, getCourseView } from "@/lib/courses/view";
+import { courseTitle, getCourseView, isStudyMode } from "@/lib/courses/view";
+import PinLesson from "@/components/courses/PinLesson";
+import { quizResume } from "@/lib/courses/quiz";
 import { levelName } from "@/lib/rewards/levels";
 import Preload from "@/components/ui/Preload";
 import { findSubject, loadMasterPlan, masterLessonTitle, masterPlanRows, masterModuleTitle, subjectOfLesson } from "@/lib/courses/master";
@@ -130,9 +132,9 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const own = tree.flatMap((m) => m.lessons);
   const ownFirst = course.sequential && !isAdmin && subject ? own.findIndex((l) => l.published && !doneSet.has(l.id)) : -1;
   const blockedBy =
-    lockedFrom !== null && lesson && lessons.findIndex((l) => l.id === lesson.id) >= lockedFrom
+    lockedFrom !== null && lesson && !doneSet.has(lesson.id) && lessons.findIndex((l) => l.id === lesson.id) >= lockedFrom
       ? lessons[firstOpen]
-      : ownFirst >= 0 && lesson && own.findIndex((l) => l.id === lesson.id) > ownFirst
+      : ownFirst >= 0 && lesson && !doneSet.has(lesson.id) && own.findIndex((l) => l.id === lesson.id) > ownFirst
         ? own[ownFirst]
         : null;
   // El administrador ve la lección como un alumno; con «Editar lección» (?edit=1) aparece el editor.
@@ -152,6 +154,10 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
   const asQ = subject ? `&as=${subject.code}` : "";
   const hrefOf = (l?: { id: string; course_id: string }) => (l ? `/classroom/${l.course_id}?md=${l.id}${asQ}` : undefined);
   const nextLesson = lessons[idx + 1];
+  // Modo Master: solo estudio, sin monedas ni cromos
+  const study = await isStudyMode();
+  // Test aprobado pero lección sin completar (se cortó la conexión justo ahí, o la desmarcó): se completa sin repetirlo
+  const passedTest = !!previousQuiz && previousQuiz.best_score / previousQuiz.total >= QUIZ_PASS - 1e-9;
   const fx = gear.fx;
   // Diseño de lección: fondo blanco, estilo Google (en todos los cursos).
   const modern = true;
@@ -162,6 +168,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     // y cada uno se desplaza por dentro si no le cabe.
     <div className={`game-light flex flex-col gap-6 max-sm:-mt-4 max-sm:gap-3 md:-mt-4 ${modern ? "" : "md:h-[calc(100dvh-172px)]"}`}>
       {modern && <div aria-hidden className="pointer-events-none fixed inset-0 -z-[5] bg-white" />}
+      {lesson && sp.md !== lesson.id && <PinLesson href={`${hrefOf(lesson)}${editing ? "&edit=1" : ""}`} />}
       {/* Barra mínima: volver, curso y progreso */}
       <div className="flex shrink-0 items-center gap-3 max-sm:gap-2">
         <Link href="/classroom" aria-label="Volver a los cursos" className="grid h-10 w-10 max-sm:-ml-2 max-sm:flex max-sm:h-12 max-sm:w-auto max-sm:items-center max-sm:gap-1.5 max-sm:px-2 max-sm:font-semibold max-sm:text-[#c2410c] shrink-0 place-items-center rounded-full text-ink-2 transition hover:bg-black/[.06] hover:text-ink">
@@ -251,10 +258,11 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
                   ? `${subject ? subject.code + " · " : ""}Unidad ${modules.findIndex((m) => m.lessons.some((l) => l.id === lesson.id)) + 1} · Sesión ${idx + 1}`
                   : undefined
               }
-              needsTest={quizQuestions.length > 0 && !doneSet.has(lesson.id)}
+              study={study}
+              needsTest={quizQuestions.length > 0 && !doneSet.has(lesson.id) && !passedTest}
               quiz={
                 quizQuestions.length > 0 && (
-                  <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={previousQuiz} done={doneSet.has(lesson.id)} waitMs={await quizWait(user.id, lesson.id)} nextHref={hrefOf(nextLesson)} />
+                  <LessonQuiz key={lesson.id} lessonId={lesson.id} questions={quizQuestions} previous={previousQuiz} done={doneSet.has(lesson.id)} waitMs={await quizWait(user.id, lesson.id)} nextHref={hrefOf(nextLesson)} study={study} resume={await quizResume(user.id, lesson.id)} />
                 )
               }
             />

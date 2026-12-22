@@ -37,6 +37,8 @@ export type CourseCard = {
   bonus_coins: number;
   total: number;
   done: number;
+  /** Cuándo hizo su última lección aquí. */
+  last_at: string | null;
   card_name: string | null;
   card_ability: string | null;
   card_image: string | null;
@@ -80,13 +82,14 @@ export async function listCourses(userId: string, isAdmin: boolean): Promise<Cou
         k.name AS card_name, k.ability AS card_ability, k.image AS card_image, k.focus AS card_focus, k.rarity AS card_rarity, k.active AS card_active,
         (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.published = 1) AS total,
         (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
-           WHERE l.course_id = c.id AND l.published = 1 AND p.user_id = ?) AS done
+           WHERE l.course_id = c.id AND l.published = 1 AND p.user_id = ?) AS done,
+        (SELECT MAX(p.completed_at) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id WHERE l.course_id = c.id AND p.user_id = ?) AS last_at
        FROM courses c
        LEFT JOIN cards k ON k.course_id = c.id
        ${isAdmin ? "" : "WHERE c.published = 1"}
        ORDER BY c.position, c.created_at`
       )
-      .all(userId) as CourseCard[];
+      .all(userId, userId) as CourseCard[];
 }
 
 export async function getCourse(courseId: string) {

@@ -1,5 +1,6 @@
 import "server-only";
-import { nextEvent } from "@/lib/community/next-class";
+import { cookies } from "next/headers";
+import { nextEvent, validTimeZone } from "@/lib/community/next-class";
 export { nextEvent };
 import { courseLocked } from "@/lib/auth/access";
 import type { User } from "@/lib/auth/auth";
@@ -193,7 +194,8 @@ async function gameFacts(user: User, now: number): Promise<HomeGame> {
 }
 
 export async function homeOf(user: User, master: boolean): Promise<Home> {
-  return buildHome(await homeFacts(user, master));
+  const [facts, jar] = await Promise.all([homeFacts(user, master), cookies()]);
+  return buildHome({ ...facts, tz: validTimeZone(jar.get("tz")?.value) });
 }
 
 export async function homeFacts(user: User, master: boolean, now = Date.now()): Promise<HomeFacts> {

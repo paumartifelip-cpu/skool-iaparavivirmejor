@@ -2,6 +2,7 @@
 
 import { QUIZ_PASS, XP_PASS, XP_PERFECT } from "@/lib/rewards/earn-rules";
 import Coin from "@/components/rewards/coins/Coin";
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { checkAnswer, completeLesson, submitQuiz } from "@/lib/core/client-actions";
 import type { UnlockResult } from "@/lib/courses/actions";
@@ -38,7 +39,13 @@ export default function LessonQuiz({
   done = false,
   waitMs = 0,
   nextHref,
+  study = false,
+  resume,
 }: {
+  /** Modo Master: solo estudio, sin monedas ni cromos. */
+  study?: boolean;
+  /** Lo que ya había contestado en este intento (recargó a media prueba): se sigue por donde iba. */
+  resume?: Record<string, boolean>;
   /** Móvil: al aprobar, el botón grande lleva a la clase siguiente. */
   nextHref?: string;
   lessonId: string;
@@ -60,6 +67,7 @@ export default function LessonQuiz({
   const secs = Math.ceil(left / 1000);
   const leftLabel = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
   const [unlocked, setUnlocked] = useState<UnlockResult>(null);
+  const [certificate, setCertificate] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [justDone, setJustDone] = useState(false);
@@ -76,6 +84,11 @@ export default function LessonQuiz({
   // Aciertos de este intento. Al llegar a los que hacen falta se dice en el momento y se puede terminar ya.
   const [hits, setHits] = useState(0);
   const passedAlready = hits >= need && i < questions.length - 1;
+  // Al llegar justo a los necesarios sin ningún fallo aún puede hacer pleno; con algún fallo ya no
+  const canPerfect = hits === i + 1;
+  const pendingCount = resume ? questions.filter((x) => x.id in resume).length : 0;
+  const [resumed, setResumed] = useState(false);
+  const canResume = !resumed && pendingCount > 0;
   const top = useRef<HTMLElement>(null);
   // Al empezar, al pasar de pregunta y al ver la nota: que la pregunta quede a la vista (si no, se queda abajo)
   useEffect(() => {
@@ -155,6 +168,7 @@ export default function LessonQuiz({
           try {
             const r = await completeLesson(lessonId);
             setJustDone(true);
+            if (study) return void (r.unlock && setCertificate(r.unlock.unlockedId));
             if (r.golden) celebrateGolden(r.golden, setNote);
             if (r.unlock) setUnlocked(r.unlock);
             else if (r.reward) {
@@ -181,6 +195,14 @@ export default function LessonQuiz({
     setFinal(null);
     setErr(null);
     setStarted(true);
+    // Recargó a media prueba: sigue por la primera sin contestar, con sus aciertos ya contados
+    if (canResume && resume) {
+      setResumed(true);
+      setHits(questions.filter((x) => resume[x.id]).length);
+      const at = questions.findIndex((x) => !(x.id in resume));
+      setI(at < 0 ? questions.length - 1 : at);
+      if (at < 0) finish(); // ya las había contestado todas: solo faltaba la nota
+    }
   }
 
   const box =
@@ -204,7 +226,13 @@ export default function LessonQuiz({
             <p className="text-[14px] text-ink-2 max-sm:hidden">
               {questions.length}{" "}
               {questions.length === 1 ? "pregunta" : "preguntas"} · Acierta{" "}
-              {Math.ceil(QUIZ_PASS * questions.length - 1e-9)} y la lección queda completada · +{XP_PASS} <Coin /> · Pleno +{XP_PASS + XP_PERFECT} <Coin />
+              {Math.ceil(QUIZ_PASS * questions.length - 1e-9)} y la lección queda completada
+              {!study && (
+                <>
+                  {" "}
+                  · +{XP_PASS} <Coin /> · Pleno +{XP_PASS + XP_PERFECT} <Coin />
+                </>
+              )}
               {best && (
                 <span className="ml-1 font-medium">
                   · Tu mejor nota: {best}
@@ -218,7 +246,7 @@ export default function LessonQuiz({
             disabled={left > 0}
             className="rounded-full bg-[#ff6a1a] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-50 max-sm:min-h-[50px] max-sm:w-full max-sm:rounded-full max-sm:text-[18px]"
           >
-            {left > 0 ? `Repítelo en ${leftLabel}` : previous ? "Repetir test" : "Empezar test"}
+            {left > 0 ? `Repítelo en ${leftLabel}` : canResume ? `Seguir el test (${pendingCount} de ${questions.length})` : previous ? "Repetir test" : "Empezar test"}
           </button>
         </div>
       </section>
@@ -267,7 +295,12 @@ export default function LessonQuiz({
           <p className="mt-2 font-semibold text-[#166534]">✓ Lección completada</p>
         )}
         {completeError && <p className="mt-2 text-[14px] font-medium text-[#9a2b1f]">{completeError}</p>}
-        {final.gained > 0 && (
+        {certificate && (
+          <Link href={`/certificado/${certificate}`} className="mx-auto mt-3 block w-fit rounded-full bg-ink px-5 py-3 text-[16px] font-semibold text-white">
+            Curso terminado · Ver mi certificado
+          </Link>
+        )}
+        {!study && final.gained > 0 && (
           <div className="mx-auto mt-3 w-fit rounded-full bg-[#e8f1fc] px-4 py-1.5 font-bold text-[#8a5a00]">
             +{final.gained} <Coin />
           </div>
@@ -368,7 +401,7 @@ export default function LessonQuiz({
       {err && <p role="alert" className="mt-4 max-sm:mt-0 rounded-xl bg-[#fdf0ee] px-4 py-3 text-[15px] text-[#9a2b1f]">{err} Vuelve a intentarlo.</p>}
       {feedback && passedAlready && (
         <p role="status" className="mt-3 max-sm:mt-2 text-[16px] font-semibold text-[#166534]">
-          ¡Aprobado! Ya tienes {hits} aciertos. Termina aquí o sigue a por el pleno.
+          ¡Aprobado! Ya tienes {hits} aciertos. Termina aquí o {canPerfect ? "sigue a por el pleno" : "contesta las que quedan"}.
         </p>
       )}
       <div className="mt-5 max-sm:mt-2 flex justify-end gap-2.5">

@@ -32,7 +32,7 @@ export default async function WatchPage({ params }: PageProps<"/ver/[lessonId]">
   // Lecciones en orden: si aún no ha acabado la anterior, le llevamos a la que le toca
   if (course.sequential && !isAdmin) {
     const first = episodes.findIndex((l) => l.published && !completed.has(l.id));
-    if (first >= 0 && idx > first) redirect(`/classroom/${course.id}?md=${episodes[first].id}`);
+    if (first >= 0 && idx > first && !completed.has(lesson.id)) redirect(`/classroom/${course.id}?md=${episodes[first].id}`);
   }
   const hasQuiz = (await publicQuiz(lesson.id)).length > 0;
   // Sin aprobar el test (y sin la lección completada), el episodio no se da por visto

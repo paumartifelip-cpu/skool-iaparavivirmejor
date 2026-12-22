@@ -5,7 +5,9 @@ import Coin from "@/components/rewards/coins/Coin";
 import RescueButton from "@/components/rewards/coins/RescueButton";
 import ObjPage, { BlockTitle, Card, INK, INK2, MUTE } from "@/components/game/objetivos/ObjPage";
 import StreakEgg from "@/components/game/objetivos/StreakEgg";
-import { schoolDay } from "@/lib/core/today";
+import { nextSchoolDay, SCHOOL_TZ, schoolDay } from "@/lib/core/today";
+import { validTimeZone } from "@/lib/community/next-class";
+import { cookies } from "next/headers";
 import { objetivosOf } from "@/lib/game/objetivos-data";
 import { eggStateOf, hatchedEggsOf } from "@/lib/game/streak-egg-server";
 import { MAX_PROTECTORS, PROTECTOR_PRICE, protectorsOf } from "@/lib/game/vm-cards";
@@ -31,6 +33,10 @@ export default async function RachaPage() {
   const monday = today.getTime() - ((today.getUTCDay() + 6) % 7) * 864e5;
   const cells = Array.from({ length: 35 }, (_, i) => new Date(monday - 28 * 864e5 + i * 864e5).toISOString().slice(0, 10));
   const todayKey = today.toISOString().slice(0, 10);
+  // Su día cambia a medianoche de España: a quien vive en América se le dice a qué hora es allí
+  const tz = validTimeZone((await cookies()).get("tz")?.value);
+  const clock = (zone: string) => new Intl.DateTimeFormat("es-ES", { timeZone: zone, hour: "numeric", minute: "2-digit" }).format(nextSchoolDay());
+  const change = tz && clock(tz) !== clock(SCHOOL_TZ) ? clock(tz) : null;
   const days = (n: number) => `${n} ${n === 1 ? "día" : "días"}`;
 
   return (
@@ -74,6 +80,12 @@ export default async function RachaPage() {
           </Card>
         ))}
       </div>
+
+      {change && (
+        <p className="mt-4 rounded-2xl bg-[#fff1e8] px-5 py-4 text-[17px] leading-snug text-[#7a2e05]">
+          Para tu racha, el día nuevo empieza a las <b>{change}</b> de tu hora (medianoche en España).
+        </p>
+      )}
 
       {o.canRescue && (
         <Card className="mt-6 max-sm:mt-4 max-sm:p-5 flex flex-wrap items-center justify-between gap-4 p-6" tone="#fef7e0">

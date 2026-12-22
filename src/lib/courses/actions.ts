@@ -258,6 +258,7 @@ async function deleteModuleImpl(id: string) {
   if (!m) return;
   await db.prepare("DELETE FROM modules WHERE id = ?").run(id);
   await audit(me.id, "borrar-modulo", m.title);
+  await settleCourse(m.course_id);
   revalidatePath(`/classroom/${m.course_id}`);
 }
 
@@ -284,6 +285,7 @@ async function deleteLessonImpl(id: string) {
   if (!l) return;
   await db.prepare("DELETE FROM lessons WHERE id = ?").run(id);
   await audit(me.id, "borrar-leccion", l.title);
+  await settleCourse(l.course_id);
   revalidatePath("/classroom", "layout");
   redirect(`/classroom/${l.course_id}`);
 }
@@ -416,6 +418,25 @@ async function toggleLessonCompleteImpl(lessonId: string, want?: boolean): Promi
   if (unlocked && reward) unlocked.reward = reward;
   revalidatePath("/", "layout");
   return { unlock: unlocked, golden, reward };
+}
+
+/**
+ * Al ocultar o borrar una lección, a quien ya tenía hechas todas las demás le queda el curso terminado: se le da
+ * entonces lo suyo (cromo, certificado y sobres). Antes salía «Terminado» y sin certificado.
+ */
+async function settleCourse(courseId: string) {
+  const rows = (await db
+    .prepare(
+      `SELECT p.user_id FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
+       WHERE l.course_id = ?1 AND l.published = 1
+         AND NOT EXISTS (SELECT 1 FROM user_cards u JOIN cards k ON k.id = u.card_id WHERE u.user_id = p.user_id AND k.course_id = ?1 AND u.earned_at IS NOT NULL)
+       GROUP BY p.user_id HAVING COUNT(*) >= (SELECT COUNT(*) FROM lessons WHERE course_id = ?1 AND published = 1)`,
+    )
+    .all(courseId)) as { user_id: string }[];
+  for (const r of rows) {
+    await unlockCourseCard(r.user_id, courseId);
+    await courseReward(r.user_id, courseId);
+  }
 }
 
 /** Si acaba de terminar el curso, le da sus sobres (1 a 5 según la dificultad). Solo la primera vez. */
@@ -552,6 +573,7 @@ async function patchLessonImpl(
   }
   if (patch.published !== undefined) {
     await db.prepare("UPDATE lessons SET published = ? WHERE id = ?").run(patch.published ? 1 : 0, id);
+    if (!patch.published) await settleCourse(l.course_id);
   }
   revalidatePath(`/classroom/${l.course_id}`);
   revalidatePath("/classroom");
