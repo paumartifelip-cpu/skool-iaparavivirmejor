@@ -39,6 +39,7 @@ import NextGoal from "@/components/game/NextGoal";
 import { GOALS } from "@/lib/game/game-path";
 import { nextGoal } from "@/lib/game/objectives";
 import { upcomingOf } from "@/lib/game/game-path";
+import { dayKey } from "@/lib/game/game";
 import VmTour from "@/components/vm/VmTour";
 
 export const metadata = { title: "La vuelta al mundo" };
@@ -50,7 +51,7 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
   // El mantenimiento del juego y tu equipo/desbloqueos no dependen uno de otro: a la vez.
   const member = ensureMember(user);
   const now = serverTime();
-  const week = mondayOf(new Date(now).toISOString().slice(0, 10));
+  const week = mondayOf(dayKey(new Date(now)));
   // También a la vez: mirar (solo leyendo) si toca aplicar protectores; casi nunca, y así no cuesta otra espera.
   const [, team, open, due] = await Promise.all([vmTick(15_000), member, member.then(() => unlocksOf(user)), protectorsDue(user.id, week).catch(() => true)]);
   // Primero lo que apunta cosas; luego todo lo que se lee va a la vez (cada consulta no espera a la anterior).
@@ -82,7 +83,8 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
       admin ? null : nextGoal(user.id),
       // Desgaste: si nadie del equipo estudia en 3 días, vuestros países pierden defensa cada noche. Se avisa antes y mientras pasa.
       team ? teamQuietDays(team) : null,
-      open.social && team ? duoState(user.id) : null,
+      // Si le han invitado, puede contestar aunque lo social aún no se le haya abierto
+      team ? duoState(user.id).then((d) => (open.social || d.kind === "invitacion" || d.kind === "activa" ? d : null)) : null,
       open.social && team ? teamMembers(team) : [],
       team ? (db.prepare("SELECT joined_at FROM vm_members WHERE user_id = ?").get(user.id) as Promise<{ joined_at: string } | undefined>) : undefined,
       // Móvil: la cápsula de datos de la pantalla del mapa
@@ -105,14 +107,14 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
   const streak = streakInfo?.current ?? 0;
 
   // La temporada del mapa: los días que le quedan (o los que faltan para la primera)
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dayKey(new Date(now));
   const season = seasonOf(today);
   const seasonEnd = season > 0 ? seasonRange(season).to : SEASON_START;
   const seasonDays = Math.max(0, Math.ceil((Date.parse(seasonEnd) - Date.parse(today)) / 864e5));
   const seasonChip = season > 0 ? `T${season} · ${seasonDays} d` : `Pretemporada · ${seasonDays} d`;
   const hud = team ? (
     <>
-      <span className="vm-chip" title={left === 0 ? "Ya has hecho todos tus ataques de hoy. Mañana tienes más." : left === 1 ? "Te queda 1 ataque hoy" : `Te quedan ${left} ataques hoy`}>
+      <span className="vm-chip" title={left === 0 ? "Ya has hecho todos tus ataques de hoy. Vuelven a medianoche, hora de España." : left === 1 ? "Te queda 1 ataque hoy" : `Te quedan ${left} ataques hoy`}>
         <span className="flex gap-1">
           {Array.from({ length: max }, (_, i) => (
             <span key={i} className={`h-2 w-2 rounded-full ${i < left ? "bg-white shadow-[0_0_8px_rgba(255,255,255,.6)]" : "bg-white/20"}`} />

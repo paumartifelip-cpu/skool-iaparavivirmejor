@@ -41,7 +41,7 @@ const CADA_DIA: { id: string; icono: BolaName; titulo: string; linea: string }[]
   { id: "monedas", icono: "o-monedas", titulo: "Monedas", linea: "Por jugar y aprender. Del juego, no dinero real." },
   { id: "racha", icono: "o-racha", titulo: "Racha", linea: "Sube cada día que entras en la escuela." },
   { id: "pasaporte", icono: "pasaporte", titulo: "Pasaporte", linea: "Tu nivel. Cuanto más alto, más premios." },
-  { id: "tienda", icono: "o-cofre", titulo: "Cofre gratis", linea: `Cada ${CHEST_HOURS} horas, en la Tienda.` },
+  { id: "tienda", icono: "o-cofre", titulo: "Cofre gratis", linea: `Cada ${CHEST_HOURS} horas, en Objetivos.` },
 ];
 
 const CARD = "rounded-[24px] bg-white ring-1 ring-[#14161f]/[.08] shadow-[0_1px_2px_rgba(20,22,31,.05)]";

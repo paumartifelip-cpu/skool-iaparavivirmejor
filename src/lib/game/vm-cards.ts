@@ -286,14 +286,16 @@ export async function shopCatalog(userId: string): Promise<ShopChar[]> {
     .sort((a, b) => a.full - b.full || a.name.localeCompare(b.name, "es"));
 }
 
-/** Comprar un personaje del juego que no tienes: es tuyo y su habilidad cuenta desde ya. */
-export function buyCharacter(userId: string, cardId: unknown) {
+/** Comprar un personaje del juego que no tienes: es tuyo y su habilidad cuenta desde ya. `seen`: el precio que tenía en pantalla. */
+export function buyCharacter(userId: string, cardId: unknown, seen?: unknown) {
   if (typeof cardId !== "string") throw new UserError("Ese personaje no existe.");
   return tx(async () => {
     const c = (await shopPool()).find((x) => x.id === cardId);
     if (!c) throw new UserError("Ese personaje no está en la tienda.");
     if (await db.prepare("SELECT 1 FROM user_cards WHERE user_id = ? AND card_id = ?").get(userId, cardId)) throw new UserError("Ya lo tienes.");
     const price = charPrice(c.id, (await dealIds()).has(c.id));
+    // La oferta cambia a medianoche: nunca se cobra más de lo que ponía
+    if (typeof seen === "number" && price > seen) throw new UserError(`La oferta ya ha cambiado: ahora cuesta ${price} monedas. No se te ha cobrado nada.`);
     if (await balanceOf(userId) < price) throw new UserError(`Te faltan monedas: cuesta ${price}.`);
     await coins(userId, -price, "mundo_tienda", `char:${cardId}:${Date.now()}`, `Tienda: ${c.name}`);
     await db.prepare("INSERT INTO user_cards (id, user_id, card_id) VALUES (?, ?, ?)").run(newId(), userId, cardId);

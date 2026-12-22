@@ -19,7 +19,7 @@ import { checkAchievements, pendingCelebrations } from "@/lib/rewards/achievemen
 import { inTrial, requireUser, type User } from "@/lib/auth/auth";
 import TrialBar from "@/components/layout/TrialBar";
 import { checkTrialMails } from "@/lib/billing/trial-mail";
-import { touchUser } from "@/lib/community/social";
+import { openDay } from "@/lib/game/new-day";
 import { defer } from "@/lib/core/defer";
 import { viewModeCookie, type ViewMode } from "@/lib/courses/view";
 import ViewModeSync from "@/components/layout/ViewModeSync";
@@ -35,7 +35,7 @@ import { checkStreakEgg } from "@/lib/game/streak-egg-server";
  * Si hay celebración o aviso pendiente, llega en streaming en cuanto termina.
  */
 async function LayoutActivity({ user }: { user: User }) {
-  if (await touchUser(user.id)) await welcomeBack(user.id);
+  if (await openDay(user.id)) await welcomeBack(user.id);
   if (await shouldCheckProgress(user.id)) await Promise.all([checkAchievements(user.id), syncUnlocks(user), checkStreakEgg(user.id)]);
   // Los logros llegan a su día en el juego: hasta entonces se ganan igual, pero sin la ventana de «¡Logro desbloqueado!»
   const u = user.role === "admin" ? null : await unlocksOf(user);
@@ -70,7 +70,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   const studyMode = mode === "master";
   // Recorrido por la escuela: mientras dura, no salen avisos ni celebraciones (llegan al terminarlo)
   const touring = (user.tour_step ?? 99) < 99;
-  if (studyMode) defer(() => touchUser(user.id));
+  if (studyMode) defer(() => openDay(user.id));
   // Avisos por correo de la prueba gratis (como mucho una vez por hora, en segundo plano)
   defer(checkTrialMails);
   return (

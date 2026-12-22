@@ -113,7 +113,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
     const art = prepareReveal(c.image);
     start(async () => {
       try {
-        await vmBuyCharacter(c.id);
+        await vmBuyCharacter(c.id, c.price);
         shieldTaps();
         setOpen(null);
         const ready = await Promise.race([art, new Promise<RevealArt>((res) => setTimeout(() => res({ src: c.image, cut: false, colors: [] }), 900))]);
@@ -122,6 +122,7 @@ export default function VmStore({ chars, coins, packs, prices }: { chars: ShopCh
       } catch (e) {
         sounds.wrong();
         setToast({ ok: false, text: (e as Error).message });
+        router.refresh(); // si ha cambiado la oferta, que se vea el precio de ahora
       } finally {
         buying.current = false;
       }

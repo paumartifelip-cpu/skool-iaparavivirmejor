@@ -176,8 +176,8 @@ export default async function RachaPage() {
         <div className="max-sm:hidden"><BlockTitle right={`Tienes ${protectors} de ${MAX_PROTECTORS} protectores`}>Cómo no perderla</BlockTitle></div>
         <div className="grid gap-4 md:grid-cols-3">
           {[
-            ["Protectores", `Un protector salva tu racha automáticamente un día que fallas. Caben ${MAX_PROTECTORS}. Cuestan ${PROTECTOR_PRICE} monedas en la tienda y también salen en algunos niveles del pasaporte.`],
-            ["Rescate", `Si te saltaste un solo día (ayer o anteayer), aparece aquí y la recuperas por ${RESCUE_PRICE} monedas.`],
+            ["Protectores", `Un protector salva tu racha un día que fallas: se gasta solo al volver a entrar. Caben ${MAX_PROTECTORS}. Cuestan ${PROTECTOR_PRICE} monedas en la tienda y también salen en algunos niveles del pasaporte.`],
+            ["Rescate", `Si te saltaste un solo día (ayer), aparece aquí y la recuperas por ${RESCUE_PRICE} monedas.`],
             ["Racha en pareja", "Invita a alguien de tu equipo. Sube cada día que los dos hacéis algo; si uno falla, se rompe para los dos."],
           ].map(([t, x]) => (
             <Card key={t} className="p-6 max-sm:p-4">

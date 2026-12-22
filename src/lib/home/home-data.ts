@@ -11,7 +11,8 @@ import { formalTitle } from "@/lib/core/text";
 import { schoolDay } from "@/lib/core/today";
 import { LESSON_KEY } from "@/lib/courses/copies";
 import { masterCourseTitle, masterLessonTitle } from "@/lib/courses/master";
-import { listEvents, touchUser } from "@/lib/community/social";
+import { listEvents } from "@/lib/community/social";
+import { openDay } from "@/lib/game/new-day";
 import { pathOf } from "@/lib/game/game-path";
 import { nextGoal } from "@/lib/game/objectives";
 import { passReady } from "@/lib/game/passport";
@@ -201,7 +202,7 @@ export async function homeOf(user: User, master: boolean): Promise<Home> {
 export async function homeFacts(user: User, master: boolean, now = Date.now()): Promise<HomeFacts> {
   const admin = user.role === "admin";
   // Primero, el día de hoy apuntado: la racha, el huevo y el rescate se leen de ahí (la bienvenida nunca se da dos veces)
-  if (await touchUser(user.id)) defer(() => welcomeBack(user.id));
+  if (await openDay(user.id)) defer(() => welcomeBack(user.id));
   const cat = catalog();
   // Casi todos los cursos están abiertos para todos: solo se pregunta por los que tienen alguna condición
   const locked = cat.then(({ courses }) => Promise.all(courses.map(async (c) => c.access !== "open" && (await courseLocked(user, c)))));

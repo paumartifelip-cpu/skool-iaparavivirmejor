@@ -172,7 +172,7 @@ export default function Reglas() {
             </>,
             "Cada acierto da puntos. Cuanto antes contestas, más puntos.",
             <>
-              Tienes <B>{ATTACKS_PER_DAY} ataques al día</B>. En la Tienda puedes comprar más ({EXTRA_ATTACK_PRICE} monedas, hasta {MAX_EXTRA_BUY} al día).
+              Tienes <B>{ATTACKS_PER_DAY} ataques al día</B>. En la Tienda puedes comprar más ({EXTRA_ATTACK_PRICE} monedas, hasta {MAX_EXTRA_BUY} al día). El día del juego cambia a medianoche, hora de España.
             </>,
             <>
               <B>El primero es de práctica:</B> solo {GUIDED_QUESTIONS} preguntas, lo ganas seguro y no gasta ataques. Te llevas {firstGoal}.
@@ -209,6 +209,9 @@ export default function Reglas() {
             </>,
             <>
               Tú juegas. Alguien del otro equipo tiene <B>{DEFEND_HOURS} horas</B> para jugar las mismas preguntas. Gana quien saca <B>más puntos</B>. Si empatan, gana quien defiende. Si nadie defiende a tiempo, ganas tú.
+            </>,
+            <>
+              A veces nadie del otro equipo puede defender (no juegan desde hace {ACTIVE_DAYS} días, están en su primera semana o ya tienen {MAX_PENDING_DEFENSES} defensas). Entonces se juega como un país gris: ganas si aciertas <B>{WIN_FREE}</B>.
             </>,
             "Si ganas, el país pierde defensa. Esa defensa es la misma para todos: cualquier equipo que gane le quita.",
             <>
@@ -296,10 +299,9 @@ export default function Reglas() {
             [DEALS === 1 ? "Oferta del día" : `Ofertas del día (${DEALS})`, `${Math.round(DEAL_OFF * 100)} % más barato`],
             ["Ataque extra", `${EXTRA_ATTACK_PRICE} monedas`],
             [`Protector de racha (caben ${MAX_PROTECTORS})`, `${PROTECTOR_PRICE} monedas`],
-            ["Rescatar la racha", `${RESCUE_PRICE} monedas`],
           ]}
         />
-        <p className="text-[#4a5163]">El cofre gratis también está en la tienda.</p>
+        <p className="text-[#4a5163]">El cofre gratis y el rescate de la racha ({RESCUE_PRICE} monedas) están en Objetivos.</p>
       </Section>
 
       <Section id="sobres" title="Los sobres">
@@ -411,7 +413,7 @@ export default function Reglas() {
           items={[
             "Cada día que entras en la escuela, tu racha sube 1. Si un día no entras, vuelve a empezar.",
             <>
-              Un <B>protector</B> la salva un día que fallas. Caben {MAX_PROTECTORS}. Si te saltaste solo un día, puedes <B>rescatarla</B> por {RESCUE_PRICE} monedas.
+              Un <B>protector</B> la salva un día que fallas: se gasta solo cuando vuelves a entrar. Caben {MAX_PROTECTORS}. Si te saltaste solo un día, puedes <B>rescatarla</B> por {RESCUE_PRICE} monedas.
             </>,
             "Racha en pareja: con alguien de tu equipo. Sube los días que los dos hacéis una lección o jugáis una partida.",
             <>

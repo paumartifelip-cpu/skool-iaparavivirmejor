@@ -3,6 +3,7 @@ import { Plegable } from "@/components/game/Movil";
 import ObjPage, { BlockTitle, Card, Figure, INK, INK2, LINE, MUTE } from "@/components/game/objetivos/ObjPage";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
+import { dayKey } from "@/lib/game/game";
 import { seasonLeaders, seasonStandings } from "@/lib/game/vm";
 import { charImage, GAME_CHAR, SEASON_AWARDS, SEASON_PRIZES, SEASON_START, seasonOf, seasonRange, TEAMS, type TeamId } from "@/lib/game/vm-rules";
 import { EmojiIcon } from "@/components/ui/EmojiText";
@@ -15,7 +16,7 @@ const PLACE = ["1.º", "2.º", "3.º", "4.º"];
 /** La temporada del mapa: cuánto falta, cómo van los equipos y los premios individuales, qué se gana y el Salón de la fama. */
 export default async function TemporadaPage() {
   const user = await requireUser();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dayKey();
   const n = seasonOf(today);
   const live = n > 0 ? n : 1;
   const { from, to } = seasonRange(live);

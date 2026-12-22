@@ -86,6 +86,8 @@ export async function duoAnswer(userId: string, id: number, accept: boolean) {
         if (await activeOf(userId) || await activeOf(inv.a)) throw new UserError("Uno de los dos ya tiene una racha compartida.");
         if (await teamOf(inv.a) !== await teamOf(userId)) throw new UserError("Ya no estáis en el mismo equipo.");
         await db.prepare("UPDATE vm_duos SET status = 'activa', since = datetime('now') WHERE id = ?").run(id);
+        // Las demás invitaciones de los dos ya no valen
+        await db.prepare("UPDATE vm_duos SET status = 'terminada' WHERE status = 'invitado' AND id <> ? AND (a IN (?, ?) OR b IN (?, ?))").run(id, userId, inv.a, userId, inv.a);
       }, "vm");
 }
 

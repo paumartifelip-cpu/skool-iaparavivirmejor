@@ -55,7 +55,14 @@ export default function VmDuo({ state, mates }: { state: State; mates: { id: str
             </button>
           </>
         )}
-        {state.kind === "enviada" && <span className="text-white/65">Esperando a que {state.to} acepte.</span>}
+        {state.kind === "enviada" && (
+          <>
+            <span className="text-white/75">Esperando a que {state.to} acepte.</span>
+            <button type="button" disabled={pending} onClick={() => run(() => vmDuoLeave())} className="text-[14px] text-white/60 underline max-sm:min-h-12 max-sm:px-2 max-sm:text-white/75">
+              Cancelar
+            </button>
+          </>
+        )}
         {state.kind === "nada" &&
           (mates.length ? (
             <>

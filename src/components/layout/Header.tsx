@@ -3,7 +3,8 @@ import Link from "next/link";
 import { getCommunity } from "@/lib/courses/queries";
 import type { User } from "@/lib/auth/auth";
 import { Suspense, cache } from "react";
-import { touchUser, unreadNotifications } from "@/lib/community/social";
+import { unreadNotifications } from "@/lib/community/social";
+import { openDay } from "@/lib/game/new-day";
 import { streakOf } from "@/lib/rewards/achievements";
 import { balanceOf, chestReadyAt } from "@/lib/rewards/coins";
 import { passReady } from "@/lib/game/passport";
@@ -18,7 +19,7 @@ import SectionName from "@/components/layout/SectionName";
 /** Racha, monedas y campana: se cargan en paralelo sin frenar la cabecera ni el contenido de la página. */
 async function HeaderStatus({ user }: { user: User }) {
   const [streak, coins, chestReady, unread] = await Promise.all([
-    touchUser(user.id).then(() => streakOf(user.id)),
+    openDay(user.id).then(() => streakOf(user.id)),
     balanceOf(user.id),
     // El punto rojo del cofre solo si el cofre ya está abierto (si no, llevaría a un candado).
     Promise.all([pathIsOpen(user, "hoy"), chestReadyAt(user.id)]).then(([open, at]) => open && at === null),

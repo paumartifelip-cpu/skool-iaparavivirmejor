@@ -1,5 +1,6 @@
 "use client";
 
+import { nextSchoolDay } from "@/lib/core/today";
 import Bola from "@/components/ui/Bola";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -63,6 +64,12 @@ const BLOCKS = [
   { id: "objetivos", name: "Objetivos", bg: "#5db8ea", ink: "#0b2540", icon: BLOQUE.objetivos, href: "/juego/objetivos" },
 ] as const;
 
+/** Los ataques vuelven a medianoche de España: «medianoche» allí y su hora de aquí para quien vive en otro sitio. */
+function resetHour() {
+  const h = new Date(nextSchoolDay()).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  return h === "00:00" ? "medianoche" : `las ${h}`;
+}
+
 /** La portada del juego: el globo, «A punto de caer» y la ficha del país que tocas. */
 export default function VmHome({
   countries,
@@ -115,6 +122,7 @@ export default function VmHome({
   const [below, setBelow] = useState(96);
   // Ya en el navegador (el globo no se monta durante la hidratación: en el móvil no hace falta en la portada)
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
+  const resetAt = hydrated ? resetHour() : "medianoche";
   const byId = new Map(countries.map((c) => [c.id, c]));
   const score = TEAM_IDS.map((t) => ({ t, n: countries.filter((x) => x.owner === t).length })).sort((a, b) => b.n - a.n);
   const c = sel ? byId.get(sel) : null;
@@ -312,7 +320,7 @@ export default function VmHome({
   );
   const short = status;
   // La razón de no poder atacar, siempre dicha (antes, con un ataque a medias, no salía nada)
-  const why = !c || c.capital || c.owner === myTeam || canAttack || admin || !myTeam ? "" : playing ? "Antes, acaba el ataque que tienes a medias." : attacksLeft <= 0 ? "Ya has hecho tus ataques de hoy. Mañana, más." : "";
+  const why = !c || c.capital || c.owner === myTeam || canAttack || admin || !myTeam ? "" : playing ? "Antes, acaba el ataque que tienes a medias." : attacksLeft <= 0 ? `Ya has hecho tus ataques de hoy. Tienes más a ${resetAt}.` : "";
 
   const almostList = almost.map((a) => (
     <button
@@ -481,7 +489,7 @@ export default function VmHome({
     mission = {
       icon: OBJ.trofeo,
       title: attacksLeft <= 0 ? "Hoy ya has jugado" : "Mira el mapa",
-      sub: attacksLeft <= 0 ? "Mañana, más ataques" : "Toca un país",
+      sub: attacksLeft <= 0 ? `Más ataques a ${resetAt}` : "Toca un país",
       action: null,
     };
   const missionCard = mission && (

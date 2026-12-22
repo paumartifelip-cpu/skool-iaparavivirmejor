@@ -79,10 +79,10 @@ async function vmSetSquadImpl(ids: string[]) {
   return { active };
 }
 
-async function vmBuyCharacterImpl(cardId: string) {
+async function vmBuyCharacterImpl(cardId: string, seen?: number) {
   const user = await player();
   await requireUnlock(user, "tienda");
-  const r = await buyCharacter(user.id, cardId);
+  const r = await buyCharacter(user.id, cardId, seen);
   revalidatePath("/juego", "layout");
   return { ...r, balance: await balanceOf(user.id) };
 }
@@ -129,8 +129,7 @@ async function vmDuoInviteImpl(toId: string) {
 }
 
 async function vmDuoAnswerImpl(id: number, accept: boolean) {
-  const user = await player();
-  await requireUnlock(user, "social");
+  const user = await player(); // sin mirar si ya tiene lo social abierto: si le invitan, puede contestar
   await duoAnswer(user.id, Number(id), !!accept);
   revalidatePath("/juego");
   return true;

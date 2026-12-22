@@ -8,6 +8,15 @@ export function schoolDay(at: number | Date = Date.now()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: SCHOOL_TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
 }
 
+/** Cuándo empieza un día de la escuela, como lo guarda la base de datos (UTC): «2027-01-01» → «2026-12-31 23:00:00». */
+export function dayStart(day: string): string {
+  const utc = Date.parse(day + "T00:00:00Z");
+  // A esa hora aún no ha cambiado el horario (cambia a las 01:00 UTC): vale la diferencia de ese momento
+  const local = new Date(utc).toLocaleString("sv-SE", { timeZone: SCHOOL_TZ });
+  const off = Date.parse(local.replace(" ", "T") + "Z") - utc;
+  return new Date(utc - off).toISOString().slice(0, 19).replace("T", " ");
+}
+
 /** El instante en que empieza el próximo día de la escuela (medianoche en España). */
 export function nextSchoolDay(now = Date.now()): number {
   const today = schoolDay(now);

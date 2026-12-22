@@ -10,6 +10,7 @@ import { defer } from "@/lib/core/defer";
 import { notifyUserByEmail } from "@/lib/core/email";
 import { UserError } from "@/lib/core/errors";
 import { dayKey } from "@/lib/game/game";
+import { dayStart } from "@/lib/core/today";
 import WORLD_DATA from "@/lib/game/world-data.json";
 import type { Country } from "@/lib/game/world-rules";
 import {
@@ -135,10 +136,10 @@ export async function teamMembers(team: TeamId) {
       .all(team) as { id: string; name: string; avatar: string | null; last_seen_at: string | null }[];
 }
 
-/** Primera semana: cuenta creada hace menos de 7 días. */
+/** Primera semana: lleva menos de 7 días en el juego (no en la escuela: se puede entrar hoy y empezar a jugar en un mes). */
 export async function isNewbie(userId: string) {
-  const r = await db.prepare("SELECT created_at FROM users WHERE id = ?").get(userId) as { created_at: string } | undefined;
-  return !!r && Date.now() - parseSql(r.created_at) < NEW_DAYS * 864e5;
+  const r = await db.prepare("SELECT joined_at FROM vm_members WHERE user_id = ?").get(userId) as { joined_at: string } | undefined;
+  return !!r && Date.now() - parseSql(r.joined_at) < NEW_DAYS * 864e5;
 }
 
 // ---------- Personajes y habilidades ----------
@@ -294,13 +295,20 @@ export async function givePack(userId: string, source: string, ref: string) {
   await db.prepare("INSERT INTO vm_packs (id, user_id, source, ref) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING").run(uid(), userId, source, ref);
 }
 
-/** Aviso en la portada del juego. Como mucho 5 al día por persona (8). */
+/**
+ * Aviso en la portada del juego. Como mucho 5 al día por persona (8).
+ * Los que piden hacer algo a tiempo (te atacan, se acaba el plazo, un país a punto de caer) salen siempre; y los de conquistas
+ * del equipo llevan su propia cuenta, para no dejar sin sitio a los tuyos.
+ */
+const URGENT = /^(def|late|sos):/;
+const TEAM_NEWS = /^(win|lost):/;
 async function notice(userId: string | null | undefined, code: string, emoji: string, title: string, text = "", href = "/juego") {
   if (!userId) return;
-  const today = (
-    await db.prepare("SELECT COUNT(*) AS n FROM game_notices WHERE user_id = ? AND code LIKE 'vm:%' AND created_at >= datetime('now', '-1 day')").get(userId) as { n: number }
-  ).n;
-  if (today >= MAX_NOTICES_PER_DAY) return;
+  if (!URGENT.test(code)) {
+    const own = TEAM_NEWS.test(code) ? "(code LIKE 'vm:win:%' OR code LIKE 'vm:lost:%')" : "code LIKE 'vm:%' AND code NOT LIKE 'vm:win:%' AND code NOT LIKE 'vm:lost:%' AND code NOT LIKE 'vm:def:%' AND code NOT LIKE 'vm:late:%' AND code NOT LIKE 'vm:sos:%'";
+    const today = (await db.prepare(`SELECT COUNT(*) AS n FROM game_notices WHERE user_id = ? AND ${own} AND created_at >= datetime('now', '-1 day')`).get(userId) as { n: number }).n;
+    if (today >= MAX_NOTICES_PER_DAY) return;
+  }
   await db.prepare("INSERT INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING").run(
         userId,
         `vm:${code}`.slice(0, 120),
@@ -761,7 +769,7 @@ export async function seasonStandings(n: number) {
   // Dos consultas a la vez (antes, dos por equipo una detrás de otra)
   const [have, won] = (await Promise.all([
     db.prepare("SELECT team, COUNT(*) AS n FROM vm_countries GROUP BY team").all(),
-    db.prepare("SELECT team, COUNT(*) AS n FROM vm_log WHERE kind IN ('conquista', 'robo') AND at >= ? AND at < ? GROUP BY team").all(from, to),
+    db.prepare("SELECT team, COUNT(*) AS n FROM vm_log WHERE kind IN ('conquista', 'robo') AND at >= ? AND at < ? GROUP BY team").all(dayStart(from), dayStart(to)),
   ])) as { team: string; n: number }[][];
   const count = (list: { team: string; n: number }[], t: TeamId) => Number(list.find((r) => r.team === t)?.n ?? 0);
   const rows = TEAM_IDS.map((t) => ({ team: t, countries: count(have, t), conquered: count(won, t) }));
@@ -781,7 +789,7 @@ export async function seasonLeaders(n: number) {
   // Todos los premios a la vez (antes, uno detrás de otro)
   const found = await Promise.all(
     SEASON_AWARDS.map(async (a) => {
-      const r = (await db.prepare(q[a.id]).get(from, to)) as { user_id: string; n: number } | undefined;
+      const r = (await db.prepare(q[a.id]).get(dayStart(from), dayStart(to))) as { user_id: string; n: number } | undefined;
       if (!r || Number(r.n) <= 0) return null;
       const u = (await db.prepare("SELECT name FROM users WHERE id = ?").get(r.user_id)) as { name: string } | undefined;
       return { id: a.id, user_id: r.user_id, name: u?.name ?? "", n: Number(r.n) };
@@ -867,7 +875,7 @@ export async function mondaySheet() {
   const prev = new Date(Date.parse(week) - 7 * 864e5).toISOString().slice(0, 10);
   const won = (await db
     .prepare("SELECT team, COUNT(*) AS n FROM vm_log WHERE kind IN ('conquista', 'robo') AND at >= ? AND at < ? GROUP BY team")
-    .all(prev, week)) as { team: string; n: number }[];
+    .all(dayStart(prev), dayStart(week))) as { team: string; n: number }[];
   const teams = TEAM_IDS.map((t) => ({ team: t, conquered: Number(won.find((r) => r.team === t)?.n ?? 0) }));
   teams.sort((a, b) => b.conquered - a.conquered);
   const top = await db
@@ -931,7 +939,7 @@ export async function startAttack(user: Who, countryId: string): Promise<string>
     if (first && !own) kind = "guiado";
     if (kind === "reto") await requireUnlock(user, "retos");
     if (kind !== "guiado") {
-      if (await attacksToday(user.id) >= await attacksPerDay(user.id)) throw new UserError("Ya has hecho tus ataques de hoy. Mañana, más.");
+      if (await attacksToday(user.id) >= await attacksPerDay(user.id)) throw new UserError("Ya has hecho tus ataques de hoy. Vuelven a medianoche, hora de España.");
       if (kind === "reto" && await openRetos(user.id) >= MAX_OPEN_RETOS) throw new UserError(`Ya tienes ${MAX_OPEN_RETOS} retos esperando respuesta. Espera a que terminen.`);
     }
     const qs = await pickQuestions(user.id, kind === "guiado" ? 3 : QUESTIONS);
@@ -1249,15 +1257,16 @@ async function conquer(countryId: string, team: TeamId, from: TeamId | null, byU
   // La tienda ya no se abre aquí: la abren los Primeros pasos (game-path.ts), para que nada salte fuera de orden.
 }
 
-/** Elige quién defiende: activo, no en su primera semana y con menos de 3 defensas pendientes (4.4). */
+/** Elige quién defiende: ha jugado en los últimos 14 días, no está en su primera semana de juego y tiene menos de 3 defensas pendientes (4.4). */
 async function pickDefender(team: TeamId, exclude: string | null): Promise<string | null> {
   const rows = await db
       .prepare(
-        `SELECT m.user_id, (SELECT COUNT(*) FROM vm_attacks a WHERE a.defender_id = m.user_id AND a.status = 'esperando') AS pending, u.created_at
-       FROM vm_members m JOIN users u ON u.id = m.user_id
-       WHERE m.team = ? AND u.last_seen_at >= ? AND u.created_at <= ? AND m.user_id <> ?`,
+        `SELECT m.user_id, (SELECT COUNT(*) FROM vm_attacks a WHERE a.defender_id = m.user_id AND a.status = 'esperando') AS pending
+       FROM vm_members m
+       WHERE m.team = ? AND m.joined_at <= ? AND m.user_id <> ?
+         AND EXISTS (SELECT 1 FROM vm_attacks x WHERE (x.user_id = m.user_id OR x.def_by = m.user_id) AND x.created_at >= ?)`,
       )
-      .all(team, activeSince(), sql(Date.now() - NEW_DAYS * 864e5), exclude ?? "") as { user_id: string; pending: number }[];
+      .all(team, sql(Date.now() - NEW_DAYS * 864e5), exclude ?? "", activeSince()) as { user_id: string; pending: number }[];
   const ok = rows.filter((r) => r.pending < MAX_PENDING_DEFENSES);
   if (!ok.length) return null;
   const min = Math.min(...ok.map((r) => r.pending));
@@ -1310,7 +1319,7 @@ async function finishSide(a: AttackRow, side: "a" | "d", score: number, hits: nu
   }
 
   // Reto: si el país ya no es de quien era, se cierra sin efecto en el mapa
-  if (!own || own.team !== a.defender_team || own.team === a.team) {
+  if (!own || moved(a, own) || own.team === a.team) {
     await db.prepare("UPDATE vm_attacks SET status = 'terminado', won = ?, effect = ?, finished_at = datetime('now') WHERE id = ?").run(
             hits >= need ? 1 : 0,
             "El país cambió de dueño mientras jugabas: no cambia nada en el mapa",
@@ -1324,7 +1333,7 @@ async function finishSide(a: AttackRow, side: "a" | "d", score: number, hits: nu
     // Nadie puede defender: se juega como un país libre
     const won = hits >= need;
     await db.prepare("UPDATE vm_attacks SET won = ? WHERE id = ?").run(won ? 1 : 0, a.id);
-    await applyReto({ ...a, won: won ? 1 : 0 }, won, null);
+    await applyReto({ ...a, won: won ? 1 : 0 }, won, null, need);
     return;
   }
   const dp = await powersOf(defender);
@@ -1343,6 +1352,9 @@ async function finishSide(a: AttackRow, side: "a" | "d", score: number, hits: nu
     }),
   );
 }
+
+/** ¿El país ya no es el que se retó? Cambió de equipo, quedó libre o (cambio de temporada, reconquista) lo perdieron y lo han vuelto a ganar. */
+const moved = (a: AttackRow, own: Owner | undefined) => !own || own.team !== a.defender_team || own.since > a.created_at;
 
 /** Termina un reto: responde el defensor o se acaba el tiempo. */
 async function finishReto(id: string, timeout: boolean) {
@@ -1366,13 +1378,14 @@ async function finishReto(id: string, timeout: boolean) {
   await applyReto({ ...a, won: won ? 1 : 0 }, won, defended ? a.def_by : null);
 }
 
-async function applyReto(a: AttackRow, won: boolean, defenderUser: string | null) {
+/** `need`: nadie podía defender y se ha jugado como un país libre, con esos aciertos para ganar. */
+async function applyReto(a: AttackRow, won: boolean, defenderUser: string | null, need = 0) {
   const what = countryName(a.country);
   const own = (await owners()).get(a.country);
   const powers = JSON.parse(a.powers || "{}") as Powers;
   let effect = "";
   let damage = 0;
-  if (!own || own.team !== a.defender_team) effect = "El país cambió de dueño: no cambia nada en el mapa";
+  if (!own || moved(a, own)) effect = "El país cambió de dueño: no cambia nada en el mapa";
   else if (won) {
     damage = await damageOf(a);
     // Contra el líder: si el equipo atacado va primero y os saca LEADER_GAP países o más, la victoria cuenta 1 más
@@ -1392,7 +1405,7 @@ async function applyReto(a: AttackRow, won: boolean, defenderUser: string | null
     const wall = pv(dp, "muralla");
     const max = maxDef(a.country, BY_ID.get(a.country)!.t, await scaleNow());
     if (wall) await db.prepare("UPDATE vm_countries SET defense = LEAST(?, defense + ?) WHERE country = ?").run(max + WALL_OVER, wall, a.country);
-    effect = wall ? `${what} resiste y ahora hacen falta ${wall === 1 ? "1 victoria más" : `${wall} victorias más`} para quitárselo` : `${what} resiste`;
+    effect = wall ? `${what} resiste y ahora hacen falta ${wall === 1 ? "1 victoria más" : `${wall} victorias más`} para quitárselo` : need ? `Nadie podía defender ${what}, así que hacían falta ${need} aciertos` : `${what} resiste`;
     // Escudo: nadie puede retar el país durante unas horas
     const shield = pv(dp, "escudo");
     if (shield) {
@@ -1407,7 +1420,7 @@ async function applyReto(a: AttackRow, won: boolean, defenderUser: string | null
     }
     if (defenderUser) await db.prepare("INSERT INTO vm_log (kind, country, team, from_team, user_id) VALUES ('defensa', ?, ?, ?, ?)").run(a.country, a.defender_team, a.team, defenderUser);
   }
-  if (won && a.user_id && own && own.team === a.defender_team) effect += await pique(a, powers, defenderUser ?? a.defender_id, what);
+  if (won && a.user_id && !moved(a, own)) effect += await pique(a, powers, defenderUser ?? a.defender_id, what);
   await db.prepare("UPDATE vm_attacks SET status = 'terminado', damage = ?, effect = ?, finished_at = datetime('now') WHERE id = ?").run(damage, effect, a.id);
   await prize(a.user_id, won, a.id, powers, what);
   if (defenderUser) await prize(defenderUser, !won, `${a.id}:d`, await powersOf(defenderUser), `defensa de ${what}`);
