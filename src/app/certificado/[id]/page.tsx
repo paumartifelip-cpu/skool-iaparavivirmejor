@@ -49,7 +49,8 @@ export default async function CertificatePage({ params }: PageProps<"/certificad
       certUrl: url,
       certId: c.unlocked_id.toUpperCase(),
     });
-  const linkedInShare = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+  // «?v=2»: LinkedIn recuerda unos días la vista previa de cada enlace, y la de antes salía vacía
+  const linkedInShare = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${url}?v=2`)}`;
   const episodes = c.course_id ? (await getCourseTree(c.course_id, false)).reduce((n, m) => n + m.lessons.length, 0) : 0;
   const post = [
     `🎓 ¡Nuevo certificado! He completado «${courseName}» en ${community.name}${owner && !community.name.includes(owner) ? `, con ${owner}` : ""}.`,

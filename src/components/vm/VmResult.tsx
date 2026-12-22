@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { flag } from "@/lib/game/world-rules";
-import { TEAMS } from "@/lib/game/vm-rules";
+import { QUESTIONS, TEAMS, WIN_FREE_NEW } from "@/lib/game/vm-rules";
 import type { AttackSummary } from "@/lib/game/vm";
 
 /** Cómo ha ido una partida: lo que sacó cada uno y lo que ha pasado en el mapa. */
@@ -48,6 +48,12 @@ export default function VmResult({ s, viewer, now }: { s: AttackSummary; viewer:
           : s.effect ||
             (s.kind === "libre" && !s.won ? "Te han faltado aciertos para ganar en este país libre." : "")}
       </p>
+      {/* Sin esto, con 0 aciertos parecía un fallo: «perdí y me lo dio igual» */}
+      {s.kind === "guiado" && (
+        <p className="mx-auto mt-3 max-w-[440px] text-[17px] leading-relaxed text-white/70 max-sm:!text-[16px] max-sm:leading-snug max-sm:text-white/75">
+          Este ataque era de práctica: se gana siempre. En el próximo tendrás que acertar al menos {WIN_FREE_NEW} de {QUESTIONS}.
+        </p>
+      )}
       {!waiting && s.won !== null && viewer !== "otro" && (
         <p className="mt-2 text-[15px] text-white/45 max-sm:!text-[14px] max-sm:text-white/55">{iWon ? "Te llevas monedas (la primera victoria del día, más)." : "Te llevas monedas por participar."}</p>
       )}

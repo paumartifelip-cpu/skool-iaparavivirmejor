@@ -88,6 +88,13 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     );
   }
 
+  // Sin lección en la dirección (entras al curso para continuar): se abre la primera que te falta, no siempre la 1.
+  // Con el curso terminado, la primera.
+  const ownLessons = tree.flatMap((m) => m.lessons);
+  const doneOwn = new Set(completed);
+  const startId = (ownLessons.find((l) => l.published && !doneOwn.has(l.id)) ?? ownLessons[0])?.id;
+  const wanted = typeof sp.md === "string" ? sp.md : startId;
+
   // Vista Máster: la lista es la asignatura entera (sus bloques pueden venir de varios cursos).
   let doneIds = completed;
   let subject: { code: string; title: string } | null = null;
@@ -99,7 +106,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
       loadMasterPlan(visibleIds, isAdmin),
       doneLessons(user.id),
     ]);
-    const target = typeof sp.md === "string" ? sp.md : tree.flatMap((m) => m.lessons)[0]?.id;
+    const target = wanted;
     const inSubject = (s: { units: { lessons: { id: string }[] }[] }) => !!target && s.units.some((u) => u.lessons.some((l) => l.id === target));
     const asked = findSubject(plan, typeof sp.as === "string" ? sp.as : undefined);
     const found = asked && inSubject(asked.subject) ? asked : target ? subjectOfLesson(plan, target) : null;
@@ -110,7 +117,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
     }
   }
   const lessons = modules.flatMap((m) => m.lessons);
-  const picked = lessons.find((l) => l.id === sp.md) ?? lessons[0];
+  const picked = lessons.find((l) => l.id === wanted) ?? lessons.find((l) => l.id === startId) ?? lessons[0];
   // En la asignatura del máster, la lección puede ser de otro curso: se abre en su curso.
   if (subject && picked && picked.course_id !== course.id) redirect(`/classroom/${picked.course_id}?md=${picked.id}&as=${subject.code}`);
   const real = picked && tree.flatMap((m) => m.lessons).find((l) => l.id === picked.id);

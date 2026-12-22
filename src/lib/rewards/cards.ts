@@ -114,5 +114,6 @@ export async function getOwnerName(): Promise<string> {
   const r = await db.prepare("SELECT name FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1").get() as
     | { name: string }
     | undefined;
-  return r?.name ?? "";
+  // La cuenta de Pau se llama «Pau admin» en la escuela: en un certificado firma con su nombre
+  return /\badmin$/i.test(r?.name ?? "") ? "Pau Martí" : (r?.name ?? "");
 }

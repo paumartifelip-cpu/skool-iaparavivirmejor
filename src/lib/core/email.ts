@@ -1,7 +1,8 @@
 import "server-only";
 import { db } from "@/lib/core/db";
+import { ENV_URL, OFFICIAL_URL } from "@/lib/core/site-url";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://escuela.paumartifelip.com").replace(/\/+$/, "");
+const SITE_URL = ENV_URL || OFFICIAL_URL;
 
 function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

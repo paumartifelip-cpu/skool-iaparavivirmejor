@@ -6,6 +6,7 @@ import { audit } from "@/lib/auth/audit";
 import { clientIp } from "@/lib/auth/client-ip";
 import { hashPassword, passwordProblem } from "@/lib/auth/password";
 import { db } from "@/lib/core/db";
+import { ENV_URL } from "@/lib/core/site-url";
 import { completeCheckout, isActiveStatus, membershipOf } from "@/lib/billing/membership";
 import { planPrices, stripe, stripeReady, StripeError, type Plan } from "@/lib/billing/stripe";
 
@@ -14,8 +15,7 @@ const PER_IP_HOUR = 40;
 
 /** La dirección de la web tal como la ve el alumno (para volver de Stripe al sitio correcto). */
 async function site() {
-  const env = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (env) return env.replace(/\/+$/, "");
+  if (ENV_URL) return ENV_URL;
   const h = await headers();
   const host = h.get("x-forwarded-host") || h.get("host") || "localhost:3000";
   const proto = h.get("x-forwarded-proto") || (/^(localhost|127\.0\.0\.1)(:|$)/.test(host) ? "http" : "https");

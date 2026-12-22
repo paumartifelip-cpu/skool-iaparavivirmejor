@@ -72,6 +72,10 @@ export default function LessonQuiz({
   const [final, setFinal] = useState<Final | null>(null);
   const [pending, start] = useTransition();
   const q = questions[i];
+  const need = Math.ceil(QUIZ_PASS * questions.length - 1e-9);
+  // Aciertos de este intento. Al llegar a los que hacen falta se dice en el momento y se puede terminar ya.
+  const [hits, setHits] = useState(0);
+  const passedAlready = hits >= need && i < questions.length - 1;
   const top = useRef<HTMLElement>(null);
   // Al empezar, al pasar de pregunta y al ver la nota: que la pregunta quede a la vista (si no, se queda abajo)
   useEffect(() => {
@@ -92,6 +96,7 @@ export default function LessonQuiz({
         setAnswers((a) => ({ ...a, [q.id]: f.choice }));
         setFeedback(f);
         if (f.correct) {
+          setHits((n) => n + 1);
           sounds.correct();
           haptic(12);
           if (el)
@@ -127,6 +132,11 @@ export default function LessonQuiz({
       setFeedback(null);
       return setI(i + 1);
     }
+    finish();
+  }
+
+  function finish() {
+    setErr(null);
     // En la última, la respuesta se queda a la vista hasta tener la nota: si falla el envío, se puede reintentar
     start(async () => {
       try {
@@ -165,6 +175,7 @@ export default function LessonQuiz({
   function restart() {
     shieldTaps();
     setI(0);
+    setHits(0);
     setAnswers({});
     setFeedback(null);
     setFinal(null);
@@ -298,6 +309,7 @@ export default function LessonQuiz({
       </div>
       <div className="text-[13px] font-bold uppercase tracking-wide text-mute max-sm:normal-case max-sm:tracking-normal">
         Pregunta {i + 1} de {questions.length}
+        {hits > 0 && ` · ${hits} ${hits === 1 ? "acierto" : "aciertos"}`}
       </div>
       <h3 className="mt-1 max-sm:mt-0.5 text-xl max-sm:text-[20px] max-sm:leading-[1.25] font-bold leading-snug">{q.question}</h3>
       <div className="mt-4 max-sm:mt-3 grid max-sm:gap-2 gap-2.5">
@@ -354,11 +366,27 @@ export default function LessonQuiz({
         </div>
       )}
       {err && <p role="alert" className="mt-4 max-sm:mt-0 rounded-xl bg-[#fdf0ee] px-4 py-3 text-[15px] text-[#9a2b1f]">{err} Vuelve a intentarlo.</p>}
-      <div className="mt-5 max-sm:mt-2 flex justify-end">
+      {feedback && passedAlready && (
+        <p role="status" className="mt-3 max-sm:mt-2 text-[16px] font-semibold text-[#166534]">
+          ¡Aprobado! Ya tienes {hits} aciertos. Termina aquí o sigue a por el pleno.
+        </p>
+      )}
+      <div className="mt-5 max-sm:mt-2 flex justify-end gap-2.5">
+        {feedback && passedAlready && (
+          <button
+            onClick={finish}
+            disabled={pending}
+            className="rounded-full bg-[#ff6a1a] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-40 max-sm:min-h-[50px] max-sm:flex-1 max-sm:text-[18px]"
+          >
+            {pending ? "Corrigiendo…" : "Terminar"}
+          </button>
+        )}
         <button
           onClick={next}
           disabled={!feedback || pending}
-          className="rounded-full bg-[#ff6a1a] px-5 py-2.5 text-[15px] font-bold text-white hover:brightness-110 disabled:opacity-40 max-sm:min-h-[50px] max-sm:w-full max-sm:rounded-full max-sm:text-[18px]"
+          className={`rounded-full px-5 py-2.5 text-[15px] font-bold disabled:opacity-40 max-sm:min-h-[50px] max-sm:text-[18px] ${
+            feedback && passedAlready ? "border border-line bg-white text-ink hover:bg-page max-sm:flex-1" : "bg-[#ff6a1a] text-white hover:brightness-110 max-sm:w-full"
+          }`}
         >
           {i < questions.length - 1
             ? "Siguiente ›"

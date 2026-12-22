@@ -112,13 +112,13 @@ export default async function JuegoPage({ searchParams }: PageProps<"/juego">) {
   const seasonChip = season > 0 ? `T${season} · ${seasonDays} d` : `Pretemporada · ${seasonDays} d`;
   const hud = team ? (
     <>
-      <span className="vm-chip" title={left === 1 ? "Te queda 1 ataque hoy" : `Te quedan ${left} ataques hoy`}>
+      <span className="vm-chip" title={left === 0 ? "Ya has hecho todos tus ataques de hoy. Mañana tienes más." : left === 1 ? "Te queda 1 ataque hoy" : `Te quedan ${left} ataques hoy`}>
         <span className="flex gap-1">
           {Array.from({ length: max }, (_, i) => (
             <span key={i} className={`h-2 w-2 rounded-full ${i < left ? "bg-white shadow-[0_0_8px_rgba(255,255,255,.6)]" : "bg-white/20"}`} />
           ))}
         </span>
-        {left === 1 ? "1 ataque hoy" : `${left} ataques hoy`}
+        {left === 0 ? "Sin ataques hoy" : left === 1 ? "Te queda 1 ataque" : `Te quedan ${left} ataques`}
       </span>
       {open.racha && (
         <span className="vm-chip tabular-nums">

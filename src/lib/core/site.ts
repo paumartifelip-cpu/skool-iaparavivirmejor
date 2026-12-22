@@ -1,9 +1,10 @@
 import "server-only";
 import { headers } from "next/headers";
+import { ENV_URL } from "@/lib/core/site-url";
 
 /** Dirección pública de la web (para enlaces de compartir). Usa NEXT_PUBLIC_SITE_URL si está definida. */
 export async function siteUrl(): Promise<string> {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  if (ENV_URL) return ENV_URL;
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");

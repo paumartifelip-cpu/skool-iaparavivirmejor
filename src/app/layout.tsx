@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import AppWorker from "@/components/layout/AppWorker";
+import { ENV_URL, OFFICIAL_URL } from "@/lib/core/site-url";
 import NewVersionWatch from "@/components/layout/NewVersionWatch";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   title: "IA para Vivir Mejor",
   description: "La comunidad de IA para Vivir Mejor",
   // Para que las imágenes al compartir un enlace apunten a la dirección buena (se fija al construir la web)
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://escuela.paumartifelip.com"),
+  metadataBase: new URL(ENV_URL || OFFICIAL_URL),
   appleWebApp: {
     capable: true,
     title: "IA Vivir Mejor",
