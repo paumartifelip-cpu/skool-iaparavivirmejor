@@ -14,6 +14,7 @@ export default async function CalendarPage() {
     <CalendarView
       events={events}
       preview={tz ? nextClassPreview(events, tz) : null}
+      empty={!nextClassPreview(events, tz ?? "Europe/Madrid")}
       isAdmin={user.role === "admin"}
       // Para el botón «Clase del lunes» (solo lo ve el administrador)
       mondayClass={user.role === "admin" ? nextMondayClass().toISOString() : undefined}

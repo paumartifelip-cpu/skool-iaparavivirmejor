@@ -2,7 +2,7 @@ import Link from "next/link";
 import CourseConsole from "@/components/courses/CourseConsole";
 import MasterPlan from "@/components/courses/MasterPlan";
 import { loadMasterPlan, masterAbout, masterPlanRows } from "@/lib/courses/master";
-import CourseGrid from "@/components/courses/CourseGrid";
+import { CourseGrid } from "@/components/courses/CourseEditLazy";
 import { requireUser } from "@/lib/auth/auth";
 import { cinemaExtras, latestEpisodes, getCompletedLessonIds, getCourseTree, listCourses } from "@/lib/courses/queries";
 import SeriesModal from "@/components/courses/cinema/SeriesModal";

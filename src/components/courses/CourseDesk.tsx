@@ -103,7 +103,7 @@ function Hero({ c, small = false, mid = false }: { c: Item; small?: boolean; mid
 
 /* ---------- Una portada ---------- */
 
-function Tile({ c, onOpen, eager = false }: { c: Item; onOpen: (c: Item) => void; eager?: boolean }) {
+function Tile({ c, onOpen }: { c: Item; onOpen: (c: Item) => void }) {
   const finished = isDone(c);
   const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
   const state = c.locked
@@ -123,7 +123,7 @@ function Tile({ c, onOpen, eager = false }: { c: Item; onOpen: (c: Item) => void
       className="group flex h-full w-full flex-col rounded-[24px] bg-white p-2.5 text-left outline-none ring-[#ff6a1a] transition hover:ring-[3px] focus-visible:ring-[3px]"
     >
       <span className="relative block overflow-hidden rounded-[18px] bg-black/[.04]">
-        <Cover src={c.cover} title={c.title} draggable={false} loading={eager ? "eager" : "lazy"} className="aspect-[16/9] w-full" />
+        <Cover src={c.cover} title={c.title} draggable={false} loading="lazy" className="aspect-[16/9] w-full" />
         {c.locked && (
           <span className="absolute inset-0 grid place-items-center bg-black/55 text-white">
             <LockIcon className="h-8 w-8" />
@@ -213,7 +213,7 @@ function V3({ next, groups, onOpen }: P) {
             ) : (
               <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
                 {g.items.map((c) => (
-                  <Tile key={c.id} c={c} onOpen={onOpen} eager />
+                  <Tile key={c.id} c={c} onOpen={onOpen} />
                 ))}
               </div>
             )}

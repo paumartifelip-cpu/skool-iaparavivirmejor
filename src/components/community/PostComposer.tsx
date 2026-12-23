@@ -1,9 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import Modal, { btnGhost, btnPrimary, inputCls, modalFoot } from "@/components/ui/Modal";
-import RichTextEditor from "@/components/ui/RichTextEditor";
 import { savePost } from "@/lib/core/client-actions";
 import type { Category } from "@/lib/community/social";
 import { onForm } from "@/lib/core/on-form";
@@ -31,6 +31,10 @@ function saveDraft(part: Partial<Draft>) {
     else localStorage.setItem(DRAFT, JSON.stringify(d));
   } catch {}
 }
+
+// El editor se descarga al abrir la ventana, no con la página
+const loadEditor = () => import("@/components/ui/RichTextEditor");
+const RichTextEditor = dynamic(loadEditor, { loading: () => <div className="min-h-[220px] rounded-xl bg-black/[.03]" aria-busy="true" /> });
 
 /** Caja «Escribe algo…» que abre el editor; también sirve para editar (`post` + `onClose`). */
 export default function PostComposer({

@@ -1,7 +1,7 @@
 import { unlocksOf } from "@/lib/game/vm";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import Celebrations from "@/components/layout/Celebrations";
+import { Celebrations, GameNotices, Tour } from "@/components/layout/LayoutLazy";
 import EasterEggs from "@/components/layout/EasterEggs";
 import Header from "@/components/layout/Header";
 import InstallApp from "@/components/layout/InstallApp";
@@ -12,8 +12,6 @@ import IntentPrefetch from "@/components/layout/IntentPrefetch";
 import NavFeedback from "@/components/layout/NavFeedback";
 import TouchCalm from "@/components/layout/TouchCalm";
 import EmbedResizer from "@/components/ui/EmbedResizer";
-import GameNotices from "@/components/game/GameNotices";
-import Tour from "@/components/layout/Tour";
 import { tourMap } from "@/lib/courses/tour-map";
 import { checkAchievements, pendingCelebrations } from "@/lib/rewards/achievements";
 import { inTrial, requireUser, type User } from "@/lib/auth/auth";

@@ -7,7 +7,7 @@ import { sounds } from "@/lib/core/fx";
 import Modal from "@/components/ui/Modal";
 import type { EventRow } from "@/lib/community/social";
 import { firstWeek, weeklyStart, type ClassPreview } from "@/lib/community/next-class";
-import EventForm from "./EventForm";
+import dynamic from "next/dynamic";
 import MondayClassButton from "./MondayClassButton";
 import Cover from "@/components/ui/Cover";
 import ShareLive from "./ShareLive";
@@ -110,7 +110,10 @@ function until(ms: number) {
   return `${m} min`;
 }
 
-export default function CalendarView({ events, isAdmin, mondayClass, preview }: { events: EventRow[]; isAdmin: boolean; mondayClass?: string; preview?: ClassPreview | null }) {
+// Solo lo abre el administrador
+const EventForm = dynamic(() => import("./EventForm"));
+
+export default function CalendarView({ events, isAdmin, mondayClass, preview, empty }: { events: EventRow[]; isAdmin: boolean; mondayClass?: string; preview?: ClassPreview | null; /** No hay ninguna clase próxima (lo sabe ya el servidor) */ empty?: boolean }) {
   // La hora local solo se conoce en el navegador: en el servidor no pintamos fechas.
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [offset, setOffset] = useState(0);
@@ -145,7 +148,14 @@ export default function CalendarView({ events, isAdmin, mondayClass, preview }: 
       <>
         {/* Mientras carga: en el móvil, la próxima clase ya calculada en el servidor con tu zona horaria (se ve al momento) */}
         {preview && <NextClassCard p={preview} />}
-        <div className={`h-[600px] rounded-[32px] bg-black/[.03] ${preview ? "max-sm:hidden" : ""}`} />
+        {empty ? (
+          <div className="game-light space-y-9 max-sm:space-y-4">
+            <Titulo />
+            <NoClasses />
+          </div>
+        ) : (
+          <div className={`h-[600px] rounded-[32px] bg-black/[.03] ${preview ? "max-sm:hidden" : ""}`} />
+        )}
       </>
     );
 
@@ -158,10 +168,7 @@ export default function CalendarView({ events, isAdmin, mondayClass, preview }: 
   return (
     <div className="game-light space-y-9 max-sm:space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="max-sm:hidden">
-          <p className="text-[24px] font-medium leading-tight text-[#6b7080]">Calendario</p>
-          <h1 className="text-[36px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[#14161f] sm:text-[48px]">Clases y directos</h1>
-        </div>
+        <Titulo />
         {isAdmin && (
           <div className="flex flex-wrap gap-2">
             {mondayClass && <MondayClassButton startsAt={mondayClass} currentLink={events.find((e) => e.starts_at === mondayClass)?.link ?? null} />}
@@ -182,11 +189,7 @@ export default function CalendarView({ events, isAdmin, mondayClass, preview }: 
           </div>
         </>
       ) : (
-        <section className="rounded-[32px] bg-white p-12 max-sm:p-6 text-center shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5">
-          <Bola name="b-calendario" size={112} className="mx-auto max-sm:!h-20 max-sm:!w-20" />
-          <p className="mt-2 text-[22px] font-bold">No hay próximos eventos</p>
-          <p className="mt-1 text-mute">Cuando se programe la próxima clase o directo, aparecerá aquí. Abajo ves los que ya pasaron.</p>
-        </section>
+        <NoClasses />
       )}
 
       {/* Próximos: fila de portadas */}
@@ -351,6 +354,25 @@ function DateChip({ d, className = "" }: { d: Date; className?: string }) {
       <span className="block bg-[#ff3b30] py-0.5 text-[10px] font-bold uppercase text-white">{d.toLocaleDateString("es-ES", { month: "short" })}</span>
       <span className="block py-0.5 text-[22px] font-bold leading-tight">{d.getDate()}</span>
     </span>
+  );
+}
+
+function Titulo() {
+  return (
+    <div className="max-sm:hidden">
+      <p className="text-[24px] font-medium leading-tight text-[#6b7080]">Calendario</p>
+      <h1 className="text-[36px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[#14161f] sm:text-[48px]">Clases y directos</h1>
+    </div>
+  );
+}
+
+function NoClasses() {
+  return (
+    <section className="rounded-[32px] bg-white p-12 max-sm:p-6 text-center shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5">
+      <Bola name="b-calendario" size={112} className="mx-auto max-sm:!h-20 max-sm:!w-20" />
+      <p className="mt-2 text-[22px] font-bold">No hay próximos eventos</p>
+      <p className="mt-1 text-mute">Cuando se programe la próxima clase o directo, aparecerá aquí. Abajo ves los que ya pasaron.</p>
+    </section>
   );
 }
 

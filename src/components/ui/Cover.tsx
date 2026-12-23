@@ -1,3 +1,5 @@
+import { coverSet } from "@/lib/courses/cover-src";
+
 /**
  * Portada de un curso, serie o evento. Si no hay foto, nunca deja un hueco
  * gris: pinta una portada propia (degradado pastel + formas suaves + título),
@@ -20,6 +22,8 @@ function hash(s: string) {
 }
 
 type Size = "none" | "xs" | "sm" | "md" | "lg";
+/** Lo que ocupa de ancho cada una, más o menos (la grande, casi toda la pantalla del móvil). */
+const WIDTH: Record<Size, string> = { xs: "130px", sm: "(min-width: 768px) 300px, 60vw", md: "(min-width: 768px) 360px, 92vw", none: "(min-width: 768px) 360px, 92vw", lg: "(min-width: 768px) 560px, 92vw" };
 
 export default function Cover({
   src,
@@ -27,6 +31,7 @@ export default function Cover({
   className = "",
   size = "md",
   loading,
+  sizes,
   draggable,
 }: {
   src?: string | null;
@@ -36,11 +41,16 @@ export default function Cover({
   /** Tamaño del texto de la portada inventada. */
   size?: Size;
   loading?: "eager" | "lazy";
+  /** Ancho con el que se ve (para bajar la foto del tamaño justo). Si no, el normal de su `size`. */
+  sizes?: string;
   draggable?: boolean;
 }) {
   if (src) {
+    const set = coverSet(src);
+    const width = sizes ?? WIDTH[size];
+    // `src` va el último: si no, Safari empieza a bajar la grande antes de saber que hay una pequeña
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="" loading={loading} decoding="async" draggable={draggable} className={`object-cover ${className}`} />;
+    return <img loading={loading} fetchPriority={loading === "eager" && size === "lg" ? "high" : undefined} sizes={set && (loading === "lazy" ? `auto, ${width}` : width)} srcSet={set} src={src} alt="" decoding="async" draggable={draggable} className={`object-cover ${className}`} />;
   }
   const h = hash(title || "·");
   const [a, b, c] = PALETTES[h % PALETTES.length];

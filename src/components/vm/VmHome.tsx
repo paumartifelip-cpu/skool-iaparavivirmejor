@@ -515,6 +515,7 @@ export default function VmHome({
             <>
               <span aria-hidden className="absolute -right-[30px] -top-[40px] h-[150px] w-[150px] rounded-full" style={{ background: "rgba(255,255,255,.14)" }} />
               <Bola
+                first
                 name={b.icon}
                 size={116}
                 className={`pc-block-bola absolute right-1.5 top-1.5 ${b.id === "equipo" ? "!h-[min(104px,64%)] !w-[min(148px,92%)]" : "!h-[min(116px,72%)] !w-[min(116px,72%)]"}`}

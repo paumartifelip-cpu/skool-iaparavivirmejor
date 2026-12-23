@@ -11,12 +11,12 @@ import { levelFor } from "@/lib/rewards/levels";
 import { getPost, listCategories, listComments, timeAgo } from "@/lib/community/social";
 
 export default async function PostPage({ params }: PageProps<"/community/[postId]">) {
-  const { postId } = await params;
-  const user = await requireUser();
+  const [{ postId }, user] = await Promise.all([params, requireUser()]);
   const isAdmin = user.role === "admin";
-  const post = await getPost(user.id, postId);
+  // Todo a la vez: nada depende de lo demás
+  const [post, rows, categories] = await Promise.all([getPost(user.id, postId), listComments(user.id, postId), listCategories()]);
   if (!post) notFound();
-  const comments = (await listComments(user.id, postId)).map(({ created_at, ...c }) => ({ ...c, when: timeAgo(created_at) }));
+  const comments = rows.map(({ created_at, ...c }) => ({ ...c, when: timeAgo(created_at) }));
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
@@ -50,7 +50,7 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
               pinned={!!post.pinned}
               canEdit={post.user_id === user.id || isAdmin}
               isAdmin={isAdmin}
-              categories={await listCategories()}
+              categories={categories}
             />
           </div>
           {post.title && <h1 className="mt-4 text-2xl font-bold leading-tight max-sm:text-[21px] max-sm:font-semibold">{post.title}</h1>}

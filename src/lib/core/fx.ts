@@ -194,7 +194,7 @@ function particle(el: HTMLElement, e: string, size: number, i: number) {
   const bola = emojiBola(e);
   if (bola) {
     const img = document.createElement("img");
-    img.src = `/iconos/${bola}@2x.webp`;
+    img.src = `/iconos/${bola}%402x.webp`;
     img.alt = "";
     img.draggable = false;
     img.style.cssText = `width:${size}px;height:${size}px;display:block;object-fit:contain`;

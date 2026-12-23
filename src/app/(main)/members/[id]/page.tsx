@@ -18,25 +18,26 @@ import Bola from "@/components/ui/Bola";
 
 export default async function MemberPage({ params }: PageProps<"/members/[id]">) {
   const { id } = await params;
-  const me = await requireUser();
-  const m = await getMember(id);
+  const [me, m] = await Promise.all([requireUser(), getMember(id)]);
   if (!m) notFound();
   const level = levelFor(m.points);
   const levelName = rankLabel(level);
-  const [album, phone] = await Promise.all([getAlbum(m.id), memberPhone(m.id)]);
+  // Todo a la vez (antes, seis preguntas a la base de datos una detrás de otra)
+  const [album, phone, posts, counts, earnedRows, streakInfo] = await Promise.all([
+    getAlbum(m.id),
+    memberPhone(m.id),
+    db.prepare("SELECT id, title, LEFT(body, 1500) AS body, created_at FROM posts WHERE user_id = ? ORDER BY created_at DESC LIMIT 5").all(m.id) as Promise<{ id: string; title: string; body: string; created_at: string }[]>,
+    db
+      .prepare("SELECT (SELECT COUNT(*) FROM posts WHERE user_id = ?) AS posts, (SELECT COUNT(*) FROM comments WHERE user_id = ?) AS comments")
+      .get(m.id, m.id) as Promise<{ posts: number; comments: number }>,
+    earnedAchievements(m.id),
+    streakOf(m.id),
+  ]);
   const unlocked = album.filter((c) => c.unlocked_id);
-  const posts = (await db
-    .prepare("SELECT id, title, body, created_at FROM posts WHERE user_id = ? ORDER BY created_at DESC LIMIT 5")
-    .all(m.id)) as { id: string; title: string; body: string; created_at: string }[];
-  const counts = (await db
-    .prepare(
-      `SELECT (SELECT COUNT(*) FROM posts WHERE user_id = ?) AS posts, (SELECT COUNT(*) FROM comments WHERE user_id = ?) AS comments`,
-    )
-    .get(m.id, m.id)) as { posts: number; comments: number };
   const online = isOnline(m.last_seen_at);
-  const earned = new Set((await earnedAchievements(m.id)).map((e) => e.code));
+  const earned = new Set(earnedRows.map((e) => e.code));
   const badges = ACHIEVEMENTS.filter((a) => earned.has(a.code));
-  const streak = (await streakOf(m.id)).current;
+  const streak = streakInfo.current;
 
   const first = m.name.split(" ")[0];
   const H2 = "mb-2 flex items-end justify-between gap-3 px-5 max-sm:px-4";
