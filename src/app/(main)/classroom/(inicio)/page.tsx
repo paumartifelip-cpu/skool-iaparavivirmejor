@@ -121,6 +121,18 @@ export default async function ClassroomPage({ searchParams }: PageProps<"/classr
       <div className="flex flex-wrap items-center gap-2">
         {isAdmin && (
           <Link
+            href="/classroom/colgar"
+            title="Solo lo ves tú (administrador)"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#14161f] pl-3.5 pr-4 text-[15px] font-semibold text-white transition hover:bg-black"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Colgar vídeos
+          </Link>
+        )}
+        {isAdmin && (
+          <Link
             href="/classroom?editar=1"
             title="Solo lo ves tú (administrador)"
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white pl-3.5 pr-4 text-[15px] font-semibold text-[#14161f] shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)] transition hover:bg-[#f7f7f9]"

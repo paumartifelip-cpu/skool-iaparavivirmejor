@@ -10,6 +10,7 @@ import * as Q from "@/lib/courses/quiz-actions";
 import * as S from "@/lib/community/social-actions";
 import * as L from "@/lib/auth/login-link-actions";
 import * as B from "@/lib/billing/admin-actions";
+import * as I from "@/lib/courses/inbox-actions";
 import { isStaleVersion, reloadForNewVersion } from "@/lib/core/stale-version";
 
 function unwrap<Args extends unknown[], R>(fn: (...a: Args) => Promise<R>) {
@@ -46,6 +47,10 @@ export const toggleWatchlist = unwrap(A.toggleWatchlist);
 export const reorderCourses = unwrap(A.reorderCourses);
 export const reorderCourseTree = unwrap(A.reorderCourseTree);
 export const patchLesson = unwrap(A.patchLesson);
+export const readVideoLinks = unwrap(I.readVideoLinks);
+export const publishVideos = unwrap(I.publishVideos);
+export const removeHungVideos = unwrap(I.removeHungVideos);
+export const setVideoSkipped = unwrap(I.setVideoSkipped);
 
 export const openNotifications = unwrap(S.openNotifications);
 export const savePost = unwrap(S.savePost);
