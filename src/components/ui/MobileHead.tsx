@@ -8,7 +8,7 @@ export function DeskHead({ eyebrow, title }: { eyebrow: string; title: string })
   return (
     <header className="pc-only-block mb-9">
       <p className="text-[28px] font-medium leading-tight text-[#6b7080]">{eyebrow}</p>
-      <h1 className="text-[60px] font-extrabold leading-[1.05] tracking-[-0.025em] text-[#14161f]">{title}</h1>
+      <h1 className="[overflow-wrap:anywhere] text-[60px] font-extrabold leading-[1.05] tracking-[-0.025em] text-[#14161f]">{title}</h1>
     </header>
   );
 }

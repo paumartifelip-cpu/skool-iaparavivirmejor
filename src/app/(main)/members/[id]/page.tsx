@@ -52,9 +52,9 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
         <div className="min-w-0 space-y-4">
           <section className={`${CARD} flex flex-col items-center text-center`}>
             <Avatar user={m} size={120} online={online} link={false} />
-            <p className="mt-4 text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-[#14161f] max-sm:hidden">{m.name}</p>
+            <p className="[overflow-wrap:anywhere] mt-4 max-w-full text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-[#14161f] max-sm:hidden">{m.name}</p>
             <p className="mt-0.5 text-[17px] text-[#6b7080] max-sm:mt-3">{levelName}</p>
-            {m.bio && <p className="mt-3 whitespace-pre-wrap text-[17px] leading-snug text-ink-2">{m.bio}</p>}
+            {m.bio && <p className="[overflow-wrap:anywhere] mt-3 max-w-full whitespace-pre-wrap text-[17px] leading-snug text-ink-2">{m.bio}</p>}
             {phone && m.id !== me.id && (
               <a
                 href={whatsappLink(`¡Hola, ${first}! Soy ${me.name.split(" ")[0]}, de IA para Vivir Mejor.`, phone)}

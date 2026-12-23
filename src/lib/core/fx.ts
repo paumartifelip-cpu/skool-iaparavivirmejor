@@ -2,6 +2,7 @@
 
 import { COIN_SVG } from "@/lib/rewards/coin-svg";
 import { emojiBola } from "@/lib/core/emoji-bola";
+import { store } from "@/lib/core/store";
 
 /**
  * Pequeños efectos «satisfactorios»: partículas que salen del botón, sonidos cortos sintetizados
@@ -10,9 +11,9 @@ import { emojiBola } from "@/lib/core/emoji-bola";
  */
 
 const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-export const soundOn = () => typeof window !== "undefined" && localStorage.getItem("fx-sound") !== "off";
+export const soundOn = () => typeof window !== "undefined" && store.get("fx-sound") !== "off";
 export function setSound(on: boolean) {
-  localStorage.setItem("fx-sound", on ? "on" : "off");
+  store.set("fx-sound", on ? "on" : "off");
 }
 
 // ---------- Vibración ----------

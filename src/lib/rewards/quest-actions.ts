@@ -31,7 +31,9 @@ async function openChestImpl() {
   const roll = randomInt(100);
   const C = DAILY_CHEST;
   const xp = roll < C.bigPct ? C.big : roll < C.bigPct + C.midPct ? C.mid : C.min + randomInt(C.max - C.min + 1);
-  await db.prepare("INSERT INTO rewards (user_id, kind, period, xp) VALUES (?, 'daily', ?, ?) ON CONFLICT DO NOTHING").run(user.id, s.day, xp);
+  const put = await db.prepare("INSERT INTO rewards (user_id, kind, period, xp) VALUES (?, 'daily', ?, ?) ON CONFLICT DO NOTHING").run(user.id, s.day, xp);
+  // Dos toques a la vez: el segundo enseña lo que de verdad tocó, no otro número
+  if (!put.changes) return { xp: (await dailyState(user.id)).claimedXp ?? xp, already: true };
   revalidatePath("/", "layout");
   return { xp, already: false };
 }

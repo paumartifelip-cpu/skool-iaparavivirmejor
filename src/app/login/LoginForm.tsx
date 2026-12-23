@@ -1,5 +1,6 @@
 "use client";
 
+import { store } from "@/lib/core/store";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { loginAction } from "@/lib/courses/actions";
@@ -12,7 +13,7 @@ const subscribe = (cb: () => void) => {
   window.addEventListener("storage", cb);
   return () => window.removeEventListener("storage", cb);
 };
-const readProfiles = () => localStorage.getItem(PROFILES_KEY) || "[]";
+const readProfiles = () => store.get(PROFILES_KEY) || "[]";
 
 const field =
   "w-full rounded-2xl bg-white px-5 py-4 max-sm:min-h-[50px] max-sm:py-3 text-[17px] text-[#14161f] placeholder-[#8e8e93] shadow-[0_8px_24px_-16px_rgba(0,0,0,.25)] outline-none ring-1 ring-black/[.08] backdrop-blur transition focus:ring-2 focus:ring-[#ff6a1a]";
@@ -53,9 +54,9 @@ export default function LoginForm({ contactUrl, canEmail = false }: { contactUrl
   const [email, setEmail] = useState("");
   useEffect(() => {
     const t = setTimeout(() => {
-      const e = sessionStorage.getItem("login_email");
+      const e = store.get("login_email", "session");
       if (!e) return;
-      sessionStorage.removeItem("login_email");
+      store.del("login_email", "session");
       setEmail(e);
       setPick("nuevo");
       setTimeout(() => pass.current?.focus(), 50);
@@ -73,7 +74,7 @@ export default function LoginForm({ contactUrl, canEmail = false }: { contactUrl
     setTimeout(() => pass.current?.focus(), 50);
   }
   function forget(email: string) {
-    localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles.filter((p) => p.email !== email)));
+    store.set(PROFILES_KEY, JSON.stringify(profiles.filter((p) => p.email !== email)));
     window.dispatchEvent(new Event("storage"));
     setPick(null);
   }

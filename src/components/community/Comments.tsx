@@ -122,12 +122,12 @@ function CommentItem({
       <div className="min-w-0 flex-1">
         <div className="rounded-xl bg-[#f3f2ef] px-4 py-2.5">
           <div className="text-[14px]">
-            <Link prefetch={false} href={`/members/${c.user_id}`} className="font-bold hover:underline">
+            <Link prefetch={false} href={`/members/${c.user_id}`} className="font-bold [overflow-wrap:anywhere] hover:underline">
               {c.user_name}
             </Link>
             <span className="ml-2 text-mute">{c.when}</span>
           </div>
-          <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-snug">{c.body}</p>
+          <p className="mt-0.5 whitespace-pre-wrap [overflow-wrap:anywhere] text-[15px] leading-snug">{c.body}</p>
         </div>
         <div className="mt-1 flex items-center gap-3 text-[13px] text-mute max-sm:flex-wrap max-sm:gap-x-2 max-sm:gap-y-0">
           <LikeButton kind="comment" id={c.id} count={c.likes} liked={!!c.liked} own={c.user_id === me.id} small />

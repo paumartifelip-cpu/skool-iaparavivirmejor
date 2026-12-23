@@ -65,11 +65,13 @@ export async function duoInvite(userId: string, toId: string) {
         if (!team || await teamOf(toId) !== team || toId === userId) throw new UserError("Solo puedes invitar a un compañero de tu equipo.");
         if (await activeOf(userId)) throw new UserError("Ya tienes una racha compartida. Déjala antes de empezar otra.");
         if (await activeOf(toId)) throw new UserError("Esa persona ya tiene una racha compartida.");
+        // Ya le ha invitado y está esperando: pulsar otra vez no manda otra invitación ni otro aviso
+        if (await db.prepare("SELECT 1 FROM vm_duos WHERE a = ? AND b = ? AND status = 'invitado'").get(userId, toId)) return;
         await db.prepare("UPDATE vm_duos SET status = 'terminada' WHERE a = ? AND status = 'invitado'").run(userId);
         await db.prepare("INSERT INTO vm_duos (a, b) VALUES (?, ?)").run(userId, toId);
         await db.prepare("INSERT INTO game_notices (user_id, code, emoji, title, text, href) VALUES (?, ?, '🔥', ?, '', '/juego') ON CONFLICT DO NOTHING").run(
                 toId,
-                `vm:duo:${userId}:${Date.now()}`,
+                `vm:duo:${userId}:${new Date().toISOString().slice(0, 10)}`, // como mucho un aviso al día de la misma persona
                 `${(await db.prepare("SELECT name FROM users WHERE id = ?").get(userId) as { name: string }).name} quiere hacer racha contigo`,
               );
       }, "vm");

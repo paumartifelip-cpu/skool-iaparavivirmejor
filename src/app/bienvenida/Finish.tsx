@@ -1,5 +1,6 @@
 "use client";
 
+import { store } from "@/lib/core/store";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { finishCheckout, type FinishResult } from "@/lib/billing/billing-actions";
@@ -48,7 +49,7 @@ export default function Finish({ sessionId }: { sessionId: string }) {
           Tu suscripción ya está activa. Entra con tu email y tu contraseña.
         </p>
         {r.email && <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-[15px] text-[#4a5163] ring-1 ring-black/[.08]">Tu email: <b className="break-all text-[#14161f]">{r.email}</b></p>}
-        <Link href="/login" onClick={() => sessionStorage.setItem("login_email", r.email ?? "")} className="ps-sel ps-big mt-7 w-full rounded-full bg-[#14161f] py-4 text-[18px] font-semibold text-white">
+        <Link href="/login" onClick={() => store.set("login_email", r.email ?? "", "session")} className="ps-sel ps-big mt-7 w-full rounded-full bg-[#14161f] py-4 text-[18px] font-semibold text-white">
           Entrar ›
         </Link>
       </div>

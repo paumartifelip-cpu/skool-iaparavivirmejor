@@ -1,5 +1,6 @@
 "use client";
 
+import { store } from "@/lib/core/store";
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { money, type PlanView } from "@/components/billing/PlanPicker";
@@ -55,7 +56,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
     if (check.stop()) return goTo("email"), null; // email que parece mal escrito: se lo preguntamos antes de seguir
     if (password.length < 8) return goTo("password"), { error: `La contraseña necesita al menos 8 letras o números (ahora tiene ${password.length}).` };
     if (!ok) return goTo("acepto"), { error: "Marca la casilla de las condiciones para poder seguir." };
-    sessionStorage.setItem(DRAFT, JSON.stringify({ name, email: mail, plan }));
+    store.set(DRAFT, JSON.stringify({ name, email: mail, plan }), "session");
     const r = await startCheckout(prev, f);
     if ("url" in r) window.location.assign(r.url);
     return r;
@@ -217,7 +218,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
             {error.login && (
               <Link
                 href="/login"
-                onClick={() => sessionStorage.setItem("login_email", email.trim().toLowerCase())}
+                onClick={() => store.set("login_email", email.trim().toLowerCase(), "session")}
                 className="ml-2 font-bold text-[#14161f] underline"
               >
                 Entrar ›

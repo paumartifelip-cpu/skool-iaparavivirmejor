@@ -1,5 +1,6 @@
 "use client";
 
+import { store } from "@/lib/core/store";
 import Image from "next/image";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -16,7 +17,7 @@ const noop = () => () => {};
  * sale al instante): sin esto, al volver salía otra vez «¡Eres del equipo…!» aunque ya se hubiera pulsado «¡Vamos!».
  */
 const SEEN = "iavm:pantallas-vistas";
-const readSeen = () => (typeof window === "undefined" ? "" : sessionStorage.getItem(SEEN) || "");
+const readSeen = () => (typeof window === "undefined" ? "" : store.get(SEEN, "session") || "");
 function rememberSeen(keys: string[]) {
   try {
     const all = new Set(readSeen().split("|").filter(Boolean));

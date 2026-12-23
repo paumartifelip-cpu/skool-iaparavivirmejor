@@ -28,7 +28,7 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
           <div className="flex items-center gap-3">
             <Avatar user={{ id: post.user_id, name: post.user_name, avatar: post.user_avatar }} size={44} level={levelFor(post.user_points)} />
             <div className="min-w-0 flex-1 text-[15px] leading-tight">
-              <Link prefetch={false} href={`/members/${post.user_id}`} className="font-bold hover:underline">
+              <Link prefetch={false} href={`/members/${post.user_id}`} className="font-bold [overflow-wrap:anywhere] hover:underline">
                 {post.user_name}
               </Link>
               <div className="text-[13px] text-mute">
@@ -53,7 +53,7 @@ export default async function PostPage({ params }: PageProps<"/community/[postId
               categories={categories}
             />
           </div>
-          {post.title && <h1 className="mt-4 text-2xl font-bold leading-tight max-sm:text-[21px] max-sm:font-semibold">{post.title}</h1>}
+          {post.title && <h1 className="[overflow-wrap:anywhere] mt-4 text-2xl font-bold leading-tight max-sm:text-[21px] max-sm:font-semibold">{post.title}</h1>}
           {post.body && <div className="prose-lesson mt-3" dangerouslySetInnerHTML={{ __html: post.body }} />}
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3">
             <LikeButton kind="post" id={post.id} count={post.likes} liked={!!post.liked} own={post.user_id === user.id} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { store } from "@/lib/core/store";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { foundEgg } from "@/lib/core/client-actions";
@@ -114,8 +115,8 @@ export default function EasterEggs() {
       if (!wished && d.getHours() % 12 === 11 && d.getMinutes() === 11) {
         wished = true;
         const key = `egg-1111-${d.toDateString()}-${d.getHours()}`;
-        if (localStorage.getItem(key)) return;
-        localStorage.setItem(key, "1");
+        if (store.get(key)) return;
+        store.set(key, "1");
         sounds.secret();
         rain(["🌠", "✨", "⭐", "💫"], 40, 4000);
         void egg("once-once");

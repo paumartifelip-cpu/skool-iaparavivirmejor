@@ -89,8 +89,8 @@ export default function PostCard({
       {/* Lo que ha escrito: título (si tiene) y texto, sobre blanco */}
       {(post.title || text) && (
         <Link prefetch={false} href={link} className="block px-5 pt-3 max-sm:px-[18px]">
-          {post.title && <h2 className="text-[20px] font-bold leading-snug tracking-[-0.015em] text-ink max-sm:line-clamp-2 max-sm:[font-size:19px] max-sm:font-extrabold max-sm:text-[#14161f]"><TitleText title={post.title} /></h2>}
-          {text && <p className={`line-clamp-4 max-sm:line-clamp-2 text-[16px] leading-relaxed text-ink-2 max-sm:[font-size:17px] max-sm:leading-[1.4] max-sm:text-[#33384a] ${post.title ? "mt-1" : ""}`}>{text}</p>}
+          {post.title && <h2 className="[overflow-wrap:anywhere] text-[20px] font-bold leading-snug tracking-[-0.015em] text-ink max-sm:line-clamp-2 max-sm:[font-size:19px] max-sm:font-extrabold max-sm:text-[#14161f]"><TitleText title={post.title} /></h2>}
+          {text && <p className={`[overflow-wrap:anywhere] line-clamp-4 max-sm:line-clamp-2 text-[16px] leading-relaxed text-ink-2 max-sm:[font-size:17px] max-sm:leading-[1.4] max-sm:text-[#33384a] ${post.title ? "mt-1" : ""}`}>{text}</p>}
         </Link>
       )}
 

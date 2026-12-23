@@ -116,7 +116,7 @@ export default function PostComposer({
           ) : (
             <span className="grid h-11 w-11 max-sm:h-10 max-sm:w-10 place-items-center rounded-full bg-[#ececf0] font-bold text-ink-2">{initial(user.name)}</span>
           )}
-          <span className="flex-1 text-[17px] text-mute max-sm:hidden">¿Qué has aprendido hoy, {user.name.split(" ")[0]}?</span>
+          <span className="min-w-0 flex-1 truncate text-[17px] text-mute max-sm:hidden">¿Qué has aprendido hoy, {user.name.split(" ")[0]}?</span>
           <span className="flex-1 text-[17px] text-mute sm:hidden">Escribe algo</span>
           <span className="rounded-full bg-ink px-5 py-2 max-sm:hidden text-[15px] font-semibold text-white transition group-hover:scale-[1.03]">Publicar</span>
         </button>

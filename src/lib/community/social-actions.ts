@@ -9,7 +9,7 @@ import { SHARE_DAILY } from "@/lib/game/vm-rules";
 import { linkify, postName } from "@/lib/core/text";
 import { guard, UserError } from "@/lib/core/errors";
 import { requireAdmin, requireUser, revokeOtherSessions } from "@/lib/auth/auth";
-import { db, newId } from "@/lib/core/db";
+import { db, newId, tx } from "@/lib/core/db";
 import { defer } from "@/lib/core/defer";
 import { notifyUserByEmail } from "@/lib/core/email";
 import { levelFor } from "@/lib/rewards/levels";
@@ -189,10 +189,13 @@ async function toggleLikeImpl(kind: "post" | "comment", targetId: string) {
 async function sharePostImpl(postId: string) {
   const user = await requireUser();
   if (!(await db.prepare("SELECT 1 FROM posts WHERE id = ?").get(String(postId)))) return { point: false };
-  const today = (await db.prepare("SELECT COUNT(*) AS n FROM post_shares WHERE user_id = ? AND at >= datetime('now', '-1 day')").get(user.id)) as { n: number };
-  if (Number(today.n) >= SHARE_DAILY) return { point: false };
-  await db.prepare("INSERT INTO post_shares (user_id, post_id) VALUES (?, ?)").run(user.id, String(postId));
-  return { point: true };
+  // Dentro de la fila del alumno: pulsar muchas veces a la vez no puede pasar del máximo del día
+  return tx(async () => {
+    const today = (await db.prepare("SELECT COUNT(*) AS n FROM post_shares WHERE user_id = ? AND at >= datetime('now', '-1 day')").get(user.id)) as { n: number };
+    if (Number(today.n) >= SHARE_DAILY) return { point: false };
+    await db.prepare("INSERT INTO post_shares (user_id, post_id) VALUES (?, ?)").run(user.id, String(postId));
+    return { point: true };
+  }, "u:" + user.id);
 }
 
 async function addCommentImpl(postId: string, body: string, parentId?: string | null) {

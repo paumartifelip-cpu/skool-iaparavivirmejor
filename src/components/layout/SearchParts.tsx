@@ -15,7 +15,7 @@ function Marked({ text, words }: { text: string; words: string[] }) {
   return text.split(/([\p{L}\p{N}]+)/u).map((p, i) => {
     const w = i % 2 ? norm(p).replace(/^0+(?=\d)/, "") : "";
     return w && set.has(w) ? (
-      <strong key={i} className="font-bold">
+      <strong key={i} className="font-bold [overflow-wrap:anywhere]">
         {p}
       </strong>
     ) : (

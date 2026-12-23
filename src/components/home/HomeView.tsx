@@ -176,7 +176,7 @@ function HomeDesk({ home, name, master }: { home: Home; name: string; master: bo
     <div className="pc-only-block">
       <header className="mb-9">
         <p className="text-[28px] font-medium leading-tight text-[#6b7080]">Hola,</p>
-        <h1 className="text-[60px] font-extrabold leading-[1.05] tracking-[-0.025em] text-[#14161f]">{first || "¡Hola!"}</h1>
+        <h1 className="[overflow-wrap:anywhere] text-[60px] font-extrabold leading-[1.05] tracking-[-0.025em] text-[#14161f]">{first || "¡Hola!"}</h1>
       </header>
       <nav aria-label="Apartados" className="grid grid-cols-2 gap-4 min-[1200px]:grid-cols-4 min-[1200px]:gap-5">
         {(master ? BLOCKS_MASTER : BLOCKS).map((b) => (
