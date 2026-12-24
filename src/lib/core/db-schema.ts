@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 34;
+export const SCHEMA_VERSION = 35;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -759,7 +759,7 @@ DO $$ BEGIN
     INSERT INTO app_meta (key, value) VALUES ('pasaporte_niveles', '1');
   END IF;
 END $$;
--- Ruleta de premios (ruleta.paumartifelip.com): los cuentos que regala y un giro por persona (email y navegador únicos)
+-- Ruleta de premios (ruleta.paumartifelip.com): los cuentos que regala y los giros (5 por persona: mismo email o mismo navegador)
 CREATE TABLE IF NOT EXISTS ruleta_cuentos (
   num BIGINT PRIMARY KEY,
   title TEXT NOT NULL,
@@ -770,13 +770,17 @@ CREATE TABLE IF NOT EXISTS ruleta_giros (
   id TEXT PRIMARY KEY,
   grupo TEXT NOT NULL,
   name TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE,
-  device TEXT NOT NULL UNIQUE,
+  email TEXT NOT NULL,
+  device TEXT NOT NULL,
   slot BIGINT NOT NULL,
   bono BIGINT NOT NULL DEFAULT 0,
   cuento BIGINT,
   at TEXT NOT NULL DEFAULT datetime('now')
 );
+ALTER TABLE ruleta_giros DROP CONSTRAINT IF EXISTS ruleta_giros_email_key;
+ALTER TABLE ruleta_giros DROP CONSTRAINT IF EXISTS ruleta_giros_device_key;
+CREATE INDEX IF NOT EXISTS ruleta_giros_email ON ruleta_giros (email);
+CREATE INDEX IF NOT EXISTS ruleta_giros_device ON ruleta_giros (device);
 -- Los personajes del juego (5.3): la lista manda en vm-rules.ts (GAME_CHARACTERS). Cada uno con su forma y su habilidad.
 ${gameCharsSql()}
 `;

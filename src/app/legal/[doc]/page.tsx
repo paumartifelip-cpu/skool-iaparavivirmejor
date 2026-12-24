@@ -137,7 +137,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
             <H>Para qué y con qué base legal</H>
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li>Darte acceso a la comunidad, los cursos y el juego, guardar tu progreso y cobrar tu suscripción: porque es el servicio que contratas (art. 6.1.b RGPD).</li>
-              <li>Darte el premio de la ruleta y que cada persona gire una sola vez: porque nos lo pides al girar (art. 6.1.b RGPD).</li>
+              <li>Darte el premio de la ruleta y contar tus tiradas: porque nos lo pides al girar (art. 6.1.b RGPD).</li>
               <li>Proteger las cuentas y la web: interés legítimo (art. 6.1.f RGPD).</li>
               <li>Mandarte avisos por email: solo si los tienes activados en tu perfil, y los puedes quitar cuando quieras (art. 6.1.a RGPD).</li>
             </ul>
@@ -181,7 +181,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
                 <b>__Host-session</b>: mantiene tu sesión abierta. Dura 30 días y se renueva mientras entres.
               </li>
               <li>
-                <b>ruleta</b>: solo en la ruleta de premios, recuerda que ya has girado y qué te tocó. Dura 1 año.
+                <b>ruleta</b>: solo en la ruleta de premios, recuerda cuántas tiradas te quedan y qué te ha tocado. Dura 1 año.
               </li>
               <li>
                 Almacenamiento del navegador: recuerda en tu propio dispositivo tu perfil para entrar más rápido, el sonido y por dónde vas en los

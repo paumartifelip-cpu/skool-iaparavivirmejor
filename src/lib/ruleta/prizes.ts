@@ -16,5 +16,10 @@ export const SLICES: Record<Group, string[]> = {
   nuevo: ["", "", "", "", "", "", "", ""],
 };
 
-export type Story = { title: string; ref: string; body: string };
-export type SpinResult = { slot: number; bonus: boolean; story: Story | null };
+/** Tiradas por persona (Pau, 24-12-2026). */
+export const SPINS = 5;
+
+export type Story = { num: number; title: string; ref: string; body: string };
+export type Prize = { bonus: boolean; story: Story | null };
+export type SpinResult = { slot: number; prize: Prize; left: number };
+export type Past = { group: Group; first: string; left: number; prizes: Prize[] };
