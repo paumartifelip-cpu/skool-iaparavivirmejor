@@ -4,22 +4,45 @@ import { useEffect, useRef, useState } from "react";
 import { haptic, sounds } from "@/lib/core/fx";
 import { BONUS, type Prize } from "@/lib/ruleta/prizes";
 import { confetti } from "./confetti";
-import { gather, sparks, trail } from "./magic";
+import { stage as scene, wipe } from "./motion";
 import { Box } from "./Tree";
 
 /**
- * Se abre un regalo a pantalla completa: vuela desde el árbol dejando estela, salta cada vez más fuerte con luz por la rendija
- * (mientras, el servidor decide), se para un instante y estalla. Sale el libro, pasa las páginas y la cámara entra en la buena;
- * o sale la moneda de 20 $. Un toque se salta lo que queda. Desde el segundo regalo, los saltos duran menos.
+ * Se abre un regalo a pantalla completa: el color de la caja llena la pantalla, el regalo vuela al centro y da tres saltos (3, 2, 1)
+ * mientras las formas de detrás se transforman (motion.ts) y el servidor decide. Estalla: sale el libro, pasa las páginas y la
+ * cámara entra en la buena; o sale un vídeo con su botón de play, o la moneda de 20 $. Un toque se salta lo que queda. Desde el segundo regalo, los saltos duran menos.
  */
 export default function Opening({ gift, from, prize, quick, onDone }: { gift: number; from: DOMRect; prize: Prize | null; quick: boolean; onDone: () => void }) {
   const [stage, setStage] = useState<"fly" | "shake" | "open" | "out">("fly");
   const box = useRef<HTMLDivElement>(null);
+  const back = useRef<HTMLCanvasElement>(null);
+  const show = useRef<ReturnType<typeof scene> | null>(null);
   const done = useRef(onDone);
   useEffect(() => {
     done.current = onDone;
   }, [onDone]);
   const beat = quick ? 1300 : 1900;
+
+  // Lo que pasa detrás del regalo
+  useEffect(() => {
+    if (!back.current || !box.current) return;
+    const s = scene(back.current, gift, { x: from.left + from.width / 2, y: from.top + from.height / 2 }, box.current, beat / 1000);
+    show.current = s;
+    return s.stop;
+  }, [gift, from, beat]);
+
+  // El final: una mancha del color del papel tapa la pantalla y se abre en estrella sobre la hoja del cuento
+  const ended = useRef(false);
+  const finish = () => {
+    if (ended.current) return;
+    ended.current = true;
+    sounds.pop();
+    wipe("gota", () => {
+      setStage("out");
+      done.current();
+    }, ["#cf5a2a", "#f7d150", "#fffdf6"]);
+  };
+  const end = useRef(finish);
 
   // Vuela desde su sitio debajo del árbol hasta el centro
   useEffect(() => {
@@ -38,12 +61,10 @@ export default function Opening({ gift, from, prize, quick, onDone }: { gift: nu
       ],
       { duration: 860, fill: "both" },
     );
-    trail(el, 0.7);
     const land = setTimeout(() => {
-      const b = el.getBoundingClientRect();
       sounds.thud();
       haptic(14);
-      sparks({ x: b.left + b.width / 2, y: b.bottom - 6 }, 26, { speed: 330, flat: 0.2, up: 60, g: 80, life: 0.8, size: 13, tint: 1 });
+      show.current?.land();
     }, 700);
     const t = setTimeout(() => setStage("shake"), 880);
     return () => {
@@ -57,12 +78,12 @@ export default function Opening({ gift, from, prize, quick, onDone }: { gift: nu
   const [ripe, setRipe] = useState(false);
   useEffect(() => {
     if (stage !== "shake") return;
-    const r = box.current?.getBoundingClientRect();
-    if (r) gather({ x: r.left + r.width / 2, y: r.top + r.height * 0.5 }, (beat / 1000) * 0.72);
+    show.current?.shake();
     sounds.riser(beat / 1000);
     // Los tres golpes de op-jump (arbol.css)
     const hits = [0.24, 0.58, 0.78].map((p, i) =>
       setTimeout(() => {
+        show.current?.hit();
         sounds.bells(1 + i * 0.6);
         haptic(12 + i * 10);
       }, beat * p),
@@ -72,6 +93,7 @@ export default function Opening({ gift, from, prize, quick, onDone }: { gift: nu
   }, [stage, beat]);
 
   const bonus = prize?.bonus;
+  const video = prize?.story?.video;
   const go = ripe && prize !== null;
   useEffect(() => {
     if (!go) return;
@@ -84,34 +106,29 @@ export default function Opening({ gift, from, prize, quick, onDone }: { gift: nu
         sounds.impact();
         if (bonus) sounds.legendary();
         else sounds.fanfare();
-        sparks(at, 150, { speed: 620, up: 420, g: 620, life: 1.6, size: 17 });
+        show.current?.burst();
         confetti(at, bonus ? 170 : 90);
       }, 0),
-      ...[160, 320, 480].map((ms) => setTimeout(() => sparks(at, 34, { speed: 170, up: 760, g: 900, life: 1.4, size: 13 }), ms)),
-      setTimeout(
-        () => {
-          setStage("out");
-          done.current();
-        },
-        bonus ? 3300 : 3650,
-      ),
+      setTimeout(() => end.current(), bonus || video ? 2800 : 3150),
     ];
     return () => ts.forEach(clearTimeout);
-  }, [go, bonus]);
+  }, [go, bonus, video]);
 
   return (
-    <div aria-hidden className="op" data-stage={stage} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && (setStage("out"), onDone())}>
-      <div className="op-dark" />
-      <div className="op-rays" />
-      <div className="op-beams" />
-      <div className="op-flash" />
-      <div className="op-ring" />
+    <div aria-hidden className="op" data-stage={stage} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && finish()}>
+      <canvas ref={back} className="op-back" />
       <div className="op-center">
         <div className="op-ground" />
         {stage === "open" || stage === "out" ? (
           <div className="op-prize">
             {bonus ? (
               <div className="op-coin">{BONUS}</div>
+            ) : video ? (
+              <div className="op-tv">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`https://i.ytimg.com/vi/${video}/hqdefault.jpg`} alt="" />
+                <span className="op-play"><i /></span>
+              </div>
             ) : (
               <div className="op-book">
                 <div className="op-page"><b>{prize?.story?.title}</b></div>

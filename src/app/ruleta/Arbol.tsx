@@ -2,12 +2,14 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
+import VideoPlayer from "@/components/courses/VideoPlayer";
 import { haptic, sounds } from "@/lib/core/fx";
 import { onForm } from "@/lib/core/on-form";
 import { BONUS, GIFTS, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
 import { openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
 import { climb, sparks } from "./magic";
+import { wipe } from "./motion";
 import Opening from "./Opening";
 import Tree from "./Tree";
 import "./arbol.css";
@@ -121,8 +123,10 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
   const pick = (g: Group) => {
     sounds.select();
     haptic();
-    setGroup(g);
-    setView(closed ? "tree" : "form");
+    wipe("barras", () => {
+      setGroup(g);
+      setView(closed ? "tree" : "form");
+    });
   };
   const reset = () => {
     setGroup(null);
@@ -139,7 +143,7 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
     if (check.stop()) return setError("");
     setError("");
     sounds.select();
-    setView("tree");
+    wipe("ola", () => setView("tree"), ["#f7d150", "#5db8ea", "#2853b0"]);
   };
 
   const touch = async (i: number) => {
@@ -169,6 +173,7 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
       setOpening(null);
       return setError(r.error);
     }
+    if (r.story?.video) new Image().src = `https://i.ytimg.com/vi/${r.story.video}/hqdefault.jpg`;
     setOpening((o) => o && { ...o, prize: r });
   };
   const opened = () => {
@@ -183,7 +188,7 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
   };
   const back = () => {
     sounds.select();
-    setView("tree");
+    wipe(prizes.length % 2 ? "ola" : "barras", () => setView("tree"), ["#cf5a2a", "#f7d150", "#2853b0"]);
   };
 
   return (
@@ -247,7 +252,7 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
               <h1 ref={title} tabIndex={-1} className="text-[21px] font-extrabold leading-tight tracking-[-0.02em] outline-none sm:text-[26px]">
                 {closed ? "Abre muy pronto" : left === 0 ? "¡Feliz Navidad!" : prizes.length ? "Elige otro regalo" : "Toca un regalo"}
               </h1>
-              <p role="status" className="text-[16px] font-semibold leading-snug text-[#4a5163] sm:text-[17px]">{closed ? "Tus regalos ya te esperan" : left === 0 ? "Toca uno para volver a leerlo" : prizes.length ? leftText(left) : `Son ${GIFTS} y encienden el árbol`}</p>
+              <p role="status" className="text-[16px] font-semibold leading-snug text-[#4a5163] sm:text-[17px]">{closed ? "Tus regalos ya te esperan" : left === 0 ? "Toca uno para volver a verlo" : prizes.length ? leftText(left) : `Son ${GIFTS} y encienden el árbol`}</p>
             </div>
             {error && <p key={`${error}${nudge}`} role="alert" className={`tr-pop max-w-[440px] ${problem}`}>{error}</p>}
             {left === 0 && test && <button type="button" onClick={reset} className="tr-press min-h-12 rounded-full bg-[#f7d150] px-6 text-[17px] font-bold text-[#14161f]">Empezar la prueba otra vez</button>}
@@ -261,7 +266,13 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
               <p style={nth(1)} className="tr-pop text-center text-[17px] font-bold text-[#a3271f]">{fresh ? "¡Te ha tocado!" : `Regalo ${prize.gift + 1}`}</p>
               <h1 ref={title} tabIndex={-1} className={`mt-1 text-center ${h1}`}><Words text={prize.bonus ? `¡${BONUS}!` : (prize.story?.title ?? "Un cuento de Pau")} /></h1>
               <div aria-hidden style={nth(3)} className="tr-pop tr-rule">★</div>
-              {prize.story && (
+              {prize.story?.video && (
+                <div style={nth(4)} className="tr-pop">
+                  <VideoPlayer url={`https://www.youtube.com/watch?v=${prize.story.video}`} />
+                  <p className="mt-4 text-center text-[17px] font-semibold">Un vídeo de Pau. Dale al play.</p>
+                </div>
+              )}
+              {prize.story && !prize.story.video && (
                 <div style={nth(4)} className="tr-pop text-[17px] leading-[1.65] sm:text-[19px]">
                   <p className="tr-drop">{prize.story.body}</p>
                   {prize.story.ref && <p className="mt-4 text-[16px] text-[#5b6070]">Idea de: {prize.story.ref}</p>}

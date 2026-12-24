@@ -140,26 +140,10 @@
 }
 
 /* Abrir un regalo a pantalla completa */
-.op { position: fixed; inset: 0; z-index: 60; overflow: hidden; display: grid; place-items: center; transition: opacity .45s; }
+.op { position: fixed; inset: 0; z-index: 60; overflow: hidden; display: grid; place-items: center; }
 .op[data-stage="out"] { opacity: 0; pointer-events: none; }
-.op-dark { position: absolute; inset: 0; background: radial-gradient(circle, rgba(24, 44, 110, .92), rgba(6, 10, 30, .97) 75%); animation: op-in .6s both; }
+.op-back { position: absolute; inset: 0; width: 100%; height: 100%; }
 @keyframes op-in { from { opacity: 0; } }
-.op-rays { position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; margin: -110vmax; background: repeating-conic-gradient(rgba(74, 124, 232, .38) 0 9deg, transparent 9deg 20deg); opacity: 0; transition: opacity .5s; animation: op-turn 26s linear infinite; }
-.op[data-stage="shake"] .op-rays { opacity: .25; transition-duration: 1.6s; }
-.op[data-stage="open"] .op-rays, .op[data-stage="out"] .op-rays { opacity: 1; }
-@keyframes op-turn { to { transform: rotate(360deg); } }
-/* Luz dorada detrás del regalo: crece con cada salto y estalla */
-.op-beams { position: absolute; left: 50%; top: 50%; width: 130vmin; height: 130vmin; margin: -65vmin; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 233, 160, .95), rgba(255, 196, 84, .5) 35%, transparent); opacity: 0; transform: scale(.2); }
-.op[data-stage="shake"] .op-beams { animation: op-charge var(--d) both; }
-@keyframes op-charge { 24% { opacity: .35; transform: scale(.34); } 40% { opacity: .25; transform: scale(.3); } 58% { opacity: .6; transform: scale(.52); } 68% { opacity: .5; transform: scale(.46); } 90% { opacity: .95; transform: scale(.72); } 100% { opacity: 1; transform: scale(.3); } }
-.op[data-stage="open"] .op-beams, .op[data-stage="out"] .op-beams { animation: op-burst 1.5s cubic-bezier(.1, .8, .3, 1) both; }
-@keyframes op-burst { 0% { opacity: 1; transform: scale(.3); } 25% { opacity: 1; transform: scale(1.5); } 100% { opacity: .6; transform: scale(1); } }
-.op-flash { position: absolute; inset: 0; background: radial-gradient(circle, #fff 20%, rgba(255, 224, 140, .85) 50%, transparent 85%); opacity: 0; }
-.op[data-stage="open"] .op-flash { animation: op-flash .7s ease-out both; }
-@keyframes op-flash { 0% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6); } }
-.op-ring { position: absolute; left: 50%; top: 50%; width: 40vmin; height: 40vmin; margin: -20vmin; border: 3vmin solid #ffe7a0; border-radius: 50%; opacity: 0; }
-.op[data-stage="open"] .op-ring { animation: op-ring .8s cubic-bezier(.1, .7, .3, 1) both; }
-@keyframes op-ring { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(5); } }
 .op-center { position: relative; display: grid; place-items: center; perspective: 1100px; }
 .op-center > * { grid-area: 1 / 1; }
 .op[data-stage="open"] .op-center { animation: op-quake .5s linear; }
@@ -208,13 +192,21 @@
 /* Al abrirse, por dentro la tapa va lisa (si no, las letras se veían del revés) */
 .op-cover > * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 @keyframes op-open { from { transform: rotateY(0); } to { transform: rotateY(var(--to)); } }
+/* Un vídeo: pantalla que llega, se estira al abrirse, y el play salta encima */
+.op-tv { position: relative; width: min(80vw, 62svh, 520px); aspect-ratio: 16 / 9; border: 9px solid #fffdf6; border-radius: 26px; overflow: hidden; background: #cf5a2a; animation: op-tv 1s 1.35s both; }
+.op-tv img { width: 100%; height: 100%; object-fit: cover; }
+@keyframes op-tv { 0% { transform: scale(.55, .5); } 30% { transform: scale(1.14, .84); } 48% { transform: scale(.94, 1.08); } 66% { transform: scale(1.03, .98); } 100% { transform: none; } }
+.op-play { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 27%; aspect-ratio: 1; border-radius: 50%; background: #f7d150; animation: op-play .8s 1.75s var(--tr-spring) both; }
+.op-play i { width: 38%; height: 44%; margin-left: 9%; background: #14161f; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+@keyframes op-play { from { transform: scale(0) rotate(-120deg); } }
 .op-coin { display: grid; place-items: center; width: min(66vw, 40svh, 310px); aspect-ratio: 1; background: url(/arbol/moneda.webp) 0 0 / 100% 100%; color: #5a3604; font-size: min(16vw, 10svh, 76px); font-weight: 900; letter-spacing: -.04em; text-shadow: 0 2px 0 #fff0b8; animation: op-coin 2.1s cubic-bezier(.12, .7, .25, 1) both; }
 @keyframes op-coin { from { transform: rotateY(0); } to { transform: rotateY(1800deg); } }
 .tr-coin { width: min(50vw, 220px); margin: 4px auto 0; font-size: min(12vw, 54px); animation-duration: 1.2s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tr-pop, .tr-word, .tr-shine::after, .tr-lights, .tr-star, .tr-gift, .tr-box, .tr-base, .tr-lid, .tr-shadow, .tr-body, .tr-fire, .tr-garland i, .tr-sheet, .op *, .op-dark { animation: none !important; }
+  .tr-pop, .tr-word, .tr-shine::after, .tr-lights, .tr-star, .tr-gift, .tr-box, .tr-base, .tr-lid, .tr-shadow, .tr-body, .tr-fire, .tr-garland i, .tr-sheet, .op * { animation: none !important; }
   .tr-shine::after { display: none; }
   .tr-camera, .tr-room, .tr-tree, .tr-gifts, .tr-garland, .tr-press { transition: none; }
+  .op { background: #0b1740; }
   .op[data-stage="open"] .op-gift { display: none; }
 }

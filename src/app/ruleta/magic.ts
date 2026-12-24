@@ -1,5 +1,5 @@
 /**
- * Polvo mágico del árbol: chispas, luz que se junta y el cometa que sube encendiendo las bombillas.
+ * Polvo mágico del árbol: chispas y el cometa que sube encendiendo las bombillas.
  * Todo en un solo lienzo que aparece cuando hace falta y se quita solo; con «reducir movimiento» no pinta nada.
  */
 type Point = { x: number; y: number };
@@ -90,36 +90,6 @@ export function sparks(at: Point, n: number, o: { speed?: number; up?: number; g
     const v = speed * (0.25 + Math.random() * 0.75);
     add({ ...at, vx: Math.cos(a) * v, vy: Math.sin(a) * v * flat - up * (0.4 + Math.random() * 0.6), g, life: life * (0.5 + Math.random() * 0.7), size: size * (0.4 + Math.random() * 0.8), ...(tint === undefined ? {} : { tint }) });
   }
-}
-
-/** Luz que llega de todas partes y se mete en un punto, cada vez más deprisa. */
-export function gather(at: Point, seconds: number) {
-  if (!wake()) return;
-  let t = 0;
-  let owed = 0;
-  jobs.push((dt) => {
-    t += dt;
-    owed += dt * (18 + (t / seconds) * 90);
-    for (; owed > 1; owed--) {
-      const a = Math.random() * Math.PI * 2;
-      const r = Math.min(innerWidth, innerHeight) * (0.35 + Math.random() * 0.25);
-      const life = 0.55;
-      add({ x: at.x + Math.cos(a) * r, y: at.y + Math.sin(a) * r, vx: (-Math.cos(a) * r) / life, vy: (-Math.sin(a) * r) / life, drag: 0, life, size: 8 });
-    }
-    return t < seconds;
-  });
-}
-
-/** Estela de chispas que sigue a un elemento mientras vuela. */
-export function trail(el: Element, seconds: number) {
-  if (!wake()) return;
-  let t = 0;
-  jobs.push((dt) => {
-    t += dt;
-    const r = el.getBoundingClientRect();
-    for (let i = 0; i < 3; i++) add({ x: r.left + Math.random() * r.width, y: r.top + r.height * (0.4 + Math.random() * 0.6), vy: 40, g: 120, life: 0.8, size: 8 });
-    return t < seconds && el.isConnected;
-  });
 }
 
 /** Un cometa sale del regalo y sube dando vueltas al árbol hasta «toY». Al llegar llama a «done». */
