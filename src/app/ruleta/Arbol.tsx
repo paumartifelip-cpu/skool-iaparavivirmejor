@@ -7,6 +7,7 @@ import { onForm } from "@/lib/core/on-form";
 import { BONUS, GIFTS, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
 import { openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
+import { climb, sparks } from "./magic";
 import Opening from "./Opening";
 import Tree from "./Tree";
 import "./arbol.css";
@@ -28,11 +29,11 @@ const lead = "text-[17px] leading-snug text-[#dbe5ff] sm:text-[20px]";
 const problem = "rounded-2xl bg-[#fdecec] px-4 py-3 text-[16px] font-semibold text-[#b91c1c]";
 
 /** Cuánto árbol se ve encendido con cada regalo abierto: los regalos tapan la parte de abajo, así que el primero sube ya hasta la mitad. */
-const LIT = [0, 0.45, 0.58, 0.71, 0.84, 1];
+const LIT = [0, 0.58, 0.69, 0.8, 0.9, 1];
 type View = "who" | "form" | "tree" | "prize";
 const leftText = (n: number) => (n === 0 ? "Has abierto todos tus regalos" : n === 1 ? "Te queda 1 regalo" : `Te quedan ${n} regalos`);
 
-export default function Arbol({ open, test, past, school }: { open: boolean; test: boolean; past: Past | null; school: string }) {
+export default function Arbol({ open, test, forget, past, school }: { open: boolean; test: boolean; forget: boolean; past: Past | null; school: string }) {
   const [group, setGroup] = useState<Group | null>(past?.group ?? null);
   const [view, setView] = useState<View>(past ? "tree" : "who");
   const [prizes, setPrizes] = useState<Prize[]>(past?.prizes ?? []);
@@ -64,16 +65,52 @@ export default function Arbol({ open, test, past, school }: { open: boolean; tes
     title.current?.focus({ preventScroll: true });
   }, [view, shown]);
 
-  // Al volver al árbol se enciende un trozo más; con el último regalo, fiesta
+  // Al volver al árbol, un cometa sale del regalo y sube dando vueltas: detrás se van encendiendo las luces. Con el último, fiesta
+  const party = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => party.current.forEach(clearTimeout), []);
   useEffect(() => {
     if (view !== "tree" || lights === prizes.length) return;
+    const n = prizes.length;
     const t = setTimeout(() => {
-      setLights(prizes.length);
-      if (prizes.length > lights) sounds.shimmer();
-      if (prizes.length === GIFTS) setTimeout(() => confetti("corners", 200), 900);
-    }, 500);
+      setLights(n);
+      if (n < lights) return;
+      sounds.shimmer();
+      const tree = document.querySelector(".tr-tree")?.getBoundingClientRect();
+      const from = document.querySelector(`[data-gift="${shown}"]`)?.getBoundingClientRect();
+      if (!tree || !from) return;
+      const all = n === GIFTS;
+      const toY = all ? tree.top + tree.height * 0.07 : tree.top + tree.height * (1 - LIT[n]);
+      climb(tree, { x: from.left + from.width / 2, y: from.top + from.height * 0.4 }, toY, 1.7, (at) => {
+        sparks(at, all ? 130 : 40, { speed: all ? 560 : 260, g: all ? 240 : 160, life: all ? 1.8 : 1, size: all ? 17 : 11 });
+        if (!all) return sounds.done();
+        sounds.legendary();
+        haptic([30, 50, 30, 50, 90]);
+        confetti("corners", 180);
+        party.current = [350, 750, 1150, 1600, 2050].map((ms, i) =>
+          setTimeout(() => sparks({ x: innerWidth * [0.2, 0.8, 0.35, 0.68, 0.5][i], y: innerHeight * [0.24, 0.2, 0.36, 0.34, 0.16][i] }, 60, { speed: 420, g: 260, life: 1.5, size: 13, tint: i % 3 }), ms),
+        );
+      });
+    }, 550);
     return () => clearTimeout(t);
-  }, [view, lights, prizes.length]);
+  }, [view, lights, prizes.length, shown]);
+
+  // La primera pantalla se enciende sola, de abajo arriba
+  const [awake, setAwake] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setAwake(true), 250);
+    return () => clearTimeout(t);
+  }, []);
+
+  // Mientras está cerrado, quien entra en prueba sigue en prueba en la dirección normal (TEST_COOKIE en spin.ts)
+  useEffect(() => {
+    if (!open && (test || forget)) document.cookie = `arbol-prueba=${forget ? 0 : 1}; path=/; max-age=${forget ? 0 : 2592000}; samesite=lax`;
+  }, [open, test, forget]);
+
+  // Las piezas que salen de golpe al abrir, ya bajadas de antes
+  useEffect(() => {
+    if (view !== "form" && view !== "tree") return;
+    for (const f of ["libro", "moneda", "papel"]) new Image().src = `/arbol/${f}.webp`;
+  }, [view]);
 
   // El árbol se mueve un poquito con el ratón: da profundidad
   const root = useRef<HTMLDivElement>(null);
@@ -119,7 +156,7 @@ export default function Arbol({ open, test, past, school }: { open: boolean; tes
       sounds.wrong();
       setNudge(i);
       setTimeout(() => setNudge(null), 600);
-      return;
+      return setError("Todavía no se pueden abrir. ¡Vuelve muy pronto!");
     }
     const el = document.querySelector(`[data-gift="${i}"]`);
     if (!el) return;
@@ -142,7 +179,7 @@ export default function Arbol({ open, test, past, school }: { open: boolean; tes
     setShown(p.gift);
     setFresh(true);
     setView("prize");
-    confetti("corners", p.bonus ? 200 : 110);
+    if (p.bonus) confetti("corners", 200);
     setTimeout(() => setOpening(null), 600);
   };
   const back = () => {
@@ -152,8 +189,8 @@ export default function Arbol({ open, test, past, school }: { open: boolean; tes
 
   return (
     <div ref={root} onPointerMove={tilt} data-view={view} data-done={view === "tree" && left === 0} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
-      <Tree lit={view === "who" || view === "form" ? 1 : LIT[lights]} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
-      {opening && <Opening key={opening.gift} {...opening} onDone={opened} />}
+      <Tree lit={view === "who" || view === "form" ? (awake ? 1 : 0) : LIT[lights]} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
+      {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} onDone={opened} />}
 
       {test && <p className="relative z-20 bg-[#f7d150] px-4 py-1.5 text-center text-[16px] font-bold text-[#14161f]">Prueba: no se guarda nada</p>}
       <header className="pointer-events-none relative z-10 flex items-center justify-between gap-3 px-4 pt-[max(.8rem,env(safe-area-inset-top))] sm:px-8">
@@ -173,7 +210,7 @@ export default function Arbol({ open, test, past, school }: { open: boolean; tes
         {view === "who" && (
           <div className="tr-panel">
             <h1 ref={title} tabIndex={-1} className={h1}><Words text="¿Ya estás en la academia de Pau en Skool?" /></h1>
-            <p style={nth(4)} className={`tr-pop mt-2 ${lead}`}>Te van a caer <b className="text-white">{GIFTS} regalos</b> debajo del árbol.</p>
+            <p style={nth(4)} className={`tr-pop mt-2 ${lead}`}>Vas a abrir <b className="text-white">{GIFTS} regalos</b>.</p>
             <div className="mt-4 grid gap-3 sm:mt-7">
               <button type="button" onClick={() => pick("skool")} style={nth(6)} className="tr-pop tr-press tr-shine flex min-h-[88px] flex-col justify-center gap-0.5 rounded-[26px] bg-[#f7d150] px-6 py-3 text-left text-[#14161f] sm:min-h-[112px] sm:px-8">
                 <span className="text-[23px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[28px]">Sí, ya estoy dentro</span>
@@ -208,30 +245,40 @@ export default function Arbol({ open, test, past, school }: { open: boolean; tes
         )}
 
         {view === "tree" && (
-          <div className="mt-auto pb-[max(1rem,env(safe-area-inset-bottom))] text-center">
-            <h1 ref={title} tabIndex={-1} style={nth(10)} className={`tr-pop ${error ? "sr-only" : ""} text-[24px] font-extrabold leading-tight tracking-[-0.02em] outline-none sm:text-[32px]`}>
-              {closed ? "Abre muy pronto" : left === 0 ? "¡Feliz Navidad!" : prizes.length ? "Elige otro regalo" : "Toca un regalo"}
-            </h1>
-            <p role="status" className={`mt-0.5 text-[17px] font-semibold text-white ${error || (left === 0 && !test && group === "nuevo") ? "sr-only" : ""}`}>{closed ? "Los regalos ya están debajo del árbol" : leftText(left)}</p>
-            {error && <p role="alert" className={`mx-auto mt-2 max-w-[440px] ${problem}`}>{error}</p>}
-            {left === 0 && test && <button type="button" onClick={reset} className="pointer-events-auto mt-1 min-h-12 px-4 text-[17px] font-semibold underline underline-offset-4">Empezar la prueba otra vez</button>}
-            {left === 0 && !test && group === "nuevo" && <a href={`${school}/unete`} className={`${main} pointer-events-auto mx-auto mt-3 max-w-[400px]`}>Conocer la escuela de Pau</a>}
+          <div className="tr-bottom mt-auto flex flex-col items-center gap-2 pb-[max(.8rem,env(safe-area-inset-bottom))] text-center">
+            <div style={nth(16)} className={`tr-pop ${error ? "sr-only" : "tr-sign"}`}>
+              <h1 ref={title} tabIndex={-1} className="text-[21px] font-extrabold leading-tight tracking-[-0.02em] outline-none sm:text-[26px]">
+                {closed ? "Abre muy pronto" : left === 0 ? "¡Feliz Navidad!" : prizes.length ? "Elige otro regalo" : "Toca un regalo"}
+              </h1>
+              <p role="status" className="text-[16px] font-semibold leading-snug text-[#4a5163] sm:text-[17px]">{closed ? "Tus regalos ya te esperan" : left === 0 ? "Toca uno para volver a leerlo" : prizes.length ? leftText(left) : `Son ${GIFTS} y encienden el árbol`}</p>
+            </div>
+            {error && <p key={`${error}${nudge}`} role="alert" className={`tr-pop max-w-[440px] ${problem}`}>{error}</p>}
+            {left === 0 && test && <button type="button" onClick={reset} className="tr-press min-h-12 rounded-full bg-[#f7d150] px-6 text-[17px] font-bold text-[#14161f]">Empezar la prueba otra vez</button>}
+            {left === 0 && !test && group === "nuevo" && <a href={`${school}/unete`} className={`${main} max-w-[400px]`}>Conocer la escuela de Pau</a>}
           </div>
         )}
 
         {view === "prize" && prize && (
-          <div className="mx-auto w-full max-w-[640px] pb-6 pt-6 sm:pt-10">
-            <p style={nth(0)} className={`tr-pop text-center font-semibold ${lead}`}>{fresh ? "¡Te ha tocado!" : `Regalo ${prize.gift + 1}`}</p>
-            <h1 ref={title} tabIndex={-1} className={`mt-1 text-center ${h1}`}><Words text={prize.bonus ? `¡${BONUS}!` : (prize.story?.title ?? "Un cuento de Pau")} /></h1>
-            {prize.story && (
-              <article style={nth(3)} className="tr-pop mt-5 rounded-[28px] bg-[#fffdf6] p-6 text-[17px] leading-[1.65] text-[#14161f] sm:p-9 sm:text-[19px]">
-                <p>{prize.story.body}</p>
-                {prize.story.ref && <p className="mt-4 text-[16px] text-[#5b6070]">Idea de: {prize.story.ref}</p>}
-              </article>
-            )}
-            {prize.bonus && <p style={nth(3)} className="tr-pop mt-5 rounded-[28px] bg-white p-6 text-center text-[18px] font-semibold leading-snug text-[#14161f]">Tu nombre y tu email ya están en la lista de ganadores de Pau.</p>}
-            <div className="tr-sticky sticky bottom-0 -mx-5 mt-4 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-5">
-              <button type="button" onClick={back} className={`${main} tr-shine`}>{left ? "Abrir otro regalo" : "Ver mi árbol encendido"}</button>
+          <div className="mx-auto w-full max-w-[660px] pb-2 pt-5 sm:pt-8">
+            <article className="tr-sheet">
+              <p style={nth(1)} className="tr-pop text-center text-[17px] font-bold text-[#a3271f]">{fresh ? "¡Te ha tocado!" : `Regalo ${prize.gift + 1}`}</p>
+              <h1 ref={title} tabIndex={-1} className={`mt-1 text-center ${h1}`}><Words text={prize.bonus ? `¡${BONUS}!` : (prize.story?.title ?? "Un cuento de Pau")} /></h1>
+              <div aria-hidden style={nth(3)} className="tr-pop tr-rule">★</div>
+              {prize.story && (
+                <div style={nth(4)} className="tr-pop text-[17px] leading-[1.65] sm:text-[19px]">
+                  <p className="tr-drop">{prize.story.body}</p>
+                  {prize.story.ref && <p className="mt-4 text-[16px] text-[#5b6070]">Idea de: {prize.story.ref}</p>}
+                </div>
+              )}
+              {prize.bonus && (
+                <>
+                  <div aria-hidden className="op-coin tr-coin">{BONUS}</div>
+                  <p style={nth(5)} className="tr-pop mt-5 text-center text-[18px] font-semibold leading-snug">Tu nombre y tu email ya están en la lista de ganadores de Pau.</p>
+                </>
+              )}
+            </article>
+            <div className="tr-sticky sticky bottom-0 -mx-5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
+              <button type="button" onClick={back} className={`${main} tr-shine`}>{!fresh ? "Volver al árbol" : left ? "Encender el árbol" : "Encender la estrella"}</button>
             </div>
           </div>
         )}

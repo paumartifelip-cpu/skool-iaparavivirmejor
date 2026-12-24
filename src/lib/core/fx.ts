@@ -174,6 +174,18 @@ export const sounds = {
   fanfare: () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.09, 0.35, 0.05, "triangle")),
   /** Monedas para la lección dorada. */
   coins: () => [1319, 1568, 1976, 1568, 2093].forEach((f, i) => note(f, i * 0.06, 0.12, 0.035, "square")),
+  /** Cascabeles de trineo: un golpe por sacudida (el árbol de regalos). */
+  bells: (loud = 1) => {
+    for (let i = 0; i < 3; i++) {
+      hiss(i * 0.05, 0.1, 0.05 * loud, "highpass", 6200);
+      note(3000 + Math.random() * 900, i * 0.05, 0.16, 0.014 * loud);
+    }
+  },
+  /** Algo blandito que cae al suelo. */
+  thud: () => {
+    sweep(150, 52, 0, 0.18, 0.12, "sine", 0.05);
+    hiss(0, 0.12, 0.03, "lowpass", 900, 200, 0.05);
+  },
   /** Arpegio misterioso para los secretos. */
   secret: () => [392, 494, 587, 740, 988].forEach((f, i) => note(f, i * 0.11, 0.5, 0.04)),
 };

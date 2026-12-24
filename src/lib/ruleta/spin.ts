@@ -4,6 +4,8 @@ import { db } from "@/lib/core/db";
 import { BONUS_ONE_IN, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
+/** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
+export const TEST_COOKIE = "arbol-prueba";
 export type Spin = { grupo: Group; name: string; email: string; slot: number; bono: number; cuento: number | null };
 
 /** Todo lo que ha abierto una persona: mismo navegador o mismo email. */

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
 import { OPEN } from "@/lib/ruleta/prizes";
-import { DEVICE_COOKIE, pastOf } from "@/lib/ruleta/spin";
+import { DEVICE_COOKIE, pastOf, TEST_COOKIE } from "@/lib/ruleta/spin";
 import Arbol from "./Arbol";
 
 export const viewport: Viewport = { themeColor: "#0b1430", width: "device-width", initialScale: 1, viewportFit: "cover" };
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 /** ruleta.paumartifelip.com (next.config.ts manda aquí la portada de ese subdominio). «?prueba=1»: abrir regalos sin guardar nada. */
 export default async function RuletaPage({ searchParams }: { searchParams: Promise<{ prueba?: string }> }) {
   const [{ prueba }, jar] = await Promise.all([searchParams, cookies()]);
-  const test = prueba === "1";
+  const test = prueba ? prueba === "1" : !OPEN && jar.get(TEST_COOKIE)?.value === "1";
   const past = test ? null : await pastOf(jar.get(DEVICE_COOKIE)?.value).catch(() => null);
-  return <Arbol open={OPEN} test={test} past={past} school={OFFICIAL_URL} />;
+  return <Arbol open={OPEN} test={test} forget={prueba === "0"} past={past} school={OFFICIAL_URL} />;
 }

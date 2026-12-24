@@ -21,7 +21,23 @@
 .tr-room { position: absolute; inset: -2%; width: 104%; height: 104%; max-width: none; object-fit: cover; object-position: 50% 100%; transform: translateX(calc(var(--mx, 0) * -14px)); transition: transform .5s ease-out; }
 .tr-tree { position: absolute; bottom: 19svh; left: 50%; height: min(62svh, 128vw); aspect-ratio: 862 / 1300; transform: translateX(calc(-50% + var(--mx, 0) * 16px)); transition: transform .5s ease-out; }
 .tr-tree img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tr-off { filter: brightness(.5) saturate(.8); }
+.tr-off { filter: brightness(.6) saturate(.85); }
+/* El árbol se mece despacio, y tiembla con cada regalo que cae */
+.tr-body { position: absolute; inset: 0; transform-origin: 50% 96%; animation: tr-sway 7s ease-in-out infinite alternate; }
+@keyframes tr-sway { from { transform: rotate(-.5deg); } to { transform: rotate(.5deg); } }
+.tr-tree[data-shake="true"] .tr-body { animation: tr-thump .24s 1.2s 5, tr-sway 7s 2.6s ease-in-out infinite alternate; }
+@keyframes tr-thump { 20% { transform: scale(1.018, .978); } 55% { transform: scale(.995, 1.008); } }
+/* Lumbre de la chimenea (solo en el salón ancho) */
+.tr-fire { display: none; }
+@media (min-aspect-ratio: 1/1) { .tr-fire { display: block; position: absolute; left: -16vw; bottom: 2svh; width: 48vw; height: 62svh; background: radial-gradient(closest-side, rgba(255, 138, 48, .5), transparent); animation: tr-fire 2.3s ease-in-out infinite; } }
+@keyframes tr-fire { 0%, 100% { opacity: .55; } 18% { opacity: .9; } 34% { opacity: .5; } 52% { opacity: 1; } 71% { opacity: .65; } 86% { opacity: .85; } }
+/* Ramas en primer plano: dan profundidad y se mecen */
+.tr-garland { --h: min(30svh, 44vw); position: absolute; inset: 0 0 auto; height: var(--h); pointer-events: none; transform: translateX(calc(var(--mx, 0) * 46px)); transition: transform .5s ease-out; }
+.tr-garland i { position: absolute; top: -5%; width: calc(var(--h) * 1.395); height: 100%; background: url(/arbol/rama.webp) 0 0 / 100% 100%; transform-origin: 0 0; animation: tr-swing 6s ease-in-out infinite alternate; }
+.tr-garland i:first-child { left: -14px; }
+/* La misma rama, en espejo */
+.tr-garland i:last-child { right: -14px; transform-origin: 50% 0; scale: -1 1; animation-delay: -3s; }
+@keyframes tr-swing { from { transform: rotate(-1deg); } to { transform: rotate(1.4deg); } }
 .tr-on { position: absolute; inset: 0; clip-path: inset(calc((1 - var(--lit)) * 100%) -30% -10% -30%); transition: clip-path 1.6s cubic-bezier(.4, 0, .2, 1); }
 .tr-halo { position: absolute; inset: -18% -45%; background: radial-gradient(closest-side, rgba(255, 196, 92, .5), transparent); opacity: calc(.12 + var(--lit) * .88); transition: opacity 1.6s; }
 .tr-floor { position: absolute; left: -20%; right: -20%; bottom: -5%; height: 13%; border-radius: 50%; background: radial-gradient(closest-side, rgba(8, 6, 14, .6), transparent); }
@@ -35,8 +51,8 @@
 
 /* Con todo abierto, el árbol sube un poco: deja sitio a la felicitación */
 .tr-tree, .tr-gifts { transition: transform .5s ease-out, bottom 1.2s cubic-bezier(.6, 0, .15, 1); }
-.tr-root[data-done="true"] .tr-tree { bottom: 23svh; }
-.tr-root[data-done="true"] .tr-gifts { bottom: 20.5svh; }
+.tr-root[data-done="true"] .tr-tree { bottom: 26svh; }
+.tr-root[data-done="true"] .tr-gifts { bottom: 24.5svh; }
 
 /* Preguntas: la cámara sube hacia la estrella y el texto va debajo */
 [data-view="who"] .tr-shade, [data-view="form"] .tr-shade { opacity: 1; }
@@ -44,9 +60,10 @@
 .tr-panel { margin-top: auto; padding-top: 33svh; width: 100%; }
 .tr-main { pointer-events: none; }
 .tr-main > * { pointer-events: auto; }
-[data-view="tree"] .tr-main > * { pointer-events: none; text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
-.tr-panel h1, .tr-panel p { text-shadow: 0 2px 16px rgba(5, 9, 28, .7); }
-.tr-root [role="alert"], .tr-root main a { text-shadow: none !important; }
+.tr-main > .tr-bottom { pointer-events: none; }
+.tr-bottom a, .tr-bottom button { pointer-events: auto; }
+.tr-panel h1, .tr-panel > p { text-shadow: 0 2px 16px rgba(5, 9, 28, .7); }
+.tr-panel [role="alert"], .tr-panel a { text-shadow: none; }
 [data-view="prize"] .tr-shade { opacity: 1; background: rgba(8, 14, 38, .84); }
 [data-view="prize"] .tr-camera { transform: scale(1.12); }
 .tr-sticky { background: linear-gradient(transparent, #0b1430 45%); }
@@ -55,6 +72,9 @@
 @media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
   .tr-main { max-width: 1240px; }
   .tr-tree { height: 72svh; bottom: 13svh; }
+  .tr-garland { --h: 24svh; }
+  .tr-root[data-done="true"] .tr-tree { bottom: 16svh; }
+  .tr-root[data-done="true"] .tr-gifts { bottom: 20svh; }
   .tr-panel { margin-block: auto; padding-top: 0; max-width: 520px; }
   .tr-foot { padding-inline: max(20px, calc((100vw - 1200px) / 2)); }
   .tr-shade { background: linear-gradient(90deg, #0b1430 12%, rgba(9, 16, 42, .84) 42%, transparent 66%); }
@@ -62,102 +82,139 @@
   [data-view="who"] .tr-room, [data-view="form"] .tr-room { inset: -2% -2% -2% -24%; width: 126%; }
 }
 
-/* Los regalos: tres delante y dos detrás, que asoman entre ellos. Caen y botan al llegar. */
-.tr-gifts { --g: min(27vw, 17svh, 170px); position: absolute; bottom: 14svh; left: 50%; width: calc(var(--g) * 3.45); height: 0; }
-.tr-gifts { transform: translateX(calc(-50% + var(--mx, 0) * 34px)); transition: transform .5s ease-out; }
-.tr-gift { position: absolute; bottom: 0; width: var(--g); -webkit-tap-highlight-color: transparent; outline: none; animation: tr-fall 1.15s both; transform-origin: 50% 100%; }
-.tr-g0 { left: 0; z-index: 2; animation-delay: .75s; }
-.tr-g1 { left: calc(var(--g) * 1.225); z-index: 2; animation-delay: 1.05s; }
-.tr-g2 { left: calc(var(--g) * 2.45); z-index: 2; animation-delay: .9s; }
-.tr-g3 { left: calc(var(--g) * .62); bottom: calc(var(--g) * .74); z-index: 1; animation-delay: .5s; }
-.tr-g4 { left: calc(var(--g) * 1.83); bottom: calc(var(--g) * .74); z-index: 1; animation-delay: .6s; }
+/* Los regalos: tres delante y dos detrás, más altos para que se vean y se toquen enteros. Caen de uno en uno y botan. */
+.tr-gifts { --g: min(27vw, 16.5svh, 170px); position: absolute; bottom: 15svh; left: 50%; width: calc(var(--g) * 3.45); height: 0; transform: translateX(calc(-50% + var(--mx, 0) * 34px)); }
+/* Solo cuenta el recuadro del regalo: lo que se mueve o sobresale no le roba el toque al de al lado */
+.tr-gift { position: absolute; bottom: 0; width: var(--g); -webkit-tap-highlight-color: transparent; touch-action: manipulation; outline: none; transition: scale .3s var(--tr-spring); }
+.tr-gift > * { pointer-events: none; }
+.tr-g0 { left: 0; z-index: 2; --turn: 2; }
+.tr-g1 { left: calc(var(--g) * 1.225); z-index: 2; --turn: 4; }
+.tr-g2 { left: calc(var(--g) * 2.45); z-index: 2; --turn: 3; }
+.tr-g3 { left: calc(var(--g) * .64); bottom: calc(var(--g) * .94); width: calc(var(--g) * .95); z-index: 1; --turn: 0; }
+.tr-g4 { left: calc(var(--g) * 1.86); bottom: calc(var(--g) * .94); width: calc(var(--g) * .95); z-index: 1; --turn: 1; }
+.tr-gift > .tr-box { animation: tr-fall 1.2s calc(.7s + var(--turn) * .24s) both; transform-origin: 50% 100%; }
 @keyframes tr-fall {
-  0% { transform: translateY(-105svh) rotate(-16deg); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
-  44% { transform: translateY(0) scale(1.16, .78); animation-timing-function: cubic-bezier(.1, .6, .4, 1); }
-  62% { transform: translateY(-17%) scale(.95, 1.05) rotate(3deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
-  78% { transform: translateY(0) scale(1.06, .93); animation-timing-function: ease-out; }
+  0% { transform: translateY(-105svh) rotate(-22deg); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  42% { transform: translateY(0) scale(1.2, .72); animation-timing-function: cubic-bezier(.1, .6, .4, 1); }
+  60% { transform: translateY(-20%) scale(.94, 1.07) rotate(4deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  76% { transform: translateY(0) scale(1.08, .91); animation-timing-function: ease-out; }
+  88% { transform: translateY(0) scale(.98, 1.03); }
   100% { transform: none; }
 }
-.tr-box { position: relative; display: block; aspect-ratio: 438 / 541; filter: drop-shadow(0 7px 7px rgba(5, 4, 12, .45)); }
+.tr-shadow { position: absolute; left: -9%; right: -9%; bottom: -7%; height: 19%; border-radius: 50%; background: radial-gradient(closest-side, rgba(8, 5, 12, .62), transparent); animation: tr-shadow 1.2s calc(.7s + var(--turn) * .24s) both; }
+@keyframes tr-shadow { 0% { opacity: 0; transform: scale(.3); } 42% { opacity: 1; transform: scale(1.15); } 60% { opacity: .6; transform: scale(.85); } 76%, 100% { opacity: 1; transform: none; } }
+.tr-box { position: relative; display: block; aspect-ratio: 438 / 541; }
 .tr-base { position: absolute; left: 0; bottom: 0; width: 100%; }
-.tr-lid { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 50% 100%; }
+.tr-lid { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 50% 100%; transition: transform .35s var(--tr-spring); }
 .tr-inside { position: absolute; left: 4%; right: 4%; top: 42%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, #fff3c4, #f0a92e 60%, #5b2f0a); opacity: 0; }
-/* Los cerrados respiran y dan saltitos por turnos: se nota que se tocan */
-.tr-gift[data-open="false"] .tr-box { animation: tr-hop 5s 2.6s infinite; }
-.tr-g1 .tr-box { animation-delay: 3.6s !important; } .tr-g2 .tr-box { animation-delay: 4.6s !important; } .tr-g3 .tr-box { animation-delay: 5.6s !important; } .tr-g4 .tr-box { animation-delay: 6.6s !important; }
-@keyframes tr-hop { 0%, 14%, 100% { transform: none; } 3% { transform: scale(1.05, .93); } 6% { transform: translateY(-11%) rotate(-4deg) scale(.98, 1.03); } 9% { transform: scale(1.04, .95); } 11% { transform: rotate(2deg); } }
-.tr-gift:hover .tr-lid { transform: translateY(-5%) rotate(-3deg); }
-.tr-lid { transition: transform .35s var(--tr-spring); }
-.tr-gift { transition: scale .3s var(--tr-spring); }
-.tr-gift:active { scale: .93; }
+.tr-paper { position: absolute; left: 3%; width: 94%; bottom: 44%; transform-origin: 50% 100%; opacity: 0; }
+/* Los cerrados dan un saltito por turnos, y la tapa se les escapa un poco: se nota que se tocan */
+.tr-gift[data-open="false"] .tr-lid { animation: tr-peek 6s calc(3.4s + var(--turn) * 1.2s) infinite; }
+.tr-gift[data-open="false"] .tr-base { animation: tr-hop 6s calc(3.4s + var(--turn) * 1.2s) infinite; transform-origin: 50% 100%; }
+@keyframes tr-hop { 0%, 14%, 100% { transform: none; } 3% { transform: scale(1.05, .92); } 6% { transform: translateY(-14%); } 9.5% { transform: scale(1.05, .94); } 12% { transform: none; } }
+@keyframes tr-peek { 0%, 15%, 100% { transform: none; } 3% { transform: translateY(6%) scale(1.04, .95); } 6.5% { transform: translateY(-26%) rotate(-7deg); } 9.5% { transform: translateY(4%) scale(1.04, .95); } 12% { transform: rotate(2deg); } }
+@media (hover: hover) { .tr-gift:not(:disabled):hover { scale: 1.07; } .tr-gift[data-open="false"]:hover .tr-lid { animation: none; transform: translateY(-9%) rotate(-5deg); } }
+.tr-gift:not(:disabled):active { scale: .92; }
 .tr-gift:focus-visible .tr-box { outline: 4px solid #fff; outline-offset: 5px; border-radius: 12px; }
 .tr-gift[data-busy="true"] { opacity: 0; }
-.tr-gift[data-nudge="true"] .tr-box { animation: tr-no .5s !important; }
+.tr-gift[data-nudge="true"] { animation: tr-no .5s; }
 @keyframes tr-no { 20%, 60% { transform: rotate(-7deg); } 40%, 80% { transform: rotate(7deg); } }
-/* Abierto: tapa ladeada, luz dentro y una marca */
-.tr-gift[data-open="true"] .tr-lid { transform: translate(-7%, -9%) rotate(-17deg); }
-.tr-gift[data-open="true"] .tr-inside { opacity: 1; }
-.tr-g3 .tr-done, .tr-g4 .tr-done { bottom: 31% !important; }
-.tr-done { position: absolute; left: 50%; bottom: 11%; display: grid; place-items: center; width: 34px; height: 34px; margin-left: -17px; border-radius: 99px; background: #fff; color: #14161f; font-size: 19px; font-weight: 900; }
+/* Abierto: sin tapa, con el papel de seda asomando y una marca */
+.tr-gift[data-open="true"] .tr-lid { display: none; }
+.tr-gift[data-open="true"] .tr-inside, .tr-gift[data-open="true"] .tr-paper { opacity: 1; }
+.tr-done { position: absolute; left: 50%; bottom: 10%; display: grid; place-items: center; width: 32px; height: 32px; margin-left: -16px; border-radius: 99px; background: #fff; color: #14161f; font-size: 18px; font-weight: 900; }
+
+/* Cartel de abajo y hoja del cuento */
+.tr-sign { padding: 10px 26px 11px; border-radius: 24px; background: #fffdf6; color: #14161f; box-shadow: 0 10px 26px -8px rgba(4, 4, 14, .6); }
+.tr-sheet { position: relative; padding: 26px 22px 30px; border-radius: 10px 26px 26px 10px; border: solid #8f1f1b; border-width: 7px 7px 7px 15px; background: #fffdf6; color: #14161f; box-shadow: 0 0 0 2px #d9ab45, 0 30px 60px -24px rgba(0, 0, 0, .7); animation: tr-sheet .7s var(--tr-spring) both; }
+@keyframes tr-sheet { from { opacity: 0; transform: scale(1.12); } 35% { opacity: 1; } }
+.tr-rule { display: flex; align-items: center; gap: 12px; margin: 12px 0 14px; color: #b98518; font-size: 17px; line-height: 1; }
+.tr-rule::before, .tr-rule::after { content: ""; flex: 1; height: 2px; border-radius: 2px; background: #e6cf98; }
+.tr-drop::first-letter { float: left; margin: .06em .09em 0 0; color: #a3271f; font-size: 3.35em; font-weight: 800; line-height: .82; }
 
 /* Móvil tumbado: todo un poco más arriba y más pequeño */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
-  .tr-gifts, .tr-root[data-done="true"] .tr-gifts { --g: 15.5svh; bottom: 24svh; }
-  .tr-tree, .tr-root[data-done="true"] .tr-tree { bottom: 26svh; }
+  .tr-gifts, .tr-root[data-done="true"] .tr-gifts { --g: 14.5svh; bottom: 27svh; }
+  .tr-tree, .tr-root[data-done="true"] .tr-tree { bottom: 27svh; }
+  .tr-garland { --h: 34svh; }
 }
 
 /* Abrir un regalo a pantalla completa */
-.op { position: fixed; inset: 0; z-index: 60; overflow: hidden; display: grid; place-items: center; transition: opacity .55s; }
-.op[data-stage="out"] { opacity: 0; }
-.op-dark { position: absolute; inset: 0; background: radial-gradient(circle, rgba(24, 44, 110, .9), rgba(6, 10, 30, .96) 75%); animation: op-in .6s both; }
+.op { position: fixed; inset: 0; z-index: 60; overflow: hidden; display: grid; place-items: center; transition: opacity .45s; }
+.op[data-stage="out"] { opacity: 0; pointer-events: none; }
+.op-dark { position: absolute; inset: 0; background: radial-gradient(circle, rgba(24, 44, 110, .92), rgba(6, 10, 30, .97) 75%); animation: op-in .6s both; }
 @keyframes op-in { from { opacity: 0; } }
-.op-rays { position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; margin: -110vmax; background: repeating-conic-gradient(rgba(74, 124, 232, .38) 0 9deg, transparent 9deg 20deg); opacity: 0; transition: opacity .5s; animation: op-turn 22s linear infinite; }
-.op[data-stage="shake"] .op-rays { opacity: .35; transition-duration: 1.6s; }
+.op-rays { position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; margin: -110vmax; background: repeating-conic-gradient(rgba(74, 124, 232, .38) 0 9deg, transparent 9deg 20deg); opacity: 0; transition: opacity .5s; animation: op-turn 26s linear infinite; }
+.op[data-stage="shake"] .op-rays { opacity: .25; transition-duration: 1.6s; }
 .op[data-stage="open"] .op-rays, .op[data-stage="out"] .op-rays { opacity: 1; }
 @keyframes op-turn { to { transform: rotate(360deg); } }
-.op-flash { position: absolute; inset: 0; background: radial-gradient(circle, #fff, rgba(255, 224, 140, .8) 40%, transparent 75%); opacity: 0; }
-.op[data-stage="open"] .op-flash { animation: op-flash .8s ease-out both; }
+/* Luz dorada detrás del regalo: crece con cada salto y estalla */
+.op-beams { position: absolute; left: 50%; top: 50%; width: 130vmin; height: 130vmin; margin: -65vmin; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 233, 160, .95), rgba(255, 196, 84, .5) 35%, transparent); opacity: 0; transform: scale(.2); }
+.op[data-stage="shake"] .op-beams { animation: op-charge var(--d) both; }
+@keyframes op-charge { 24% { opacity: .35; transform: scale(.34); } 40% { opacity: .25; transform: scale(.3); } 58% { opacity: .6; transform: scale(.52); } 68% { opacity: .5; transform: scale(.46); } 90% { opacity: .95; transform: scale(.72); } 100% { opacity: 1; transform: scale(.3); } }
+.op[data-stage="open"] .op-beams, .op[data-stage="out"] .op-beams { animation: op-burst 1.5s cubic-bezier(.1, .8, .3, 1) both; }
+@keyframes op-burst { 0% { opacity: 1; transform: scale(.3); } 25% { opacity: 1; transform: scale(1.5); } 100% { opacity: .6; transform: scale(1); } }
+.op-flash { position: absolute; inset: 0; background: radial-gradient(circle, #fff 20%, rgba(255, 224, 140, .85) 50%, transparent 85%); opacity: 0; }
+.op[data-stage="open"] .op-flash { animation: op-flash .7s ease-out both; }
 @keyframes op-flash { 0% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6); } }
+.op-ring { position: absolute; left: 50%; top: 50%; width: 40vmin; height: 40vmin; margin: -20vmin; border: 3vmin solid #ffe7a0; border-radius: 50%; opacity: 0; }
+.op[data-stage="open"] .op-ring { animation: op-ring .8s cubic-bezier(.1, .7, .3, 1) both; }
+@keyframes op-ring { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(5); } }
 .op-center { position: relative; display: grid; place-items: center; perspective: 1100px; }
 .op-center > * { grid-area: 1 / 1; }
-.op-gift { position: relative; z-index: 2; width: min(60vw, 34svh, 290px); }
+.op[data-stage="open"] .op-center { animation: op-quake .5s linear; }
+@keyframes op-quake { 12% { transform: translate(-9px, 7px) rotate(-.8deg); } 28% { transform: translate(8px, -7px) rotate(.8deg); } 46% { transform: translate(-6px, -4px); } 66% { transform: translate(4px, 3px); } 84% { transform: translate(-2px, 1px); } }
+.op-gift { position: relative; z-index: 2; width: min(58vw, 33svh, 290px); }
+.op-ground { align-self: end; width: min(74vw, 42svh, 370px); height: 46px; margin-bottom: -24px; border-radius: 50%; background: radial-gradient(closest-side, rgba(2, 4, 16, .8), transparent); animation: op-in .3s .6s both; transition: opacity .3s; }
+.op[data-stage="open"] .op-ground, .op[data-stage="out"] .op-ground { animation: none; opacity: 0; transition-delay: .7s; }
 .op-wobble { transform-origin: 50% 100%; }
-.op[data-stage="shake"] .op-wobble { animation: op-shake 1.5s linear both, op-shiver .16s 1.5s linear infinite; }
-@keyframes op-shake {
-  0%, 26%, 50%, 70% { transform: none; }
-  6% { transform: rotate(-5deg); } 12% { transform: rotate(5deg); } 18% { transform: rotate(-3deg); }
-  32% { transform: rotate(-8deg) scale(1.03); } 38% { transform: rotate(8deg) scale(1.03); } 44% { transform: rotate(-5deg); }
-  54% { transform: rotate(-10deg) scale(1.06); } 59% { transform: rotate(10deg) scale(1.06); } 64% { transform: rotate(-8deg) scale(1.06); }
-  74% { transform: rotate(-11deg) scale(1.1); } 79% { transform: rotate(11deg) scale(1.1); } 84% { transform: rotate(-11deg) scale(1.12); } 89% { transform: rotate(10deg) scale(1.13); }
-  100% { transform: scale(1.2, .86); }
+/* Tres saltos, cada uno mayor, y se encoge antes de estallar. Los golpes suenan en 24, 58 y 78 % (Opening.tsx) */
+.op[data-stage="shake"] .op-wobble { animation: op-jump var(--d) both, op-shiver .14s var(--d) linear infinite; }
+@keyframes op-jump {
+  0% { transform: none; animation-timing-function: ease-out; }
+  8% { transform: scale(1.09, .88); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  16% { transform: translateY(-13%) scale(.96, 1.05) rotate(-6deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  24% { transform: scale(1.1, .87); animation-timing-function: ease-out; }
+  31% { transform: none; }
+  38% { transform: scale(1.15, .8); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  48% { transform: translateY(-30%) scale(.94, 1.08) rotate(9deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  58% { transform: scale(1.18, .78); animation-timing-function: ease-out; }
+  65% { transform: scale(1.03) rotate(0); }
+  69% { transform: scale(1.06) rotate(-6deg); } 73% { transform: scale(1.09) rotate(6deg); } 77% { transform: scale(1.12) rotate(-7deg); } 81% { transform: scale(1.15) rotate(7deg); } 85% { transform: scale(1.17) rotate(-5deg); animation-timing-function: cubic-bezier(.3, 0, .1, 1); }
+  93%, 100% { transform: scale(1.32, .66); }
 }
-@keyframes op-shiver { 0%, 100% { transform: scale(1.12) rotate(-4deg); } 50% { transform: scale(1.12) rotate(4deg); } }
-.op[data-stage="shake"] .tr-inside { opacity: 1; transform: scale(1.12, 1); transition: opacity 1.4s; }
-.op[data-stage="shake"] .tr-lid { animation: op-lid 1.5s linear both; }
-@keyframes op-lid { 0%, 30%, 52% { transform: none; } 42% { transform: translateY(-5%) rotate(-3deg); } 62% { transform: translateY(-9%) rotate(4deg); } 80% { transform: translateY(-13%) rotate(-5deg); } 100% { transform: translateY(2%); } }
-.op[data-stage="open"] .tr-lid, .op[data-stage="out"] .tr-lid { animation: op-off 1.1s cubic-bezier(.1, .7, .4, 1) both; }
-@keyframes op-off { 85% { opacity: 1; } to { opacity: 0; transform: translate(60%, -120svh) rotate(260deg); } }
+@keyframes op-shiver { 0%, 100% { transform: scale(1.3, .68) rotate(-1.5deg); } 50% { transform: scale(1.32, .66) rotate(1.5deg); } }
+.op[data-stage="shake"] .tr-inside { opacity: 1; transform: scale(1.14, 1.3); transition: opacity .8s; }
+.op[data-stage="shake"] .tr-lid { animation: op-lid var(--d) both; }
+@keyframes op-lid { 0%, 10% { transform: none; } 17% { transform: translateY(-9%) rotate(4deg); } 24%, 38% { transform: none; } 49% { transform: translateY(-20%) rotate(-8deg); } 58% { transform: translateY(2%); } 69% { transform: translateY(-7%) rotate(4deg); } 77% { transform: translateY(-11%) rotate(-5deg); } 85% { transform: translateY(-14%) rotate(4deg); } 93%, 100% { transform: translateY(5%); } }
+/* La tapa sale volando hacia la cámara */
+.op[data-stage="open"] .tr-lid, .op[data-stage="out"] .tr-lid { animation: op-off .95s cubic-bezier(.15, .6, .5, 1) both; }
+@keyframes op-off { 80% { opacity: 1; } to { opacity: 0; transform: translate(75%, -80svh) scale(2.3) rotate(320deg); } }
 .op[data-stage="open"] .tr-inside, .op[data-stage="out"] .tr-inside { opacity: 1; }
-.op[data-stage="open"] .op-wobble, .op[data-stage="out"] .op-wobble { animation: op-drop 1.5s both; }
-@keyframes op-drop { 0% { transform: scale(1.2, .8); } 14% { transform: scale(.94, 1.1); } 26% { transform: none; } 48% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 100% { transform: translateY(100svh) rotate(9deg); } }
-.op-prize { z-index: 1; animation: op-rise 1.5s both; }
-@keyframes op-rise { 0% { opacity: 0; transform: translateY(8svh) scale(.2); animation-timing-function: cubic-bezier(.15, .8, .25, 1); } 6% { opacity: 1; } 46% { transform: translateY(-19svh) scale(.82) rotate(-5deg); animation-timing-function: ease-in-out; } 100% { transform: none; } }
-.op-book { position: relative; width: min(56vw, 34svh, 260px); aspect-ratio: 3 / 4; transform-style: preserve-3d; animation: op-slide 1.1s 1.55s cubic-bezier(.5, 0, .2, 1) both; }
+.op[data-stage="open"] .tr-paper, .op[data-stage="out"] .tr-paper { opacity: 1; animation: op-paper .7s var(--tr-spring) both; }
+@keyframes op-paper { from { transform: scale(.7, 0); } }
+.op[data-stage="open"] .op-wobble, .op[data-stage="out"] .op-wobble { animation: op-drop 1.65s both; }
+@keyframes op-drop { 0% { transform: scale(1.32, .66); } 12% { transform: scale(.88, 1.18); } 24% { transform: scale(1.05, .95); } 34%, 52% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 100% { transform: translateY(100svh) rotate(12deg); } }
+.op-prize { z-index: 1; transform-style: preserve-3d; animation: op-rise 1.65s both; }
+@keyframes op-rise { 0% { opacity: 0; transform: translateY(6svh) scale(.2); animation-timing-function: cubic-bezier(.12, .8, .25, 1); } 5% { opacity: 1; } 44% { transform: translateY(-23svh) scale(.8) rotate(-6deg); animation-timing-function: ease-in-out; } 56% { transform: translateY(-22svh) scale(.8) rotate(-4deg); animation-timing-function: cubic-bezier(.5, 0, .2, 1); } 100% { transform: none; } }
+.op-book { position: relative; width: min(56vw, 34svh, 270px); aspect-ratio: 600 / 803; transform-style: preserve-3d; animation: op-slide .95s 1.6s cubic-bezier(.5, 0, .2, 1) both, op-dive .7s 3s cubic-bezier(.6, 0, .9, .6) forwards; }
 @keyframes op-slide { to { transform: translateX(39%) scale(.78); } }
-.op-page, .op-cover { position: absolute; inset: 0; border-radius: 6px 18px 18px 6px; transform-origin: 0 50%; }
-.op-page { background: repeating-linear-gradient(#fffdf6 0 21px, #e3ddcc 21px 23px) 0 18px / 100% 100%, #fffdf6; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5); }
-.op-page b { position: absolute; inset: 22% 9% auto 9%; padding: 10px 4px; background: #fffdf6; color: #14161f; font-size: clamp(20px, 6.2vw, 29px); line-height: 1.12; letter-spacing: -.02em; text-align: center; text-wrap: balance; }
-.op-page2 { animation: op-open 1s 1.85s cubic-bezier(.5, 0, .2, 1) both; --to: -150deg; box-shadow: none; }
-.op-cover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #a3271f; color: #ffe08a; border-left: 12px solid #7c1a14; font-size: 27px; font-weight: 800; line-height: 1.05; text-align: center; transform-style: preserve-3d; animation: op-open .9s 1.65s cubic-bezier(.5, 0, .2, 1) both; --to: -165deg; }
+@keyframes op-dive { from { transform: translateX(39%) scale(.78); } to { transform: translateX(0) scale(2.1); } }
+.op-page, .op-cover { position: absolute; transform-origin: 0 50%; }
+.op-page { inset: 2.5% 2.5% 2.5% 5%; border-radius: 3px 12px 12px 3px; background: repeating-linear-gradient(transparent 0 21px, #e9e2cf 21px 23px) 0 14px / 100% 100%, linear-gradient(90deg, #e4d9bd, #fffdf6 14%); }
+.op-page b { position: absolute; inset: 22% 7% auto 7%; padding: 10px 4px; background: #fffdf6; color: #14161f; font-size: clamp(19px, 5.8vw, 28px); line-height: 1.12; letter-spacing: -.02em; text-align: center; text-wrap: balance; }
+.op-turn { animation: op-open .8s calc(1.95s + var(--n, 0) * .17s) cubic-bezier(.45, 0, .2, 1) both; --to: calc(-168deg + var(--n, 0) * 5deg); }
+.op-cover { inset: 0; display: grid; place-items: center; background: url(/arbol/libro.webp) 0 0 / 100% 100%; color: #ffd97a; font-size: min(7.4vw, 4.5svh, 34px); font-weight: 800; line-height: 1.02; letter-spacing: -.01em; text-align: center; text-shadow: 0 2px 0 #5b100c; transform-style: preserve-3d; animation: op-open .9s 1.75s cubic-bezier(.5, 0, .2, 1) both; --to: -174deg; }
 /* Al abrirse, por dentro la tapa va lisa (si no, las letras se veían del revés) */
 .op-cover > * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 @keyframes op-open { from { transform: rotateY(0); } to { transform: rotateY(var(--to)); } }
-.op-coin { display: grid; place-items: center; width: min(62vw, 38svh, 280px); aspect-ratio: 1; border-radius: 999px; background: #f7d150; border: 12px solid #14161f; box-shadow: 0 0 0 8px #fff, 0 34px 70px -20px rgba(0, 0, 0, .5); color: #14161f; font-size: min(17vw, 11svh, 76px); font-weight: 900; letter-spacing: -.04em; animation: op-coin 1.9s cubic-bezier(.15, .7, .3, 1) both; }
-@keyframes op-coin { from { transform: rotateY(0); } to { transform: rotateY(1440deg); } }
+.op-coin { display: grid; place-items: center; width: min(66vw, 40svh, 310px); aspect-ratio: 1; background: url(/arbol/moneda.webp) 0 0 / 100% 100%; color: #5a3604; font-size: min(16vw, 10svh, 76px); font-weight: 900; letter-spacing: -.04em; text-shadow: 0 2px 0 #fff0b8; animation: op-coin 2.1s cubic-bezier(.12, .7, .25, 1) both; }
+@keyframes op-coin { from { transform: rotateY(0); } to { transform: rotateY(1800deg); } }
+.tr-coin { width: min(50vw, 220px); margin: 4px auto 0; font-size: min(12vw, 54px); animation-duration: 1.2s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tr-pop, .tr-word, .tr-shine::after, .tr-lights, .tr-star, .tr-gift, .tr-box, .op *, .op-dark { animation: none !important; }
+  .tr-pop, .tr-word, .tr-shine::after, .tr-lights, .tr-star, .tr-gift, .tr-box, .tr-base, .tr-lid, .tr-shadow, .tr-body, .tr-fire, .tr-garland i, .tr-sheet, .op *, .op-dark { animation: none !important; }
   .tr-shine::after { display: none; }
-  .tr-camera, .tr-room, .tr-tree, .tr-gifts, .tr-press { transition: none; }
+  .tr-camera, .tr-room, .tr-tree, .tr-gifts, .tr-garland, .tr-press { transition: none; }
   .op[data-stage="open"] .op-gift { display: none; }
 }
