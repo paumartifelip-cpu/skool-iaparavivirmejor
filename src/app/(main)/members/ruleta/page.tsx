@@ -4,11 +4,11 @@ import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
 import { BONUS, OPEN } from "@/lib/ruleta/prizes";
 
-export const metadata = { title: "Ruleta de premios" };
+export const metadata = { title: "Árbol de regalos" };
 
 type Row = { id: string; grupo: string; name: string; email: string; bono: number; at: string; title: string | null };
 
-/** Solo Pau: quién ha girado en ruleta.paumartifelip.com y qué le ha tocado. Los bonos, arriba. */
+/** Solo Pau: quién ha abierto regalos en ruleta.paumartifelip.com y qué le ha tocado. Los bonos, arriba. */
 export default async function RuletaListPage() {
   const user = await requireUser();
   if (user.role !== "admin") notFound();
@@ -21,12 +21,12 @@ export default async function RuletaListPage() {
       <Link href="/members" className="inline-flex min-h-12 items-center gap-1 text-[16px] font-semibold text-mute hover:text-ink">
         ‹ Miembros
       </Link>
-      <h1 className="mb-1 mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-[#14161f] sm:text-[36px]">Ruleta de premios</h1>
+      <h1 className="mb-1 mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-[#14161f] sm:text-[36px]">Árbol de regalos</h1>
       <p className="mb-5 text-[16px] text-mute">
-        {OPEN ? "Abierta" : "Cerrada: pone «Abre muy pronto»"} · {count.n} giros ({count.s} de Skool, {count.n - count.s} nuevos) · {count.b} con bono de {BONUS}. Solo lo ves tú.
+        {OPEN ? "Abierta" : "Cerrada: pone «Abre muy pronto»"} · {count.n} regalos abiertos ({count.s} de Skool, {count.n - count.s} nuevos) · {count.b} con bono de {BONUS}. Solo lo ves tú.
       </p>
       {rows.length === 0 ? (
-        <p className="rounded-[24px] bg-white p-6 text-[17px]">Todavía no ha girado nadie.</p>
+        <p className="rounded-[24px] bg-white p-6 text-[17px]">Todavía no ha abierto nadie ningún regalo.</p>
       ) : (
         <ul className="divide-y divide-black/[.07] overflow-hidden rounded-[24px] bg-white">
           {rows.map((r) => (

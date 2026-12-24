@@ -132,12 +132,12 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
               <li>Los de tu cuenta: nombre, email, contraseña (guardada cifrada, nadie puede leerla) y, si los pones, la foto, la ciudad y el móvil.</li>
               <li>Lo que haces dentro: lecciones hechas, publicaciones, comentarios, Paúntos, logros, monedas y partidas del juego.</li>
               <li>Datos técnicos para la seguridad: la dirección IP al entrar o crear la cuenta, para frenar abusos.</li>
-              <li>Si giras la ruleta de premios (ruleta.paumartifelip.com): tu nombre, tu email, si nos dices que ya estás en Skool y lo que te ha tocado.</li>
+              <li>Si abres los regalos del árbol (ruleta.paumartifelip.com): tu nombre, tu email, si nos dices que ya estás en Skool y lo que te ha tocado.</li>
             </ul>
             <H>Para qué y con qué base legal</H>
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li>Darte acceso a la comunidad, los cursos y el juego, guardar tu progreso y cobrar tu suscripción: porque es el servicio que contratas (art. 6.1.b RGPD).</li>
-              <li>Darte el premio de la ruleta y contar tus tiradas: porque nos lo pides al girar (art. 6.1.b RGPD).</li>
+              <li>Darte los premios del árbol de regalos y contar los que has abierto: porque nos lo pides al abrirlos (art. 6.1.b RGPD).</li>
               <li>Proteger las cuentas y la web: interés legítimo (art. 6.1.f RGPD).</li>
               <li>Mandarte avisos por email: solo si los tienes activados en tu perfil, y los puedes quitar cuando quieras (art. 6.1.a RGPD).</li>
             </ul>
@@ -158,7 +158,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
             <H>Cuánto tiempo</H>
             <P>
               Mientras seas miembro. Si te das de baja, borramos tu cuenta, tu progreso y tus publicaciones. Las facturas, si las hay, se guardan el
-              tiempo que manda la ley (6 años). Los datos de la ruleta se guardan como mucho un año.
+              tiempo que manda la ley (6 años). Los datos del árbol de regalos se guardan como mucho un año.
             </P>
             <H>Tus derechos</H>
             <P>
@@ -181,7 +181,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
                 <b>__Host-session</b>: mantiene tu sesión abierta. Dura 30 días y se renueva mientras entres.
               </li>
               <li>
-                <b>ruleta</b>: solo en la ruleta de premios, recuerda cuántas tiradas te quedan y qué te ha tocado. Dura 1 año.
+                <b>ruleta</b>: solo en el árbol de regalos, recuerda qué regalos has abierto y qué te ha tocado. Dura 1 año.
               </li>
               <li>
                 Almacenamiento del navegador: recuerda en tu propio dispositivo tu perfil para entrar más rápido, el sonido y por dónde vas en los

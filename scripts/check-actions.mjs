@@ -7,7 +7,7 @@ import path from "node:path";
 
 const dir = "src/lib";
 // Acciones que a propósito no piden sesión (entrar, salir…)
-const PUBLIC = new Set(["loginAction", "logoutAction", "joinAction", "setCourseView", "emailLoginLinkAction", "spinWheel"]);
+const PUBLIC = new Set(["loginAction", "logoutAction", "joinAction", "setCourseView", "emailLoginLinkAction", "openGift"]);
 // Acciones de miembros con nombre «de admin» que ya comprueban que eres el autor (revisadas a mano)
 const MEMBER_OK = new Set(["createGang", "deletePost", "addComment", "deleteComment", "updateProfile"]);
 // Palabras que indican que la acción es de administración
