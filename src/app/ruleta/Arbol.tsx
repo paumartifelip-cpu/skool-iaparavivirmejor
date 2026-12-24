@@ -44,7 +44,6 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
   const [fresh, setFresh] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [web, setWeb] = useState("");
   const [error, setError] = useState("");
   const [nudge, setNudge] = useState<number | null>(null);
   const [opening, setOpening] = useState<{ gift: number; from: DOMRect; prize: Prize | null } | null>(null);
@@ -165,7 +164,7 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
     setOpening({ gift: i, from: el.getBoundingClientRect(), prize: null });
     const seen = prizes.flatMap((p) => (p.story ? [p.story.num] : []));
     // El premio lo decide siempre el servidor
-    const r = await openGift({ group, gift: i, name, email, web, test, seen, bonus: prizes.some((p) => p.bonus) }).catch(() => ({ error: "No se ha podido conectar. Vuelve a intentarlo." }));
+    const r = await openGift({ group, gift: i, name, email, test, seen, bonus: prizes.some((p) => p.bonus) }).catch(() => ({ error: "No se ha podido conectar. Vuelve a intentarlo." }));
     if ("error" in r) {
       setOpening(null);
       return setError(r.error);
@@ -233,8 +232,6 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
               <EmailField value={email} onChange={(v) => (setEmail(v), setError(""))} check={check} className={field} placeholder={group === "skool" ? "Tu email de Skool" : "Tu email"} light hint={false} />
             </div>
             {error && <p role="alert" className={`mt-3 ${problem}`}>{error}</p>}
-            {/* Trampa para robots: invisible para las personas */}
-            <input name="web" tabIndex={-1} autoComplete="off" aria-hidden value={web} onChange={(e) => setWeb(e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
             <div style={nth(6)} className="tr-pop mt-4"><button className={main}>Ver mis regalos</button></div>
             {!test && (
               <p className="mt-3 text-[16px] leading-snug text-[#dbe5ff]">

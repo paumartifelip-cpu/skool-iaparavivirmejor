@@ -10,15 +10,14 @@ import { DEVICE_COOKIE, draw, spinsOf, type Spin } from "./spin";
 /** Regalos por conexión cada hora: caben muchas personas en el mismo wifi, pero no un robot. */
 const PER_IP_HOUR = 200;
 
-export type OpenInput = { group: Group; gift: number; name: string; email: string; web: string; test: boolean; seen: number[]; bonus: boolean };
+export type OpenInput = { group: Group; gift: number; name: string; email: string; test: boolean; seen: number[]; bonus: boolean };
 
 /** Abre un regalo. Abierta a cualquiera (sin sesión): el premio lo decide siempre el servidor. */
 export async function openGift(input: OpenInput): Promise<Prize | { error: string }> {
-  const { group, gift, web, test } = input ?? {};
+  const { group, gift, test } = input ?? {};
   if (typeof group !== "string" || !Object.hasOwn(BONUS_ONE_IN, group)) return { error: "Elige primero si estás en Skool." };
   if (!Number.isInteger(gift) || gift < 0 || gift >= GIFTS) return { error: "Elige uno de los regalos." };
-  // Trampa invisible: solo la rellenan los robots
-  if (web) return { error: "No se ha podido abrir." };
+  // Sin casilla trampa: Chrome la rellenaba solo y echaba a personas de verdad (24-12-2026). De los robots se ocupa el tope por conexión
 
   const key = `ruleta:${clientIp(await headers())}`;
   await db.prepare("INSERT INTO rate_hits (key) VALUES (?)").run(key);
