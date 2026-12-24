@@ -7,5 +7,5 @@ export const LEGAL = {
   nif: "",
   address: "",
   email: "",
-  updated: "16 de diciembre de 2026",
+  updated: "24 de diciembre de 2026",
 };

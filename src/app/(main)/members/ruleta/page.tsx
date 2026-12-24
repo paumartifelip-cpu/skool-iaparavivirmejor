@@ -1,0 +1,43 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireUser } from "@/lib/auth/auth";
+import { db } from "@/lib/core/db";
+import { BONUS, OPEN } from "@/lib/ruleta/prizes";
+
+export const metadata = { title: "Ruleta de premios" };
+
+type Row = { id: string; grupo: string; name: string; email: string; bono: number; at: string; title: string | null };
+
+/** Solo Pau: quién ha girado en ruleta.paumartifelip.com y qué le ha tocado. Los bonos, arriba. */
+export default async function RuletaListPage() {
+  const user = await requireUser();
+  if (user.role !== "admin") notFound();
+  const [rows, count] = await Promise.all([
+    db.prepare("SELECT g.id, g.grupo, g.name, g.email, g.bono, g.at, c.title FROM ruleta_giros g LEFT JOIN ruleta_cuentos c ON c.num = g.cuento ORDER BY g.bono DESC, g.at DESC LIMIT 500").all() as Promise<Row[]>,
+    db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(bono), 0) AS b, COALESCE(SUM(CASE WHEN grupo = 'skool' THEN 1 ELSE 0 END), 0) AS s FROM ruleta_giros").get() as Promise<{ n: number; b: number; s: number }>,
+  ]);
+  return (
+    <div className="mx-auto max-w-[760px]">
+      <Link href="/members" className="inline-flex min-h-12 items-center gap-1 text-[16px] font-semibold text-mute hover:text-ink">
+        ‹ Miembros
+      </Link>
+      <h1 className="mb-1 mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-[#14161f] sm:text-[36px]">Ruleta de premios</h1>
+      <p className="mb-5 text-[16px] text-mute">
+        {OPEN ? "Abierta" : "Cerrada: pone «Abre muy pronto»"} · {count.n} giros ({count.s} de Skool, {count.n - count.s} nuevos) · {count.b} con bono de {BONUS}. Solo lo ves tú.
+      </p>
+      {rows.length === 0 ? (
+        <p className="rounded-[24px] bg-white p-6 text-[17px]">Todavía no ha girado nadie.</p>
+      ) : (
+        <ul className="divide-y divide-black/[.07] overflow-hidden rounded-[24px] bg-white">
+          {rows.map((r) => (
+            <li key={r.id} className="px-5 py-4 text-[16px] [overflow-wrap:anywhere]">
+              <b className="text-[17px]">{r.name}</b> · {r.grupo === "skool" ? "Skool" : "Nuevo"} · {r.at.slice(8, 10)}/{r.at.slice(5, 7)}
+              <span className="block text-mute">{r.email}</span>
+              <span className={r.bono ? "font-bold" : ""}>{r.bono ? `★ Bono de ${BONUS}` : `Cuento: ${r.title ?? "—"}`}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

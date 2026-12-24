@@ -1,19 +1,20 @@
 /**
- * Los premios de ruleta.paumartifelip.com. Los decide Pau: aquí no se inventa ninguno.
- * Mientras una lista esté vacía, la ruleta sale con «?» y no se puede girar ni se pide ningún dato.
- *
- * Para abrirla falta (hacerlo junto con los premios): sortear en el servidor, guardar cada giro (uno por persona entre las
- * DOS ruletas: mismo email o mismo navegador; quien gira en la de Skool no puede ir después a la normal)
- * y contar en /legal/privacidad qué se guarda.
+ * ruleta.paumartifelip.com (Pau, 24-12-2026): cada giro regala un cuento de Colorín Colorado. En la ruleta de los de Skool
+ * hay además una casilla con el bono de 20 $; las demás casillas no llevan nada escrito.
+ * Los textos de los cuentos están en la base de datos (tabla ruleta_cuentos, scripts/ruleta-cuentos.mjs), nunca aquí:
+ * el repositorio es público.
  */
 export type Group = "skool" | "nuevo";
 
-export const PRIZES: Record<Group, string[]> = {
-  /** Quien ya está en la academia de Pau en Skool: premios mejores. */
-  skool: [],
-  /** Quien todavía no está. */
-  nuevo: [],
+/** false = «Abre muy pronto»: no se piden datos ni se puede girar (salvo en ?prueba=1, que no guarda nada). */
+export const OPEN = false;
+
+export const BONUS = "20 $";
+/** Lo que pone en cada casilla («» = casilla normal, toca un cuento). Todas tocan con la misma probabilidad. */
+export const SLICES: Record<Group, string[]> = {
+  skool: [BONUS, "", "", "", "", "", "", ""],
+  nuevo: ["", "", "", "", "", "", "", ""],
 };
 
-/** Trozos que se dibujan mientras no hay premios. */
-export const EMPTY_SLICES = 8;
+export type Story = { title: string; ref: string; body: string };
+export type SpinResult = { slot: number; bonus: boolean; story: Story | null };

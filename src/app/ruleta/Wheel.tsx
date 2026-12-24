@@ -27,17 +27,18 @@ export default function Wheel({ labels, angle, ms, gold, onStop }: { labels: str
       >
         <circle cx="100" cy="100" r="99" fill={gold ? "#f7d150" : "#14161f"} />
         {labels.map((t, i) => {
-          const [bg, ink] = COLORS[i % COLORS.length];
+          // La casilla con premio escrito, en blanco: destaca sin depender del color
+          const [bg, ink] = t ? ["#ffffff", "#14161f"] : COLORS[i % COLORS.length];
           const mid = i * step + step / 2;
           return (
             <g key={i}>
               <path d={`M100 100 L${at(i * step, 91)} A91 91 0 0 1 ${at((i + 1) * step, 91)} Z`} fill={bg} stroke="#fff" strokeWidth="1.5" />
               <text
-                transform={t === "?" ? `rotate(${mid} 100 100) translate(100 40)` : `rotate(${mid - 90} 100 100) translate(184 100)`}
-                textAnchor={t === "?" ? "middle" : "end"}
+                transform={`rotate(${mid} 100 100) translate(100 34)`}
+                textAnchor="middle"
                 dominantBaseline="middle"
                 fill={ink}
-                fontSize={t === "?" ? 26 : t.length > 14 ? 8 : 10}
+                fontSize={22}
                 fontWeight="700"
               >
                 {t}
