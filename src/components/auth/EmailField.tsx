@@ -40,6 +40,7 @@ export default function EmailField({
   placeholder = "Tu email",
   autoFocus,
   light = false,
+  hint = true,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -49,6 +50,8 @@ export default function EmailField({
   autoFocus?: boolean;
   /** Sobre fondo claro (entrada clara): avisos en amarillo oscuro y texto negro. */
   light?: boolean;
+  /** «Entrarás con: …» debajo de la caja (no tiene sentido donde el email no es para entrar). */
+  hint?: boolean;
 }) {
   const clean = value.trim().toLowerCase().replace(/\s+/g, "");
   return (
@@ -96,7 +99,7 @@ export default function EmailField({
           </span>
         </div>
       ) : (
-        clean.includes("@") && (
+        hint && clean.includes("@") && (
           <p className={`mt-2 px-2 text-[14px] max-sm:mt-1 max-sm:leading-snug ${light ? "text-[#6b7080]" : "text-white/55"}`}>
             Entrarás con: <b className={`break-all ${light ? "text-[#14161f]" : "text-white/90"}`}>{clean}</b><span className="max-sm:hidden">. Revisa que esté bien escrito.</span>
           </p>
