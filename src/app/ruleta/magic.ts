@@ -92,6 +92,26 @@ export function sparks(at: Point, n: number, o: { speed?: number; up?: number; g
   }
 }
 
+/** Una luz sale del regalo y vuela en arco hasta lo que va a encender. */
+export function fly(from: Point, to: Point, seconds: number, done: () => void) {
+  if (!wake()) return done();
+  let t = 0;
+  // El arco pasa por encima del punto más alto
+  const mid = { x: (from.x + to.x) / 2, y: Math.max(20, Math.min(from.y, to.y) - innerHeight * 0.12) };
+  jobs.push((dt) => {
+    t = Math.min(1, t + dt / seconds);
+    const e = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+    const at = (k: "x" | "y") => (1 - e) ** 2 * from[k] + 2 * e * (1 - e) * mid[k] + e * e * to[k];
+    const x = at("x");
+    const y = at("y");
+    add({ x, y, drag: 0, life: 0.3, size: 46, tint: 0 });
+    for (let i = 0; i < 5; i++) add({ x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 14, vx: (Math.random() - 0.5) * 60, vy: 20 + Math.random() * 40, g: 60, life: 1, size: 4 + Math.random() * 8 });
+    if (t < 1) return true;
+    done();
+    return false;
+  });
+}
+
 /** Un cometa sale del regalo y sube dando vueltas al árbol hasta «toY». Al llegar llama a «done». */
 export function climb(tree: DOMRect, from: Point, toY: number, seconds: number, done: (at: Point) => void) {
   const cx = tree.left + tree.width / 2;

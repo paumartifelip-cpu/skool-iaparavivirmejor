@@ -11,6 +11,21 @@ import Snow from "./Snow";
 /** Dónde está cada lucecita en el dibujo del árbol (en % de ancho y alto): los destellos parpadean justo encima. */
 const LIGHTS = [[43.1,16.8],[57.1,17.3],[48.2,17.4],[53.3,19.1],[63.1,27.2],[50.6,28.2],[60.2,28.7],[36.5,29],[37.9,31.1],[55.4,31.1],[46.3,36.5],[32.7,38.2],[52.4,38.7],[67.8,38.9],[39.6,39.7],[34.5,40.9],[63.4,42.5],[47,42.9],[76.2,46.9],[25,50.1],[73.8,50.6],[68.9,50.7],[45,51],[28.3,53.7],[51.3,54.4],[34.3,55.6],[58.7,55.9],[76.3,59.8],[23.6,60.2],[73,61.3],[20.1,63],[79.2,64],[32.2,64],[61.1,65.7],[51,66.3],[23,66.4],[74.8,66.6],[36.3,68.4],[84.3,72.3],[15.5,72.4],[79.6,74.3],[29.5,75.4],[63.2,76.8],[36,77.3],[79.5,78.5],[19.8,78.6],[64.8,80],[71.4,81.1],[51.3,81.8],[41.8,82.4]]; // prettier-ignore
 
+/** Qué enciende cada regalo, por orden, en pantalla ancha y en móvil (allí no se ven la chimenea ni la lámpara). El quinto, el árbol. En arbol.css, --l1 a --l4. */
+export const LIGHTS_ORDER = { wide: ["hearth", "lamp", "window", "branches"], tall: ["branches", "stars", "window", "curtain"] };
+/** Luces que bajan por las cortinas (móvil), en % del dibujo del salón. */
+const BULBS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((i) => [18.5, 22.5, 26.5, 73.5, 77.5, 81.5].map((x, k) => [x + Math.sin(i * 1.9 + k) * 0.9, 20 + i * 4.7 + (k % 3) * 1.6]));
+
+function Room({ night }: { night?: boolean }) {
+  const f = night ? "-noche" : "";
+  return (
+    <picture>
+      <source media="(min-aspect-ratio: 1/1)" srcSet={`/arbol/salon${f}.webp`} />
+      <img src={`/arbol/salon-movil${f}.webp`} alt="" fetchPriority={night ? "high" : undefined} />
+    </picture>
+  );
+}
+
 /** Orden de caída (primero los dos de detrás) y cuándo toca el suelo cada uno, en ms. Igual que en arbol.css. */
 const FALL = [3, 4, 0, 2, 1];
 const LAND = (turn: number) => 700 + turn * 240 + 500;
@@ -30,10 +45,11 @@ export function Box({ n }: { n: number }) {
 }
 
 /**
- * El salón con el árbol. Las luces se encienden de abajo arriba con cada regalo abierto, y con el último brilla la estrella.
+ * El salón a oscuras con el árbol apagado. Cada regalo abierto enciende una cosa (LIGHTS_ORDER) y el quinto, el árbol entero.
  * Los regalos caen la primera vez que se llega al árbol, uno detrás de otro.
  */
-export default function Tree({ lit, prizes, gifts, busy, nudge, onGift }: { lit: number; prizes: Prize[]; gifts: boolean; busy: number | null; nudge: number | null; onGift: (i: number) => void }) {
+export default function Tree({ lights, prizes, gifts, busy, nudge, onGift }: { lights: number; prizes: Prize[]; gifts: boolean; busy: number | null; nudge: number | null; onGift: (i: number) => void }) {
+  const lit = lights >= GIFTS ? 1 : 0;
   const row = useRef<HTMLDivElement>(null);
   // Cada caída: golpe suave y un soplo de nieve
   useEffect(() => {
@@ -54,18 +70,36 @@ export default function Tree({ lit, prizes, gifts, busy, nudge, onGift }: { lit:
   }, [gifts]);
 
   return (
-    <div className="tr-scene">
+    <div className="tr-scene" data-lights={lights} style={Object.fromEntries([1, 2, 3, 4, 5].map((k) => [`--l${k}`, lights >= k ? 1 : 0])) as React.CSSProperties}>
       <div className="tr-camera">
-        <picture>
-          <source media="(min-aspect-ratio: 1/1)" srcSet="/arbol/salon.webp" />
-          <img src="/arbol/salon-movil.webp" alt="" fetchPriority="high" className="tr-room" />
-        </picture>
-        <span aria-hidden className="tr-fire" />
+        <div aria-hidden className="tr-room">
+          <Room night />
+          <span className="tr-zone tr-all"><Room /></span>
+          <span className="tr-zone tr-hearth tr-wide"><Room /><i className="tr-fire" /></span>
+          <span className="tr-zone tr-lamp tr-wide"><Room /></span>
+          <span className="tr-zone tr-window"><Room /></span>
+          <span className="tr-zone tr-curtain tr-tall">
+            <Room />
+            {BULBS.map(([x, y], i) => (
+              <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i % 5) * -0.55}s` }} />
+            ))}
+          </span>
+          <b data-light="hearth" className="tr-wide" style={{ left: "4%", top: "70%" }} />
+          <b data-light="lamp" className="tr-wide" style={{ left: "82.8%", top: "51%" }} />
+          <b data-light="window" style={{ left: "50%", top: "30%" }} />
+          <b data-light="curtain" className="tr-tall" style={{ left: "24%", top: "45%" }} />
+        </div>
+        <div aria-hidden className="tr-stars tr-tall">
+          {[0, 1, 2].map((i) => (
+            <span key={i}><img src="/arbol/estrella-noche.webp" alt="" /><img src="/arbol/estrella.webp" alt="" /></span>
+          ))}
+          <b data-light="stars" style={{ left: "84%", top: "33svh" }} />
+        </div>
         <div aria-hidden className="tr-tree" style={{ "--lit": lit } as React.CSSProperties} data-full={lit >= 1} data-shake={gifts}>
           <span className="tr-halo" />
           <span className="tr-floor" />
           <div className="tr-body">
-            <img src="/arbol/arbol.webp" alt="" draggable={false} className="tr-off" />
+            <img src="/arbol/arbol-noche.webp" alt="" draggable={false} />
             <span className="tr-on">
               <img src="/arbol/arbol.webp" alt="" draggable={false} />
               {[0, 1, 2].map((k) => (
@@ -97,7 +131,7 @@ export default function Tree({ lit, prizes, gifts, busy, nudge, onGift }: { lit:
       </div>
       <Snow />
       <div aria-hidden className="tr-shade" />
-      <div aria-hidden className="tr-garland"><i /><i /></div>
+      <div aria-hidden className="tr-garland"><i /><i /><b data-light="branches" style={{ right: "14%", top: "30%" }} /></div>
     </div>
   );
 }

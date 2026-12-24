@@ -8,10 +8,10 @@ import { onForm } from "@/lib/core/on-form";
 import { BONUS, GIFTS, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
 import { openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
-import { climb, sparks } from "./magic";
+import { climb, fly, sparks } from "./magic";
 import { wipe } from "./motion";
 import Opening from "./Opening";
-import Tree from "./Tree";
+import Tree, { LIGHTS_ORDER } from "./Tree";
 import "./arbol.css";
 
 const nth = (i: number) => ({ "--i": i }) as React.CSSProperties;
@@ -30,8 +30,6 @@ const h1 = "text-balance text-[30px] font-extrabold leading-[1.08] tracking-[-0.
 const lead = "text-[17px] leading-snug text-[#dbe5ff] sm:text-[20px]";
 const problem = "rounded-2xl bg-[#fdecec] px-4 py-3 text-[16px] font-semibold text-[#b91c1c]";
 
-/** Cuánto árbol se ve encendido con cada regalo abierto: los regalos tapan la parte de abajo, así que el primero sube ya hasta la mitad. */
-const LIT = [0, 0.58, 0.69, 0.8, 0.9, 1];
 type View = "who" | "form" | "tree" | "prize";
 const leftText = (n: number) => (n === 0 ? "Has abierto todos tus regalos" : n === 1 ? "Te queda 1 regalo" : `Te quedan ${n} regalos`);
 
@@ -66,24 +64,34 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
     title.current?.focus({ preventScroll: true });
   }, [view, shown]);
 
-  // Al volver al árbol, un cometa sale del regalo y sube dando vueltas: detrás se van encendiendo las luces. Con el último, fiesta
+  // Al volver al árbol, una luz sale del regalo y vuela a encender algo del salón. Con el último sube por el árbol, se enciende entero y hay fiesta
   const party = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => party.current.forEach(clearTimeout), []);
   useEffect(() => {
     if (view !== "tree" || lights === prizes.length) return;
     const n = prizes.length;
     const t = setTimeout(() => {
-      setLights(n);
-      if (n < lights) return;
+      if (n < lights) return setLights(n);
       sounds.shimmer();
       const tree = document.querySelector(".tr-tree")?.getBoundingClientRect();
       const from = document.querySelector(`[data-gift="${shown}"]`)?.getBoundingClientRect();
-      if (!tree || !from) return;
-      const all = n === GIFTS;
-      const toY = all ? tree.top + tree.height * 0.07 : tree.top + tree.height * (1 - LIT[n]);
-      climb(tree, { x: from.left + from.width / 2, y: from.top + from.height * 0.4 }, toY, 1.7, (at) => {
-        sparks(at, all ? 130 : 40, { speed: all ? 560 : 260, g: all ? 240 : 160, life: all ? 1.8 : 1, size: all ? 17 : 11 });
-        if (!all) return sounds.done();
+      if (!tree || !from) return setLights(n);
+      const start = { x: from.left + from.width / 2, y: from.top + from.height * 0.4 };
+      if (n < GIFTS) {
+        const what = LIGHTS_ORDER[matchMedia("(min-aspect-ratio: 1/1)").matches ? "wide" : "tall"][n - 1];
+        const r = document.querySelector(`[data-light="${what}"]`)?.getBoundingClientRect();
+        // Si queda fuera de la pantalla, hasta el borde
+        const to = { x: Math.max(24, Math.min(innerWidth - 24, r?.left ?? 0)), y: Math.max(24, r?.top ?? 0) };
+        return fly(start, to, 1, () => {
+          setLights(n);
+          sparks(to, 60, { speed: 340, g: 160, life: 1.1, size: 13 });
+          sounds.done();
+          haptic(20);
+        });
+      }
+      setLights(n);
+      climb(tree, start, tree.top + tree.height * 0.07, 1.7, (at) => {
+        sparks(at, 130, { speed: 560, g: 240, life: 1.8, size: 17 });
         sounds.legendary();
         haptic([30, 50, 30, 50, 90]);
         confetti("corners", 180);
@@ -193,7 +201,7 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
 
   return (
     <div ref={root} onPointerMove={tilt} data-view={view} data-done={view === "tree" && left === 0} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
-      <Tree lit={view === "who" || view === "form" ? (awake ? 1 : 0) : LIT[lights]} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
+      <Tree lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
       {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} onDone={opened} />}
 
       {test && <p className="relative z-20 bg-[#f7d150] px-4 py-1.5 text-center text-[16px] font-bold text-[#14161f]">Prueba: no se guarda nada</p>}
@@ -252,7 +260,7 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
               <h1 ref={title} tabIndex={-1} className="text-[21px] font-extrabold leading-tight tracking-[-0.02em] outline-none sm:text-[26px]">
                 {closed ? "Abre muy pronto" : left === 0 ? "¡Feliz Navidad!" : prizes.length ? "Elige otro regalo" : "Toca un regalo"}
               </h1>
-              <p role="status" className="text-[16px] font-semibold leading-snug text-[#4a5163] sm:text-[17px]">{closed ? "Tus regalos ya te esperan" : left === 0 ? "Toca uno para volver a verlo" : prizes.length ? leftText(left) : `Son ${GIFTS} y encienden el árbol`}</p>
+              <p role="status" className="text-[16px] font-semibold leading-snug text-[#4a5163] sm:text-[17px]">{closed ? "Tus regalos ya te esperan" : left === 0 ? "Toca uno para volver a verlo" : prizes.length ? leftText(left) : `Son ${GIFTS} y encienden el salón`}</p>
             </div>
             {error && <p key={`${error}${nudge}`} role="alert" className={`tr-pop max-w-[440px] ${problem}`}>{error}</p>}
             {left === 0 && test && <button type="button" onClick={reset} className="tr-press min-h-12 rounded-full bg-[#f7d150] px-6 text-[17px] font-bold text-[#14161f]">Empezar la prueba otra vez</button>}
@@ -286,7 +294,7 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
               )}
             </article>
             <div className="tr-sticky sticky bottom-0 -mx-5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
-              <button type="button" onClick={back} className={`${main} tr-shine`}>{!fresh ? "Volver al árbol" : left ? "Encender el árbol" : "Encender la estrella"}</button>
+              <button type="button" onClick={back} className={`${main} tr-shine`}>{!fresh ? "Volver al árbol" : left ? "Encender una luz" : "Encender el árbol"}</button>
             </div>
           </div>
         )}
