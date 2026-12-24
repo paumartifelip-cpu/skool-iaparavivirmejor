@@ -11,9 +11,9 @@ const field =
   "min-h-[52px] w-full rounded-2xl bg-white px-4 py-3 text-[17px] text-[#14161f] placeholder-[#6b7080] outline-none ring-1 ring-black/15 transition focus:ring-2 focus:ring-[#2853b0]";
 const main = "min-h-[54px] w-full rounded-full bg-[#14161f] px-6 text-[18px] font-bold text-white transition hover:bg-black disabled:opacity-60";
 
-const TEXT: Record<Group, { title: string; intro: string; name: string }> = {
-  skool: { title: "Tu ruleta de alumno", intro: "Como ya estás en la academia, aquí están los premios mejores.", name: "Tu nombre en Skool" },
-  nuevo: { title: "Tu ruleta de bienvenida", intro: "Aquí están los premios para quien todavía no está en la academia.", name: "Tu nombre" },
+const TEXT: Record<Group, { title: string; intro: string }> = {
+  skool: { title: "Tu ruleta de alumno", intro: "Como ya estás en la academia, aquí están los premios mejores." },
+  nuevo: { title: "Tu ruleta de bienvenida", intro: "Aquí están los premios para quien todavía no está en la academia." },
 };
 
 /** Primero, ¿estás en Skool?; después, el nombre y el email; y al final, la ruleta de tu grupo. */
@@ -56,7 +56,8 @@ export default function Ruleta({ prizes, test, school }: { prizes: Record<Group,
     setAngle(0);
   };
   const save = () => {
-    if (!name.trim()) return setError("Escribe tu nombre.");
+    if (!name.trim()) return setError("Escribe tu nombre y apellido.");
+    if (name.trim().split(/\s+/).length < 2) return setError("Falta tu apellido.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim().replace(/\s+/g, ""))) return setError("Revisa tu email: le falta algo (por ejemplo, la @ o el «.com»).");
     if (check.stop()) return setError("");
     setError("");
@@ -134,10 +135,10 @@ export default function Ruleta({ prizes, test, school }: { prizes: Record<Group,
           <form noValidate onSubmit={onForm(save)}>
             <h1 ref={title} tabIndex={-1} style={{ outline: "none" }} className="text-[30px] font-bold leading-tight tracking-[-0.02em]">¿Cómo te llamas?</h1>
             <p className="mt-2 text-[17px] leading-snug text-[#4a5163]">
-              {group === "skool" ? "Pon el email que usas en Skool. Solo puedes girar una vez." : "Pon tu nombre y tu email. Solo puedes girar una vez."}
+              {group === "skool" ? "Pon tu nombre y apellido, y el email que usas en Skool. Solo puedes girar una vez." : "Pon tu nombre y apellido, y tu email. Solo puedes girar una vez."}
             </p>
             <div className="mt-6 grid gap-3">
-              <input name="name" aria-label={TEXT[group].name} placeholder={TEXT[group].name} autoComplete="name" maxLength={80} value={name} onChange={(e) => (setName(e.target.value), setError(""))} className={field} />
+              <input name="name" aria-label="Nombre y apellido" placeholder="Nombre y apellido" autoComplete="name" maxLength={80} value={name} onChange={(e) => (setName(e.target.value), setError(""))} className={field} />
               <EmailField value={email} onChange={(v) => (setEmail(v), setError(""))} check={check} className={field} placeholder={group === "skool" ? "Tu email de Skool" : "Tu email"} light hint={false} />
             </div>
             {error && <p role="alert" className="mt-3 rounded-2xl bg-[#fdecec] px-4 py-3 text-[16px] font-semibold text-[#b91c1c]">{error}</p>}
