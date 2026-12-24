@@ -110,7 +110,7 @@ export default function Ruleta({ prizes, test, school }: { prizes: Record<Group,
               ¿Ya estás en la academia de Pau en Skool?
             </h1>
             <p className="mx-auto mt-3 max-w-[520px] text-center text-[17px] leading-snug text-[#4a5163] lg:text-[20px]">
-              Hay dos ruletas. <b className="text-[#14161f]">Si ya estás en Skool, te tocan premios mejores.</b>
+              Hay dos ruletas. <b className="text-[#14161f]">Si ya estás en Skool, te tocan premios mejores.</b> Cada persona gira una sola vez, en la suya.
             </p>
             <div className="mt-7 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-10">
               <button type="button" onClick={() => pick("skool")} className="flex min-h-[132px] flex-col items-start justify-between gap-4 rounded-[26px] bg-[#2853b0] p-5 text-left text-white transition hover:brightness-110 lg:min-h-[200px] lg:p-7">
@@ -134,7 +134,7 @@ export default function Ruleta({ prizes, test, school }: { prizes: Record<Group,
           <form noValidate onSubmit={onForm(save)}>
             <h1 ref={title} tabIndex={-1} style={{ outline: "none" }} className="text-[30px] font-bold leading-tight tracking-[-0.02em]">¿Cómo te llamas?</h1>
             <p className="mt-2 text-[17px] leading-snug text-[#4a5163]">
-              {group === "skool" ? "Escribe tu nombre y tu email igual que en Skool, para comprobar que ya estás dentro." : "Escribe tu nombre y tu email para poder girar."}
+              {group === "skool" ? "Pon el email que usas en Skool. Solo puedes girar una vez." : "Pon tu nombre y tu email. Solo puedes girar una vez."}
             </p>
             <div className="mt-6 grid gap-3">
               <input name="name" aria-label={TEXT[group].name} placeholder={TEXT[group].name} autoComplete="name" maxLength={80} value={name} onChange={(e) => (setName(e.target.value), setError(""))} className={field} />
