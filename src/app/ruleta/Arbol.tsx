@@ -35,6 +35,9 @@ const problem = "rounded-2xl bg-[#fdecec] px-4 py-3 text-[16px] font-semibold te
 /** Una luz por regalo abierto. Con el del 31 se enciende todo, aunque falte algún día. */
 const lightsOf = (prizes: Prize[]) => (prizes.some((p) => p.gift === GIFTS - 1) ? GIFTS : prizes.length);
 
+/** Por dónde va la prueba, en este navegador: al volver sigue igual, como en la de verdad (que lo guarda en el servidor). */
+const TEST_KEY = "arbol-prueba";
+
 type View = "who" | "form" | "tree" | "prize";
 
 /** now: qué regalo toca hoy (giftToday, lo dice el servidor). La prueba empieza el 25 y pasa de día con un botón. */
@@ -134,6 +137,33 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
   useEffect(() => {
     if (!open && (test || forget)) document.cookie = `arbol-prueba=${forget ? 0 : 1}; path=/; max-age=${forget ? 0 : 2592000}; samesite=lax`;
   }, [open, test, forget]);
+
+  const loaded = useRef(false);
+  useEffect(() => {
+    if (!test) return;
+    const t = setTimeout(() => {
+      loaded.current = true;
+      try {
+        const s = JSON.parse(localStorage.getItem(TEST_KEY) ?? "null");
+        if (!s?.group || !Array.isArray(s.prizes)) return;
+        setGroup(s.group);
+        setName(s.name);
+        setEmail(s.email);
+        setPrizes(s.prizes);
+        setLights(lightsOf(s.prizes));
+        setTestDay(s.day);
+        setView("tree");
+      } catch {}
+    }, 0);
+    return () => clearTimeout(t);
+  }, [test]);
+  useEffect(() => {
+    if (!test || !loaded.current) return;
+    try {
+      if (!group) localStorage.removeItem(TEST_KEY);
+      else if (prizes.length) localStorage.setItem(TEST_KEY, JSON.stringify({ group, name, email, prizes, day: testDay }));
+    } catch {}
+  }, [test, group, name, email, prizes, testDay]);
 
   // Las piezas que salen de golpe al abrir, ya bajadas de antes
   useEffect(() => {
@@ -235,7 +265,7 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
       <Tree today={closed ? -1 : today} lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
       {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} onDone={opened} />}
 
-      {test && <p className="relative z-20 bg-[#f7d150] px-4 py-1.5 text-center text-[16px] font-bold text-[#14161f]">Prueba, día {dayOf(today)}. No se guarda</p>}
+      {test && <p className="relative z-20 bg-[#f7d150] px-4 py-1.5 text-center text-[16px] font-bold text-[#14161f]">Prueba: día {dayOf(today)}</p>}
       <header className="pointer-events-none relative z-10 flex items-center justify-between gap-3 px-4 pt-[max(.8rem,env(safe-area-inset-top))] sm:px-8">
         <span className="flex min-w-0 items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-[16px] font-bold text-[#14161f]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
