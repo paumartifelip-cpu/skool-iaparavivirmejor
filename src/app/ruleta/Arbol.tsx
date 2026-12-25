@@ -448,7 +448,8 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
             test={test}
             school={school}
             onBack={back}
-            backText={!fresh ? "Volver al árbol" : target < GIFTS ? "Encender una luz" : "Encender el árbol"}
+            day={dayOf(prize.gift)}
+            backText="Volver al árbol"
           />
         )}
       </main>
