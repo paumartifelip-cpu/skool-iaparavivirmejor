@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { haptic, sounds } from "@/lib/core/fx";
-import { BONUS, type Prize } from "@/lib/ruleta/prizes";
+import { BONUS, DEAL, type Prize } from "@/lib/ruleta/prizes";
 import { confetti } from "./confetti";
+import Gala from "./Gala";
 import Guide from "./Guide";
 import { stage as scene, wipe } from "./motion";
 import Ticket from "./Ticket";
@@ -12,13 +13,14 @@ import { Box } from "./Tree";
 /**
  * Se abre un regalo a pantalla completa: el color de la caja llena la pantalla, el regalo vuela al centro y da tres saltos (3, 2, 1)
  * mientras las formas de detrás se transforman (motion.ts) y el servidor decide. Estalla: sale el libro, pasa las páginas y la
- * cámara entra en la buena; o sale una guía con las hojas en abanico, un vídeo con su botón de play, la moneda de 20 $ o el pase dorado de 7 días. Un toque se salta lo que queda. Desde el segundo regalo, los saltos duran menos.
+ * cámara entra en la buena; o sale una guía con las hojas en abanico, un vídeo con su botón de play, la moneda de 20 $ o, con un premio gordo, la gala de medio minuto (Gala.tsx). Un toque se salta lo que queda. Desde el segundo regalo, los saltos duran menos.
  */
-export default function Opening({ gift, from, prize, quick, onDone }: { gift: number; from: DOMRect; prize: Prize | null; quick: boolean; onDone: () => void }) {
+export default function Opening({ gift, from, prize, quick, first, onDone }: { first: string; gift: number; from: DOMRect; prize: Prize | null; quick: boolean; onDone: () => void }) {
   const [stage, setStage] = useState<"fly" | "shake" | "open" | "out">("fly");
   const box = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLCanvasElement>(null);
   const show = useRef<ReturnType<typeof scene> | null>(null);
+  const [gala, setGala] = useState(false);
   const done = useRef(onDone);
   useEffect(() => {
     done.current = onDone;
@@ -98,6 +100,7 @@ export default function Opening({ gift, from, prize, quick, onDone }: { gift: nu
   const video = prize?.story?.video;
   const guide = prize?.story?.guide;
   const pass = prize?.story?.pass !== undefined;
+  const deal = prize?.story?.num === DEAL;
   const go = ripe && prize !== null;
   useEffect(() => {
     if (!go) return;
@@ -108,40 +111,29 @@ export default function Opening({ gift, from, prize, quick, onDone }: { gift: nu
         setStage("open");
         haptic([30, 40, 80]);
         sounds.impact();
-        if (bonus || pass) sounds.legendary();
-        else sounds.fanfare();
+        if (bonus) sounds.legendary();
+        else if (!pass) sounds.fanfare();
         show.current?.burst();
         confetti(at, bonus ? 170 : 90);
       }, 0),
-      // El pase: se sellan los siete días, cae «GRATIS» y vuelve a estallar todo (tiempos de .tk en arbol.css)
-      ...(pass
-        ? [
-            ...[0, 1, 2, 3, 4, 5, 6].map((d) => setTimeout(() => (sounds.pop(), haptic(8)), 1900 + d * 130)),
-            setTimeout(() => {
-              show.current?.slam();
-              sounds.impact();
-              sounds.fanfare();
-              haptic([40, 40, 90]);
-              confetti("corners", 220);
-            }, 3080),
-          ]
-        : []),
-      setTimeout(() => end.current(), pass ? 5000 : bonus || video || guide ? 2900 : 3150),
+      // Un premio gordo: se apaga todo y empieza la gala. Con «reducir movimiento», el vale quieto y ya
+      pass && !matchMedia("(prefers-reduced-motion: reduce)").matches ? setTimeout(() => setGala(true), 450) : setTimeout(() => end.current(), bonus || video || guide || pass ? 2900 : 3150),
     ];
     return () => ts.forEach(clearTimeout);
   }, [go, bonus, video, guide, pass]);
 
   return (
-    <div aria-hidden className="op" data-stage={stage} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && finish()}>
-      <canvas ref={back} className="op-back" />
-      <div className="op-center">
+    <div className="op" data-stage={stage} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && !pass && finish()}>
+      {gala && <Gala deal={deal} first={first} onEnd={() => end.current()} />}
+      <canvas aria-hidden ref={back} className="op-back" />
+      <div aria-hidden className="op-center">
         <div className="op-ground" />
         {stage === "open" || stage === "out" ? (
           <div className="op-prize">
             {bonus ? (
               <div className="op-coin">{BONUS}</div>
             ) : pass ? (
-              <Ticket />
+              <Ticket still deal={deal} />
             ) : guide ? (
               <Guide title={prize?.story?.title ?? ""} />
             ) : video ? (

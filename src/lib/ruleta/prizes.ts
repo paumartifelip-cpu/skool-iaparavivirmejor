@@ -26,7 +26,7 @@ export const giftToday = () => Math.round((Date.parse(schoolDay()) - Date.parse(
 /** El número del día de cada regalo: 25, 26… */
 export const dayOf = (gift: number) => Number(FIRST_DAY.slice(8)) + gift;
 
-/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), el pase si lleva «pass» (la dirección para usarlo; vacía en la prueba), o una guía si lleva «guide» (el enlace al PDF). */
+/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (PASS o DEAL) si lleva «pass» (la dirección para usarlo; vacía en la prueba), o una guía si lleva «guide» (el enlace al PDF). */
 export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; guide?: string };
 /**
  * De los siete regalos, cuántos son guías y cuántos vídeos; el resto, cuentos. Una guía como mínimo para todos y sobre todo para los de
@@ -35,6 +35,18 @@ export type Story = { num: number; title: string; ref: string; body: string; vid
 export const MIX: Record<Group, { guides: number; videos: number }> = { skool: { guides: 4, videos: 2 }, nuevo: { guides: 2, videos: 2 } };
 /** Las guías están en la base de datos desde este número (scripts/ruleta-guias.mjs): sus enlaces no van aquí, el repositorio es público. */
 export const GUIDE = 3001;
+/**
+ * Las dos guías estrella: crecer en YouTube y crecer en Instagram. A la gente nueva, casi nunca: una de cada STAR_ONE_IN guías.
+ */
+export const STARS = [3013, 3014];
+export const STAR_ONE_IN = 15;
+/** Instalar la extensión de Claude. */
+const CLAUDE_GUIDE = 3015;
+/**
+ * Lo que le toca seguro a cada persona, y es lo primero que abre: así lo tiene aunque solo venga uno, dos o tres días (Pau, 25-12-2026).
+ * Una fila por turno; dentro de la fila, al azar.
+ */
+export const SURE: Record<Group, number[][]> = { skool: [STARS, [CLAUDE_GUIDE]], nuevo: [[CLAUDE_GUIDE]] };
 /** Vídeos públicos de su canal. Se guardan con su número: los nuevos, siempre al final. */
 export const VIDEOS: Story[] = [
   ["g8KkjkvVHsI", "Google Antigravity: crea tu equipo de agentes de IA (paso a paso)"],
@@ -59,6 +71,17 @@ export const PASS = 2001;
 export const PASSES = 5;
 /** De cada cuántos regalos sale un pase, mientras queden. */
 export const PASS_ONE_IN = 20;
+
+/**
+ * El otro premio gordo (Pau, 25-12-2026): la escuela por DEAL_TO € al mes en vez de DEAL_FROM. Para los dos grupos, uno por persona y
+ * DEALS en total. No sale mientras no esté su enlace en la base de datos (app_meta, «regalo_descuento»).
+ * En la página nunca se dice cuántos hay de cada premio gordo: solo que son poquísimos.
+ */
+export const DEAL = 2002;
+export const DEALS = 3;
+export const DEAL_ONE_IN = 25;
+export const DEAL_FROM = 60;
+export const DEAL_TO = 25;
 
 /** gift: qué regalo es (0, el del 25; 6, el del 31). */
 export type Prize = { gift: number; bonus: boolean; story: Story | null };

@@ -263,6 +263,8 @@
 @keyframes tk-free { 0% { opacity: 0; transform: rotate(-30deg) scale(6); } 25% { opacity: 1; } 84% { transform: rotate(-4deg) scale(.84); } 100% { transform: rotate(-4deg); } }
 .op .tk { animation: tk-in 1.5s .1s cubic-bezier(.15, .7, .25, 1) both, tk-hit .6s 3.08s var(--tr-spring); }
 @keyframes tk-hit { from { transform: scale(.82) rotate(-5deg); } }
+.tk-was { padding: .1em .7em .18em; border-radius: 99px; background: #14161f; color: #fffdf6; font-size: 1.5em; font-weight: 800; animation: tk-day .6s 2s var(--tr-spring) both; }
+.tk-was s { text-decoration-thickness: .14em; text-decoration-color: #f7d150; }
 .tk-still { --t: min(100%, 460px); width: 100%; max-width: 460px; margin: 6px auto 0; font-size: clamp(14px, 4vw, 23px); filter: none; animation: none; }
 .tk-still * { animation: none !important; }
 .tk-still .tk-face::after { animation: tr-shine 3.6s 1s ease-in-out infinite; }
@@ -287,6 +289,30 @@
 .gd-still { --g: min(41vw, 21svh, 230px); margin: 22px auto 30px; }
 .gd-still, .gd-still * { animation: none !important; }
 /* Un vídeo: pantalla que llega, se estira al abrirse, y el play salta encima */
+/* La gala de los premios gordos (Gala.tsx) */
+.ga { position: absolute; inset: 0; z-index: 5; overflow: hidden; color: #fffdf6; text-align: center; touch-action: manipulation; }
+.ga-mid { position: absolute; inset: 0 0 8%; display: grid; place-items: center; perspective: 1100px; pointer-events: none; }
+.ga-foot { position: absolute; left: 14px; right: 14px; bottom: max(6svh, 16px); display: grid; place-items: end center; min-height: 2.3em; font-size: clamp(24px, min(7.6vw, 8svh), 54px); pointer-events: none; }
+.ga-line { max-width: min(24em, 100%); padding: .28em .7em .36em; border-radius: .7em; background: rgba(6, 11, 31, .74); font-weight: 900; line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; }
+.ga-line span { display: inline-block; white-space: pre; animation: ga-word .6s calc(var(--i) * .09s) var(--tr-spring) both; }
+@keyframes ga-word { from { opacity: 0; transform: translateY(1em) scale(.5) rotate(8deg); } 40% { opacity: 1; } }
+.ga-name { display: grid; justify-items: center; gap: .1em; padding: 0 16px; }
+.ga-name b { font-size: min(calc(145vw / var(--n)), 24vw, 26svh, 210px); font-weight: 900; line-height: 1; letter-spacing: -.05em; color: #f7d150; animation: ga-slam .8s var(--tr-spring) both, ga-float 2.4s .8s ease-in-out infinite alternate; }
+.ga-name span { padding: .15em .6em .22em; border-radius: 99px; background: #fffdf6; color: #14161f; font-size: clamp(25px, min(8vw, 8svh), 58px); font-weight: 900; letter-spacing: -.03em; animation: ga-word .7s var(--tr-spring) both; }
+@keyframes ga-slam { from { opacity: 0; transform: scale(4) rotate(-12deg); } 25% { opacity: 1; } }
+@keyframes ga-float { to { transform: scale(1.06) rotate(-1.5deg); } }
+.ga-count { display: grid; justify-items: center; font-weight: 900; letter-spacing: -.04em; animation: ga-count .55s var(--tr-spring) both; }
+@keyframes ga-count { from { opacity: 0; transform: scale(1.7) rotate(-8deg); } 25% { opacity: 1; } }
+.ga-count b { display: block; font-size: min(62vw, 44svh, 420px); line-height: .86; color: #f7d150; font-variant-numeric: tabular-nums; }
+.ga-count span { font-size: clamp(28px, min(10vw, 9svh), 76px); line-height: 1.1; }
+.ga-day { animation-duration: .45s; }
+.ga .tk { --t: min(86vw, 74svh, 620px); animation: tk-in 1.5s .1s cubic-bezier(.15, .7, .25, 1) both, tk-hit .6s 3.08s var(--tr-spring), ga-float 1.9s 3.7s ease-in-out infinite alternate; }
+@media (min-aspect-ratio: 1/1) {
+  .ga-mid { bottom: 17%; }
+  .ga-count b { font-size: 38svh; }
+}
+.ga-skip { position: absolute; right: 16px; top: max(14px, env(safe-area-inset-top)); min-height: 48px; padding: 0 20px; border-radius: 99px; background: rgba(6, 11, 31, .72); color: #fffdf6; font-size: 17px; font-weight: 700; box-shadow: inset 0 0 0 2px rgba(255, 253, 246, .5); animation: op-in .4s both; }
+
 .op-tv { position: relative; width: min(80vw, 62svh, 520px); aspect-ratio: 16 / 9; border: 9px solid #fffdf6; border-radius: 26px; overflow: hidden; background: #cf5a2a; animation: op-tv 1s 1.35s both; }
 .op-tv img { width: 100%; height: 100%; object-fit: cover; }
 @keyframes op-tv { 0% { transform: scale(.55, .5); } 30% { transform: scale(1.14, .84); } 48% { transform: scale(.94, 1.08); } 66% { transform: scale(1.03, .98); } 100% { transform: none; } }

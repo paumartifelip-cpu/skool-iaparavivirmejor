@@ -5,7 +5,7 @@ import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 import VideoPlayer from "@/components/courses/VideoPlayer";
 import { haptic, sounds } from "@/lib/core/fx";
 import { onForm } from "@/lib/core/on-form";
-import { BONUS, dayOf, GIFTS, giftToday, PASSES, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
+import { BONUS, dayOf, DEAL, DEAL_FROM, DEAL_TO, GIFTS, giftToday, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
 import { openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
 import { climb, fly, sparks } from "./magic";
@@ -263,7 +263,7 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
   return (
     <div ref={root} onPointerMove={tilt} data-view={view} data-one={!closed} data-done={view === "tree" && rest} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
       <Tree today={closed ? -1 : today} lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
-      {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} onDone={opened} />}
+      {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} first={(name.trim() || past?.first || "").split(" ")[0]} onDone={opened} />}
 
       {test && <p className="relative z-20 bg-[#f7d150] px-4 py-1.5 text-center text-[16px] font-bold text-[#14161f]">Prueba: día {dayOf(today)}</p>}
       <header className="pointer-events-none relative z-10 flex items-center justify-between gap-3 px-4 pt-[max(.8rem,env(safe-area-inset-top))] sm:px-8">
@@ -343,18 +343,18 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
               )}
               {prize.story?.pass !== undefined && (
                 <div className="text-center">
-                  <Ticket still />
-                  <p style={nth(5)} className="tr-pop mt-6 text-[19px] font-bold leading-snug">Solo hay {PASSES} pases y uno es tuyo.</p>
-                  <p style={nth(6)} className="tr-pop mt-1 text-[17px] leading-snug text-[#4a5163]">Entras 7 días a todos los cursos. Sin tarjeta.</p>
+                  <Ticket still deal={prize.story.num === DEAL} />
+                  <p style={nth(5)} className="tr-pop mt-6 text-[19px] font-bold leading-snug">Hay poquísimos y este es tuyo.</p>
+                  <p style={nth(6)} className="tr-pop mt-1 text-[17px] leading-snug text-[#4a5163]">{prize.story.num === DEAL ? `Pagas ${DEAL_TO}\u00a0€ al mes en vez de ${DEAL_FROM}\u00a0€.` : "Entras 7 días a todos los cursos. Sin tarjeta."}</p>
                   {!prize.story.pass && (
-                    <p style={nth(7)} className="tr-pop mt-5 rounded-2xl bg-[#eef2fb] px-4 py-3 text-[16px] font-semibold">{test ? "Aquí irá el botón «Empezar mis 7 días». En la prueba no se da el código." : "Escribe a Pau y te da tu invitación."}</p>
+                    <p style={nth(7)} className="tr-pop mt-5 rounded-2xl bg-[#eef2fb] px-4 py-3 text-[16px] font-semibold">{test ? `Aquí irá el botón «${prize.story.num === DEAL ? "Usar mi descuento" : "Empezar mis 7 días"}». En la prueba no se da el enlace.` : "Escribe a Pau y te da tu invitación."}</p>
                   )}
                 </div>
               )}
               {prize.story?.guide && (
                 <div style={nth(4)} className="tr-pop text-center">
                   <Guide still title={prize.story.title} />
-                  <p className="mt-5 text-[18px] font-semibold leading-snug">Una guía de Pau en PDF, paso a paso. Son 10 páginas y es tuya para siempre.</p>
+                  <p className="mt-5 text-[18px] font-semibold leading-snug">Una guía de Pau en PDF, paso a paso. Es tuya para siempre.</p>
                 </div>
               )}
               {prize.story && !prize.story.video && !prize.story.guide && prize.story.pass === undefined && (
@@ -372,7 +372,7 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
             </article>
             <div className="tr-sticky sticky bottom-0 -mx-5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
               {link && (
-                <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine mb-3`}>{prize.story?.guide ? "Abrir mi guía" : "Empezar mis 7 días"}</a>
+                <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine mb-3`}>{prize.story?.guide ? "Abrir mi guía" : prize.story?.num === DEAL ? "Usar mi descuento" : "Empezar mis 7 días"}</a>
               )}
               <button type="button" onClick={back} className={link ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{!fresh ? "Volver al árbol" : target < GIFTS ? "Encender una luz" : "Encender el árbol"}</button>
             </div>

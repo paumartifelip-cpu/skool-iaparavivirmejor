@@ -3,7 +3,7 @@
  * stage(): lo que pasa detrás del regalo mientras se abre. wipe(): el cambio de pantalla, tapando y destapando con una forma.
  * Con «reducir movimiento» no se pinta nada y los cambios son directos.
  */
-type Point = { x: number; y: number };
+export type Point = { x: number; y: number };
 type Form = (a: number) => number;
 
 const TAU = Math.PI * 2;
@@ -15,21 +15,21 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 /** 0 → 115 % → 100 % en algo más de medio segundo. */
-const spring = (s: number) => (s <= 0 ? 0 : 1 - Math.exp(-7.5 * s) * Math.cos(13 * s));
-const out = (u: number) => 1 - (1 - clamp(u)) ** 3;
-const inOut = (u: number) => ((u = clamp(u)) < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2);
+export const spring = (s: number) => (s <= 0 ? 0 : 1 - Math.exp(-7.5 * s) * Math.cos(13 * s));
+export const out = (u: number) => 1 - (1 - clamp(u)) ** 3;
+export const inOut = (u: number) => ((u = clamp(u)) < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2);
 
 /** Todas las formas son un radio según el ángulo: así cualquiera se transforma en cualquiera. */
 const polygon = (n: number): Form => (a) => Math.min(1.02, Math.cos(Math.PI / n) / Math.cos(((((a + Math.PI / 2) % (TAU / n)) + TAU / n) % (TAU / n)) - Math.PI / n) + 0.1);
-const star: Form = (a) => {
+export const star: Form = (a) => {
   const k = Math.abs((((((a + Math.PI / 2) / TAU) * 5) % 1) + 1) % 1 - 0.5) * 2;
   return 0.55 + 0.55 * k ** 1.25;
 };
-const circle: Form = () => 0.9;
-const flower: Form = (a) => 0.86 + 0.15 * Math.cos(a * 6);
-const FORMS = [circle, polygon(4), star, polygon(3), flower];
+export const circle: Form = () => 0.9;
+export const flower: Form = (a) => 0.86 + 0.15 * Math.cos(a * 6);
+export const FORMS = [circle, polygon(4), star, polygon(3), flower];
 
-function path(c: CanvasRenderingContext2D, from: Form, to: Form, k: number, x: number, y: number, sx: number, sy: number, turn: number, steps = 60) {
+export function path(c: CanvasRenderingContext2D, from: Form, to: Form, k: number, x: number, y: number, sx: number, sy: number, turn: number, steps = 60) {
   const cos = Math.cos(turn);
   const sin = Math.sin(turn);
   for (let i = 0; i <= steps; i++) {
@@ -45,7 +45,7 @@ function path(c: CanvasRenderingContext2D, from: Form, to: Form, k: number, x: n
   c.closePath();
 }
 
-function fit(cv: HTMLCanvasElement) {
+export function fit(cv: HTMLCanvasElement) {
   const dpr = Math.min(1.5, devicePixelRatio || 1);
   cv.width = innerWidth * dpr;
   cv.height = innerHeight * dpr;

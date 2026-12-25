@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
-import { BONUS_ONE_IN, GIFTS, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BONUS_ONE_IN, DEAL, DEAL_ONE_IN, DEAL_TO, DEALS, GIFTS, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, STAR_ONE_IN, STARS, SURE, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -25,14 +25,25 @@ export async function draw(group: Group, gift: number, had: { bonus: boolean; nu
   const left = Math.max(1, GIFTS - (test ? count : gift));
   const guides = MIX[group].guides - had.nums.filter((n) => n >= GUIDE).length;
   const videos = MIX[group].videos - had.nums.filter((n) => n > 1000 && n < PASS).length;
-  // El primero es siempre una guía. El bono y el pase, solo si después aún queda sitio para las que le faltan
+  // En la prueba los premios gordos salen siempre, el 26 (gente nueva) y el 27 (para poder verlos), pero sin su enlace: a esa página entra cualquiera
+  if (test) {
+    const num = (group === "nuevo" ? [0, PASS, DEAL] : [0, 0, DEAL])[count];
+    if (num) return { num, bonus: false, story: big(num, "") };
+  }
+  // Antes que nada, las guías que le tocan seguro
+  for (const row of SURE[group]) {
+    const mine = row.filter((n) => !had.nums.includes(n));
+    const num = mine.length ? mine[randomInt(mine.length)] : 0;
+    const sure = num ? await story(num) : null;
+    if (sure) return { num, bonus: false, story: sure };
+  }
+  // El primero es siempre una guía. El bono y los premios gordos, solo si después aún queda sitio para las que le faltan
   if (count && left > guides) {
     const oneIn = had.bonus ? 0 : BONUS_ONE_IN[group];
     if (oneIn && randomInt(oneIn) === 0) return { num: null, bonus: true, story: null };
-    // En la prueba el pase sale siempre en uno de los siete (para poder verlo), pero sin código: a esa página entra cualquiera
-    if (group === "nuevo" && !had.nums.includes(PASS) && randomInt(test ? left - Math.max(0, guides) : PASS_ONE_IN) === 0) {
-      if (test) return { num: PASS, bonus: false, story: pass("") };
-      if (await passLeft()) return { num: PASS, bonus: false, story: await story(PASS) };
+    if (!test && !had.nums.includes(PASS) && !had.nums.includes(DEAL)) {
+      for (const [num, one, max] of group === "nuevo" ? [[PASS, PASS_ONE_IN, PASSES], [DEAL, DEAL_ONE_IN, DEALS]] : [[DEAL, DEAL_ONE_IN, DEALS]])
+        if (randomInt(one) === 0 && (await anyLeft(num, max))) return { num, bonus: false, story: await story(num) };
     }
   }
   const at = count ? randomInt(left) : 0;
@@ -43,29 +54,38 @@ export async function draw(group: Group, gift: number, had: { bonus: boolean; nu
   }
   const [min, max] = at < guides ? [GUIDE, test ? GUIDE + 2 : 9999] : [1, test ? 5 : 999];
   const all = ((await db.prepare("SELECT num FROM ruleta_cuentos WHERE num BETWEEN ? AND ? ORDER BY num").all(min, max)) as { num: number }[]).map((r) => r.num);
-  const fresh = all.filter((n) => !had.nums.includes(n));
-  const from = fresh.length ? fresh : all;
+  // Las estrella, a la gente nueva solo muy de vez en cuando (a los de Skool ya les han tocado)
+  const rare = at < guides && !test && group === "nuevo" && randomInt(STAR_ONE_IN) === 0;
+  const fresh = all.filter((n) => !had.nums.includes(n) && STARS.includes(n) === rare);
+  const from = fresh.length ? fresh : all.filter((n) => !STARS.includes(n));
   if (!from.length) throw new Error("No hay cuentos o guías cargados (scripts/ruleta-cuentos.mjs y ruleta-guias.mjs)");
   const num = from[randomInt(from.length)];
   return { num, bonus: false, story: await story(num) };
 }
 
-const pass = (url: string): Story => ({ num: PASS, title: "7 días gratis en la escuela", ref: "", body: "", pass: url });
+const big = (num: number, url: string): Story => ({ num, title: num === PASS ? "7 días gratis en la escuela" : `La escuela por ${DEAL_TO} € al mes`, ref: "", body: "", pass: url });
 
-/** ¿Queda algún pase? Dentro de la misma transacción que lo apunta y de uno en uno: nunca salen más de PASSES. */
-const passLeft = () =>
-  tx(async () => {
-    const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM ruleta_giros WHERE cuento = ?").get(PASS)) as { n: number };
-    return n < PASSES && !!(await inviteCode(false, "7"));
-  }, "u:ruleta-pases");
-
-/** mine: en el navegador donde le tocó. En otro, el pase sale sin su enlace: con saber el email de alguien no basta para usarlo. */
-async function story(num: number | null, mine = true): Promise<Story | null> {
-  if (num === null) return null;
+/** La dirección para usar un premio gordo; vacía si aún no está puesta. */
+async function bigLink(num: number) {
   if (num === PASS) {
     const code = await inviteCode(false, "7");
-    return pass(code && mine ? `${OFFICIAL_URL}/invitacion/${code}` : "");
+    return code ? `${OFFICIAL_URL}/invitacion/${code}` : "";
   }
+  const row = (await db.prepare("SELECT value FROM app_meta WHERE key = 'regalo_descuento'").get()) as { value: string } | undefined;
+  return row?.value.startsWith("https://") ? row.value : "";
+}
+
+/** ¿Queda alguno? Dentro de la misma transacción que lo apunta y de uno en uno: nunca salen más de «max». */
+const anyLeft = (num: number, max: number) =>
+  tx(async () => {
+    const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM ruleta_giros WHERE cuento = ?").get(num)) as { n: number };
+    return n < max && !!(await bigLink(num));
+  }, "u:ruleta-pases");
+
+/** mine: en el navegador donde le tocó. En otro, un premio gordo sale sin su enlace: con saber el email de alguien no basta para usarlo. */
+async function story(num: number | null, mine = true): Promise<Story | null> {
+  if (num === null) return null;
+  if (num === PASS || num === DEAL) return big(num, mine ? await bigLink(num) : "");
   const video = VIDEOS.find((v) => v.num === num);
   if (video) return video;
   const s = ((await db.prepare("SELECT num, title, ref, body FROM ruleta_cuentos WHERE num = ?").get(num)) as Story | undefined) ?? null;
