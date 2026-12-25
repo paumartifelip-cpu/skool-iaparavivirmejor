@@ -78,7 +78,7 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
   return (
     <div className="pa">
       <p className="text-center text-[19px] font-extrabold">Tu regalo de Reyes</p>
-      <p className="mt-2 text-balance text-center text-[18px] leading-snug">Entras en la escuela de Pau, con todos sus cursos, pagando {euros(DEAL_TO)} al mes en vez de {euros(DEAL_FROM)}. Ese precio es para siempre y te das de baja cuando quieras.</p>
+      <p className="mt-2 text-balance text-center text-[18px] leading-snug">La escuela de Pau cuesta {euros(DEAL_FROM)} al mes. <b>Es tu oportunidad:</b> este vale es solo para ti y con él pagas <b className="whitespace-nowrap">{euros(DEAL_TO)} al mes</b>, para siempre. Tienes todos los cursos y te das de baja cuando quieras.</p>
       <p className="mt-1 text-center text-[17px]">Actívalo antes de que acabe el <b className="whitespace-nowrap">{DEAL_LAST}</b></p>
       <Clock until={Date.parse(until)} />
 

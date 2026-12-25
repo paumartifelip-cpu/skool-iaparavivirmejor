@@ -85,7 +85,7 @@ export const PASS_ONE_IN = 20;
 export const DEAL = 2002;
 export const DEAL_MIN = 4;
 export const DEAL_CHANCE: Record<number, number> = { 5: 25, 6: 33 };
-export const DEAL_FROM = 59;
+export const DEAL_FROM = 60;
 export const DEAL_TO = 25;
 /** Las 9:00 del 6 en España: así el 5 se acaba también en toda América. El código tiene que durar en Stripe, como poco, hasta esta hora. */
 export const DEAL_UNTIL = "2027-01-06T09:00:00+01:00";
