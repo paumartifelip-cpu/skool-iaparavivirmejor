@@ -9,6 +9,7 @@ import { BIGS, dayOf, GIFTS, type Group, type Opened, type Past, type Prize } fr
 import { openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
 import { climb, fly, sparks } from "./magic";
+import Fiesta from "./Fiesta";
 import { wipe } from "./motion";
 import Opening from "./Opening";
 import Premio, { h1, main, Words } from "./Premio";
@@ -94,7 +95,9 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
     title.current?.focus({ preventScroll: true });
   }, [view, shown]);
 
-  // Al volver al árbol, una luz sale del regalo y vuela a encender algo del salón. Con el del 31 sube por el árbol, se enciende entero y hay fiesta
+  /** La fiesta de Año Nuevo, a pantalla completa: después del regalo del 31 (Fiesta.tsx). */
+  const [fiesta, setFiesta] = useState(false);
+  // Al volver al árbol, una luz sale del regalo y vuela a encender algo del salón. Con el del 31 sube por el árbol, se enciende entero y empieza la fiesta
   const party = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => party.current.forEach(clearTimeout), []);
   useEffect(() => {
@@ -125,9 +128,8 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
         sounds.legendary();
         haptic([30, 50, 30, 50, 90]);
         confetti("corners", 180);
-        party.current = [350, 750, 1150, 1600, 2050].map((ms, i) =>
-          setTimeout(() => sparks({ x: innerWidth * [0.2, 0.8, 0.35, 0.68, 0.5][i], y: innerHeight * [0.24, 0.2, 0.36, 0.34, 0.16][i] }, 60, { speed: 420, g: 260, life: 1.5, size: 13, tint: i % 3 }), ms),
-        );
+        // Primero se ve el árbol encendido; con «reducir movimiento», solo eso
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) party.current = [setTimeout(() => setFiesta(true), 2600)];
       });
     }, 550);
     return () => clearTimeout(t);
@@ -348,9 +350,11 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
       <Tree today={over ? GIFTS : closed ? -1 : today} lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
       {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} first={(name.trim() || past?.first || "").split(" ")[0]} onDone={opened} />}
 
+      {fiesta && <Fiesta first={(name.trim() || past?.first || "").split(" ")[0]} gifts={prizes.length} onEnd={() => wipe("gota", () => setFiesta(false), ["#cf5a2a", "#f7d150", "#2853b0"])} />}
+
       {test && <p className="relative z-20 bg-[#f7d150] px-4 py-1.5 text-center text-[16px] font-bold text-[#14161f]">Prueba: día {dayOf(today)}</p>}
       {/* Mientras se abre un regalo, con el teclado no se llega a lo que queda debajo */}
-      <header inert={!!opening && view !== "prize"} className="pointer-events-none relative z-10 flex items-center justify-between gap-3 px-4 pt-[max(.8rem,env(safe-area-inset-top))] sm:px-8">
+      <header inert={fiesta || (!!opening && view !== "prize")} className="pointer-events-none relative z-10 flex items-center justify-between gap-3 px-4 pt-[max(.8rem,env(safe-area-inset-top))] sm:px-8">
         {/* La misma web que la escuela (Pau, 25-12-2026): «Inicio» lleva a ella */}
         <a href={school} aria-label="Inicio: ir a la escuela de Pau" className="tr-press pointer-events-auto flex min-h-12 min-w-0 items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-5 text-[16px] font-bold text-[#14161f]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -364,7 +368,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
         )}
       </header>
 
-      <main key={`${view}${view === "prize" ? shown : ""}`} inert={!!opening && view !== "prize"} className="tr-main relative z-10 mx-auto flex w-full flex-1 flex-col px-5">
+      <main key={`${view}${view === "prize" ? shown : ""}`} inert={fiesta || (!!opening && view !== "prize")} className="tr-main relative z-10 mx-auto flex w-full flex-1 flex-col px-5">
         {view === "who" && (
           <div className="tr-panel">
             <h1 ref={title} tabIndex={-1} className={h1}><Words text="¿Ya estás en la academia de Pau en Skool?" /></h1>
@@ -409,6 +413,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
               <p role="status" className="text-[16px] font-semibold leading-snug text-[#4a5163] sm:text-[17px]">{sign[1]}</p>
             </div>
             {error && <p key={`${error}${nudge}`} role="alert" className={`tr-pop max-w-[440px] ${problem}`}>{error}</p>}
+            {lights >= GIFTS && !fiesta && <button type="button" onClick={() => (sounds.select(), setFiesta(true))} className="tr-press tr-again min-h-12 rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]">Ver la fiesta otra vez</button>}
             {rest && test && <button type="button" onClick={() => (last ? reset() : (setError(""), setTestDay(today + 1)))} className="tr-press min-h-12 rounded-full bg-[#f7d150] px-6 text-[17px] font-bold text-[#14161f]">{last ? "Empezar la prueba otra vez" : `Prueba: pasar al día ${dayOf(today + 1)}`}</button>}
             {rest && !test && !closed && group === "nuevo" && <a href={`${school}/por-dentro`} className={`${main} max-w-[400px]`}>Ver la escuela de Pau por dentro</a>}
           </div>
@@ -417,7 +422,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
         {view === "prize" && prize && (
           <Premio
             prize={prize}
-            top={fresh ? "¡Te ha tocado!" : `Regalo del ${dayOf(prize.gift)}`}
+            top={fresh ? undefined : `Regalo del ${dayOf(prize.gift)}`}
             title={title}
             email={past?.email ?? email.trim().replace(/\s+/g, "").toLowerCase()}
             test={test}

@@ -17,15 +17,15 @@ export const Words = ({ text }: { text: string }) =>
 export const main = "tr-press flex min-h-[58px] w-full items-center justify-center rounded-full bg-[#f7d150] px-6 text-[19px] font-extrabold text-[#14161f]";
 export const h1 = "text-balance text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] outline-none [overflow-wrap:anywhere] sm:text-[46px]";
 
-/** La hoja del premio: lo que se ve después de la animación. La usan el árbol y la página de prueba (Animaciones.tsx), así son siempre iguales. */
-export default function Premio({ prize, top, title, email, test, school, onBack, backText }: { prize: Prize; top: string; title: React.Ref<HTMLHeadingElement>; email?: string; test: boolean; school: string; onBack: () => void; backText: string }) {
+/** La hoja del premio: lo que se ve después de la animación. Sin «top», el premio es de ahora mismo. La usan el árbol y la página de prueba (Animaciones.tsx), así son siempre iguales. */
+export default function Premio({ prize, top, title, email, test, school, onBack, backText }: { prize: Prize; top?: string; title: React.Ref<HTMLHeadingElement>; email?: string; test: boolean; school: string; onBack: () => void; backText: string }) {
   const link = prize?.story?.guide || (prize?.story?.num === PASS && prize.story.pass);
   // En el descuento, el botón importante es el de ir a la escuela: el de volver va al final, sin taparlo
   const calm = !!link || prize.story?.num === DEAL;
   return (
     <div className="mx-auto w-full max-w-[660px] pb-2 pt-5 sm:pt-8">
       <article className="tr-sheet">
-        <p style={nth(1)} className="tr-pop text-center text-[17px] font-bold text-[#a3271f]">{top}</p>
+        <p style={nth(1)} className="tr-pop text-center text-[17px] font-bold text-[#a3271f]">{top ?? (prize.story?.num === DEAL ? "¡Te ha tocado el Gordo de la escuela!" : "¡Te ha tocado!")}</p>
         <h1 ref={title} tabIndex={-1} className={`mt-1 text-center ${h1}`}><Words text={prize.story?.title ?? "Un cuento de Pau"} /></h1>
         <div aria-hidden style={nth(3)} className="tr-pop tr-rule">★</div>
         {prize.story?.video && (

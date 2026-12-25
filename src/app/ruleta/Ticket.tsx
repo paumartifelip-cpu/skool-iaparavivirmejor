@@ -13,7 +13,7 @@ export default function Ticket({ still, kind }: { still?: boolean; kind: number 
         <span className="tk-top">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/app/logo-192.png" alt="" />
-          IA para Vivir Mejor
+          {deal ? "El Gordo de la escuela" : "IA para Vivir Mejor"}
         </span>
         <span className="tk-big" data-word={beta}>
           <b>{deal ? DEAL_TO : call ? 10 : beta ? "BETA" : 7}</b>

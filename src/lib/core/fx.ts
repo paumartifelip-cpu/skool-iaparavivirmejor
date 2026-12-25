@@ -185,6 +185,42 @@ export const sounds = {
   ring: () => {
     for (let i = 0; i < 12; i++) note(i % 2 ? 1175 : 1397, i * 0.055, 0.07, 0.04, "triangle");
   },
+  /** Las bolas chocando dentro del bombo, cada vez más deprisa hasta el final. */
+  rattle: (dur: number) => {
+    let t = 0;
+    while (t < dur) {
+      const p = t / dur;
+      note(1300 + Math.random() * 1500, t, 0.045, 0.018 + p * 0.02, "triangle");
+      hiss(t, 0.035, 0.03 + p * 0.03, "bandpass", 2400 + Math.random() * 1400);
+      t += (0.15 - p * 0.09) * (0.6 + Math.random() * 0.8);
+    }
+  },
+  /** El público que estalla a gritar y aplaudir. */
+  cheer: (dur = 3) => {
+    hiss(0, dur, 0.11, "bandpass", 900, 1500, 0.12);
+    hiss(0.05, dur * 0.9, 0.06, "bandpass", 2300, 1700, 0.2);
+    for (let i = 0; i < 26; i++) hiss(0.1 + Math.random() * dur * 0.8, 0.04, 0.05, "bandpass", 1500 + Math.random() * 1500, undefined, 0.1);
+    for (let i = 0; i < 4; i++) sweep(900 + i * 130, 2100 + i * 110, 0.2 + i * 0.35, 0.3, 0.018, "sine", 0.6);
+  },
+  /** Una campanada de reloj de plaza. */
+  campana: () => {
+    [[262, 0.09, 1.6], [524, 0.05, 1.2], [629, 0.035, 0.9], [786, 0.03, 0.8], [1310, 0.015, 0.4]].forEach(([f, g, d]) => note(f, 0, d, g));
+    hiss(0, 0.05, 0.05, "bandpass", 2600, 1800, 0.05);
+  },
+  /** Un cohete que estalla: golpe grave y chisporroteo. */
+  firework: () => {
+    sweep(130, 36, 0, 0.45, 0.13, "sine", 0.03);
+    hiss(0, 0.5, 0.09, "lowpass", 1800, 220, 0.03);
+    for (let i = 0; i < 9; i++) hiss(0.2 + Math.random() * 0.7, 0.03, 0.03, "highpass", 4200, undefined, 0.1);
+  },
+  /** «¡El Gooordo!», cantado: dos notas largas a tres voces. */
+  gordo: () => {
+    [1, 1.26, 1.5].forEach((v, i) => {
+      note(392 * v, 0, 0.3, 0.05 - i * 0.012, "triangle");
+      note(523 * v, 0.26, 1.15, 0.06 - i * 0.012, "triangle");
+      note(440 * v, 1.25, 0.8, 0.055 - i * 0.012, "triangle");
+    });
+  },
   /** Algo blandito que cae al suelo. */
   thud: () => {
     sweep(150, 52, 0, 0.18, 0.12, "sine", 0.05);

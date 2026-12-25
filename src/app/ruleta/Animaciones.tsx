@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { sounds } from "@/lib/core/fx";
 import { BETA, CALL, DEAL, DEAL_TO, DEAL_UNTIL, euros, PASS, VIDEOS, type Story } from "@/lib/ruleta/prizes";
+import Fiesta from "./Fiesta";
 import { wipe } from "./motion";
 import Opening from "./Opening";
 import Premio from "./Premio";
@@ -16,12 +17,13 @@ const big = (num: number, title: string, more: Partial<Story> = {}): Story => ({
  */
 export default function Animaciones({ school, tale, guide }: { school: string; tale: Story | null; guide: Story | null }) {
   const [play, setPlay] = useState<{ i: number; from: DOMRect } | null>(null);
+  const [party, setParty] = useState(false);
   const [after, setAfter] = useState<number | null>(null);
   const [seen, setSeen] = useState<number[]>([]);
   const title = useRef<HTMLHeadingElement>(null);
   const list: [string, string, Story | null][] = [
     ["Una llamada de 10 minutos con Pau", "30 segundos", big(CALL, "Una llamada de 10 minutos con Pau")],
-    [`La escuela por ${euros(DEAL_TO)} al mes`, "30 segundos", big(DEAL, `La escuela por ${euros(DEAL_TO)} al mes`, { until: DEAL_UNTIL })],
+    [`La escuela por ${euros(DEAL_TO)} al mes (el Gordo)`, "35 segundos", big(DEAL, `La escuela por ${euros(DEAL_TO)} al mes`, { until: DEAL_UNTIL })],
     ["7 días gratis en la escuela", "30 segundos", big(PASS, "7 días gratis en la escuela")],
     ["Beta tester de la nueva escuela", "30 segundos", big(BETA, "Beta tester de la nueva escuela")],
     ["Una guía", "6 segundos", guide],
@@ -38,7 +40,6 @@ export default function Animaciones({ school, tale, guide }: { school: string; t
         <Premio
           key={after}
           prize={{ gift: after, story: list[after][2] }}
-          top="¡Te ha tocado!"
           title={title}
           test
           school={school}
@@ -73,9 +74,14 @@ export default function Animaciones({ school, tale, guide }: { school: string; t
               </li>
             ))}
           </ul>
+          <button type="button" onClick={() => (sounds.select(), setParty(true))} className="tr-press mt-3 flex min-h-[76px] w-full items-center gap-4 rounded-[24px] bg-[#f7d150] px-5 py-3 text-left text-[#14161f]">
+            <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#14161f] text-[18px] text-white">▶</span>
+            <span><b className="block text-[19px] font-extrabold leading-tight">El final: ¡Feliz Año Nuevo!</b><span className="text-[16px]">30 segundos · Sale al volver al árbol con el regalo del 31</span></span>
+          </button>
           <a href="?prueba=1" className="mt-6 inline-flex min-h-12 items-center text-[17px] font-bold underline">Ver el árbol en modo prueba</a>
         </main>
       )}
+      {party && <Fiesta first="Pau" gifts={7} onEnd={() => wipe("gota", () => setParty(false), ["#cf5a2a", "#f7d150", "#2853b0"])} />}
       {play && (
         <Opening
           key={play.i}

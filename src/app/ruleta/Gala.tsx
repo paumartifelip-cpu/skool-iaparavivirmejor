@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { haptic, sounds } from "@/lib/core/fx";
 import { BETA, CALL, DEAL, DEAL_FROM, DEAL_LAST, DEAL_TO } from "@/lib/ruleta/prizes";
+import { DROPS, SPINS } from "./bombo";
 import { confetti } from "./confetti";
 import { LOCKS, OPENS, vault } from "./vault";
 import Ticket from "./Ticket";
@@ -19,7 +20,9 @@ const Line = ({ text }: { text: string }) => (
 /**
  * La gala de los premios gordos (Pau, 25-12-2026): unos 27 segundos que, con lo que tarda en abrirse la caja, son medio minuto.
  * Se apaga todo y late una luz; encajan los tres anillos de una caja fuerte; sale el nombre de la persona; y el premio se
- * descubre poco a poco: los siete días de uno en uno, el precio que baja de 59 a 25, un teléfono que suena y es Pau, o la nueva escuela que se enciende. Se puede saltar con un botón.
+ * descubre poco a poco: los siete días de uno en uno, un teléfono que suena y es Pau, o la nueva escuela que se enciende. Se puede saltar con un botón.
+ * El descuento es el Gordo (Pau: «como si hubiese tocado el Gordo de verdad»): en vez de caja fuerte, un bombo; la bola lleva el nombre, se canta el Gordo con lluvia de
+ * monedas y el precio baja de 59 a 25. Dura unos 7 segundos más. Siempre dice que es el Gordo «de la escuela»: que nadie crea que ha ganado dinero.
  */
 export default function Gala({ kind, first, onEnd }: { kind: number; first: string; onEnd: () => void }) {
   const deal = kind === DEAL;
@@ -28,13 +31,13 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
   const price = useRef<HTMLElement>(null);
   const end = useRef(onEnd);
   const [line, setLine] = useState("");
-  const [act, setAct] = useState<"vault" | "name" | "you" | "ring" | "pau" | "count" | "school" | "ticket">("vault");
+  const [act, setAct] = useState<"vault" | "name" | "you" | "ring" | "pau" | "count" | "gordo" | "school" | "ticket">("vault");
   const [day, setDay] = useState(0);
   const [skip, setSkip] = useState(false);
 
   useEffect(() => {
     if (!cv.current) return;
-    const v = vault(cv.current);
+    const v = vault(cv.current, deal);
     show.current = v;
     let roll = 0;
     const slam = (...colors: string[]) => {
@@ -43,25 +46,47 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
       sounds.impact();
       haptic([40, 40, 90]);
     };
-    /** La llamada tiene una escena más: su vale sale un poco después. */
-    const later = kind === CALL ? 1 : 0;
+    /** La llamada y el Gordo tienen más escenas: su vale sale después. */
+    const later = deal ? 7 : kind === CALL ? 1 : 0;
     const plan: [number, () => void][] = [
       ...[0.5, 1.6, 2.7, 3.7].map((s): [number, () => void] => [s, () => (sounds.heartbeat(), haptic(20))]),
       [0.6, () => setLine("Espera…")],
       [2.4, () => setLine("Esto no es un regalo normal.")],
       [3.5, () => setSkip(true)],
-      [4.8, () => (setLine("Se está abriendo algo muy especial…"), sounds.riser(1.2))],
-      ...LOCKS.map((s, i): [number, () => void] => [s, () => (sounds.impact(), sounds.bells(1 + i * 0.5), haptic(25 + i * 15), v.burst(12 + i * 8, 0.6))]),
-      [7.3, () => setLine(deal ? "No le toca a todo el mundo." : kind === BETA ? "Solo para quien ha ido viniendo." : "Casi nadie lo va a encontrar.")],
-      [9.1, () => (setLine(""), sounds.riser(1.1))],
+      ...(deal
+        ? ([
+            [SPINS, () => (setLine("¡Es el bombo!"), sounds.impact(), haptic(30))],
+            [SPINS + 0.4, () => sounds.rattle(DROPS - SPINS - 0.5)],
+            [6.5, () => setLine("Gira, gira, gira…")],
+            [DROPS, () => (setLine("¡Ha salido una bola!"), v.burst(24, 0.6), sounds.thud(), sounds.bells(2), haptic([30, 40, 50]))],
+            [9.2, () => sounds.riser(1)],
+          ] as [number, () => void][])
+        : ([[4.8, () => (setLine("Se está abriendo algo muy especial…"), sounds.riser(1.2))]] as [number, () => void][])),
+      ...(deal ? [] : LOCKS).map((s, i): [number, () => void] => [s, () => (sounds.impact(), sounds.bells(1 + i * 0.5), haptic(25 + i * 15), v.burst(12 + i * 8, 0.6))]),
+      ...(deal ? [] : ([[7.3, () => setLine(kind === BETA ? "Solo para quien ha ido viniendo." : "Casi nadie lo va a encontrar.")],
+      [9.1, () => (setLine(""), sounds.riser(1.1))]] as [number, () => void][])),
       [OPENS, () => slam("#fffdf6", "#f7d150", "#cf5a2a", "#2853b0")],
-      [OPENS + 0.35, () => (setAct("name"), sounds.fanfare())],
+      [OPENS + 0.35, () => (setAct("name"), setLine(deal ? "¡Lleva tu nombre!" : ""), sounds.fanfare())],
       [12.2, () => (setAct("you"), sounds.shimmer(), v.burst(30), haptic(30))],
       ...(deal
         ? ([
-            [14.4, () => (setAct("count"), setLine("Normalmente cuesta esto"), v.flood("#14204a"), sounds.thud(), haptic(25))],
-            [16, () => {
-              setLine("Pero para ti baja…");
+            [13.6, () => (setLine("Y es…"), v.flood("#060b1f"), sounds.drumroll(1.5), haptic([20, 60, 20, 60, 20]))],
+            [15.2, () => {
+              setAct("gordo");
+              setLine("");
+              slam("#fffdf6", "#f7d150", "#cf5a2a");
+              v.rain(5);
+              sounds.gordo();
+              sounds.cheer(4);
+              confetti("corners", 200);
+            }],
+            [16.6, () => (v.burst(50), sounds.legendary(), sounds.coins(), haptic([40, 40, 40, 40, 120]))],
+            [17.2, () => setLine("¡Como si te tocara la lotería!")],
+            [18.2, () => (confetti("corners", 160), sounds.coins(), v.burst(40))],
+            [19.6, () => setLine("¿Y qué has ganado?")],
+            [21, () => (setAct("count"), setLine("La escuela cuesta esto…"), v.flood("#14204a"), sounds.thud(), haptic(25))],
+            [22.4, () => {
+              setLine("Pero para ti baja a…");
               sounds.drumroll(3.2);
               const t0 = performance.now();
               let seen = DEAL_FROM;
@@ -78,7 +103,7 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
               };
               step();
             }],
-            [19.5, () => (setLine("¡Menos de la mitad!"), slam("#fffdf6", "#cf5a2a", "#2853b0"), sounds.fanfare(), confetti("corners", 120))],
+            [25.8, () => (setLine("¡Menos de la mitad!"), slam("#fffdf6", "#cf5a2a", "#2853b0"), v.rain(2.5), sounds.fanfare(), sounds.cheer(2.4), confetti("corners", 160))],
           ] as [number, () => void][])
         : kind === CALL
         ? ([
@@ -132,9 +157,16 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
       <canvas ref={cv} aria-hidden className="op-back" />
       <div aria-hidden className="ga-mid">
         {(act === "name" || act === "you") && (
-          <div className="ga-name" style={{ "--n": Math.max(4, first.length) } as React.CSSProperties}>
+          <div className={`ga-name ${deal ? "ga-ball" : ""}`} style={{ "--n": Math.max(4, first.length) } as React.CSSProperties}>
             <b>{first}</b>
             {act === "you" && <span>¡te ha tocado a ti!</span>}
+          </div>
+        )}
+        {act === "gordo" && (
+          <div className="ga-gordo">
+            <b>¡EL</b>
+            <b>{"GORDO!".split("").map((l, i) => <i key={i} style={nth(i)}>{l}</i>)}</b>
+            <span>de la escuela de Pau</span>
           </div>
         )}
         {act === "ring" && (

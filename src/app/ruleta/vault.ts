@@ -1,3 +1,4 @@
+import { bombo, coins } from "./bombo";
 import { circle, COLORS, fit, flower, FORMS, inOut, out, path, spring, star, type Point } from "./motion";
 
 const TAU = Math.PI * 2;
@@ -8,10 +9,10 @@ export const OPENS = 10.2;
 
 type Bit = Point & { vx: number; vy: number; color: string; size: number; at: number; turn: number; form: number };
 
-/** Lo que se pinta detrás de la gala (Gala.tsx): una luz que late, polvo que cae hacia ella, una caja fuerte de tres anillos y los rayos. */
-export function vault(cv: HTMLCanvasElement) {
+/** Lo que se pinta detrás de la gala (Gala.tsx): una luz que late, polvo que cae hacia ella, una caja fuerte de tres anillos y los rayos. gordo: en vez de la caja fuerte, el bombo (bombo.ts). */
+export function vault(cv: HTMLCanvasElement, gordo = false) {
   const c = fit(cv);
-  if (!c) return { flood: () => {}, burst: () => {}, stop: () => {} };
+  if (!c) return { flood: () => {}, burst: () => {}, rain: () => {}, stop: () => {} };
   const W = innerWidth;
   const H = innerHeight;
   const far = Math.hypot(W, H);
@@ -24,6 +25,7 @@ export function vault(cv: HTMLCanvasElement) {
   let id = 0;
   let floods: { at: number; color: string }[] = [{ at: 0, color: DARK }];
   let bits: Bit[] = [];
+  let rains = { at: Infinity, lasts: 0 };
 
   const draw = () => {
     const t = (performance.now() - t0) / 1000;
@@ -61,7 +63,7 @@ export function vault(cv: HTMLCanvasElement) {
 
       // Los tres anillos giran hasta encajar; entonces se ponen dorados
       const open = inOut((t - OPENS) / 0.5);
-      LOCKS.forEach((lock, k) => {
+      if (!gordo) LOCKS.forEach((lock, k) => {
         const g = spring(t - 4.5 - k * 0.14);
         if (g <= 0) return;
         const left = Math.max(0, lock - t);
@@ -90,9 +92,9 @@ export function vault(cv: HTMLCanvasElement) {
       });
 
       // La luz del centro: late y crece con cada anillo
-      const locked = LOCKS.filter((l) => t > l).length;
-      const beat = [0.5, 1.6, 2.7, 3.7, ...LOCKS].reduce((v, b) => (t > b ? v + Math.exp(-5 * (t - b)) : v), 0);
-      const z = ring * (0.045 + locked * 0.018) * spring(t - 0.3) * (1 + beat * 0.7) * (1 + open * 30);
+      const locked = gordo ? 0 : LOCKS.filter((l) => t > l).length;
+      const beat = [0.5, 1.6, 2.7, 3.7, ...(gordo ? [] : LOCKS)].reduce((v, b) => (t > b ? v + Math.exp(-5 * (t - b)) : v), 0);
+      const z = ring * (0.045 + locked * 0.018) * spring(t - 0.3) * (1 + beat * 0.7) * (gordo ? 1 - inOut((t - 4.2) / 0.4) : 1 + open * 30);
       const halo = c.createRadialGradient(mid.x, mid.y, 0, mid.x, mid.y, Math.max(1, z * 4));
       halo.addColorStop(0, "rgba(255,214,110,.55)");
       halo.addColorStop(1, "rgba(255,214,110,0)");
@@ -102,6 +104,7 @@ export function vault(cv: HTMLCanvasElement) {
       c.beginPath();
       path(c, circle, star, Math.min(1, t / 4), mid.x, mid.y, z, z, t * 0.7);
       c.fill();
+      if (gordo) bombo(c, t, OPENS, mid, W, H);
     } else {
       // Rayos que giran despacio hasta el final
       c.fillStyle = "rgba(255,253,246,.1)";
@@ -115,6 +118,8 @@ export function vault(cv: HTMLCanvasElement) {
       }
       c.fill();
     }
+
+    if (t > rains.at && t < rains.at + rains.lasts + 3) coins(c, t - rains.at, rains.lasts, W, H);
 
     bits = bits.filter((b) => t - b.at < 1.5);
     for (const b of bits) {
@@ -146,6 +151,10 @@ export function vault(cv: HTMLCanvasElement) {
         const v = unit * 3 * force * (0.4 + Math.random() * 0.8);
         bits.push({ ...at, vx: Math.cos(a) * v, vy: Math.sin(a) * v - unit * force, color: COLORS[i % 4], size: unit * 0.045 * (0.5 + Math.random()), at: now(), turn: a, form: i % 5 });
       }
+    },
+    /** Monedas de oro que caen durante «lasts» segundos. */
+    rain: (lasts: number) => {
+      rains = { at: now(), lasts };
     },
     stop: () => cancelAnimationFrame(id),
   };

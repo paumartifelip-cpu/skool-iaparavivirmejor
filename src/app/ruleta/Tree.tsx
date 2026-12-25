@@ -129,12 +129,14 @@ export default function Tree({ today, lights, prizes, gifts, busy, nudge, onGift
           <div ref={row} className="tr-gifts">
             {Array.from({ length: GIFTS }, (_, i) => {
               const p = prizes.find((x) => x.gift === i);
-              const what = p ? `${giftName(i)}, abierto: ${p.story?.title ?? "un cuento"}` : `${giftName(i)}: ${i === today ? "ábrelo" : i < today && today >= 0 ? "ya pasó" : "todavía no se abre"}`;
+              const what = p ? `${giftName(i)}, abierto: ${p.story?.title ?? "un cuento"}` : `${giftName(i)}: ${i === today ? "ábrelo" : i < today && today >= 0 ? "bloqueado, ese día ya pasó" : "todavía no se abre"}`;
               return (
                 <button key={i} type="button" data-gift={i} data-open={!!p} data-day={p || i === today ? "hoy" : i < today ? "paso" : "falta"} data-busy={busy === i} data-nudge={nudge === i} aria-disabled={busy !== null} aria-label={what} onClick={() => onGift(i)} className={`tr-gift tr-g${i}`}>
                   <span className="tr-shadow" />
                   <Box n={i} />
                   <span aria-hidden className="tr-day">{p ? "✓" : dayOf(i)}</span>
+                  {/* Quien no entró ese día ya no lo puede abrir */}
+                  {!p && i < today && <svg aria-hidden viewBox="0 0 24 24" className="tr-lock"><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#fffdf6" strokeWidth="2.8" /><rect x="3.5" y="9.5" width="17" height="12.5" rx="3" fill="#fffdf6" /><circle cx="12" cy="15.5" r="2" fill="#14161f" /></svg>}
                 </button>
               );
             })}
