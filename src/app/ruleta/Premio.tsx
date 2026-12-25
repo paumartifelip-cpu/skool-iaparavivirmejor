@@ -23,15 +23,15 @@ export default function Premio({ prize, top, title, email, test, school, onBack,
   // En el descuento, el botón importante es el de ir a la escuela: el de volver va al final, sin taparlo
   const calm = !!link || prize.story?.num === DEAL;
   return (
-    <div className="mx-auto w-full max-w-[660px] pb-2 pt-5 sm:pt-8">
+    <div className="mx-auto w-full max-w-[660px] pb-2 pt-3 sm:pt-8">
       <article className="tr-sheet">
         <p style={nth(1)} className="tr-pop text-center text-[17px] font-bold text-[#a3271f]">{top ?? (prize.story?.num === DEAL ? "¡Te ha tocado el Gordo de la escuela!" : "¡Te ha tocado!")}</p>
-        <h1 ref={title} tabIndex={-1} className={`mt-1 text-center ${h1}`}><Words text={prize.story?.title ?? "Un cuento de Pau"} /></h1>
+        <h1 ref={title} tabIndex={-1} className={`mt-1 text-center max-sm:text-[27px] ${h1}`}><Words text={prize.story?.title ?? "Un cuento de Pau"} /></h1>
         <div aria-hidden style={nth(3)} className="tr-pop tr-rule">★</div>
         {prize.story?.video && (
           <div style={nth(4)} className="tr-pop">
             <VideoPlayer url={`https://www.youtube.com/watch?v=${prize.story.video}`} />
-            <p className="mt-4 text-center text-[17px] font-semibold">Un vídeo de Pau. Dale al play.</p>
+            <p className="mt-4 text-balance text-center text-[17px] font-semibold">Un vídeo de Pau. Dale al play.</p>
           </div>
         )}
         {prize.story?.pass !== undefined && (
@@ -41,8 +41,8 @@ export default function Premio({ prize, top, title, email, test, school, onBack,
               <Pasos code={prize.story.pass} until={prize.story.until ?? ""} test={test} school={school} />
             ) : (
               <>
-                <p style={nth(5)} className="tr-pop mt-6 text-center text-[19px] font-bold leading-snug">{prize.story.num === BETA ? "Te lo has ganado por venir día tras día." : "Hay poquísimos y este es tuyo."}</p>
-                <p style={nth(6)} className="tr-pop mt-1 text-center text-[17px] leading-snug text-[#4a5163]">{prize.story.num === CALL ? "Pau te escribirá a tu email para elegir el día y la hora." : prize.story.num === BETA ? "Vas a probar la nueva escuela de IA. Pau te mandará tu entrada al email que has puesto aquí." : "Entras 7 días a todos los cursos. Sin tarjeta: tocas el botón, pones tu nombre, tu email y una contraseña, y ya estás dentro."}</p>
+                <p style={nth(5)} className="tr-pop mt-6 text-balance text-center text-[19px] font-bold leading-snug">{prize.story.num === BETA ? "Te lo has ganado por venir día tras día." : "Hay poquísimos y este es tuyo."}</p>
+                <p style={nth(6)} className="tr-pop mt-1 text-balance text-center text-[17px] leading-snug text-[#4a5163]">{prize.story.num === CALL ? "Pau te escribirá a tu email para elegir el día y la hora." : prize.story.num === BETA ? "Vas a probar la nueva escuela de IA. Pau te mandará tu entrada al email que has puesto aquí." : "Entras 7 días a todos los cursos. Sin tarjeta: tocas el botón, pones tu nombre, tu email y una contraseña, y ya estás dentro."}</p>
                 {email && prize.story.num !== PASS && (
                   <p style={nth(7)} className="tr-pop mt-5 rounded-2xl bg-[#eef2fb] px-4 py-3 text-center text-[17px] leading-snug">Tu email: <b className="[overflow-wrap:anywhere]">{email}</b><br />Si está mal escrito, avisa a Pau.</p>
                 )}
@@ -56,7 +56,7 @@ export default function Premio({ prize, top, title, email, test, school, onBack,
         {prize.story?.guide && (
           <div style={nth(4)} className="tr-pop text-center">
             <Guide still title={prize.story.title} />
-            <p className="mt-5 text-[18px] font-semibold leading-snug">Una guía de Pau en PDF, paso a paso. Es tuya para siempre.</p>
+            <p className="text-balance text-[18px] font-semibold leading-snug">Una guía de Pau en PDF, paso a paso. Es tuya para siempre.</p>
           </div>
         )}
         {prize.story && !prize.story.video && !prize.story.guide && prize.story.pass === undefined && (
@@ -66,7 +66,7 @@ export default function Premio({ prize, top, title, email, test, school, onBack,
           </div>
         )}
       </article>
-      <div className={`${prize.story?.num === DEAL ? "" : "tr-sticky sticky bottom-0"} -mx-5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6`}>
+      <div className={`${prize.story?.num === DEAL ? "" : "tr-sticky sticky bottom-0"} -mx-5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:pt-6`}>
         {link && (
           <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine mb-3`}>{prize.story?.guide ? "Abrir mi guía" : "Empezar mis 7 días"}</a>
         )}

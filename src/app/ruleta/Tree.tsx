@@ -125,6 +125,8 @@ export default function Tree({ today, lights, prizes, gifts, busy, nudge, onGift
             <span className="tr-star" />
           </div>
         </div>
+        {/* Detrás de los regalos: un copo encima de un número lo hacía parecer otro */}
+        <Snow />
         {gifts && (
           <div ref={row} className="tr-gifts">
             {Array.from({ length: GIFTS }, (_, i) => {
@@ -143,7 +145,6 @@ export default function Tree({ today, lights, prizes, gifts, busy, nudge, onGift
           </div>
         )}
       </div>
-      <Snow />
       <div aria-hidden className="tr-shade" />
       <div aria-hidden className="tr-garland"><i /><i /><b data-light="branches" style={{ right: "14%", top: "30%" }} /></div>
     </div>

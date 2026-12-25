@@ -67,6 +67,9 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+  /** Ha tocado una casilla: en el móvil el formulario sube arriba del todo, para que el teclado no lo tape. No vuelve a bajar al salir de la casilla: movería el botón justo al tocarlo. */
+  const [typing, setTyping] = useState(false);
+  const mail = useRef<HTMLDivElement>(null);
   const [nudge, setNudge] = useState<number | null>(null);
   const [opening, setOpening] = useState<{ gift: number; from: DOMRect; prize: Opened | null } | null>(null);
   const [testDay, setTestDay] = useState(0);
@@ -241,6 +244,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
     setLights(0);
     setShown(null);
     setError("");
+    setTyping(false);
   };
   // El «atrás» del móvil hace lo mismo que el botón de arriba, en vez de sacar de la página
   const guard = useRef(false);
@@ -275,7 +279,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
     if (check.stop()) return setError("");
     setError("");
     sounds.select();
-    wipe("ola", () => setView("tree"), ["#f7d150", "#5db8ea", "#2853b0"]);
+    wipe("ola", () => (setTyping(false), setView("tree")), ["#f7d150", "#5db8ea", "#2853b0"]);
   };
 
   const touch = async (i: number) => {
@@ -287,7 +291,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
       setShown(i);
       return setView("prize");
     }
-    const no = closed ? (over ? "Los regalos se acabaron el 31 de diciembre." : "Todavía no se pueden abrir. ¡Vuelve muy pronto!") : i === today ? "" : i < today ? `El regalo del ${dayOf(i)} ya pasó: cada uno se abre solo en su día.` : i === today + 1 ? (hour ? `Este se abre a las ${hour}, hora de tu país. ¡Vuelve a por él!` : "Este se abre mañana. ¡Vuelve a por él!") : `Este se abre el día ${dayOf(i)}. ¡Vuelve a por él!`;
+    const no = closed ? (over ? "Los regalos se acabaron el 31 de diciembre." : "Todavía no se pueden abrir. ¡Vuelve muy pronto!") : i === today ? "" : i < today ? `El regalo del ${dayOf(i)} ya pasó: cada uno se abre solo en su día.` : i === today + 1 ? (hour ? `Este se abre a las ${hour}, hora de tu país. ¡Vuelve a por él!` : "Este se abre mañana. ¡Vuelve a por él!") : `Este se abre el día\u00a0${dayOf(i)}. ¡Vuelve a por él!`;
     if (no) {
       sounds.wrong();
       setNudge(i);
@@ -346,7 +350,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
         : last ? ["¡Feliz Año Nuevo!", "Toca un regalo para volver a verlo"] : [`¡Hasta ${hour ? "pronto" : "mañana"}${who ? `, ${who}` : ""}!`, hour ? `El del ${dayOf(today + 1)} se abre a las ${hour}, hora de tu país` : `Mañana se abre el regalo del ${dayOf(today + 1)}`];
 
   return (
-    <div ref={root} onPointerMove={tilt} data-view={view} data-one={!closed} data-done={view === "tree" && rest} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
+    <div ref={root} onPointerMove={tilt} data-view={view} data-typing={typing && view === "form"} data-one={!closed} data-done={view === "tree" && rest} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
       <Tree today={over ? GIFTS : closed ? -1 : today} lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
       {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} first={(name.trim() || past?.first || "").split(" ")[0]} onDone={opened} />}
 
@@ -373,12 +377,12 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
           <div className="tr-panel">
             <h1 ref={title} tabIndex={-1} className={h1}><Words text="¿Ya estás en la academia de Pau en Skool?" /></h1>
             <p style={nth(4)} className={`tr-pop mt-2 ${lead}`}>Un regalo <b className="text-white">cada día</b>, hasta el 31.</p>
-            <div className="mt-4 grid gap-3 sm:mt-7">
-              <button type="button" onClick={() => pick("skool")} style={nth(6)} className="tr-pop tr-press tr-shine flex min-h-[88px] flex-col justify-center gap-0.5 rounded-[26px] bg-[#f7d150] px-6 py-3 text-left text-[#14161f] sm:min-h-[112px] sm:px-8">
+            <div className="tr-pair mt-4 grid gap-3 sm:mt-7">
+              <button type="button" onClick={() => pick("skool")} style={nth(6)} className="tr-pop tr-press tr-shine flex min-h-[88px] flex-col justify-center gap-0.5 rounded-[26px] bg-[#f7d150] px-6 py-3 text-left text-[#14161f] max-[350px]:px-4 sm:min-h-[112px] sm:px-8">
                 <span className="text-[23px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[28px]">Sí, ya estoy dentro</span>
                 <span className="text-[17px] font-semibold">★ Te tocan premios mejores</span>
               </button>
-              <button type="button" onClick={() => pick("nuevo")} style={nth(8)} className="tr-pop tr-press flex min-h-[88px] flex-col justify-center gap-0.5 rounded-[26px] bg-white px-6 py-3 text-left text-[#14161f] sm:min-h-[112px] sm:px-8">
+              <button type="button" onClick={() => pick("nuevo")} style={nth(8)} className="tr-pop tr-press flex min-h-[88px] flex-col justify-center gap-0.5 rounded-[26px] bg-white px-6 py-3 text-left text-[#14161f] max-[350px]:px-4 sm:min-h-[112px] sm:px-8">
                 <span className="text-[23px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[28px]">Todavía no</span>
                 <span className="text-[17px] font-semibold text-[#4a5163]">Regalos de bienvenida</span>
               </button>
@@ -389,9 +393,9 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
         {view === "form" && group && (
           <form noValidate onSubmit={onForm(save)} className="tr-panel">
             <h1 ref={title} tabIndex={-1} className={h1}><Words text="¿Para quién son los regalos?" /></h1>
-            <p style={nth(2)} className={`tr-pop mt-2 ${lead}`}>{group === "skool" ? "Pon el email que usas en Skool." : "Aún no estás en Skool: pon tu nombre y tu email."}</p>
-            <div style={nth(4)} className="tr-pop mt-4 grid gap-3">
-              <input name="name" aria-label="Nombre y apellido" placeholder="Nombre y apellido" autoComplete="name" maxLength={80} value={name} onChange={(e) => (setName(e.target.value), setError(""))} className={field} />
+            <p style={nth(2)} className={`tr-pop mt-2 ${lead}`}>{group === "skool" ? "Pon el email que usas en Skool." : "Pon tu nombre y tu email."}</p>
+            <div ref={mail} onFocus={() => setTyping(true)} style={nth(4)} className="tr-pop tr-pair mt-4 grid items-start gap-3">
+              <input name="name" aria-label="Nombre y apellido" placeholder="Nombre y apellido" autoComplete="name" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter" && !email.trim()) { e.preventDefault(); mail.current?.querySelector<HTMLInputElement>("[name=email]")?.focus(); } }} maxLength={80} value={name} onChange={(e) => (setName(e.target.value), setError(""))} className={field} />
               <EmailField value={email} onChange={(v) => (setEmail(v), setError(""))} check={check} className={field} placeholder={group === "skool" ? "Tu email de Skool" : "Tu email"} light hint={false} />
             </div>
             {error && <p role="alert" className={`mt-3 ${problem}`}>{error}</p>}
@@ -412,10 +416,10 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
               </h1>
               <p role="status" className="text-[16px] font-semibold leading-snug text-[#4a5163] sm:text-[17px]">{sign[1]}</p>
             </div>
-            {error && <p key={`${error}${nudge}`} role="alert" className={`tr-pop max-w-[440px] ${problem}`}>{error}</p>}
+            {error && <p key={`${error}${nudge}`} role="alert" className={`tr-pop max-w-[440px] text-balance ${problem}`}>{error}</p>}
             {lights >= GIFTS && !fiesta && <button type="button" onClick={() => (sounds.select(), setFiesta(true))} className="tr-press tr-again min-h-12 rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]">Ver la fiesta otra vez</button>}
             {rest && test && <button type="button" onClick={() => (last ? reset() : (setError(""), setTestDay(today + 1)))} className="tr-press min-h-12 rounded-full bg-[#f7d150] px-6 text-[17px] font-bold text-[#14161f]">{last ? "Empezar la prueba otra vez" : `Prueba: pasar al día ${dayOf(today + 1)}`}</button>}
-            {rest && !test && !closed && group === "nuevo" && <a href={`${school}/por-dentro`} className={`${main} max-w-[400px]`}>Ver la escuela de Pau por dentro</a>}
+            {rest && !test && !closed && group === "nuevo" && <a href={`${school}/por-dentro`} className={`${main} max-w-[400px]`}>Ver la escuela por dentro</a>}
           </div>
         )}
 

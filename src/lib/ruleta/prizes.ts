@@ -91,7 +91,7 @@ export const DEAL_TO = 25;
 export const DEAL_UNTIL = "2027-01-06T09:00:00+01:00";
 export const DEAL_LAST = "5 de enero";
 /** En euros, como lo dice Pau (25-12-2026). Ojo: /apuntate enseña el precio en dólares. */
-export const euros = (n: number) => `${n} €`;
+export const euros = (n: number) => `${n}\u00a0€`;
 
 /** Una llamada de 10 minutos con Pau (25-12-2026). Cuántas hay para cada grupo. Sin enlace: Pau escribe al email de quien la gana (/members/ruleta). */
 export const CALL = 2003;
