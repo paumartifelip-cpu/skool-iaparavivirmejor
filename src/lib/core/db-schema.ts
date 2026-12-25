@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 35;
+export const SCHEMA_VERSION = 36;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -779,6 +779,10 @@ CREATE TABLE IF NOT EXISTS ruleta_giros (
 );
 ALTER TABLE ruleta_giros DROP CONSTRAINT IF EXISTS ruleta_giros_email_key;
 ALTER TABLE ruleta_giros DROP CONSTRAINT IF EXISTS ruleta_giros_device_key;
+-- Premios gordos: su número (seis cifras, al azar y sin repetir) y cuándo lo dio Pau por validado (vacío: aún no)
+ALTER TABLE ruleta_giros ADD COLUMN IF NOT EXISTS codigo TEXT;
+ALTER TABLE ruleta_giros ADD COLUMN IF NOT EXISTS validado TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS ruleta_giros_codigo ON ruleta_giros (codigo);
 CREATE INDEX IF NOT EXISTS ruleta_giros_email ON ruleta_giros (email);
 CREATE INDEX IF NOT EXISTS ruleta_giros_device ON ruleta_giros (device);
 -- Los personajes del juego (5.3): la lista manda en vm-rules.ts (GAME_CHARACTERS). Cada uno con su forma y su habilidad.

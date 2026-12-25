@@ -4,6 +4,7 @@ import { BETA, CALL, DEAL, PASS, type Prize } from "@/lib/ruleta/prizes";
 import Guide from "./Guide";
 import Pasos from "./Pasos";
 import Ticket from "./Ticket";
+import Validar, { PrizeCode } from "./Validar";
 import WhatsApp from "./WhatsApp";
 
 const nth = (i: number) => ({ "--i": i }) as React.CSSProperties;
@@ -18,16 +19,20 @@ export const Words = ({ text }: { text: string }) =>
 export const main = "tr-press flex min-h-[58px] w-full items-center justify-center rounded-full bg-[#f7d150] px-6 text-[19px] font-extrabold text-[#14161f]";
 export const h1 = "text-balance text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] outline-none [overflow-wrap:anywhere] sm:text-[46px]";
 
+/** Los primeros pasos de los premios que da Pau en persona: la foto con el número y enviársela. */
+const PHOTO: [string, string][] = [
+  ["Haz una foto de esta pantalla", "O una captura. Que se vea tu número de premio: así Pau lo valida."],
+  ["Envíasela a Pau por WhatsApp", "Toca el botón de WhatsApp de abajo. El mensaje ya está escrito: añade la foto y tu nombre."],
+];
+
 /** Qué es cada regalo y qué hay que hacer, paso a paso (Pau, 25-12-2026: que no quede nada sin explicar). El descuento lleva los suyos con capturas, en Pasos.tsx. */
-function explain(prize: Prize, email?: string): { what: string; steps: [string, React.ReactNode][] } {
+function explain(prize: Prize): { what: string; steps: [string, React.ReactNode][] } {
   const s = prize.story;
-  const to = email ? <> a <b className="[overflow-wrap:anywhere]">{email}</b></> : " al email que has puesto aquí";
   if (s?.num === CALL)
     return {
       what: "Hablas a solas con Pau durante 10 minutos, gratis. Le preguntas lo que quieras sobre la IA.",
       steps: [
-        ["Escribe a Pau por WhatsApp", "Toca el botón de WhatsApp de abajo. Se abre un mensaje ya escrito."],
-        ["Pon tu nombre y envíalo", "Solo falta tu nombre al final. Luego toca la flecha de enviar."],
+        ...PHOTO,
         ["Elegid el día y la hora", "Pau te contesta por WhatsApp y quedáis para la llamada."],
         ["Prepara tus preguntas", "Apúntalas antes: diez minutos pasan volando."],
       ],
@@ -36,9 +41,8 @@ function explain(prize: Prize, email?: string): { what: string; steps: [string, 
     return {
       what: "Serás de los primeros en probar la nueva escuela de IA de Pau. Eso es un «beta tester». Es gratis.",
       steps: [
-        ["Ahora no tienes que hacer nada", <>Pau te mandará tu entrada{to}.</>],
-        ["Mira tu correo estos días", "Si no lo ves, busca también en «spam» o «correo no deseado»."],
-        ["Entra y pruébala", "Abre el enlace del correo y mira la escuela con calma."],
+        ...PHOTO,
+        ["Pau te manda tu entrada", "Abre el enlace que te envíe y mira la escuela con calma."],
         ["Cuéntale a Pau qué te parece", "Qué te gusta, qué no entiendes y qué falla. Eso le ayuda a mejorarla."],
       ],
     };
@@ -95,12 +99,14 @@ function Steps({ steps }: { steps: [string, React.ReactNode][] }) {
 /** La hoja del premio: lo que se ve después de la animación. Sin «top», el premio es de ahora mismo. La usan el árbol y la página de prueba (Animaciones.tsx), así son siempre iguales. */
 export default function Premio({ prize, top, title, email, test, school, day, onBack, backText }: { prize: Prize; top?: string; title: React.Ref<HTMLHeadingElement>; email?: string; test: boolean; school: string; day?: number; onBack: () => void; backText: string }) {
   const link = prize?.story?.guide || (prize?.story?.num === PASS && prize.story.pass);
+  /** Premios que da Pau en persona: el botón importante es el de escribirle */
+  const sends = prize.story?.num === CALL || prize.story?.num === BETA;
   // En el descuento, el botón importante es el de ir a la escuela: el de volver va al final, sin taparlo
-  const calm = !!link || prize.story?.num === DEAL || prize.story?.num === CALL;
-  const { what: text, steps } = explain(prize, email);
+  const calm = !!link || prize.story?.num === DEAL || sends;
+  const { what: text, steps } = explain(prize);
   const what = <p style={nth(5)} className="tr-pop mt-2 text-balance text-center text-[18px] leading-snug">{text}</p>;
   // El enlace y el código solo salen donde se abrió el regalo
-  const here = prize.story?.num === PASS || prize.story?.num === DEAL;
+  const here = prize.story?.pass !== undefined;
   return (
     <div className="mx-auto w-full max-w-[660px] pb-2 pt-3 sm:pt-8">
       <article className="tr-sheet">
@@ -117,8 +123,9 @@ export default function Premio({ prize, top, title, email, test, school, day, on
         {prize.story?.pass !== undefined && (
           <div>
             <Ticket still kind={prize.story.num} />
+            <PrizeCode code={prize.story.code} test={test} />
             {prize.story.num === DEAL ? (
-              <Pasos code={prize.story.pass} until={prize.story.until ?? ""} test={test} school={school} />
+              <Pasos n={prize.story.code} code={prize.story.pass} until={prize.story.until ?? ""} test={test} school={school} />
             ) : (
               <>
                 <p style={nth(5)} className="tr-pop mt-6 text-balance text-center text-[19px] font-bold leading-snug">{prize.story.num === BETA ? "Te lo has ganado por venir día tras día." : "Hay poquísimos y este es tuyo."}</p>
@@ -128,10 +135,9 @@ export default function Premio({ prize, top, title, email, test, school, day, on
                 ) : (
                   <Steps steps={steps} />
                 )}
-                {prize.story.num === PASS && <WhatsApp gift="dias" text="¿Dudas? Escribe a Pau" className="mt-4" />}
+                {prize.story.num === PASS && <Validar gift="dias" code={prize.story.code} />}
                 {prize.story.num === PASS && test && <p className="mt-4 text-center text-[16px] text-[#4a5163]">En la prueba no sale el botón «Empezar mis 7 días».</p>}
-                {prize.story.num === CALL && <p className="mt-4 text-balance text-center text-[17px] leading-snug">¿No usas WhatsApp? Pau te escribirá{email ? <> a <b className="[overflow-wrap:anywhere]">{email}</b></> : " al email que has puesto aquí"}.</p>}
-                {email && prize.story.num === BETA && <p className="mt-4 text-balance text-center text-[17px] leading-snug">¿Tu email está mal escrito? Avisa a Pau.</p>}
+                {sends && <p className="mt-4 text-balance text-center text-[17px] leading-snug">¿No usas WhatsApp? Pau te escribirá{email ? <> a <b className="[overflow-wrap:anywhere]">{email}</b></> : " al email que has puesto aquí"}.</p>}
               </>
             )}
           </div>
@@ -155,9 +161,9 @@ export default function Premio({ prize, top, title, email, test, school, day, on
         </p>
       </article>
       {/* Solo se queda fijo abajo el botón que hay que tocar; el de volver, al final de la hoja */}
-      {prize.story?.num === CALL && (
+      {sends && (
         <div className="tr-sticky sticky bottom-0 z-10 -mx-5 px-5 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-4 sm:pt-6">
-          <WhatsApp gift="llamada" text="Escribir a Pau por WhatsApp" />
+          <WhatsApp gift={prize.story?.num === CALL ? "llamada" : "beta"} code={prize.story?.code} text="Enviar la foto a Pau" />
         </div>
       )}
       {link && (
@@ -165,7 +171,7 @@ export default function Premio({ prize, top, title, email, test, school, day, on
           <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine`}>{prize.story?.guide ? "Abrir mi guía" : "Empezar mis 7 días"}</a>
         </div>
       )}
-      <div className={`pb-[max(1rem,env(safe-area-inset-bottom))] ${link || prize.story?.num === CALL ? "" : "pt-4 sm:pt-6"}`}>
+      <div className={`pb-[max(1rem,env(safe-area-inset-bottom))] ${link || sends ? "" : "pt-4 sm:pt-6"}`}>
         <button type="button" onClick={onBack} className={calm ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{backText}</button>
       </div>
     </div>

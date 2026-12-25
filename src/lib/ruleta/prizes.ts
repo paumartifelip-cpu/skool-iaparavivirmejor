@@ -22,8 +22,8 @@ export const giftToday = () => Math.round((Date.parse(schoolDay()) - Date.parse(
 /** El número del día de cada regalo: 25, 26… */
 export const dayOf = (gift: number) => Number(FIRST_DAY.slice(8)) + gift;
 
-/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (BIGS) si lleva «pass» (la dirección para usarlo; vacía en la prueba, en la llamada y en la de beta tester; en el descuento, el código, y en «until» hasta cuándo vale), o una guía si lleva «guide» (el enlace al PDF). */
-export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; until?: string; guide?: string };
+/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (BIGS) si lleva «pass» (la dirección para usarlo; vacía en la prueba, en la llamada y en la de beta tester; en el descuento, el código, y en «until» hasta cuándo vale), o una guía si lleva «guide» (el enlace al PDF). «code»: el número del premio gordo, para que Pau lo valide; solo donde se abrió. */
+export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; until?: string; guide?: string; code?: string };
 /**
  * De los siete regalos, cuántos son guías y cuántos vídeos; el resto, cuentos. Las guías, sobre todo
  * para los de Skool (Pau, 25-12-2026). El primero que abre cada persona va aparte: FIRST.

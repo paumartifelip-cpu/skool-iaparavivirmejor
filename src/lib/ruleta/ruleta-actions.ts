@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { clientIp } from "@/lib/auth/client-ip";
 import { db, newId, tx } from "@/lib/core/db";
-import { dayOf, GIFTS, giftToday, MIX, OPEN, type Group, type Opened } from "./prizes";
-import { DEVICE_COOKIE, draw, nameTaken, prizesOf, spinsOf, story, type Spin } from "./spin";
+import { BIGS, dayOf, GIFTS, giftToday, MIX, OPEN, type Group, type Opened } from "./prizes";
+import { DEVICE_COOKIE, draw, nameTaken, newCode, prizesOf, spinsOf, story, type Spin } from "./spin";
 
 /** Personas nuevas por conexión cada hora: las redes de los móviles juntan a mucha gente en una sola. Quien ya abrió otro día no cuenta. */
 const PER_IP_HOUR = 600;
@@ -75,10 +75,11 @@ export async function openGift(input: OpenInput): Promise<Opened | { error: stri
       const all = had.length && !known ? { all: await prizesOf(had, device) } : {};
       // Ya lo había abierto (se cortó la conexión, dos toques, otro navegador): sale el mismo premio, nunca otro
       const again = had.find((g) => g.slot === gift);
-      if (again) return { gift, story: await story(again.cuento, again.device === device), ...all };
+      if (again) return { gift, story: await story(again.cuento, again.device === device, again.codigo), ...all };
       const won = await draw(mine, gift, { nums: had.flatMap((g) => (g.cuento === null ? [] : [g.cuento])), email, lucky }, false);
-      await db.prepare("INSERT INTO ruleta_giros (id, grupo, name, email, device, slot, cuento) VALUES (?, ?, ?, ?, ?, ?, ?)").run(newId(), mine, name, email, device, gift, won.num);
-      return { gift, story: won.story, ...all };
+      const code = won.num !== null && BIGS.includes(won.num) ? await newCode() : null;
+      await db.prepare("INSERT INTO ruleta_giros (id, grupo, name, email, device, slot, cuento, codigo) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(newId(), mine, name, email, device, gift, won.num, code);
+      return { gift, story: won.story && code ? { ...won.story, code } : won.story, ...all };
     },
     `u:ruleta:${email}`,
     `u:ruleta-nav:${device}`,

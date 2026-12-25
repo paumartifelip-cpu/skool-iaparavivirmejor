@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { sounds } from "@/lib/core/fx";
-import WhatsApp from "./WhatsApp";
+import Validar from "./Validar";
 import { DEAL_FROM, DEAL_LAST, DEAL_TO, euros } from "@/lib/ruleta/prizes";
 
 const DEMO = "TU-CÓDIGO";
@@ -39,7 +39,7 @@ function Clock({ until }: { until: number }) {
 }
 
 /** El descuento, paso a paso (Pau, 25-12-2026): reloj hasta el 5 de enero, el código para copiar y los pasos con capturas, que pasan solos hasta que se toca algo. */
-export default function Pasos({ code, until, test, school }: { code: string; until: string; test: boolean; school: string }) {
+export default function Pasos({ n, code, until, test, school }: { n?: string; code: string; until: string; test: boolean; school: string }) {
   const [step, setStep] = useState(0);
   const [auto, setAuto] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -82,7 +82,7 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
       <p className="mt-1 text-center text-[17px]">Actívalo antes de que acabe el <b className="whitespace-nowrap">{DEAL_LAST}</b></p>
       <Clock until={Date.parse(until)} />
 
-      <p className="mt-5 text-center text-[17px] font-bold">Tu código: cópialo, te hará falta en el paso 4</p>
+      <p className="mt-5 text-center text-[17px] font-bold">Tu código de descuento: cópialo, te hará falta en el paso 4</p>
       <div className="pa-code">
         <b className="select-all">{shown}</b>
         <button type="button" onClick={copy} className="tr-press">{copied ? "Copiado ✓" : "Copiar"}</button>
@@ -127,7 +127,7 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
         <button type="button" onClick={() => go(step + 1)} aria-label="Paso siguiente" className="tr-press">›</button>
       </div>
       <a href={`${school}/unete?regalo=1`} target="_blank" rel="noopener noreferrer" className="pa-go tr-press">Activar mi regalo</a>
-      <WhatsApp gift="escuela" text="¿Dudas? Escribe a Pau" className="mt-3" />
+      <Validar gift="escuela" code={n} />
     </div>
   );
 }

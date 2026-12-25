@@ -9,11 +9,11 @@ import { BETA, BETA_DAY, BETA_MIN, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CH
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
 export const TEST_COOKIE = "arbol-prueba";
-export type Spin = { grupo: Group; name: string; email: string; device: string; slot: number; cuento: number | null; at: string };
+export type Spin = { grupo: Group; name: string; email: string; device: string; slot: number; cuento: number | null; at: string; codigo: string | null };
 
 /** Todo lo que ha abierto una persona: mismo navegador o mismo email. */
 export async function spinsOf(device: string, email: string) {
-  return (await db.prepare("SELECT grupo, name, email, device, slot, cuento, at FROM ruleta_giros WHERE device = ? OR email = ? ORDER BY at, id").all(device, email)) as Spin[];
+  return (await db.prepare("SELECT grupo, name, email, device, slot, cuento, at, codigo FROM ruleta_giros WHERE device = ? OR email = ? ORDER BY at, id").all(device, email)) as Spin[];
 }
 
 /**
@@ -112,13 +112,21 @@ const anyLeft = (num: number, max: number, group: Group) =>
     return n < max && (num === CALL || !!(await bigLink(num)));
   }, "u:ruleta-pases");
 
+/** El número de un premio gordo: seis cifras al azar que no tenga nadie más. */
+export async function newCode() {
+  for (;;) {
+    const code = String(randomInt(100000, 1000000));
+    if (!(await db.prepare("SELECT 1 AS si FROM ruleta_giros WHERE codigo = ?").get(code))) return code;
+  }
+}
+
 /** mine: en el navegador donde le tocó. En otro, un premio gordo sale sin su enlace: con saber el email de alguien no basta para usarlo. */
-export async function story(num: number | null, mine = true): Promise<Story | null> {
+export async function story(num: number | null, mine = true, code: string | null = null): Promise<Story | null> {
   if (num === null) return null;
   if (BIGS.includes(num)) {
     // Pasada la fecha del descuento, el código ya no se manda
     const late = num === DEAL && Date.now() > Date.parse(DEAL_UNTIL);
-    return { ...big(num, mine && !late ? await bigLink(num) : ""), ...(late ? { until: "" } : {}) };
+    return { ...big(num, mine && !late ? await bigLink(num) : ""), ...(late ? { until: "" } : {}), ...(mine && code ? { code } : {}) };
   }
   const video = VIDEOS.find((v) => v.num === num);
   if (video) return video;
@@ -130,7 +138,7 @@ export async function story(num: number | null, mine = true): Promise<Story | nu
 /** Para la página de prueba (?animaciones=1): el primer cuento y la primera guía, los mismos que ya salen en «?prueba=1». */
 export const samples = () => Promise.all([story(1), story(GUIDE)]);
 
-export const prizesOf = (all: Spin[], device: string) => Promise.all(all.map(async (g): Promise<Prize> => ({ gift: g.slot, story: await story(g.cuento, g.device === device) })));
+export const prizesOf = (all: Spin[], device: string) => Promise.all(all.map(async (g): Promise<Prize> => ({ gift: g.slot, story: await story(g.cuento, g.device === device, g.codigo) })));
 
 /** Quien vuelve con el mismo navegador sigue donde estaba: sus regalos abiertos. */
 export async function pastOf(device: string | undefined): Promise<Past | null> {
