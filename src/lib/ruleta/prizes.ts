@@ -9,7 +9,7 @@ import { schoolDay } from "@/lib/core/today";
 export type Group = "skool" | "nuevo";
 
 /** false = «Abre muy pronto»: no se piden datos ni se abre nada (salvo en ?prueba=1, que no guarda nada). */
-export const OPEN = false;
+export const OPEN = true;
 
 /**
  * Un regalo por día, del 25 al 31 de diciembre (Pau, 25-12-2026: «así logramos que la gente entre una vez cada día»).
