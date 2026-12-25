@@ -4,28 +4,37 @@ import { randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { clientIp } from "@/lib/auth/client-ip";
 import { db, newId, tx } from "@/lib/core/db";
-import { dayOf, GIFTS, giftToday, MIX, OPEN, type Group, type Prize } from "./prizes";
-import { DEVICE_COOKIE, draw, spinsOf, type Spin } from "./spin";
+import { dayOf, GIFTS, giftToday, MIX, OPEN, type Group, type Opened } from "./prizes";
+import { DEVICE_COOKIE, draw, prizesOf, spinsOf, story, type Spin } from "./spin";
 
-/** Regalos por conexión cada hora: caben muchas personas en el mismo wifi, pero no un robot. */
-const PER_IP_HOUR = 200;
+/** Personas nuevas por conexión cada hora: las redes de los móviles juntan a mucha gente en una sola. Quien ya abrió otro día no cuenta. */
+const PER_IP_HOUR = 600;
+/** Llamadas y pases por conexión cada hora: que nadie se los lleve todos con emails inventados. A los demás les toca otro regalo. */
+const BIG_PER_IP_HOUR = 1;
+const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/;
 
-export type OpenInput = { group: Group; gift: number; name: string; email: string; test: boolean; seen: number[] };
+/** key: el identificador que se inventa el navegador antes de abrir (browserKey, en Arbol.tsx). Si la respuesta se pierde por el camino, al repetir se sabe que es el mismo. */
+export type OpenInput = { group: Group; gift: number; name: string; email: string; test: boolean; seen: number[]; key?: string };
 
 /** Abre un regalo. Abierta a cualquiera (sin sesión): el premio lo decide siempre el servidor. */
-export async function openGift(input: OpenInput): Promise<Prize | { error: string }> {
+export async function openGift(input: OpenInput): Promise<Opened | { error: string }> {
   const { group, gift, test } = input ?? {};
   if (typeof group !== "string" || !Object.hasOwn(MIX, group)) return { error: "Elige primero si estás en Skool." };
   if (!Number.isInteger(gift) || gift < 0 || gift >= GIFTS) return { error: "Elige uno de los regalos." };
   // Sin casilla trampa: Chrome la rellenaba solo y echaba a personas de verdad (24-12-2026). De los robots se ocupa el tope por conexión
 
-  const key = `ruleta:${clientIp(await headers())}`;
-  await db.prepare("INSERT INTO rate_hits (key) VALUES (?)").run(key);
-  const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM rate_hits WHERE key = ? AND at >= datetime('now', '-3600 seconds')").get(key)) as { n: number };
-  if (n > PER_IP_HOUR) return { error: "Se han abierto muchos regalos seguidos desde aquí. Espera un rato y vuelve a probar." };
+  const ip = clientIp(await headers());
+  const hits = async (key: string) => ((await db.prepare("SELECT COUNT(*) AS n FROM rate_hits WHERE key = ? AND at >= datetime('now', '-3600 seconds')").get(key)) as { n: number }).n;
+  const hit = (key: string) => db.prepare("INSERT INTO rate_hits (key) VALUES (?)").run(key);
+  const tooMany = async () => {
+    await hit(`ruleta:${ip}`);
+    return (await hits(`ruleta:${ip}`)) > PER_IP_HOUR ? { error: "Se han abierto muchos regalos seguidos desde aquí. Espera un rato y vuelve a probar." } : null;
+  };
 
   if (test === true) {
     // De prueba: no se guarda nada; lo que ya ha salido lo cuenta la propia página
+    const wait = await tooMany();
+    if (wait) return wait;
     const nums = Array.isArray(input.seen) ? input.seen.filter((x) => typeof x === "number").slice(0, GIFTS) : [];
     const { story } = await draw(group, gift, { nums }, true);
     return { gift, story };
@@ -39,27 +48,38 @@ export async function openGift(input: OpenInput): Promise<Prize | { error: strin
 
   const jar = await cookies();
   const cookie = jar.get(DEVICE_COOKIE)?.value ?? "";
-  const known = cookie && cookie.length <= 64 ? ((await db.prepare("SELECT name, email FROM ruleta_giros WHERE device = ? LIMIT 1").get(cookie)) as Pick<Spin, "name" | "email"> | undefined) : undefined;
+  const lucky = async () => (await hits(`ruleta-gordo:${ip}`)) < BIG_PER_IP_HOUR && !!(await hit(`ruleta-gordo:${ip}`));
+  const device = [cookie, input.key].find((x) => typeof x === "string" && UUID.test(x)) ?? randomUUID();
+  const known = (await db.prepare("SELECT name, email FROM ruleta_giros WHERE device = ? LIMIT 1").get(device)) as Pick<Spin, "name" | "email"> | undefined;
+  if (!known) {
+    const wait = await tooMany();
+    if (wait) return wait;
+  }
   // Quien ya ha abierto alguno en este navegador sigue siendo la misma persona, escriba lo que escriba
-  const name = known?.name ?? String(input.name ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
-  const email = known?.email ?? String(input.email ?? "").replace(/\s+/g, "").toLowerCase();
+  const name = known?.name ?? (typeof input.name === "string" ? input.name : "").trim().replace(/\s+/g, " ").slice(0, 80);
+  const email = known?.email ?? (typeof input.email === "string" ? input.email : "").replace(/\s+/g, "").toLowerCase();
   if (name.split(" ").length < 2) return { error: "Escribe tu nombre y apellido." };
   if (email.length > 200 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Revisa tu email: le falta algo (por ejemplo, la @ o el «.com»)." };
-  const device = known ? cookie : randomUUID();
 
   const r = await tx(
-    async (): Promise<Prize | { error: string }> => {
+    async (): Promise<Opened | { error: string }> => {
       // Lo que promete la página de privacidad: los datos se guardan como mucho un año
       await db.prepare("DELETE FROM ruleta_giros WHERE at < datetime('now', '-1 year')").run();
       const had = await spinsOf(device, email);
-      if (had.length && had[0].grupo !== group) return { error: "Ya abriste tus regalos en el otro árbol. Solo se puede en uno." };
-      if (had.some((g) => g.slot === gift)) return { error: gift === GIFTS - 1 ? "Ya has abierto el último regalo." : "Ya has abierto el regalo de hoy. Mañana tienes otro." };
-      const { num, story } = await draw(group, gift, { nums: had.flatMap((g) => (g.cuento === null ? [] : [g.cuento])), email }, false);
-      await db.prepare("INSERT INTO ruleta_giros (id, grupo, name, email, device, slot, cuento) VALUES (?, ?, ?, ?, ?, ?, ?)").run(newId(), group, name, email, device, gift, num);
-      return { gift, story };
+      // Solo se puede en un árbol: quien ya empezó en uno sigue en ese, aunque ahora diga lo contrario
+      const mine = had[0]?.grupo ?? group;
+      // Viene de otro navegador (Instagram y luego Safari, móvil y ordenador): se le enseñan también los que ya abrió
+      const all = had.length && !known ? { all: await prizesOf(had, device) } : {};
+      // Ya lo había abierto (se cortó la conexión, dos toques, otro navegador): sale el mismo premio, nunca otro
+      const again = had.find((g) => g.slot === gift);
+      if (again) return { gift, story: await story(again.cuento, again.device === device), ...all };
+      const won = await draw(mine, gift, { nums: had.flatMap((g) => (g.cuento === null ? [] : [g.cuento])), email, lucky }, false);
+      await db.prepare("INSERT INTO ruleta_giros (id, grupo, name, email, device, slot, cuento) VALUES (?, ?, ?, ?, ?, ?, ?)").run(newId(), mine, name, email, device, gift, won.num);
+      return { gift, story: won.story, ...all };
     },
     `u:ruleta:${email}`,
+    `u:ruleta-nav:${device}`,
   );
-  if (!known && !("error" in r)) jar.set(DEVICE_COOKIE, device, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 365 * 86400 });
+  if (cookie !== device && !("error" in r)) jar.set(DEVICE_COOKIE, device, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 365 * 86400 });
   return r;
 }

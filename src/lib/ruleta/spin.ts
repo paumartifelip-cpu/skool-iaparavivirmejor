@@ -19,7 +19,7 @@ export async function spinsOf(device: string, email: string) {
  * Sortea lo que lleva un regalo: un premio gordo, una guía, un vídeo o un cuento que la persona aún no tenga (reparto en MIX).
  * En la prueba solo salen los 5 primeros cuentos y las 3 primeras guías, para no regalar la colección entera.
  */
-export async function draw(group: Group, gift: number, had: { nums: number[]; email?: string }, test: boolean): Promise<{ num: number | null; story: Story | null }> {
+export async function draw(group: Group, gift: number, had: { nums: number[]; email?: string; lucky?: () => Promise<boolean> }, test: boolean): Promise<{ num: number | null; story: Story | null }> {
   const count = had.nums.length;
   // Cuántos le quedan contando este: los días hasta el 31 (en la prueba se abren todos cuando se quiera)
   const left = Math.max(1, GIFTS - (test ? count : gift));
@@ -55,7 +55,7 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; em
     if (!test && !had.nums.includes(PASS) && !had.nums.includes(CALL)) {
       const tries = [[CALL, CALL_ONE_IN[group], CALLS[group]]];
       if (group === "nuevo") tries.push([PASS, PASS_ONE_IN, PASSES]);
-      for (const [num, one, max] of tries) if (randomInt(one) === 0 && (await anyLeft(num, max, group))) return { num, story: await story(num) };
+      for (const [num, one, max] of tries) if (randomInt(one) === 0 && (await anyLeft(num, max, group)) && !(num === PASS && (await hasAccount(had.email ?? ""))) && (!had.lucky || (await had.lucky()))) return { num, story: await story(num) };
     }
   }
   const at = randomInt(left);
@@ -82,6 +82,9 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; em
 const inSchool = async (email: string) =>
   !!(await db.prepare("SELECT 1 AS si FROM users WHERE LOWER(email) = ? AND (access <> 'pago' OR sub_status IN ('active', 'trialing', 'past_due'))").get(email.toLowerCase()));
 
+/** ¿Tiene ya cuenta, del tipo que sea? Con ella la invitación de 7 días no le dejaría entrar. */
+const hasAccount = async (email: string) => !!(await db.prepare("SELECT 1 AS si FROM users WHERE LOWER(email) = ?").get(email.toLowerCase()));
+
 const big = (num: number, url: string): Story => ({ num, title: num === PASS ? "7 días gratis en la escuela" : num === CALL ? "Una llamada de 10 minutos con Pau" : num === BETA ? "Beta tester de la nueva escuela" : `La escuela por ${euros(DEAL_TO)} al mes`, ref: "", body: "", pass: url, ...(num === DEAL ? { until: DEAL_UNTIL } : {}) });
 
 /** La dirección para usar un premio gordo, o el código del descuento; vacía si aún no está puesta. */
@@ -103,12 +106,12 @@ const anyLeft = (num: number, max: number, group: Group) =>
   }, "u:ruleta-pases");
 
 /** mine: en el navegador donde le tocó. En otro, un premio gordo sale sin su enlace: con saber el email de alguien no basta para usarlo. */
-async function story(num: number | null, mine = true): Promise<Story | null> {
+export async function story(num: number | null, mine = true): Promise<Story | null> {
   if (num === null) return null;
   if (BIGS.includes(num)) {
     // Pasada la fecha del descuento, el código ya no se manda
     const late = num === DEAL && Date.now() > Date.parse(DEAL_UNTIL);
-    return big(num, mine && !late ? await bigLink(num) : "");
+    return { ...big(num, mine && !late ? await bigLink(num) : ""), ...(late ? { until: "" } : {}) };
   }
   const video = VIDEOS.find((v) => v.num === num);
   if (video) return video;
@@ -120,12 +123,13 @@ async function story(num: number | null, mine = true): Promise<Story | null> {
 /** Para la página de prueba (?animaciones=1): el primer cuento y la primera guía, los mismos que ya salen en «?prueba=1». */
 export const samples = () => Promise.all([story(1), story(GUIDE)]);
 
+export const prizesOf = (all: Spin[], device: string) => Promise.all(all.map(async (g): Promise<Prize> => ({ gift: g.slot, story: await story(g.cuento, g.device === device) })));
+
 /** Quien vuelve con el mismo navegador sigue donde estaba: sus regalos abiertos. */
 export async function pastOf(device: string | undefined): Promise<Past | null> {
   if (!device || device.length > 64) return null;
-  const own = (await db.prepare("SELECT email FROM ruleta_giros WHERE device = ? LIMIT 1").get(device)) as { email: string } | undefined;
+  const own = (await db.prepare("SELECT name, email FROM ruleta_giros WHERE device = ? LIMIT 1").get(device)) as { name: string; email: string } | undefined;
   if (!own) return null;
   const all = await spinsOf(device, own.email);
-  const prizes = await Promise.all(all.map(async (g): Promise<Prize> => ({ gift: g.slot, story: await story(g.cuento, g.device === device) })));
-  return { group: all[0].grupo, first: all[0].name.split(" ")[0], prizes };
+  return { group: all[0].grupo, first: own.name.split(" ")[0], email: own.email, prizes: await prizesOf(all, device) };
 }

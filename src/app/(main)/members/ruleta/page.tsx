@@ -8,7 +8,7 @@ export const metadata = { title: "Árbol de regalos" };
 
 type Row = { id: string; grupo: string; name: string; email: string; slot: number; cuento: number | null; at: string; title: string | null };
 
-/** Solo Pau: quién ha abierto regalos en ruleta.paumartifelip.com y qué le ha tocado. Los premios gordos, arriba. */
+/** Solo Pau: quién ha abierto regalos en arboldenavidad.paumartifelip.com y qué le ha tocado. Los premios gordos, arriba. */
 export default async function RuletaListPage() {
   const user = await requireUser();
   if (user.role !== "admin") notFound();

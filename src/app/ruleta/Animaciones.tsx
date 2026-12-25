@@ -11,7 +11,7 @@ import "./arbol.css";
 const big = (num: number, title: string, more: Partial<Story> = {}): Story => ({ num, title, ref: "", body: "", pass: "", ...more });
 
 /**
- * Para Pau (ruleta.paumartifelip.com/?animaciones=1): todos los premios de uno en uno, con su animación y lo que sale después, igual que lo verá la gente.
+ * Para Pau (arboldenavidad.paumartifelip.com/?animaciones=1): todos los premios de uno en uno, con su animación y lo que sale después, igual que lo verá la gente.
  * No guarda nada ni lleva códigos. tale y guide: un cuento y una guía de muestra, de la base de datos.
  */
 export default function Animaciones({ school, tale, guide }: { school: string; tale: Story | null; guide: Story | null }) {

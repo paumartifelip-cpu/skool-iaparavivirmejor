@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
+import { nextSchoolDay } from "@/lib/core/today";
 import { giftToday, OPEN } from "@/lib/ruleta/prizes";
 import { DEVICE_COOKIE, pastOf, samples, TEST_COOKIE } from "@/lib/ruleta/spin";
 import Animaciones from "./Animaciones";
@@ -15,7 +16,13 @@ export const metadata: Metadata = {
   robots: { index: OPEN, follow: OPEN },
 };
 
-/** ruleta.paumartifelip.com (next.config.ts manda aquí la portada de ese subdominio). «?prueba=1»: abrir regalos sin guardar nada. «?animaciones=1»: verlas todas de una en una. */
+/** Cuándo se abre el siguiente regalo (la medianoche de España) y cuánto falta, con el reloj del servidor: el del móvil puede ir mal. */
+const nextGift = () => {
+  const at = nextSchoolDay();
+  return { at, left: at - Date.now() };
+};
+
+/** arboldenavidad.paumartifelip.com (next.config.ts manda aquí la portada de ese subdominio). «?prueba=1»: abrir regalos sin guardar nada. «?animaciones=1»: verlas todas de una en una. */
 export default async function RuletaPage({ searchParams }: { searchParams: Promise<{ prueba?: string; animaciones?: string }> }) {
   const [{ prueba, animaciones }, jar] = await Promise.all([searchParams, cookies()]);
   if (animaciones) {
@@ -23,6 +30,8 @@ export default async function RuletaPage({ searchParams }: { searchParams: Promi
     return <Animaciones school={OFFICIAL_URL} tale={tale} guide={guide} />;
   }
   const test = prueba ? prueba === "1" : !OPEN && jar.get(TEST_COOKIE)?.value === "1";
-  const past = test ? null : await pastOf(jar.get(DEVICE_COOKIE)?.value).catch(() => null);
-  return <Arbol open={OPEN} now={giftToday()} test={test} forget={prueba === "0"} past={past} school={OFFICIAL_URL} />;
+  // Si la lectura falla un momento, se repite: si no, quien ya tiene regalos parecería nuevo
+  const mine = () => pastOf(jar.get(DEVICE_COOKIE)?.value);
+  const past = test ? null : await mine().catch(mine).catch(() => null);
+  return <Arbol open={OPEN} now={giftToday()} next={nextGift()} test={test} forget={prueba === "0"} past={past} school={OFFICIAL_URL} />;
 }

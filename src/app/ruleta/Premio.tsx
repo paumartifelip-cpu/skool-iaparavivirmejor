@@ -18,7 +18,7 @@ export const main = "tr-press flex min-h-[58px] w-full items-center justify-cent
 export const h1 = "text-balance text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] outline-none [overflow-wrap:anywhere] sm:text-[46px]";
 
 /** La hoja del premio: lo que se ve después de la animación. La usan el árbol y la página de prueba (Animaciones.tsx), así son siempre iguales. */
-export default function Premio({ prize, top, title, test, school, onBack, backText }: { prize: Prize; top: string; title: React.Ref<HTMLHeadingElement>; test: boolean; school: string; onBack: () => void; backText: string }) {
+export default function Premio({ prize, top, title, email, test, school, onBack, backText }: { prize: Prize; top: string; title: React.Ref<HTMLHeadingElement>; email?: string; test: boolean; school: string; onBack: () => void; backText: string }) {
   const link = prize?.story?.guide || (prize?.story?.num === PASS && prize.story.pass);
   // En el descuento, el botón importante es el de ir a la escuela: el de volver va al final, sin taparlo
   const calm = !!link || prize.story?.num === DEAL;
@@ -43,6 +43,9 @@ export default function Premio({ prize, top, title, test, school, onBack, backTe
               <>
                 <p style={nth(5)} className="tr-pop mt-6 text-center text-[19px] font-bold leading-snug">{prize.story.num === BETA ? "Te lo has ganado por venir día tras día." : "Hay poquísimos y este es tuyo."}</p>
                 <p style={nth(6)} className="tr-pop mt-1 text-center text-[17px] leading-snug text-[#4a5163]">{prize.story.num === CALL ? "Pau te escribirá a tu email para elegir el día y la hora." : prize.story.num === BETA ? "Vas a probar la nueva escuela de IA. Pau te mandará tu entrada al email que has puesto aquí." : "Entras 7 días a todos los cursos. Sin tarjeta: tocas el botón, pones tu nombre, tu email y una contraseña, y ya estás dentro."}</p>
+                {email && prize.story.num !== PASS && (
+                  <p style={nth(7)} className="tr-pop mt-5 rounded-2xl bg-[#eef2fb] px-4 py-3 text-center text-[17px] leading-snug">Tu email: <b className="[overflow-wrap:anywhere]">{email}</b><br />Si está mal escrito, avisa a Pau.</p>
+                )}
                 {!prize.story.pass && prize.story.num === PASS && (
                   <p style={nth(7)} className="tr-pop mt-5 rounded-2xl text-center bg-[#eef2fb] px-4 py-3 text-[16px] font-semibold">{test ? "Aquí irá el botón «Empezar mis 7 días». En la prueba no se da el enlace." : "Escribe a Pau y te da tu invitación."}</p>
                 )}

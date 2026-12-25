@@ -1,4 +1,4 @@
-// Carga (o pone al día) las guías en PDF que regala ruleta.paumartifelip.com. Van en la tabla ruleta_cuentos desde el número 3001.
+// Carga (o pone al día) las guías en PDF que regala arboldenavidad.paumartifelip.com. Van en la tabla ruleta_cuentos desde el número 3001.
 // Uso: node scripts/ruleta-guias.mjs /ruta/guias.json   ([["código del archivo en Drive", "Título"], …]; las nuevas, siempre al final)
 // Los enlaces no van en el repositorio (es público). Lee DATABASE_URL de la terminal o de .env.local.
 import fs from "node:fs";

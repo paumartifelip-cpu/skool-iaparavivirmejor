@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 import { haptic, sounds } from "@/lib/core/fx";
 import { onForm } from "@/lib/core/on-form";
-import { dayOf, GIFTS, giftToday, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
+import { store } from "@/lib/core/store";
+import { BIGS, dayOf, GIFTS, type Group, type Opened, type Past, type Prize } from "@/lib/ruleta/prizes";
 import { openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
 import { climb, fly, sparks } from "./magic";
@@ -28,8 +29,32 @@ const TEST_KEY = "arbol-prueba-2";
 
 type View = "who" | "form" | "tree" | "prize";
 
-/** now: qué regalo toca hoy (giftToday, lo dice el servidor). La prueba empieza el 25 y pasa de día con un botón. */
-export default function Arbol({ open, now, test, forget, past, school }: { open: boolean; now: number; test: boolean; forget: boolean; past: Past | null; school: string }) {
+/** Cómo se llama este navegador (OpenInput.key). Se inventa antes de abrir y se queda guardado: aunque se corte la conexión justo al abrir, el premio sigue siendo suyo. */
+let browserId = "";
+function browserKey() {
+  browserId ||= store.get("arbol-id") ?? "";
+  if (!browserId) {
+    const h = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+    browserId = h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+    store.set("arbol-id", browserId);
+  }
+  return browserId;
+}
+/** Si falla la conexión, lo vuelve a intentar solo (en ms). Repetir no gasta nada: el servidor da siempre el mismo premio. */
+const RETRY = [1200, 3500];
+/** Pasado este rato sin respuesta, se deja de saltar y se avisa (en ms). */
+const GIVE_UP = 25000;
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** La hora que será «at» donde está la persona («17:00»); vacía si allí también es medianoche, como en España. */
+const hourThere = (at: number) => {
+  const h = new Intl.DateTimeFormat("es", { hour: "numeric", minute: "2-digit", hourCycle: "h23" }).format(at);
+  return /^0+:00$/.test(h) ? "" : h;
+};
+const never = () => () => {};
+
+/** now: qué regalo toca hoy (giftToday, lo dice el servidor). next: cuándo se abre el siguiente y cuántos ms faltaban al cargar. La prueba empieza el 25 y pasa de día con un botón. */
+export default function Arbol({ open, now, next, test, forget, past, school }: { open: boolean; now: number; next: { at: number; left: number }; test: boolean; forget: boolean; past: Past | null; school: string }) {
   const [group, setGroup] = useState<Group | null>(past?.group ?? null);
   const [view, setView] = useState<View>(past ? "tree" : "who");
   const [prizes, setPrizes] = useState<Prize[]>(past?.prizes ?? []);
@@ -42,13 +67,16 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [nudge, setNudge] = useState<number | null>(null);
-  const [opening, setOpening] = useState<{ gift: number; from: DOMRect; prize: Prize | null } | null>(null);
+  const [opening, setOpening] = useState<{ gift: number; from: DOMRect; prize: Opened | null } | null>(null);
   const [testDay, setTestDay] = useState(0);
-  const today = test ? testDay : now;
+  /** Días que han pasado con la página abierta. */
+  const [passed, setPassed] = useState(0);
+  const today = test ? testDay : now + passed;
+  const hour = useSyncExternalStore(never, () => (test ? "" : hourThere(next.at)), () => "");
   const check = useEmailCheck(email);
   const title = useRef<HTMLHeadingElement>(null);
   const over = !test && today >= GIFTS;
-  const closed = !test && (!open || today < 0 || (over && !past));
+  const closed = !test && (!open || today < 0 || (over && !past && !prizes.length));
   const target = lightsOf(prizes);
   /** Por hoy ya está: ha abierto el suyo . */
   const rest = over || prizes.some((p) => p.gift === today);
@@ -105,13 +133,35 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
     return () => clearTimeout(t);
   }, [view, lights, target, shown]);
 
-  // Quien se deja la página abierta y vuelve al día siguiente ve el regalo nuevo
+  // Quien tiene la página abierta cuando se abre el siguiente regalo lo ve sin recargar. Se cuenta lo que faltaba según el servidor, no la fecha del móvil
   useEffect(() => {
-    const day = giftToday();
-    const on = () => !document.hidden && !test && giftToday() !== day && location.reload();
+    const born = Date.now();
+    const on = () => {
+      const late = Date.now() - born - next.left - 1000;
+      setPassed(late > 0 ? 1 + Math.floor(late / 864e5) : 0);
+    };
+    const t = setInterval(on, 10000);
     document.addEventListener("visibilitychange", on);
-    return () => document.removeEventListener("visibilitychange", on);
-  }, [test]);
+    addEventListener("pageshow", on);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", on);
+      removeEventListener("pageshow", on);
+    };
+  }, [next.left]);
+
+  // Quien cerró a mitad de la gala: al volver ve primero el premio gordo que le ha tocado hoy
+  useEffect(() => {
+    const mine = past?.prizes.find((p) => p.gift === now);
+    if (!mine?.story || !BIGS.includes(mine.story.num) || store.get("arbol-visto") === String(now)) return;
+    const t = setTimeout(() => {
+      store.set("arbol-visto", String(now));
+      setShown(now);
+      setFresh(true);
+      setView("prize");
+    }, 0);
+    return () => clearTimeout(t);
+  }, [past, now]);
 
   // La primera pantalla se enciende sola, de abajo arriba
   const [awake, setAwake] = useState(false);
@@ -182,6 +232,32 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
     setShown(null);
     setError("");
   };
+  // El «atrás» del móvil hace lo mismo que el botón de arriba, en vez de sacar de la página
+  const guard = useRef(false);
+  const goBack = useRef(() => {});
+  useEffect(() => {
+    goBack.current = () => {
+      if (opening) return;
+      if (view === "prize") setView("tree");
+      else if (view === "form") reset();
+      else if (view === "tree" && !prizes.length && !closed) setView("form");
+    };
+  });
+  useEffect(() => {
+    if (guard.current || view === "who" || (view === "tree" && prizes.length)) return;
+    guard.current = true;
+    history.pushState(null, "");
+  }, [view, prizes.length]);
+  useEffect(() => {
+    const on = () => {
+      if (!guard.current) return;
+      guard.current = false;
+      goBack.current();
+    };
+    addEventListener("popstate", on);
+    return () => removeEventListener("popstate", on);
+  }, []);
+
   const save = () => {
     if (!name.trim()) return setError("Escribe tu nombre y apellido.");
     if (name.trim().split(/\s+/).length < 2) return setError("Falta tu apellido.");
@@ -201,7 +277,7 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
       setShown(i);
       return setView("prize");
     }
-    const no = closed ? (over ? "Los regalos se acabaron el 31 de diciembre." : "Todavía no se pueden abrir. ¡Vuelve muy pronto!") : i === today ? "" : i < today ? `El regalo del ${dayOf(i)} ya pasó: cada uno se abre solo en su día.` : i === today + 1 ? "Este se abre mañana. ¡Vuelve a por él!" : `Este se abre el día ${dayOf(i)}. ¡Vuelve a por él!`;
+    const no = closed ? (over ? "Los regalos se acabaron el 31 de diciembre." : "Todavía no se pueden abrir. ¡Vuelve muy pronto!") : i === today ? "" : i < today ? `El regalo del ${dayOf(i)} ya pasó: cada uno se abre solo en su día.` : i === today + 1 ? (hour ? `Este se abre a las ${hour}, hora de tu país. ¡Vuelve a por él!` : "Este se abre mañana. ¡Vuelve a por él!") : `Este se abre el día ${dayOf(i)}. ¡Vuelve a por él!`;
     if (no) {
       sounds.wrong();
       setNudge(i);
@@ -215,7 +291,18 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
     setOpening({ gift: i, from: el.getBoundingClientRect(), prize: null });
     const seen = prizes.flatMap((p) => (p.story ? [p.story.num] : []));
     // El premio lo decide siempre el servidor
-    const r = await openGift({ group, gift: i, name, email, test, seen }).catch(() => ({ error: "No se ha podido conectar. Vuelve a intentarlo." }));
+    const lost = { error: "No hay buena conexión. Toca otra vez el regalo: no has perdido nada." };
+    const ask = async () => {
+      for (const ms of [...RETRY, 0]) {
+        try {
+          return await openGift({ group, gift: i, name, email, test, seen, key: browserKey() });
+        } catch {
+          if (ms) await wait(ms);
+        }
+      }
+      return lost;
+    };
+    const r = await Promise.race([ask(), wait(GIVE_UP).then(() => ({ error: "Está tardando demasiado. Recarga la página y vuelve a abrirlo: no has perdido nada." }))]);
     if ("error" in r) {
       setOpening(null);
       return setError(r.error);
@@ -226,7 +313,8 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
   const opened = () => {
     const p = opening?.prize;
     if (!p) return;
-    setPrizes((all) => (all.some((x) => x.gift === p.gift) ? all : [...all, p]));
+    setPrizes((all) => [...all, ...(p.all ?? []), p].filter((x, i, l) => l.findIndex((y) => y.gift === x.gift) === i));
+    if (!test) store.set("arbol-visto", String(p.gift));
     setShown(p.gift);
     setFresh(true);
     setView("prize");
@@ -238,13 +326,14 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
   };
 
   const last = today === GIFTS - 1;
+  const who = (past?.first || name.trim()).split(" ")[0];
   const sign = over
-    ? ["Se acabaron los regalos", past ? "Toca uno para volver a verlo" : "¡Feliz Año Nuevo!"]
+    ? ["Se acabaron los regalos", past || prizes.length ? "Toca uno para volver a verlo" : "¡Feliz Año Nuevo!"]
     : closed
       ? ["Abre muy pronto", "Un regalo cada día, hasta el 31"]
       : !rest
-        ? [`Hoy, el regalo del ${dayOf(today)}`, last ? "Es el último: enciende el árbol" : "Tócalo para abrirlo"]
-        : last ? ["¡Feliz Año Nuevo!", "Toca un regalo para volver a verlo"] : ["¡Hasta mañana!", `Mañana se abre el regalo del ${dayOf(today + 1)}`];
+        ? [`Hoy, el regalo del ${dayOf(today)}`, hour ? `Ábrelo antes de las ${hour}, hora de tu país` : last ? "Es el último: enciende el árbol" : "Tócalo para abrirlo"]
+        : last ? ["¡Feliz Año Nuevo!", "Toca un regalo para volver a verlo"] : [`¡Hasta ${hour ? "pronto" : "mañana"}${who ? `, ${who}` : ""}!`, hour ? `El del ${dayOf(today + 1)} se abre a las ${hour}, hora de tu país` : `Mañana se abre el regalo del ${dayOf(today + 1)}`];
 
   return (
     <div ref={root} onPointerMove={tilt} data-view={view} data-one={!closed} data-done={view === "tree" && rest} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
@@ -253,11 +342,12 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
 
       {test && <p className="relative z-20 bg-[#f7d150] px-4 py-1.5 text-center text-[16px] font-bold text-[#14161f]">Prueba: día {dayOf(today)}</p>}
       <header className="pointer-events-none relative z-10 flex items-center justify-between gap-3 px-4 pt-[max(.8rem,env(safe-area-inset-top))] sm:px-8">
-        <span className="flex min-w-0 items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-[16px] font-bold text-[#14161f]">
+        {/* La misma web que la escuela (Pau, 25-12-2026): «Inicio» lleva a ella */}
+        <a href={school} aria-label="Inicio: ir a la escuela de Pau" className="tr-press pointer-events-auto flex min-h-12 min-w-0 items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-5 text-[16px] font-bold text-[#14161f]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/app/logo-192.png" alt="" className="h-8 w-8 shrink-0 rounded-full" />
-          Regalos de Pau
-        </span>
+          <img src="/app/logo-192.png" alt="" className="h-9 w-9 shrink-0 rounded-full" />
+          Inicio
+        </a>
         {(view === "form" || (view === "tree" && !prizes.length) || view === "prize") && (
           <button type="button" onClick={view === "prize" ? back : view === "tree" && !closed ? () => (setError(""), setView("form")) : reset} className="tr-press pointer-events-auto min-h-12 shrink-0 rounded-full bg-white px-5 text-[16px] font-bold text-[#14161f]">
             ‹ {view === "prize" ? "Árbol" : "Volver"}
@@ -286,7 +376,7 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
         {view === "form" && group && (
           <form noValidate onSubmit={onForm(save)} className="tr-panel">
             <h1 ref={title} tabIndex={-1} className={h1}><Words text="¿Para quién son los regalos?" /></h1>
-            <p style={nth(2)} className={`tr-pop mt-2 ${lead}`}>{group === "skool" ? "Pon el email que usas en Skool." : "Pon tu nombre y tu email."}</p>
+            <p style={nth(2)} className={`tr-pop mt-2 ${lead}`}>{group === "skool" ? "Pon el email que usas en Skool." : "Aún no estás en Skool: pon tu nombre y tu email."}</p>
             <div style={nth(4)} className="tr-pop mt-4 grid gap-3">
               <input name="name" aria-label="Nombre y apellido" placeholder="Nombre y apellido" autoComplete="name" maxLength={80} value={name} onChange={(e) => (setName(e.target.value), setError(""))} className={field} />
               <EmailField value={email} onChange={(v) => (setEmail(v), setError(""))} check={check} className={field} placeholder={group === "skool" ? "Tu email de Skool" : "Tu email"} light hint={false} />
@@ -320,6 +410,7 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
             prize={prize}
             top={fresh ? "¡Te ha tocado!" : `Regalo del ${dayOf(prize.gift)}`}
             title={title}
+            email={past?.email ?? email.trim().replace(/\s+/g, "").toLowerCase()}
             test={test}
             school={school}
             onBack={back}

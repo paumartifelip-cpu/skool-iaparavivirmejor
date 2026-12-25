@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { sounds } from "@/lib/core/fx";
 import { DEAL_FROM, DEAL_LAST, DEAL_TO, euros } from "@/lib/ruleta/prizes";
 
@@ -20,13 +20,10 @@ const everySecond = (tick: () => void) => {
   return () => clearInterval(t);
 };
 
-/** Cuánto queda para usar el código. Al llegar a cero avisa para que se deje de enseñar. En el servidor sale «--»: su hora no es la del móvil. */
-function Clock({ until, onOver }: { until: number; onOver: () => void }) {
+/** Cuánto queda para usar el código. En el servidor sale «--»: su hora no es la del móvil. */
+function Clock({ until }: { until: number }) {
   const now = useSyncExternalStore(everySecond, () => Math.floor(Date.now() / 1000), () => 0);
   const s = Math.max(0, Math.floor(until / 1000) - now);
-  useEffect(() => {
-    if (s === 0) onOver();
-  }, [s, onOver]);
   const parts: [number, string][] = [[Math.floor(s / 86400), "días"], [Math.floor(s / 3600) % 24, "horas"], [Math.floor(s / 60) % 60, "min"], [s % 60, "seg"]];
   return (
     <div role="timer" aria-label={now ? `Te quedan ${parts[0][0]} días y ${parts[1][0]} horas` : `Hasta el ${DEAL_LAST}`} className="pa-clock">
@@ -45,8 +42,8 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
   const [step, setStep] = useState(0);
   const [auto, setAuto] = useState(true);
   const [copied, setCopied] = useState(false);
-  const [over, setOver] = useState(() => Date.parse(until) <= Date.now());
-  const finish = useCallback(() => setOver(true), []);
+  // Si ya ha terminado lo dice el servidor (sin fecha), no el reloj del móvil, que puede ir adelantado
+  const over = !until;
   // Las capturas, bajadas de antes: si no, cada paso sale un momento en blanco
   useEffect(() => {
     for (const x of STEPS) if (x.img) new Image().src = `/arbol/${x.img}.webp`;
@@ -82,7 +79,7 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
       <p className="sr-only">{euros(DEAL_TO)} al mes para siempre, en vez de {euros(DEAL_FROM)}.</p>
       <p className="text-center text-[19px] font-extrabold">Tu regalo de Reyes</p>
       <p className="mt-1 text-center text-[17px]">Actívalo antes de que acabe el <b className="whitespace-nowrap">{DEAL_LAST}</b></p>
-      <Clock until={Date.parse(until)} onOver={finish} />
+      <Clock until={Date.parse(until)} />
 
       <p className="mt-5 text-center text-[17px] font-bold">Tu código</p>
       <div className="pa-code">
@@ -128,7 +125,7 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
         <span aria-hidden>{STEPS.map((x, i) => <i key={x.title} data-on={i === step} />)}</span>
         <button type="button" onClick={() => go(step + 1)} aria-label="Paso siguiente" className="tr-press">›</button>
       </div>
-      <a href={`${school}/unete`} target="_blank" rel="noopener noreferrer" className="pa-go tr-press">Activar mi regalo</a>
+      <a href={`${school}/unete?regalo=1`} target="_blank" rel="noopener noreferrer" className="pa-go tr-press">Activar mi regalo</a>
     </div>
   );
 }

@@ -102,7 +102,7 @@ export default function Tree({ today, lights, prizes, gifts, busy, nudge, onGift
         </div>
         <div aria-hidden className="tr-stars">
           {[0, 1, 2].map((i) => (
-            <span key={i}><img src="/arbol/estrella-noche.webp" alt="" /><img src="/arbol/estrella.webp" alt="" /></span>
+            <span key={i}><img src="/arbol/estrella-noche.webp" alt="" fetchPriority="low" /><img src="/arbol/estrella.webp" alt="" fetchPriority="low" /></span>
           ))}
           <b data-light="stars" className="tr-at1" />
           <b data-light="star" className="tr-at2" />
@@ -111,9 +111,9 @@ export default function Tree({ today, lights, prizes, gifts, busy, nudge, onGift
           <span className="tr-halo" />
           <span className="tr-floor" />
           <div className="tr-body">
-            <img src="/arbol/arbol-noche.webp" alt="" draggable={false} />
+            <img src="/arbol/arbol-noche.webp" alt="" draggable={false} fetchPriority="low" />
             <span className="tr-on">
-              <img src="/arbol/arbol.webp" alt="" draggable={false} />
+              <img src="/arbol/arbol.webp" alt="" draggable={false} fetchPriority="low" />
               {[0, 1, 2].map((k) => (
                 <span key={k} className="tr-lights" style={{ animationDelay: `${k * -0.9}s` }}>
                   {LIGHTS.filter((_, i) => i % 3 === k).map(([x, y]) => (

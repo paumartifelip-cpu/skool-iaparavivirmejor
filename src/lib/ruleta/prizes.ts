@@ -1,7 +1,7 @@
 import { schoolDay } from "@/lib/core/today";
 
 /**
- * ruleta.paumartifelip.com (Pau, 25-12-2026): un árbol de Navidad con siete regalos debajo, uno para cada día del 25 al 31 (antes era una ruleta; la dirección
+ * arboldenavidad.paumartifelip.com (Pau, 25-12-2026): un árbol de Navidad con siete regalos debajo, uno para cada día del 25 al 31 (antes era una ruleta; la dirección
  * y las tablas conservan el nombre). Cada regalo lleva un cuento de Colorín Colorado o un vídeo o una guía de Pau, y a algunos un premio gordo (BIGS).
  * Los textos de los cuentos están en la base de datos (tabla ruleta_cuentos, scripts/ruleta-cuentos.mjs), nunca aquí:
  * el repositorio es público.
@@ -87,7 +87,8 @@ export const DEAL_MIN = 4;
 export const DEAL_CHANCE: Record<number, number> = { 5: 25, 6: 33 };
 export const DEAL_FROM = 59;
 export const DEAL_TO = 25;
-export const DEAL_UNTIL = "2027-01-05T23:59:59+01:00";
+/** Las 9:00 del 6 en España: así el 5 se acaba también en toda América. El código tiene que durar en Stripe, como poco, hasta esta hora. */
+export const DEAL_UNTIL = "2027-01-06T09:00:00+01:00";
 export const DEAL_LAST = "5 de enero";
 /** En euros, como lo dice Pau (25-12-2026). Ojo: /apuntate enseña el precio en dólares. */
 export const euros = (n: number) => `${n} €`;
@@ -95,7 +96,7 @@ export const euros = (n: number) => `${n} €`;
 /** Una llamada de 10 minutos con Pau (25-12-2026). Cuántas hay para cada grupo. Sin enlace: Pau escribe al email de quien la gana (/members/ruleta). */
 export const CALL = 2003;
 export const CALLS: Record<Group, number> = { skool: 3, nuevo: 10 };
-export const CALL_ONE_IN: Record<Group, number> = { skool: 15, nuevo: 12 };
+export const CALL_ONE_IN: Record<Group, number> = { skool: 4, nuevo: 12 };
 /**
  * Beta tester de la nueva escuela (Pau, 25-12-2026): a TODOS los de Skool que abran 4 días o más, el 30 (o el 31, si el 30 no llegaban). BETA_MIN: los que
  * ya han abierto antes de ese. Sin enlace a propósito: el de entrar gratis es para siempre y aquí cualquiera puede decir que es de Skool; Pau mira su
@@ -109,4 +110,6 @@ export const BIGS = [PASS, DEAL, CALL, BETA];
 
 /** gift: qué regalo es (0, el del 25; 6, el del 31). */
 export type Prize = { gift: number; story: Story | null };
-export type Past = { group: Group; first: string; prizes: Prize[] };
+export type Past = { group: Group; first: string; email: string; prizes: Prize[] };
+/** Lo que devuelve abrir uno. all: si esa persona ya había abierto otros en otro navegador, todos, para que no le salgan como perdidos. */
+export type Opened = Prize & { all?: Prize[] };

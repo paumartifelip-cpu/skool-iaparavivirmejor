@@ -63,7 +63,7 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
         { transform: "translate(0,-8px) scale(.98,1.03)", offset: 0.92 },
         { transform: "none" },
       ],
-      { duration: 860, fill: "both" },
+      { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 860, fill: "both" },
     );
     const land = setTimeout(() => {
       sounds.thud();
@@ -101,6 +101,12 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
   const pass = prize?.story?.pass !== undefined;
   const kind = prize?.story?.num ?? 0;
   const go = ripe && prize !== null;
+  // Con mala conexión sigue saltando: que se sepa por qué
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 7000);
+    return () => clearTimeout(t);
+  }, []);
   useEffect(() => {
     if (!go) return;
     const r = box.current?.getBoundingClientRect();
@@ -124,12 +130,14 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
     <div className="op" data-stage={stage} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && !pass && finish()}>
       {gala && <Gala kind={kind} first={first} onEnd={() => end.current()} />}
       <canvas aria-hidden ref={back} className="op-back" />
+      {!prize && <p role="status" className={slow ? "op-slow" : "sr-only"}>{slow ? "Tu conexión va lenta. Un momento…" : "Abriendo el regalo…"}</p>}
       <div aria-hidden className="op-center">
         <div className="op-ground" />
         {stage === "open" || stage === "out" ? (
           <div className="op-prize">
             {pass ? (
-              <Ticket still kind={kind} />
+              // Con gala no se enseña aún: se vería el premio antes de tiempo
+              matchMedia("(prefers-reduced-motion: reduce)").matches && <Ticket still kind={kind} />
             ) : guide ? (
               <Guide title={prize?.story?.title ?? ""} />
             ) : video ? (

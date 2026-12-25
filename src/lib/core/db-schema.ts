@@ -759,7 +759,7 @@ DO $$ BEGIN
     INSERT INTO app_meta (key, value) VALUES ('pasaporte_niveles', '1');
   END IF;
 END $$;
--- Ruleta de premios (ruleta.paumartifelip.com): los cuentos que regala y los giros (5 por persona: mismo email o mismo navegador)
+-- Ruleta de premios (arboldenavidad.paumartifelip.com): los cuentos que regala y los giros (5 por persona: mismo email o mismo navegador)
 CREATE TABLE IF NOT EXISTS ruleta_cuentos (
   num BIGINT PRIMARY KEY,
   title TEXT NOT NULL,

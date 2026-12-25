@@ -48,9 +48,9 @@ const nextConfig: NextConfig = {
     // Lo que se precarga (al pasar el ratón o solo) vale 2 minutos, no 5: así no ves datos viejos.
     staleTimes: { dynamic: 60, static: 120 },
   },
-  // ruleta.paumartifelip.com: su portada es la ruleta de premios (src/app/ruleta).
+  // arboldenavidad.paumartifelip.com: su portada es el árbol de regalos (src/app/ruleta).
   async rewrites() {
-    return { beforeFiles: [{ source: "/", has: [{ type: "host", value: "ruleta.paumartifelip.com" }], destination: "/ruleta" }], afterFiles: [], fallback: [] };
+    return { beforeFiles: [{ source: "/", has: [{ type: "host", value: "arboldenavidad.paumartifelip.com" }], destination: "/ruleta" }], afterFiles: [], fallback: [] };
   },
   // Direcciones antiguas: se mandan a su sitio nuevo sin cargar ninguna página.
   async redirects() {
@@ -77,17 +77,19 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         has: [
-          { type: "host", value: "ruleta.paumartifelip.com" },
+          { type: "host", value: "arboldenavidad.paumartifelip.com" },
           { type: "header", key: "x-forwarded-proto", value: "http" },
         ],
-        destination: "https://ruleta.paumartifelip.com/:path*",
+        destination: "https://arboldenavidad.paumartifelip.com/:path*",
         permanent: true,
       },
-      // En el subdominio de la ruleta solo vive la ruleta: cualquier otra página se abre en la escuela.
+      // La dirección de antes (Pau la cambió el 25-12-2026) manda a la nueva.
+      { source: "/:path*", has: [{ type: "host", value: "ruleta.paumartifelip.com" }], destination: "https://arboldenavidad.paumartifelip.com/:path*", permanent: false },
+      // En el subdominio del árbol solo vive el árbol: cualquier otra página se abre en la escuela.
       // (Los archivos, con un punto en el nombre, y lo interno de Next se sirven igual en los dos sitios.)
       {
         source: "/:path((?!_next/|api/|ruleta$)[^.]+)",
-        has: [{ type: "host", value: "ruleta.paumartifelip.com" }],
+        has: [{ type: "host", value: "arboldenavidad.paumartifelip.com" }],
         destination: "https://escuela.paumartifelip.com/:path",
         permanent: false,
       },

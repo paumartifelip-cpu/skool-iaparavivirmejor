@@ -36,9 +36,11 @@
   },
   // Dirección de la escuela: escuela.paumartifelip.com (Cloudflare crea solo el registro DNS).
   // La antigua escuela.paumartifelip.workers.dev sigue viva y manda a la nueva (ver next.config.ts).
-  // ruleta.paumartifelip.com es la misma web, pero su portada es /ruleta (ver next.config.ts).
+  // arboldenavidad.paumartifelip.com es la misma web, pero su portada es /ruleta; ruleta.paumartifelip.com, la dirección
+  // de antes, manda allí (ver next.config.ts).
   "routes": [
     { "pattern": "escuela.paumartifelip.com", "custom_domain": true },
+    { "pattern": "arboldenavidad.paumartifelip.com", "custom_domain": true },
     { "pattern": "ruleta.paumartifelip.com", "custom_domain": true }
   ],
   "workers_dev": true,

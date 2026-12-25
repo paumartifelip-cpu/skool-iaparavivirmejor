@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import LightEntry from "@/components/about/LightEntry";
 import { planPrices } from "@/lib/billing/stripe";
 import VideoPlayer from "@/components/courses/VideoPlayer";
-import { getCurrentUser } from "@/lib/auth/auth";
+import { getCurrentUser, hasActiveSub } from "@/lib/auth/auth";
 import { getCommunity } from "@/lib/courses/queries";
 import { toEmbed } from "@/lib/courses/video";
 import { excerpt } from "@/lib/core/text";
@@ -23,8 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
 const OPT =
   "flex items-center gap-3.5 rounded-[22px] px-4 py-4 outline-offset-4 lg:transition lg:duration-300 lg:ease-[cubic-bezier(.2,.8,.2,1)] lg:group-hover/opts:scale-[.97] lg:group-hover/opts:opacity-55 lg:hover:!scale-[1.03] lg:hover:!opacity-100 lg:hover:shadow-[0_22px_44px_-18px_rgba(0,0,0,.45)] lg:focus-visible:scale-[1.03] lg:px-5 lg:py-5";
 
-export default async function JoinPage() {
-  if (await getCurrentUser()) redirect("/inicio");
+export default async function JoinPage({ searchParams }: { searchParams: Promise<{ regalo?: string }> }) {
+  const user = await getCurrentUser();
+  // Con el descuento del árbol de regalos («?regalo=1»), quien ya tiene cuenta pero aún no paga va a donde se paga
+  if (user) redirect((await searchParams).regalo && user.access === "pago" && !hasActiveSub(user) ? "/suscripcion" : "/inicio");
   const [c, prices] = await Promise.all([getCommunity(), planPrices().catch(() => [])]);
   const monthly = prices.find((p) => p.plan === "mensual");
   // El precio de Stripe, como en «Hazte alumno» (si Stripe no contesta, el de siempre)

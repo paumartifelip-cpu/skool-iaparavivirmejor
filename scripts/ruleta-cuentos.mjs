@@ -1,4 +1,4 @@
-// Carga (o pone al día) los cuentos que regala ruleta.paumartifelip.com en la tabla ruleta_cuentos.
+// Carga (o pone al día) los cuentos que regala arboldenavidad.paumartifelip.com en la tabla ruleta_cuentos.
 // Uso: node scripts/ruleta-cuentos.mjs /ruta/colorin-colorado-103-cuentos.md
 // El archivo no se guarda en el repositorio (es público). Lee DATABASE_URL de la terminal o de .env.local.
 import fs from "node:fs";

@@ -132,7 +132,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
               <li>Los de tu cuenta: nombre, email, contraseña (guardada cifrada, nadie puede leerla) y, si los pones, la foto, la ciudad y el móvil.</li>
               <li>Lo que haces dentro: lecciones hechas, publicaciones, comentarios, Paúntos, logros, monedas y partidas del juego.</li>
               <li>Datos técnicos para la seguridad: la dirección IP al entrar o crear la cuenta, para frenar abusos.</li>
-              <li>Si abres los regalos del árbol (ruleta.paumartifelip.com): tu nombre, tu email, si nos dices que ya estás en Skool y lo que te ha tocado.</li>
+              <li>Si abres los regalos del árbol (arboldenavidad.paumartifelip.com): tu nombre, tu email, si nos dices que ya estás en Skool y lo que te ha tocado.</li>
             </ul>
             <H>Para qué y con qué base legal</H>
             <ul className="mt-3 list-disc space-y-1 pl-5">

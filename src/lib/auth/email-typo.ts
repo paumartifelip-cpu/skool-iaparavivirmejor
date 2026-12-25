@@ -3,6 +3,8 @@
  * para proponerlo con un toque, o null si parece bien. Solo sugiere: nunca cambia nada sin que la persona lo pulse.
  */
 const DOMAINS = ["gmail.com", "hotmail.com", "hotmail.es", "outlook.com", "outlook.es", "yahoo.com", "yahoo.es", "icloud.com", "live.com", "msn.com", "me.com", "protonmail.com", "telefonica.net"];
+/** Correos de verdad que se parecen a los de arriba: con ellos no se avisa (tampoco se proponen). */
+const REAL = /^((mail|ymail|email|gmx|aol|googlemail|rocketmail)\.com|gmx\.(net|es|de)|(proton|pm)\.me|(yahoo|hotmail|outlook|live|msn)\.(cl|fr|it|de|pt|be|(com|co)\.[a-z]{2}))$/;
 
 function distance(a: string, b: string) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -23,12 +25,14 @@ export function emailTypo(raw: string): string | null {
   // Terminaciones mal escritas: .con, .cmo, .co (solo en los conocidos), punto que falta…
   host = host.replace(/\.(con|cpm|cmo|vom|comm|om)$/, ".com").replace(/,/g, ".");
   if (DOMAINS.includes(host)) return host === email.slice(at + 1) ? null : `${user}@${host}`;
+  if (REAL.test(host)) return null;
   if (/^(gmail|hotmail|outlook|yahoo|icloud)$/.test(host)) return `${user}@${host}.com`;
   let best: string | null = null;
   let bestD = 3;
   for (const d of DOMAINS) {
     const k = distance(host, d);
-    if (k < bestD) {
+    // Los nombres cortos («me.com») se parecen a cualquiera: solo si falla una letra
+    if (k < bestD && (k < 2 || d.length > 8)) {
       bestD = k;
       best = d;
     }
