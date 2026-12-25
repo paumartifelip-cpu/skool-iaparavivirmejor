@@ -54,7 +54,7 @@ export async function openGift(input: OpenInput): Promise<Prize | { error: strin
       const had = await spinsOf(device, email);
       if (had.length && had[0].grupo !== group) return { error: "Ya abriste tus regalos en el otro árbol. Solo se puede en uno." };
       if (had.some((g) => g.slot === gift)) return { error: gift === GIFTS - 1 ? "Ya has abierto el último regalo." : "Ya has abierto el regalo de hoy. Mañana tienes otro." };
-      const { num, bonus, story } = await draw(group, gift, { bonus: had.some((g) => g.bono), nums: had.flatMap((g) => (g.cuento === null ? [] : [g.cuento])) }, false);
+      const { num, bonus, story } = await draw(group, gift, { bonus: had.some((g) => g.bono), nums: had.flatMap((g) => (g.cuento === null ? [] : [g.cuento])), email }, false);
       await db.prepare("INSERT INTO ruleta_giros (id, grupo, name, email, device, slot, bono, cuento) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(newId(), group, name, email, device, gift, bonus ? 1 : 0, num);
       return { gift, bonus, story };
     },

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { haptic, sounds } from "@/lib/core/fx";
-import { CALL, DEAL, DEAL_FROM, DEAL_TO } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL, DEAL_FROM, DEAL_LAST, DEAL_TO } from "@/lib/ruleta/prizes";
 import { confetti } from "./confetti";
 import { LOCKS, OPENS, vault } from "./vault";
 import Ticket from "./Ticket";
@@ -19,7 +19,7 @@ const Line = ({ text }: { text: string }) => (
 /**
  * La gala de los premios gordos (Pau, 25-12-2026): unos 27 segundos que, con lo que tarda en abrirse la caja, son medio minuto.
  * Se apaga todo y late una luz; encajan los tres anillos de una caja fuerte; sale el nombre de la persona; y el premio se
- * descubre poco a poco: los siete días de uno en uno, el precio que baja de 59 a 25, o un teléfono que suena y es Pau. Se puede saltar con un botón.
+ * descubre poco a poco: los siete días de uno en uno, el precio que baja de 59 a 25, un teléfono que suena y es Pau, o la nueva escuela que se enciende. Se puede saltar con un botón.
  */
 export default function Gala({ kind, first, onEnd }: { kind: number; first: string; onEnd: () => void }) {
   const deal = kind === DEAL;
@@ -28,7 +28,7 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
   const price = useRef<HTMLElement>(null);
   const end = useRef(onEnd);
   const [line, setLine] = useState("");
-  const [act, setAct] = useState<"vault" | "name" | "you" | "ring" | "pau" | "count" | "ticket">("vault");
+  const [act, setAct] = useState<"vault" | "name" | "you" | "ring" | "pau" | "count" | "school" | "ticket">("vault");
   const [day, setDay] = useState(0);
   const [skip, setSkip] = useState(false);
 
@@ -52,7 +52,7 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
       [3.5, () => setSkip(true)],
       [4.8, () => (setLine("Se está abriendo algo muy especial…"), sounds.riser(1.2))],
       ...LOCKS.map((s, i): [number, () => void] => [s, () => (sounds.impact(), sounds.bells(1 + i * 0.5), haptic(25 + i * 15), v.burst(12 + i * 8, 0.6))]),
-      [7.3, () => setLine(deal ? "No le toca a todo el mundo." : "Casi nadie lo va a encontrar.")],
+      [7.3, () => setLine(deal ? "No le toca a todo el mundo." : kind === BETA ? "Solo para quien ha ido viniendo." : "Casi nadie lo va a encontrar.")],
       [9.1, () => (setLine(""), sounds.riser(1.1))],
       [OPENS, () => slam("#fffdf6", "#f7d150", "#cf5a2a", "#2853b0")],
       [OPENS + 0.35, () => (setAct("name"), sounds.fanfare())],
@@ -89,6 +89,13 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
             [19.2, () => (setAct("count"), setLine("Para hablar de lo tuyo, a solas"), v.flood("#cf5a2a", "#1b3a86"), v.burst(40), sounds.impact(), haptic(50), confetti("corners", 120))],
             [21, () => sounds.shimmer()],
           ] as [number, () => void][])
+        : kind === BETA
+        ? ([
+            [14.4, () => (setAct("school"), setLine("Has vuelto día tras día…"), v.flood("#14204a"), sounds.thud(), haptic(25))],
+            [16.2, () => (setLine("Y ahora se abre otra puerta."), v.burst(24, 0.7), sounds.drumroll(1.6))],
+            [17.8, () => (setAct("count"), setLine("Pruébala y cuéntale a Pau qué te parece"), slam("#fffdf6", "#5db8ea", "#2853b0"), sounds.fanfare(), confetti("corners", 120))],
+            [19.4, () => (v.burst(40), sounds.shimmer())],
+          ] as [number, () => void][])
         : ([
             [14.4, () => (setAct("count"), setLine("La escuela, entera para ti…"))],
             ...[1, 2, 3, 4, 5, 6, 7].map((d): [number, () => void] => [
@@ -107,7 +114,7 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
       [later + 20.6, () => (setAct("ticket"), setLine(deal ? "Y es para siempre." : "Y aquí lo tienes…"), v.flood("#17307a"), sounds.spin(3, 1.4))],
       // El sello del vale cae 3,08 s después de salir (tk-free, en arbol.css)
       [later + 23.7, () => (slam("#fffdf6", "#f7d150", "#cf5a2a", "#2853b0"), sounds.legendary(), confetti("corners", 220), setLine(""))],
-      [later + 24, () => setLine(deal ? "Tienes 10 días para activarlo." : "Hay poquísimos. Y este es tuyo.")],
+      [later + 24, () => setLine(deal ? `Vale hasta el ${DEAL_LAST}.` : kind === BETA ? "Te lo has ganado." : "Hay poquísimos. Y este es tuyo.")],
       [later + 25, () => (confetti("corners", 140), sounds.shimmer())],
       [later + 26.4, () => end.current()],
     ];
@@ -138,8 +145,15 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
         )}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {act === "pau" && <img src="/seed/pau-perfil.webp" alt="" className="ga-pau" />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {act === "school" && <img src="/app/logo-192.png" alt="" className="ga-pau" />}
         {act === "count" &&
-          (kind === CALL ? (
+          (kind === BETA ? (
+            <div className="ga-count ga-beta">
+              <b>BETA</b>
+              <span>tester de la<br />nueva escuela</span>
+            </div>
+          ) : kind === CALL ? (
             <div className="ga-count">
               <b>10</b>
               <span>minutos con Pau</span>

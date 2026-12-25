@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { sounds } from "@/lib/core/fx";
-import { DEAL_FROM, DEAL_TO, usd } from "@/lib/ruleta/prizes";
+import { DEAL_FROM, DEAL_LAST, DEAL_TO, usd } from "@/lib/ruleta/prizes";
 
 const DEMO = "TU-CÓDIGO";
 /** Texto, captura de la escuela (public/arbol) y dónde hay que tocar, en % de la captura: izquierda, arriba, ancho, alto. Sin captura: la pantalla de Stripe, dibujada. */
@@ -29,7 +29,7 @@ function Clock({ until, onOver }: { until: number; onOver: () => void }) {
   }, [s, onOver]);
   const parts: [number, string][] = [[Math.floor(s / 86400), "días"], [Math.floor(s / 3600) % 24, "horas"], [Math.floor(s / 60) % 60, "min"], [s % 60, "seg"]];
   return (
-    <div role="timer" aria-label={now ? `Te quedan ${parts[0][0]} días y ${parts[1][0]} horas` : "Tienes 10 días"} className="pa-clock">
+    <div role="timer" aria-label={now ? `Te quedan ${parts[0][0]} días y ${parts[1][0]} horas` : `Hasta el ${DEAL_LAST}`} className="pa-clock">
       {parts.map(([n, name]) => (
         <span key={name} aria-hidden>
           <b>{now ? String(n).padStart(2, "0") : "--"}</b>
@@ -40,7 +40,7 @@ function Clock({ until, onOver }: { until: number; onOver: () => void }) {
   );
 }
 
-/** El descuento, paso a paso (Pau, 25-12-2026): reloj de 10 días, el código para copiar y los pasos con capturas, que pasan solos hasta que se toca algo. */
+/** El descuento, paso a paso (Pau, 25-12-2026): reloj hasta el 5 de enero, el código para copiar y los pasos con capturas, que pasan solos hasta que se toca algo. */
 export default function Pasos({ code, until, test, school }: { code: string; until: string; test: boolean; school: string }) {
   const [step, setStep] = useState(0);
   const [auto, setAuto] = useState(true);
@@ -53,7 +53,7 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
     return () => clearTimeout(t);
   }, [auto, over, step]);
 
-  if (over) return <p className="mt-6 rounded-2xl bg-[#eef2fb] px-4 py-3 text-center text-[17px] font-semibold">Los 10 días para usar este descuento ya han pasado.</p>;
+  if (over) return <p className="mt-6 rounded-2xl bg-[#eef2fb] px-4 py-3 text-center text-[17px] font-semibold">Este descuento valía hasta el {DEAL_LAST} y ya ha terminado.</p>;
   if (!code && !test) return <p className="mt-6 rounded-2xl bg-[#eef2fb] px-4 py-3 text-center text-[17px] font-semibold">Tu código está en el móvil u ordenador donde abriste el regalo.</p>;
 
   const shown = code || DEMO;
@@ -78,7 +78,8 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
       <p className="pa-forever">
         <s>{usd(DEAL_FROM)}</s> <b>{usd(DEAL_TO)} al mes</b> <strong>para siempre</strong>
       </p>
-      <p className="mt-5 text-center text-[19px] font-extrabold">Tienes 10 días para activarlo</p>
+      <p className="mt-5 text-center text-[19px] font-extrabold">Tu regalo de Reyes</p>
+      <p className="mt-1 text-center text-[17px]">Actívalo antes de que acabe el <b>{DEAL_LAST}</b></p>
       <Clock until={Date.parse(until)} onOver={finish} />
 
       <p className="mt-6 text-center text-[17px] font-bold">Tu código</p>

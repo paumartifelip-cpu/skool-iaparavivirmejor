@@ -5,7 +5,7 @@ import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 import VideoPlayer from "@/components/courses/VideoPlayer";
 import { haptic, sounds } from "@/lib/core/fx";
 import { onForm } from "@/lib/core/on-form";
-import { BONUS, CALL, dayOf, DEAL, GIFTS, giftToday, PASS, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
+import { BETA, BONUS, CALL, dayOf, DEAL, GIFTS, giftToday, PASS, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
 import { openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
 import { climb, fly, sparks } from "./magic";
@@ -349,8 +349,8 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
                     <Pasos code={prize.story.pass} until={prize.story.until ?? ""} test={test} school={school} />
                   ) : (
                     <>
-                      <p style={nth(5)} className="tr-pop mt-6 text-center text-[19px] font-bold leading-snug">Hay poquísimos y este es tuyo.</p>
-                      <p style={nth(6)} className="tr-pop mt-1 text-center text-[17px] leading-snug text-[#4a5163]">{prize.story.num === CALL ? "Pau te escribirá a tu email para elegir el día y la hora." : "Entras 7 días a todos los cursos. Sin tarjeta."}</p>
+                      <p style={nth(5)} className="tr-pop mt-6 text-center text-[19px] font-bold leading-snug">{prize.story.num === BETA ? "Te lo has ganado por venir día tras día." : "Hay poquísimos y este es tuyo."}</p>
+                      <p style={nth(6)} className="tr-pop mt-1 text-center text-[17px] leading-snug text-[#4a5163]">{prize.story.num === CALL ? "Pau te escribirá a tu email para elegir el día y la hora." : prize.story.num === BETA ? "Vas a probar la nueva escuela de IA. Pau te mandará tu entrada al email que has puesto aquí." : "Entras 7 días a todos los cursos. Sin tarjeta."}</p>
                       {!prize.story.pass && prize.story.num === PASS && (
                         <p style={nth(7)} className="tr-pop mt-5 rounded-2xl text-center bg-[#eef2fb] px-4 py-3 text-[16px] font-semibold">{test ? "Aquí irá el botón «Empezar mis 7 días». En la prueba no se da el enlace." : "Escribe a Pau y te da tu invitación."}</p>
                       )}

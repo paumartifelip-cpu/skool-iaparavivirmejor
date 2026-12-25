@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
-import { BIGS, BONUS_ONE_IN, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_DAYS, DEAL_ONE_IN, DEAL_TO, FIRST_YOUTUBE, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BETA, BETA_DAY, BETA_MIN, BIGS, BONUS_ONE_IN, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CHANCE, DEAL_MIN, DEAL_TO, DEAL_UNTIL, FIRST_YOUTUBE, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -19,22 +19,23 @@ export async function spinsOf(device: string, email: string) {
  * Sortea lo que lleva un regalo: el bono, una guía, un vídeo o un cuento que la persona aún no tenga (reparto en MIX). El bono toca como mucho una vez por persona.
  * En la prueba solo salen los 5 primeros cuentos y las 3 primeras guías, para no regalar la colección entera.
  */
-export async function draw(group: Group, gift: number, had: { bonus: boolean; nums: number[] }, test: boolean): Promise<{ num: number | null; bonus: boolean; story: Story | null }> {
+export async function draw(group: Group, gift: number, had: { bonus: boolean; nums: number[]; email?: string }, test: boolean): Promise<{ num: number | null; bonus: boolean; story: Story | null }> {
   const count = had.nums.length + (had.bonus ? 1 : 0);
   // Cuántos le quedan contando este: los días hasta el 31 (en la prueba se abren todos cuando se quiera)
   const left = Math.max(1, GIFTS - (test ? count : gift));
   const guides = MIX[group].guides - had.nums.filter((n) => n >= GUIDE).length;
   const videos = MIX[group].videos - had.nums.filter((n) => n > 1000 && n < PASS).length;
-  // En la prueba los premios gordos salen siempre, del 26 al 28 (para poder verlos), pero sin su enlace ni su código: a esa página entra cualquiera
+  // En la prueba los premios gordos salen siempre (el pase el 27, la llamada el 28 y el descuento el 30; en Skool, la llamada el 27 y la de beta tester el 30), pero sin su enlace ni su código: a esa página entra cualquiera
   if (test) {
-    const num = (group === "nuevo" ? [0, DEAL, PASS, CALL] : [0, 0, CALL])[count];
-    if (num) return { num, bonus: false, story: big(num, "") };
+    const num = (group === "nuevo" ? [0, 0, PASS, CALL, 0, DEAL] : [0, 0, CALL, 0, 0, BETA])[gift];
+    if (num && !had.nums.includes(num)) return { num, bonus: false, story: big(num, "") };
   }
+  if (group === "skool" && !test && gift >= BETA_DAY && count >= BETA_MIN && !had.nums.includes(BETA)) return { num: BETA, bonus: false, story: await story(BETA) };
   if (group === "nuevo") {
     const youtube = !count && randomInt(100) < FIRST_YOUTUBE ? await story(STARS[0]) : null;
     if (youtube) return { num: youtube.num, bonus: false, story: youtube };
-    // El descuento, en el segundo regalo de la mitad de la gente
-    if (count === 1 && !test && randomInt(DEAL_ONE_IN) === 0 && (await bigLink(DEAL))) return { num: DEAL, bonus: false, story: await story(DEAL) };
+    // El descuento, solo al final y a quien ha ido abriendo. Si su email ya está en la escuela no le sale, aunque diga que es nuevo
+    if (!test && count >= DEAL_MIN && !had.nums.includes(DEAL) && randomInt(100) < (DEAL_CHANCE[gift] ?? 0) && (await bigLink(DEAL)) && !(await inSchool(had.email ?? ""))) return { num: DEAL, bonus: false, story: await story(DEAL) };
   }
   // Antes que nada, las guías que le tocan seguro
   for (const row of SURE[group]) {
@@ -72,11 +73,15 @@ export async function draw(group: Group, gift: number, had: { bonus: boolean; nu
   return { num, bonus: false, story: await story(num) };
 }
 
-const big = (num: number, url: string, at = Date.now()): Story => ({ num, title: num === PASS ? "7 días gratis en la escuela" : num === CALL ? "Una llamada de 10 minutos con Pau" : `La escuela por ${usd(DEAL_TO)} al mes`, ref: "", body: "", pass: url, ...(num === DEAL ? { until: new Date(at + DEAL_DAYS * 864e5).toISOString() } : {}) });
+/** ¿Ya es de la escuela? Los de Skool (acceso libre) y quien paga. Quien solo la está probando, no: a ese sí le sirve el descuento. */
+const inSchool = async (email: string) =>
+  !!(await db.prepare("SELECT 1 AS si FROM users WHERE LOWER(email) = ? AND (access <> 'pago' OR sub_status IN ('active', 'trialing', 'past_due'))").get(email.toLowerCase()));
+
+const big = (num: number, url: string): Story => ({ num, title: num === PASS ? "7 días gratis en la escuela" : num === CALL ? "Una llamada de 10 minutos con Pau" : num === BETA ? "Beta tester de la nueva escuela" : `La escuela por ${usd(DEAL_TO)} al mes`, ref: "", body: "", pass: url, ...(num === DEAL ? { until: DEAL_UNTIL } : {}) });
 
 /** La dirección para usar un premio gordo, o el código del descuento; vacía si aún no está puesta. */
 async function bigLink(num: number) {
-  if (num === CALL) return "";
+  if (num === CALL || num === BETA) return "";
   if (num === PASS) {
     const code = await inviteCode(false, "7");
     return code ? `${OFFICIAL_URL}/invitacion/${code}` : "";
@@ -93,12 +98,12 @@ const anyLeft = (num: number, max: number, group: Group) =>
   }, "u:ruleta-pases");
 
 /** mine: en el navegador donde le tocó. En otro, un premio gordo sale sin su enlace: con saber el email de alguien no basta para usarlo. */
-async function story(num: number | null, mine = true, at = Date.now()): Promise<Story | null> {
+async function story(num: number | null, mine = true): Promise<Story | null> {
   if (num === null) return null;
   if (BIGS.includes(num)) {
-    // Pasados los días del descuento, el código ya no se manda
-    const late = num === DEAL && Date.now() > at + DEAL_DAYS * 864e5;
-    return big(num, mine && !late ? await bigLink(num) : "", at);
+    // Pasada la fecha del descuento, el código ya no se manda
+    const late = num === DEAL && Date.now() > Date.parse(DEAL_UNTIL);
+    return big(num, mine && !late ? await bigLink(num) : "");
   }
   const video = VIDEOS.find((v) => v.num === num);
   if (video) return video;
@@ -113,6 +118,6 @@ export async function pastOf(device: string | undefined): Promise<Past | null> {
   const own = (await db.prepare("SELECT email FROM ruleta_giros WHERE device = ? LIMIT 1").get(device)) as { email: string } | undefined;
   if (!own) return null;
   const all = await spinsOf(device, own.email);
-  const prizes = await Promise.all(all.map(async (g): Promise<Prize> => ({ gift: g.slot, bonus: !!g.bono, story: await story(g.cuento, g.device === device, Date.parse(g.at.replace(" ", "T") + (/Z|[+-]\d\d:?\d\d$/.test(g.at) ? "" : "Z"))) })));
+  const prizes = await Promise.all(all.map(async (g): Promise<Prize> => ({ gift: g.slot, bonus: !!g.bono, story: await story(g.cuento, g.device === device) })));
   return { group: all[0].grupo, first: all[0].name.split(" ")[0], prizes };
 }

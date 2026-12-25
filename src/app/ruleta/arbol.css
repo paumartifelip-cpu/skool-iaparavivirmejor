@@ -260,7 +260,8 @@
 .tk-days i { display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: #14161f; color: #fffdf6; font-style: normal; font-weight: 800; animation: tk-day .6s calc(1.85s + var(--i) * .13s) var(--tr-spring) both; }
 @keyframes tk-day { from { transform: translateY(-2.5em) scale(0); } }
 .tk-free { position: relative; z-index: 1; margin-top: -.62em; padding: .16em .55em .2em; border: .1em solid #fffdf6; border-radius: .3em; background: #b3341c; color: #fffdf6; font-size: 2.9em; font-weight: 900; line-height: 1; letter-spacing: .01em; transform: rotate(-4deg); animation: tk-free .42s 2.72s cubic-bezier(.5, 0, .9, .5) both; }
-.tk-free[data-long="true"] { font-size: 2.1em; }
+.tk-big[data-word="true"] b { font-size: 2.1em; }
+.tk-free[data-long="true"] { font-size: 1.95em; white-space: nowrap; }
 @keyframes tk-free { 0% { opacity: 0; transform: rotate(-30deg) scale(6); } 25% { opacity: 1; } 84% { transform: rotate(-4deg) scale(.84); } 100% { transform: rotate(-4deg); } }
 .op .tk { animation: tk-in 1.5s .1s cubic-bezier(.15, .7, .25, 1) both, tk-hit .6s 3.08s var(--tr-spring); }
 @keyframes tk-hit { from { transform: scale(.82) rotate(-5deg); } }
@@ -305,6 +306,7 @@
 .ga-count { display: grid; justify-items: center; font-weight: 900; letter-spacing: -.04em; animation: ga-count .55s var(--tr-spring) both; }
 @keyframes ga-count { from { opacity: 0; transform: scale(1.7) rotate(-8deg); } 25% { opacity: 1; } }
 .ga-count b { display: block; font-size: min(62vw, 44svh, 420px); line-height: .86; color: #f7d150; font-variant-numeric: tabular-nums; }
+.ga-beta b { font-size: min(34vw, 40svh, 330px); }
 .ga-count span { font-size: clamp(28px, min(10vw, 9svh), 76px); line-height: 1.1; }
 .ga-ring { --r: min(44vw, 30svh, 250px); position: relative; display: grid; place-items: center; width: var(--r); aspect-ratio: 1; border-radius: 50%; background: #f7d150; animation: ga-slam .7s var(--tr-spring) both; }
 .ga-ring svg { width: 56%; fill: #14161f; animation: ga-shake 1.2s .2s linear infinite; }

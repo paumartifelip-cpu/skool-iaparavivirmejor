@@ -26,7 +26,7 @@ export const giftToday = () => Math.round((Date.parse(schoolDay()) - Date.parse(
 /** El número del día de cada regalo: 25, 26… */
 export const dayOf = (gift: number) => Number(FIRST_DAY.slice(8)) + gift;
 
-/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (BIGS) si lleva «pass» (la dirección para usarlo; vacía en la prueba y en la llamada; en el descuento, el código, y en «until» hasta cuándo vale), o una guía si lleva «guide» (el enlace al PDF). */
+/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (BIGS) si lleva «pass» (la dirección para usarlo; vacía en la prueba, en la llamada y en la de beta tester; en el descuento, el código, y en «until» hasta cuándo vale), o una guía si lleva «guide» (el enlace al PDF). */
 export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; until?: string; guide?: string };
 /**
  * De los siete regalos, cuántos son guías y cuántos vídeos; el resto, cuentos. Una guía como mínimo para todos y sobre todo para los de
@@ -77,15 +77,19 @@ export const PASSES = 5;
 export const PASS_ONE_IN = 20;
 
 /**
- * El descuento (Pau, 25-12-2026): la escuela por DEAL_TO al mes en vez de DEAL_FROM, para siempre. A la mitad de la gente nueva (DEAL_ONE_IN), en el
- * segundo regalo que abre; tiene DEAL_DAYS días para usar el código. El código está en la base de datos (app_meta, «regalo_descuento»), nunca aquí:
+ * El descuento (Pau, 25-12-2026): la escuela por DEAL_TO al mes en vez de DEAL_FROM, para siempre. Solo gente nueva, nunca
+ * a quien ya está en la escuela, y solo el 30 o el 31, a quien ha ido abriendo: con DEAL_MIN regalos abiertos o más (Pau: «si abres todos los días y casi no te
+ * toca nada, y un día te toca, es wow»). DEAL_CHANCE: de cada 100, a cuántos les sale ese día; entre los dos días, a la mitad. Para todos vale
+ * hasta el 5 de enero, como regalo de Reyes. El código está en la base de datos (app_meta, «regalo_descuento»), nunca aquí:
  * mientras no esté, no sale. Como lo tiene mucha gente, en este no se dice que haya pocos.
  */
 export const DEAL = 2002;
-export const DEAL_ONE_IN = 2;
+export const DEAL_MIN = 4;
+export const DEAL_CHANCE: Record<number, number> = { 5: 25, 6: 33 };
 export const DEAL_FROM = 59;
 export const DEAL_TO = 25;
-export const DEAL_DAYS = 10;
+export const DEAL_UNTIL = "2027-01-05T23:59:59+01:00";
+export const DEAL_LAST = "5 de enero";
 /** La escuela cobra en dólares (src/lib/billing). */
 export const usd = (n: number) => `$${n}`;
 
@@ -93,8 +97,16 @@ export const usd = (n: number) => `$${n}`;
 export const CALL = 2003;
 export const CALLS: Record<Group, number> = { skool: 3, nuevo: 10 };
 export const CALL_ONE_IN: Record<Group, number> = { skool: 15, nuevo: 12 };
+/**
+ * Beta tester de la nueva escuela (Pau, 25-12-2026): a TODOS los de Skool que abran 4 días o más, el 30 (o el 31, si el 30 no llegaban). BETA_MIN: los que
+ * ya han abierto antes de ese. Sin enlace a propósito: el de entrar gratis es para siempre y aquí cualquiera puede decir que es de Skool; Pau mira su
+ * email en /members/ruleta y le manda la entrada.
+ */
+export const BETA = 2004;
+export const BETA_MIN = 3;
+export const BETA_DAY = 5;
 /** Los premios gordos, con su gala de medio minuto. De PASS y CALL, uno como mucho por persona. */
-export const BIGS = [PASS, DEAL, CALL];
+export const BIGS = [PASS, DEAL, CALL, BETA];
 
 /** gift: qué regalo es (0, el del 25; 6, el del 31). */
 export type Prize = { gift: number; bonus: boolean; story: Story | null };
