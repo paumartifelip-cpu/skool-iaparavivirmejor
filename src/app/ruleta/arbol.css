@@ -239,6 +239,26 @@
 .tk-still { --t: min(100%, 460px); width: 100%; max-width: 460px; margin: 6px auto 0; font-size: clamp(14px, 4vw, 23px); filter: none; animation: none; }
 .tk-still * { animation: none !important; }
 .tk-still .tk-face::after { animation: tr-shine 3.6s 1s ease-in-out infinite; }
+/* Una guía: llega cerrada, las hojas se abren en abanico y la portada da un bote */
+.gd { --g: min(52vw, 38svh, 320px); position: relative; width: var(--g); aspect-ratio: 1 / 1.24; font-size: calc(var(--g) / 14); }
+.gd > i, .gd-cover { position: absolute; inset: 0; border-radius: 1em; transform-origin: 50% 118%; }
+.gd > i { background: var(--c); transform: rotate(var(--a)); animation: gd-fan .9s calc(1.45s + var(--k) * .07s) var(--tr-spring) both; }
+.gd > i:nth-child(1) { --c: #2853b0; --a: -22deg; --k: 0; }
+.gd > i:nth-child(2) { --c: #cf5a2a; --a: 22deg; --k: 1; }
+.gd > i:nth-child(3) { --c: #5db8ea; --a: -11deg; --k: 2; }
+.gd > i:nth-child(4) { --c: #f7d150; --a: 11deg; --k: 3; }
+@keyframes gd-fan { from { transform: rotate(0); } }
+.gd-cover { display: flex; flex-direction: column; padding: 1.5em 1.3em 1.2em; background: #fffdf6; color: #14161f; text-align: left; box-shadow: 0 .8em 1.6em -.5em rgba(3, 5, 20, .5); animation: gd-hop .8s 1.7s both; }
+@keyframes gd-hop { 0% { transform: none; } 25% { transform: scale(1.08, .9); } 50% { transform: translateY(-7%) scale(.96, 1.05); } 75% { transform: scale(1.03, .97); } 100% { transform: none; } }
+.gd-dots { display: flex; gap: .4em; }
+.gd-dots b { width: 1em; height: 1em; border-radius: 50%; background: #2853b0; animation: tk-day .6s 2s var(--tr-spring) both; }
+.gd-dots b:nth-child(2) { background: #cf5a2a; animation-delay: 2.08s; }
+.gd-dots b:nth-child(3) { background: #f7d150; animation-delay: 2.16s; }
+.gd-dots b:nth-child(4) { background: #5db8ea; animation-delay: 2.24s; }
+.gd-cover strong { margin-top: auto; font-size: 1.62em; font-weight: 800; line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; }
+.gd-cover small { margin-top: .7em; font-size: 1em; font-weight: 600; color: #4a5163; }
+.gd-still { --g: min(41vw, 21svh, 230px); margin: 22px auto 30px; }
+.gd-still, .gd-still * { animation: none !important; }
 /* Un vídeo: pantalla que llega, se estira al abrirse, y el play salta encima */
 .op-tv { position: relative; width: min(80vw, 62svh, 520px); aspect-ratio: 16 / 9; border: 9px solid #fffdf6; border-radius: 26px; overflow: hidden; background: #cf5a2a; animation: op-tv 1s 1.35s both; }
 .op-tv img { width: 100%; height: 100%; object-fit: cover; }
@@ -251,7 +271,7 @@
 .tr-coin { width: min(50vw, 220px); margin: 4px auto 0; font-size: min(12vw, 54px); animation-duration: 1.2s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tk, .tk *, .tk-face::after, .tr-pop, .tr-word, .tr-shine::after, .tr-lights, .tr-star, .tr-gift, .tr-box, .tr-base, .tr-lid, .tr-shadow, .tr-body, .tr-fire, .tr-curtain i, .tr-stars span, .tr-garland i, .tr-sheet, .op * { animation: none !important; }
+  .gd, .gd *, .tk, .tk *, .tk-face::after, .tr-pop, .tr-word, .tr-shine::after, .tr-lights, .tr-star, .tr-gift, .tr-box, .tr-base, .tr-lid, .tr-shadow, .tr-body, .tr-fire, .tr-curtain i, .tr-stars span, .tr-garland i, .tr-sheet, .op * { animation: none !important; }
   .tr-shine::after { display: none; }
   .tr-zone, .tr-camera, .tr-room, .tr-tree, .tr-gifts, .tr-garland, .tr-press { transition: none; }
   .op { background: #0b1740; }

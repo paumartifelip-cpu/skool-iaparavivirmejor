@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { haptic, sounds } from "@/lib/core/fx";
 import { BONUS, type Prize } from "@/lib/ruleta/prizes";
 import { confetti } from "./confetti";
+import Guide from "./Guide";
 import { stage as scene, wipe } from "./motion";
 import Ticket from "./Ticket";
 import { Box } from "./Tree";
@@ -11,7 +12,7 @@ import { Box } from "./Tree";
 /**
  * Se abre un regalo a pantalla completa: el color de la caja llena la pantalla, el regalo vuela al centro y da tres saltos (3, 2, 1)
  * mientras las formas de detrás se transforman (motion.ts) y el servidor decide. Estalla: sale el libro, pasa las páginas y la
- * cámara entra en la buena; o sale un vídeo con su botón de play, la moneda de 20 $ o el pase dorado de 7 días. Un toque se salta lo que queda. Desde el segundo regalo, los saltos duran menos.
+ * cámara entra en la buena; o sale una guía con las hojas en abanico, un vídeo con su botón de play, la moneda de 20 $ o el pase dorado de 7 días. Un toque se salta lo que queda. Desde el segundo regalo, los saltos duran menos.
  */
 export default function Opening({ gift, from, prize, quick, onDone }: { gift: number; from: DOMRect; prize: Prize | null; quick: boolean; onDone: () => void }) {
   const [stage, setStage] = useState<"fly" | "shake" | "open" | "out">("fly");
@@ -95,6 +96,7 @@ export default function Opening({ gift, from, prize, quick, onDone }: { gift: nu
 
   const bonus = prize?.bonus;
   const video = prize?.story?.video;
+  const guide = prize?.story?.guide;
   const pass = prize?.story?.pass !== undefined;
   const go = ripe && prize !== null;
   useEffect(() => {
@@ -124,10 +126,10 @@ export default function Opening({ gift, from, prize, quick, onDone }: { gift: nu
             }, 3080),
           ]
         : []),
-      setTimeout(() => end.current(), pass ? 5000 : bonus || video ? 2800 : 3150),
+      setTimeout(() => end.current(), pass ? 5000 : bonus || video || guide ? 2900 : 3150),
     ];
     return () => ts.forEach(clearTimeout);
-  }, [go, bonus, video, pass]);
+  }, [go, bonus, video, guide, pass]);
 
   return (
     <div aria-hidden className="op" data-stage={stage} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && finish()}>
@@ -140,6 +142,8 @@ export default function Opening({ gift, from, prize, quick, onDone }: { gift: nu
               <div className="op-coin">{BONUS}</div>
             ) : pass ? (
               <Ticket />
+            ) : guide ? (
+              <Guide title={prize?.story?.title ?? ""} />
             ) : video ? (
               <div className="op-tv">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

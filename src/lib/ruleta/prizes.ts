@@ -1,6 +1,6 @@
 /**
  * ruleta.paumartifelip.com (Pau, 24-12-2026): un árbol de Navidad con cinco regalos debajo (antes era una ruleta; la dirección
- * y las tablas conservan el nombre). Cada regalo lleva un cuento de Colorín Colorado o un vídeo de Pau; a los de Skool les puede salir el bono.
+ * y las tablas conservan el nombre). Cada regalo lleva un cuento de Colorín Colorado o un vídeo o una guía de Pau; a los de Skool les puede salir el bono.
  * Los textos de los cuentos están en la base de datos (tabla ruleta_cuentos, scripts/ruleta-cuentos.mjs), nunca aquí:
  * el repositorio es público.
  */
@@ -16,10 +16,15 @@ export const BONUS_ONE_IN: Record<Group, number> = { skool: 8, nuevo: 0 };
 /** Regalos por persona (Pau, 24-12-2026: cinco). */
 export const GIFTS = 5;
 
-/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), o el pase si lleva «pass» (la dirección para usarlo; vacía en la prueba). */
-export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string };
-/** De los cinco regalos, cuántos son vídeos (Pau, 24-12-2026). El resto, cuentos. */
-export const VIDEOS_EACH = 2;
+/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), el pase si lleva «pass» (la dirección para usarlo; vacía en la prueba), o una guía si lleva «guide» (el enlace al PDF). */
+export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; guide?: string };
+/**
+ * De los cinco regalos, cuántos son guías y cuántos vídeos; el resto, cuentos. Una guía como mínimo para todos y sobre todo para los de
+ * Skool (Pau, 25-12-2026). Si sale el pase o los 20 $, el hueco lo pierden los cuentos o los vídeos, nunca las guías.
+ */
+export const MIX: Record<Group, { guides: number; videos: number }> = { skool: { guides: 3, videos: 1 }, nuevo: { guides: 1, videos: 2 } };
+/** Las guías están en la base de datos desde este número (scripts/ruleta-guias.mjs): sus enlaces no van aquí, el repositorio es público. */
+export const GUIDE = 3001;
 /** Vídeos públicos de su canal. Se guardan con su número: los nuevos, siempre al final. */
 export const VIDEOS: Story[] = [
   ["g8KkjkvVHsI", "Google Antigravity: crea tu equipo de agentes de IA (paso a paso)"],

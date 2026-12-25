@@ -10,6 +10,7 @@ import { openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
 import { climb, fly, sparks } from "./magic";
 import { wipe } from "./motion";
+import Guide from "./Guide";
 import Opening from "./Opening";
 import Ticket from "./Ticket";
 import Tree, { LIGHTS_ORDER } from "./Tree";
@@ -53,6 +54,8 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
   const closed = !open && !test;
   const left = GIFTS - prizes.length;
   const prize = prizes.find((p) => p.gift === shown);
+  /** Lo que se abre fuera: la guía o la invitación del pase. */
+  const link = prize?.story?.guide || prize?.story?.pass;
 
   // Al cambiar de pantalla: arriba del todo y el lector de pantalla lee el título nuevo
   const first = useRef(true);
@@ -291,7 +294,13 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
                   )}
                 </div>
               )}
-              {prize.story && !prize.story.video && prize.story.pass === undefined && (
+              {prize.story?.guide && (
+                <div style={nth(4)} className="tr-pop text-center">
+                  <Guide still title={prize.story.title} />
+                  <p className="mt-5 text-[18px] font-semibold leading-snug">Una guía de Pau en PDF, paso a paso. Son 10 páginas y es tuya para siempre.</p>
+                </div>
+              )}
+              {prize.story && !prize.story.video && !prize.story.guide && prize.story.pass === undefined && (
                 <div style={nth(4)} className="tr-pop text-[17px] leading-[1.65] sm:text-[19px]">
                   <p className="tr-drop">{prize.story.body}</p>
                   {prize.story.ref && <p className="mt-4 text-[16px] text-[#5b6070]">Idea de: {prize.story.ref}</p>}
@@ -305,10 +314,10 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
               )}
             </article>
             <div className="tr-sticky sticky bottom-0 -mx-5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
-              {prize.story?.pass && (
-                <a href={prize.story.pass} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine mb-3`}>Empezar mis 7 días</a>
+              {link && (
+                <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine mb-3`}>{prize.story?.guide ? "Abrir mi guía" : "Empezar mis 7 días"}</a>
               )}
-              <button type="button" onClick={back} className={prize.story?.pass ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{!fresh ? "Volver al árbol" : left ? "Encender una luz" : "Encender el árbol"}</button>
+              <button type="button" onClick={back} className={link ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{!fresh ? "Volver al árbol" : left ? "Encender una luz" : "Encender el árbol"}</button>
             </div>
           </div>
         )}

@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
-import { BONUS_ONE_IN, GIFTS, PASS, PASS_ONE_IN, PASSES, VIDEOS, VIDEOS_EACH, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BONUS_ONE_IN, GIFTS, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -16,28 +16,34 @@ export async function spinsOf(device: string, email: string) {
 }
 
 /**
- * Sortea lo que lleva un regalo: el bono, un vídeo o un cuento que la persona aún no tenga. Con los cinco abiertos salen siempre VIDEOS_EACH vídeos. El bono toca como mucho una vez por persona.
- * En la prueba solo salen los 5 primeros cuentos, para no regalar la colección entera.
+ * Sortea lo que lleva un regalo: el bono, una guía, un vídeo o un cuento que la persona aún no tenga (reparto en MIX). El bono toca como mucho una vez por persona.
+ * En la prueba solo salen los 5 primeros cuentos y las 3 primeras guías, para no regalar la colección entera.
  */
 export async function draw(group: Group, had: { bonus: boolean; nums: number[] }, test: boolean): Promise<{ num: number | null; bonus: boolean; story: Story | null }> {
-  const oneIn = had.bonus ? 0 : BONUS_ONE_IN[group];
-  if (oneIn && randomInt(oneIn) === 0) return { num: null, bonus: true, story: null };
-  const left = GIFTS - had.nums.length - (had.bonus ? 1 : 0);
-  // En la prueba el pase sale siempre en uno de los cinco (para poder verlo), pero sin código: a esa página entra cualquiera
-  if (group === "nuevo" && !had.nums.includes(PASS) && randomInt(test ? Math.max(1, left) : PASS_ONE_IN) === 0) {
-    if (test) return { num: PASS, bonus: false, story: pass("") };
-    if (await passLeft()) return { num: PASS, bonus: false, story: await story(PASS) };
+  const left = Math.max(1, GIFTS - had.nums.length - (had.bonus ? 1 : 0));
+  const guides = MIX[group].guides - had.nums.filter((n) => n >= GUIDE).length;
+  const videos = MIX[group].videos - had.nums.filter((n) => n > 1000 && n < PASS).length;
+  // El bono y el pase solo caben si después aún queda sitio para las guías que le tocan
+  if (left > guides) {
+    const oneIn = had.bonus ? 0 : BONUS_ONE_IN[group];
+    if (oneIn && randomInt(oneIn) === 0) return { num: null, bonus: true, story: null };
+    // En la prueba el pase sale siempre en uno de los cinco (para poder verlo), pero sin código: a esa página entra cualquiera
+    if (group === "nuevo" && !had.nums.includes(PASS) && randomInt(test ? left - Math.max(0, guides) : PASS_ONE_IN) === 0) {
+      if (test) return { num: PASS, bonus: false, story: pass("") };
+      if (await passLeft()) return { num: PASS, bonus: false, story: await story(PASS) };
+    }
   }
-  const videos = VIDEOS_EACH - had.nums.filter((n) => n > 1000 && n < PASS).length;
-  if (videos > 0 && randomInt(Math.max(1, left)) < videos) {
+  const at = randomInt(left);
+  if (at >= guides && at < guides + videos) {
     const fresh = VIDEOS.filter((v) => !had.nums.includes(v.num));
     const v = fresh[randomInt(fresh.length)];
     return { num: v.num, bonus: false, story: v };
   }
-  const all = ((await db.prepare(`SELECT num FROM ruleta_cuentos ${test ? "WHERE num <= 5" : ""} ORDER BY num`).all()) as { num: number }[]).map((r) => r.num);
+  const [min, max] = at < guides ? [GUIDE, test ? GUIDE + 2 : 9999] : [1, test ? 5 : 999];
+  const all = ((await db.prepare("SELECT num FROM ruleta_cuentos WHERE num BETWEEN ? AND ? ORDER BY num").all(min, max)) as { num: number }[]).map((r) => r.num);
   const fresh = all.filter((n) => !had.nums.includes(n));
   const from = fresh.length ? fresh : all;
-  if (!from.length) throw new Error("No hay cuentos cargados (scripts/ruleta-cuentos.mjs)");
+  if (!from.length) throw new Error("No hay cuentos o guías cargados (scripts/ruleta-cuentos.mjs y ruleta-guias.mjs)");
   const num = from[randomInt(from.length)];
   return { num, bonus: false, story: await story(num) };
 }
@@ -59,7 +65,9 @@ async function story(num: number | null): Promise<Story | null> {
   }
   const video = VIDEOS.find((v) => v.num === num);
   if (video) return video;
-  return ((await db.prepare("SELECT num, title, ref, body FROM ruleta_cuentos WHERE num = ?").get(num)) as Story | undefined) ?? null;
+  const s = ((await db.prepare("SELECT num, title, ref, body FROM ruleta_cuentos WHERE num = ?").get(num)) as Story | undefined) ?? null;
+  // De una guía, lo guardado es su enlace
+  return s && s.num >= GUIDE ? { ...s, body: "", guide: s.body } : s;
 }
 
 /** Quien vuelve con el mismo navegador sigue donde estaba: sus regalos abiertos y los que le quedan. */
