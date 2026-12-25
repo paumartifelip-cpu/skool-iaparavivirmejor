@@ -49,10 +49,10 @@ export function Box({ n: gift }: { n: number }) {
 
 /**
  * El salón a oscuras con el árbol apagado. Cada regalo abierto enciende una cosa (LIGHTS_ORDER) y el séptimo, el árbol entero.
- * today: el regalo que se abre hoy (null: todos, en la prueba); los demás salen apagados.
+ * today: el regalo que se abre hoy; los demás salen apagados.
  * Los regalos caen la primera vez que se llega al árbol, uno detrás de otro.
  */
-export default function Tree({ today, lights, prizes, gifts, busy, nudge, onGift }: { today: number | null; lights: number; prizes: Prize[]; gifts: boolean; busy: number | null; nudge: number | null; onGift: (i: number) => void }) {
+export default function Tree({ today, lights, prizes, gifts, busy, nudge, onGift }: { today: number; lights: number; prizes: Prize[]; gifts: boolean; busy: number | null; nudge: number | null; onGift: (i: number) => void }) {
   const lit = lights >= GIFTS ? 1 : 0;
   const row = useRef<HTMLDivElement>(null);
   // Cada caída: golpe suave y un soplo de nieve
@@ -129,9 +129,9 @@ export default function Tree({ today, lights, prizes, gifts, busy, nudge, onGift
           <div ref={row} className="tr-gifts">
             {Array.from({ length: GIFTS }, (_, i) => {
               const p = prizes.find((x) => x.gift === i);
-              const what = p ? `${giftName(i)}, abierto: ${p.bonus ? "20 dólares" : (p.story?.title ?? "un cuento")}` : `${giftName(i)}: ${today === null || i === today ? "ábrelo" : i < today && today >= 0 ? "ya pasó" : "todavía no se abre"}`;
+              const what = p ? `${giftName(i)}, abierto: ${p.bonus ? "20 dólares" : (p.story?.title ?? "un cuento")}` : `${giftName(i)}: ${i === today ? "ábrelo" : i < today && today >= 0 ? "ya pasó" : "todavía no se abre"}`;
               return (
-                <button key={i} type="button" data-gift={i} data-open={!!p} data-day={p || today === null || i === today ? "hoy" : i < today ? "paso" : "falta"} data-busy={busy === i} data-nudge={nudge === i} disabled={busy !== null} aria-label={what} onClick={() => onGift(i)} className={`tr-gift tr-g${i}`}>
+                <button key={i} type="button" data-gift={i} data-open={!!p} data-day={p || i === today ? "hoy" : i < today ? "paso" : "falta"} data-busy={busy === i} data-nudge={nudge === i} disabled={busy !== null} aria-label={what} onClick={() => onGift(i)} className={`tr-gift tr-g${i}`}>
                   <span className="tr-shadow" />
                   <Box n={i} />
                   <span aria-hidden className="tr-day">{p ? "✓" : dayOf(i)}</span>

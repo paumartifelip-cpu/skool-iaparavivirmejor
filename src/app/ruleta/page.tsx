@@ -19,5 +19,5 @@ export default async function RuletaPage({ searchParams }: { searchParams: Promi
   const [{ prueba }, jar] = await Promise.all([searchParams, cookies()]);
   const test = prueba ? prueba === "1" : !OPEN && jar.get(TEST_COOKIE)?.value === "1";
   const past = test ? null : await pastOf(jar.get(DEVICE_COOKIE)?.value).catch(() => null);
-  return <Arbol open={OPEN} today={giftToday()} test={test} forget={prueba === "0"} past={past} school={OFFICIAL_URL} />;
+  return <Arbol open={OPEN} now={giftToday()} test={test} forget={prueba === "0"} past={past} school={OFFICIAL_URL} />;
 }

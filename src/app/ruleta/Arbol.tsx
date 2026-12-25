@@ -33,17 +33,17 @@ const lead = "text-[17px] leading-snug text-[#dbe5ff] sm:text-[20px]";
 const problem = "rounded-2xl bg-[#fdecec] px-4 py-3 text-[16px] font-semibold text-[#b91c1c]";
 
 /** Una luz por regalo abierto. Con el del 31 se enciende todo, aunque falte algún día. */
-const lightsOf = (prizes: Prize[], test: boolean) => (!test && prizes.some((p) => p.gift === GIFTS - 1) ? GIFTS : prizes.length);
+const lightsOf = (prizes: Prize[]) => (prizes.some((p) => p.gift === GIFTS - 1) ? GIFTS : prizes.length);
 
 type View = "who" | "form" | "tree" | "prize";
 
-/** today: qué regalo toca hoy (giftToday, lo dice el servidor). */
-export default function Arbol({ open, today, test, forget, past, school }: { open: boolean; today: number; test: boolean; forget: boolean; past: Past | null; school: string }) {
+/** now: qué regalo toca hoy (giftToday, lo dice el servidor). La prueba empieza el 25 y pasa de día con un botón. */
+export default function Arbol({ open, now, test, forget, past, school }: { open: boolean; now: number; test: boolean; forget: boolean; past: Past | null; school: string }) {
   const [group, setGroup] = useState<Group | null>(past?.group ?? null);
   const [view, setView] = useState<View>(past ? "tree" : "who");
   const [prizes, setPrizes] = useState<Prize[]>(past?.prizes ?? []);
   /** Las luces van detrás de los premios: se encienden al volver al árbol, para que se vea. */
-  const [lights, setLights] = useState(() => lightsOf(past?.prizes ?? [], test));
+  const [lights, setLights] = useState(() => lightsOf(past?.prizes ?? []));
   const [shown, setShown] = useState<number | null>(null);
   /** El premio acaba de salir (y no es que lo esté mirando otra vez). */
   const [fresh, setFresh] = useState(false);
@@ -52,13 +52,15 @@ export default function Arbol({ open, today, test, forget, past, school }: { ope
   const [error, setError] = useState("");
   const [nudge, setNudge] = useState<number | null>(null);
   const [opening, setOpening] = useState<{ gift: number; from: DOMRect; prize: Prize | null } | null>(null);
+  const [testDay, setTestDay] = useState(0);
+  const today = test ? testDay : now;
   const check = useEmailCheck(email);
   const title = useRef<HTMLHeadingElement>(null);
   const over = !test && today >= GIFTS;
   const closed = !test && (!open || today < 0 || (over && !past));
-  const target = lightsOf(prizes, test);
-  /** Por hoy ya está: ha abierto el suyo (en la prueba, todos). */
-  const rest = test ? prizes.length >= GIFTS : over || prizes.some((p) => p.gift === today);
+  const target = lightsOf(prizes);
+  /** Por hoy ya está: ha abierto el suyo . */
+  const rest = over || prizes.some((p) => p.gift === today);
   const prize = prizes.find((p) => p.gift === shown);
   /** Lo que se abre fuera: la guía o la invitación del pase. */
   const link = prize?.story?.guide || prize?.story?.pass;
@@ -158,6 +160,7 @@ export default function Arbol({ open, today, test, forget, past, school }: { ope
     setGroup(null);
     setView("who");
     setPrizes([]);
+    setTestDay(0);
     setLights(0);
     setShown(null);
     setError("");
@@ -181,7 +184,7 @@ export default function Arbol({ open, today, test, forget, past, school }: { ope
       setShown(i);
       return setView("prize");
     }
-    const no = closed ? (over ? "Los regalos se acabaron el 31 de diciembre." : "Todavía no se pueden abrir. ¡Vuelve muy pronto!") : test || i === today ? "" : i < today ? `El regalo del ${dayOf(i)} ya pasó: cada uno se abre solo en su día.` : i === today + 1 ? "Este se abre mañana. ¡Vuelve a por él!" : `Este se abre el día ${dayOf(i)}. ¡Vuelve a por él!`;
+    const no = closed ? (over ? "Los regalos se acabaron el 31 de diciembre." : "Todavía no se pueden abrir. ¡Vuelve muy pronto!") : i === today ? "" : i < today ? `El regalo del ${dayOf(i)} ya pasó: cada uno se abre solo en su día.` : i === today + 1 ? "Este se abre mañana. ¡Vuelve a por él!" : `Este se abre el día ${dayOf(i)}. ¡Vuelve a por él!`;
     if (no) {
       sounds.wrong();
       setNudge(i);
@@ -223,18 +226,16 @@ export default function Arbol({ open, today, test, forget, past, school }: { ope
     ? ["Se acabaron los regalos", past ? "Toca uno para volver a verlo" : "¡Feliz Año Nuevo!"]
     : closed
       ? ["Abre muy pronto", "Un regalo cada día, hasta el 31"]
-      : test
-        ? rest ? ["¡Feliz Navidad!", "Toca uno para volver a verlo"] : ["Toca un regalo", "En la prueba se abren todos"]
-        : !rest
-          ? [`Hoy, el regalo del ${dayOf(today)}`, last ? "Es el último: enciende el árbol" : "Tócalo para abrirlo"]
-          : last ? ["¡Feliz Año Nuevo!", "Toca un regalo para volver a verlo"] : ["¡Hasta mañana!", `Mañana se abre el regalo del ${dayOf(today + 1)}`];
+      : !rest
+        ? [`Hoy, el regalo del ${dayOf(today)}`, last ? "Es el último: enciende el árbol" : "Tócalo para abrirlo"]
+        : last ? ["¡Feliz Año Nuevo!", "Toca un regalo para volver a verlo"] : ["¡Hasta mañana!", `Mañana se abre el regalo del ${dayOf(today + 1)}`];
 
   return (
-    <div ref={root} onPointerMove={tilt} data-view={view} data-one={!test && !closed} data-done={view === "tree" && rest} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
-      <Tree today={test ? null : closed ? -1 : today} lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
+    <div ref={root} onPointerMove={tilt} data-view={view} data-one={!closed} data-done={view === "tree" && rest} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
+      <Tree today={closed ? -1 : today} lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
       {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} onDone={opened} />}
 
-      {test && <p className="relative z-20 bg-[#f7d150] px-4 py-1.5 text-center text-[16px] font-bold text-[#14161f]">Prueba: no se guarda nada</p>}
+      {test && <p className="relative z-20 bg-[#f7d150] px-4 py-1.5 text-center text-[16px] font-bold text-[#14161f]">Prueba, día {dayOf(today)}. No se guarda</p>}
       <header className="pointer-events-none relative z-10 flex items-center justify-between gap-3 px-4 pt-[max(.8rem,env(safe-area-inset-top))] sm:px-8">
         <span className="flex min-w-0 items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-[16px] font-bold text-[#14161f]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -293,7 +294,7 @@ export default function Arbol({ open, today, test, forget, past, school }: { ope
               <p role="status" className="text-[16px] font-semibold leading-snug text-[#4a5163] sm:text-[17px]">{sign[1]}</p>
             </div>
             {error && <p key={`${error}${nudge}`} role="alert" className={`tr-pop max-w-[440px] ${problem}`}>{error}</p>}
-            {rest && test && <button type="button" onClick={reset} className="tr-press min-h-12 rounded-full bg-[#f7d150] px-6 text-[17px] font-bold text-[#14161f]">Empezar la prueba otra vez</button>}
+            {rest && test && <button type="button" onClick={() => (last ? reset() : (setError(""), setTestDay(today + 1)))} className="tr-press min-h-12 rounded-full bg-[#f7d150] px-6 text-[17px] font-bold text-[#14161f]">{last ? "Empezar la prueba otra vez" : `Prueba: pasar al día ${dayOf(today + 1)}`}</button>}
             {rest && !test && !closed && group === "nuevo" && <a href={`${school}/por-dentro`} className={`${main} max-w-[400px]`}>Ver la escuela de Pau por dentro</a>}
           </div>
         )}

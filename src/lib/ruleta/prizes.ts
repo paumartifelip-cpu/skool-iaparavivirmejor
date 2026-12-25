@@ -17,7 +17,7 @@ export const BONUS_ONE_IN: Record<Group, number> = { skool: 8, nuevo: 0 };
 
 /**
  * Un regalo por día, del 25 al 31 de diciembre (Pau, 25-12-2026: «así logramos que la gente entre una vez cada día»).
- * Cada uno se abre solo en su día, en hora de España; el que no se abre, se pierde. En la prueba se abren todos.
+ * Cada uno se abre solo en su día, en hora de España; el que no se abre, se pierde. La prueba hace lo mismo, con un botón para pasar de día.
  */
 const FIRST_DAY = "2026-12-25";
 export const GIFTS = 7;
