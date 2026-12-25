@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { haptic, sounds } from "@/lib/core/fx";
-import { BONUS, DEAL, type Prize } from "@/lib/ruleta/prizes";
+import { BONUS, type Prize } from "@/lib/ruleta/prizes";
 import { confetti } from "./confetti";
 import Gala from "./Gala";
 import Guide from "./Guide";
@@ -100,7 +100,7 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
   const video = prize?.story?.video;
   const guide = prize?.story?.guide;
   const pass = prize?.story?.pass !== undefined;
-  const deal = prize?.story?.num === DEAL;
+  const kind = prize?.story?.num ?? 0;
   const go = ripe && prize !== null;
   useEffect(() => {
     if (!go) return;
@@ -124,7 +124,7 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
 
   return (
     <div className="op" data-stage={stage} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && !pass && finish()}>
-      {gala && <Gala deal={deal} first={first} onEnd={() => end.current()} />}
+      {gala && <Gala kind={kind} first={first} onEnd={() => end.current()} />}
       <canvas aria-hidden ref={back} className="op-back" />
       <div aria-hidden className="op-center">
         <div className="op-ground" />
@@ -133,7 +133,7 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
             {bonus ? (
               <div className="op-coin">{BONUS}</div>
             ) : pass ? (
-              <Ticket still deal={deal} />
+              <Ticket still kind={kind} />
             ) : guide ? (
               <Guide title={prize?.story?.title ?? ""} />
             ) : video ? (

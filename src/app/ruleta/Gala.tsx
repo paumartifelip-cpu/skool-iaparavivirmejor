@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { haptic, sounds } from "@/lib/core/fx";
-import { DEAL_FROM, DEAL_TO } from "@/lib/ruleta/prizes";
+import { CALL, DEAL, DEAL_FROM, DEAL_TO } from "@/lib/ruleta/prizes";
 import { confetti } from "./confetti";
 import { LOCKS, OPENS, vault } from "./vault";
 import Ticket from "./Ticket";
@@ -19,15 +19,16 @@ const Line = ({ text }: { text: string }) => (
 /**
  * La gala de los premios gordos (Pau, 25-12-2026): unos 27 segundos que, con lo que tarda en abrirse la caja, son medio minuto.
  * Se apaga todo y late una luz; encajan los tres anillos de una caja fuerte; sale el nombre de la persona; y el premio se
- * descubre poco a poco: los siete días de uno en uno, o el precio que baja de 60 a 25. Se puede saltar con un botón.
+ * descubre poco a poco: los siete días de uno en uno, el precio que baja de 60 a 25, o un teléfono que suena y es Pau. Se puede saltar con un botón.
  */
-export default function Gala({ deal, first, onEnd }: { deal: boolean; first: string; onEnd: () => void }) {
+export default function Gala({ kind, first, onEnd }: { kind: number; first: string; onEnd: () => void }) {
+  const deal = kind === DEAL;
   const cv = useRef<HTMLCanvasElement>(null);
   const show = useRef<ReturnType<typeof vault> | null>(null);
   const price = useRef<HTMLElement>(null);
   const end = useRef(onEnd);
   const [line, setLine] = useState("");
-  const [act, setAct] = useState<"vault" | "name" | "you" | "count" | "ticket">("vault");
+  const [act, setAct] = useState<"vault" | "name" | "you" | "ring" | "pau" | "count" | "ticket">("vault");
   const [day, setDay] = useState(0);
   const [skip, setSkip] = useState(false);
 
@@ -42,6 +43,8 @@ export default function Gala({ deal, first, onEnd }: { deal: boolean; first: str
       sounds.impact();
       haptic([40, 40, 90]);
     };
+    /** La llamada tiene una escena más: su vale sale un poco después. */
+    const later = kind === CALL ? 1 : 0;
     const plan: [number, () => void][] = [
       ...[0.5, 1.6, 2.7, 3.7].map((s): [number, () => void] => [s, () => (sounds.heartbeat(), haptic(20))]),
       [0.6, () => setLine("Espera…")],
@@ -77,6 +80,15 @@ export default function Gala({ deal, first, onEnd }: { deal: boolean; first: str
             }],
             [19.5, () => (setLine("¡Menos de la mitad!"), slam("#fffdf6", "#cf5a2a", "#2853b0"), sounds.fanfare(), confetti("corners", 120))],
           ] as [number, () => void][])
+        : kind === CALL
+        ? ([
+            [14.4, () => (setAct("ring"), setLine("Está sonando un teléfono…"), v.flood("#14204a"))],
+            ...[14.6, 15.8, 17].map((s): [number, () => void] => [s, () => (sounds.ring(), haptic([60, 40, 60, 40, 60]), v.burst(8, 0.5))]),
+            [16, () => setLine("¿Quién será?")],
+            [17.8, () => (setAct("pau"), setLine("¡Es Pau!"), slam("#fffdf6", "#5db8ea", "#2853b0"), sounds.fanfare())],
+            [19.2, () => (setAct("count"), setLine("Para hablar de lo tuyo, a solas"), v.flood("#cf5a2a", "#1b3a86"), v.burst(40), sounds.impact(), haptic(50), confetti("corners", 120))],
+            [21, () => sounds.shimmer()],
+          ] as [number, () => void][])
         : ([
             [14.4, () => (setAct("count"), setLine("La escuela, entera para ti…"))],
             ...[1, 2, 3, 4, 5, 6, 7].map((d): [number, () => void] => [
@@ -92,12 +104,12 @@ export default function Gala({ deal, first, onEnd }: { deal: boolean; first: str
             ]),
             [18.2, () => setLine("¡Una semana!")],
           ] as [number, () => void][])),
-      [20.6, () => (setAct("ticket"), setLine("Y aquí lo tienes…"), v.flood("#17307a"), sounds.spin(3, 1.4))],
+      [later + 20.6, () => (setAct("ticket"), setLine("Y aquí lo tienes…"), v.flood("#17307a"), sounds.spin(3, 1.4))],
       // El sello del vale cae 3,08 s después de salir (tk-free, en arbol.css)
-      [23.7, () => (slam("#fffdf6", "#f7d150", "#cf5a2a", "#2853b0"), sounds.legendary(), confetti("corners", 220), setLine(""))],
-      [24, () => setLine("Hay poquísimos. Y este es tuyo.")],
-      [25, () => (confetti("corners", 140), sounds.shimmer())],
-      [26.4, () => end.current()],
+      [later + 23.7, () => (slam("#fffdf6", "#f7d150", "#cf5a2a", "#2853b0"), sounds.legendary(), confetti("corners", 220), setLine(""))],
+      [later + 24, () => setLine("Hay poquísimos. Y este es tuyo.")],
+      [later + 25, () => (confetti("corners", 140), sounds.shimmer())],
+      [later + 26.4, () => end.current()],
     ];
     const ts = plan.map(([s, run]) => setTimeout(run, s * 1000));
     return () => {
@@ -105,7 +117,7 @@ export default function Gala({ deal, first, onEnd }: { deal: boolean; first: str
       cancelAnimationFrame(roll);
       v.stop();
     };
-  }, [deal]);
+  }, [deal, kind]);
 
   return (
     <div className="ga" data-act={act} onPointerDown={(e) => show.current?.burst(10, 0.4, { x: e.clientX, y: e.clientY })}>
@@ -118,8 +130,21 @@ export default function Gala({ deal, first, onEnd }: { deal: boolean; first: str
             {act === "you" && <span>¡te ha tocado a ti!</span>}
           </div>
         )}
+        {act === "ring" && (
+          <div className="ga-ring">
+            <i /><i /><i />
+            <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.5 2.9 3.7 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.200.2 2.400.6 3.600.1.300 0 .700-.200 1z" /></svg>
+          </div>
+        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {act === "pau" && <img src="/seed/pau-perfil.webp" alt="" className="ga-pau" />}
         {act === "count" &&
-          (deal ? (
+          (kind === CALL ? (
+            <div className="ga-count">
+              <b>10</b>
+              <span>minutos con Pau</span>
+            </div>
+          ) : deal ? (
             <div className="ga-count ga-price">
               <b ref={price}>{DEAL_FROM}</b>
               <span>€ al mes</span>
@@ -132,7 +157,7 @@ export default function Gala({ deal, first, onEnd }: { deal: boolean; first: str
               </div>
             )
           ))}
-        {act === "ticket" && <Ticket deal={deal} />}
+        {act === "ticket" && <Ticket kind={kind} />}
       </div>
       <div aria-hidden className="ga-foot">{line && <Line key={line} text={line} />}</div>
       {skip && <button type="button" onClick={() => end.current()} className="ga-skip tr-press">Saltar</button>}

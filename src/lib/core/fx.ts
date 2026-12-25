@@ -181,6 +181,10 @@ export const sounds = {
       note(3000 + Math.random() * 900, i * 0.05, 0.16, 0.014 * loud);
     }
   },
+  /** Un teléfono que suena una vez. */
+  ring: () => {
+    for (let i = 0; i < 12; i++) note(i % 2 ? 1175 : 1397, i * 0.055, 0.07, 0.04, "triangle");
+  },
   /** Algo blandito que cae al suelo. */
   thud: () => {
     sweep(150, 52, 0, 0.18, 0.12, "sine", 0.05);

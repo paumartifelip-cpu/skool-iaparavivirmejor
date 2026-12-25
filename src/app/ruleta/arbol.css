@@ -305,6 +305,14 @@
 @keyframes ga-count { from { opacity: 0; transform: scale(1.7) rotate(-8deg); } 25% { opacity: 1; } }
 .ga-count b { display: block; font-size: min(62vw, 44svh, 420px); line-height: .86; color: #f7d150; font-variant-numeric: tabular-nums; }
 .ga-count span { font-size: clamp(28px, min(10vw, 9svh), 76px); line-height: 1.1; }
+.ga-ring { --r: min(44vw, 30svh, 250px); position: relative; display: grid; place-items: center; width: var(--r); aspect-ratio: 1; border-radius: 50%; background: #f7d150; animation: ga-slam .7s var(--tr-spring) both; }
+.ga-ring svg { width: 56%; fill: #14161f; animation: ga-shake 1.2s .2s linear infinite; }
+.ga-ring i { position: absolute; inset: 0; border: 7px solid #f7d150; border-radius: 50%; animation: ga-wave 1.2s calc(var(--w, 0) * .22s + .2s) ease-out infinite both; }
+.ga-ring i:nth-child(2) { --w: 1; }
+.ga-ring i:nth-child(3) { --w: 2; }
+@keyframes ga-shake { 0%, 56%, 100% { transform: none; } 6%, 18%, 30%, 42% { transform: rotate(-17deg) scale(1.08); } 12%, 24%, 36%, 48% { transform: rotate(17deg) scale(1.08); } }
+@keyframes ga-wave { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(2.3); } }
+.ga-pau { width: min(66vw, 44svh, 380px); aspect-ratio: 1; object-fit: cover; border: 10px solid #f7d150; border-radius: 50%; animation: ga-slam .8s var(--tr-spring) both, ga-float 1.4s .8s ease-in-out infinite alternate; }
 .ga-day { animation-duration: .45s; }
 .ga .tk { --t: min(86vw, 74svh, 620px); animation: tk-in 1.5s .1s cubic-bezier(.15, .7, .25, 1) both, tk-hit .6s 3.08s var(--tr-spring), ga-float 1.9s 3.7s ease-in-out infinite alternate; }
 @media (min-aspect-ratio: 1/1) {

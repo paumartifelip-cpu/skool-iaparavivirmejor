@@ -66,7 +66,7 @@ export function stage(cv: HTMLCanvasElement, gift: number, at: Point, box: HTMLE
   const far = Math.hypot(W, H) * 1.15;
   const unit = Math.min(W, H * 0.62);
   const mid = { x: W / 2, y: H / 2 };
-  const ground = GROUND[gift];
+  const ground = GROUND[gift % GROUND.length];
   const tones = COLORS.filter((x) => x !== ground);
   const font = getComputedStyle(document.body).fontFamily;
   const now = () => performance.now() / 1000;

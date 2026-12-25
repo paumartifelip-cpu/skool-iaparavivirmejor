@@ -26,13 +26,13 @@ export const giftToday = () => Math.round((Date.parse(schoolDay()) - Date.parse(
 /** El número del día de cada regalo: 25, 26… */
 export const dayOf = (gift: number) => Number(FIRST_DAY.slice(8)) + gift;
 
-/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (PASS o DEAL) si lleva «pass» (la dirección para usarlo; vacía en la prueba), o una guía si lleva «guide» (el enlace al PDF). */
+/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (BIGS) si lleva «pass» (la dirección para usarlo; vacía en la prueba y en la llamada), o una guía si lleva «guide» (el enlace al PDF). */
 export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; guide?: string };
 /**
  * De los siete regalos, cuántos son guías y cuántos vídeos; el resto, cuentos. Una guía como mínimo para todos y sobre todo para los de
  * Skool (Pau, 25-12-2026): por eso el primero que abre cada persona es siempre una guía, aunque solo venga un día.
  */
-export const MIX: Record<Group, { guides: number; videos: number }> = { skool: { guides: 4, videos: 2 }, nuevo: { guides: 2, videos: 2 } };
+export const MIX: Record<Group, { guides: number; videos: number }> = { skool: { guides: 5, videos: 1 }, nuevo: { guides: 2, videos: 2 } };
 /** Las guías están en la base de datos desde este número (scripts/ruleta-guias.mjs): sus enlaces no van aquí, el repositorio es público. */
 export const GUIDE = 3001;
 /**
@@ -40,6 +40,8 @@ export const GUIDE = 3001;
  */
 export const STARS = [3013, 3014];
 export const STAR_ONE_IN = 15;
+/** El glosario de bolsillo de YouTube: a los de Skool, casi siempre; a la gente nueva, tan poco como las estrella. */
+export const GLOSSARY = 3016;
 /** Instalar la extensión de Claude. */
 const CLAUDE_GUIDE = 3015;
 /**
@@ -82,6 +84,13 @@ export const DEALS = 3;
 export const DEAL_ONE_IN = 25;
 export const DEAL_FROM = 60;
 export const DEAL_TO = 25;
+
+/** Una llamada de 10 minutos con Pau (25-12-2026). Cuántas hay para cada grupo. Sin enlace: Pau escribe al email de quien la gana (/members/ruleta). */
+export const CALL = 2003;
+export const CALLS: Record<Group, number> = { skool: 3, nuevo: 10 };
+export const CALL_ONE_IN: Record<Group, number> = { skool: 15, nuevo: 12 };
+/** Los premios gordos: cada persona, uno como mucho. */
+export const BIGS = [PASS, DEAL, CALL];
 
 /** gift: qué regalo es (0, el del 25; 6, el del 31). */
 export type Prize = { gift: number; bonus: boolean; story: Story | null };
