@@ -5,7 +5,7 @@ import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 import VideoPlayer from "@/components/courses/VideoPlayer";
 import { haptic, sounds } from "@/lib/core/fx";
 import { onForm } from "@/lib/core/on-form";
-import { BONUS, GIFTS, PASSES, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
+import { BONUS, dayOf, GIFTS, giftToday, PASSES, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
 import { openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
 import { climb, fly, sparks } from "./magic";
@@ -32,15 +32,18 @@ const h1 = "text-balance text-[30px] font-extrabold leading-[1.08] tracking-[-0.
 const lead = "text-[17px] leading-snug text-[#dbe5ff] sm:text-[20px]";
 const problem = "rounded-2xl bg-[#fdecec] px-4 py-3 text-[16px] font-semibold text-[#b91c1c]";
 
-type View = "who" | "form" | "tree" | "prize";
-const leftText = (n: number) => (n === 0 ? "Has abierto todos tus regalos" : n === 1 ? "Te queda 1 regalo" : `Te quedan ${n} regalos`);
+/** Una luz por regalo abierto. Con el del 31 se enciende todo, aunque falte algún día. */
+const lightsOf = (prizes: Prize[], test: boolean) => (!test && prizes.some((p) => p.gift === GIFTS - 1) ? GIFTS : prizes.length);
 
-export default function Arbol({ open, test, forget, past, school }: { open: boolean; test: boolean; forget: boolean; past: Past | null; school: string }) {
+type View = "who" | "form" | "tree" | "prize";
+
+/** today: qué regalo toca hoy (giftToday, lo dice el servidor). */
+export default function Arbol({ open, today, test, forget, past, school }: { open: boolean; today: number; test: boolean; forget: boolean; past: Past | null; school: string }) {
   const [group, setGroup] = useState<Group | null>(past?.group ?? null);
   const [view, setView] = useState<View>(past ? "tree" : "who");
   const [prizes, setPrizes] = useState<Prize[]>(past?.prizes ?? []);
   /** Las luces van detrás de los premios: se encienden al volver al árbol, para que se vea. */
-  const [lights, setLights] = useState(past?.prizes.length ?? 0);
+  const [lights, setLights] = useState(() => lightsOf(past?.prizes ?? [], test));
   const [shown, setShown] = useState<number | null>(null);
   /** El premio acaba de salir (y no es que lo esté mirando otra vez). */
   const [fresh, setFresh] = useState(false);
@@ -51,8 +54,11 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
   const [opening, setOpening] = useState<{ gift: number; from: DOMRect; prize: Prize | null } | null>(null);
   const check = useEmailCheck(email);
   const title = useRef<HTMLHeadingElement>(null);
-  const closed = !open && !test;
-  const left = GIFTS - prizes.length;
+  const over = !test && today >= GIFTS;
+  const closed = !test && (!open || today < 0 || (over && !past));
+  const target = lightsOf(prizes, test);
+  /** Por hoy ya está: ha abierto el suyo (en la prueba, todos). */
+  const rest = test ? prizes.length >= GIFTS : over || prizes.some((p) => p.gift === today);
   const prize = prizes.find((p) => p.gift === shown);
   /** Lo que se abre fuera: la guía o la invitación del pase. */
   const link = prize?.story?.guide || prize?.story?.pass;
@@ -68,12 +74,12 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
     title.current?.focus({ preventScroll: true });
   }, [view, shown]);
 
-  // Al volver al árbol, una luz sale del regalo y vuela a encender algo del salón. Con el último sube por el árbol, se enciende entero y hay fiesta
+  // Al volver al árbol, una luz sale del regalo y vuela a encender algo del salón. Con el del 31 sube por el árbol, se enciende entero y hay fiesta
   const party = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => party.current.forEach(clearTimeout), []);
   useEffect(() => {
-    if (view !== "tree" || lights === prizes.length) return;
-    const n = prizes.length;
+    if (view !== "tree" || lights === target) return;
+    const n = target;
     const t = setTimeout(() => {
       if (n < lights) return setLights(n);
       sounds.shimmer();
@@ -105,7 +111,15 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
       });
     }, 550);
     return () => clearTimeout(t);
-  }, [view, lights, prizes.length, shown]);
+  }, [view, lights, target, shown]);
+
+  // Quien se deja la página abierta y vuelve al día siguiente ve el regalo nuevo
+  useEffect(() => {
+    const day = giftToday();
+    const on = () => !document.hidden && !test && giftToday() !== day && location.reload();
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, [test]);
 
   // La primera pantalla se enciende sola, de abajo arriba
   const [awake, setAwake] = useState(false);
@@ -167,11 +181,12 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
       setShown(i);
       return setView("prize");
     }
-    if (closed) {
+    const no = closed ? (over ? "Los regalos se acabaron el 31 de diciembre." : "Todavía no se pueden abrir. ¡Vuelve muy pronto!") : test || i === today ? "" : i < today ? `El regalo del ${dayOf(i)} ya pasó: cada uno se abre solo en su día.` : i === today + 1 ? "Este se abre mañana. ¡Vuelve a por él!" : `Este se abre el día ${dayOf(i)}. ¡Vuelve a por él!`;
+    if (no) {
       sounds.wrong();
       setNudge(i);
       setTimeout(() => setNudge(null), 600);
-      return setError("Todavía no se pueden abrir. ¡Vuelve muy pronto!");
+      return setError(no);
     }
     const el = document.querySelector(`[data-gift="${i}"]`);
     if (!el) return;
@@ -203,9 +218,20 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
     wipe(prizes.length % 2 ? "ola" : "barras", () => setView("tree"), ["#cf5a2a", "#f7d150", "#2853b0"]);
   };
 
+  const last = today === GIFTS - 1;
+  const sign = over
+    ? ["Se acabaron los regalos", past ? "Toca uno para volver a verlo" : "¡Feliz Año Nuevo!"]
+    : closed
+      ? ["Abre muy pronto", "Un regalo cada día, hasta el 31"]
+      : test
+        ? rest ? ["¡Feliz Navidad!", "Toca uno para volver a verlo"] : ["Toca un regalo", "En la prueba se abren todos"]
+        : !rest
+          ? [`Hoy, el regalo del ${dayOf(today)}`, last ? "Es el último: enciende el árbol" : "Tócalo para abrirlo"]
+          : last ? ["¡Feliz Año Nuevo!", "Toca un regalo para volver a verlo"] : ["¡Hasta mañana!", `Mañana se abre el regalo del ${dayOf(today + 1)}`];
+
   return (
-    <div ref={root} onPointerMove={tilt} data-view={view} data-done={view === "tree" && left === 0} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
-      <Tree lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
+    <div ref={root} onPointerMove={tilt} data-view={view} data-one={!test && !closed} data-done={view === "tree" && rest} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
+      <Tree today={test ? null : closed ? -1 : today} lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
       {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} onDone={opened} />}
 
       {test && <p className="relative z-20 bg-[#f7d150] px-4 py-1.5 text-center text-[16px] font-bold text-[#14161f]">Prueba: no se guarda nada</p>}
@@ -226,7 +252,7 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
         {view === "who" && (
           <div className="tr-panel">
             <h1 ref={title} tabIndex={-1} className={h1}><Words text="¿Ya estás en la academia de Pau en Skool?" /></h1>
-            <p style={nth(4)} className={`tr-pop mt-2 ${lead}`}>Vas a abrir <b className="text-white">{GIFTS} regalos</b>.</p>
+            <p style={nth(4)} className={`tr-pop mt-2 ${lead}`}>Un regalo <b className="text-white">cada día</b>, hasta el 31.</p>
             <div className="mt-4 grid gap-3 sm:mt-7">
               <button type="button" onClick={() => pick("skool")} style={nth(6)} className="tr-pop tr-press tr-shine flex min-h-[88px] flex-col justify-center gap-0.5 rounded-[26px] bg-[#f7d150] px-6 py-3 text-left text-[#14161f] sm:min-h-[112px] sm:px-8">
                 <span className="text-[23px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[28px]">Sí, ya estoy dentro</span>
@@ -262,20 +288,20 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
           <div className="tr-bottom mt-auto flex flex-col items-center gap-2 pb-[max(.8rem,env(safe-area-inset-bottom))] text-center">
             <div style={nth(16)} className={`tr-pop ${error ? "sr-only" : "tr-sign"}`}>
               <h1 ref={title} tabIndex={-1} className="text-[21px] font-extrabold leading-tight tracking-[-0.02em] outline-none sm:text-[26px]">
-                {closed ? "Abre muy pronto" : left === 0 ? "¡Feliz Navidad!" : prizes.length ? "Elige otro regalo" : "Toca un regalo"}
+                {sign[0]}
               </h1>
-              <p role="status" className="text-[16px] font-semibold leading-snug text-[#4a5163] sm:text-[17px]">{closed ? "Tus regalos ya te esperan" : left === 0 ? "Toca uno para volver a verlo" : prizes.length ? leftText(left) : `Son ${GIFTS} y encienden el salón`}</p>
+              <p role="status" className="text-[16px] font-semibold leading-snug text-[#4a5163] sm:text-[17px]">{sign[1]}</p>
             </div>
             {error && <p key={`${error}${nudge}`} role="alert" className={`tr-pop max-w-[440px] ${problem}`}>{error}</p>}
-            {left === 0 && test && <button type="button" onClick={reset} className="tr-press min-h-12 rounded-full bg-[#f7d150] px-6 text-[17px] font-bold text-[#14161f]">Empezar la prueba otra vez</button>}
-            {left === 0 && !test && group === "nuevo" && <a href={`${school}/unete`} className={`${main} max-w-[400px]`}>Conocer la escuela de Pau</a>}
+            {rest && test && <button type="button" onClick={reset} className="tr-press min-h-12 rounded-full bg-[#f7d150] px-6 text-[17px] font-bold text-[#14161f]">Empezar la prueba otra vez</button>}
+            {rest && !test && !closed && group === "nuevo" && <a href={`${school}/por-dentro`} className={`${main} max-w-[400px]`}>Ver la escuela de Pau por dentro</a>}
           </div>
         )}
 
         {view === "prize" && prize && (
           <div className="mx-auto w-full max-w-[660px] pb-2 pt-5 sm:pt-8">
             <article className="tr-sheet">
-              <p style={nth(1)} className="tr-pop text-center text-[17px] font-bold text-[#a3271f]">{fresh ? "¡Te ha tocado!" : `Regalo ${prize.gift + 1}`}</p>
+              <p style={nth(1)} className="tr-pop text-center text-[17px] font-bold text-[#a3271f]">{fresh ? "¡Te ha tocado!" : `Regalo del ${dayOf(prize.gift)}`}</p>
               <h1 ref={title} tabIndex={-1} className={`mt-1 text-center ${h1}`}><Words text={prize.bonus ? `¡${BONUS}!` : (prize.story?.title ?? "Un cuento de Pau")} /></h1>
               <div aria-hidden style={nth(3)} className="tr-pop tr-rule">★</div>
               {prize.story?.video && (
@@ -317,7 +343,7 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
               {link && (
                 <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine mb-3`}>{prize.story?.guide ? "Abrir mi guía" : "Empezar mis 7 días"}</a>
               )}
-              <button type="button" onClick={back} className={link ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{!fresh ? "Volver al árbol" : left ? "Encender una luz" : "Encender el árbol"}</button>
+              <button type="button" onClick={back} className={link ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{!fresh ? "Volver al árbol" : target < GIFTS ? "Encender una luz" : "Encender el árbol"}</button>
             </div>
           </div>
         )}

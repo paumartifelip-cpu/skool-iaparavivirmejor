@@ -4,15 +4,17 @@
 
 import { useEffect, useRef } from "react";
 import { sounds } from "@/lib/core/fx";
-import { GIFTS, type Prize } from "@/lib/ruleta/prizes";
+import { dayOf, GIFTS, type Prize } from "@/lib/ruleta/prizes";
 import { sparks } from "./magic";
 import Snow from "./Snow";
 
 /** Dónde está cada lucecita en el dibujo del árbol (en % de ancho y alto): los destellos parpadean justo encima. */
 const LIGHTS = [[43.1,16.8],[57.1,17.3],[48.2,17.4],[53.3,19.1],[63.1,27.2],[50.6,28.2],[60.2,28.7],[36.5,29],[37.9,31.1],[55.4,31.1],[46.3,36.5],[32.7,38.2],[52.4,38.7],[67.8,38.9],[39.6,39.7],[34.5,40.9],[63.4,42.5],[47,42.9],[76.2,46.9],[25,50.1],[73.8,50.6],[68.9,50.7],[45,51],[28.3,53.7],[51.3,54.4],[34.3,55.6],[58.7,55.9],[76.3,59.8],[23.6,60.2],[73,61.3],[20.1,63],[79.2,64],[32.2,64],[61.1,65.7],[51,66.3],[23,66.4],[74.8,66.6],[36.3,68.4],[84.3,72.3],[15.5,72.4],[79.6,74.3],[29.5,75.4],[63.2,76.8],[36,77.3],[79.5,78.5],[19.8,78.6],[64.8,80],[71.4,81.1],[51.3,81.8],[41.8,82.4]]; // prettier-ignore
 
-/** Qué enciende cada regalo, por orden, en pantalla ancha y en móvil (allí no se ven la chimenea ni la lámpara). El quinto, el árbol. En arbol.css, --l1 a --l4. */
-export const LIGHTS_ORDER = { wide: ["hearth", "lamp", "window", "branches"], tall: ["branches", "stars", "window", "curtain"] };
+/** Qué enciende cada regalo, por orden, en pantalla ancha y en móvil (allí no se ven la chimenea ni la lámpara). El séptimo, el árbol. En arbol.css, --l1 a --l6. */
+export const LIGHTS_ORDER = { wide: ["hearth", "lamp", "window", "branches", "stars", "string"], tall: ["branches", "stars", "window", "star", "curtain", "string"] };
+/** Bombillas de la guirnalda de arriba, en dos ondas: x en % del ancho; y, en % de su alto. */
+const STRING = Array.from({ length: 14 }, (_, i) => { const x = 3.5 + i * 7.15, t = (x % 50) / 50; return [x, 4 * t * (1 - t) * 100]; });
 /** Luces que bajan por las cortinas (móvil), en % del dibujo del salón. */
 const BULBS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((i) => [18.5, 22.5, 26.5, 73.5, 77.5, 81.5].map((x, k) => [x + Math.sin(i * 1.9 + k) * 0.9, 20 + i * 4.7 + (k % 3) * 1.6]));
 
@@ -26,14 +28,15 @@ function Room({ night }: { night?: boolean }) {
   );
 }
 
-/** Orden de caída (primero los dos de detrás) y cuándo toca el suelo cada uno, en ms. Igual que en arbol.css. */
-const FALL = [3, 4, 0, 2, 1];
+/** Orden de caída (primero los tres de detrás) y cuándo toca el suelo cada uno, en ms. Igual que en arbol.css. */
+const FALL = [0, 2, 1, 3, 6, 4, 5];
 const LAND = (turn: number) => 700 + turn * 240 + 500;
 
-export const giftName = (i: number) => `Regalo ${i + 1}`;
+export const giftName = (i: number) => `Regalo del ${dayOf(i)}`;
 
-/** Una caja: la caja, el papel de seda de dentro y la tapa van por separado para que la tapa pueda saltar. */
-export function Box({ n }: { n: number }) {
+/** Una caja (hay cinco dibujos: el sexto y el séptimo repiten): la caja, el papel de seda de dentro y la tapa van por separado para que la tapa pueda saltar. */
+export function Box({ n: gift }: { n: number }) {
+  const n = gift % 5;
   return (
     <span className="tr-box">
       <span className="tr-inside" />
@@ -45,10 +48,11 @@ export function Box({ n }: { n: number }) {
 }
 
 /**
- * El salón a oscuras con el árbol apagado. Cada regalo abierto enciende una cosa (LIGHTS_ORDER) y el quinto, el árbol entero.
+ * El salón a oscuras con el árbol apagado. Cada regalo abierto enciende una cosa (LIGHTS_ORDER) y el séptimo, el árbol entero.
+ * today: el regalo que se abre hoy (null: todos, en la prueba); los demás salen apagados.
  * Los regalos caen la primera vez que se llega al árbol, uno detrás de otro.
  */
-export default function Tree({ lights, prizes, gifts, busy, nudge, onGift }: { lights: number; prizes: Prize[]; gifts: boolean; busy: number | null; nudge: number | null; onGift: (i: number) => void }) {
+export default function Tree({ today, lights, prizes, gifts, busy, nudge, onGift }: { today: number | null; lights: number; prizes: Prize[]; gifts: boolean; busy: number | null; nudge: number | null; onGift: (i: number) => void }) {
   const lit = lights >= GIFTS ? 1 : 0;
   const row = useRef<HTMLDivElement>(null);
   // Cada caída: golpe suave y un soplo de nieve
@@ -70,7 +74,7 @@ export default function Tree({ lights, prizes, gifts, busy, nudge, onGift }: { l
   }, [gifts]);
 
   return (
-    <div className="tr-scene" data-lights={lights} style={Object.fromEntries([1, 2, 3, 4, 5].map((k) => [`--l${k}`, lights >= k ? 1 : 0])) as React.CSSProperties}>
+    <div className="tr-scene" data-lights={lights} style={Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((k) => [`--l${k}`, lights >= k ? 1 : 0])) as React.CSSProperties}>
       <div className="tr-camera">
         <div aria-hidden className="tr-room">
           <Room night />
@@ -89,11 +93,19 @@ export default function Tree({ lights, prizes, gifts, busy, nudge, onGift }: { l
           <b data-light="window" style={{ left: "50%", top: "30%" }} />
           <b data-light="curtain" className="tr-tall" style={{ left: "24%", top: "45%" }} />
         </div>
-        <div aria-hidden className="tr-stars tr-tall">
+        <div aria-hidden className="tr-string">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0Q25 200 50 0Q75 200 100 0" /></svg>
+          {STRING.map(([x, y], i) => (
+            <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i % 4) * -0.6}s` }} />
+          ))}
+          <b data-light="string" style={{ left: "75%", top: "100%" }} />
+        </div>
+        <div aria-hidden className="tr-stars">
           {[0, 1, 2].map((i) => (
             <span key={i}><img src="/arbol/estrella-noche.webp" alt="" /><img src="/arbol/estrella.webp" alt="" /></span>
           ))}
-          <b data-light="stars" style={{ left: "84%", top: "33svh" }} />
+          <b data-light="stars" className="tr-at1" />
+          <b data-light="star" className="tr-at2" />
         </div>
         <div aria-hidden className="tr-tree" style={{ "--lit": lit } as React.CSSProperties} data-full={lit >= 1} data-shake={gifts}>
           <span className="tr-halo" />
@@ -117,12 +129,12 @@ export default function Tree({ lights, prizes, gifts, busy, nudge, onGift }: { l
           <div ref={row} className="tr-gifts">
             {Array.from({ length: GIFTS }, (_, i) => {
               const p = prizes.find((x) => x.gift === i);
-              const what = p ? `${giftName(i)}, abierto: ${p.bonus ? "20 dólares" : (p.story?.title ?? "un cuento")}` : `Abrir el ${giftName(i).toLowerCase()}`;
+              const what = p ? `${giftName(i)}, abierto: ${p.bonus ? "20 dólares" : (p.story?.title ?? "un cuento")}` : `${giftName(i)}: ${today === null || i === today ? "ábrelo" : i < today && today >= 0 ? "ya pasó" : "todavía no se abre"}`;
               return (
-                <button key={i} type="button" data-gift={i} data-open={!!p} data-busy={busy === i} data-nudge={nudge === i} disabled={busy !== null} aria-label={what} onClick={() => onGift(i)} className={`tr-gift tr-g${i}`}>
+                <button key={i} type="button" data-gift={i} data-open={!!p} data-day={p || today === null || i === today ? "hoy" : i < today ? "paso" : "falta"} data-busy={busy === i} data-nudge={nudge === i} disabled={busy !== null} aria-label={what} onClick={() => onGift(i)} className={`tr-gift tr-g${i}`}>
                   <span className="tr-shadow" />
                   <Box n={i} />
-                  {p && <span aria-hidden className="tr-done">✓</span>}
+                  <span aria-hidden className="tr-day">{p ? "✓" : dayOf(i)}</span>
                 </button>
               );
             })}

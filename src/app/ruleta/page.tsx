@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
-import { OPEN } from "@/lib/ruleta/prizes";
+import { giftToday, OPEN } from "@/lib/ruleta/prizes";
 import { DEVICE_COOKIE, pastOf, TEST_COOKIE } from "@/lib/ruleta/spin";
 import Arbol from "./Arbol";
 
@@ -9,7 +9,7 @@ export const viewport: Viewport = { themeColor: "#0b1430", width: "device-width"
 
 export const metadata: Metadata = {
   title: "Los regalos de Pau",
-  description: "Cinco regalos te esperan debajo del árbol. ¡Ábrelos!",
+  description: "Un regalo cada día debajo del árbol, del 25 al 31 de diciembre.",
   // Hasta que abra, que no salga en Google
   robots: { index: OPEN, follow: OPEN },
 };
@@ -19,5 +19,5 @@ export default async function RuletaPage({ searchParams }: { searchParams: Promi
   const [{ prueba }, jar] = await Promise.all([searchParams, cookies()]);
   const test = prueba ? prueba === "1" : !OPEN && jar.get(TEST_COOKIE)?.value === "1";
   const past = test ? null : await pastOf(jar.get(DEVICE_COOKIE)?.value).catch(() => null);
-  return <Arbol open={OPEN} test={test} forget={prueba === "0"} past={past} school={OFFICIAL_URL} />;
+  return <Arbol open={OPEN} today={giftToday()} test={test} forget={prueba === "0"} past={past} school={OFFICIAL_URL} />;
 }

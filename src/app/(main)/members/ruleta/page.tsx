@@ -2,18 +2,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
-import { BONUS, GUIDE, OPEN, PASS, PASSES, VIDEOS } from "@/lib/ruleta/prizes";
+import { BONUS, dayOf, GUIDE, OPEN, PASS, PASSES, VIDEOS } from "@/lib/ruleta/prizes";
 
 export const metadata = { title: "Árbol de regalos" };
 
-type Row = { id: string; grupo: string; name: string; email: string; bono: number; cuento: number | null; at: string; title: string | null };
+type Row = { id: string; grupo: string; name: string; email: string; slot: number; bono: number; cuento: number | null; at: string; title: string | null };
 
 /** Solo Pau: quién ha abierto regalos en ruleta.paumartifelip.com y qué le ha tocado. Los bonos, arriba. */
 export default async function RuletaListPage() {
   const user = await requireUser();
   if (user.role !== "admin") notFound();
   const [rows, count] = await Promise.all([
-    db.prepare(`SELECT g.id, g.grupo, g.name, g.email, g.bono, g.cuento, g.at, c.title FROM ruleta_giros g LEFT JOIN ruleta_cuentos c ON c.num = g.cuento ORDER BY g.bono DESC, (g.cuento = ${PASS}) DESC, g.at DESC LIMIT 500`).all() as Promise<Row[]>,
+    db.prepare(`SELECT g.id, g.grupo, g.name, g.email, g.slot, g.bono, g.cuento, g.at, c.title FROM ruleta_giros g LEFT JOIN ruleta_cuentos c ON c.num = g.cuento ORDER BY g.bono DESC, (g.cuento = ${PASS}) DESC, g.at DESC LIMIT 1000`).all() as Promise<Row[]>,
     db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(bono), 0) AS b, COALESCE(SUM(CASE WHEN grupo = 'skool' THEN 1 ELSE 0 END), 0) AS s, COALESCE(SUM(CASE WHEN cuento = ? THEN 1 ELSE 0 END), 0) AS p FROM ruleta_giros").get(PASS) as Promise<{ n: number; b: number; s: number; p: number }>,
   ]);
   return (
@@ -31,7 +31,7 @@ export default async function RuletaListPage() {
         <ul className="divide-y divide-black/[.07] overflow-hidden rounded-[24px] bg-white">
           {rows.map((r) => (
             <li key={r.id} className="px-5 py-4 text-[16px] [overflow-wrap:anywhere]">
-              <b className="text-[17px]">{r.name}</b> · {r.grupo === "skool" ? "Skool" : "Nuevo"} · {r.at.slice(8, 10)}/{r.at.slice(5, 7)}
+              <b className="text-[17px]">{r.name}</b> · {r.grupo === "skool" ? "Skool" : "Nuevo"} · regalo del {dayOf(r.slot)}
               <span className="block text-mute">{r.email}</span>
               <span className={r.bono || r.cuento === PASS ? "font-bold" : ""}>{r.bono ? `★ Bono de ${BONUS}` : r.cuento === PASS ? "★ Pase: 7 días gratis" : (r.cuento ?? 0) >= GUIDE ? `Guía: ${r.title ?? "—"}` : (r.cuento ?? 0) > 1000 ? `Vídeo: ${VIDEOS.find((v) => v.num === r.cuento)?.title ?? "—"}` : `Cuento: ${r.title ?? "—"}`}</span>
             </li>

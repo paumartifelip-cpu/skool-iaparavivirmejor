@@ -1,5 +1,7 @@
+import { schoolDay } from "@/lib/core/today";
+
 /**
- * ruleta.paumartifelip.com (Pau, 24-12-2026): un árbol de Navidad con cinco regalos debajo (antes era una ruleta; la dirección
+ * ruleta.paumartifelip.com (Pau, 25-12-2026): un árbol de Navidad con siete regalos debajo, uno para cada día del 25 al 31 (antes era una ruleta; la dirección
  * y las tablas conservan el nombre). Cada regalo lleva un cuento de Colorín Colorado o un vídeo o una guía de Pau; a los de Skool les puede salir el bono.
  * Los textos de los cuentos están en la base de datos (tabla ruleta_cuentos, scripts/ruleta-cuentos.mjs), nunca aquí:
  * el repositorio es público.
@@ -13,16 +15,24 @@ export const BONUS = "20 $";
 /** De cada cuántos regalos sale uno con el bono (0 = nunca). Como mucho uno por persona. */
 export const BONUS_ONE_IN: Record<Group, number> = { skool: 8, nuevo: 0 };
 
-/** Regalos por persona (Pau, 24-12-2026: cinco). */
-export const GIFTS = 5;
+/**
+ * Un regalo por día, del 25 al 31 de diciembre (Pau, 25-12-2026: «así logramos que la gente entre una vez cada día»).
+ * Cada uno se abre solo en su día, en hora de España; el que no se abre, se pierde. En la prueba se abren todos.
+ */
+const FIRST_DAY = "2026-12-25";
+export const GIFTS = 7;
+/** Qué regalo toca hoy: 0 es el del 25, 6 el del 31. Menos de 0, aún no ha empezado; GIFTS o más, ya se acabó. */
+export const giftToday = () => Math.round((Date.parse(schoolDay()) - Date.parse(FIRST_DAY)) / 864e5);
+/** El número del día de cada regalo: 25, 26… */
+export const dayOf = (gift: number) => Number(FIRST_DAY.slice(8)) + gift;
 
 /** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), el pase si lleva «pass» (la dirección para usarlo; vacía en la prueba), o una guía si lleva «guide» (el enlace al PDF). */
 export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; guide?: string };
 /**
- * De los cinco regalos, cuántos son guías y cuántos vídeos; el resto, cuentos. Una guía como mínimo para todos y sobre todo para los de
- * Skool (Pau, 25-12-2026). Si sale el pase o los 20 $, el hueco lo pierden los cuentos o los vídeos, nunca las guías.
+ * De los siete regalos, cuántos son guías y cuántos vídeos; el resto, cuentos. Una guía como mínimo para todos y sobre todo para los de
+ * Skool (Pau, 25-12-2026): por eso el primero que abre cada persona es siempre una guía, aunque solo venga un día.
  */
-export const MIX: Record<Group, { guides: number; videos: number }> = { skool: { guides: 3, videos: 1 }, nuevo: { guides: 1, videos: 2 } };
+export const MIX: Record<Group, { guides: number; videos: number }> = { skool: { guides: 4, videos: 2 }, nuevo: { guides: 2, videos: 2 } };
 /** Las guías están en la base de datos desde este número (scripts/ruleta-guias.mjs): sus enlaces no van aquí, el repositorio es público. */
 export const GUIDE = 3001;
 /** Vídeos públicos de su canal. Se guardan con su número: los nuevos, siempre al final. */
@@ -50,6 +60,6 @@ export const PASSES = 5;
 /** De cada cuántos regalos sale un pase, mientras queden. */
 export const PASS_ONE_IN = 20;
 
-/** gift: qué caja del árbol es (0 a 4). */
+/** gift: qué regalo es (0, el del 25; 6, el del 31). */
 export type Prize = { gift: number; bonus: boolean; story: Story | null };
 export type Past = { group: Group; first: string; prizes: Prize[] };
