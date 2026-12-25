@@ -1,4 +1,4 @@
-import { BETA, CALL, DEAL, DEAL_FROM, DEAL_TO, usd, PASS } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL, DEAL_FROM, DEAL_TO, euros, PASS } from "@/lib/ruleta/prizes";
 
 const nth = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
@@ -17,9 +17,9 @@ export default function Ticket({ still, kind }: { still?: boolean; kind: number 
         </span>
         <span className="tk-big" data-word={beta}>
           <b>{deal ? DEAL_TO : call ? 10 : beta ? "BETA" : 7}</b>
-          {deal ? <span>dólares<br />al mes</span> : call ? <span>minutos<br />con Pau</span> : beta ? <span>tester</span> : <span>días en la<br />escuela</span>}
+          {deal ? <span>euros<br />al mes</span> : call ? <span>minutos<br />con Pau</span> : beta ? <span>tester</span> : <span>días en la<br />escuela</span>}
         </span>
-        {deal ? <span className="tk-was">Antes <s>{usd(DEAL_FROM)}</s></span> : call ? <span className="tk-was">Una llamada a solas</span> : beta ? <span className="tk-was">La nueva escuela</span> : <span className="tk-days">
+        {deal ? <span className="tk-was">Antes <s>{euros(DEAL_FROM)}</s></span> : call ? <span className="tk-was">Una llamada a solas</span> : beta ? <span className="tk-was">La nueva escuela</span> : <span className="tk-days">
           {[1, 2, 3, 4, 5, 6, 7].map((d) => (
             <i key={d} style={nth(d - 1)}>{d}</i>
           ))}

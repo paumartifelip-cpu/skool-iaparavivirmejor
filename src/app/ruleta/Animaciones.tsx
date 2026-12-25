@@ -1,71 +1,92 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { sounds } from "@/lib/core/fx";
-import { BETA, BONUS, CALL, DEAL, DEAL_TO, DEAL_UNTIL, GUIDE, usd, PASS, VIDEOS, type Prize, type Story } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL, DEAL_TO, DEAL_UNTIL, euros, PASS, VIDEOS, type Story } from "@/lib/ruleta/prizes";
+import { wipe } from "./motion";
 import Opening from "./Opening";
-import Pasos from "./Pasos";
+import Premio from "./Premio";
 import "./arbol.css";
 
-const sample = (num: number, title: string, more: Partial<Story> = {}): Story => ({ num, title, ref: "", body: "", ...more });
-/** [nombre, lo que dura, premio] */
-const LIST: [string, string, Omit<Prize, "gift">][] = [
-  ["Una llamada de 10 minutos con Pau", "30 segundos", { bonus: false, story: sample(CALL, "", { pass: "" }) }],
-  [`La escuela por ${usd(DEAL_TO)} al mes`, "30 segundos", { bonus: false, story: sample(DEAL, "", { pass: "" }) }],
-  ["7 días gratis en la escuela", "30 segundos", { bonus: false, story: sample(PASS, "", { pass: "" }) }],
-  ["Beta tester de la nueva escuela", "30 segundos", { bonus: false, story: sample(BETA, "", { pass: "" }) }],
-  [BONUS, "6 segundos", { bonus: true, story: null }],
-  ["Una guía", "6 segundos", { bonus: false, story: sample(GUIDE, "Haz crecer tu canal de YouTube", { guide: "#" }) }],
-  ["Un vídeo", "6 segundos", { bonus: false, story: VIDEOS[0] }],
-  ["Un cuento", "6 segundos", { bonus: false, story: sample(1, "Los dos panaderos") }],
-];
+const big = (num: number, title: string, more: Partial<Story> = {}): Story => ({ num, title, ref: "", body: "", pass: "", ...more });
 
-/** Para Pau: todas las animaciones de los regalos, de una en una (ruleta.paumartifelip.com/?animaciones=1). No abre ni guarda nada, y no lleva enlaces. */
-export default function Animaciones({ school }: { school: string }) {
+/**
+ * Para Pau (ruleta.paumartifelip.com/?animaciones=1): todos los premios de uno en uno, con su animación y lo que sale después, igual que lo verá la gente.
+ * No guarda nada ni lleva códigos. tale y guide: un cuento y una guía de muestra, de la base de datos.
+ */
+export default function Animaciones({ school, tale, guide }: { school: string; tale: Story | null; guide: Story | null }) {
   const [play, setPlay] = useState<{ i: number; from: DOMRect } | null>(null);
+  const [after, setAfter] = useState<number | null>(null);
   const [seen, setSeen] = useState<number[]>([]);
+  const title = useRef<HTMLHeadingElement>(null);
+  const list: [string, string, Story | null][] = [
+    ["Una llamada de 10 minutos con Pau", "30 segundos", big(CALL, "Una llamada de 10 minutos con Pau")],
+    [`La escuela por ${euros(DEAL_TO)} al mes`, "30 segundos", big(DEAL, `La escuela por ${euros(DEAL_TO)} al mes`, { until: DEAL_UNTIL })],
+    ["7 días gratis en la escuela", "30 segundos", big(PASS, "7 días gratis en la escuela")],
+    ["Beta tester de la nueva escuela", "30 segundos", big(BETA, "Beta tester de la nueva escuela")],
+    ["Una guía", "6 segundos", guide],
+    ["Un vídeo", "6 segundos", VIDEOS[0]],
+    ["Un cuento", "6 segundos", tale],
+  ];
+  const show = (i: number | null) => {
+    setAfter(i);
+    scrollTo(0, 0);
+  };
   return (
-    <div className="tr-root min-h-svh bg-[#0b1430] px-5 py-8 text-white">
-      <main className="mx-auto max-w-[620px]">
-        <h1 className="text-[32px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[44px]">Todas las animaciones</h1>
-        <p className="mt-2 text-[17px] leading-snug text-[#dbe5ff]">Toca una para verla, con sonido. Aquí no se gana ni se guarda nada.</p>
-        <ul className="mt-6 grid gap-3">
-          {LIST.map(([name, time], i) => (
-            <li key={name}>
-              <button
-                type="button"
-                disabled={!!play}
-                onClick={(e) => {
-                  sounds.select();
-                  setPlay({ i, from: e.currentTarget.getBoundingClientRect() });
-                }}
-                className={`tr-press flex min-h-[76px] w-full items-center gap-4 rounded-[24px] px-5 py-3 text-left text-[#14161f] ${i < 4 ? "bg-[#f7d150]" : "bg-white"}`}
-              >
-                <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#14161f] text-[18px] text-white">▶</span>
-                <span>
-                  <b className="block text-[19px] font-extrabold leading-tight">{name}</b>
-                  <span className="text-[16px]">{time}{seen.includes(i) && " · Vista ✓"}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <h2 className="mt-10 text-[24px] font-extrabold leading-tight tracking-[-0.02em]">Lo que sale después del descuento</h2>
-        <div className="tr-sheet mt-3" suppressHydrationWarning>
-          <Pasos code="" until={DEAL_UNTIL} test school={school} />
-        </div>
-        <a href="?prueba=1" className="mt-6 inline-flex min-h-12 items-center text-[17px] font-bold underline">Ver el árbol en modo prueba</a>
-      </main>
+    <div className="tr-root min-h-svh bg-[#0b1430] px-5 pb-2 text-white">
+      {after !== null ? (
+        <Premio
+          key={after}
+          prize={{ gift: after, story: list[after][2] }}
+          top="¡Te ha tocado!"
+          title={title}
+          test
+          school={school}
+          onBack={() => (sounds.select(), wipe("ola", () => show(null), ["#cf5a2a", "#f7d150", "#2853b0"]))}
+          backText="Volver a la lista"
+        />
+      ) : (
+        <main className="mx-auto max-w-[620px] py-8">
+          <h1 className="text-[32px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[44px]">Todos los premios</h1>
+          <p className="mt-2 text-[17px] leading-snug text-[#dbe5ff]">Toca uno: ves su animación, con sonido, y después lo que le sale a la persona. Aquí no se gana ni se guarda nada.</p>
+          <ul className="mt-6 grid gap-3">
+            {list.map(([name, time, story], i) => story && (
+              <li key={name} className={`overflow-hidden rounded-[24px] text-[#14161f] ${i < 4 ? "bg-[#f7d150]" : "bg-white"}`}>
+                <button
+                  type="button"
+                  disabled={!!play}
+                  onClick={(e) => {
+                    sounds.select();
+                    setPlay({ i, from: e.currentTarget.getBoundingClientRect() });
+                  }}
+                  className="tr-press flex min-h-[76px] w-full items-center gap-4 px-5 py-3 text-left"
+                >
+                  <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#14161f] text-[18px] text-white">▶</span>
+                  <span>
+                    <b className="block text-[19px] font-extrabold leading-tight">{name}</b>
+                    <span className="text-[16px]">{time}{seen.includes(i) && " · Vista ✓"}</span>
+                  </span>
+                </button>
+                <button type="button" disabled={!!play} aria-label={`${name}: ver solo lo que sale después`} onClick={() => (sounds.select(), show(i))} className="min-h-12 w-full border-t-2 border-[#14161f]/15 px-5 text-left text-[16px] font-bold underline underline-offset-4">
+                  Ver solo lo que sale después
+                </button>
+              </li>
+            ))}
+          </ul>
+          <a href="?prueba=1" className="mt-6 inline-flex min-h-12 items-center text-[17px] font-bold underline">Ver el árbol en modo prueba</a>
+        </main>
+      )}
       {play && (
         <Opening
           key={play.i}
           gift={play.i}
           from={new DOMRect(play.from.left + play.from.width / 2 - 40, play.from.top, 80, 80)}
-          prize={{ gift: play.i, ...LIST[play.i][2] }}
+          prize={{ gift: play.i, story: list[play.i][2] }}
           quick={false}
           first="Pau"
           onDone={() => {
             setSeen((s) => [...s, play.i]);
+            show(play.i);
             setTimeout(() => setPlay(null), 600);
           }}
         />

@@ -2,16 +2,16 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { sounds } from "@/lib/core/fx";
-import { DEAL_FROM, DEAL_LAST, DEAL_TO, usd } from "@/lib/ruleta/prizes";
+import { DEAL_FROM, DEAL_LAST, DEAL_TO, euros } from "@/lib/ruleta/prizes";
 
 const DEMO = "TU-CÓDIGO";
 /** Texto, captura de la escuela (public/arbol) y dónde hay que tocar, en % de la captura: izquierda, arriba, ancho, alto. Sin captura: la pantalla de Stripe, dibujada. */
 const STEPS: { title: string; text: string; img?: string; at?: number[] }[] = [
   { title: "Entra en la escuela", text: "Ve a escuela.paumartifelip.com y toca «Quiero hacerme alumno».", img: "paso1", at: [5.1, 71.4, 89.7, 13.1] },
-  { title: `Elige el de ${usd(DEAL_FROM)} al mes`, text: "Es el primero. Puedes cancelar siempre que quieras.", img: "paso2", at: [5.1, 28, 89.7, 7.5] },
+  { title: "Elige el de pagar al mes", text: "Es el primero. Puedes cancelar siempre que quieras.", img: "paso2", at: [5.1, 28, 89.7, 7.5] },
   { title: "Pon tus datos y toca «Pagar»", text: "Todavía no se cobra nada: se abre la página de pago.", img: "paso3", at: [5.1, 82.6, 89.7, 7.4] },
-  { title: "Pon tu código", text: `Donde dice «Añadir código promocional». El precio baja solo, de ${usd(DEAL_FROM)} a ${usd(DEAL_TO)}.` },
-  { title: "Paga y ya estás dentro", text: `Pagas ${usd(DEAL_TO)} al mes, para siempre. Entras al momento.` },
+  { title: "Pon tu código", text: `Donde dice «Añadir código promocional». El precio baja solo, de ${euros(DEAL_FROM)} a ${euros(DEAL_TO)}.` },
+  { title: "Paga y ya estás dentro", text: `Pagas ${euros(DEAL_TO)} al mes, para siempre. Entras al momento.` },
 ];
 const SECONDS = 6;
 
@@ -76,7 +76,7 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
   return (
     <div className="pa">
       <p className="pa-forever">
-        <s>{usd(DEAL_FROM)}</s> <b>{usd(DEAL_TO)} al mes</b> <strong>para siempre</strong>
+        <s>{euros(DEAL_FROM)}</s> <b>{euros(DEAL_TO)} al mes</b> <strong>para siempre</strong>
       </p>
       <p className="mt-5 text-center text-[19px] font-extrabold">Tu regalo de Reyes</p>
       <p className="mt-1 text-center text-[17px]">Actívalo antes de que acabe el <b>{DEAL_LAST}</b></p>
@@ -104,17 +104,17 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
             ) : step === 3 ? (
               <div className="pa-stripe">
                 <small>IA para Vivir Mejor</small>
-                <p className="pa-price"><s>{usd(DEAL_FROM)}</s><b>{usd(DEAL_TO)}</b><span>al mes</span></p>
+                <p className="pa-price"><s>{euros(DEAL_FROM)}</s><b>{euros(DEAL_TO)}</b><span>al mes</span></p>
                 <div className="pa-field"><span>{shown}</span></div>
                 <p className="pa-ok">✓ Descuento aplicado</p>
                 <hr />
-                <p className="pa-row"><span>Total</span><b>{usd(DEAL_TO)}</b></p>
+                <p className="pa-row"><span>Total</span><b>{euros(DEAL_TO)}</b></p>
               </div>
             ) : (
               <div className="pa-stripe pa-done">
                 <b>✓</b>
                 <strong>¡Ya eres alumno!</strong>
-                <span>{usd(DEAL_TO)} al mes, para siempre</span>
+                <span>{euros(DEAL_TO)} al mes, para siempre</span>
                 <span>Cancelas cuando quieras</span>
               </div>
             )}

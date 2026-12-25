@@ -4,18 +4,18 @@ import { randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { clientIp } from "@/lib/auth/client-ip";
 import { db, newId, tx } from "@/lib/core/db";
-import { BONUS_ONE_IN, dayOf, GIFTS, giftToday, OPEN, type Group, type Prize } from "./prizes";
+import { dayOf, GIFTS, giftToday, MIX, OPEN, type Group, type Prize } from "./prizes";
 import { DEVICE_COOKIE, draw, spinsOf, type Spin } from "./spin";
 
 /** Regalos por conexión cada hora: caben muchas personas en el mismo wifi, pero no un robot. */
 const PER_IP_HOUR = 200;
 
-export type OpenInput = { group: Group; gift: number; name: string; email: string; test: boolean; seen: number[]; bonus: boolean };
+export type OpenInput = { group: Group; gift: number; name: string; email: string; test: boolean; seen: number[] };
 
 /** Abre un regalo. Abierta a cualquiera (sin sesión): el premio lo decide siempre el servidor. */
 export async function openGift(input: OpenInput): Promise<Prize | { error: string }> {
   const { group, gift, test } = input ?? {};
-  if (typeof group !== "string" || !Object.hasOwn(BONUS_ONE_IN, group)) return { error: "Elige primero si estás en Skool." };
+  if (typeof group !== "string" || !Object.hasOwn(MIX, group)) return { error: "Elige primero si estás en Skool." };
   if (!Number.isInteger(gift) || gift < 0 || gift >= GIFTS) return { error: "Elige uno de los regalos." };
   // Sin casilla trampa: Chrome la rellenaba solo y echaba a personas de verdad (24-12-2026). De los robots se ocupa el tope por conexión
 
@@ -27,8 +27,8 @@ export async function openGift(input: OpenInput): Promise<Prize | { error: strin
   if (test === true) {
     // De prueba: no se guarda nada; lo que ya ha salido lo cuenta la propia página
     const nums = Array.isArray(input.seen) ? input.seen.filter((x) => typeof x === "number").slice(0, GIFTS) : [];
-    const { bonus, story } = await draw(group, gift, { bonus: input.bonus === true, nums }, true);
-    return { gift, bonus, story };
+    const { story } = await draw(group, gift, { nums }, true);
+    return { gift, story };
   }
   if (!OPEN) return { error: "Abre muy pronto." };
 
@@ -54,9 +54,9 @@ export async function openGift(input: OpenInput): Promise<Prize | { error: strin
       const had = await spinsOf(device, email);
       if (had.length && had[0].grupo !== group) return { error: "Ya abriste tus regalos en el otro árbol. Solo se puede en uno." };
       if (had.some((g) => g.slot === gift)) return { error: gift === GIFTS - 1 ? "Ya has abierto el último regalo." : "Ya has abierto el regalo de hoy. Mañana tienes otro." };
-      const { num, bonus, story } = await draw(group, gift, { bonus: had.some((g) => g.bono), nums: had.flatMap((g) => (g.cuento === null ? [] : [g.cuento])), email }, false);
-      await db.prepare("INSERT INTO ruleta_giros (id, grupo, name, email, device, slot, bono, cuento) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(newId(), group, name, email, device, gift, bonus ? 1 : 0, num);
-      return { gift, bonus, story };
+      const { num, story } = await draw(group, gift, { nums: had.flatMap((g) => (g.cuento === null ? [] : [g.cuento])), email }, false);
+      await db.prepare("INSERT INTO ruleta_giros (id, grupo, name, email, device, slot, cuento) VALUES (?, ?, ?, ?, ?, ?, ?)").run(newId(), group, name, email, device, gift, num);
+      return { gift, story };
     },
     `u:ruleta:${email}`,
   );

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { haptic, sounds } from "@/lib/core/fx";
-import { BONUS, type Prize } from "@/lib/ruleta/prizes";
+import { type Prize } from "@/lib/ruleta/prizes";
 import { confetti } from "./confetti";
 import Gala from "./Gala";
 import Guide from "./Guide";
@@ -13,7 +13,7 @@ import { Box } from "./Tree";
 /**
  * Se abre un regalo a pantalla completa: el color de la caja llena la pantalla, el regalo vuela al centro y da tres saltos (3, 2, 1)
  * mientras las formas de detrás se transforman (motion.ts) y el servidor decide. Estalla: sale el libro, pasa las páginas y la
- * cámara entra en la buena; o sale una guía con las hojas en abanico, un vídeo con su botón de play, la moneda de 20 $ o, con un premio gordo, la gala de medio minuto (Gala.tsx). Un toque se salta lo que queda. Desde el segundo regalo, los saltos duran menos.
+ * cámara entra en la buena; o sale una guía con las hojas en abanico, un vídeo con su botón de play o, con un premio gordo, la gala de medio minuto (Gala.tsx). Un toque se salta lo que queda. Desde el segundo regalo, los saltos duran menos.
  */
 export default function Opening({ gift, from, prize, quick, first, onDone }: { first: string; gift: number; from: DOMRect; prize: Prize | null; quick: boolean; onDone: () => void }) {
   const [stage, setStage] = useState<"fly" | "shake" | "open" | "out">("fly");
@@ -96,7 +96,6 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
     return () => [...hits, t].forEach(clearTimeout);
   }, [stage, beat]);
 
-  const bonus = prize?.bonus;
   const video = prize?.story?.video;
   const guide = prize?.story?.guide;
   const pass = prize?.story?.pass !== undefined;
@@ -111,16 +110,15 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
         setStage("open");
         haptic([30, 40, 80]);
         sounds.impact();
-        if (bonus) sounds.legendary();
-        else if (!pass) sounds.fanfare();
+        if (!pass) sounds.fanfare();
         show.current?.burst();
-        confetti(at, bonus ? 170 : 90);
+        confetti(at, 90);
       }, 0),
       // Un premio gordo: se apaga todo y empieza la gala. Con «reducir movimiento», el vale quieto y ya
-      pass && !matchMedia("(prefers-reduced-motion: reduce)").matches ? setTimeout(() => setGala(true), 450) : setTimeout(() => end.current(), bonus || video || guide || pass ? 2900 : 3150),
+      pass && !matchMedia("(prefers-reduced-motion: reduce)").matches ? setTimeout(() => setGala(true), 450) : setTimeout(() => end.current(), video || guide || pass ? 2900 : 3150),
     ];
     return () => ts.forEach(clearTimeout);
-  }, [go, bonus, video, guide, pass]);
+  }, [go, video, guide, pass]);
 
   return (
     <div className="op" data-stage={stage} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && !pass && finish()}>
@@ -130,9 +128,7 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
         <div className="op-ground" />
         {stage === "open" || stage === "out" ? (
           <div className="op-prize">
-            {bonus ? (
-              <div className="op-coin">{BONUS}</div>
-            ) : pass ? (
+            {pass ? (
               <Ticket still kind={kind} />
             ) : guide ? (
               <Guide title={prize?.story?.title ?? ""} />

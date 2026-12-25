@@ -1,35 +1,22 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
-import VideoPlayer from "@/components/courses/VideoPlayer";
 import { haptic, sounds } from "@/lib/core/fx";
 import { onForm } from "@/lib/core/on-form";
-import { BETA, BONUS, CALL, dayOf, DEAL, GIFTS, giftToday, PASS, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
+import { dayOf, GIFTS, giftToday, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
 import { openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
 import { climb, fly, sparks } from "./magic";
 import { wipe } from "./motion";
-import Guide from "./Guide";
 import Opening from "./Opening";
-import Pasos from "./Pasos";
-import Ticket from "./Ticket";
+import Premio, { h1, main, Words } from "./Premio";
 import Tree, { LIGHTS_ORDER } from "./Tree";
 import "./arbol.css";
 
 const nth = (i: number) => ({ "--i": i }) as React.CSSProperties;
-/** Texto que entra palabra a palabra, botando. */
-const Words = ({ text }: { text: string }) =>
-  text.split(" ").map((w, i) => (
-    <Fragment key={i}>
-      <span className="tr-word" style={nth(i)}>{w}</span>{" "}
-    </Fragment>
-  ));
-
 const field =
   "min-h-[56px] w-full rounded-2xl bg-white px-5 py-3 text-[17px] text-[#14161f] placeholder-[#6b7080] outline-none transition focus:ring-4 focus:ring-[#f7d150]";
-const main = "tr-press flex min-h-[58px] w-full items-center justify-center rounded-full bg-[#f7d150] px-6 text-[19px] font-extrabold text-[#14161f]";
-const h1 = "text-balance text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] outline-none [overflow-wrap:anywhere] sm:text-[46px]";
 const lead = "text-[17px] leading-snug text-[#dbe5ff] sm:text-[20px]";
 const problem = "rounded-2xl bg-[#fdecec] px-4 py-3 text-[16px] font-semibold text-[#b91c1c]";
 
@@ -37,7 +24,7 @@ const problem = "rounded-2xl bg-[#fdecec] px-4 py-3 text-[16px] font-semibold te
 const lightsOf = (prizes: Prize[]) => (prizes.some((p) => p.gift === GIFTS - 1) ? GIFTS : prizes.length);
 
 /** Por dónde va la prueba, en este navegador: al volver sigue igual, como en la de verdad (que lo guarda en el servidor). */
-const TEST_KEY = "arbol-prueba";
+const TEST_KEY = "arbol-prueba-2";
 
 type View = "who" | "form" | "tree" | "prize";
 
@@ -67,7 +54,6 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
   const rest = over || prizes.some((p) => p.gift === today);
   const prize = prizes.find((p) => p.gift === shown);
   /** Lo que se abre fuera: la guía o la invitación del pase. */
-  const link = prize?.story?.guide || (prize?.story?.num === PASS && prize.story.pass);
 
   // Al cambiar de pantalla: arriba del todo y el lector de pantalla lee el título nuevo
   const first = useRef(true);
@@ -169,7 +155,7 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
   // Las piezas que salen de golpe al abrir, ya bajadas de antes
   useEffect(() => {
     if (view !== "form" && view !== "tree") return;
-    for (const f of ["libro", "moneda", "papel"]) new Image().src = `/arbol/${f}.webp`;
+    for (const f of ["libro", "papel"]) new Image().src = `/arbol/${f}.webp`;
   }, [view]);
 
   // El árbol se mueve un poquito con el ratón: da profundidad
@@ -229,7 +215,7 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
     setOpening({ gift: i, from: el.getBoundingClientRect(), prize: null });
     const seen = prizes.flatMap((p) => (p.story ? [p.story.num] : []));
     // El premio lo decide siempre el servidor
-    const r = await openGift({ group, gift: i, name, email, test, seen, bonus: prizes.some((p) => p.bonus) }).catch(() => ({ error: "No se ha podido conectar. Vuelve a intentarlo." }));
+    const r = await openGift({ group, gift: i, name, email, test, seen }).catch(() => ({ error: "No se ha podido conectar. Vuelve a intentarlo." }));
     if ("error" in r) {
       setOpening(null);
       return setError(r.error);
@@ -244,7 +230,6 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
     setShown(p.gift);
     setFresh(true);
     setView("prize");
-    if (p.bonus) confetti("corners", 200);
     setTimeout(() => setOpening(null), 600);
   };
   const back = () => {
@@ -331,59 +316,15 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
         )}
 
         {view === "prize" && prize && (
-          <div className="mx-auto w-full max-w-[660px] pb-2 pt-5 sm:pt-8">
-            <article className="tr-sheet">
-              <p style={nth(1)} className="tr-pop text-center text-[17px] font-bold text-[#a3271f]">{fresh ? "¡Te ha tocado!" : `Regalo del ${dayOf(prize.gift)}`}</p>
-              <h1 ref={title} tabIndex={-1} className={`mt-1 text-center ${h1}`}><Words text={prize.bonus ? `¡${BONUS}!` : (prize.story?.title ?? "Un cuento de Pau")} /></h1>
-              <div aria-hidden style={nth(3)} className="tr-pop tr-rule">★</div>
-              {prize.story?.video && (
-                <div style={nth(4)} className="tr-pop">
-                  <VideoPlayer url={`https://www.youtube.com/watch?v=${prize.story.video}`} />
-                  <p className="mt-4 text-center text-[17px] font-semibold">Un vídeo de Pau. Dale al play.</p>
-                </div>
-              )}
-              {prize.story?.pass !== undefined && (
-                <div>
-                  <Ticket still kind={prize.story.num} />
-                  {prize.story.num === DEAL ? (
-                    <Pasos code={prize.story.pass} until={prize.story.until ?? ""} test={test} school={school} />
-                  ) : (
-                    <>
-                      <p style={nth(5)} className="tr-pop mt-6 text-center text-[19px] font-bold leading-snug">{prize.story.num === BETA ? "Te lo has ganado por venir día tras día." : "Hay poquísimos y este es tuyo."}</p>
-                      <p style={nth(6)} className="tr-pop mt-1 text-center text-[17px] leading-snug text-[#4a5163]">{prize.story.num === CALL ? "Pau te escribirá a tu email para elegir el día y la hora." : prize.story.num === BETA ? "Vas a probar la nueva escuela de IA. Pau te mandará tu entrada al email que has puesto aquí." : "Entras 7 días a todos los cursos. Sin tarjeta."}</p>
-                      {!prize.story.pass && prize.story.num === PASS && (
-                        <p style={nth(7)} className="tr-pop mt-5 rounded-2xl text-center bg-[#eef2fb] px-4 py-3 text-[16px] font-semibold">{test ? "Aquí irá el botón «Empezar mis 7 días». En la prueba no se da el enlace." : "Escribe a Pau y te da tu invitación."}</p>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-              {prize.story?.guide && (
-                <div style={nth(4)} className="tr-pop text-center">
-                  <Guide still title={prize.story.title} />
-                  <p className="mt-5 text-[18px] font-semibold leading-snug">Una guía de Pau en PDF, paso a paso. Es tuya para siempre.</p>
-                </div>
-              )}
-              {prize.story && !prize.story.video && !prize.story.guide && prize.story.pass === undefined && (
-                <div style={nth(4)} className="tr-pop text-[17px] leading-[1.65] sm:text-[19px]">
-                  <p className="tr-drop">{prize.story.body}</p>
-                  {prize.story.ref && <p className="mt-4 text-[16px] text-[#5b6070]">Idea de: {prize.story.ref}</p>}
-                </div>
-              )}
-              {prize.bonus && (
-                <>
-                  <div aria-hidden className="op-coin tr-coin">{BONUS}</div>
-                  <p style={nth(5)} className="tr-pop mt-5 text-center text-[18px] font-semibold leading-snug">Tu nombre y tu email ya están en la lista de ganadores de Pau.</p>
-                </>
-              )}
-            </article>
-            <div className="tr-sticky sticky bottom-0 -mx-5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
-              {link && (
-                <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine mb-3`}>{prize.story?.guide ? "Abrir mi guía" : "Empezar mis 7 días"}</a>
-              )}
-              <button type="button" onClick={back} className={link ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{!fresh ? "Volver al árbol" : target < GIFTS ? "Encender una luz" : "Encender el árbol"}</button>
-            </div>
-          </div>
+          <Premio
+            prize={prize}
+            top={fresh ? "¡Te ha tocado!" : `Regalo del ${dayOf(prize.gift)}`}
+            title={title}
+            test={test}
+            school={school}
+            onBack={back}
+            backText={!fresh ? "Volver al árbol" : target < GIFTS ? "Encender una luz" : "Encender el árbol"}
+          />
         )}
       </main>
 

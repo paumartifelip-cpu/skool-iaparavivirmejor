@@ -2,7 +2,7 @@ import { schoolDay } from "@/lib/core/today";
 
 /**
  * ruleta.paumartifelip.com (Pau, 25-12-2026): un árbol de Navidad con siete regalos debajo, uno para cada día del 25 al 31 (antes era una ruleta; la dirección
- * y las tablas conservan el nombre). Cada regalo lleva un cuento de Colorín Colorado o un vídeo o una guía de Pau; a los de Skool les puede salir el bono.
+ * y las tablas conservan el nombre). Cada regalo lleva un cuento de Colorín Colorado o un vídeo o una guía de Pau, y a algunos un premio gordo (BIGS).
  * Los textos de los cuentos están en la base de datos (tabla ruleta_cuentos, scripts/ruleta-cuentos.mjs), nunca aquí:
  * el repositorio es público.
  */
@@ -10,10 +10,6 @@ export type Group = "skool" | "nuevo";
 
 /** false = «Abre muy pronto»: no se piden datos ni se abre nada (salvo en ?prueba=1, que no guarda nada). */
 export const OPEN = false;
-
-export const BONUS = "20 $";
-/** De cada cuántos regalos sale uno con el bono (0 = nunca). Como mucho uno por persona. */
-export const BONUS_ONE_IN: Record<Group, number> = { skool: 8, nuevo: 0 };
 
 /**
  * Un regalo por día, del 25 al 31 de diciembre (Pau, 25-12-2026: «así logramos que la gente entre una vez cada día»).
@@ -29,14 +25,14 @@ export const dayOf = (gift: number) => Number(FIRST_DAY.slice(8)) + gift;
 /** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (BIGS) si lleva «pass» (la dirección para usarlo; vacía en la prueba, en la llamada y en la de beta tester; en el descuento, el código, y en «until» hasta cuándo vale), o una guía si lleva «guide» (el enlace al PDF). */
 export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; until?: string; guide?: string };
 /**
- * De los siete regalos, cuántos son guías y cuántos vídeos; el resto, cuentos. Una guía como mínimo para todos y sobre todo para los de
- * Skool (Pau, 25-12-2026): por eso el primero que abre cada persona es siempre una guía, aunque solo venga un día.
+ * De los siete regalos, cuántos son guías y cuántos vídeos; el resto, cuentos. Las guías, sobre todo
+ * para los de Skool (Pau, 25-12-2026). El primero que abre cada persona va aparte: FIRST.
  */
 export const MIX: Record<Group, { guides: number; videos: number }> = { skool: { guides: 5, videos: 1 }, nuevo: { guides: 3, videos: 2 } };
 /** Las guías están en la base de datos desde este número (scripts/ruleta-guias.mjs): sus enlaces no van aquí, el repositorio es público. */
 export const GUIDE = 3001;
 /**
- * Las dos guías estrella: crecer en YouTube y crecer en Instagram. A la gente nueva, casi nunca: una de cada STAR_ONE_IN guías.
+ * Las dos guías estrella: crecer en YouTube y crecer en Instagram. Las dos salen mucho en el primer regalo (FIRST). Después, a la gente nueva, casi nunca: una de cada STAR_ONE_IN guías.
  */
 export const STARS = [3013, 3014];
 export const STAR_ONE_IN = 15;
@@ -45,12 +41,15 @@ export const GLOSSARY = 3016;
 /** Instalar la extensión de Claude. */
 const CLAUDE_GUIDE = 3015;
 /**
- * Lo que le toca seguro a cada persona, y es lo primero que abre: así lo tiene aunque solo venga uno, dos o tres días (Pau, 25-12-2026).
+ * Lo que le toca seguro a cada persona, justo después del primer regalo: así lo tiene aunque solo venga tres o cuatro días (Pau, 25-12-2026).
  * Una fila por turno; dentro de la fila, al azar.
  */
 export const SURE: Record<Group, number[][]> = { skool: [STARS, [CLAUDE_GUIDE]], nuevo: [[CLAUDE_GUIDE]] };
-/** El primer regalo de la gente nueva es la guía de YouTube a FIRST_YOUTUBE de cada 100 (Pau: que el primer día dé ganas de seguir). */
-export const FIRST_YOUTUBE = 70;
+/** El primer regalo que abre cada persona, de cada 100 (Pau, 25-12-2026: que el primer día dé ganas de seguir). «guide»: una de las guías normales. A los de Skool, casi todo guías. */
+export const FIRST = {
+  skool: { youtube: 35, instagram: 35, guide: 25, video: 3, tale: 2 },
+  nuevo: { youtube: 30, instagram: 30, guide: 15, video: 15, tale: 10 },
+};
 /** Vídeos públicos de su canal. Se guardan con su número: los nuevos, siempre al final. */
 export const VIDEOS: Story[] = [
   ["g8KkjkvVHsI", "Google Antigravity: crea tu equipo de agentes de IA (paso a paso)"],
@@ -90,8 +89,8 @@ export const DEAL_FROM = 59;
 export const DEAL_TO = 25;
 export const DEAL_UNTIL = "2027-01-05T23:59:59+01:00";
 export const DEAL_LAST = "5 de enero";
-/** La escuela cobra en dólares (src/lib/billing). */
-export const usd = (n: number) => `$${n}`;
+/** En euros, como lo dice Pau (25-12-2026). Ojo: /apuntate enseña el precio en dólares. */
+export const euros = (n: number) => `${n} €`;
 
 /** Una llamada de 10 minutos con Pau (25-12-2026). Cuántas hay para cada grupo. Sin enlace: Pau escribe al email de quien la gana (/members/ruleta). */
 export const CALL = 2003;
@@ -109,5 +108,5 @@ export const BETA_DAY = 5;
 export const BIGS = [PASS, DEAL, CALL, BETA];
 
 /** gift: qué regalo es (0, el del 25; 6, el del 31). */
-export type Prize = { gift: number; bonus: boolean; story: Story | null };
+export type Prize = { gift: number; story: Story | null };
 export type Past = { group: Group; first: string; prizes: Prize[] };

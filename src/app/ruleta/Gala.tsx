@@ -161,7 +161,7 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
           ) : deal ? (
             <div className="ga-count ga-price">
               <b ref={price}>{DEAL_FROM}</b>
-              <span>dólares al mes</span>
+              <span>euros al mes</span>
             </div>
           ) : (
             day > 0 && (

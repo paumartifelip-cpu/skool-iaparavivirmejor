@@ -3,24 +3,24 @@ import { randomInt } from "node:crypto";
 import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
-import { BETA, BETA_DAY, BETA_MIN, BIGS, BONUS_ONE_IN, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CHANCE, DEAL_MIN, DEAL_TO, DEAL_UNTIL, FIRST_YOUTUBE, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BETA, BETA_DAY, BETA_MIN, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CHANCE, DEAL_MIN, DEAL_TO, DEAL_UNTIL, FIRST, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, STAR_ONE_IN, STARS, SURE, euros, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
 export const TEST_COOKIE = "arbol-prueba";
-export type Spin = { grupo: Group; name: string; email: string; device: string; slot: number; bono: number; cuento: number | null; at: string };
+export type Spin = { grupo: Group; name: string; email: string; device: string; slot: number; cuento: number | null; at: string };
 
 /** Todo lo que ha abierto una persona: mismo navegador o mismo email. */
 export async function spinsOf(device: string, email: string) {
-  return (await db.prepare("SELECT grupo, name, email, device, slot, bono, cuento, at FROM ruleta_giros WHERE device = ? OR email = ? ORDER BY at, id").all(device, email)) as Spin[];
+  return (await db.prepare("SELECT grupo, name, email, device, slot, cuento, at FROM ruleta_giros WHERE device = ? OR email = ? ORDER BY at, id").all(device, email)) as Spin[];
 }
 
 /**
- * Sortea lo que lleva un regalo: el bono, una guía, un vídeo o un cuento que la persona aún no tenga (reparto en MIX). El bono toca como mucho una vez por persona.
+ * Sortea lo que lleva un regalo: un premio gordo, una guía, un vídeo o un cuento que la persona aún no tenga (reparto en MIX).
  * En la prueba solo salen los 5 primeros cuentos y las 3 primeras guías, para no regalar la colección entera.
  */
-export async function draw(group: Group, gift: number, had: { bonus: boolean; nums: number[]; email?: string }, test: boolean): Promise<{ num: number | null; bonus: boolean; story: Story | null }> {
-  const count = had.nums.length + (had.bonus ? 1 : 0);
+export async function draw(group: Group, gift: number, had: { nums: number[]; email?: string }, test: boolean): Promise<{ num: number | null; story: Story | null }> {
+  const count = had.nums.length;
   // Cuántos le quedan contando este: los días hasta el 31 (en la prueba se abren todos cuando se quiera)
   const left = Math.max(1, GIFTS - (test ? count : gift));
   const guides = MIX[group].guides - had.nums.filter((n) => n >= GUIDE).length;
@@ -28,56 +28,61 @@ export async function draw(group: Group, gift: number, had: { bonus: boolean; nu
   // En la prueba los premios gordos salen siempre (el pase el 27, la llamada el 28 y el descuento el 30; en Skool, la llamada el 27 y la de beta tester el 30), pero sin su enlace ni su código: a esa página entra cualquiera
   if (test) {
     const num = (group === "nuevo" ? [0, 0, PASS, CALL, 0, DEAL] : [0, 0, CALL, 0, 0, BETA])[gift];
-    if (num && !had.nums.includes(num)) return { num, bonus: false, story: big(num, "") };
+    if (num && !had.nums.includes(num)) return { num, story: big(num, "") };
   }
-  if (group === "skool" && !test && gift >= BETA_DAY && count >= BETA_MIN && !had.nums.includes(BETA)) return { num: BETA, bonus: false, story: await story(BETA) };
+  if (group === "skool" && !test && gift >= BETA_DAY && count >= BETA_MIN && !had.nums.includes(BETA)) return { num: BETA, story: await story(BETA) };
+  // El primer regalo, con su propio reparto
+  let first: keyof (typeof FIRST)[Group] | null = null;
+  if (!count) {
+    let n = randomInt(100);
+    first = (Object.keys(FIRST[group]) as (keyof (typeof FIRST)[Group])[]).find((k) => (n -= FIRST[group][k]) < 0) ?? "guide";
+    const star = first === "youtube" ? await story(STARS[0]) : first === "instagram" ? await story(STARS[1]) : null;
+    if (star) return { num: star.num, story: star };
+  }
   if (group === "nuevo") {
-    const youtube = !count && randomInt(100) < FIRST_YOUTUBE ? await story(STARS[0]) : null;
-    if (youtube) return { num: youtube.num, bonus: false, story: youtube };
     // El descuento, solo al final y a quien ha ido abriendo. Si su email ya está en la escuela no le sale, aunque diga que es nuevo
-    if (!test && count >= DEAL_MIN && !had.nums.includes(DEAL) && randomInt(100) < (DEAL_CHANCE[gift] ?? 0) && (await bigLink(DEAL)) && !(await inSchool(had.email ?? ""))) return { num: DEAL, bonus: false, story: await story(DEAL) };
+    if (!test && count >= DEAL_MIN && !had.nums.includes(DEAL) && randomInt(100) < (DEAL_CHANCE[gift] ?? 0) && (await bigLink(DEAL)) && !(await inSchool(had.email ?? ""))) return { num: DEAL, story: await story(DEAL) };
   }
-  // Antes que nada, las guías que le tocan seguro
-  for (const row of SURE[group]) {
+  // Después del primero, antes que nada, las guías que le tocan seguro
+  for (const row of count ? SURE[group] : []) {
     const mine = row.filter((n) => !had.nums.includes(n));
     const num = mine.length ? mine[randomInt(mine.length)] : 0;
     const sure = num ? await story(num) : null;
-    if (sure) return { num, bonus: false, story: sure };
+    if (sure) return { num, story: sure };
   }
-  // El primero es siempre una guía. El bono y los premios gordos, solo si después aún queda sitio para las que le faltan
+  // Los premios gordos, solo si después aún queda sitio para las que le faltan
   if (count && left > guides) {
-    const oneIn = had.bonus ? 0 : BONUS_ONE_IN[group];
-    if (oneIn && randomInt(oneIn) === 0) return { num: null, bonus: true, story: null };
     if (!test && !had.nums.includes(PASS) && !had.nums.includes(CALL)) {
       const tries = [[CALL, CALL_ONE_IN[group], CALLS[group]]];
       if (group === "nuevo") tries.push([PASS, PASS_ONE_IN, PASSES]);
-      for (const [num, one, max] of tries) if (randomInt(one) === 0 && (await anyLeft(num, max, group))) return { num, bonus: false, story: await story(num) };
+      for (const [num, one, max] of tries) if (randomInt(one) === 0 && (await anyLeft(num, max, group))) return { num, story: await story(num) };
     }
   }
-  const at = count ? randomInt(left) : 0;
-  if (at >= guides && at < guides + videos) {
+  const at = randomInt(left);
+  const kind = first ?? (at < guides ? "guide" : at < guides + videos ? "video" : "tale");
+  if (kind === "video") {
     const fresh = VIDEOS.filter((v) => !had.nums.includes(v.num));
     const v = fresh[randomInt(fresh.length)];
-    return { num: v.num, bonus: false, story: v };
+    return { num: v.num, story: v };
   }
-  const [min, max] = at < guides ? [GUIDE, test ? GUIDE + 2 : 9999] : [1, test ? 5 : 999];
+  const [min, max] = kind !== "tale" ? [GUIDE, test ? GUIDE + 2 : 9999] : [1, test ? 5 : 999];
   const all = ((await db.prepare("SELECT num FROM ruleta_cuentos WHERE num BETWEEN ? AND ? ORDER BY num").all(min, max)) as { num: number }[]).map((r) => r.num);
   // Las estrella y el glosario, a la gente nueva solo muy de vez en cuando. A los de Skool (ya tienen las estrella), el glosario la mitad de las veces
   const picked = [...STARS, GLOSSARY];
-  const rare = at < guides && !test && randomInt(group === "nuevo" ? STAR_ONE_IN : 2) === 0;
+  const rare = kind === "guide" && !first && !test && randomInt(group === "nuevo" ? STAR_ONE_IN : 2) === 0;
   const fresh = all.filter((n) => !had.nums.includes(n));
   const wanted = fresh.filter((n) => picked.includes(n) === rare);
   const from = wanted.length ? wanted : fresh.filter((n) => !picked.includes(n));
   if (!from.length) throw new Error("No hay cuentos o guías cargados (scripts/ruleta-cuentos.mjs y ruleta-guias.mjs)");
   const num = from[randomInt(from.length)];
-  return { num, bonus: false, story: await story(num) };
+  return { num, story: await story(num) };
 }
 
 /** ¿Ya es de la escuela? Los de Skool (acceso libre) y quien paga. Quien solo la está probando, no: a ese sí le sirve el descuento. */
 const inSchool = async (email: string) =>
   !!(await db.prepare("SELECT 1 AS si FROM users WHERE LOWER(email) = ? AND (access <> 'pago' OR sub_status IN ('active', 'trialing', 'past_due'))").get(email.toLowerCase()));
 
-const big = (num: number, url: string): Story => ({ num, title: num === PASS ? "7 días gratis en la escuela" : num === CALL ? "Una llamada de 10 minutos con Pau" : num === BETA ? "Beta tester de la nueva escuela" : `La escuela por ${usd(DEAL_TO)} al mes`, ref: "", body: "", pass: url, ...(num === DEAL ? { until: DEAL_UNTIL } : {}) });
+const big = (num: number, url: string): Story => ({ num, title: num === PASS ? "7 días gratis en la escuela" : num === CALL ? "Una llamada de 10 minutos con Pau" : num === BETA ? "Beta tester de la nueva escuela" : `La escuela por ${euros(DEAL_TO)} al mes`, ref: "", body: "", pass: url, ...(num === DEAL ? { until: DEAL_UNTIL } : {}) });
 
 /** La dirección para usar un premio gordo, o el código del descuento; vacía si aún no está puesta. */
 async function bigLink(num: number) {
@@ -112,12 +117,15 @@ async function story(num: number | null, mine = true): Promise<Story | null> {
   return s && s.num >= GUIDE ? { ...s, body: "", guide: s.body } : s;
 }
 
+/** Para la página de prueba (?animaciones=1): el primer cuento y la primera guía, los mismos que ya salen en «?prueba=1». */
+export const samples = () => Promise.all([story(1), story(GUIDE)]);
+
 /** Quien vuelve con el mismo navegador sigue donde estaba: sus regalos abiertos. */
 export async function pastOf(device: string | undefined): Promise<Past | null> {
   if (!device || device.length > 64) return null;
   const own = (await db.prepare("SELECT email FROM ruleta_giros WHERE device = ? LIMIT 1").get(device)) as { email: string } | undefined;
   if (!own) return null;
   const all = await spinsOf(device, own.email);
-  const prizes = await Promise.all(all.map(async (g): Promise<Prize> => ({ gift: g.slot, bonus: !!g.bono, story: await story(g.cuento, g.device === device) })));
+  const prizes = await Promise.all(all.map(async (g): Promise<Prize> => ({ gift: g.slot, story: await story(g.cuento, g.device === device) })));
   return { group: all[0].grupo, first: all[0].name.split(" ")[0], prizes };
 }

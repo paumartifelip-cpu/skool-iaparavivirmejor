@@ -265,9 +265,9 @@
 @keyframes tk-free { 0% { opacity: 0; transform: rotate(-30deg) scale(6); } 25% { opacity: 1; } 84% { transform: rotate(-4deg) scale(.84); } 100% { transform: rotate(-4deg); } }
 .op .tk { animation: tk-in 1.5s .1s cubic-bezier(.15, .7, .25, 1) both, tk-hit .6s 3.08s var(--tr-spring); }
 @keyframes tk-hit { from { transform: scale(.82) rotate(-5deg); } }
-.tk-was { padding: .1em .7em .18em; border-radius: 99px; background: #14161f; color: #fffdf6; font-size: 1.5em; font-weight: 800; animation: tk-day .6s 2s var(--tr-spring) both; }
+.tk-was { padding: .1em .7em .18em; border-radius: 99px; background: #14161f; color: #fffdf6; font-size: 1.4em; white-space: nowrap; font-weight: 800; animation: tk-day .6s 2s var(--tr-spring) both; }
 .tk-was s { text-decoration-thickness: .14em; text-decoration-color: #f7d150; }
-.tk-still { --t: min(100%, 460px); width: 100%; max-width: 460px; margin: 6px auto 0; font-size: clamp(14px, 4vw, 23px); filter: none; animation: none; }
+.tk-still { --t: min(100%, 460px); width: 100%; max-width: 460px; margin: 6px auto 0; font-size: clamp(11px, calc((100vw - 106px) / 18.2), 23px); filter: none; animation: none; }
 .tk-still * { animation: none !important; }
 .tk-still .tk-face::after { animation: tr-shine 3.6s 1s ease-in-out infinite; }
 /* Una guía: llega cerrada, las hojas se abren en abanico y la portada da un bote */
@@ -373,9 +373,6 @@
 .op-play { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 27%; aspect-ratio: 1; border-radius: 50%; background: #f7d150; animation: op-play .8s 1.75s var(--tr-spring) both; }
 .op-play i { width: 38%; height: 44%; margin-left: 9%; background: #14161f; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 @keyframes op-play { from { transform: scale(0) rotate(-120deg); } }
-.op-coin { display: grid; place-items: center; width: min(66vw, 40svh, 310px); aspect-ratio: 1; background: url(/arbol/moneda.webp) 0 0 / 100% 100%; color: #5a3604; font-size: min(16vw, 10svh, 76px); font-weight: 900; letter-spacing: -.04em; text-shadow: 0 2px 0 #fff0b8; animation: op-coin 2.1s cubic-bezier(.12, .7, .25, 1) both; }
-@keyframes op-coin { from { transform: rotateY(0); } to { transform: rotateY(1800deg); } }
-.tr-coin { width: min(50vw, 220px); margin: 4px auto 0; font-size: min(12vw, 54px); animation-duration: 1.2s; }
 
 @media (prefers-reduced-motion: reduce) {
   .pa *, .gd, .gd *, .tk, .tk *, .tk-face::after, .tr-pop, .tr-word, .tr-shine::after, .tr-lights, .tr-star, .tr-gift, .tr-box, .tr-base, .tr-lid, .tr-shadow, .tr-body, .tr-fire, .tr-curtain i, .tr-stars span, .tr-day, .tr-garland i, .tr-sheet, .op * { animation: none !important; }
