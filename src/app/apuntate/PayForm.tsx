@@ -200,8 +200,6 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
         </span>
       </label>
 
-      {/* Trampa para robots: invisible para las personas */}
-      <input name="web" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
       <p className="mt-4 text-center text-[15px] text-[#6b7080] lg:order-last lg:mt-3">
         ¿Ya eres alumno?{" "}

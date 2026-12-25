@@ -5,12 +5,13 @@ import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 import VideoPlayer from "@/components/courses/VideoPlayer";
 import { haptic, sounds } from "@/lib/core/fx";
 import { onForm } from "@/lib/core/on-form";
-import { BONUS, GIFTS, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
+import { BONUS, GIFTS, PASSES, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
 import { openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
 import { climb, fly, sparks } from "./magic";
 import { wipe } from "./motion";
 import Opening from "./Opening";
+import Ticket from "./Ticket";
 import Tree, { LIGHTS_ORDER } from "./Tree";
 import "./arbol.css";
 
@@ -280,7 +281,17 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
                   <p className="mt-4 text-center text-[17px] font-semibold">Un vídeo de Pau. Dale al play.</p>
                 </div>
               )}
-              {prize.story && !prize.story.video && (
+              {prize.story?.pass !== undefined && (
+                <div className="text-center">
+                  <Ticket still />
+                  <p style={nth(5)} className="tr-pop mt-6 text-[19px] font-bold leading-snug">Solo hay {PASSES} pases y uno es tuyo.</p>
+                  <p style={nth(6)} className="tr-pop mt-1 text-[17px] leading-snug text-[#4a5163]">Entras 7 días a todos los cursos. Sin tarjeta.</p>
+                  {!prize.story.pass && (
+                    <p style={nth(7)} className="tr-pop mt-5 rounded-2xl bg-[#eef2fb] px-4 py-3 text-[16px] font-semibold">{test ? "Aquí irá el botón «Empezar mis 7 días». En la prueba no se da el código." : "Escribe a Pau y te da tu invitación."}</p>
+                  )}
+                </div>
+              )}
+              {prize.story && !prize.story.video && prize.story.pass === undefined && (
                 <div style={nth(4)} className="tr-pop text-[17px] leading-[1.65] sm:text-[19px]">
                   <p className="tr-drop">{prize.story.body}</p>
                   {prize.story.ref && <p className="mt-4 text-[16px] text-[#5b6070]">Idea de: {prize.story.ref}</p>}
@@ -294,7 +305,10 @@ export default function Arbol({ open, test, forget, past, school }: { open: bool
               )}
             </article>
             <div className="tr-sticky sticky bottom-0 -mx-5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
-              <button type="button" onClick={back} className={`${main} tr-shine`}>{!fresh ? "Volver al árbol" : left ? "Encender una luz" : "Encender el árbol"}</button>
+              {prize.story?.pass && (
+                <a href={prize.story.pass} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine mb-3`}>Empezar mis 7 días</a>
+              )}
+              <button type="button" onClick={back} className={prize.story?.pass ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{!fresh ? "Volver al árbol" : left ? "Encender una luz" : "Encender el árbol"}</button>
             </div>
           </div>
         )}

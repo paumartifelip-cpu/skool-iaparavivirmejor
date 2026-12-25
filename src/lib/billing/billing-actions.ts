@@ -57,7 +57,7 @@ async function createCheckout(o: { plan: Plan; email: string; name: string; user
 export async function startCheckout(_prev: CheckoutResult | null, form: FormData): Promise<CheckoutResult> {
   if (await getCurrentUser()) return { error: "Ya has entrado. Ve a «Mi suscripción» desde tu foto." };
   if (!stripeReady()) return { error: "Los pagos todavía no están activados. Escríbele a Pau." };
-  if (String(form.get("web") ?? "")) return { error: SORRY };
+  // Sin casilla trampa: el autocompletado de Chrome la rellenaba y echaba a personas de verdad. De los robots se ocupa PER_IP_HOUR.
   const plan: Plan = form.get("plan") === "anual" ? "anual" : "mensual";
   const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
   const email = String(form.get("email") ?? "").trim().toLowerCase().replace(/\s+/g, "").slice(0, 200);

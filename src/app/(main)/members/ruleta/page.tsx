@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
-import { BONUS, OPEN, VIDEOS } from "@/lib/ruleta/prizes";
+import { BONUS, OPEN, PASS, PASSES, VIDEOS } from "@/lib/ruleta/prizes";
 
 export const metadata = { title: "Árbol de regalos" };
 
@@ -13,8 +13,8 @@ export default async function RuletaListPage() {
   const user = await requireUser();
   if (user.role !== "admin") notFound();
   const [rows, count] = await Promise.all([
-    db.prepare("SELECT g.id, g.grupo, g.name, g.email, g.bono, g.cuento, g.at, c.title FROM ruleta_giros g LEFT JOIN ruleta_cuentos c ON c.num = g.cuento ORDER BY g.bono DESC, g.at DESC LIMIT 500").all() as Promise<Row[]>,
-    db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(bono), 0) AS b, COALESCE(SUM(CASE WHEN grupo = 'skool' THEN 1 ELSE 0 END), 0) AS s FROM ruleta_giros").get() as Promise<{ n: number; b: number; s: number }>,
+    db.prepare(`SELECT g.id, g.grupo, g.name, g.email, g.bono, g.cuento, g.at, c.title FROM ruleta_giros g LEFT JOIN ruleta_cuentos c ON c.num = g.cuento ORDER BY g.bono DESC, (g.cuento = ${PASS}) DESC, g.at DESC LIMIT 500`).all() as Promise<Row[]>,
+    db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(bono), 0) AS b, COALESCE(SUM(CASE WHEN grupo = 'skool' THEN 1 ELSE 0 END), 0) AS s, COALESCE(SUM(CASE WHEN cuento = ? THEN 1 ELSE 0 END), 0) AS p FROM ruleta_giros").get(PASS) as Promise<{ n: number; b: number; s: number; p: number }>,
   ]);
   return (
     <div className="mx-auto max-w-[760px]">
@@ -23,7 +23,7 @@ export default async function RuletaListPage() {
       </Link>
       <h1 className="mb-1 mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-[#14161f] sm:text-[36px]">Árbol de regalos</h1>
       <p className="mb-5 text-[16px] text-mute">
-        {OPEN ? "Abierta" : "Cerrada: pone «Abre muy pronto»"} · {count.n} regalos abiertos ({count.s} de Skool, {count.n - count.s} nuevos) · {count.b} con bono de {BONUS}. Solo lo ves tú.
+        {OPEN ? "Abierta" : "Cerrada: pone «Abre muy pronto»"} · {count.n} regalos abiertos ({count.s} de Skool, {count.n - count.s} nuevos) · {count.b} con bono de {BONUS} · {count.p} de {PASSES} pases de 7 días. Solo lo ves tú.
       </p>
       {rows.length === 0 ? (
         <p className="rounded-[24px] bg-white p-6 text-[17px]">Todavía no ha abierto nadie ningún regalo.</p>
@@ -33,7 +33,7 @@ export default async function RuletaListPage() {
             <li key={r.id} className="px-5 py-4 text-[16px] [overflow-wrap:anywhere]">
               <b className="text-[17px]">{r.name}</b> · {r.grupo === "skool" ? "Skool" : "Nuevo"} · {r.at.slice(8, 10)}/{r.at.slice(5, 7)}
               <span className="block text-mute">{r.email}</span>
-              <span className={r.bono ? "font-bold" : ""}>{r.bono ? `★ Bono de ${BONUS}` : (r.cuento ?? 0) > 1000 ? `Vídeo: ${VIDEOS.find((v) => v.num === r.cuento)?.title ?? "—"}` : `Cuento: ${r.title ?? "—"}`}</span>
+              <span className={r.bono || r.cuento === PASS ? "font-bold" : ""}>{r.bono ? `★ Bono de ${BONUS}` : r.cuento === PASS ? "★ Pase: 7 días gratis" : (r.cuento ?? 0) > 1000 ? `Vídeo: ${VIDEOS.find((v) => v.num === r.cuento)?.title ?? "—"}` : `Cuento: ${r.title ?? "—"}`}</span>
             </li>
           ))}
         </ul>

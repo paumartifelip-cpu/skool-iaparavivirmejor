@@ -5,12 +5,13 @@ import { haptic, sounds } from "@/lib/core/fx";
 import { BONUS, type Prize } from "@/lib/ruleta/prizes";
 import { confetti } from "./confetti";
 import { stage as scene, wipe } from "./motion";
+import Ticket from "./Ticket";
 import { Box } from "./Tree";
 
 /**
  * Se abre un regalo a pantalla completa: el color de la caja llena la pantalla, el regalo vuela al centro y da tres saltos (3, 2, 1)
  * mientras las formas de detrás se transforman (motion.ts) y el servidor decide. Estalla: sale el libro, pasa las páginas y la
- * cámara entra en la buena; o sale un vídeo con su botón de play, o la moneda de 20 $. Un toque se salta lo que queda. Desde el segundo regalo, los saltos duran menos.
+ * cámara entra en la buena; o sale un vídeo con su botón de play, la moneda de 20 $ o el pase dorado de 7 días. Un toque se salta lo que queda. Desde el segundo regalo, los saltos duran menos.
  */
 export default function Opening({ gift, from, prize, quick, onDone }: { gift: number; from: DOMRect; prize: Prize | null; quick: boolean; onDone: () => void }) {
   const [stage, setStage] = useState<"fly" | "shake" | "open" | "out">("fly");
@@ -94,6 +95,7 @@ export default function Opening({ gift, from, prize, quick, onDone }: { gift: nu
 
   const bonus = prize?.bonus;
   const video = prize?.story?.video;
+  const pass = prize?.story?.pass !== undefined;
   const go = ripe && prize !== null;
   useEffect(() => {
     if (!go) return;
@@ -104,15 +106,28 @@ export default function Opening({ gift, from, prize, quick, onDone }: { gift: nu
         setStage("open");
         haptic([30, 40, 80]);
         sounds.impact();
-        if (bonus) sounds.legendary();
+        if (bonus || pass) sounds.legendary();
         else sounds.fanfare();
         show.current?.burst();
         confetti(at, bonus ? 170 : 90);
       }, 0),
-      setTimeout(() => end.current(), bonus || video ? 2800 : 3150),
+      // El pase: se sellan los siete días, cae «GRATIS» y vuelve a estallar todo (tiempos de .tk en arbol.css)
+      ...(pass
+        ? [
+            ...[0, 1, 2, 3, 4, 5, 6].map((d) => setTimeout(() => (sounds.pop(), haptic(8)), 1900 + d * 130)),
+            setTimeout(() => {
+              show.current?.slam();
+              sounds.impact();
+              sounds.fanfare();
+              haptic([40, 40, 90]);
+              confetti("corners", 220);
+            }, 3080),
+          ]
+        : []),
+      setTimeout(() => end.current(), pass ? 5000 : bonus || video ? 2800 : 3150),
     ];
     return () => ts.forEach(clearTimeout);
-  }, [go, bonus, video]);
+  }, [go, bonus, video, pass]);
 
   return (
     <div aria-hidden className="op" data-stage={stage} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && finish()}>
@@ -123,6 +138,8 @@ export default function Opening({ gift, from, prize, quick, onDone }: { gift: nu
           <div className="op-prize">
             {bonus ? (
               <div className="op-coin">{BONUS}</div>
+            ) : pass ? (
+              <Ticket />
             ) : video ? (
               <div className="op-tv">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

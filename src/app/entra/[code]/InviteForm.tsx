@@ -93,8 +93,6 @@ export default function InviteForm({ code, community, trialDays = 0 }: { code: s
       </div>
       <p className="mt-2 w-full px-2 text-[16px] leading-snug text-[#4a5163] sm:hidden">Mínimo 8 letras o números. Apúntatela.</p>
       <p className="mt-2 w-full px-2 text-[13px] text-[#6b7080] max-sm:hidden">Mínimo 8 letras o números. Apúntatela: es la que usarás para entrar desde cualquier móvil u ordenador.</p>
-      {/* Trampa para robots: invisible para las personas */}
-      <input name="web" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       {error && <p className="mt-3 text-center text-[15px] text-[#c62828]">{error}</p>}
       <button
         disabled={pending}

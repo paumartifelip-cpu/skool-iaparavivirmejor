@@ -1,7 +1,9 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { db } from "@/lib/core/db";
-import { BONUS_ONE_IN, GIFTS, VIDEOS, VIDEOS_EACH, type Group, type Past, type Prize, type Story } from "./prizes";
+import { inviteCode } from "@/lib/auth/invite";
+import { db, tx } from "@/lib/core/db";
+import { OFFICIAL_URL } from "@/lib/core/site-url";
+import { BONUS_ONE_IN, GIFTS, PASS, PASS_ONE_IN, PASSES, VIDEOS, VIDEOS_EACH, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -20,8 +22,13 @@ export async function spinsOf(device: string, email: string) {
 export async function draw(group: Group, had: { bonus: boolean; nums: number[] }, test: boolean): Promise<{ num: number | null; bonus: boolean; story: Story | null }> {
   const oneIn = had.bonus ? 0 : BONUS_ONE_IN[group];
   if (oneIn && randomInt(oneIn) === 0) return { num: null, bonus: true, story: null };
-  const videos = VIDEOS_EACH - had.nums.filter((n) => n > 1000).length;
   const left = GIFTS - had.nums.length - (had.bonus ? 1 : 0);
+  // En la prueba el pase sale siempre en uno de los cinco (para poder verlo), pero sin código: a esa página entra cualquiera
+  if (group === "nuevo" && !had.nums.includes(PASS) && randomInt(test ? Math.max(1, left) : PASS_ONE_IN) === 0) {
+    if (test) return { num: PASS, bonus: false, story: pass("") };
+    if (await passLeft()) return { num: PASS, bonus: false, story: await story(PASS) };
+  }
+  const videos = VIDEOS_EACH - had.nums.filter((n) => n > 1000 && n < PASS).length;
   if (videos > 0 && randomInt(Math.max(1, left)) < videos) {
     const fresh = VIDEOS.filter((v) => !had.nums.includes(v.num));
     const v = fresh[randomInt(fresh.length)];
@@ -35,8 +42,21 @@ export async function draw(group: Group, had: { bonus: boolean; nums: number[] }
   return { num, bonus: false, story: await story(num) };
 }
 
+const pass = (url: string): Story => ({ num: PASS, title: "7 días gratis en la escuela", ref: "", body: "", pass: url });
+
+/** ¿Queda algún pase? Dentro de la misma transacción que lo apunta y de uno en uno: nunca salen más de PASSES. */
+const passLeft = () =>
+  tx(async () => {
+    const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM ruleta_giros WHERE cuento = ?").get(PASS)) as { n: number };
+    return n < PASSES && !!(await inviteCode(false, "7"));
+  }, "u:ruleta-pases");
+
 async function story(num: number | null): Promise<Story | null> {
   if (num === null) return null;
+  if (num === PASS) {
+    const code = await inviteCode(false, "7");
+    return pass(code ? `${OFFICIAL_URL}/invitacion/${code}` : "");
+  }
   const video = VIDEOS.find((v) => v.num === num);
   if (video) return video;
   return ((await db.prepare("SELECT num, title, ref, body FROM ruleta_cuentos WHERE num = ?").get(num)) as Story | undefined) ?? null;

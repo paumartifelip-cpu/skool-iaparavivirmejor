@@ -60,7 +60,7 @@ type Piece = Point & { vx: number; vy: number; form: Form; color: string; size: 
 /** Escenario de un regalo. «at» es de dónde sale; hit(0..2) son los tres golpes; burst() lo revienta. */
 export function stage(cv: HTMLCanvasElement, gift: number, at: Point, box: HTMLElement, beat: number) {
   const c = calm() ? null : fit(cv);
-  if (!c) return { hit: () => {}, land: () => {}, shake: () => {}, burst: () => {}, stop: () => {} };
+  if (!c) return { hit: () => {}, land: () => {}, slam: () => {}, shake: () => {}, burst: () => {}, stop: () => {} };
   const W = innerWidth;
   const H = innerHeight;
   const far = Math.hypot(W, H) * 1.15;
@@ -267,6 +267,13 @@ export function stage(cv: HTMLCanvasElement, gift: number, at: Point, box: HTMLE
       discs = [...discs, ...["#fffdf6", "#f7d150", "#cf5a2a", NIGHT].map((color, i) => ({ ...mid, at: boom + i * 0.075, color }))];
       rings.push({ ...mid, at: boom + 0.2, color: "#5db8ea", size: unit * 1.3 }, { ...mid, at: boom + 0.34, color: "#f7d150", size: unit });
       throwPieces(mid, 54, unit * 3.4, unit * 1.5, COLORS, unit * 0.055);
+    },
+    /** Segundo estallido, para el pase: todo el fondo cambia de color. */
+    slam: () => {
+      const t = now();
+      discs = [...discs, ...["#fffdf6", "#f7d150", "#cf5a2a", "#2853b0"].map((color, i) => ({ ...mid, at: t + i * 0.08, color }))];
+      for (let i = 0; i < 4; i++) rings.push({ ...mid, at: t + i * 0.13, color: COLORS[i % 4], size: unit * (1.5 - i * 0.12) });
+      throwPieces(mid, 60, unit * 3.8, unit * 1.6, COLORS.slice(0, 4), unit * 0.06);
     },
     stop: () => cancelAnimationFrame(id),
   };

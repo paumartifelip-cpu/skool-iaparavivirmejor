@@ -24,8 +24,7 @@ export async function joinWithInvite(_prev: string | null, form: FormData): Prom
   const kind = await inviteValid(code);
   if (!kind) return "Este enlace ya no vale. Pídele a Pau el nuevo.";
   const days = TRIAL_DAYS[kind];
-  // Campo trampa invisible: las personas lo dejan vacío, los robots lo rellenan.
-  if (String(form.get("web") ?? "")) return "No se ha podido crear la cuenta.";
+  // Sin casilla trampa: el autocompletado de Chrome la rellenaba y echaba a personas de verdad. De los robots se ocupa PER_IP_HOUR.
   const name = String(form.get("name") ?? "").trim().slice(0, 80);
   const email = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 200);
   const password = String(form.get("password") ?? "").trim();
