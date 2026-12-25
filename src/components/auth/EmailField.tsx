@@ -89,11 +89,11 @@ export default function EmailField({
             <button
               type="button"
               onClick={() => onChange(check.typo!)}
-              className={`rounded-full px-4 py-2 max-sm:min-h-12 text-[14px] font-semibold ${light ? "bg-[#14161f] text-white hover:bg-black" : "bg-[rgb(255,255,255)] text-[#0a0d1c] hover:bg-[rgb(229,229,234)]"}`}
+              className={`rounded-full px-4 py-2 max-sm:min-h-12 pointer-coarse:min-h-12 text-[14px] font-semibold ${light ? "bg-[#14161f] text-white hover:bg-black" : "bg-[rgb(255,255,255)] text-[#0a0d1c] hover:bg-[rgb(229,229,234)]"}`}
             >
               Sí, corrígelo
             </button>
-            <button type="button" onClick={check.keep} className={`rounded-full px-4 py-2 max-sm:min-h-12 text-[14px] font-semibold ring-1 ${light ? "bg-white text-[#14161f] ring-black/15 hover:bg-[#f2f2f6]" : "bg-white/10 text-white ring-white/20 hover:bg-white/20"}`}>
+            <button type="button" onClick={check.keep} className={`rounded-full px-4 py-2 max-sm:min-h-12 pointer-coarse:min-h-12 text-[14px] font-semibold ring-1 ${light ? "bg-white text-[#14161f] ring-black/15 hover:bg-[#f2f2f6]" : "bg-white/10 text-white ring-white/20 hover:bg-white/20"}`}>
               No, el mío está bien así
             </button>
           </span>

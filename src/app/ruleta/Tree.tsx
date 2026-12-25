@@ -131,7 +131,7 @@ export default function Tree({ today, lights, prizes, gifts, busy, nudge, onGift
               const p = prizes.find((x) => x.gift === i);
               const what = p ? `${giftName(i)}, abierto: ${p.story?.title ?? "un cuento"}` : `${giftName(i)}: ${i === today ? "ábrelo" : i < today && today >= 0 ? "ya pasó" : "todavía no se abre"}`;
               return (
-                <button key={i} type="button" data-gift={i} data-open={!!p} data-day={p || i === today ? "hoy" : i < today ? "paso" : "falta"} data-busy={busy === i} data-nudge={nudge === i} disabled={busy !== null} aria-label={what} onClick={() => onGift(i)} className={`tr-gift tr-g${i}`}>
+                <button key={i} type="button" data-gift={i} data-open={!!p} data-day={p || i === today ? "hoy" : i < today ? "paso" : "falta"} data-busy={busy === i} data-nudge={nudge === i} aria-disabled={busy !== null} aria-label={what} onClick={() => onGift(i)} className={`tr-gift tr-g${i}`}>
                   <span className="tr-shadow" />
                   <Box n={i} />
                   <span aria-hidden className="tr-day">{p ? "✓" : dayOf(i)}</span>

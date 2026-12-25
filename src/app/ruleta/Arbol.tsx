@@ -56,7 +56,7 @@ const never = () => () => {};
 /** now: qué regalo toca hoy (giftToday, lo dice el servidor). next: cuándo se abre el siguiente y cuántos ms faltaban al cargar. La prueba empieza el 25 y pasa de día con un botón. */
 export default function Arbol({ open, now, next, test, forget, past, school }: { open: boolean; now: number; next: { at: number; left: number }; test: boolean; forget: boolean; past: Past | null; school: string }) {
   const [group, setGroup] = useState<Group | null>(past?.group ?? null);
-  const [view, setView] = useState<View>(past ? "tree" : "who");
+  const [view, setView] = useState<View>(past || (!test && now >= GIFTS) ? "tree" : "who");
   const [prizes, setPrizes] = useState<Prize[]>(past?.prizes ?? []);
   /** Las luces van detrás de los premios: se encienden al volver al árbol, para que se vea. */
   const [lights, setLights] = useState(() => lightsOf(past?.prizes ?? []));
@@ -208,8 +208,16 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
     for (const f of ["libro", "papel"]) new Image().src = `/arbol/${f}.webp`;
   }, [view]);
 
-  // El árbol se mueve un poquito con el ratón: da profundidad
   const root = useRef<HTMLDivElement>(null);
+  // Lo que mide el cartel de abajo con su botón: los regalos suben lo justo para que no los tape (--foot, en arbol.css)
+  useEffect(() => {
+    const el = root.current?.querySelector<HTMLElement>(".tr-bottom");
+    if (!el) return;
+    const on = new ResizeObserver(() => root.current?.style.setProperty("--foot", `${el.offsetHeight}px`));
+    on.observe(el);
+    return () => on.disconnect();
+  }, [view]);
+  // El árbol se mueve un poquito con el ratón: da profundidad
   const tilt = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     root.current?.style.setProperty("--mx", String((e.clientX / innerWidth - 0.5).toFixed(3)));
@@ -244,10 +252,10 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
     };
   });
   useEffect(() => {
-    if (guard.current || view === "who" || (view === "tree" && prizes.length)) return;
+    if (guard.current || view === "who" || (view === "tree" && (prizes.length || over))) return;
     guard.current = true;
     history.pushState(null, "");
-  }, [view, prizes.length]);
+  }, [view, prizes.length, over]);
   useEffect(() => {
     const on = () => {
       if (!guard.current) return;
@@ -269,7 +277,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
   };
 
   const touch = async (i: number) => {
-    if (opening || !group) return;
+    if (opening || (!group && !over)) return;
     haptic();
     if (prizes.some((p) => p.gift === i)) {
       sounds.pop();
@@ -285,7 +293,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
       return setError(no);
     }
     const el = document.querySelector(`[data-gift="${i}"]`);
-    if (!el) return;
+    if (!el || !group) return;
     sounds.select();
     setError("");
     setOpening({ gift: i, from: el.getBoundingClientRect(), prize: null });
@@ -337,25 +345,26 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
 
   return (
     <div ref={root} onPointerMove={tilt} data-view={view} data-one={!closed} data-done={view === "tree" && rest} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
-      <Tree today={closed ? -1 : today} lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
+      <Tree today={over ? GIFTS : closed ? -1 : today} lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
       {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} first={(name.trim() || past?.first || "").split(" ")[0]} onDone={opened} />}
 
       {test && <p className="relative z-20 bg-[#f7d150] px-4 py-1.5 text-center text-[16px] font-bold text-[#14161f]">Prueba: día {dayOf(today)}</p>}
-      <header className="pointer-events-none relative z-10 flex items-center justify-between gap-3 px-4 pt-[max(.8rem,env(safe-area-inset-top))] sm:px-8">
+      {/* Mientras se abre un regalo, con el teclado no se llega a lo que queda debajo */}
+      <header inert={!!opening && view !== "prize"} className="pointer-events-none relative z-10 flex items-center justify-between gap-3 px-4 pt-[max(.8rem,env(safe-area-inset-top))] sm:px-8">
         {/* La misma web que la escuela (Pau, 25-12-2026): «Inicio» lleva a ella */}
         <a href={school} aria-label="Inicio: ir a la escuela de Pau" className="tr-press pointer-events-auto flex min-h-12 min-w-0 items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-5 text-[16px] font-bold text-[#14161f]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/app/logo-192.png" alt="" className="h-9 w-9 shrink-0 rounded-full" />
           Inicio
         </a>
-        {(view === "form" || (view === "tree" && !prizes.length) || view === "prize") && (
+        {(view === "form" || (view === "tree" && !prizes.length && !over) || view === "prize") && (
           <button type="button" onClick={view === "prize" ? back : view === "tree" && !closed ? () => (setError(""), setView("form")) : reset} className="tr-press pointer-events-auto min-h-12 shrink-0 rounded-full bg-white px-5 text-[16px] font-bold text-[#14161f]">
             ‹ {view === "prize" ? "Árbol" : "Volver"}
           </button>
         )}
       </header>
 
-      <main key={`${view}${view === "prize" ? shown : ""}`} className="tr-main relative z-10 mx-auto flex w-full flex-1 flex-col px-5">
+      <main key={`${view}${view === "prize" ? shown : ""}`} inert={!!opening && view !== "prize"} className="tr-main relative z-10 mx-auto flex w-full flex-1 flex-col px-5">
         {view === "who" && (
           <div className="tr-panel">
             <h1 ref={title} tabIndex={-1} className={h1}><Words text="¿Ya estás en la academia de Pau en Skool?" /></h1>
