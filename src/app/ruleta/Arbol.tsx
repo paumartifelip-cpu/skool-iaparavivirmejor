@@ -5,13 +5,14 @@ import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 import VideoPlayer from "@/components/courses/VideoPlayer";
 import { haptic, sounds } from "@/lib/core/fx";
 import { onForm } from "@/lib/core/on-form";
-import { BONUS, CALL, dayOf, DEAL, DEAL_FROM, DEAL_TO, GIFTS, giftToday, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
+import { BONUS, CALL, dayOf, DEAL, GIFTS, giftToday, PASS, type Group, type Past, type Prize } from "@/lib/ruleta/prizes";
 import { openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
 import { climb, fly, sparks } from "./magic";
 import { wipe } from "./motion";
 import Guide from "./Guide";
 import Opening from "./Opening";
+import Pasos from "./Pasos";
 import Ticket from "./Ticket";
 import Tree, { LIGHTS_ORDER } from "./Tree";
 import "./arbol.css";
@@ -66,7 +67,7 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
   const rest = over || prizes.some((p) => p.gift === today);
   const prize = prizes.find((p) => p.gift === shown);
   /** Lo que se abre fuera: la guía o la invitación del pase. */
-  const link = prize?.story?.guide || prize?.story?.pass;
+  const link = prize?.story?.guide || (prize?.story?.num === PASS && prize.story.pass);
 
   // Al cambiar de pantalla: arriba del todo y el lector de pantalla lee el título nuevo
   const first = useRef(true);
@@ -342,12 +343,18 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
                 </div>
               )}
               {prize.story?.pass !== undefined && (
-                <div className="text-center">
+                <div>
                   <Ticket still kind={prize.story.num} />
-                  <p style={nth(5)} className="tr-pop mt-6 text-[19px] font-bold leading-snug">Hay poquísimos y este es tuyo.</p>
-                  <p style={nth(6)} className="tr-pop mt-1 text-[17px] leading-snug text-[#4a5163]">{prize.story.num === CALL ? "Pau te escribirá a tu email para elegir el día y la hora." : prize.story.num === DEAL ? `Pagas ${DEAL_TO}\u00a0€ al mes en vez de ${DEAL_FROM}\u00a0€.` : "Entras 7 días a todos los cursos. Sin tarjeta."}</p>
-                  {!prize.story.pass && prize.story.num !== CALL && (
-                    <p style={nth(7)} className="tr-pop mt-5 rounded-2xl bg-[#eef2fb] px-4 py-3 text-[16px] font-semibold">{test ? `Aquí irá el botón «${prize.story.num === DEAL ? "Usar mi descuento" : "Empezar mis 7 días"}». En la prueba no se da el enlace.` : "Escribe a Pau y te da tu invitación."}</p>
+                  {prize.story.num === DEAL ? (
+                    <Pasos code={prize.story.pass} until={prize.story.until ?? ""} test={test} school={school} />
+                  ) : (
+                    <>
+                      <p style={nth(5)} className="tr-pop mt-6 text-center text-[19px] font-bold leading-snug">Hay poquísimos y este es tuyo.</p>
+                      <p style={nth(6)} className="tr-pop mt-1 text-center text-[17px] leading-snug text-[#4a5163]">{prize.story.num === CALL ? "Pau te escribirá a tu email para elegir el día y la hora." : "Entras 7 días a todos los cursos. Sin tarjeta."}</p>
+                      {!prize.story.pass && prize.story.num === PASS && (
+                        <p style={nth(7)} className="tr-pop mt-5 rounded-2xl text-center bg-[#eef2fb] px-4 py-3 text-[16px] font-semibold">{test ? "Aquí irá el botón «Empezar mis 7 días». En la prueba no se da el enlace." : "Escribe a Pau y te da tu invitación."}</p>
+                      )}
+                    </>
                   )}
                 </div>
               )}
@@ -372,7 +379,7 @@ export default function Arbol({ open, now, test, forget, past, school }: { open:
             </article>
             <div className="tr-sticky sticky bottom-0 -mx-5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
               {link && (
-                <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine mb-3`}>{prize.story?.guide ? "Abrir mi guía" : prize.story?.num === DEAL ? "Usar mi descuento" : "Empezar mis 7 días"}</a>
+                <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine mb-3`}>{prize.story?.guide ? "Abrir mi guía" : "Empezar mis 7 días"}</a>
               )}
               <button type="button" onClick={back} className={link ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{!fresh ? "Volver al árbol" : target < GIFTS ? "Encender una luz" : "Encender el árbol"}</button>
             </div>

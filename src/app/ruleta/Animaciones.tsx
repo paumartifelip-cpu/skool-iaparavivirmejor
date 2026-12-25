@@ -2,15 +2,16 @@
 
 import { useState } from "react";
 import { sounds } from "@/lib/core/fx";
-import { BONUS, CALL, DEAL, DEAL_TO, GUIDE, PASS, VIDEOS, type Prize, type Story } from "@/lib/ruleta/prizes";
+import { BONUS, CALL, DEAL, DEAL_DAYS, DEAL_TO, GUIDE, usd, PASS, VIDEOS, type Prize, type Story } from "@/lib/ruleta/prizes";
 import Opening from "./Opening";
+import Pasos from "./Pasos";
 import "./arbol.css";
 
 const sample = (num: number, title: string, more: Partial<Story> = {}): Story => ({ num, title, ref: "", body: "", ...more });
 /** [nombre, lo que dura, premio] */
 const LIST: [string, string, Omit<Prize, "gift">][] = [
   ["Una llamada de 10 minutos con Pau", "30 segundos", { bonus: false, story: sample(CALL, "", { pass: "" }) }],
-  [`La escuela por ${DEAL_TO} € al mes`, "30 segundos", { bonus: false, story: sample(DEAL, "", { pass: "" }) }],
+  [`La escuela por ${usd(DEAL_TO)} al mes`, "30 segundos", { bonus: false, story: sample(DEAL, "", { pass: "" }) }],
   ["7 días gratis en la escuela", "30 segundos", { bonus: false, story: sample(PASS, "", { pass: "" }) }],
   [BONUS, "6 segundos", { bonus: true, story: null }],
   ["Una guía", "6 segundos", { bonus: false, story: sample(GUIDE, "Haz crecer tu canal de YouTube", { guide: "#" }) }],
@@ -19,7 +20,8 @@ const LIST: [string, string, Omit<Prize, "gift">][] = [
 ];
 
 /** Para Pau: todas las animaciones de los regalos, de una en una (ruleta.paumartifelip.com/?animaciones=1). No abre ni guarda nada, y no lleva enlaces. */
-export default function Animaciones() {
+export default function Animaciones({ school }: { school: string }) {
+  const [until] = useState(() => new Date(Date.now() + DEAL_DAYS * 864e5).toISOString());
   const [play, setPlay] = useState<{ i: number; from: DOMRect } | null>(null);
   const [seen, setSeen] = useState<number[]>([]);
   return (
@@ -48,6 +50,10 @@ export default function Animaciones() {
             </li>
           ))}
         </ul>
+        <h2 className="mt-10 text-[24px] font-extrabold leading-tight tracking-[-0.02em]">Lo que sale después del descuento</h2>
+        <div className="tr-sheet mt-3" suppressHydrationWarning>
+          <Pasos code="" until={until} test school={school} />
+        </div>
         <a href="?prueba=1" className="mt-6 inline-flex min-h-12 items-center text-[17px] font-bold underline">Ver el árbol en modo prueba</a>
       </main>
       {play && (

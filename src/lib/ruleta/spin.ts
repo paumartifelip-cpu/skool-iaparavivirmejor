@@ -3,16 +3,16 @@ import { randomInt } from "node:crypto";
 import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
-import { BIGS, BONUS_ONE_IN, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_ONE_IN, DEAL_TO, DEALS, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, STAR_ONE_IN, STARS, SURE, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BIGS, BONUS_ONE_IN, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_DAYS, DEAL_ONE_IN, DEAL_TO, FIRST_YOUTUBE, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
 export const TEST_COOKIE = "arbol-prueba";
-export type Spin = { grupo: Group; name: string; email: string; device: string; slot: number; bono: number; cuento: number | null };
+export type Spin = { grupo: Group; name: string; email: string; device: string; slot: number; bono: number; cuento: number | null; at: string };
 
 /** Todo lo que ha abierto una persona: mismo navegador o mismo email. */
 export async function spinsOf(device: string, email: string) {
-  return (await db.prepare("SELECT grupo, name, email, device, slot, bono, cuento FROM ruleta_giros WHERE device = ? OR email = ? ORDER BY at, id").all(device, email)) as Spin[];
+  return (await db.prepare("SELECT grupo, name, email, device, slot, bono, cuento, at FROM ruleta_giros WHERE device = ? OR email = ? ORDER BY at, id").all(device, email)) as Spin[];
 }
 
 /**
@@ -25,10 +25,16 @@ export async function draw(group: Group, gift: number, had: { bonus: boolean; nu
   const left = Math.max(1, GIFTS - (test ? count : gift));
   const guides = MIX[group].guides - had.nums.filter((n) => n >= GUIDE).length;
   const videos = MIX[group].videos - had.nums.filter((n) => n > 1000 && n < PASS).length;
-  // En la prueba los premios gordos salen siempre, del 26 o el 27 al 28 (para poder verlos), pero sin su enlace: a esa página entra cualquiera
+  // En la prueba los premios gordos salen siempre, del 26 al 28 (para poder verlos), pero sin su enlace ni su código: a esa página entra cualquiera
   if (test) {
-    const num = (group === "nuevo" ? [0, PASS, DEAL, CALL] : [0, 0, DEAL, CALL])[count];
+    const num = (group === "nuevo" ? [0, DEAL, PASS, CALL] : [0, 0, CALL])[count];
     if (num) return { num, bonus: false, story: big(num, "") };
+  }
+  if (group === "nuevo") {
+    const youtube = !count && randomInt(100) < FIRST_YOUTUBE ? await story(STARS[0]) : null;
+    if (youtube) return { num: youtube.num, bonus: false, story: youtube };
+    // El descuento, en el segundo regalo de la mitad de la gente
+    if (count === 1 && !test && randomInt(DEAL_ONE_IN) === 0 && (await bigLink(DEAL))) return { num: DEAL, bonus: false, story: await story(DEAL) };
   }
   // Antes que nada, las guías que le tocan seguro
   for (const row of SURE[group]) {
@@ -41,8 +47,8 @@ export async function draw(group: Group, gift: number, had: { bonus: boolean; nu
   if (count && left > guides) {
     const oneIn = had.bonus ? 0 : BONUS_ONE_IN[group];
     if (oneIn && randomInt(oneIn) === 0) return { num: null, bonus: true, story: null };
-    if (!test && !had.nums.some((n) => BIGS.includes(n))) {
-      const tries = [[CALL, CALL_ONE_IN[group], CALLS[group]], [DEAL, DEAL_ONE_IN, DEALS]];
+    if (!test && !had.nums.includes(PASS) && !had.nums.includes(CALL)) {
+      const tries = [[CALL, CALL_ONE_IN[group], CALLS[group]]];
       if (group === "nuevo") tries.push([PASS, PASS_ONE_IN, PASSES]);
       for (const [num, one, max] of tries) if (randomInt(one) === 0 && (await anyLeft(num, max, group))) return { num, bonus: false, story: await story(num) };
     }
@@ -66,9 +72,9 @@ export async function draw(group: Group, gift: number, had: { bonus: boolean; nu
   return { num, bonus: false, story: await story(num) };
 }
 
-const big = (num: number, url: string): Story => ({ num, title: num === PASS ? "7 días gratis en la escuela" : num === CALL ? "Una llamada de 10 minutos con Pau" : `La escuela por ${DEAL_TO} € al mes`, ref: "", body: "", pass: url });
+const big = (num: number, url: string, at = Date.now()): Story => ({ num, title: num === PASS ? "7 días gratis en la escuela" : num === CALL ? "Una llamada de 10 minutos con Pau" : `La escuela por ${usd(DEAL_TO)} al mes`, ref: "", body: "", pass: url, ...(num === DEAL ? { until: new Date(at + DEAL_DAYS * 864e5).toISOString() } : {}) });
 
-/** La dirección para usar un premio gordo; vacía si aún no está puesta. */
+/** La dirección para usar un premio gordo, o el código del descuento; vacía si aún no está puesta. */
 async function bigLink(num: number) {
   if (num === CALL) return "";
   if (num === PASS) {
@@ -76,7 +82,7 @@ async function bigLink(num: number) {
     return code ? `${OFFICIAL_URL}/invitacion/${code}` : "";
   }
   const row = (await db.prepare("SELECT value FROM app_meta WHERE key = 'regalo_descuento'").get()) as { value: string } | undefined;
-  return row?.value.startsWith("https://") ? row.value : "";
+  return /^[A-Z0-9]{6,40}$/.test(row?.value ?? "") ? row!.value : "";
 }
 
 /** ¿Queda alguno? Las llamadas se cuentan por grupo. Dentro de la misma transacción que lo apunta y de uno en uno: nunca salen más de «max». */
@@ -87,9 +93,13 @@ const anyLeft = (num: number, max: number, group: Group) =>
   }, "u:ruleta-pases");
 
 /** mine: en el navegador donde le tocó. En otro, un premio gordo sale sin su enlace: con saber el email de alguien no basta para usarlo. */
-async function story(num: number | null, mine = true): Promise<Story | null> {
+async function story(num: number | null, mine = true, at = Date.now()): Promise<Story | null> {
   if (num === null) return null;
-  if (BIGS.includes(num)) return big(num, mine ? await bigLink(num) : "");
+  if (BIGS.includes(num)) {
+    // Pasados los días del descuento, el código ya no se manda
+    const late = num === DEAL && Date.now() > at + DEAL_DAYS * 864e5;
+    return big(num, mine && !late ? await bigLink(num) : "", at);
+  }
   const video = VIDEOS.find((v) => v.num === num);
   if (video) return video;
   const s = ((await db.prepare("SELECT num, title, ref, body FROM ruleta_cuentos WHERE num = ?").get(num)) as Story | undefined) ?? null;
@@ -103,6 +113,6 @@ export async function pastOf(device: string | undefined): Promise<Past | null> {
   const own = (await db.prepare("SELECT email FROM ruleta_giros WHERE device = ? LIMIT 1").get(device)) as { email: string } | undefined;
   if (!own) return null;
   const all = await spinsOf(device, own.email);
-  const prizes = await Promise.all(all.map(async (g): Promise<Prize> => ({ gift: g.slot, bonus: !!g.bono, story: await story(g.cuento, g.device === device) })));
+  const prizes = await Promise.all(all.map(async (g): Promise<Prize> => ({ gift: g.slot, bonus: !!g.bono, story: await story(g.cuento, g.device === device, Date.parse(g.at.replace(" ", "T") + (/Z|[+-]\d\d:?\d\d$/.test(g.at) ? "" : "Z"))) })));
   return { group: all[0].grupo, first: all[0].name.split(" ")[0], prizes };
 }

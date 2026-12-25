@@ -1,0 +1,131 @@
+"use client";
+
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { sounds } from "@/lib/core/fx";
+import { DEAL_FROM, DEAL_TO, usd } from "@/lib/ruleta/prizes";
+
+const DEMO = "TU-CÓDIGO";
+/** Texto, captura de la escuela (public/arbol) y dónde hay que tocar, en % de la captura: izquierda, arriba, ancho, alto. Sin captura: la pantalla de Stripe, dibujada. */
+const STEPS: { title: string; text: string; img?: string; at?: number[] }[] = [
+  { title: "Entra en la escuela", text: "Ve a escuela.paumartifelip.com y toca «Quiero hacerme alumno».", img: "paso1", at: [5.1, 71.4, 89.7, 13.1] },
+  { title: `Elige el de ${usd(DEAL_FROM)} al mes`, text: "Es el primero. Puedes cancelar siempre que quieras.", img: "paso2", at: [5.1, 28, 89.7, 7.5] },
+  { title: "Pon tus datos y toca «Pagar»", text: "Todavía no se cobra nada: se abre la página de pago.", img: "paso3", at: [5.1, 82.6, 89.7, 7.4] },
+  { title: "Pon tu código", text: `Donde dice «Añadir código promocional». El precio baja solo, de ${usd(DEAL_FROM)} a ${usd(DEAL_TO)}.` },
+  { title: "Paga y ya estás dentro", text: `Pagas ${usd(DEAL_TO)} al mes, para siempre. Entras al momento.` },
+];
+const SECONDS = 6;
+
+const everySecond = (tick: () => void) => {
+  const t = setInterval(tick, 1000);
+  return () => clearInterval(t);
+};
+
+/** Cuánto queda para usar el código. Al llegar a cero avisa para que se deje de enseñar. En el servidor sale «--»: su hora no es la del móvil. */
+function Clock({ until, onOver }: { until: number; onOver: () => void }) {
+  const now = useSyncExternalStore(everySecond, () => Math.floor(Date.now() / 1000), () => 0);
+  const s = Math.max(0, Math.floor(until / 1000) - now);
+  useEffect(() => {
+    if (s === 0) onOver();
+  }, [s, onOver]);
+  const parts: [number, string][] = [[Math.floor(s / 86400), "días"], [Math.floor(s / 3600) % 24, "horas"], [Math.floor(s / 60) % 60, "min"], [s % 60, "seg"]];
+  return (
+    <div role="timer" aria-label={now ? `Te quedan ${parts[0][0]} días y ${parts[1][0]} horas` : "Tienes 10 días"} className="pa-clock">
+      {parts.map(([n, name]) => (
+        <span key={name} aria-hidden>
+          <b>{now ? String(n).padStart(2, "0") : "--"}</b>
+          {name}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** El descuento, paso a paso (Pau, 25-12-2026): reloj de 10 días, el código para copiar y los pasos con capturas, que pasan solos hasta que se toca algo. */
+export default function Pasos({ code, until, test, school }: { code: string; until: string; test: boolean; school: string }) {
+  const [step, setStep] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const [over, setOver] = useState(() => Date.parse(until) <= Date.now());
+  const finish = useCallback(() => setOver(true), []);
+  useEffect(() => {
+    if (!auto || over || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setTimeout(() => setStep((s) => (s + 1) % STEPS.length), SECONDS * 1000);
+    return () => clearTimeout(t);
+  }, [auto, over, step]);
+
+  if (over) return <p className="mt-6 rounded-2xl bg-[#eef2fb] px-4 py-3 text-center text-[17px] font-semibold">Los 10 días para usar este descuento ya han pasado.</p>;
+  if (!code && !test) return <p className="mt-6 rounded-2xl bg-[#eef2fb] px-4 py-3 text-center text-[17px] font-semibold">Tu código está en el móvil u ordenador donde abriste el regalo.</p>;
+
+  const shown = code || DEMO;
+  const s = STEPS[step];
+  const go = (to: number) => {
+    sounds.select();
+    setAuto(false);
+    setStep((to + STEPS.length) % STEPS.length);
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(shown);
+      setCopied(true);
+      sounds.done();
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Sin permiso para copiar: el código se puede seleccionar a mano
+    }
+  };
+  return (
+    <div className="pa">
+      <p className="pa-forever">
+        <s>{usd(DEAL_FROM)}</s> <b>{usd(DEAL_TO)} al mes</b> <strong>para siempre</strong>
+      </p>
+      <p className="mt-5 text-center text-[19px] font-extrabold">Tienes 10 días para activarlo</p>
+      <Clock until={Date.parse(until)} onOver={finish} />
+
+      <p className="mt-6 text-center text-[17px] font-bold">Tu código</p>
+      <div className="pa-code">
+        <b className="select-all">{shown}</b>
+        <button type="button" onClick={copy} className="tr-press">{copied ? "Copiado ✓" : "Copiar"}</button>
+      </div>
+      {test && <p className="mt-2 text-center text-[16px] text-[#4a5163]">En la prueba no se enseña el código de verdad.</p>}
+
+      <h2 className="mt-8 text-center text-[24px] font-extrabold leading-tight tracking-[-0.02em]">Cómo se activa</h2>
+      <section aria-label={`Paso ${step + 1} de ${STEPS.length}`} className="pa-step" onPointerDown={() => setAuto(false)}>
+        <div key={step} className="pa-in">
+          <p className="pa-title"><i>{step + 1}</i><b>{s.title}</b></p>
+          <p className="pa-text">{s.text}</p>
+          <div aria-hidden className="pa-phone">
+            {s.img && s.at ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/arbol/${s.img}.webp`} alt="" width={585} height={1200} />
+                <span className="pa-tap" style={{ left: `${s.at[0]}%`, top: `${s.at[1]}%`, width: `${s.at[2]}%`, height: `${s.at[3]}%` }} />
+              </>
+            ) : step === 3 ? (
+              <div className="pa-stripe">
+                <small>IA para Vivir Mejor</small>
+                <p className="pa-price"><s>{usd(DEAL_FROM)}</s><b>{usd(DEAL_TO)}</b><span>al mes</span></p>
+                <div className="pa-field"><span>{shown}</span></div>
+                <p className="pa-ok">✓ Descuento aplicado</p>
+                <hr />
+                <p className="pa-row"><span>Total</span><b>{usd(DEAL_TO)}</b></p>
+              </div>
+            ) : (
+              <div className="pa-stripe pa-done">
+                <b>✓</b>
+                <strong>¡Ya eres alumno!</strong>
+                <span>{usd(DEAL_TO)} al mes, para siempre</span>
+                <span>Cancelas cuando quieras</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+      <div className="pa-nav">
+        <button type="button" onClick={() => go(step - 1)} aria-label="Paso anterior" className="tr-press">‹</button>
+        <span aria-hidden>{STEPS.map((x, i) => <i key={x.title} data-on={i === step} />)}</span>
+        <button type="button" onClick={() => go(step + 1)} aria-label="Paso siguiente" className="tr-press">›</button>
+      </div>
+      <a href={`${school}/unete`} target="_blank" rel="noopener noreferrer" className="pa-go tr-press">Ir a la escuela y activarlo</a>
+    </div>
+  );
+}

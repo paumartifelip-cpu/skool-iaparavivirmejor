@@ -26,13 +26,13 @@ export const giftToday = () => Math.round((Date.parse(schoolDay()) - Date.parse(
 /** El número del día de cada regalo: 25, 26… */
 export const dayOf = (gift: number) => Number(FIRST_DAY.slice(8)) + gift;
 
-/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (BIGS) si lleva «pass» (la dirección para usarlo; vacía en la prueba y en la llamada), o una guía si lleva «guide» (el enlace al PDF). */
-export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; guide?: string };
+/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (BIGS) si lleva «pass» (la dirección para usarlo; vacía en la prueba y en la llamada; en el descuento, el código, y en «until» hasta cuándo vale), o una guía si lleva «guide» (el enlace al PDF). */
+export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; until?: string; guide?: string };
 /**
  * De los siete regalos, cuántos son guías y cuántos vídeos; el resto, cuentos. Una guía como mínimo para todos y sobre todo para los de
  * Skool (Pau, 25-12-2026): por eso el primero que abre cada persona es siempre una guía, aunque solo venga un día.
  */
-export const MIX: Record<Group, { guides: number; videos: number }> = { skool: { guides: 5, videos: 1 }, nuevo: { guides: 2, videos: 2 } };
+export const MIX: Record<Group, { guides: number; videos: number }> = { skool: { guides: 5, videos: 1 }, nuevo: { guides: 3, videos: 2 } };
 /** Las guías están en la base de datos desde este número (scripts/ruleta-guias.mjs): sus enlaces no van aquí, el repositorio es público. */
 export const GUIDE = 3001;
 /**
@@ -49,6 +49,8 @@ const CLAUDE_GUIDE = 3015;
  * Una fila por turno; dentro de la fila, al azar.
  */
 export const SURE: Record<Group, number[][]> = { skool: [STARS, [CLAUDE_GUIDE]], nuevo: [[CLAUDE_GUIDE]] };
+/** El primer regalo de la gente nueva es la guía de YouTube a FIRST_YOUTUBE de cada 100 (Pau: que el primer día dé ganas de seguir). */
+export const FIRST_YOUTUBE = 70;
 /** Vídeos públicos de su canal. Se guardan con su número: los nuevos, siempre al final. */
 export const VIDEOS: Story[] = [
   ["g8KkjkvVHsI", "Google Antigravity: crea tu equipo de agentes de IA (paso a paso)"],
@@ -75,21 +77,23 @@ export const PASSES = 5;
 export const PASS_ONE_IN = 20;
 
 /**
- * El otro premio gordo (Pau, 25-12-2026): la escuela por DEAL_TO € al mes en vez de DEAL_FROM. Para los dos grupos, uno por persona y
- * DEALS en total. No sale mientras no esté su enlace en la base de datos (app_meta, «regalo_descuento»).
- * En la página nunca se dice cuántos hay de cada premio gordo: solo que son poquísimos.
+ * El descuento (Pau, 25-12-2026): la escuela por DEAL_TO al mes en vez de DEAL_FROM, para siempre. A la mitad de la gente nueva (DEAL_ONE_IN), en el
+ * segundo regalo que abre; tiene DEAL_DAYS días para usar el código. El código está en la base de datos (app_meta, «regalo_descuento»), nunca aquí:
+ * mientras no esté, no sale. Como lo tiene mucha gente, en este no se dice que haya pocos.
  */
 export const DEAL = 2002;
-export const DEALS = 3;
-export const DEAL_ONE_IN = 25;
-export const DEAL_FROM = 60;
+export const DEAL_ONE_IN = 2;
+export const DEAL_FROM = 59;
 export const DEAL_TO = 25;
+export const DEAL_DAYS = 10;
+/** La escuela cobra en dólares (src/lib/billing). */
+export const usd = (n: number) => `$${n}`;
 
 /** Una llamada de 10 minutos con Pau (25-12-2026). Cuántas hay para cada grupo. Sin enlace: Pau escribe al email de quien la gana (/members/ruleta). */
 export const CALL = 2003;
 export const CALLS: Record<Group, number> = { skool: 3, nuevo: 10 };
 export const CALL_ONE_IN: Record<Group, number> = { skool: 15, nuevo: 12 };
-/** Los premios gordos: cada persona, uno como mucho. */
+/** Los premios gordos, con su gala de medio minuto. De PASS y CALL, uno como mucho por persona. */
 export const BIGS = [PASS, DEAL, CALL];
 
 /** gift: qué regalo es (0, el del 25; 6, el del 31). */

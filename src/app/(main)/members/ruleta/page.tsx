@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
-import { BIGS, BONUS, CALL, CALLS, dayOf, DEAL, DEAL_TO, DEALS, GUIDE, OPEN, PASS, PASSES, VIDEOS } from "@/lib/ruleta/prizes";
+import { BIGS, BONUS, CALL, CALLS, dayOf, DEAL, DEAL_TO, usd, GUIDE, OPEN, PASS, PASSES, VIDEOS } from "@/lib/ruleta/prizes";
 
 export const metadata = { title: "Árbol de regalos" };
 
@@ -23,7 +23,7 @@ export default async function RuletaListPage() {
       </Link>
       <h1 className="mb-1 mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-[#14161f] sm:text-[36px]">Árbol de regalos</h1>
       <p className="mb-5 text-[16px] text-mute">
-        {OPEN ? "Abierta" : "Cerrada: pone «Abre muy pronto»"} · {count.n} regalos abiertos ({count.s} de Skool, {count.n - count.s} nuevos) · {count.b} con bono de {BONUS} · {count.p} de {PASSES} pases de 7 días · {count.d} de {DEALS} descuentos · {count.c} de {CALLS.skool + CALLS.nuevo} llamadas (escríbeles tú para quedar). Solo lo ves tú.
+        {OPEN ? "Abierta" : "Cerrada: pone «Abre muy pronto»"} · {count.n} regalos abiertos ({count.s} de Skool, {count.n - count.s} nuevos) · {count.b} con bono de {BONUS} · {count.p} de {PASSES} pases de 7 días · {count.d} descuentos · {count.c} de {CALLS.skool + CALLS.nuevo} llamadas (escríbeles tú para quedar). Solo lo ves tú.
       </p>
       {rows.length === 0 ? (
         <p className="rounded-[24px] bg-white p-6 text-[17px]">Todavía no ha abierto nadie ningún regalo.</p>
@@ -33,7 +33,7 @@ export default async function RuletaListPage() {
             <li key={r.id} className="px-5 py-4 text-[16px] [overflow-wrap:anywhere]">
               <b className="text-[17px]">{r.name}</b> · {r.grupo === "skool" ? "Skool" : "Nuevo"} · regalo del {dayOf(r.slot)}
               <span className="block text-mute">{r.email}</span>
-              <span className={r.bono || BIGS.includes(r.cuento ?? 0) ? "font-bold" : ""}>{r.bono ? `★ Bono de ${BONUS}` : r.cuento === PASS ? "★ Pase: 7 días gratis" : r.cuento === DEAL ? `★ Descuento: ${DEAL_TO} € al mes` : r.cuento === CALL ? "★ Llamada de 10 minutos contigo" : (r.cuento ?? 0) >= GUIDE ? `Guía: ${r.title ?? "—"}` : (r.cuento ?? 0) > 1000 ? `Vídeo: ${VIDEOS.find((v) => v.num === r.cuento)?.title ?? "—"}` : `Cuento: ${r.title ?? "—"}`}</span>
+              <span className={r.bono || BIGS.includes(r.cuento ?? 0) ? "font-bold" : ""}>{r.bono ? `★ Bono de ${BONUS}` : r.cuento === PASS ? "★ Pase: 7 días gratis" : r.cuento === DEAL ? `★ Descuento: ${usd(DEAL_TO)} al mes` : r.cuento === CALL ? "★ Llamada de 10 minutos contigo" : (r.cuento ?? 0) >= GUIDE ? `Guía: ${r.title ?? "—"}` : (r.cuento ?? 0) > 1000 ? `Vídeo: ${VIDEOS.find((v) => v.num === r.cuento)?.title ?? "—"}` : `Cuento: ${r.title ?? "—"}`}</span>
             </li>
           ))}
         </ul>

@@ -19,7 +19,7 @@ const Line = ({ text }: { text: string }) => (
 /**
  * La gala de los premios gordos (Pau, 25-12-2026): unos 27 segundos que, con lo que tarda en abrirse la caja, son medio minuto.
  * Se apaga todo y late una luz; encajan los tres anillos de una caja fuerte; sale el nombre de la persona; y el premio se
- * descubre poco a poco: los siete días de uno en uno, el precio que baja de 60 a 25, o un teléfono que suena y es Pau. Se puede saltar con un botón.
+ * descubre poco a poco: los siete días de uno en uno, el precio que baja de 59 a 25, o un teléfono que suena y es Pau. Se puede saltar con un botón.
  */
 export default function Gala({ kind, first, onEnd }: { kind: number; first: string; onEnd: () => void }) {
   const deal = kind === DEAL;
@@ -52,7 +52,7 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
       [3.5, () => setSkip(true)],
       [4.8, () => (setLine("Se está abriendo algo muy especial…"), sounds.riser(1.2))],
       ...LOCKS.map((s, i): [number, () => void] => [s, () => (sounds.impact(), sounds.bells(1 + i * 0.5), haptic(25 + i * 15), v.burst(12 + i * 8, 0.6))]),
-      [7.3, () => setLine("Casi nadie lo va a encontrar.")],
+      [7.3, () => setLine(deal ? "No le toca a todo el mundo." : "Casi nadie lo va a encontrar.")],
       [9.1, () => (setLine(""), sounds.riser(1.1))],
       [OPENS, () => slam("#fffdf6", "#f7d150", "#cf5a2a", "#2853b0")],
       [OPENS + 0.35, () => (setAct("name"), sounds.fanfare())],
@@ -104,10 +104,10 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
             ]),
             [18.2, () => setLine("¡Una semana!")],
           ] as [number, () => void][])),
-      [later + 20.6, () => (setAct("ticket"), setLine("Y aquí lo tienes…"), v.flood("#17307a"), sounds.spin(3, 1.4))],
+      [later + 20.6, () => (setAct("ticket"), setLine(deal ? "Y es para siempre." : "Y aquí lo tienes…"), v.flood("#17307a"), sounds.spin(3, 1.4))],
       // El sello del vale cae 3,08 s después de salir (tk-free, en arbol.css)
       [later + 23.7, () => (slam("#fffdf6", "#f7d150", "#cf5a2a", "#2853b0"), sounds.legendary(), confetti("corners", 220), setLine(""))],
-      [later + 24, () => setLine("Hay poquísimos. Y este es tuyo.")],
+      [later + 24, () => setLine(deal ? "Tienes 10 días para activarlo." : "Hay poquísimos. Y este es tuyo.")],
       [later + 25, () => (confetti("corners", 140), sounds.shimmer())],
       [later + 26.4, () => end.current()],
     ];
@@ -147,7 +147,7 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
           ) : deal ? (
             <div className="ga-count ga-price">
               <b ref={price}>{DEAL_FROM}</b>
-              <span>€ al mes</span>
+              <span>dólares al mes</span>
             </div>
           ) : (
             day > 0 && (

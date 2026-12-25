@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 /** ruleta.paumartifelip.com (next.config.ts manda aquí la portada de ese subdominio). «?prueba=1»: abrir regalos sin guardar nada. «?animaciones=1»: verlas todas de una en una. */
 export default async function RuletaPage({ searchParams }: { searchParams: Promise<{ prueba?: string; animaciones?: string }> }) {
   const [{ prueba, animaciones }, jar] = await Promise.all([searchParams, cookies()]);
-  if (animaciones) return <Animaciones />;
+  if (animaciones) return <Animaciones school={OFFICIAL_URL} />;
   const test = prueba ? prueba === "1" : !OPEN && jar.get(TEST_COOKIE)?.value === "1";
   const past = test ? null : await pastOf(jar.get(DEVICE_COOKIE)?.value).catch(() => null);
   return <Arbol open={OPEN} now={giftToday()} test={test} forget={prueba === "0"} past={past} school={OFFICIAL_URL} />;
