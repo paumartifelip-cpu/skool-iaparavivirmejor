@@ -11,10 +11,16 @@ import * as S from "@/lib/community/social-actions";
 import * as L from "@/lib/auth/login-link-actions";
 import * as B from "@/lib/billing/admin-actions";
 import * as I from "@/lib/courses/inbox-actions";
+import { CERRADO, mirando } from "@/lib/core/mirar";
 import { isStaleVersion, reloadForNewVersion } from "@/lib/core/stale-version";
 
 function unwrap<Args extends unknown[], R>(fn: (...a: Args) => Promise<R>) {
   return async (...a: Args): Promise<Exclude<R, ActionFailure>> => {
+    // En la muestra de la escuela (/mirar) se mira, no se toca: ninguna acción llega al servidor
+    if (mirando()) {
+      window.dispatchEvent(new Event(CERRADO));
+      throw new Error("Esto se abre cuando eres alumno.");
+    }
     let r: R;
     try {
       r = await fn(...a);

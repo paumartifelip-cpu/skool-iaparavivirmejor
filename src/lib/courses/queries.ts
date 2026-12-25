@@ -21,7 +21,7 @@ export type CourseCard = {
   cover: string | null;
   position: number;
   published: number;
-  access: "open" | "level" | "time" | "after" | "date" | "private";
+  access: "open" | "level" | "time" | "after" | "date" | "private" | "muestra";
   min_level: number;
   /** Con acceso «time»: días desde que entró en la comunidad. */
   unlock_days: number;

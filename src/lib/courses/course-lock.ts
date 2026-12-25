@@ -21,6 +21,7 @@ export function premiereText(iso: string | null | undefined, short = false): str
 }
 
 export function lockLabel(c: Lockable, short = false): string {
+  if (c.access === "muestra") return short ? "Para alumnos" : "Se abre cuando eres alumno";
   if (c.access === "level") return short ? levelName(c.min_level) : `Se desbloquea en el ${levelName(c.min_level)}`;
   if (c.access === "time") {
     const d = c.unlock_days ?? 0;

@@ -55,6 +55,19 @@ export default async function JoinPage() {
           </span>
           <span aria-hidden className="text-[22px] text-white/50 transition group-hover:translate-x-0.5">›</span>
         </Link>
+        <Link href="/por-dentro" className={`group ${OPT} bg-[#f7d150] text-[#2b1f00] hover:bg-[#f4ca3a]`}>
+          <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#2b1f00] text-[#f7d150]">
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[18px] font-bold leading-tight">Ver la escuela por dentro</span>
+            <span className="mt-0.5 block text-[14px] text-[#2b1f00]/75">Mírala gratis, sin apuntarte</span>
+          </span>
+          <span aria-hidden className="text-[22px] text-[#2b1f00]/60 transition group-hover:translate-x-0.5">›</span>
+        </Link>
         <Link href="/apuntate" className={`group ${OPT} bg-white ring-1 ring-black/[.08] hover:bg-[#fafafa]`}>
           <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ff6a1a] text-[24px] font-light text-white">+</span>
           <span className="min-w-0 flex-1">

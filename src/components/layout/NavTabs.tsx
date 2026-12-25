@@ -2,7 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { useSchoolPath } from "@/lib/core/mirar";
 
 import { MENU_TABS, MOBILE_MAIN, TABS } from "@/components/layout/tabs";
 
@@ -34,7 +34,7 @@ export const isActive = (t: (typeof TABS)[number], pathname: string) => {
 export const GAME_TABS = new Set(["/album", "/juego", "/juego/objetivos"]);
 
 export default function NavTabs({ dots = [], studyMode = false }: { dots?: string[]; studyMode?: boolean }) {
-  const pathname = usePathname();
+  const pathname = useSchoolPath();
   const intent = useIntent();
   const tabs = studyMode ? TABS.filter((t) => !GAME_TABS.has(t.href)) : TABS;
   return (
@@ -111,7 +111,7 @@ const BAR_ICONS: Record<string, (on: boolean) => ReactNode> = {
  * Mide 56 px más la zona del gesto del iPhone: lo que flota encima se pone a `bottom: calc(env(safe-area-inset-bottom) + 56px + margen)`.
  */
 export function BottomTabs({ dots = [], studyMode = false }: { dots?: string[]; studyMode?: boolean }) {
-  const pathname = usePathname();
+  const pathname = useSchoolPath();
   const intent = useIntent();
   const tabs = TABS.filter((t) => (studyMode ? !GAME_TABS.has(t.href) : MOBILE_MAIN.has(t.href))).sort(
     (a, b) => BAR_ORDER.indexOf(a.href) - BAR_ORDER.indexOf(b.href),

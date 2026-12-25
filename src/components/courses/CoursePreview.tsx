@@ -8,6 +8,7 @@ import { lockLabel } from "@/lib/courses/course-lock";
 import { courseOutline } from "@/lib/courses/preview-actions";
 import { LockIcon } from "@/components/ui/icons";
 import Cover from "@/components/ui/Cover";
+import { useMirando } from "@/lib/core/mirar";
 import { useBackClose } from "@/lib/core/use-back-close";
 
 type Item = Course & { locked: boolean };
@@ -21,15 +22,17 @@ export default function CoursePreview({ c, onClose }: { c: Item; onClose: () => 
   const [outline, setOutline] = useState<{ id: string; blocks: { title: string; lessons: number; titles: string[] }[] } | null>(null);
   const blocks = outline?.id === c.id ? outline.blocks : null;
 
+  // En la muestra (/mirar) no hay sesión: los bloques salen de su propia dirección, solo con los títulos
+  const muestra = useMirando();
   useEffect(() => {
     let alive = true;
-    courseOutline(c.id)
+    (muestra ? fetch(`/mirar/bloques/${c.id}`).then((r) => r.json()) : courseOutline(c.id))
       .then((b) => alive && setOutline({ id: c.id, blocks: b }))
       .catch(() => alive && setOutline({ id: c.id, blocks: [] }));
     return () => {
       alive = false;
     };
-  }, [c.id]);
+  }, [c.id, muestra]);
 
   // «Volver» del móvil cierra esta ventana (no salta a la página anterior)
   const salir = useBackClose(true, onClose);

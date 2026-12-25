@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useSchoolPath } from "@/lib/core/mirar";
 
 /** Rutas → nombre del apartado. La primera que encaje manda (las más concretas, antes). */
 const NAMES: [string, string][] = [
@@ -30,7 +30,7 @@ const NAMES: [string, string][] = [
  * Si la ruta no es de ningún apartado, sale el nombre corto de la escuela.
  */
 export default function SectionName({ fallback }: { fallback: string }) {
-  const pathname = usePathname();
+  const pathname = useSchoolPath();
   const name = NAMES.find(([p]) => pathname === p || pathname.startsWith(p + "/"))?.[1] ?? fallback;
   return <span data-section-name className="truncate text-[21px] font-semibold leading-none tracking-[-0.02em] sm:hidden">{name}</span>;
 }

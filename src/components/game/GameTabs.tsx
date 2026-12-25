@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSchoolPath } from "@/lib/core/mirar";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Bola from "@/components/ui/Bola";
@@ -127,7 +127,7 @@ function DeskHeader({ path, team, coins, streak, xp }: { path: string; team: Tea
 }
 
 export default function GameTabs({ team, coins, streak, xp, claimable }: { team: TeamId | null; coins: number; streak: number; xp: number; claimable: boolean }) {
-  const path = usePathname();
+  const path = useSchoolPath();
   const current = sectionOf(path);
   // En plena batalla (hay reloj), el móvil deja toda la pantalla para la pregunta y sus cuatro respuestas
   const battle = /^\/juego\/(ataque|defender)\//.test(path);

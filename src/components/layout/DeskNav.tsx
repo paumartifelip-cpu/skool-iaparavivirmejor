@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSchoolPath } from "@/lib/core/mirar";
 import type { ReactNode } from "react";
 import { GAME_TABS, ICONS, isActive } from "@/components/layout/NavTabs";
 import { TABS } from "@/components/layout/tabs";
@@ -34,7 +34,7 @@ const tabOf = (href: string) => TABS.find((t) => t.href === href)!;
 /** Barra fija a la izquierda (desde 768 px). Arriba los 4 apartados; debajo, lo demás en pequeño.
  *  Entre 768 y 1199 px se estrecha a solo iconos (con el nombre de los 4 grandes debajo) para dejar sitio a la página. */
 export function DeskSide({ studyMode = false, name, avatar }: { studyMode?: boolean; name: string; avatar: string | null }) {
-  const path = usePathname();
+  const path = useSchoolPath();
   const rest = TABS.filter((t) => !MAIN.some((m) => m.href === t.href) && !(studyMode && GAME_TABS.has(t.href)));
   return (
     <aside aria-label="Menú" className="desk-side fixed inset-y-0 left-0 z-20 hidden w-[var(--desk-side)] flex-col overflow-y-auto px-4 pb-6 pt-5 [scrollbar-width:none] md:flex">

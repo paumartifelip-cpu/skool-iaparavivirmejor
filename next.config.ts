@@ -10,7 +10,8 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob:",
   "font-src 'self' data:",
-  "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.loom.com https://fast.wistia.net https://drive.google.com https://www.instagram.com https://platform.twitter.com https://www.tiktok.com https://www.facebook.com",
+  // 'self': la ventana de «La escuela por dentro» (al llegar desde otra página de la web manda la política de esa página)
+  "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.loom.com https://fast.wistia.net https://drive.google.com https://www.instagram.com https://platform.twitter.com https://www.tiktok.com https://www.facebook.com",
   `connect-src 'self' https://nominatim.openstreetmap.org${isDev ? " ws: wss:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
@@ -99,7 +100,11 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // La muestra de la escuela (/mirar/…): solo nuestra web puede meterla en una ventana (/por-dentro)
+      { source: "/mirar/:path*", headers: [{ key: "Content-Security-Policy", value: csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }, { key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "X-Robots-Tag", value: "noindex" }] },
+    ];
   },
   turbopack: {
     rules: {
