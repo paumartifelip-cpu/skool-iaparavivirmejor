@@ -14,8 +14,11 @@ import { Box } from "./Tree";
  * Se abre un regalo a pantalla completa: el color de la caja llena la pantalla, el regalo vuela al centro y da tres saltos (3, 2, 1)
  * mientras las formas de detrás se transforman (motion.ts) y el servidor decide. Estalla: sale el libro, pasa las páginas y la
  * cámara entra en la buena; o sale una guía con las hojas en abanico, un vídeo con su botón de play o, con un premio gordo, la gala de medio minuto (Gala.tsx). Un toque se salta lo que queda. Desde el segundo regalo, los saltos duran menos.
+ *
+ * plain: para quien no está en Skool (Pau, 25-12-2026), los regalos normales se abren sencillos: el regalo se acerca, se levanta la tapa y sale la hoja,
+ * sin formas, confeti ni fanfarria. Así, cuando toca un premio gordo, estalla de verdad y hace mucha más ilusión.
  */
-export default function Opening({ gift, from, prize, quick, first, onDone }: { first: string; gift: number; from: DOMRect; prize: Prize | null; quick: boolean; onDone: () => void }) {
+export default function Opening({ gift, from, prize, quick, plain = false, first, onDone }: { first: string; plain?: boolean; gift: number; from: DOMRect; prize: Prize | null; quick: boolean; onDone: () => void }) {
   const [stage, setStage] = useState<"fly" | "shake" | "open" | "out">("fly");
   const box = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLCanvasElement>(null);
@@ -25,21 +28,26 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
   useEffect(() => {
     done.current = onDone;
   }, [onDone]);
-  const beat = quick ? 1300 : 1900;
+  const beat = plain ? 800 : quick ? 1300 : 1900;
 
   // Lo que pasa detrás del regalo
   useEffect(() => {
-    if (!back.current || !box.current) return;
+    if (plain || !back.current || !box.current) return;
     const s = scene(back.current, gift, { x: from.left + from.width / 2, y: from.top + from.height / 2 }, box.current, beat / 1000);
     show.current = s;
     return s.stop;
-  }, [gift, from, beat]);
+  }, [gift, from, beat, plain]);
 
   // El final: una mancha del color del papel tapa la pantalla y se abre en estrella sobre la hoja del cuento
   const ended = useRef(false);
+  const simple = useRef(false);
   const finish = () => {
     if (ended.current) return;
     ended.current = true;
+    if (simple.current) {
+      setStage("out");
+      return done.current();
+    }
     sounds.pop();
     wipe("gota", () => {
       setStage("out");
@@ -82,6 +90,10 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
   const [ripe, setRipe] = useState(false);
   useEffect(() => {
     if (stage !== "shake") return;
+    if (plain) {
+      const t = setTimeout(() => setRipe(true), beat);
+      return () => clearTimeout(t);
+    }
     show.current?.shake();
     sounds.riser(beat / 1000);
     // Los tres golpes de op-jump (arbol.css)
@@ -94,7 +106,7 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
     );
     const t = setTimeout(() => setRipe(true), beat);
     return () => [...hits, t].forEach(clearTimeout);
-  }, [stage, beat]);
+  }, [stage, beat, plain]);
 
   const video = prize?.story?.video;
   const guide = prize?.story?.guide;
@@ -109,6 +121,18 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
   }, []);
   useEffect(() => {
     if (!go) return;
+    simple.current = plain && !pass;
+    if (simple.current) {
+      const ts = [
+        setTimeout(() => {
+          setStage("open");
+          haptic(14);
+          sounds.pop();
+        }, 0),
+        setTimeout(() => end.current(), 750),
+      ];
+      return () => ts.forEach(clearTimeout);
+    }
     const r = box.current?.getBoundingClientRect();
     const at = { x: innerWidth / 2, y: r ? r.top + r.height * 0.45 : innerHeight / 2 };
     const ts = [
@@ -124,16 +148,16 @@ export default function Opening({ gift, from, prize, quick, first, onDone }: { f
       pass && !matchMedia("(prefers-reduced-motion: reduce)").matches ? setTimeout(() => setGala(true), 450) : setTimeout(() => end.current(), video || guide || pass ? 2900 : 3150),
     ];
     return () => ts.forEach(clearTimeout);
-  }, [go, video, guide, pass]);
+  }, [go, video, guide, pass, plain]);
 
   return (
-    <div className="op" data-stage={stage} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && !pass && finish()}>
+    <div className="op" data-stage={stage} data-soft={plain} data-plain={plain && !(pass && stage === "open")} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && !pass && finish()}>
       {gala && <Gala kind={kind} first={first} onEnd={() => end.current()} />}
       <canvas aria-hidden ref={back} className="op-back" />
       {!prize && <p role="status" className={slow ? "op-slow" : "sr-only"}>{slow ? "Tu conexión va lenta. Un momento…" : "Abriendo el regalo…"}</p>}
       <div aria-hidden className="op-center">
         <div className="op-ground" />
-        {stage === "open" || stage === "out" ? (
+        {(stage === "open" || stage === "out") && !(plain && !pass) ? (
           <div className="op-prize">
             {pass ? (
               // Con gala no se enseña aún: se vería el premio antes de tiempo

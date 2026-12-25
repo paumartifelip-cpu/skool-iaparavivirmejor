@@ -368,7 +368,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
   return (
     <div ref={root} onPointerMove={tilt} data-view={view} data-typing={typing && view === "form"} data-one={!closed} data-done={view === "tree" && rest} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
       <Tree today={over ? GIFTS : closed ? -1 : today} lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
-      {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} first={(name.trim() || past?.first || "").split(" ")[0]} onDone={opened} />}
+      {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} plain={group === "nuevo"} first={(name.trim() || past?.first || "").split(" ")[0]} onDone={opened} />}
 
       {fiesta && <Fiesta first={(name.trim() || past?.first || "").split(" ")[0]} gifts={prizes.length} onEnd={() => wipe("gota", () => setFiesta(false), ["#cf5a2a", "#f7d150", "#2853b0"])} />}
 
@@ -442,7 +442,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
         {view === "prize" && prize && (
           <Premio
             prize={prize}
-            top={fresh ? undefined : `Regalo del ${dayOf(prize.gift)}`}
+            top={fresh ? (group === "nuevo" && prize.story?.pass === undefined ? "Tu regalo de hoy" : undefined) : `Regalo del ${dayOf(prize.gift)}`}
             title={title}
             email={past?.email ?? email.trim().replace(/\s+/g, "").toLowerCase()}
             test={test}

@@ -26,9 +26,9 @@ export default function Animaciones({ school, tale, guide }: { school: string; t
     [`La escuela por ${euros(DEAL_TO)} al mes (el Gordo)`, "35 segundos", big(DEAL, `La escuela por ${euros(DEAL_TO)} al mes`, { until: DEAL_UNTIL })],
     ["7 días gratis en la escuela", "30 segundos", big(PASS, "7 días gratis en la escuela")],
     ["Beta tester de la nueva escuela", "30 segundos", big(BETA, "Beta tester de la nueva escuela")],
-    ["Una guía", "6 segundos", guide],
-    ["Un vídeo", "6 segundos", VIDEOS[0]],
-    ["Un cuento", "6 segundos", tale],
+    ["Una guía", "Gente nueva: 2 segundos, sencillo", guide],
+    ["Un vídeo", "Gente nueva: 2 segundos, sencillo", VIDEOS[0]],
+    ["Un cuento", "Gente nueva: 2 segundos, sencillo", tale],
   ];
   const show = (i: number | null) => {
     setAfter(i);
@@ -89,6 +89,7 @@ export default function Animaciones({ school, tale, guide }: { school: string; t
           from={new DOMRect(play.from.left + play.from.width / 2 - 40, play.from.top, 80, 80)}
           prize={{ gift: play.i, story: list[play.i][2] }}
           quick={false}
+          plain={list[play.i][2]?.pass === undefined}
           first="Pau"
           onDone={() => {
             setSeen((s) => [...s, play.i]);

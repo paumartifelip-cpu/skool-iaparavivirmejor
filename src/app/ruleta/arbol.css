@@ -475,6 +475,19 @@
 .op-play i { width: 38%; height: 44%; margin-left: 9%; background: #14161f; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 @keyframes op-play { from { transform: scale(0) rotate(-120deg); } }
 
+/* Apertura sencilla (gente nueva, regalos normales): sin formas ni saltos. Si dentro hay un premio gordo, estalla como siempre */
+.op[data-soft="true"] { background: rgba(9, 16, 42, .94); animation: op-in .3s both; transition: opacity .4s; }
+.op[data-soft="true"] .op-back { display: none; }
+.op[data-soft="true"][data-stage="out"] { animation: none; }
+.op[data-plain="true"] .op-center { animation: none !important; }
+.op[data-plain="true"][data-stage="shake"] .op-wobble { animation: op-soft .8s ease-in-out infinite; }
+@keyframes op-soft { 50% { transform: scale(1.03, .97); } }
+.op[data-plain="true"][data-stage="shake"] .tr-lid { animation: none; }
+.op[data-plain="true"][data-stage="shake"] .tr-inside { opacity: 0; }
+.op[data-plain="true"][data-stage="open"] .op-wobble, .op[data-plain="true"][data-stage="out"] .op-wobble { animation: none; }
+.op[data-plain="true"][data-stage="open"] .tr-lid, .op[data-plain="true"][data-stage="out"] .tr-lid { animation: op-lift .6s ease-out both; }
+@keyframes op-lift { to { opacity: 0; transform: translateY(-55%) rotate(-6deg); } }
+
 @media (prefers-reduced-motion: reduce) {
   .pa *, .gd, .gd *, .tk, .tk *, .tk-face::after, .tr-pop, .tr-word, .tr-shine::after, .tr-lights, .tr-star, .tr-gift, .tr-gift::before, .tr-box, .tr-base, .tr-lid, .tr-shadow, .tr-body, .tr-fire, .tr-curtain i, .tr-stars span, .tr-day, .tr-garland i, .tr-sheet, .op * { animation: none !important; }
   .tr-shine::after { display: none; }
