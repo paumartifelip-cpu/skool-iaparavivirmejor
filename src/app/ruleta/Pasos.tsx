@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { sounds } from "@/lib/core/fx";
+import WhatsApp from "./WhatsApp";
 import { DEAL_FROM, DEAL_LAST, DEAL_TO, euros } from "@/lib/ruleta/prizes";
 
 const DEMO = "TU-CÓDIGO";
@@ -126,6 +127,7 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
         <button type="button" onClick={() => go(step + 1)} aria-label="Paso siguiente" className="tr-press">›</button>
       </div>
       <a href={`${school}/unete?regalo=1`} target="_blank" rel="noopener noreferrer" className="pa-go tr-press">Activar mi regalo</a>
+      <WhatsApp gift="escuela" text="¿Dudas? Escribe a Pau" className="mt-3" />
     </div>
   );
 }

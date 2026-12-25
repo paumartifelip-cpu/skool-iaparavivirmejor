@@ -4,6 +4,7 @@ import { BETA, CALL, DEAL, PASS, type Prize } from "@/lib/ruleta/prizes";
 import Guide from "./Guide";
 import Pasos from "./Pasos";
 import Ticket from "./Ticket";
+import WhatsApp from "./WhatsApp";
 
 const nth = (i: number) => ({ "--i": i }) as React.CSSProperties;
 /** Texto que entra palabra a palabra, botando. */
@@ -25,9 +26,9 @@ function explain(prize: Prize, email?: string): { what: string; steps: [string, 
     return {
       what: "Hablas a solas con Pau durante 10 minutos, gratis. Le preguntas lo que quieras sobre la IA.",
       steps: [
-        ["Ahora no tienes que hacer nada", <>Pau te escribirá{to}.</>],
-        ["Mira tu correo estos días", "Si no lo ves, busca también en «spam» o «correo no deseado»."],
-        ["Contéstale", "Entre los dos elegís el día y la hora de la llamada."],
+        ["Escribe a Pau por WhatsApp", "Toca el botón de WhatsApp de abajo. Se abre un mensaje ya escrito."],
+        ["Pon tu nombre y envíalo", "Solo falta tu nombre al final. Luego toca la flecha de enviar."],
+        ["Elegid el día y la hora", "Pau te contesta por WhatsApp y quedáis para la llamada."],
         ["Prepara tus preguntas", "Apúntalas antes: diez minutos pasan volando."],
       ],
     };
@@ -95,7 +96,7 @@ function Steps({ steps }: { steps: [string, React.ReactNode][] }) {
 export default function Premio({ prize, top, title, email, test, school, day, onBack, backText }: { prize: Prize; top?: string; title: React.Ref<HTMLHeadingElement>; email?: string; test: boolean; school: string; day?: number; onBack: () => void; backText: string }) {
   const link = prize?.story?.guide || (prize?.story?.num === PASS && prize.story.pass);
   // En el descuento, el botón importante es el de ir a la escuela: el de volver va al final, sin taparlo
-  const calm = !!link || prize.story?.num === DEAL;
+  const calm = !!link || prize.story?.num === DEAL || prize.story?.num === CALL;
   const { what: text, steps } = explain(prize, email);
   const what = <p style={nth(5)} className="tr-pop mt-2 text-balance text-center text-[18px] leading-snug">{text}</p>;
   // El enlace y el código solo salen donde se abrió el regalo
@@ -123,12 +124,14 @@ export default function Premio({ prize, top, title, email, test, school, day, on
                 <p style={nth(5)} className="tr-pop mt-6 text-balance text-center text-[19px] font-bold leading-snug">{prize.story.num === BETA ? "Te lo has ganado por venir día tras día." : "Hay poquísimos y este es tuyo."}</p>
                 {what}
                 {prize.story.num === PASS && !prize.story.pass && !test ? (
-                  <p style={nth(7)} className="tr-pop mt-5 rounded-2xl bg-[#eef2fb] px-4 py-3 text-center text-[17px] font-semibold leading-snug">Tu invitación está en el móvil u ordenador donde abriste el regalo. Entra desde allí. Si no puedes, escribe a Pau y te la da.</p>
+                  <p style={nth(7)} className="tr-pop mt-5 rounded-2xl bg-[#eef2fb] px-4 py-3 text-center text-[17px] font-semibold leading-snug">Tu invitación está en el móvil u ordenador donde abriste el regalo. Entra desde allí. Si no puedes, escríbele a Pau y te la da.</p>
                 ) : (
                   <Steps steps={steps} />
                 )}
+                {prize.story.num === PASS && <WhatsApp gift="dias" text="¿Dudas? Escribe a Pau" className="mt-4" />}
                 {prize.story.num === PASS && test && <p className="mt-4 text-center text-[16px] text-[#4a5163]">En la prueba no sale el botón «Empezar mis 7 días».</p>}
-                {email && prize.story.num !== PASS && <p className="mt-4 text-balance text-center text-[17px] leading-snug">¿Tu email está mal escrito? Avisa a Pau.</p>}
+                {prize.story.num === CALL && <p className="mt-4 text-balance text-center text-[17px] leading-snug">¿No usas WhatsApp? Pau te escribirá{email ? <> a <b className="[overflow-wrap:anywhere]">{email}</b></> : " al email que has puesto aquí"}.</p>}
+                {email && prize.story.num === BETA && <p className="mt-4 text-balance text-center text-[17px] leading-snug">¿Tu email está mal escrito? Avisa a Pau.</p>}
               </>
             )}
           </div>
@@ -152,12 +155,17 @@ export default function Premio({ prize, top, title, email, test, school, day, on
         </p>
       </article>
       {/* Solo se queda fijo abajo el botón que hay que tocar; el de volver, al final de la hoja */}
+      {prize.story?.num === CALL && (
+        <div className="tr-sticky sticky bottom-0 z-10 -mx-5 px-5 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-4 sm:pt-6">
+          <WhatsApp gift="llamada" text="Escribir a Pau por WhatsApp" />
+        </div>
+      )}
       {link && (
         <div className="tr-sticky sticky bottom-0 z-10 -mx-5 px-5 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-4 sm:pt-6">
           <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine`}>{prize.story?.guide ? "Abrir mi guía" : "Empezar mis 7 días"}</a>
         </div>
       )}
-      <div className={`pb-[max(1rem,env(safe-area-inset-bottom))] ${link ? "" : "pt-4 sm:pt-6"}`}>
+      <div className={`pb-[max(1rem,env(safe-area-inset-bottom))] ${link || prize.story?.num === CALL ? "" : "pt-4 sm:pt-6"}`}>
         <button type="button" onClick={onBack} className={calm ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{backText}</button>
       </div>
     </div>
