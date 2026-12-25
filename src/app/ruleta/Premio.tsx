@@ -20,6 +20,8 @@ export const h1 = "text-balance text-[30px] font-extrabold leading-[1.08] tracki
 /** La hoja del premio: lo que se ve después de la animación. La usan el árbol y la página de prueba (Animaciones.tsx), así son siempre iguales. */
 export default function Premio({ prize, top, title, test, school, onBack, backText }: { prize: Prize; top: string; title: React.Ref<HTMLHeadingElement>; test: boolean; school: string; onBack: () => void; backText: string }) {
   const link = prize?.story?.guide || (prize?.story?.num === PASS && prize.story.pass);
+  // En el descuento, el botón importante es el de ir a la escuela: el de volver va al final, sin taparlo
+  const calm = !!link || prize.story?.num === DEAL;
   return (
     <div className="mx-auto w-full max-w-[660px] pb-2 pt-5 sm:pt-8">
       <article className="tr-sheet">
@@ -61,11 +63,11 @@ export default function Premio({ prize, top, title, test, school, onBack, backTe
           </div>
         )}
       </article>
-      <div className="tr-sticky sticky bottom-0 -mx-5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
+      <div className={`${prize.story?.num === DEAL ? "" : "tr-sticky sticky bottom-0"} -mx-5 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6`}>
         {link && (
           <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine mb-3`}>{prize.story?.guide ? "Abrir mi guía" : "Empezar mis 7 días"}</a>
         )}
-        <button type="button" onClick={onBack} className={link ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{backText}</button>
+        <button type="button" onClick={onBack} className={calm ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{backText}</button>
       </div>
     </div>
   );
