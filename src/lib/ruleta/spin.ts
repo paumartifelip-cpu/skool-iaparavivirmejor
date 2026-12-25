@@ -3,6 +3,7 @@ import { randomInt } from "node:crypto";
 import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
+import { sameName } from "./names";
 import { BETA, BETA_DAY, BETA_MIN, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CHANCE, DEAL_MIN, DEAL_TO, DEAL_UNTIL, FIRST, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, STAR_ONE_IN, STARS, SURE, euros, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
@@ -81,6 +82,12 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; em
 /** ¿Ya es de la escuela? Los de Skool (acceso libre) y quien paga. Quien solo la está probando, no: a ese sí le sirve el descuento. */
 const inSchool = async (email: string) =>
   !!(await db.prepare("SELECT 1 AS si FROM users WHERE LOWER(email) = ? AND (access <> 'pago' OR sub_status IN ('active', 'trialing', 'past_due'))").get(email.toLowerCase()));
+
+/** ¿Hay otra persona (otro email) con un nombre igual o casi? Quien ya abrió con este email sigue siendo quien es. */
+export async function nameTaken(name: string, email: string) {
+  const all = (await db.prepare("SELECT DISTINCT name, email FROM ruleta_giros").all()) as Pick<Spin, "name" | "email">[];
+  return !all.some((g) => g.email === email) && all.some((g) => sameName(g.name, name));
+}
 
 /** ¿Tiene ya cuenta, del tipo que sea? Con ella la invitación de 7 días no le dejaría entrar. */
 const hasAccount = async (email: string) => !!(await db.prepare("SELECT 1 AS si FROM users WHERE LOWER(email) = ?").get(email.toLowerCase()));

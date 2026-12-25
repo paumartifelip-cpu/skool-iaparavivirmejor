@@ -6,7 +6,7 @@ import { haptic, sounds } from "@/lib/core/fx";
 import { onForm } from "@/lib/core/on-form";
 import { store } from "@/lib/core/store";
 import { BIGS, dayOf, GIFTS, type Group, type Opened, type Past, type Prize } from "@/lib/ruleta/prizes";
-import { openGift } from "@/lib/ruleta/ruleta-actions";
+import { checkName, openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
 import { climb, fly, sparks } from "./magic";
 import Fiesta from "./Fiesta";
@@ -69,7 +69,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
   const [error, setError] = useState("");
   /** Ha tocado una casilla: en el móvil el formulario sube arriba del todo, para que el teclado no lo tape. No vuelve a bajar al salir de la casilla: movería el botón justo al tocarlo. */
   const [typing, setTyping] = useState(false);
-  const mail = useRef<HTMLDivElement>(null);
+  const [checking, setChecking] = useState(false);
   const [nudge, setNudge] = useState<number | null>(null);
   const [opening, setOpening] = useState<{ gift: number; from: DOMRect; prize: Opened | null } | null>(null);
   const [testDay, setTestDay] = useState(0);
@@ -272,12 +272,24 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
     return () => removeEventListener("popstate", on);
   }, []);
 
-  const save = () => {
+  /** El nombre ya lo tiene otra persona: se dice en el formulario, con la casilla del nombre elegida. */
+  const badName = (text: string) => {
+    setError(text);
+    sounds.wrong();
+    setTimeout(() => document.querySelector<HTMLInputElement>(".tr-panel [name=name]")?.focus(), 50);
+  };
+  const save = async () => {
+    if (checking) return;
     if (!name.trim()) return setError("Escribe tu nombre y apellido.");
     if (name.trim().split(/\s+/).length < 2) return setError("Falta tu apellido.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim().replace(/\s+/g, ""))) return setError("Revisa tu email: le falta algo (por ejemplo, la @ o el «.com»).");
     if (check.stop()) return setError("");
     setError("");
+    setChecking(true);
+    // Si no hay conexión o tarda, se sigue: al abrir el regalo se vuelve a mirar
+    const taken = await Promise.race([checkName({ name, email }).catch(() => ""), wait(5000).then(() => "")]);
+    setChecking(false);
+    if (taken) return badName(taken);
     sounds.select();
     wipe("ola", () => (setTyping(false), setView("tree")), ["#f7d150", "#5db8ea", "#2853b0"]);
   };
@@ -319,6 +331,10 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
     const r = await Promise.race([ask(), wait(GIVE_UP).then(() => ({ error: "Está tardando demasiado. Recarga la página y vuelve a abrirlo: no has perdido nada." }))]);
     if ("error" in r) {
       setOpening(null);
+      if ("name" in r && r.name) {
+        setView("form");
+        return badName(r.error);
+      }
       return setError(r.error);
     }
     if (r.story?.video) new Image().src = `https://i.ytimg.com/vi/${r.story.video}/hqdefault.jpg`;
@@ -391,15 +407,15 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
         )}
 
         {view === "form" && group && (
-          <form noValidate onSubmit={onForm(save)} className="tr-panel">
+          <form noValidate onSubmit={onForm(() => void save())} className="tr-panel">
             <h1 ref={title} tabIndex={-1} className={h1}><Words text="¿Para quién son los regalos?" /></h1>
             <p style={nth(2)} className={`tr-pop mt-2 ${lead}`}>{group === "skool" ? "Pon el email que usas en Skool." : "Pon tu nombre y tu email."}</p>
-            <div ref={mail} onFocus={() => setTyping(true)} style={nth(4)} className="tr-pop tr-pair mt-4 grid items-start gap-3">
-              <input name="name" aria-label="Nombre y apellido" placeholder="Nombre y apellido" autoComplete="name" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter" && !email.trim()) { e.preventDefault(); mail.current?.querySelector<HTMLInputElement>("[name=email]")?.focus(); } }} maxLength={80} value={name} onChange={(e) => (setName(e.target.value), setError(""))} className={field} />
+            <div onFocus={() => setTyping(true)} style={nth(4)} className="tr-pop tr-pair mt-4 grid items-start gap-3">
+              <input name="name" aria-label="Nombre y apellido" placeholder="Nombre y apellido" autoComplete="name" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter" && !email.trim()) { e.preventDefault(); document.querySelector<HTMLInputElement>(".tr-panel [name=email]")?.focus(); } }} maxLength={80} value={name} onChange={(e) => (setName(e.target.value), setError(""))} className={field} />
               <EmailField value={email} onChange={(v) => (setEmail(v), setError(""))} check={check} className={field} placeholder={group === "skool" ? "Tu email de Skool" : "Tu email"} light hint={false} />
             </div>
             {error && <p role="alert" className={`mt-3 ${problem}`}>{error}</p>}
-            <div style={nth(6)} className="tr-pop mt-4"><button className={main}>Ver mis regalos</button></div>
+            <div style={nth(6)} className="tr-pop mt-4"><button disabled={checking} className={main}>{checking ? "Un momento…" : "Ver mis regalos"}</button></div>
             {!test && (
               <p className="mt-3 text-[16px] leading-snug text-[#dbe5ff]">
                 Guardamos tu nombre y tu email para darte los premios y contar tus regalos. <a href={`${school}/legal/privacidad`} className="underline">Privacidad</a>

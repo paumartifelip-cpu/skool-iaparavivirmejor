@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 import { clientIp } from "@/lib/auth/client-ip";
 import { db, newId, tx } from "@/lib/core/db";
 import { dayOf, GIFTS, giftToday, MIX, OPEN, type Group, type Opened } from "./prizes";
-import { DEVICE_COOKIE, draw, prizesOf, spinsOf, story, type Spin } from "./spin";
+import { DEVICE_COOKIE, draw, nameTaken, prizesOf, spinsOf, story, type Spin } from "./spin";
 
 /** Personas nuevas por conexión cada hora: las redes de los móviles juntan a mucha gente en una sola. Quien ya abrió otro día no cuenta. */
 const PER_IP_HOUR = 600;
@@ -13,11 +13,13 @@ const PER_IP_HOUR = 600;
 const BIG_PER_IP_HOUR = 1;
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/;
 
+const SAME_NAME = "Ese nombre ya está cogido. Añade tu segundo apellido o tu ciudad. ¿Ya habías entrado? Usa el mismo email.";
+
 /** key: el identificador que se inventa el navegador antes de abrir (browserKey, en Arbol.tsx). Si la respuesta se pierde por el camino, al repetir se sabe que es el mismo. */
 export type OpenInput = { group: Group; gift: number; name: string; email: string; test: boolean; seen: number[]; key?: string };
 
 /** Abre un regalo. Abierta a cualquiera (sin sesión): el premio lo decide siempre el servidor. */
-export async function openGift(input: OpenInput): Promise<Opened | { error: string }> {
+export async function openGift(input: OpenInput): Promise<Opened | { error: string; name?: boolean }> {
   const { group, gift, test } = input ?? {};
   if (typeof group !== "string" || !Object.hasOwn(MIX, group)) return { error: "Elige primero si estás en Skool." };
   if (!Number.isInteger(gift) || gift < 0 || gift >= GIFTS) return { error: "Elige uno de los regalos." };
@@ -62,10 +64,11 @@ export async function openGift(input: OpenInput): Promise<Opened | { error: stri
   if (email.length > 200 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Revisa tu email: le falta algo (por ejemplo, la @ o el «.com»)." };
 
   const r = await tx(
-    async (): Promise<Opened | { error: string }> => {
+    async (): Promise<Opened | { error: string; name?: boolean }> => {
       // Lo que promete la página de privacidad: los datos se guardan como mucho un año
       await db.prepare("DELETE FROM ruleta_giros WHERE at < datetime('now', '-1 year')").run();
       const had = await spinsOf(device, email);
+      if (!had.length && (await nameTaken(name, email))) return { error: SAME_NAME, name: true };
       // Solo se puede en un árbol: quien ya empezó en uno sigue en ese, aunque ahora diga lo contrario
       const mine = had[0]?.grupo ?? group;
       // Viene de otro navegador (Instagram y luego Safari, móvil y ordenador): se le enseñan también los que ya abrió
@@ -82,4 +85,14 @@ export async function openGift(input: OpenInput): Promise<Opened | { error: stri
   );
   if (cookie !== device && !("error" in r)) jar.set(DEVICE_COOKIE, device, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 365 * 86400 });
   return r;
+}
+
+/** Al rellenar el formulario: avisa si el nombre ya lo tiene otra persona, antes de llegar al árbol. No guarda nada; openGift lo vuelve a mirar. */
+export async function checkName(input: { name: string; email: string }): Promise<string> {
+  if (typeof input?.name !== "string" || typeof input.email !== "string" || input.name.length > 80 || input.email.length > 200) return "";
+  const key = `ruleta-nombre:${clientIp(await headers())}`;
+  await db.prepare("INSERT INTO rate_hits (key) VALUES (?)").run(key);
+  const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM rate_hits WHERE key = ? AND at >= datetime('now', '-3600 seconds')").get(key)) as { n: number };
+  if (n > PER_IP_HOUR) return "";
+  return (await nameTaken(input.name, input.email.replace(/\s+/g, "").toLowerCase())) ? SAME_NAME : "";
 }
