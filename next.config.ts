@@ -55,6 +55,7 @@ const nextConfig: NextConfig = {
   // Direcciones antiguas: se mandan a su sitio nuevo sin cargar ninguna página.
   async redirects() {
     return [
+      { source: "/members/ruleta", destination: "/members/regalos", permanent: false },
       { source: "/tienda", destination: "/juego/tienda", permanent: false },
       { source: "/leaderboards", destination: "/juego/objetivos", permanent: false },
       { source: "/juego/division", destination: "/juego/objetivos", permanent: false },

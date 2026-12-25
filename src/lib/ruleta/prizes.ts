@@ -93,14 +93,14 @@ export const DEAL_LAST = "5 de enero";
 /** En euros, como lo dice Pau (25-12-2026). Ojo: /apuntate enseña el precio en dólares. */
 export const euros = (n: number) => `${n}\u00a0€`;
 
-/** Una llamada de 10 minutos con Pau (25-12-2026). Cuántas hay para cada grupo. Sin enlace: Pau escribe al email de quien la gana (/members/ruleta). */
+/** Una llamada de 10 minutos con Pau (25-12-2026). Cuántas hay para cada grupo. Sin enlace: Pau escribe al email de quien la gana (/members/regalos). */
 export const CALL = 2003;
 export const CALLS: Record<Group, number> = { skool: 3, nuevo: 10 };
 export const CALL_ONE_IN: Record<Group, number> = { skool: 4, nuevo: 12 };
 /**
  * Beta tester de la nueva escuela (Pau, 25-12-2026): a TODOS los de Skool que abran 4 días o más, el 30 (o el 31, si el 30 no llegaban). BETA_MIN: los que
  * ya han abierto antes de ese. Sin enlace a propósito: el de entrar gratis es para siempre y aquí cualquiera puede decir que es de Skool; Pau mira su
- * email en /members/ruleta y le manda la entrada.
+ * email en /members/regalos y le manda la entrada.
  */
 export const BETA = 2004;
 export const BETA_MIN = 3;

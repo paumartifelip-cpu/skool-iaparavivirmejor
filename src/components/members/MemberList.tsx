@@ -68,7 +68,7 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
       {switcher}
       {isAdmin && (
         <div className="flex justify-end gap-2">
-          <Link href="/members/ruleta" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#e8effc] px-4 text-[15px] font-semibold text-[#2853b0] hover:bg-[#d8e4fa]">Regalos</Link>
+          <Link href="/members/regalos" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#e8effc] px-4 text-[15px] font-semibold text-[#2853b0] hover:bg-[#d8e4fa]">Regalos</Link>
           <Link href="/members/enlaces" prefetch={false} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#fff1e8] px-4 text-[15px] font-semibold text-[#c2410c] hover:bg-[#ffe4d2]">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
               Enlaces
@@ -136,7 +136,7 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {switcher}
-          {isAdmin && <Link href="/members/ruleta" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#e8effc] px-4 text-[15px] font-semibold text-[#2853b0] hover:bg-[#d8e4fa]">Regalos</Link>}
+          {isAdmin && <Link href="/members/regalos" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#e8effc] px-4 text-[15px] font-semibold text-[#2853b0] hover:bg-[#d8e4fa]">Regalos</Link>}
           {isAdmin && (
             <Link href="/members/enlaces" prefetch={false} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#fff1e8] px-4 text-[15px] font-semibold text-[#c2410c] hover:bg-[#ffe4d2]">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>

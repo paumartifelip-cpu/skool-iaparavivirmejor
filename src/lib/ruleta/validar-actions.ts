@@ -8,5 +8,5 @@ import { db } from "@/lib/core/db";
 export async function validatePrize(id: string, yes: boolean) {
   await requireAdmin();
   await db.prepare(`UPDATE ruleta_giros SET validado = ${yes === true ? "datetime('now')" : "NULL"} WHERE id = ? AND codigo IS NOT NULL`).run(String(id));
-  revalidatePath("/members/ruleta");
+  revalidatePath("/members/regalos");
 }
