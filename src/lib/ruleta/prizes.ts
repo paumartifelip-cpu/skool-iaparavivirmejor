@@ -22,8 +22,8 @@ export const giftToday = () => Math.round((Date.parse(schoolDay()) - Date.parse(
 /** El número del día de cada regalo: 25, 26… */
 export const dayOf = (gift: number) => Number(FIRST_DAY.slice(8)) + gift;
 
-/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (BIGS) si lleva «pass» (la dirección para usarlo; vacía en la prueba, en la llamada y en la de beta tester; en el descuento, el código, y en «until» hasta cuándo vale), o una guía si lleva «guide» (el enlace al PDF). «code»: el número del premio gordo, para que Pau lo valide; solo donde se abrió. */
-export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; until?: string; guide?: string; code?: string };
+/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (BIGS) si lleva «pass» (la dirección para usarlo; vacía en la prueba, en la llamada y en la de beta tester; en el descuento, el código, y en «until» hasta cuándo vale), una guía si lleva «guide» (el enlace al PDF), o los juegos si lleva «game» (la dirección de la web). «code»: el número del premio gordo, para que Pau lo valide; solo donde se abrió. */
+export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; until?: string; guide?: string; game?: string; code?: string };
 /**
  * De los siete regalos, cuántos son guías y cuántos vídeos; el resto, cuentos. Las guías, sobre todo
  * para los de Skool (Pau, 25-12-2026). El primero que abre cada persona va aparte: FIRST.
@@ -107,6 +107,15 @@ export const BETA_MIN = 3;
 export const BETA_DAY = 5;
 /** Los premios gordos, con su gala de medio minuto. De PASS y CALL, uno como mucho por persona. */
 export const BIGS = [PASS, DEAL, CALL, BETA];
+
+/**
+ * Los juegos (Pau, 26-12-2026): la web que ha creado él, juegacontupareja.com. Es gratis para cualquiera, así que es un regalo normal, sin gala.
+ * Solo en el regalo del 26 (GAMES_DAY) y a quien ya abrió el del 25: a GAMES_CHANCE de cada 100. Lo que le tocaba ese día le sale al siguiente.
+ */
+export const GAMES = 1901;
+export const GAMES_DAY = 1;
+export const GAMES_CHANCE = 35;
+export const GAMES_GIFT: Story = { num: GAMES, title: "Juega con tu pareja", ref: "", body: "", game: "https://www.juegacontupareja.com/" };
 
 /** gift: qué regalo es (0, el del 25; 6, el del 31). */
 export type Prize = { gift: number; story: Story | null };

@@ -4,7 +4,7 @@ import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
 import { sameName } from "./names";
-import { BETA, BETA_DAY, BETA_MIN, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CHANCE, DEAL_MIN, DEAL_TO, DEAL_UNTIL, FIRST, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, STAR_ONE_IN, STARS, SURE, euros, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BETA, BETA_DAY, BETA_MIN, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CHANCE, DEAL_MIN, DEAL_TO, DEAL_UNTIL, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, STAR_ONE_IN, STARS, SURE, euros, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -25,9 +25,11 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; em
   // Cuántos le quedan contando este: los días hasta el 31 (en la prueba se abren todos cuando se quiera)
   const left = Math.max(1, GIFTS - (test ? count : gift));
   const guides = MIX[group].guides - had.nums.filter((n) => n >= GUIDE).length;
-  const videos = MIX[group].videos - had.nums.filter((n) => n > 1000 && n < PASS).length;
+  const videos = MIX[group].videos - had.nums.filter((n) => n > 1000 && n < GAMES).length;
   // En la prueba los premios gordos salen siempre (el pase el 27, la llamada el 28 y el descuento el 30; en Skool, la llamada el 27 y la de beta tester el 30), pero sin su enlace ni su código: a esa página entra cualquiera
   if (test) {
+    // El 26, los juegos
+    if (gift === GAMES_DAY && !had.nums.includes(GAMES)) return { num: GAMES, story: GAMES_GIFT };
     const num = (group === "nuevo" ? [0, 0, PASS, CALL, 0, DEAL] : [0, 0, CALL, 0, 0, BETA])[gift];
     if (num && !had.nums.includes(num)) return { num, story: big(num, "") };
   }
@@ -44,6 +46,7 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; em
     // El descuento, solo al final y a quien ha ido abriendo. Si su email ya está en la escuela no le sale, aunque diga que es nuevo
     if (!test && count >= DEAL_MIN && !had.nums.includes(DEAL) && randomInt(100) < (DEAL_CHANCE[gift] ?? 0) && (await bigLink(DEAL)) && !(await inSchool(had.email ?? ""))) return { num: DEAL, story: await story(DEAL) };
   }
+  if (!test && count && gift === GAMES_DAY && !had.nums.includes(GAMES) && randomInt(100) < GAMES_CHANCE) return { num: GAMES, story: GAMES_GIFT };
   // Después del primero, antes que nada, las guías que le tocan seguro
   for (const row of count ? SURE[group] : []) {
     const mine = row.filter((n) => !had.nums.includes(n));
@@ -128,6 +131,7 @@ export async function story(num: number | null, mine = true, code: string | null
     const late = num === DEAL && Date.now() > Date.parse(DEAL_UNTIL);
     return { ...big(num, mine && !late ? await bigLink(num) : ""), ...(late ? { until: "" } : {}), ...(mine && code ? { code } : {}) };
   }
+  if (num === GAMES) return GAMES_GIFT;
   const video = VIDEOS.find((v) => v.num === num);
   if (video) return video;
   const s = ((await db.prepare("SELECT num, title, ref, body FROM ruleta_cuentos WHERE num = ?").get(num)) as Story | undefined) ?? null;

@@ -110,6 +110,7 @@ export default function Opening({ gift, from, prize, quick, plain = false, first
 
   const video = prize?.story?.video;
   const guide = prize?.story?.guide;
+  const game = !!prize?.story?.game;
   const pass = prize?.story?.pass !== undefined;
   const kind = prize?.story?.num ?? 0;
   const go = ripe && prize !== null;
@@ -145,10 +146,10 @@ export default function Opening({ gift, from, prize, quick, plain = false, first
         confetti(at, 90);
       }, 0),
       // Un premio gordo: se apaga todo y empieza la gala. Con «reducir movimiento», el vale quieto y ya
-      pass && !matchMedia("(prefers-reduced-motion: reduce)").matches ? setTimeout(() => setGala(true), 450) : setTimeout(() => end.current(), video || guide || pass ? 2900 : 3150),
+      pass && !matchMedia("(prefers-reduced-motion: reduce)").matches ? setTimeout(() => setGala(true), 450) : setTimeout(() => end.current(), video || guide || game || pass ? 2900 : 3150),
     ];
     return () => ts.forEach(clearTimeout);
-  }, [go, video, guide, pass, plain]);
+  }, [go, video, guide, game, pass, plain]);
 
   return (
     <div className="op" data-stage={stage} data-soft={plain} data-plain={plain && !(pass && stage === "open")} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && !pass && finish()}>
@@ -164,6 +165,11 @@ export default function Opening({ gift, from, prize, quick, plain = false, first
               matchMedia("(prefers-reduced-motion: reduce)").matches && <Ticket still kind={kind} />
             ) : guide ? (
               <Guide title={prize?.story?.title ?? ""} />
+            ) : game ? (
+              <div className="op-tv">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/arbol/juegos.webp" alt="" />
+              </div>
             ) : video ? (
               <div className="op-tv">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

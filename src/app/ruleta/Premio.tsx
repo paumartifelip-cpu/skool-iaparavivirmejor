@@ -65,6 +65,25 @@ function explain(prize: Prize): { what: string; steps: [string, React.ReactNode]
         ["Haz lo que explica", "Ve paso a paso, sin prisa. No hace falta hacerlo todo hoy."],
       ],
     };
+  if (s?.game)
+    return {
+      what: "Es una web de juegos que ha creado Pau. Hay 15: 11 para dos personas y 4 para jugar en grupo. Es gratis: no hay que descargar nada ni crear una cuenta.",
+      steps: [
+        ["Toca «Abrir los juegos»", "Es el botón amarillo de abajo. Se abre en otra página."],
+        [
+          "Elige cómo quieres jugar",
+          <>
+            Arriba verás tres botones:
+            <span className="mt-1.5 block"><b>Local:</b> los dos con el mismo móvil.</span>
+            <span className="mt-1.5 block"><b>Online:</b> cada uno con su móvil, aunque estéis lejos.</span>
+            <span className="mt-1.5 block"><b>vs Máquina:</b> tú solo, contra el ordenador.</span>
+          </>,
+        ],
+        ["Toca el juego que más te guste", "Si no sabes jugar, toca «Cómo jugar»: allí están las reglas."],
+        ["Para jugar online", "Toca «Online» y después «Crear sala». Envía el enlace por WhatsApp: la otra persona lo toca y entra sola."],
+        ["¿Sois más de dos?", "Los cuatro últimos juegos son para grupos, con un solo móvil. Van muy bien para estos días en familia."],
+      ],
+    };
   if (s?.video)
     return {
       what: "Es un vídeo de Pau. Lo ves aquí mismo, gratis.",
@@ -98,7 +117,7 @@ function Steps({ steps }: { steps: [string, React.ReactNode][] }) {
 
 /** La hoja del premio: lo que se ve después de la animación. Sin «top», el premio es de ahora mismo. La usan el árbol y la página de prueba (Animaciones.tsx), así son siempre iguales. */
 export default function Premio({ prize, top, title, email, test, school, day, onBack, backText }: { prize: Prize; top?: string; title: React.Ref<HTMLHeadingElement>; email?: string; test: boolean; school: string; day?: number; onBack: () => void; backText: string }) {
-  const link = prize?.story?.guide || (prize?.story?.num === PASS && prize.story.pass);
+  const link = prize?.story?.guide || prize?.story?.game || (prize?.story?.num === PASS && prize.story.pass);
   /** Premios que da Pau en persona: el botón importante es el de escribirle */
   const sends = prize.story?.num === CALL || prize.story?.num === BETA;
   // En el descuento, el botón importante es el de ir a la escuela: el de volver va al final, sin taparlo
@@ -149,7 +168,16 @@ export default function Premio({ prize, top, title, email, test, school, day, on
             <Steps steps={steps} />
           </div>
         )}
-        {prize.story && !prize.story.video && !prize.story.guide && prize.story.pass === undefined && (
+        {prize.story?.game && (
+          <div style={nth(4)} className="tr-pop">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/arbol/juegos.webp" width={1200} height={630} alt="Los personajes de los juegos: una llama, un pulpo, un cerebro, dos copas, una manta, una casa y un preso" className="mt-4 h-auto w-full rounded-[20px]" />
+            <div className="mt-4">{what}</div>
+            <p className="mt-3 text-balance text-center text-[17px] leading-snug text-[#3a4152]">¿No tienes pareja? Juega con un amigo, con tu familia o contra la máquina.</p>
+            <Steps steps={steps} />
+          </div>
+        )}
+        {prize.story && !prize.story.video && !prize.story.guide && !prize.story.game && prize.story.pass === undefined && (
           <div style={nth(4)} className="tr-pop text-[17px] leading-[1.65] sm:text-[19px]">
             <div className="mb-4 rounded-2xl bg-[#eef2fb] px-4 pb-3 pt-1">{what}</div>
             <p className="tr-drop">{prize.story.body}</p>
@@ -168,7 +196,7 @@ export default function Premio({ prize, top, title, email, test, school, day, on
       )}
       {link && (
         <div className="tr-sticky sticky bottom-0 z-10 -mx-5 px-5 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-4 sm:pt-6">
-          <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine`}>{prize.story?.guide ? "Abrir mi guía" : "Empezar mis 7 días"}</a>
+          <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine`}>{prize.story?.guide ? "Abrir mi guía" : prize.story?.game ? "Abrir los juegos" : "Empezar mis 7 días"}</a>
         </div>
       )}
       <div className={`pb-[max(1rem,env(safe-area-inset-bottom))] ${link || sends ? "" : "pt-4 sm:pt-6"}`}>

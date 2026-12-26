@@ -337,6 +337,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
       }
       return setError(r.error);
     }
+    if (r.story?.game) new Image().src = "/arbol/juegos.webp";
     if (r.story?.video) new Image().src = `https://i.ytimg.com/vi/${r.story.video}/hqdefault.jpg`;
     setOpening((o) => o && { ...o, prize: r });
   };

@@ -27,7 +27,7 @@ export default async function RuletaPage({ searchParams }: { searchParams: Promi
   const [{ prueba, animaciones }, jar] = await Promise.all([searchParams, cookies()]);
   if (animaciones) {
     const [tale, guide] = await samples();
-    return <Animaciones school={OFFICIAL_URL} tale={tale} guide={guide} />;
+    return <Animaciones school={OFFICIAL_URL} tale={tale} guide={guide} games={animaciones === "juegos"} />;
   }
   const test = prueba ? prueba === "1" : !OPEN && jar.get(TEST_COOKIE)?.value === "1";
   // Si la lectura falla un momento, se repite: si no, quien ya tiene regalos parecería nuevo

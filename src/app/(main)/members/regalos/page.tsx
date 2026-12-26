@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
-import { BETA, BIGS, CALL, CALLS, dayOf, DEAL, DEAL_TO, euros, GUIDE, OPEN, PASS, PASSES, VIDEOS } from "@/lib/ruleta/prizes";
+import { BETA, BIGS, CALL, CALLS, dayOf, DEAL, DEAL_TO, euros, GAMES, GUIDE, OPEN, PASS, PASSES, VIDEOS } from "@/lib/ruleta/prizes";
 import Lista, { type Won } from "./Lista";
 
 export const metadata = { title: "Árbol de regalos" };
@@ -10,7 +10,7 @@ export const metadata = { title: "Árbol de regalos" };
 type Row = { id: string; grupo: string; name: string; email: string; slot: number; cuento: number | null; codigo: string | null; validado: string | null; title: string | null };
 
 const BIG_NAME: Record<number, string> = { [PASS]: "7 días gratis en la escuela", [DEAL]: `La escuela por ${euros(DEAL_TO)} al mes`, [CALL]: "Llamada de 10 minutos contigo", [BETA]: "Beta tester de la nueva escuela" };
-const nameOf = (n: number, title: string | null) => BIG_NAME[n] ?? (n >= GUIDE ? `Guía: ${title ?? "—"}` : n > 1000 ? `Vídeo: ${VIDEOS.find((v) => v.num === n)?.title ?? "—"}` : `Cuento: ${title ?? "—"}`);
+const nameOf = (n: number, title: string | null) => BIG_NAME[n] ?? (n >= GUIDE ? `Guía: ${title ?? "—"}` : n === GAMES ? "Los juegos: Juega con tu pareja" : n > 1000 ? `Vídeo: ${VIDEOS.find((v) => v.num === n)?.title ?? "—"}` : `Cuento: ${title ?? "—"}`);
 
 /** Solo Pau: quién ha abierto regalos en arboldenavidad.paumartifelip.com y qué le ha tocado, con el número de cada premio gordo para validarlo. */
 export default async function RuletaListPage() {

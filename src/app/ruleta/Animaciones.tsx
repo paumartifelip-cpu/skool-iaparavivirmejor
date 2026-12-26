@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { sounds } from "@/lib/core/fx";
-import { BETA, CALL, DEAL, DEAL_TO, DEAL_UNTIL, euros, PASS, VIDEOS, type Story } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL, DEAL_TO, DEAL_UNTIL, euros, GAMES_GIFT, PASS, VIDEOS, type Story } from "@/lib/ruleta/prizes";
 import Fiesta from "./Fiesta";
 import { wipe } from "./motion";
 import Opening from "./Opening";
@@ -13,12 +13,12 @@ const big = (num: number, title: string, more: Partial<Story> = {}): Story => ({
 
 /**
  * Para Pau (arboldenavidad.paumartifelip.com/?animaciones=1): todos los premios de uno en uno, con su animación y lo que sale después, igual que lo verá la gente.
- * No guarda nada ni lleva códigos. tale y guide: un cuento y una guía de muestra, de la base de datos.
+ * No guarda nada ni lleva códigos. games: abre directamente la hoja de los juegos («?animaciones=juegos»). tale y guide: un cuento y una guía de muestra, de la base de datos.
  */
-export default function Animaciones({ school, tale, guide }: { school: string; tale: Story | null; guide: Story | null }) {
+export default function Animaciones({ school, tale, guide, games }: { school: string; tale: Story | null; guide: Story | null; games?: boolean }) {
   const [play, setPlay] = useState<{ i: number; from: DOMRect } | null>(null);
   const [party, setParty] = useState(false);
-  const [after, setAfter] = useState<number | null>(null);
+  const [after, setAfter] = useState<number | null>(games ? 7 : null);
   const [seen, setSeen] = useState<number[]>([]);
   const title = useRef<HTMLHeadingElement>(null);
   const list: [string, string, Story | null][] = [
@@ -29,6 +29,7 @@ export default function Animaciones({ school, tale, guide }: { school: string; t
     ["Una guía", "Gente nueva: 2 segundos, sencillo", guide],
     ["Un vídeo", "Gente nueva: 2 segundos, sencillo", VIDEOS[0]],
     ["Un cuento", "Gente nueva: 2 segundos, sencillo", tale],
+    ["Juega con tu pareja (los juegos)", "Gente nueva: 2 segundos, sencillo", GAMES_GIFT],
   ];
   const show = (i: number | null) => {
     setAfter(i);
@@ -41,6 +42,7 @@ export default function Animaciones({ school, tale, guide }: { school: string; t
           key={after}
           prize={{ gift: after, story: list[after][2] }}
           title={title}
+          top={list[after][2]?.game && "Tu regalo de hoy"}
           test
           school={school}
           onBack={() => (sounds.select(), wipe("ola", () => show(null), ["#cf5a2a", "#f7d150", "#2853b0"]))}
