@@ -117,6 +117,9 @@ export const GAMES_DAY = 1;
 export const GAMES_CHANCE = 35;
 export const GAMES_GIFT: Story = { num: GAMES, title: "Juega con tu pareja", ref: "", body: "", game: "https://www.juegacontupareja.com/" };
 
+/** El 28 y el 29, regalos flojos para todos (Pau, 27-12-2026): solo cuentos y vídeos, ni guías ni premios gordos. Así el 30 y el 31 ilusionan más. Lo que faltaba por tocar sale después. */
+export const WEAK_DAYS = [3, 4];
+
 /** gift: qué regalo es (0, el del 25; 6, el del 31). */
 export type Prize = { gift: number; story: Story | null };
 export type Past = { group: Group; first: string; email: string; prizes: Prize[] };

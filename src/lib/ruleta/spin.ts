@@ -4,7 +4,7 @@ import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
 import { sameName } from "./names";
-import { BETA, BETA_DAY, BETA_MIN, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CHANCE, DEAL_MIN, DEAL_TO, DEAL_UNTIL, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, STAR_ONE_IN, STARS, SURE, euros, VIDEOS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BETA, BETA_DAY, BETA_MIN, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CHANCE, DEAL_MIN, DEAL_TO, DEAL_UNTIL, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, STAR_ONE_IN, STARS, SURE, euros, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -26,17 +26,18 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; em
   const left = Math.max(1, GIFTS - (test ? count : gift));
   const guides = MIX[group].guides - had.nums.filter((n) => n >= GUIDE).length;
   const videos = MIX[group].videos - had.nums.filter((n) => n > 1000 && n < GAMES).length;
-  // En la prueba los premios gordos salen siempre (el pase el 27, la llamada el 28 y el descuento el 30; en Skool, la llamada el 27 y la de beta tester el 30), pero sin su enlace ni su código: a esa página entra cualquiera
+  // En la prueba los premios gordos salen siempre (el pase el 27, el descuento el 30 y la llamada el 31; en Skool, la llamada el 27 y la de beta tester el 30), pero sin su enlace ni su código: a esa página entra cualquiera
   if (test) {
     // El 26, los juegos
     if (gift === GAMES_DAY && !had.nums.includes(GAMES)) return { num: GAMES, story: GAMES_GIFT };
-    const num = (group === "nuevo" ? [0, 0, PASS, CALL, 0, DEAL] : [0, 0, CALL, 0, 0, BETA])[gift];
+    const num = (group === "nuevo" ? [0, 0, PASS, 0, 0, DEAL, CALL] : [0, 0, CALL, 0, 0, BETA])[gift];
     if (num && !had.nums.includes(num)) return { num, story: big(num, "") };
   }
   if (group === "skool" && !test && gift >= BETA_DAY && count >= BETA_MIN && !had.nums.includes(BETA)) return { num: BETA, story: await story(BETA) };
+  const weak = WEAK_DAYS.includes(gift);
   // El primer regalo, con su propio reparto
   let first: keyof (typeof FIRST)[Group] | null = null;
-  if (!count) {
+  if (!count && !weak) {
     let n = randomInt(100);
     first = (Object.keys(FIRST[group]) as (keyof (typeof FIRST)[Group])[]).find((k) => (n -= FIRST[group][k]) < 0) ?? "guide";
     const star = first === "youtube" ? await story(STARS[0]) : first === "instagram" ? await story(STARS[1]) : null;
@@ -48,14 +49,14 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; em
   }
   if (!test && count && gift === GAMES_DAY && !had.nums.includes(GAMES) && randomInt(100) < GAMES_CHANCE) return { num: GAMES, story: GAMES_GIFT };
   // Después del primero, antes que nada, las guías que le tocan seguro
-  for (const row of count ? SURE[group] : []) {
+  for (const row of count && !weak ? SURE[group] : []) {
     const mine = row.filter((n) => !had.nums.includes(n));
     const num = mine.length ? mine[randomInt(mine.length)] : 0;
     const sure = num ? await story(num) : null;
     if (sure) return { num, story: sure };
   }
   // Los premios gordos, solo si después aún queda sitio para las que le faltan
-  if (count && left > guides) {
+  if (count && !weak && left > guides) {
     if (!test && !had.nums.includes(PASS) && !had.nums.includes(CALL)) {
       const tries = [[CALL, CALL_ONE_IN[group], CALLS[group]]];
       if (group === "nuevo") tries.push([PASS, PASS_ONE_IN, PASSES]);
@@ -63,7 +64,7 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; em
     }
   }
   const at = randomInt(left);
-  const kind = first ?? (at < guides ? "guide" : at < guides + videos ? "video" : "tale");
+  const kind = weak ? (randomInt(2) ? "tale" : "video") : first ?? (at < guides ? "guide" : at < guides + videos ? "video" : "tale");
   if (kind === "video") {
     const fresh = VIDEOS.filter((v) => !had.nums.includes(v.num));
     const v = fresh[randomInt(fresh.length)];
