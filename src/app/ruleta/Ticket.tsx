@@ -1,4 +1,4 @@
-import { BETA, CALL, DEAL, DEAL_FROM, DEAL_TO, euros, PASS } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL, DEAL_FROM, DEAL_LAST, DEAL_TO, euros, PASS } from "@/lib/ruleta/prizes";
 
 const nth = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
@@ -24,8 +24,9 @@ export default function Ticket({ still, kind }: { still?: boolean; kind: number 
             <i key={d} style={nth(d - 1)}>{d}</i>
           ))}
         </span>}
+        {deal && <span className="tk-until">Canjeable hasta<br />el {DEAL_LAST}</span>}
       </div>
-      <span className="tk-free" data-long={deal}>{kind === PASS ? "GRATIS" : deal ? "PARA SIEMPRE" : "PARA TI"}</span>
+      <span className="tk-free" data-long={deal}>{kind === PASS ? "GRATIS" : deal ? "DE POR VIDA" : "PARA TI"}</span>
     </div>
   );
 }

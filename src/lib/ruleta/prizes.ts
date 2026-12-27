@@ -87,6 +87,8 @@ export const DEAL_MIN = 4;
 export const DEAL_CHANCE: Record<number, number> = { 5: 25, 6: 33 };
 export const DEAL_FROM = 60;
 export const DEAL_TO = 25;
+/** Los precios por los que va bajando la animación del Gordo, con una parada en cada uno. */
+export const PRICES = [DEAL_FROM, 50, 40, 30, DEAL_TO];
 /** Las 9:00 del 6 en España: así el 5 se acaba también en toda América. El código tiene que durar en Stripe, como poco, hasta esta hora. */
 export const DEAL_UNTIL = "2027-01-06T09:00:00+01:00";
 export const DEAL_LAST = "5 de enero";

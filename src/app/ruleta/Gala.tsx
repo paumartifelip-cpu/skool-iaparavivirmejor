@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { haptic, sounds } from "@/lib/core/fx";
-import { BETA, CALL, DEAL, DEAL_FROM, DEAL_LAST, DEAL_TO } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL, DEAL_LAST, DEAL_TO, euros, PRICES } from "@/lib/ruleta/prizes";
 import { DROPS, SPINS } from "./bombo";
 import { confetti } from "./confetti";
 import { LOCKS, OPENS, vault } from "./vault";
@@ -22,13 +22,15 @@ const Line = ({ text }: { text: string }) => (
  * Se apaga todo y late una luz; encajan los tres anillos de una caja fuerte; sale el nombre de la persona; y el premio se
  * descubre poco a poco: los siete días de uno en uno, un teléfono que suena y es Pau, o la nueva escuela que se enciende. Se puede saltar con un botón.
  * El descuento es el Gordo (Pau: «como si hubiese tocado el Gordo de verdad»): en vez de caja fuerte, un bombo; la bola lleva el nombre, se canta el Gordo con lluvia de
- * monedas y el precio baja de 59 a 25. Dura unos 7 segundos más. Siempre dice que es el Gordo «de la escuela»: que nadie crea que ha ganado dinero.
+ * monedas y el precio baja a trozos, de 60 a 25 (PRICES). Dura unos 16 segundos más. Siempre dice que es el Gordo «de la escuela»: que nadie crea que ha ganado dinero.
  */
 export default function Gala({ kind, first, onEnd }: { kind: number; first: string; onEnd: () => void }) {
   const deal = kind === DEAL;
   const cv = useRef<HTMLCanvasElement>(null);
   const show = useRef<ReturnType<typeof vault> | null>(null);
-  const price = useRef<HTMLElement>(null);
+  /** El precio que se ve: cuál de PRICES y el número, que baja de uno en uno. */
+  const [cut, setCut] = useState(0);
+  const [now, setNow] = useState(PRICES[0]);
   const end = useRef(onEnd);
   const [line, setLine] = useState("");
   const [act, setAct] = useState<"vault" | "name" | "you" | "ring" | "pau" | "count" | "gordo" | "school" | "ticket">("vault");
@@ -46,8 +48,27 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
       sounds.impact();
       haptic([40, 40, 90]);
     };
+    /** Baja al siguiente precio de uno en uno, en medio segundo. */
+    const fall = (to: number) => {
+      const from = PRICES[to - 1];
+      const t0 = performance.now();
+      setCut(to);
+      sounds.thud();
+      haptic(20 + to * 15);
+      let seen = from;
+      const step = () => {
+        const n = Math.max(PRICES[to], Math.round(from - ((performance.now() - t0) / 500) * (from - PRICES[to])));
+        if (n !== seen) {
+          seen = n;
+          setNow(n);
+          sounds.tick();
+        }
+        if (n > PRICES[to]) roll = requestAnimationFrame(step);
+      };
+      step();
+    };
     /** La llamada y el Gordo tienen más escenas: su vale sale después. */
-    const later = deal ? 7 : kind === CALL ? 1 : 0;
+    const later = deal ? 16.4 : kind === CALL ? 1 : 0;
     const plan: [number, () => void][] = [
       ...[0.5, 1.6, 2.7, 3.7].map((s): [number, () => void] => [s, () => (sounds.heartbeat(), haptic(20))]),
       [0.6, () => setLine("Espera…")],
@@ -84,26 +105,15 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
             [17.2, () => setLine("¡Como si te tocara la lotería!")],
             [18.2, () => (confetti("corners", 160), sounds.coins(), v.burst(40))],
             [19.6, () => setLine("¿Y qué has ganado?")],
-            [21, () => (setAct("count"), setLine("La escuela cuesta esto…"), v.flood("#14204a"), sounds.thud(), haptic(25))],
-            [22.4, () => {
-              setLine("Pero para ti baja a…");
-              sounds.drumroll(3.2);
-              const t0 = performance.now();
-              let seen = DEAL_FROM;
-              const step = () => {
-                const u = Math.min(1, (performance.now() - t0) / 3300);
-                const now = Math.round(DEAL_FROM - (DEAL_FROM - DEAL_TO) * (1 - (1 - u) ** 2.2));
-                if (now !== seen && price.current) {
-                  seen = now;
-                  price.current.textContent = String(now);
-                  price.current.animate([{ transform: "translateY(-10%) scale(1.06)" }, { transform: "none" }], 140);
-                  sounds.tick();
-                }
-                if (u < 1) roll = requestAnimationFrame(step);
-              };
-              step();
-            }],
-            [25.8, () => (setLine("¡Menos de la mitad!"), slam("#fffdf6", "#cf5a2a", "#2853b0"), v.rain(2.5), sounds.fanfare(), sounds.cheer(2.4), confetti("corners", 160))],
+            // El precio baja a trozos, con parada en cada uno (Pau, 27-12-2026): que 50 parezca un descuento flojo, y que siga bajando
+            [21, () => (setAct("count"), setLine("Entrar en la escuela cuesta esto"), v.flood("#14204a"), sounds.thud(), haptic(25))],
+            [24, () => (fall(1), setLine(`Con tu vale, baja a ${euros(PRICES[1])}`))],
+            [25.6, () => setLine("¿Ya está? ¿Solo eso?")],
+            [27.4, () => (fall(2), setLine("¡Espera, que sigue bajando!"), v.flood("#1b3a86"), v.burst(24, 0.7))],
+            [30, () => (fall(3), setLine("¡Y baja más!"), v.flood("#2853b0"), v.burst(40, 0.9), sounds.bells(2))],
+            [31.6, () => (setLine("¿Se queda aquí?"), sounds.drumroll(1.7), haptic([20, 60, 20, 60, 20]))],
+            [33.4, () => (fall(4), setLine(`¡${euros(DEAL_TO)} al mes, de por vida!`), slam("#fffdf6", "#cf5a2a", "#2853b0"), v.rain(3), sounds.gordo(), sounds.cheer(3), confetti("corners", 200))],
+            [34.6, () => (sounds.legendary(), sounds.coins(), v.burst(50), confetti("corners", 140))],
           ] as [number, () => void][])
         : kind === CALL
         ? ([
@@ -136,10 +146,10 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
             ]),
             [18.2, () => setLine("¡Una semana!")],
           ] as [number, () => void][])),
-      [later + 20.6, () => (setAct("ticket"), setLine(deal ? "Y es para siempre." : "Y aquí lo tienes…"), v.flood("#17307a"), sounds.spin(3, 1.4))],
+      [later + 20.6, () => (setAct("ticket"), setLine(deal ? "Y aquí tienes tu vale…" : "Y aquí lo tienes…"), v.flood("#17307a"), sounds.spin(3, 1.4))],
       // El sello del vale cae 3,08 s después de salir (tk-free, en arbol.css)
       [later + 23.7, () => (slam("#fffdf6", "#f7d150", "#cf5a2a", "#2853b0"), sounds.legendary(), confetti("corners", 220), setLine(""))],
-      [later + 24, () => setLine(deal ? `Vale hasta el ${DEAL_LAST}.` : kind === BETA ? "Te lo has ganado." : "Hay poquísimos. Y este es tuyo.")],
+      [later + 24, () => setLine(deal ? `Canjeable hasta el ${DEAL_LAST}` : kind === BETA ? "Te lo has ganado." : "Hay poquísimos. Y este es tuyo.")],
       [later + 25, () => (confetti("corners", 140), sounds.shimmer())],
       [later + 26.4, () => end.current()],
     ];
@@ -192,8 +202,9 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
             </div>
           ) : deal ? (
             <div className="ga-count ga-price">
-              <b ref={price}>{DEAL_FROM}</b>
-              <span>euros al mes</span>
+              <p className="ga-was">{cut ? PRICES.slice(0, cut).map((p) => <s key={p}>{euros(p)}</s>) : <span>La escuela de Pau</span>}</p>
+              <b key={cut} data-end={cut === PRICES.length - 1}>{now}<small>€</small></b>
+              <span>{cut === PRICES.length - 1 ? "al mes, de por vida" : "al mes"}</span>
             </div>
           ) : (
             day > 0 && (

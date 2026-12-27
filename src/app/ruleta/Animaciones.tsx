@@ -23,7 +23,7 @@ export default function Animaciones({ school, tale, guide, games }: { school: st
   const title = useRef<HTMLHeadingElement>(null);
   const list: [string, string, Story | null][] = [
     ["Una llamada de 10 minutos con Pau", "30 segundos", big(CALL, "Una llamada de 10 minutos con Pau")],
-    [`La escuela por ${euros(DEAL_TO)} al mes (el Gordo)`, "35 segundos", big(DEAL, `La escuela por ${euros(DEAL_TO)} al mes`, { until: DEAL_UNTIL })],
+    [`La escuela por ${euros(DEAL_TO)} al mes (el Gordo)`, "45 segundos", big(DEAL, `La escuela por ${euros(DEAL_TO)} al mes`, { until: DEAL_UNTIL })],
     ["7 días gratis en la escuela", "30 segundos", big(PASS, "7 días gratis en la escuela")],
     ["Beta tester de la nueva escuela", "30 segundos", big(BETA, "Beta tester de la nueva escuela")],
     ["Una guía", "Gente nueva: 2 segundos, sencillo", guide],

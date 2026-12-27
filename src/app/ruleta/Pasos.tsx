@@ -12,7 +12,7 @@ const STEPS: { title: string; text: string; img?: string; at?: number[] }[] = [
   { title: "Elige el de pagar al mes", text: "Es el primero. Puedes cancelar siempre que quieras.", img: "paso2", at: [5.1, 28, 89.7, 7.5] },
   { title: "Pon tus datos y toca «Pagar»", text: "Todavía no se cobra nada: se abre la página de pago.", img: "paso3", at: [5.1, 82.6, 89.7, 7.4] },
   { title: "Pon tu código", text: `Donde dice «Añadir código promocional». El precio baja solo, de ${euros(DEAL_FROM)} a ${euros(DEAL_TO)}.` },
-  { title: "Paga y ya estás dentro", text: `Pagas ${euros(DEAL_TO)} al mes, para siempre. Entras al momento.` },
+  { title: "Paga y ya estás dentro", text: `Pagas ${euros(DEAL_TO)} al mes, de por vida. Entras al momento.` },
 ];
 const SECONDS = 6;
 
@@ -78,8 +78,9 @@ export default function Pasos({ n, code, until, test, school }: { n?: string; co
   return (
     <div className="pa">
       <p className="text-center text-[19px] font-extrabold">Tu regalo de Reyes</p>
-      <p className="mt-2 text-balance text-center text-[18px] leading-snug">La escuela de Pau cuesta {euros(DEAL_FROM)} al mes. <b>Es tu oportunidad:</b> este vale es solo para ti y con él pagas <b className="whitespace-nowrap">{euros(DEAL_TO)} al mes</b>, para siempre. Tienes todos los cursos y te das de baja cuando quieras.</p>
-      <p className="mt-1 text-center text-[17px]">Actívalo antes de que acabe el <b className="whitespace-nowrap">{DEAL_LAST}</b></p>
+      <p className="mt-2 text-balance text-center text-[18px] leading-snug">Entrar en la escuela de Pau cuesta {euros(DEAL_FROM)} al mes. <b>Es tu oportunidad:</b> este vale es solo para ti y con él pagas <b className="whitespace-nowrap">{euros(DEAL_TO)} al mes</b>, de por vida. Tienes todos los cursos y te das de baja cuando quieras.</p>
+      <p className="mx-auto mt-5 w-fit rounded-[22px] bg-[#b3341c] px-6 py-2.5 text-center text-[22px] font-extrabold leading-tight text-[#fffdf6]">Canjeable hasta <span className="whitespace-nowrap">el {DEAL_LAST}</span></p>
+      <p className="mt-2 text-center text-[17px]">Te queda este tiempo para usarlo:</p>
       <Clock until={Date.parse(until)} />
 
       <p className="mt-5 text-center text-[17px] font-bold">Tu código de descuento: cópialo, te hará falta en el paso 4</p>
@@ -115,7 +116,7 @@ export default function Pasos({ n, code, until, test, school }: { n?: string; co
               <div className="pa-stripe pa-done">
                 <b>✓</b>
                 <strong>¡Ya eres alumno!</strong>
-                <span>{euros(DEAL_TO)} al mes, para siempre</span>
+                <span>{euros(DEAL_TO)} al mes, de por vida</span>
               </div>
             )}
           </div>
