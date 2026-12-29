@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { sounds } from "@/lib/core/fx";
-import { BETA, CALL, DEAL, DEAL_TO, DEAL_UNTIL, euros, GAMES_GIFT, PASS, PRO, VIDEOS, type Story } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL, DEAL_TO, DEAL_UNTIL, euros, GAMES_GIFT, PASS, PRO, SKILL, VIDEOS, type Story } from "@/lib/ruleta/prizes";
 import Fiesta from "./Fiesta";
 import { wipe } from "./motion";
 import Opening from "./Opening";
@@ -18,7 +18,7 @@ const big = (num: number, title: string, more: Partial<Story> = {}): Story => ({
 export default function Animaciones({ school, tale, guide, games }: { school: string; tale: Story | null; guide: Story | null; games?: boolean }) {
   const [play, setPlay] = useState<{ i: number; from: DOMRect } | null>(null);
   const [party, setParty] = useState(false);
-  const [after, setAfter] = useState<number | null>(games ? 8 : null);
+  const [after, setAfter] = useState<number | null>(games ? 9 : null);
   const [seen, setSeen] = useState<number[]>([]);
   const title = useRef<HTMLHeadingElement>(null);
   const list: [string, string, Story | null][] = [
@@ -27,6 +27,7 @@ export default function Animaciones({ school, tale, guide, games }: { school: st
     [`La escuela por ${euros(DEAL_TO)} al mes (el Gordo)`, "45 segundos", big(DEAL, `La escuela por ${euros(DEAL_TO)} al mes`, { until: DEAL_UNTIL })],
     ["7 días gratis en la escuela", "30 segundos", big(PASS, "7 días gratis en la escuela")],
     ["Beta tester de la nueva escuela", "30 segundos", big(BETA, "Beta tester de la nueva escuela")],
+    ["La edición de vídeos de Pau", "5 segundos · Para todos los de Skool", { num: SKILL, title: "Edita vídeos al estilo de Pau", ref: "", body: "", skill: "" }],
     ["Una guía", "Gente nueva: 2 segundos, sencillo", guide],
     ["Un vídeo", "Gente nueva: 2 segundos, sencillo", VIDEOS[0]],
     ["Un cuento", "Gente nueva: 2 segundos, sencillo", tale],
@@ -92,7 +93,7 @@ export default function Animaciones({ school, tale, guide, games }: { school: st
           from={new DOMRect(play.from.left + play.from.width / 2 - 40, play.from.top, 80, 80)}
           prize={{ gift: play.i, story: list[play.i][2] }}
           quick={false}
-          plain={list[play.i][2]?.pass === undefined}
+          plain={list[play.i][2]?.pass === undefined && list[play.i][2]?.skill === undefined}
           first="Pau"
           onDone={() => {
             setSeen((s) => [...s, play.i]);

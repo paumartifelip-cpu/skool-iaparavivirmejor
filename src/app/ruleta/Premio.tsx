@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import VideoPlayer from "@/components/courses/VideoPlayer";
 import { BETA, CALL, DEAL, PASS, PRO, type Prize } from "@/lib/ruleta/prizes";
 import Guide from "./Guide";
+import Copiar, { Descargar } from "./Copiar";
 import Pasos from "./Pasos";
 import Ticket from "./Ticket";
 import Validar, { PrizeCode } from "./Validar";
@@ -77,6 +78,16 @@ function explain(prize: Prize): { what: string; steps: [string, React.ReactNode]
         ["Haz lo que explica", "Ve paso a paso, sin prisa. No hace falta hacerlo todo hoy."],
       ],
     };
+  if (s?.skill !== undefined)
+    return {
+      what: "Es un archivo con el método de Pau para editar vídeos. Se lo das a tu IA y te prepara el plan: el gancho, los cortes, los textos, los sonidos y las animaciones.",
+      steps: [
+        ["Toca «Descargar mi archivo»", "Es el botón amarillo de abajo. Se guarda en tu móvil u ordenador, casi siempre en «Descargas»."],
+        ["Abre tu IA", "Claude, Gemini o ChatGPT: la que uses. Empieza un chat nuevo."],
+        ["Dale el archivo", "Toca el botón «+» que hay donde se escribe y elige el archivo «edicion-de-videos-estilo-pau»."],
+        ["Pídele tu vídeo", "Escribe: «Sigue las instrucciones de este archivo. Quiero editar un vídeo que trata de…». Y cuéntale de qué va."],
+      ],
+    };
   if (s?.game)
     return {
       what: "Es una web de juegos que ha creado Pau. Hay 15: 11 para dos personas y 4 para jugar en grupo. Es gratis: no hay que descargar nada ni crear una cuenta.",
@@ -133,9 +144,10 @@ export default function Premio({ prize, top, title, email, test, school, day, on
   /** Premios que da Pau en persona: el botón importante es el de escribirle */
   const sends = [CALL, BETA, PRO].includes(prize.story?.num ?? 0);
   // En el descuento, el botón importante es el de ir a la escuela: el de volver va al final, sin taparlo
-  const calm = !!link || prize.story?.num === DEAL || sends;
+  const calm = !!link || !!prize.story?.skill || prize.story?.num === DEAL || sends;
   const { what: text, steps } = explain(prize);
   const what = <p style={nth(5)} className="tr-pop mt-2 text-balance text-center text-[18px] leading-snug">{text}</p>;
+  const skill = prize.story?.skill;
   // El enlace y el código solo salen donde se abrió el regalo
   const here = prize.story?.pass !== undefined;
   return (
@@ -185,6 +197,14 @@ export default function Premio({ prize, top, title, email, test, school, day, on
             <Steps steps={steps} />
           </div>
         )}
+        {prize.story && skill !== undefined && (
+          <div style={nth(4)} className="tr-pop text-center">
+            <Guide still title={prize.story.title} note="Para tu IA" />
+            {what}
+            <Steps steps={steps} />
+            {skill ? <Copiar text={skill} /> : <p className="mt-4 text-[16px] text-[#4a5163]">En la prueba no salen los botones de descargar y de copiar.</p>}
+          </div>
+        )}
         {prize.story?.game && (
           <div style={nth(4)} className="tr-pop">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -194,7 +214,7 @@ export default function Premio({ prize, top, title, email, test, school, day, on
             <Steps steps={steps} />
           </div>
         )}
-        {prize.story && !prize.story.video && !prize.story.guide && !prize.story.game && prize.story.pass === undefined && (
+        {prize.story && !prize.story.video && !prize.story.guide && !prize.story.game && skill === undefined && prize.story.pass === undefined && (
           <div style={nth(4)} className="tr-pop text-[17px] leading-[1.65] sm:text-[19px]">
             <div className="mb-4 rounded-2xl bg-[#eef2fb] px-4 pb-3 pt-1">{what}</div>
             <p className="tr-drop">{prize.story.body}</p>
@@ -216,7 +236,12 @@ export default function Premio({ prize, top, title, email, test, school, day, on
           <a href={link} target="_blank" rel="noopener noreferrer" className={`${main} tr-shine`}>{prize.story?.guide ? "Abrir mi guía" : prize.story?.game ? "Abrir los juegos" : "Empezar mis 7 días"}</a>
         </div>
       )}
-      <div className={`pb-[max(1rem,env(safe-area-inset-bottom))] ${link || sends ? "" : "pt-4 sm:pt-6"}`}>
+      {skill && (
+        <div className="tr-sticky sticky bottom-0 z-10 -mx-5 px-5 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-4 sm:pt-6">
+          <Descargar text={skill} className={`${main} tr-shine`} />
+        </div>
+      )}
+      <div className={`pb-[max(1rem,env(safe-area-inset-bottom))] ${link || skill || sends ? "" : "pt-4 sm:pt-6"}`}>
         <button type="button" onClick={onBack} className={calm ? "tr-press min-h-[52px] w-full rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]" : `${main} tr-shine`}>{backText}</button>
       </div>
     </div>

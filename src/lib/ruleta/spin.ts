@@ -4,7 +4,7 @@ import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
 import { sameName } from "./names";
-import { BETA, BETA_DAY, BETA_MIN, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CHANCE, DEAL_MIN, DEAL_TO, DEAL_UNTIL, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, PRO, PRO_DAY, PRO_ONE_IN, PROS, STAR_ONE_IN, STARS, SURE, euros, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BETA, BETA_DAY, BETA_MIN, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CHANCE, DEAL_MIN, DEAL_TO, DEAL_UNTIL, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, euros, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -26,17 +26,22 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; em
   const left = Math.max(1, GIFTS - (test ? count : gift));
   const guides = MIX[group].guides - had.nums.filter((n) => n >= GUIDE).length;
   const videos = MIX[group].videos - had.nums.filter((n) => n > 1000 && n < GAMES).length;
-  // En la prueba los premios gordos salen siempre (el pase el 27, el descuento el 30 y la llamada el 31; en Skool, la llamada el 27, la semana de Claude Pro el 29 y la de beta tester el 30), pero sin su enlace ni su código: a esa página entra cualquiera
+  // En la prueba los premios gordos salen siempre (el pase el 27, el descuento el 30 y la llamada el 31; en Skool, la llamada el 27, la de beta tester el 30 y la semana de Claude Pro el 31), pero sin su enlace ni su código: a esa página entra cualquiera
   if (test) {
     // El 26, los juegos
     if (gift === GAMES_DAY && !had.nums.includes(GAMES)) return { num: GAMES, story: GAMES_GIFT };
-    const num = (group === "nuevo" ? [0, 0, PASS, 0, 0, DEAL, CALL] : [0, 0, CALL, 0, PRO, BETA])[gift];
+    const num = (group === "nuevo" ? [0, 0, PASS, 0, 0, DEAL, CALL] : [0, 0, CALL, 0, 0, BETA, PRO])[gift];
     if (num && !had.nums.includes(num)) return { num, story: big(num, "") };
   }
   const beta = group === "skool" && !test && gift >= BETA_DAY && count >= BETA_MIN && !had.nums.includes(BETA);
   // La semana de Claude Pro va antes que la de beta tester el 30 (esa le sale el 31); el 31, solo a quien no le falte la de beta tester
   if (group === "skool" && !test && gift >= PRO_DAY && !(beta && gift > BETA_DAY) && ![PRO, CALL].some((n) => had.nums.includes(n)) && randomInt(PRO_ONE_IN) === 0 && (await anyLeft(PRO, PROS, group)) && (!had.lucky || (await had.lucky()))) return { num: PRO, story: await story(PRO) };
   if (beta) return { num: BETA, story: await story(BETA) };
+  // La habilidad de edición de vídeos, a todos los de Skool que abran el 29
+  if (group === "skool" && gift === SKILL_DAY && !had.nums.includes(SKILL)) {
+    const s = await story(SKILL);
+    if (s) return { num: SKILL, story: test ? { ...s, skill: "" } : s };
+  }
   const weak = WEAK_DAYS.includes(gift);
   // El primer regalo, con su propio reparto
   let first: keyof (typeof FIRST)[Group] | null = null;
@@ -53,7 +58,7 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; em
   if (!test && count && gift === GAMES_DAY && !had.nums.includes(GAMES) && randomInt(100) < GAMES_CHANCE) return { num: GAMES, story: GAMES_GIFT };
   // Después del primero, antes que nada, las guías que le tocan seguro
   for (const row of count && !weak ? SURE[group] : []) {
-    const mine = row.filter((n) => !had.nums.includes(n));
+    const mine = row.filter((n) => !had.nums.includes(n) && !(n === SKILL && gift < SKILL_DAY));
     const num = mine.length ? mine[randomInt(mine.length)] : 0;
     const sure = num ? await story(num) : null;
     if (sure) return { num, story: sure };
@@ -139,6 +144,7 @@ export async function story(num: number | null, mine = true, code: string | null
   const video = VIDEOS.find((v) => v.num === num);
   if (video) return video;
   const s = ((await db.prepare("SELECT num, title, ref, body FROM ruleta_cuentos WHERE num = ?").get(num)) as Story | undefined) ?? null;
+  if (s?.num === SKILL) return { ...s, body: "", skill: s.body };
   // De una guía, lo guardado es su enlace
   return s && s.num >= GUIDE ? { ...s, body: "", guide: s.body } : s;
 }

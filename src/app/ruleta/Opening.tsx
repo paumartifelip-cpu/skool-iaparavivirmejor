@@ -111,6 +111,7 @@ export default function Opening({ gift, from, prize, quick, plain = false, first
 
   const video = prize?.story?.video;
   const guide = prize?.story?.guide;
+  const skill = prize?.story?.skill !== undefined;
   const game = !!prize?.story?.game;
   const pass = prize?.story?.pass !== undefined;
   const kind = prize?.story?.num ?? 0;
@@ -147,10 +148,10 @@ export default function Opening({ gift, from, prize, quick, plain = false, first
         confetti(at, 90);
       }, 0),
       // Un premio gordo: se apaga todo y empieza la gala. Con «reducir movimiento», el vale quieto y ya
-      pass && !matchMedia("(prefers-reduced-motion: reduce)").matches ? setTimeout(() => setGala(true), 450) : setTimeout(() => end.current(), video || guide || game || pass ? 2900 : 3150),
+      pass && !matchMedia("(prefers-reduced-motion: reduce)").matches ? setTimeout(() => setGala(true), 450) : setTimeout(() => end.current(), video || guide || skill || game || pass ? 2900 : 3150),
     ];
     return () => ts.forEach(clearTimeout);
-  }, [go, video, guide, game, pass, plain]);
+  }, [go, video, guide, skill, game, pass, plain]);
 
   return (
     <div className="op" data-stage={stage} data-soft={plain} data-plain={plain && !(pass && stage === "open")} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && !pass && finish()}>
@@ -164,8 +165,8 @@ export default function Opening({ gift, from, prize, quick, plain = false, first
             {pass ? (
               // Con gala no se enseña aún: se vería el premio antes de tiempo
               matchMedia("(prefers-reduced-motion: reduce)").matches && <Ticket still kind={kind} />
-            ) : guide ? (
-              <Guide title={prize?.story?.title ?? ""} />
+            ) : guide || skill ? (
+              <Guide title={prize?.story?.title ?? ""} note={skill ? "Para tu IA" : undefined} />
             ) : game ? (
               <div className="op-tv">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -22,8 +22,8 @@ export const giftToday = () => Math.round((Date.parse(schoolDay()) - Date.parse(
 /** El número del día de cada regalo: 25, 26… */
 export const dayOf = (gift: number) => Number(FIRST_DAY.slice(8)) + gift;
 
-/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (BIGS) si lleva «pass» (la dirección para usarlo; vacía en la prueba, en la llamada y en la de beta tester; en el descuento, el código, y en «until» hasta cuándo vale), una guía si lleva «guide» (el enlace al PDF), o los juegos si lleva «game» (la dirección de la web). «code»: el número del premio gordo, para que Pau lo valide; solo donde se abrió. */
-export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; until?: string; guide?: string; game?: string; code?: string };
+/** Un cuento, un vídeo de Pau si lleva «video» (su código de YouTube), un premio gordo (BIGS) si lleva «pass» (la dirección para usarlo; vacía en la prueba, en la llamada y en la de beta tester; en el descuento, el código, y en «until» hasta cuándo vale), una guía si lleva «guide» (el enlace al PDF), o los juegos si lleva «game» (la dirección de la web). «skill»: el texto de la habilidad (SKILL); vacío en la prueba. «code»: el número del premio gordo, para que Pau lo valide; solo donde se abrió. */
+export type Story = { num: number; title: string; ref: string; body: string; video?: string; pass?: string; until?: string; guide?: string; game?: string; skill?: string; code?: string };
 /**
  * De los siete regalos, cuántos son guías y cuántos vídeos; el resto, cuentos. Las guías, sobre todo
  * para los de Skool (Pau, 25-12-2026). El primero que abre cada persona va aparte: FIRST.
@@ -41,10 +41,16 @@ export const GLOSSARY = 3016;
 /** Instalar la extensión de Claude. */
 const CLAUDE_GUIDE = 3015;
 /**
+ * La habilidad de edición de vídeos de Pau (29-12-2026), para que cada uno la ponga en su Claude, Gemini o ChatGPT: solo para los de Skool. A todos los que abran el 29
+ * (SKILL_DAY) y no ganen la semana de Claude Pro; a los demás, el 30 o el 31 (SURE). Su texto está en la base de datos (scripts/ruleta-skill.mjs), nunca aquí: el repositorio es público.
+ */
+export const SKILL = 1902;
+export const SKILL_DAY = 4;
+/**
  * Lo que le toca seguro a cada persona, justo después del primer regalo: así lo tiene aunque solo venga tres o cuatro días (Pau, 25-12-2026).
  * Una fila por turno; dentro de la fila, al azar.
  */
-export const SURE: Record<Group, number[][]> = { skool: [STARS, [CLAUDE_GUIDE]], nuevo: [[CLAUDE_GUIDE]] };
+export const SURE: Record<Group, number[][]> = { skool: [[SKILL], STARS, [CLAUDE_GUIDE]], nuevo: [[CLAUDE_GUIDE]] };
 /** El primer regalo que abre cada persona, de cada 100 (Pau, 25-12-2026: que el primer día dé ganas de seguir). «guide»: una de las guías normales. A los de Skool, casi todo guías. */
 export const FIRST = {
   skool: { youtube: 35, instagram: 35, guide: 25, video: 3, tale: 2 },
@@ -129,7 +135,7 @@ export const GAMES_DAY = 1;
 export const GAMES_CHANCE = 35;
 export const GAMES_GIFT: Story = { num: GAMES, title: "Juega con tu pareja", ref: "", body: "", game: "https://www.juegacontupareja.com/" };
 
-/** El 28 y el 29, regalos flojos para todos (Pau, 27-12-2026): solo cuentos y vídeos, ni guías ni premios gordos (menos la semana de Claude Pro, que pidió para el 29). Así el 30 y el 31 ilusionan más. Lo que faltaba por tocar sale después. */
+/** El 28 y el 29, regalos flojos para todos (Pau, 27-12-2026): solo cuentos y vídeos, ni guías ni premios gordos (menos la semana de Claude Pro y la habilidad de edición, que pidió para el 29 a los de Skool). Así el 30 y el 31 ilusionan más. Lo que faltaba por tocar sale después. */
 export const WEAK_DAYS = [3, 4];
 
 /** gift: qué regalo es (0, el del 25; 6, el del 31). */
