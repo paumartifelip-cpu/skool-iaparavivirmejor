@@ -9,7 +9,7 @@ import { LOCKS, OPENS, vault } from "./vault";
 import Ticket from "./Ticket";
 
 const nth = (i: number) => ({ "--i": i }) as React.CSSProperties;
-const Line = ({ text }: { text: string }) => (
+export const Line = ({ text }: { text: string }) => (
   <p key={text} className="ga-line">
     {text.split(" ").map((w, i) => (
       <span key={i} style={nth(i)}>{w} </span>

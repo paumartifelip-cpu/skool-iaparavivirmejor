@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { haptic, sounds } from "@/lib/core/fx";
-import { type Prize } from "@/lib/ruleta/prizes";
+import { PRO, type Prize } from "@/lib/ruleta/prizes";
 import { confetti } from "./confetti";
 import Gala from "./Gala";
+import GalaClaude from "./GalaClaude";
 import Guide from "./Guide";
 import { stage as scene, wipe } from "./motion";
 import Ticket from "./Ticket";
@@ -153,7 +154,7 @@ export default function Opening({ gift, from, prize, quick, plain = false, first
 
   return (
     <div className="op" data-stage={stage} data-soft={plain} data-plain={plain && !(pass && stage === "open")} style={{ "--d": `${beat}ms` } as React.CSSProperties} onClick={() => stage === "open" && !pass && finish()}>
-      {gala && <Gala kind={kind} first={first} onEnd={() => end.current()} />}
+      {gala && (kind === PRO ? <GalaClaude first={first} onEnd={() => end.current()} /> : <Gala kind={kind} first={first} onEnd={() => end.current()} />)}
       <canvas aria-hidden ref={back} className="op-back" />
       {!prize && <p role="status" className={slow ? "op-slow" : "sr-only"}>{slow ? "Tu conexión va lenta. Un momento…" : "Abriendo el regalo…"}</p>}
       <div aria-hidden className="op-center">

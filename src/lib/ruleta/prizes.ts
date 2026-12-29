@@ -107,8 +107,18 @@ export const CALL_ONE_IN: Record<Group, number> = { skool: 4, nuevo: 12 };
 export const BETA = 2004;
 export const BETA_MIN = 3;
 export const BETA_DAY = 5;
-/** Los premios gordos, con su gala de medio minuto. De PASS y CALL, uno como mucho por persona. */
-export const BIGS = [PASS, DEAL, CALL, BETA];
+/**
+ * Una semana gratis de Claude Pro (Pau, 29-12-2026): PROS personas en total, solo de Skool, desde el 29 (y el 30 y el 31, si queda alguna). Son sus pases de invitado de Claude:
+ * tiene tres, son para gente que conoce y no se pueden repartir de forma automática (anthropic.com/legal/guest-pass-terms). Por eso aquí no hay enlace:
+ * Pau comprueba en Skool quién es y se lo manda él.
+ */
+export const PRO = 2005;
+export const PROS = 3;
+export const PRO_DAY = 4;
+/** De cada cuántos regalos de Skool sale una, mientras queden. */
+export const PRO_ONE_IN = 3;
+/** Los premios gordos, con su gala de medio minuto. De PASS, CALL y PRO, uno como mucho por persona. */
+export const BIGS = [PASS, DEAL, CALL, BETA, PRO];
 
 /**
  * Los juegos (Pau, 26-12-2026): la web que ha creado él, juegacontupareja.com. Es gratis para cualquiera, así que es un regalo normal, sin gala.
@@ -119,7 +129,7 @@ export const GAMES_DAY = 1;
 export const GAMES_CHANCE = 35;
 export const GAMES_GIFT: Story = { num: GAMES, title: "Juega con tu pareja", ref: "", body: "", game: "https://www.juegacontupareja.com/" };
 
-/** El 28 y el 29, regalos flojos para todos (Pau, 27-12-2026): solo cuentos y vídeos, ni guías ni premios gordos. Así el 30 y el 31 ilusionan más. Lo que faltaba por tocar sale después. */
+/** El 28 y el 29, regalos flojos para todos (Pau, 27-12-2026): solo cuentos y vídeos, ni guías ni premios gordos (menos la semana de Claude Pro, que pidió para el 29). Así el 30 y el 31 ilusionan más. Lo que faltaba por tocar sale después. */
 export const WEAK_DAYS = [3, 4];
 
 /** gift: qué regalo es (0, el del 25; 6, el del 31). */

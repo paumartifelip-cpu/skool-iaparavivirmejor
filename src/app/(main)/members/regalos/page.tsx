@@ -2,14 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
-import { BETA, BIGS, CALL, CALLS, dayOf, DEAL, DEAL_TO, euros, GAMES, GUIDE, OPEN, PASS, PASSES, VIDEOS } from "@/lib/ruleta/prizes";
+import { BETA, BIGS, CALL, CALLS, dayOf, DEAL, DEAL_TO, euros, GAMES, GUIDE, OPEN, PASS, PASSES, PRO, PROS, VIDEOS } from "@/lib/ruleta/prizes";
 import Lista, { type Won } from "./Lista";
 
 export const metadata = { title: "Árbol de regalos" };
 
 type Row = { id: string; grupo: string; name: string; email: string; slot: number; cuento: number | null; codigo: string | null; validado: string | null; title: string | null };
 
-const BIG_NAME: Record<number, string> = { [PASS]: "7 días gratis en la escuela", [DEAL]: `La escuela por ${euros(DEAL_TO)} al mes`, [CALL]: "Llamada de 10 minutos contigo", [BETA]: "Beta tester de la nueva escuela" };
+const BIG_NAME: Record<number, string> = { [PASS]: "7 días gratis en la escuela", [DEAL]: `La escuela por ${euros(DEAL_TO)} al mes`, [CALL]: "Llamada de 10 minutos contigo", [BETA]: "Beta tester de la nueva escuela", [PRO]: "Una semana gratis de Claude Pro" };
 const nameOf = (n: number, title: string | null) => BIG_NAME[n] ?? (n >= GUIDE ? `Guía: ${title ?? "—"}` : n === GAMES ? "Los juegos: Juega con tu pareja" : n > 1000 ? `Vídeo: ${VIDEOS.find((v) => v.num === n)?.title ?? "—"}` : `Cuento: ${title ?? "—"}`);
 
 /** Solo Pau: quién ha abierto regalos en arboldenavidad.paumartifelip.com y qué le ha tocado, con el número de cada premio gordo para validarlo. */
@@ -18,7 +18,7 @@ export default async function RuletaListPage() {
   if (user.role !== "admin") notFound();
   const [rows, count] = await Promise.all([
     db.prepare(`SELECT g.id, g.grupo, g.name, g.email, g.slot, g.cuento, g.codigo, g.validado, c.title FROM ruleta_giros g LEFT JOIN ruleta_cuentos c ON c.num = g.cuento ORDER BY (COALESCE(g.cuento, 0) IN (${BIGS.join()})) DESC, g.at DESC LIMIT 3000`).all() as Promise<Row[]>,
-    db.prepare("SELECT COUNT(*) AS n, COUNT(DISTINCT email) AS e, COALESCE(SUM(CASE WHEN cuento = ? THEN 1 ELSE 0 END), 0) AS p, COALESCE(SUM(CASE WHEN cuento = ? THEN 1 ELSE 0 END), 0) AS d, COALESCE(SUM(CASE WHEN cuento = ? THEN 1 ELSE 0 END), 0) AS c, COALESCE(SUM(CASE WHEN cuento = ? THEN 1 ELSE 0 END), 0) AS t FROM ruleta_giros").get(PASS, DEAL, CALL, BETA) as Promise<{ n: number; e: number; p: number; d: number; c: number; t: number }>,
+    db.prepare("SELECT COUNT(*) AS n, COUNT(DISTINCT email) AS e, COALESCE(SUM(CASE WHEN cuento = ? THEN 1 ELSE 0 END), 0) AS p, COALESCE(SUM(CASE WHEN cuento = ? THEN 1 ELSE 0 END), 0) AS d, COALESCE(SUM(CASE WHEN cuento = ? THEN 1 ELSE 0 END), 0) AS c, COALESCE(SUM(CASE WHEN cuento = ? THEN 1 ELSE 0 END), 0) AS t, COALESCE(SUM(CASE WHEN cuento = ? THEN 1 ELSE 0 END), 0) AS k FROM ruleta_giros").get(PASS, DEAL, CALL, BETA, PRO) as Promise<{ n: number; e: number; p: number; d: number; c: number; t: number; k: number }>,
   ]);
   const list: Won[] = rows.map((r) => ({ id: r.id, name: r.name, email: r.email, skool: r.grupo === "skool", day: dayOf(r.slot), prize: nameOf(r.cuento ?? 0, r.title), big: BIGS.includes(r.cuento ?? 0), code: r.codigo, ok: !!r.validado }));
   const totals: [string, string][] = [
@@ -28,6 +28,7 @@ export default async function RuletaListPage() {
     [`${count.p} de ${PASSES}`, "pases de 7 días"],
     [String(count.d), `escuela a ${euros(DEAL_TO)}`],
     [String(count.t), "beta testers"],
+    [`${count.k} de ${PROS}`, "semanas de Claude Pro"],
   ];
   return (
     <div className="mx-auto max-w-[760px]">

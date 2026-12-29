@@ -389,6 +389,24 @@
   .ga-price b { font-size: 30svh; }
   .ga-price b[data-end="true"] { font-size: 36svh; }
 }
+/* La gala de Claude Pro (GalaClaude.tsx) */
+.gc-mid { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1100px; pointer-events: none; }
+.ga[data-act="title"] .gc-mid, .ga[data-act="pau"] .gc-mid { bottom: 12%; }
+.ga[data-act="ticket"] .gc-mid { bottom: 16%; }
+.ga .gc-mid .tk { --t: min(86vw, 62svh, 620px); }
+.gc-top { position: absolute; z-index: 1; left: 14px; right: 14px; top: max(72px, 9svh); display: grid; justify-items: center; gap: .3em; pointer-events: none; }
+.gc-top b { font-size: clamp(34px, min(11.5vw, 10svh), 84px); font-weight: 900; line-height: 1; letter-spacing: -.045em; animation: ga-slam .7s var(--tr-spring) both; }
+.gc-top span { padding: .2em .7em .3em; border-radius: 99px; background: #fffdf6; color: #14161f; font-size: clamp(18px, min(5.3vw, 5svh), 34px); font-weight: 800; line-height: 1.15; animation: ga-word .7s .35s var(--tr-spring) both; }
+.gc-num { font-size: calc(min(100vw, 62svh) * .34); font-weight: 900; line-height: 1; letter-spacing: -.05em; color: #14161f; font-variant-numeric: tabular-nums; animation: ga-count .5s var(--tr-spring) both; }
+.gc-title { display: grid; justify-items: center; font-size: min(15.5vw, 17svh, 150px); line-height: .98; letter-spacing: -.05em; white-space: nowrap; }
+.gc-title b { font-weight: 900; }
+.gc-title b[data-line="1"] { font-size: .72em; }
+.gc-title b[data-line="2"] { margin-top: .12em; padding: .06em .28em .14em; border-radius: .28em; background: #f7d150; color: #14161f; animation: ga-slam .8s .55s var(--tr-spring) both; }
+.gc-title i { display: inline-block; font-style: normal; animation: ga-word .65s calc(var(--i) * .055s) var(--tr-spring) both; }
+.gc-pau { display: grid; justify-items: center; gap: .1em; font-size: min(11vw, 9.5svh, 84px); line-height: 1.05; letter-spacing: -.04em; white-space: nowrap; }
+.gc-pau .ga-pau { width: min(50vw, 36svh, 320px); margin-bottom: .25em; }
+.gc-pau span { font-size: .62em; font-weight: 800; animation: ga-word .6s .3s var(--tr-spring) both; }
+.gc-pau b { font-weight: 900; animation: ga-word .7s .5s var(--tr-spring) both; }
 .ga-skip { position: absolute; right: 16px; top: max(14px, env(safe-area-inset-top)); min-height: 48px; padding: 0 20px; border-radius: 99px; background: rgba(6, 11, 31, .72); color: #fffdf6; font-size: 17px; font-weight: 700; box-shadow: inset 0 0 0 2px rgba(255, 253, 246, .5); animation: op-in .4s both; }
 
 /* La fiesta de Año Nuevo (Fiesta.tsx) */

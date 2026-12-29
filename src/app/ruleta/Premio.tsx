@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import VideoPlayer from "@/components/courses/VideoPlayer";
-import { BETA, CALL, DEAL, PASS, type Prize } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL, PASS, PRO, type Prize } from "@/lib/ruleta/prizes";
 import Guide from "./Guide";
 import Pasos from "./Pasos";
 import Ticket from "./Ticket";
@@ -25,6 +25,9 @@ const PHOTO: [string, string][] = [
   ["Envíasela a Pau por WhatsApp", "Toca el botón de WhatsApp de abajo. El mensaje ya está escrito: añade la foto y tu nombre."],
 ];
 
+/** Lo que comparte por WhatsApp quien gana la semana de Claude Pro (Pau, 29-12-2026: un botón y listo). Nunca lleva el enlace del pase. */
+const SHARE = "¡Me ha tocado una semana gratis de Claude Pro en el árbol de Navidad de Pau! Entra y abre tu regalo de hoy: https://arboldenavidad.paumartifelip.com";
+
 /** Qué es cada regalo y qué hay que hacer, paso a paso (Pau, 25-12-2026: que no quede nada sin explicar). El descuento lleva los suyos con capturas, en Pasos.tsx. */
 function explain(prize: Prize): { what: string; steps: [string, React.ReactNode][] } {
   const s = prize.story;
@@ -44,6 +47,15 @@ function explain(prize: Prize): { what: string; steps: [string, React.ReactNode]
         ...PHOTO,
         ["Pau te manda tu entrada", "Abre el enlace que te envíe y mira la escuela con calma."],
         ["Cuéntale a Pau qué te parece", "Qué te gusta, qué no entiendes y qué falla. Eso le ayuda a mejorarla."],
+      ],
+    };
+  if (s?.num === PRO)
+    return {
+      what: "Claude es un asistente de inteligencia artificial: le escribes y te ayuda. Con el plan Pro lo usas mucho más. Lo tienes 7 días gratis.",
+      steps: [
+        ["Espera el email de Pau", "Pau comprueba que estás en su grupo de Skool y te manda tu enlace. Es solo para ti: no lo compartas."],
+        ["Crea tu cuenta de Claude", "Te pedirá una tarjeta, pero durante los 7 días no te cobra."],
+        ["Si no quieres pagar, cancela a tiempo", "Hazlo antes de que acabe la semana: en Claude, entra en Ajustes y después en Facturación. Si no cancelas, te cobran el plan Pro cada mes."],
       ],
     };
   if (s?.num === PASS)
@@ -119,7 +131,7 @@ function Steps({ steps }: { steps: [string, React.ReactNode][] }) {
 export default function Premio({ prize, top, title, email, test, school, day, onBack, backText }: { prize: Prize; top?: string; title: React.Ref<HTMLHeadingElement>; email?: string; test: boolean; school: string; day?: number; onBack: () => void; backText: string }) {
   const link = prize?.story?.guide || prize?.story?.game || (prize?.story?.num === PASS && prize.story.pass);
   /** Premios que da Pau en persona: el botón importante es el de escribirle */
-  const sends = prize.story?.num === CALL || prize.story?.num === BETA;
+  const sends = [CALL, BETA, PRO].includes(prize.story?.num ?? 0);
   // En el descuento, el botón importante es el de ir a la escuela: el de volver va al final, sin taparlo
   const calm = !!link || prize.story?.num === DEAL || sends;
   const { what: text, steps } = explain(prize);
@@ -142,7 +154,7 @@ export default function Premio({ prize, top, title, email, test, school, day, on
         {prize.story?.pass !== undefined && (
           <div>
             <Ticket still kind={prize.story.num} />
-            <PrizeCode code={prize.story.code} test={test} />
+            {prize.story.num !== PRO && <PrizeCode code={prize.story.code} test={test} />}
             {prize.story.num === DEAL ? (
               <Pasos n={prize.story.code} code={prize.story.pass} until={prize.story.until ?? ""} test={test} school={school} />
             ) : (
@@ -154,9 +166,14 @@ export default function Premio({ prize, top, title, email, test, school, day, on
                 ) : (
                   <Steps steps={steps} />
                 )}
+                {prize.story.num === PRO && (
+                  <p className="mt-4 rounded-2xl bg-[#fff3cf] px-4 py-3 text-[17px] leading-snug">
+                    <b>Importante:</b> solo vale si nunca has pagado ni probado un plan de Claude. ¿Ya lo has tenido? Díselo a Pau cuando te escriba. Es un pase de invitado: si luego te suscribes, Claude puede darle una recompensa a Pau.
+                  </p>
+                )}
                 {prize.story.num === PASS && <Validar gift="dias" code={prize.story.code} />}
                 {prize.story.num === PASS && test && <p className="mt-4 text-center text-[16px] text-[#4a5163]">En la prueba no sale el botón «Empezar mis 7 días».</p>}
-                {sends && <p className="mt-4 text-balance text-center text-[17px] leading-snug">¿No usas WhatsApp? Pau te escribirá{email ? <> a <b className="[overflow-wrap:anywhere]">{email}</b></> : " al email que has puesto aquí"}.</p>}
+                {sends && <p className="mt-4 text-balance text-center text-[17px] leading-snug">{prize.story.num === PRO ? "" : "¿No usas WhatsApp? "}Pau te escribirá{email ? <> a <b className="[overflow-wrap:anywhere]">{email}</b></> : " al email que has puesto aquí"}.</p>}
               </>
             )}
           </div>
@@ -191,7 +208,7 @@ export default function Premio({ prize, top, title, email, test, school, day, on
       {/* Solo se queda fijo abajo el botón que hay que tocar; el de volver, al final de la hoja */}
       {sends && (
         <div className="tr-sticky sticky bottom-0 z-10 -mx-5 px-5 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-4 sm:pt-6">
-          <WhatsApp gift={prize.story?.num === CALL ? "llamada" : "beta"} code={prize.story?.code} text="Enviar la foto a Pau" />
+          {prize.story?.num === PRO ? <WhatsApp share={SHARE} text="Compartir con los amigos de Pau" /> : <WhatsApp gift={prize.story?.num === CALL ? "llamada" : "beta"} code={prize.story?.code} text="Enviar la foto a Pau" />}
         </div>
       )}
       {link && (
