@@ -84,8 +84,6 @@ const nextConfig: NextConfig = {
         destination: "https://arboldenavidad.paumartifelip.com/:path*",
         permanent: true,
       },
-      // La dirección de antes (Pau la cambió el 25-12-2026) manda a la nueva.
-      { source: "/:path*", has: [{ type: "host", value: "ruleta.paumartifelip.com" }], destination: "https://arboldenavidad.paumartifelip.com/:path*", permanent: false },
       // En el subdominio del árbol solo vive el árbol: cualquier otra página se abre en la escuela.
       // (Los archivos, con un punto en el nombre, y lo interno de Next se sirven igual en los dos sitios.)
       {
