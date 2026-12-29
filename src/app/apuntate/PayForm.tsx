@@ -226,7 +226,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
         )}
         <button
           disabled={going}
-          className="w-full rounded-full bg-[#ff6a1a] py-4 text-[18px] font-bold text-white transition hover:bg-[#f25c0c] disabled:opacity-70"
+          className="w-full rounded-full bg-[#1e7d3a] py-4 text-[18px] font-bold text-white transition hover:bg-[#186a31] disabled:opacity-70"
         >
           {going ? (
             "Abriendo el pago seguro…"
