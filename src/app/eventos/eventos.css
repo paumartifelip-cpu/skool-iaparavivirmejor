@@ -1,0 +1,37 @@
+/* eventos.paumartifelip.com: la misma estética que la escuela y los cursos gratis. */
+.ev { min-height: 100dvh; background: #f2f2f6; color: #14161f; color-scheme: light; font-size: 18px; line-height: 1.45; overflow-x: clip; }
+.ev h1, .ev h2 { font-weight: 800; line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+.ev-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; margin: max(14px, env(safe-area-inset-top)) 16px 0; padding: 6px 18px 6px 8px; border-radius: 16px; background: #fff; font-size: 17px; font-weight: 700; line-height: 1.2; }
+.ev-brand img { border-radius: 10px; }
+.ev-main { max-width: 640px; margin-inline: auto; padding: 28px 16px max(48px, env(safe-area-inset-bottom)); }
+.ev-main h1 { padding: 0 4px; font-size: clamp(36px, 9vw, 56px); overflow-wrap: break-word; }
+.ev-lead { margin-top: 12px; padding: 0 4px; font-size: 20px; color: #424653; }
+.ev-card { margin-top: 22px; padding: 24px 20px; border-radius: 28px; background: #fff; }
+.ev-card h2 { font-size: 28px; }
+.ev-day { font-size: 22px; font-weight: 700; }
+.ev-hour { font-size: 56px; font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
+.ev-hour span { margin-left: 10px; font-size: 18px; font-weight: 500; letter-spacing: 0; color: #5f6473; }
+.ev-mute { margin-top: 8px; font-size: 17px; color: #5f6473; }
+.ev-now { margin-top: 14px; font-size: 21px; font-weight: 700; }
+.ev-ok { margin-top: 12px; padding: 14px 18px; border-radius: 20px; background: #e8f7ef; color: #0f5c3b; font-weight: 600; }
+.ev-go, .ev-alt { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 62px; margin-top: 14px; padding: 8px 24px; border-radius: 99px; font-size: 20px; font-weight: 800; text-align: center; }
+.ev-go { background: #ff6a1a; color: #14161f; }
+.ev-go:hover { background: #ff7d36; }
+.ev-alt { background: #ececf2; font-weight: 700; }
+.ev-points { margin-top: 14px; padding: 8px 20px; border-radius: 28px; background: #fff; }
+.ev-points li { display: flex; gap: 12px; padding: 14px 0; }
+.ev-points li::before { content: "✓"; font-weight: 800; color: #c2410c; }
+.ev-points li + li { border-top: 1px solid rgb(0 0 0 / .07); }
+.ev-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; margin-top: 14px; padding: 12px 20px; border-radius: 24px; background: #fff; font-weight: 700; }
+.ev-row::after { content: "→"; }
+.ev-sheet { width: min(100%, 480px); max-width: none; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 32px 32px 0 0; background: #fff; color: #14161f; overflow-y: auto; }
+.ev-sheet::backdrop { background: rgb(20 22 31 / .55); }
+.ev-sheet[open] { animation: ev-up .32s cubic-bezier(.2, .9, .3, 1); }
+.ev-sheet > div { padding: 20px 20px max(18px, env(safe-area-inset-bottom)); text-align: center; }
+.ev-sheet img { margin: 0 auto 8px; }
+.ev-sheet h2 { font-size: 29px; }
+.ev-sheet p { margin-top: 10px; }
+.ev-no { min-height: 52px; margin-top: 8px; padding: 0 24px; font-size: 18px; font-weight: 600; color: #5f6473; }
+@keyframes ev-up { from { transform: translateY(60px); opacity: 0; } }
+@media (min-width: 640px) { .ev-sheet { margin: auto; border-radius: 32px; } }
+@media (prefers-reduced-motion: reduce) { .ev-sheet[open] { animation: none; } }

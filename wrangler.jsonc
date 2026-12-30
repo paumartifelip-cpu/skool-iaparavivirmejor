@@ -39,11 +39,13 @@
   // arboldenavidad.paumartifelip.com es la misma web, pero su portada es /ruleta (ver next.config.ts).
   // gratis.paumartifelip.com: la web de cursos gratis (src/app/gratis), aparte de la escuela.
   // alumnos.paumartifelip.com: quién paga y cuánto (src/app/alumnos). Solo la ve Pau, con su contraseña.
+  // eventos.paumartifelip.com: la próxima clase en directo (src/app/eventos).
   "routes": [
     { "pattern": "escuela.paumartifelip.com", "custom_domain": true },
     { "pattern": "arboldenavidad.paumartifelip.com", "custom_domain": true },
     { "pattern": "gratis.paumartifelip.com", "custom_domain": true },
-    { "pattern": "alumnos.paumartifelip.com", "custom_domain": true }
+    { "pattern": "alumnos.paumartifelip.com", "custom_domain": true },
+    { "pattern": "eventos.paumartifelip.com", "custom_domain": true }
   ],
   "workers_dev": true,
   "observability": { "enabled": true }
