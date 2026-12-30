@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
-import { BETA, BIGS, CALL, CALLS, dayOf, DEAL, DEAL_TO, DEALS, usd, GAMES, GUIDE, OPEN, PASS, PASSES, PRO, PROS, SKILL, VIDEOS } from "@/lib/ruleta/prizes";
+import { BETA, BIGS, CALL, CALLS, dayOf, DEAL, DEAL_TO, DEALS, usd, GAMES, GUIDE, OPEN, PASS, PRO, PROS, SKILL, VIDEOS } from "@/lib/ruleta/prizes";
 import Lista, { type Won } from "./Lista";
 
 export const metadata = { title: "Árbol de regalos" };
@@ -25,7 +25,7 @@ export default async function RuletaListPage() {
     [String(count.e), "personas"],
     [String(count.n), "regalos abiertos"],
     [`${count.c} de ${CALLS.skool + CALLS.nuevo}`, "llamadas"],
-    [`${count.p} de ${PASSES}`, "pases de 7 días"],
+    [String(count.p), "pases de 7 días"],
     [`${count.d} de ${DEALS}`, `escuela a ${usd(DEAL_TO)}`],
     [String(count.t), "beta testers"],
     [`${count.k} de ${PROS}`, "semanas de Claude Pro"],

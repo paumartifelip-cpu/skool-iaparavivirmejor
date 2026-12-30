@@ -4,7 +4,7 @@ import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
 import { sameName } from "./names";
-import { BETA, BETA_DAY, BETA_MIN, BETA_ON, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_DAY, DEAL_MIN, DEAL_TO, DEAL_UNTIL, DEALS, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, giftOn, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BETA, BETA_DAY, BETA_MIN, BETA_ON, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_DAY, DEAL_MIN, DEAL_TO, DEAL_UNTIL, DEALS, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, giftOn, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_DAY, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -18,9 +18,10 @@ export async function spinsOf(device: string, email: string) {
 
 /**
  * Sortea lo que lleva un regalo: un premio gordo, una guía, un vídeo o un cuento que la persona aún no tenga (reparto en MIX).
+ * late: ha llegado tarde, sin premios gordos. daily: ha abierto todos los días hasta hoy.
  * En la prueba solo salen los 5 primeros cuentos y las 3 primeras guías, para no regalar la colección entera.
  */
-export async function draw(group: Group, gift: number, had: { nums: number[]; late?: boolean; email?: string; lucky?: () => Promise<boolean> }, test: boolean): Promise<{ num: number | null; story: Story | null }> {
+export async function draw(group: Group, gift: number, had: { nums: number[]; late?: boolean; daily?: boolean; name?: string; email?: string; lucky?: () => Promise<boolean> }, test: boolean): Promise<{ num: number | null; story: Story | null }> {
   const count = had.nums.length;
   // Cuántos le quedan contando este: los días hasta el 31 (en la prueba y quien llega tarde los pueden abrir todos)
   const left = Math.max(1, GIFTS - (test || had.late ? count : gift));
@@ -33,9 +34,9 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; la
     const num = (group === "nuevo" ? [0, 0, PASS, 0, 0, DEAL, CALL] : [0, 0, CALL, 0, 0, BETA_ON ? BETA : 0, PRO])[gift];
     if (num && !had.nums.includes(num)) return { num, story: big(num, "") };
   }
-  const beta = BETA_ON && group === "skool" && !test && gift >= BETA_DAY && count >= BETA_MIN && !had.nums.includes(BETA);
+  const beta = BETA_ON && !had.late && group === "skool" && !test && gift >= BETA_DAY && count >= BETA_MIN && !had.nums.includes(BETA);
   // La semana de Claude Pro va antes que la de beta tester el 30 (esa le sale el 31); el 31, solo a quien no le falte la de beta tester
-  if (group === "skool" && !test && gift >= PRO_DAY && !(beta && gift > BETA_DAY) && ![PRO, CALL].some((n) => had.nums.includes(n)) && randomInt(PRO_ONE_IN) === 0 && (await anyLeft(PRO, PROS, group)) && (!had.lucky || (await had.lucky()))) return { num: PRO, story: await story(PRO) };
+  if (group === "skool" && !test && !had.late && gift >= PRO_DAY && !(beta && gift > BETA_DAY) && ![PRO, CALL].some((n) => had.nums.includes(n)) && randomInt(PRO_ONE_IN) === 0 && (await anyLeft(PRO, PROS, group)) && (!had.lucky || (await had.lucky()))) return { num: PRO, story: await story(PRO) };
   if (beta) return { num: BETA, story: await story(BETA) };
   // La habilidad de edición de vídeos, a todos los de Skool que abran el 29
   if (group === "skool" && gift === SKILL_DAY && !had.nums.includes(SKILL)) {
@@ -52,8 +53,12 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; la
     if (star) return { num: star.num, story: star };
   }
   if (group === "nuevo") {
-    // El descuento, solo al final y a quien ha ido abriendo, hasta que se acaban. Si su email ya está en la escuela no le sale, aunque diga que es nuevo
-    if (!test && !had.late && count >= DEAL_MIN && gift >= DEAL_DAY && !had.nums.includes(DEAL) && !(await inSchool(had.email ?? "")) && (await anyLeft(DEAL, DEALS, group))) return { num: DEAL, story: await story(DEAL) };
+    // Ni el pase ni el descuento le salen a quien ya es de la escuela, aunque diga que es nuevo
+    const outside = !test && !had.late && gift >= Math.min(PASS_DAY, DEAL_DAY) && !(await inSchool(had.email ?? "", had.name ?? ""));
+    // El pase, a todos los que han abierto cada día. Con el descuento ya ganado el 30, le sale el 31; y al revés
+    if (outside && had.daily && gift >= PASS_DAY && !had.nums.includes(PASS) && !(await hasAccount(had.email ?? "")) && (await bigLink(PASS))) return { num: PASS, story: await story(PASS) };
+    // El descuento, solo al final y a quien ha ido abriendo, hasta que se acaban
+    if (outside && count >= DEAL_MIN && gift >= DEAL_DAY && !had.nums.includes(DEAL) && (await anyLeft(DEAL, DEALS, group))) return { num: DEAL, story: await story(DEAL) };
   }
   if (!test && count && gift === GAMES_DAY && !had.nums.includes(GAMES) && randomInt(100) < GAMES_CHANCE) return { num: GAMES, story: GAMES_GIFT };
   // Después del primero, antes que nada, las guías que le tocan seguro
@@ -63,12 +68,10 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; la
     const sure = num ? await story(num) : null;
     if (sure) return { num, story: sure };
   }
-  // Los premios gordos, solo si después aún queda sitio para las que le faltan
+  // La llamada, solo si después aún queda sitio para las que le faltan
   if (count && !weak && left > guides) {
-    if (!test && !had.nums.includes(PASS) && !had.nums.includes(CALL) && !had.nums.includes(PRO)) {
-      const tries = [[CALL, CALL_ONE_IN[group], CALLS[group]]];
-      if (group === "nuevo") tries.push([PASS, PASS_ONE_IN, PASSES]);
-      for (const [num, one, max] of tries) if (randomInt(one) === 0 && (await anyLeft(num, max, group)) && !(num === PASS && (await hasAccount(had.email ?? ""))) && (!had.lucky || (await had.lucky()))) return { num, story: await story(num) };
+    if (!test && !had.late && !had.nums.includes(PASS) && !had.nums.includes(CALL) && !had.nums.includes(PRO)) {
+      if (randomInt(CALL_ONE_IN[group]) === 0 && (await anyLeft(CALL, CALLS[group], group)) && (!had.lucky || (await had.lucky()))) return { num: CALL, story: await story(CALL) };
     }
   }
   const at = randomInt(left);
@@ -91,9 +94,14 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; la
   return { num, story: await story(num) };
 }
 
-/** ¿Ya es de la escuela? Los de Skool (acceso libre) y quien paga. Quien solo la está probando, no: a ese sí le sirve el descuento. */
-const inSchool = async (email: string) =>
-  !!(await db.prepare("SELECT 1 AS si FROM users WHERE LOWER(email) = ? AND (access <> 'pago' OR sub_status IN ('active', 'trialing', 'past_due'))").get(email.toLowerCase()));
+/**
+ * ¿Ya es de la escuela? Los de Skool (acceso libre) y quien paga, por su email o por su nombre y apellido (por si pone otro email). Quien solo la está probando, no:
+ * a ese sí le sirve el descuento.
+ */
+async function inSchool(email: string, name: string) {
+  const all = (await db.prepare("SELECT name, email FROM users WHERE access <> 'pago' OR sub_status IN ('active', 'trialing', 'past_due')").all()) as Pick<Spin, "name" | "email">[];
+  return all.some((u) => u.email.toLowerCase() === email.toLowerCase() || (!!name && sameName(u.name, name)));
+}
 
 /** ¿Hay otra persona (otro email) con un nombre igual o casi? Quien ya abrió con este email sigue siendo quien es. */
 export async function nameTaken(name: string, email: string) {

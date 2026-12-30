@@ -81,13 +81,12 @@ export const VIDEOS: Story[] = [
 ].map(([video, title], i) => ({ num: 1001 + i, title, ref: "", body: "", video }));
 
 /**
- * El pase dorado: 7 días gratis en la escuela (Pau, 25-12-2026). Para PASSES personas en total, solo gente nueva (los de Skool ya
- * entran gratis para siempre) y uno por persona. La dirección lleva un código: se lee de la base de datos y solo se manda a quien le toca.
+ * El pase dorado: 7 días gratis en la escuela. Les toca seguro a todos los que han abierto su regalo cada día, desde el del 25, y no son de Skool: el 30, o el 31
+ * si el 30 no les salió (Pau, 30-12-2026: «a las personas que han abierto un regalo cada día sí les debe tocar, o los 7 días o la escuela por 24 €»). A nadie
+ * más, y uno por persona. La dirección lleva un código: se lee de la base de datos y solo se manda a quien le toca.
  */
 export const PASS = 2001;
-export const PASSES = 5;
-/** De cada cuántos regalos sale un pase, mientras queden. */
-export const PASS_ONE_IN = 20;
+export const PASS_DAY = 5;
 
 /**
  * El descuento (Pau, 25-12-2026): la escuela por DEAL_TO al mes en vez de DEAL_FROM, para siempre. Solo gente nueva, nunca
@@ -134,7 +133,7 @@ export const PROS = 3;
 export const PRO_DAY = 4;
 /** De cada cuántos regalos de Skool sale una, mientras queden. */
 export const PRO_ONE_IN = 3;
-/** Los premios gordos, con su gala de medio minuto. De PASS, CALL y PRO, uno como mucho por persona. */
+/** Los premios gordos, con su gala de medio minuto. A quien llega tarde (LATE_DAY) no le toca ninguno (Pau, 30-12-2026). */
 export const BIGS = [PASS, DEAL, CALL, BETA, PRO];
 
 /**
