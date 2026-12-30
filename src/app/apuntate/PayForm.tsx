@@ -2,13 +2,15 @@
 
 import { store } from "@/lib/core/store";
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { money, type PlanView } from "@/components/billing/PlanPicker";
-import { startCheckout, type CheckoutResult } from "@/lib/billing/billing-actions";
+import { checkCoupon, startCheckout, type CheckoutResult } from "@/lib/billing/billing-actions";
 import { sounds } from "@/lib/core/fx";
 import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 
 const DRAFT = "apuntate";
+
+type Applied = Extract<Awaited<ReturnType<typeof checkCoupon>>, { code: string }>;
 
 const field =
   "w-full rounded-2xl bg-white px-4 py-[15px] text-[17px] text-[#14161f] placeholder-[#8e8e93] outline-none ring-1 ring-black/[.08] transition focus:ring-2 focus:ring-[#ff6a1a]";
@@ -32,31 +34,77 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [ok, setOk] = useState(false);
+  // El cupón: lo que escribe, y el que ya está comprobado
+  const [openCoupon, setOpenCoupon] = useState(false);
+  const [code, setCode] = useState("");
+  const [coupon, setCoupon] = useState<Applied | null>(null);
+  const [couponError, setCouponError] = useState("");
+  const [checking, setChecking] = useState(false);
+  /** Stripe no ha podido comprobarlo: se le deja seguir y lo pone en la página de pago */
+  const later = useRef(false);
+  /** Lo que se paga en cada plan, con el cupón si vale para él */
+  const price = (p: PlanView) => coupon?.amounts[p.plan] ?? p.amount;
+  const apply = async (raw: string, quiet = false) => {
+    setCouponError("");
+    setChecking(true);
+    const r = await checkCoupon(raw).catch(() => ({ error: "No hay conexión. Prueba otra vez." }));
+    setChecking(false);
+    if ("error" in r) {
+      later.current = "later" in r && !!r.later;
+      setCouponError(r.error);
+      if (!quiet) sounds.wrong();
+      return r.error;
+    }
+    setCoupon(r);
+    setCode(r.code);
+    // Si solo vale para el otro plan, se le elige ese: que vea la rebaja
+    setPlan((now) => (r.amounts[now] === undefined ? (now === "mensual" ? "anual" : "mensual") : now));
+    if (!quiet) sounds.done();
+    return "";
+  };
+  const drop = () => {
+    setCoupon(null);
+    later.current = false;
+    setCode("");
+    setCouponError("");
+  };
   const check = useEmailCheck(email);
 
   // Si vuelve atrás desde Stripe (o recarga), lo que ya había escrito sigue ahí (menos la contraseña).
   useEffect(() => {
     const t = setTimeout(() => {
       try {
-        const d = JSON.parse(sessionStorage.getItem(DRAFT) || "null") as { name?: string; email?: string; plan?: string } | null;
+        const d = JSON.parse(sessionStorage.getItem(DRAFT) || "null") as { name?: string; email?: string; plan?: string; cupon?: string } | null;
         if (!d) return;
         if (d.name) setName(d.name);
         if (d.email) setEmail(d.email);
         if (d.plan === "anual" || d.plan === "mensual") setPlan(d.plan);
+        if (d.cupon) {
+          setOpenCoupon(true);
+          setCode(d.cupon);
+          void apply(d.cupon, true);
+        }
       } catch {}
     }, 0);
     return () => clearTimeout(t);
   }, []);
   const [state, action, pending] = useActionState(async (prev: CheckoutResult | null, f: FormData) => {
     f.set("plan", plan);
+    // Ha escrito un cupón y no ha tocado «Aplicar»: primero se aplica, para que vea el precio nuevo antes de pagar
+    if (code.trim() && !coupon && !later.current) {
+      const wrong = await apply(code);
+      document.getElementById("caja-cupon")?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return wrong ? { error: wrong } : null;
+    }
+    if (coupon && coupon.amounts[plan] !== undefined) f.set("cupon", coupon.code);
     // Avisos claros en vez de los del navegador («Aumenta la longitud del texto…»)
     const mail = email.trim().replace(/\s+/g, "");
     if (!name.trim()) return goTo("name"), { error: "Escribe tu nombre." };
     if (!/^[^@]+@[^@]+\.[^@]+$/.test(mail)) return goTo("email"), { error: "Revisa tu email: le falta algo (por ejemplo, la @ o el «.com»)." };
     if (check.stop()) return goTo("email"), null; // email que parece mal escrito: se lo preguntamos antes de seguir
     if (password.length < 8) return goTo("password"), { error: `La contraseña necesita al menos 8 letras o números (ahora tiene ${password.length}).` };
-    if (!ok) return goTo("acepto"), { error: "Marca la casilla de las condiciones para poder seguir." };
-    store.set(DRAFT, JSON.stringify({ name, email: mail, plan }), "session");
+    if (!ok) return goTo("acepto"), { error: "Marca la casilla «Acepto las condiciones» para poder seguir." };
+    store.set(DRAFT, JSON.stringify({ name, email: mail, plan, cupon: coupon?.code }), "session");
     const r = await startCheckout(prev, f);
     if ("url" in r) window.location.assign(r.url);
     return r;
@@ -109,7 +157,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
         {plans.map((p) => {
           const on = p.plan === plan;
           const monthly = plans.find((x) => x.plan === "mensual");
-          const save = p.plan === "anual" && monthly ? monthly.amount * 12 - p.amount : 0;
+          const save = p.plan === "anual" && monthly ? price(monthly) * 12 - price(p) : 0;
           return (
             <div key={p.plan} data-on={on} className={`plan-card grid ${p.plan === "mensual" ? "origin-right" : "origin-left"}`}>
               <button
@@ -124,10 +172,11 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
                   <span aria-hidden className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[13px] ${on ? "plan-pop bg-[#ff6a1a] text-white" : "ring-2 ring-black/20"}`}>{on ? "✓" : ""}</span>
                 </span>
                 <span className="mt-2 block text-[30px] font-bold leading-none tracking-[-0.03em]">
-                  {money(p.amount, p.currency)}
+                  {price(p) < p.amount && <s className="mb-1.5 block text-[17px] font-medium opacity-60">{money(p.amount, p.currency)}</s>}
+                  {money(price(p), p.currency)}
                   <span className="text-[15px] font-medium opacity-60"> / {p.plan === "mensual" ? "mes" : "año"}</span>
                 </span>
-                <span className="mt-2 block text-[13px] opacity-70">{p.plan === "mensual" ? "Sin permanencia" : `Ahorras ${money(save, p.currency)}`}</span>
+                <span className="mt-2 block text-[13px] opacity-70">{p.plan === "mensual" ? "Sin permanencia" : save > 0 ? `Ahorras ${money(save, p.currency)}` : "Un solo pago al año"}</span>
               </button>
             </div>
           );
@@ -139,7 +188,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
         {plans.map((p) => {
           const on = p.plan === plan;
           const monthly = plans.find((x) => x.plan === "mensual");
-          const save = p.plan === "anual" && monthly ? monthly.amount * 12 - p.amount : 0;
+          const save = p.plan === "anual" && monthly ? price(monthly) * 12 - price(p) : 0;
           return (
             <button
               key={p.plan}
@@ -151,7 +200,8 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
             >
               <span aria-hidden className={`h-[22px] w-[22px] shrink-0 rounded-full ${on ? "border-[7px] border-[#14161f]" : "border-2 border-[#c7c7cc]"}`} />
               <span className="min-w-0 flex-1 text-[17px] font-bold">
-                {money(p.amount, p.currency)}{" "}
+                {price(p) < p.amount && <><s className="font-medium text-[#6b7080]">{money(p.amount, p.currency)}</s>{" "}</>}
+                {money(price(p), p.currency)}{" "}
                 <span className="text-[15px] font-medium text-[#6b7080]">{p.plan === "mensual" ? "al mes · sin permanencia" : "al año"}</span>
               </span>
               {save > 0 && <span className="shrink-0 rounded-full bg-[#e7f6ec] px-2.5 py-1 text-[13px] font-bold text-[#1e7d3a]">Ahorras {money(save, p.currency)}</span>}
@@ -164,6 +214,68 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
       <p className="mt-3 flex items-center gap-2.5 rounded-2xl bg-[#e7f6ec] lg:hidden px-4 py-3 text-[15px] font-semibold leading-snug text-[#155c2c]">
         <span aria-hidden>🛡️</span>Pruébalo 7 días: si no te gusta, te devolvemos todo el dinero.
       </p>
+
+      {/* El cupón (Pau, 30-12-2026): se ve el precio rebajado aquí mismo, antes de pagar, y a Stripe llega ya puesto. */}
+      <div id="caja-cupon" className="mt-3 rounded-2xl bg-white ring-1 ring-black/[.08]">
+        {coupon ? (
+          <div className="flex items-center gap-3 px-4 py-3">
+            <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1e7d3a] text-[15px] font-bold text-white">✓</span>
+            <p role="status" className="min-w-0 flex-1 text-[16px] leading-snug">
+              <b className="block [overflow-wrap:anywhere]">Cupón {coupon.code} aplicado</b>
+              {chosen && price(chosen) < chosen.amount
+                ? `Pagas ${money(price(chosen), chosen.currency)} al ${plan === "anual" ? "año" : "mes"}${coupon.months === null ? " para siempre" : coupon.months === 0 ? ", solo en el primer pago" : ` durante ${coupon.months} ${coupon.months === 1 ? "mes" : "meses"}`}. Al pagar ya irá puesto.`
+                : `Este cupón solo vale para el plan ${plan === "anual" ? "mensual" : "anual"}.`}
+            </p>
+            <button type="button" onClick={drop} className="min-h-12 shrink-0 rounded-full px-3 text-[16px] font-semibold underline underline-offset-4">Quitar</button>
+          </div>
+        ) : (
+          <>
+            <button type="button" aria-expanded={openCoupon} aria-controls="cupon" onClick={() => setOpenCoupon((o) => !o)} className="flex min-h-[54px] w-full items-center gap-3 rounded-2xl px-4 text-left text-[17px] font-bold">
+              <span aria-hidden>🎟️</span>
+              <span className="flex-1">¿Tienes un cupón?</span>
+              <span aria-hidden className="text-[22px] font-medium leading-none text-[#6b7080]">{openCoupon ? "−" : "+"}</span>
+            </button>
+            {openCoupon && (
+              <div id="cupon" className="px-4 pb-4">
+                <div className="flex gap-2">
+                  <input
+                    aria-label="Tu cupón"
+                    aria-invalid={!!couponError}
+                    placeholder="Escribe tu cupón"
+                    value={code}
+                    maxLength={60}
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="done"
+                    onChange={(e) => {
+                      later.current = false;
+                      setCode(e.target.value.toUpperCase());
+                      setCouponError("");
+                    }}
+                    onKeyDown={(e) => {
+                      // «Intro» aplica el cupón: no manda el formulario
+                      if (e.key !== "Enter") return;
+                      e.preventDefault();
+                      if (!checking) void apply(code);
+                    }}
+                    className="min-h-12 w-full min-w-0 flex-1 rounded-xl bg-[#f2f2f6] px-3.5 text-[17px] font-semibold text-[#14161f] placeholder-[#6b7080] outline-none focus:ring-2 focus:ring-[#14161f]"
+                  />
+                  <button type="button" disabled={checking} onClick={() => void apply(code)} className="min-h-12 shrink-0 rounded-xl bg-[#14161f] px-4 text-[17px] font-bold text-white disabled:opacity-70">
+                    {checking ? "Mirando…" : "Aplicar"}
+                  </button>
+                </div>
+                {couponError ? (
+                  <p role="alert" className="mt-2 text-[16px] font-semibold leading-snug text-[#b91c1c]">{couponError}</p>
+                ) : (
+                  <p className="mt-2 text-[16px] leading-snug text-[#4a5163]">Toca «Aplicar» y verás tu precio nuevo.</p>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
 
       <div className="mt-4 grid gap-2.5 lg:mt-3">
         <input name="name" required autoComplete="name" placeholder="Tu nombre" value={name} onChange={(e) => setName(e.target.value)} className={field} />
@@ -194,12 +306,13 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
       <label className="mt-4 flex cursor-pointer items-start gap-3 px-1 text-[13px] leading-snug text-[#4a5163]">
         <input type="checkbox" name="acepto" required checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[#14161f]" />
         <span>
-          Acepto las <Link href="/legal/condiciones" target="_blank" className="underline hover:text-[#14161f]">condiciones</Link> y la{" "}
-          <Link href="/legal/privacidad" target="_blank" className="underline hover:text-[#14161f]">privacidad</Link>, y quiero entrar ya. Tengo 7
-          días para pedir que me devuelvan todo el dinero. Al entrar al momento, esa garantía es la que vale, y no el desistimiento legal de 14 días.
+          Acepto las <Link href="/legal/condiciones" target="_blank" className="underline hover:text-[#14161f]">condiciones</Link> y quiero entrar ya. Tengo
+          7 días para que me devuelvan todo el dinero, en vez de los 14 días de la ley.
         </span>
       </label>
-
+      <p className="mt-2 px-1 text-[13px] text-[#6b7080]">
+        Cómo cuidamos tus datos: <Link href="/legal/privacidad" target="_blank" className="underline hover:text-[#14161f]">privacidad</Link>.
+      </p>
 
       <p className="mt-4 text-center text-[15px] text-[#6b7080] lg:order-last lg:mt-3">
         ¿Ya eres alumno?{" "}
@@ -234,8 +347,8 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
             <>
               Pagar{" "}
               {chosen && (
-                <span key={plan} className="price-in">
-                  {money(chosen.amount, chosen.currency)} al {plan === "anual" ? "año" : "mes"}
+                <span key={`${plan}${coupon?.code ?? ""}`} className="price-in">
+                  {money(price(chosen), chosen.currency)} al {plan === "anual" ? "año" : "mes"}
                 </span>
               )}
             </>

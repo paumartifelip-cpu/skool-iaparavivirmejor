@@ -62,10 +62,10 @@ export async function stripe<T = Record<string, unknown>>(
 // ---------- Precios ----------
 export type Plan = "mensual" | "anual";
 export const PLAN_LOOKUP: Record<Plan, string> = { mensual: "escuela_mensual", anual: "escuela_anual" };
-export type PlanPrice = { plan: Plan; id: string; amount: number; currency: string; interval: "month" | "year" };
+export type PlanPrice = { plan: Plan; id: string; product: string; amount: number; currency: string; interval: "month" | "year" };
 
 const g = globalThis as { __stripePrices?: { at: number; data: PlanPrice[] } };
-const PRICES_KEY = "https://escuela-cache.internal/stripe-precios-v1";
+const PRICES_KEY = "https://escuela-cache.internal/stripe-precios-v2";
 /** Los dos precios de la escuela, buscados por su «lookup key» (si Pau cambia el precio en Stripe, aquí no hay que tocar nada). */
 export async function planPrices(): Promise<PlanPrice[]> {
   if (g.__stripePrices && Date.now() - g.__stripePrices.at < 10 * 60_000) return g.__stripePrices.data;
@@ -77,7 +77,7 @@ export async function planPrices(): Promise<PlanPrice[]> {
     g.__stripePrices = { at: Date.now(), data: shared };
     return shared;
   }
-  const r = await stripe<{ data: { id: string; lookup_key: string; unit_amount: number; currency: string; recurring: { interval: "month" | "year" } }[] }>(
+  const r = await stripe<{ data: { id: string; product: string; lookup_key: string; unit_amount: number; currency: string; recurring: { interval: "month" | "year" } }[] }>(
     "GET",
     "/v1/prices",
     { lookup_keys: Object.values(PLAN_LOOKUP), active: true },
@@ -85,7 +85,7 @@ export async function planPrices(): Promise<PlanPrice[]> {
   const data = (Object.keys(PLAN_LOOKUP) as Plan[])
     .map((plan) => {
       const p = r.data.find((x) => x.lookup_key === PLAN_LOOKUP[plan]);
-      return p ? { plan, id: p.id, amount: p.unit_amount, currency: p.currency, interval: p.recurring.interval } : null;
+      return p ? { plan, id: p.id, product: p.product, amount: p.unit_amount, currency: p.currency, interval: p.recurring.interval } : null;
     })
     .filter((x): x is PlanPrice => !!x);
   g.__stripePrices = { at: Date.now(), data };
@@ -96,6 +96,51 @@ export async function planPrices(): Promise<PlanPrice[]> {
 
 export const planOfPrice = async (priceId: string | undefined | null): Promise<Plan | null> =>
   (await planPrices().catch(() => [])).find((p) => p.id === priceId)?.plan ?? null;
+
+// ---------- Cupones ----------
+type StripeCoupon = {
+  id: string;
+  valid: boolean;
+  amount_off: number | null;
+  percent_off: number | null;
+  currency: string | null;
+  duration: "forever" | "once" | "repeating";
+  duration_in_months: number | null;
+  applies_to?: { products: string[] };
+};
+type StripePromo = {
+  id: string;
+  code: string;
+  active: boolean;
+  customer: string | null;
+  // Según la versión de Stripe, el cupón viene en un sitio o en otro
+  coupon?: string | { id: string };
+  promotion?: { coupon: string | { id: string } | null };
+  restrictions?: { minimum_amount: number | null };
+};
+/** Cuánto se paga con el cupón en cada plan (solo los planes en los que vale) y durante cuántos meses (null: para siempre; 0: solo el primer pago). */
+export type Coupon = { id: string; code: string; amounts: Partial<Record<Plan, number>>; months: number | null };
+
+/** Busca un cupón por el código que escribe la persona. null: no existe, ha caducado o no es para la escuela (en la misma cuenta se venden otras cosas). */
+export async function findCoupon(code: string): Promise<Coupon | null> {
+  const promo = (await stripe<{ data: StripePromo[] }>("GET", "/v1/promotion_codes", { code, active: true, limit: 1 })).data[0];
+  if (!promo?.active || promo.customer) return null;
+  const ref = promo.promotion?.coupon ?? promo.coupon;
+  const id = typeof ref === "string" ? ref : ref?.id;
+  if (!id) return null;
+  const [c, prices] = await Promise.all([stripe<StripeCoupon>("GET", `/v1/coupons/${encodeURIComponent(id)}`, { expand: ["applies_to"] }), planPrices()]);
+  if (!c.valid) return null;
+  const amounts: Coupon["amounts"] = {};
+  for (const p of prices) {
+    if (c.applies_to && !c.applies_to.products.includes(p.product)) continue;
+    if ((promo.restrictions?.minimum_amount ?? 0) > p.amount) continue;
+    if (c.percent_off) amounts[p.plan] = p.amount - Math.round((p.amount * c.percent_off) / 100);
+    // Un descuento fijo que se come el precio entero es de otro plan: no puede dejar gratis el mensual
+    else if (c.amount_off && c.currency === p.currency && c.amount_off < p.amount) amounts[p.plan] = p.amount - c.amount_off;
+  }
+  if (!Object.keys(amounts).length) return null;
+  return { id: promo.id, code: promo.code, amounts, months: c.duration === "forever" ? null : c.duration === "once" ? 0 : (c.duration_in_months ?? 0) };
+}
 
 // ---------- Firma de los avisos (webhooks) ----------
 const enc = new TextEncoder();

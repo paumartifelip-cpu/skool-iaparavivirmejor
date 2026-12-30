@@ -8,10 +8,12 @@ import { hashPassword, passwordProblem } from "@/lib/auth/password";
 import { db } from "@/lib/core/db";
 import { ENV_URL } from "@/lib/core/site-url";
 import { completeCheckout, completePendingFor, isActiveStatus, membershipOf } from "@/lib/billing/membership";
-import { planPrices, stripe, stripeReady, StripeError, type Plan } from "@/lib/billing/stripe";
+import { findCoupon, planPrices, stripe, stripeReady, StripeError, type Plan } from "@/lib/billing/stripe";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PER_IP_HOUR = 40;
+/** Cupones que se pueden probar por conexión cada hora: que nadie los adivine a base de probar. */
+const COUPONS_PER_IP_HOUR = 60;
 
 /** La dirección de la web tal como la ve el alumno (para volver de Stripe al sitio correcto). */
 async function site() {
@@ -26,7 +28,7 @@ export type CheckoutResult = { url: string } | { error: string; login?: boolean 
 
 const SORRY = "No se ha podido abrir el pago. Vuelve a probar en un momento.";
 
-async function createCheckout(o: { plan: Plan; email: string; name: string; userId?: string; customer?: string | null }) {
+async function createCheckout(o: { plan: Plan; email: string; name: string; userId?: string; customer?: string | null; promo?: string }) {
   const prices = await planPrices();
   const price = prices.find((p) => p.plan === o.plan);
   if (!price) throw new StripeError("No encuentro el precio en Stripe", 500);
@@ -41,13 +43,36 @@ async function createCheckout(o: { plan: Plan; email: string; name: string; user
       client_reference_id: o.userId,
       metadata: { name: o.name, plan: o.plan, user_id: o.userId },
       subscription_data: { metadata: { app: "escuela", plan: o.plan, user_id: o.userId } },
-      allow_promotion_codes: true,
+      // Con el cupón ya comprobado en «Apúntate», Stripe lo recibe puesto (no admite las dos cosas a la vez)
+      ...(o.promo ? { discounts: [{ promotion_code: o.promo }] } : { allow_promotion_codes: true }),
       billing_address_collection: "auto",
       locale: "es",
       success_url: `${base}/bienvenida?s={CHECKOUT_SESSION_ID}`,
       cancel_url: `${base}/apuntate?plan=${o.plan}&cancelado=1`,
     },
   );
+}
+
+export type CouponResult = { code: string; amounts: Partial<Record<Plan, number>>; months: number | null } | { error: string; later?: boolean };
+const cleanCoupon = (x: unknown) => (typeof x === "string" ? x : "").replace(/\s+/g, "").toUpperCase().slice(0, 60);
+const NO_COUPON = "Ese cupón no funciona. Míralo bien: puede faltar una letra o haber caducado. Si no lo encuentras, bórralo y sigue sin él.";
+
+/** «¿Tienes un cupón?» (Pau, 30-12-2026): cuánto se paga con él, para verlo antes de tocar «Pagar». Abierta a cualquiera, sin sesión. */
+export async function checkCoupon(raw: string): Promise<CouponResult> {
+  const code = cleanCoupon(raw);
+  if (!code) return { error: "Escribe tu cupón." };
+  if (!/^[A-Z0-9-]+$/.test(code)) return { error: NO_COUPON };
+  const key = `cupon:${clientIp(await headers())}`;
+  await db.prepare("INSERT INTO rate_hits (key) VALUES (?)").run(key);
+  const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM rate_hits WHERE key = ? AND at >= datetime('now', '-3600 seconds')").get(key)) as { n: number };
+  if (n > COUPONS_PER_IP_HOUR) return { error: "Demasiados intentos seguidos desde aquí. Espera un rato y vuelve a probar." };
+  try {
+    const c = await findCoupon(code);
+    return c ? { code: c.code, amounts: c.amounts, months: c.months } : { error: NO_COUPON };
+  } catch (e) {
+    console.error("[stripe] cupón", (e as Error).message);
+    return { error: "Ahora no podemos comprobar tu cupón. Prueba otra vez o ponlo en la página de pago, donde dice «Añadir código promocional».", later: true };
+  }
 }
 
 /**
@@ -86,7 +111,10 @@ export async function startCheckout(_prev: CheckoutResult | null, form: FormData
   }
 
   try {
-    const cs = await createCheckout({ plan, email, name });
+    const code = cleanCoupon(form.get("cupon"));
+    const coupon = code ? await findCoupon(code) : null;
+    if (code && coupon?.amounts[plan] === undefined) return { error: "Tu cupón ya no funciona con este plan. Quítalo o prueba con otro." };
+    const cs = await createCheckout({ plan, email, name, promo: coupon?.id });
     await db
       .prepare(
         `INSERT INTO stripe_checkouts (session_id, email, name, password_hash, plan) VALUES (?, ?, ?, ?, ?)

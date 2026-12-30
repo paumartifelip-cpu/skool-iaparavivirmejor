@@ -6,12 +6,12 @@ import Validar from "./Validar";
 import { DEAL_FROM, DEAL_LAST, DEAL_TO, euros } from "@/lib/ruleta/prizes";
 
 const DEMO = "TU-CÓDIGO";
-/** Texto, captura de la escuela (public/arbol) y dónde hay que tocar, en % de la captura: izquierda, arriba, ancho, alto. Sin captura: la pantalla de Stripe, dibujada. */
+/** Texto, captura de la escuela (public/arbol) y dónde hay que tocar, en % de la captura: izquierda, arriba, ancho, alto. Sin captura: dibujado. */
 const STEPS: { title: string; text: string; img?: string; at?: number[] }[] = [
   { title: "Entra en la escuela", text: "Toca el botón naranja de abajo y elige «Quiero hacerme alumno».", img: "paso1", at: [5.1, 71.4, 89.7, 13.1] },
   { title: "Elige el de pagar al mes", text: "Es el primero. Puedes cancelar siempre que quieras.", img: "paso2", at: [5.1, 28, 89.7, 7.5] },
-  { title: "Pon tus datos y toca «Pagar»", text: "Todavía no se cobra nada: se abre la página de pago.", img: "paso3", at: [5.1, 82.6, 89.7, 7.4] },
-  { title: "Pon tu código", text: `Donde dice «Añadir código promocional». El precio baja solo, de ${euros(DEAL_FROM)} a ${euros(DEAL_TO)}.` },
+  { title: "Pon tu código", text: "Toca «¿Tienes un cupón?», pégalo y toca «Aplicar». El precio baja al momento." },
+  { title: "Pon tus datos y toca «Pagar»", text: "Todavía no se cobra nada: se abre la página de pago, con tu descuento ya puesto.", img: "paso3", at: [5.1, 68.8, 89.7, 7.4] },
   { title: "Paga y ya estás dentro", text: `Pagas ${euros(DEAL_TO)} al mes, de por vida. Entras al momento.` },
 ];
 const SECONDS = 6;
@@ -83,7 +83,7 @@ export default function Pasos({ n, code, until, test, school }: { n?: string; co
       <p className="mt-2 text-center text-[17px]">Te queda este tiempo para usarlo:</p>
       <Clock until={Date.parse(until)} />
 
-      <p className="mt-5 text-center text-[17px] font-bold">Tu código de descuento: cópialo, te hará falta en el paso 4</p>
+      <p className="mt-5 text-center text-[17px] font-bold">Tu código de descuento: cópialo, te hará falta en el paso 3</p>
       <div className="pa-code">
         <b className="select-all">{shown}</b>
         <button type="button" onClick={copy} className="tr-press">{copied ? "Copiado ✓" : "Copiar"}</button>
@@ -103,9 +103,9 @@ export default function Pasos({ n, code, until, test, school }: { n?: string; co
                 <img src={`/arbol/${s.img}.webp`} alt="" width={585} height={1200} />
                 <span className="pa-tap" style={{ left: `${s.at[0]}%`, top: `${s.at[1]}%`, width: `${s.at[2]}%`, height: `${s.at[3]}%` }} />
               </div>
-            ) : step === 3 ? (
+            ) : step === 2 ? (
               <div className="pa-stripe">
-                <small>IA para Vivir Mejor</small>
+                <small>¿Tienes un cupón?</small>
                 <p className="pa-price"><s>{euros(DEAL_FROM)}</s><b>{euros(DEAL_TO)}</b><span>al mes</span></p>
                 <div className="pa-field"><span>{shown}</span></div>
                 <p className="pa-ok">✓ Descuento aplicado</p>
