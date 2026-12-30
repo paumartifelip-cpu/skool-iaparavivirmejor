@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Go from "@/components/ui/Go";
-import { cursos } from "@/lib/gratis/cursos";
+import { cursos, isYouTube } from "@/lib/gratis/cursos";
 import Lista from "./Lista";
 import Portada from "./Portada";
 
@@ -16,7 +16,7 @@ export default async function GratisHome() {
         <p>Entra, elige una clase y dale al play. Sin registrarte y sin pagar nada.</p>
       </header>
       {one ? (
-        <Lista slug={one.slug} title={one.title} lead={one.lead} cover={<Portada title={one.title} cover={one.cover} />} titles={one.lessons.map((l) => l.title)} />
+        <Lista slug={one.slug} title={one.title} lead={one.lead} cover={<Portada title={one.title} cover={one.cover} />} titles={one.lessons.map((l) => l.title)} videos={one.lessons.map((l) => (isYouTube(l.video) ? l.video! : null))} />
       ) : (
         <ul className="gr-courses">
           {all.map((c) => (

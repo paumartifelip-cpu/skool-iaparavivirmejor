@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cursos } from "@/lib/gratis/cursos";
+import { cursos, isYouTube } from "@/lib/gratis/cursos";
 import Lista from "../Lista";
 import Portada from "../Portada";
 
@@ -23,7 +23,7 @@ export default async function GratisCurso({ params }: Props) {
   return (
     <main className="gr-main">
       <Link href="/" className="gr-back">‹ Todos los cursos</Link>
-      <Lista main slug={c.slug} title={c.title} lead={c.lead} cover={<Portada title={c.title} cover={c.cover} />} titles={c.lessons.map((l) => l.title)} />
+      <Lista main slug={c.slug} title={c.title} lead={c.lead} cover={<Portada title={c.title} cover={c.cover} />} titles={c.lessons.map((l) => l.title)} videos={c.lessons.map((l) => (isYouTube(l.video) ? l.video! : null))} />
     </main>
   );
 }

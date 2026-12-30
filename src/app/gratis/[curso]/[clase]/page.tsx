@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import VideoPlayer from "@/components/courses/VideoPlayer";
 import Go from "@/components/ui/Go";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
-import { cursos, fileUrl, videoUrl } from "@/lib/gratis/cursos";
+import { cursos, fileUrl, isYouTube } from "@/lib/gratis/cursos";
 import Mensaje, { Vista } from "../../Mensaje";
 
 type Props = { params: Promise<{ curso: string; clase: string }> };
@@ -38,7 +39,7 @@ export default async function GratisClase({ params }: Props) {
       <p className="gr-count">Clase {n} de {c.lessons.length}</p>
       <h1>{l.title}</h1>
       <div className="gr-video">
-        <iframe src={videoUrl(l.video)} title={`Vídeo: ${l.title}`} allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowFullScreen />
+        {isYouTube(l.video) ? <VideoPlayer url={`https://youtu.be/${l.video}`} /> : <p>El vídeo de esta clase llega muy pronto.</p>}
       </div>
       <section className="gr-card">
         {l.intro.map((p) => <p key={p}>{linked(p)}</p>)}
@@ -61,7 +62,7 @@ export default async function GratisClase({ params }: Props) {
         </section>
       )}
       {next ? (
-        <Link href={`/${c.slug}/${n + 1}`} className="gr-next"><span><small>Clase siguiente</small>{next.title}</span><Go /></Link>
+        <Link href={`/${c.slug}/${n + 1}`} prefetch className="gr-next"><span><small>Clase siguiente</small>{next.title}</span><Go /></Link>
       ) : (
         <section className="gr-card gr-end">
           <h2>Has llegado al final. ¡Enhorabuena!</h2>
