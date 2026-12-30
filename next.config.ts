@@ -50,10 +50,14 @@ const nextConfig: NextConfig = {
   },
   // arboldenavidad.paumartifelip.com: su portada es el árbol de regalos (src/app/ruleta).
   // gratis.paumartifelip.com: otra web, con cursos gratis (src/app/gratis). Allí ninguna dirección llega a la escuela.
+  // alumnos.paumartifelip.com: quién paga y cuánto (src/app/alumnos), solo para Pau. Allí solo existen esa página y la contraseña.
   async rewrites() {
     const gratis = [{ type: "host" as const, value: "gratis.paumartifelip.com" }];
+    const alumnos = [{ type: "host" as const, value: "alumnos.paumartifelip.com" }];
     return {
       beforeFiles: [
+        { source: "/", has: alumnos, destination: "/alumnos" },
+        { source: "/:path((?!_next/|api/|alumnos$|alumnos/|login$)[^.]+)", has: alumnos, destination: "/alumnos/:path" },
         { source: "/", has: [{ type: "host", value: "arboldenavidad.paumartifelip.com" }], destination: "/ruleta" },
         { source: "/", has: gratis, destination: "/gratis" },
         { source: "/:path((?!_next/|api/|gratis$|gratis/)[^.]+)", has: gratis, destination: "/gratis/:path" },
@@ -103,6 +107,18 @@ const nextConfig: NextConfig = {
         destination: "https://gratis.paumartifelip.com/:path*",
         permanent: true,
       },
+      {
+        source: "/:path*",
+        has: [
+          { type: "host", value: "alumnos.paumartifelip.com" },
+          { type: "header", key: "x-forwarded-proto", value: "http" },
+        ],
+        destination: "https://alumnos.paumartifelip.com/:path*",
+        permanent: true,
+      },
+      // Al poner la contraseña, la escuela manda a «Inicio»: en este subdominio es la lista de alumnos
+      { source: "/inicio", has: [{ type: "host", value: "alumnos.paumartifelip.com" }], destination: "/", permanent: false },
+      { source: "/alumnos", has: [{ type: "host", value: "escuela.paumartifelip.com" }], destination: "https://alumnos.paumartifelip.com", permanent: false },
       // La web gratuita solo se abre en su dirección
       { source: "/gratis/:path*", has: [{ type: "host", value: "escuela.paumartifelip.com" }], destination: "https://gratis.paumartifelip.com/:path*", permanent: false },
       // En el subdominio del árbol solo vive el árbol: cualquier otra página se abre en la escuela.
