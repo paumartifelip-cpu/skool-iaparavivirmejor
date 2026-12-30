@@ -18,11 +18,21 @@ const STRING = Array.from({ length: 14 }, (_, i) => { const x = 3.5 + i * 7.15, 
 /** Luces que bajan por las cortinas (móvil), en % del dibujo del salón. */
 const BULBS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((i) => [18.5, 22.5, 26.5, 73.5, 77.5, 81.5].map((x, k) => [x + Math.sin(i * 1.9 + k) * 0.9, 20 + i * 4.7 + (k % 3) * 1.6]));
 
+/** Los dibujos que más pesan van en AVIF (la mitad de peso y se ven igual); quien no lo entienda, en WebP. */
+const Light = ({ name }: { name: string }) => (
+  <picture className="contents">
+    <source type="image/avif" srcSet={`/arbol/${name}.avif`} />
+    <img src={`/arbol/${name}.webp`} alt="" draggable={false} fetchPriority="low" />
+  </picture>
+);
+
 function Room({ night }: { night?: boolean }) {
   const f = night ? "-noche" : "";
   return (
     <picture>
+      {!night && <source media="(min-aspect-ratio: 1/1)" type="image/avif" srcSet="/arbol/salon.avif" />}
       <source media="(min-aspect-ratio: 1/1)" srcSet={`/arbol/salon${f}.webp`} />
+      {!night && <source type="image/avif" srcSet="/arbol/salon-movil.avif" />}
       <img src={`/arbol/salon-movil${f}.webp`} alt="" fetchPriority={night ? "high" : undefined} />
     </picture>
   );
@@ -111,9 +121,9 @@ export default function Tree({ today, can, lights, prizes, gifts, busy, nudge, o
           <span className="tr-halo" />
           <span className="tr-floor" />
           <div className="tr-body">
-            <img src="/arbol/arbol-noche.webp" alt="" draggable={false} fetchPriority="low" />
+            <Light name="arbol-noche" />
             <span className="tr-on">
-              <img src="/arbol/arbol.webp" alt="" draggable={false} fetchPriority="low" />
+              <Light name="arbol" />
               {[0, 1, 2].map((k) => (
                 <span key={k} className="tr-lights" style={{ animationDelay: `${k * -0.9}s` }}>
                   {LIGHTS.filter((_, i) => i % 3 === k).map(([x, y]) => (

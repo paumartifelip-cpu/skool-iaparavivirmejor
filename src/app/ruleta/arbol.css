@@ -77,6 +77,11 @@
 .tr-garland { --on: var(--l1); }
 @media (min-aspect-ratio: 1/1) { .tr-garland { --on: var(--l4); } }
 .tr-garland i::after { content: ""; position: absolute; inset: 0; background: url(/arbol/rama.webp) 0 0 / 100% 100%; opacity: var(--on); transition: opacity 1.1s linear(0, .75 7%, .15 13%, .9 24%, .45 31%, 1 44%, 1); }
+/* Las ramas en AVIF, la mitad de peso. Quien no lo entienda se queda con las de arriba (fuera de @supports, al compilar se perdían) */
+@supports (background-image: image-set(url(/a.avif) type("image/avif"))) {
+  .tr-garland i { background-image: image-set(url(/arbol/rama-noche.avif) type("image/avif"), url(/arbol/rama-noche.webp) type("image/webp")); }
+  .tr-garland i::after { background-image: image-set(url(/arbol/rama.avif) type("image/avif"), url(/arbol/rama.webp) type("image/webp")); }
+}
 .tr-garland i:first-child { left: -14px; }
 /* La misma rama, en espejo */
 .tr-garland i:nth-child(2) { right: -14px; transform-origin: 50% 0; scale: -1 1; animation-delay: -3s; }
