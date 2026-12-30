@@ -111,11 +111,23 @@ export const PRICES = [DEAL_FROM, 50, 40, 30, DEAL_TO];
 /** Las 9:00 del 6 en España: así el 5 se acaba también en toda América. El código tiene que durar en Stripe, como poco, hasta esta hora. */
 export const DEAL_UNTIL = "2027-01-06T09:00:00+01:00";
 export const DEAL_LAST = "5 de enero";
+/**
+ * El Gordo de una sola persona (Pau, 30-12-2026): el 31 le toca seguro la escuela por OWN_TO al mes a quien diga la base de datos (app_meta, «regalo_oferta»: su email, nunca aquí).
+ * Es alguien que ya está dentro: no lleva código, porque con él se apuntaría dos veces. Lo canjea con Pau por WhatsApp, y Pau le cambia el precio.
+ */
+export const OWN = 2006;
+export const OWN_TO = 39;
+export const isDeal = (num?: number) => num === DEAL || num === OWN;
+export const dealTo = (num: number) => (num === OWN ? OWN_TO : DEAL_TO);
+const OWN_PRICES = [DEAL_FROM, 55, 50, 45, OWN_TO];
+export const pricesOf = (num: number) => (num === OWN ? OWN_PRICES : PRICES);
 /** En dólares, igual que en /apuntate y en lo que se cobra (Pau, 30-12-2026): «$24,99». */
 export const usd = (n: number) => `$${String(n).replace(".", ",")}`;
 
 /** Una llamada de 10 minutos con Pau (25-12-2026). Cuántas hay para cada grupo. Sin enlace: Pau escribe al email de quien la gana (/members/regalos). */
 export const CALL = 2003;
+/** false = ya no le toca a nadie más (Pau, 30-12-2026, con 5 ya repartidas). Quien ya la tiene, la conserva. */
+export const CALL_ON: boolean = false;
 export const CALLS: Record<Group, number> = { skool: 3, nuevo: 10 };
 export const CALL_ONE_IN: Record<Group, number> = { skool: 4, nuevo: 12 };
 /**
@@ -139,7 +151,7 @@ export const PRO_DAY = 4;
 /** De cada cuántos regalos de Skool sale una, mientras queden. */
 export const PRO_ONE_IN = 3;
 /** Los premios gordos, con su gala de medio minuto. Uno como mucho por persona, sea cual sea (salvo LOYAL_DAY), y ninguno a quien llega tarde (LATE_DAY) (Pau, 30-12-2026). */
-export const BIGS = [PASS, DEAL, CALL, BETA, PRO];
+export const BIGS = [PASS, DEAL, CALL, BETA, PRO, OWN];
 
 /**
  * Los juegos (Pau, 26-12-2026): la web que ha creado él, juegacontupareja.com. Es gratis para cualquiera, así que es un regalo normal, sin gala.

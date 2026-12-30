@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { haptic, sounds } from "@/lib/core/fx";
-import { BETA, CALL, DEAL, DEAL_LAST, DEAL_TO, usd, PRICES } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL_LAST, dealTo, isDeal, OWN, pricesOf, usd } from "@/lib/ruleta/prizes";
 import { DROPS, SPINS } from "./bombo";
 import { confetti } from "./confetti";
 import { LOCKS, OPENS, vault } from "./vault";
@@ -25,12 +25,13 @@ export const Line = ({ text }: { text: string }) => (
  * monedas y el precio baja a trozos, de 59 a 24,99 (PRICES). Dura unos 18 segundos más. Siempre dice que es el Gordo «de la escuela»: que nadie crea que ha ganado dinero.
  */
 export default function Gala({ kind, first, onEnd }: { kind: number; first: string; onEnd: () => void }) {
-  const deal = kind === DEAL;
+  const deal = isDeal(kind);
+  const prices = pricesOf(kind);
   const cv = useRef<HTMLCanvasElement>(null);
   const show = useRef<ReturnType<typeof vault> | null>(null);
-  /** El precio que se ve: cuál de PRICES y el número, que baja de uno en uno. */
+  /** El precio que se ve: cuál de «prices» y el número, que baja de uno en uno. */
   const [cut, setCut] = useState(0);
-  const [now, setNow] = useState(PRICES[0]);
+  const [now, setNow] = useState(prices[0]);
   const end = useRef(onEnd);
   const [line, setLine] = useState("");
   const [act, setAct] = useState<"vault" | "name" | "you" | "ring" | "pau" | "count" | "gordo" | "school" | "ticket">("vault");
@@ -50,20 +51,20 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
     };
     /** Baja al siguiente precio de uno en uno, en medio segundo. */
     const fall = (to: number) => {
-      const from = PRICES[to - 1];
+      const from = prices[to - 1];
       const t0 = performance.now();
       setCut(to);
       sounds.thud();
       haptic(20 + to * 15);
       let seen = from;
       const step = () => {
-        const n = Math.max(PRICES[to], Math.round(from - ((performance.now() - t0) / 500) * (from - PRICES[to])));
+        const n = Math.max(prices[to], Math.round(from - ((performance.now() - t0) / 500) * (from - prices[to])));
         if (n !== seen) {
           seen = n;
           setNow(n);
           sounds.tick();
         }
-        if (n > PRICES[to]) roll = requestAnimationFrame(step);
+        if (n > prices[to]) roll = requestAnimationFrame(step);
       };
       step();
     };
@@ -106,13 +107,13 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
             [18.2, () => (confetti("corners", 160), sounds.coins(), v.burst(40))],
             [19.6, () => setLine("¿Y qué has ganado?")],
             // El precio baja a trozos, con parada en cada uno (Pau, 27-12-2026): que 50 parezca un descuento flojo, y que siga bajando
-            [21, () => (setAct("count"), setLine("Entrar en la escuela cuesta esto"), v.flood("#14204a"), sounds.thud(), haptic(25))],
-            [24, () => (fall(1), setLine(`Con tu vale, baja a ${usd(PRICES[1])}`))],
+            [21, () => (setAct("count"), setLine(kind === OWN ? "La escuela cuesta esto" : "Entrar en la escuela cuesta esto"), v.flood("#14204a"), sounds.thud(), haptic(25))],
+            [24, () => (fall(1), setLine(`Con tu vale, baja a ${usd(prices[1])}`))],
             [25.6, () => setLine("¿Ya está? ¿Solo eso?")],
             [27.4, () => (fall(2), setLine("¡Espera, que sigue bajando!"), v.flood("#1b3a86"), v.burst(24, 0.7))],
             [30, () => (fall(3), setLine("¡Y baja más!"), v.flood("#2853b0"), v.burst(40, 0.9), sounds.bells(2))],
             [31.6, () => (setLine("¿Se queda aquí?"), sounds.drumroll(1.7), haptic([20, 60, 20, 60, 20]))],
-            [33.4, () => (fall(4), setLine(`¡${usd(DEAL_TO)} al mes, de por vida!`), slam("#fffdf6", "#cf5a2a", "#2853b0"), v.rain(3), sounds.gordo(), sounds.cheer(3), confetti("corners", 200))],
+            [33.4, () => (fall(4), setLine(`¡${usd(dealTo(kind))} al mes, de por vida!`), slam("#fffdf6", "#cf5a2a", "#2853b0"), v.rain(3), sounds.gordo(), sounds.cheer(3), confetti("corners", 200))],
             [34.6, () => (sounds.legendary(), sounds.coins(), v.burst(50), confetti("corners", 140))],
             [35.4, () => setLine("Pagas un mes y te das de baja cuando quieras")],
           ] as [number, () => void][])
@@ -160,7 +161,7 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
       cancelAnimationFrame(roll);
       v.stop();
     };
-  }, [deal, kind]);
+  }, [deal, kind, prices]);
 
   return (
     <div className="ga" data-act={act} onPointerDown={(e) => show.current?.burst(10, 0.4, { x: e.clientX, y: e.clientY })}>
@@ -203,9 +204,9 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
             </div>
           ) : deal ? (
             <div className="ga-count ga-price">
-              <p className="ga-was">{cut ? PRICES.slice(0, cut).map((p) => <s key={p}>{usd(p)}</s>) : <span>La escuela de Pau</span>}</p>
-              <b key={cut} data-end={cut === PRICES.length - 1}><small>$</small>{Math.floor(now)}{now % 1 > 0 && <small>{usd(now).slice(-3)}</small>}</b>
-              <span>{cut === PRICES.length - 1 ? "al mes, de por vida" : "al mes"}</span>
+              <p className="ga-was">{cut ? prices.slice(0, cut).map((p) => <s key={p}>{usd(p)}</s>) : <span>La escuela de Pau</span>}</p>
+              <b key={cut} data-end={cut === prices.length - 1}><small>$</small>{Math.floor(now)}{now % 1 > 0 && <small>{usd(now).slice(-3)}</small>}</b>
+              <span>{cut === prices.length - 1 ? "al mes, de por vida" : "al mes"}</span>
             </div>
           ) : (
             day > 0 && (

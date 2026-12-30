@@ -1,10 +1,10 @@
-import { BETA, CALL, DEAL, DEAL_FROM, DEAL_LAST, DEAL_TO, usd, PASS, PRO } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL_FROM, DEAL_LAST, dealTo, isDeal, usd, PASS, PRO } from "@/lib/ruleta/prizes";
 
 const nth = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
 /** El pase dorado (siete días que se van sellando y el «GRATIS» que cae encima) el vale del descuento, el de la llamada, el de beta tester o el de Claude Pro, según «kind» (BIGS, en prizes.ts). Se ve al abrir el regalo y en la hoja (still = ya quieto). */
 export default function Ticket({ still, kind }: { still?: boolean; kind: number }) {
-  const deal = kind === DEAL;
+  const deal = isDeal(kind);
   const call = kind === CALL;
   const beta = kind === BETA;
   const pro = kind === PRO;
@@ -17,7 +17,7 @@ export default function Ticket({ still, kind }: { still?: boolean; kind: number 
           {pro ? <span>Un regalo de<br />Pau Martí Felip</span> : deal ? "El Gordo de la escuela" : "IA para Vivir Mejor"}
         </span>
         <span className="tk-big" data-word={beta || deal}>
-          <b>{deal ? usd(DEAL_TO) : call ? 10 : beta ? "BETA" : 7}</b>
+          <b>{deal ? usd(dealTo(kind)) : call ? 10 : beta ? "BETA" : 7}</b>
           {deal ? <span>al mes</span> : call ? <span>minutos<br />con Pau</span> : beta ? <span>tester</span> : pro ? <span>días de<br />Claude Pro</span> : <span>días en la<br />escuela</span>}
         </span>
         {deal ? <span className="tk-was">Precio normal <s>{usd(DEAL_FROM)}</s></span> : call ? <span className="tk-was">Una llamada a solas</span> : beta ? <span className="tk-was">La nueva escuela</span> : <span className="tk-days">

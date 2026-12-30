@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { sounds } from "@/lib/core/fx";
-import { BETA, CALL, DEAL, DEAL_TO, DEAL_UNTIL, usd, GAMES_GIFT, PASS, PRO, SKILL, VIDEOS, type Story } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL, DEAL_TO, DEAL_UNTIL, usd, GAMES_GIFT, OWN, OWN_TO, PASS, PRO, SKILL, VIDEOS, type Story } from "@/lib/ruleta/prizes";
 import Fiesta from "./Fiesta";
 import { wipe } from "./motion";
 import Opening from "./Opening";
@@ -32,6 +32,7 @@ export default function Animaciones({ school, tale, guide, games }: { school: st
     ["Un vídeo", "Gente nueva: 2 segundos, sencillo", VIDEOS[0]],
     ["Un cuento", "Gente nueva: 2 segundos, sencillo", tale],
     ["Juega con tu pareja (los juegos)", "Gente nueva: 2 segundos, sencillo", GAMES_GIFT],
+    [`La escuela por ${usd(OWN_TO)} al mes`, "45 segundos · Una sola persona, el 31", big(OWN, `La escuela por ${usd(OWN_TO)} al mes`, { until: DEAL_UNTIL })],
   ];
   const show = (i: number | null) => {
     setAfter(i);

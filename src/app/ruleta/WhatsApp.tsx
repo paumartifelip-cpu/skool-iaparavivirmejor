@@ -1,5 +1,5 @@
 /** Botón de WhatsApp con el mensaje ya escrito: para escribir a Pau, según el premio (src/app/api/regalo-whatsapp), o con «share», para mandar ese texto a quien se quiera. */
-export default function WhatsApp({ gift, share, code, text, className = "" }: { gift?: "llamada" | "dias" | "escuela" | "beta"; share?: string; code?: string; text: string; className?: string }) {
+export default function WhatsApp({ gift, share, code, text, className = "" }: { gift?: "llamada" | "dias" | "escuela" | "beta" | "oferta"; share?: string; code?: string; text: string; className?: string }) {
   return (
     <a href={share ? `https://wa.me/?text=${encodeURIComponent(share)}` : `/api/regalo-whatsapp?de=${gift}${code ? `&n=${code}` : ""}`} target="_blank" rel="noopener noreferrer" className={`tr-press flex min-h-[58px] w-full items-center justify-center gap-3 rounded-full bg-[#0b5c4b] px-5 py-2 text-center text-[18px] font-extrabold leading-tight text-white ${className}`}>
       <svg aria-hidden viewBox="0 0 24 24" className="h-7 w-7 shrink-0 fill-none stroke-white" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">

@@ -4,7 +4,7 @@ import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
 import { sameName } from "./names";
-import { BETA, BETA_DAY, BETA_MIN, BETA_ON, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_DAY, DEAL_MIN, DEAL_TO, DEAL_UNTIL, DEALS, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, giftOn, GIFTS, GLOSSARY, GUIDE, LOYAL_DAY, MIX, PASS, PASS_DAY, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BETA, BETA_DAY, BETA_MIN, BETA_ON, BIGS, CALL, CALL_ON, CALL_ONE_IN, CALLS, DEAL, DEAL_DAY, DEAL_MIN, dealTo, DEAL_UNTIL, DEALS, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, giftOn, GIFTS, GLOSSARY, GUIDE, isDeal, LOYAL_DAY, MIX, OWN, PASS, PASS_DAY, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -31,9 +31,11 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; la
   if (test) {
     // El 26, los juegos
     if (gift === GAMES_DAY && !had.nums.includes(GAMES)) return { num: GAMES, story: GAMES_GIFT };
-    const num = (group === "nuevo" ? [0, 0, PASS, 0, 0, DEAL, CALL] : [0, 0, CALL, 0, 0, BETA_ON ? BETA : 0, PRO])[gift];
+    const num = (group === "nuevo" ? [0, 0, PASS, 0, 0, DEAL, CALL_ON ? CALL : 0] : [0, 0, CALL_ON ? CALL : 0, 0, 0, BETA_ON ? BETA : 0, PRO])[gift];
     if (num && !had.nums.includes(num)) return { num, story: big(num, "") };
   }
+  // El Gordo que Pau ha reservado para una persona en concreto
+  if (!test && gift === LOYAL_DAY && !had.nums.includes(OWN) && (await reserved(had.email ?? ""))) return { num: OWN, story: await story(OWN) };
   // Un solo premio gordo por persona, sea cual sea, y ninguno a quien llega tarde (Pau, 30-12-2026)
   const bigOk = !test && !had.late && !had.nums.some((n) => BIGS.includes(n));
   const beta = BETA_ON && bigOk && group === "skool" && gift >= BETA_DAY && count >= BETA_MIN;
@@ -74,7 +76,7 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; la
   }
   // La llamada, solo si después aún queda sitio para las que le faltan
   if (count && !weak && left > guides) {
-    if (bigOk) {
+    if (CALL_ON && bigOk) {
       if (randomInt(CALL_ONE_IN[group]) === 0 && (await anyLeft(CALL, CALLS[group], group)) && (!had.lucky || (await had.lucky()))) return { num: CALL, story: await story(CALL) };
     }
   }
@@ -107,6 +109,12 @@ async function inSchool(email: string, name: string) {
   return all.some((u) => u.email.toLowerCase() === email.toLowerCase() || (!!name && sameName(u.name, name)));
 }
 
+/** ¿Es la persona del Gordo reservado (OWN)? */
+async function reserved(email: string) {
+  const row = (await db.prepare("SELECT value FROM app_meta WHERE key = 'regalo_oferta'").get()) as { value: string } | undefined;
+  return !!row?.value && row.value.toLowerCase() === email.toLowerCase();
+}
+
 /** ¿Hay otra persona (otro email) con un nombre igual o casi? Quien ya abrió con este email sigue siendo quien es. */
 export async function nameTaken(name: string, email: string) {
   const all = (await db.prepare("SELECT DISTINCT name, email FROM ruleta_giros").all()) as Pick<Spin, "name" | "email">[];
@@ -116,11 +124,11 @@ export async function nameTaken(name: string, email: string) {
 /** ¿Tiene ya cuenta, del tipo que sea? Con ella la invitación de 7 días no le dejaría entrar. */
 const hasAccount = async (email: string) => !!(await db.prepare("SELECT 1 AS si FROM users WHERE LOWER(email) = ?").get(email.toLowerCase()));
 
-const big = (num: number, url: string): Story => ({ num, title: num === PASS ? "7 días gratis en la escuela" : num === CALL ? "Una llamada de 10 minutos con Pau" : num === BETA ? "Beta tester de la nueva escuela" : num === PRO ? "Una semana gratis de Claude Pro" : `La escuela por ${usd(DEAL_TO)} al mes`, ref: "", body: "", pass: url, ...(num === DEAL ? { until: DEAL_UNTIL } : {}) });
+const big = (num: number, url: string): Story => ({ num, title: num === PASS ? "7 días gratis en la escuela" : num === CALL ? "Una llamada de 10 minutos con Pau" : num === BETA ? "Beta tester de la nueva escuela" : num === PRO ? "Una semana gratis de Claude Pro" : `La escuela por ${usd(dealTo(num))} al mes`, ref: "", body: "", pass: url, ...(isDeal(num) ? { until: DEAL_UNTIL } : {}) });
 
 /** La dirección para usar un premio gordo, o el código del descuento; vacía si aún no está puesta. */
 async function bigLink(num: number) {
-  if (num === CALL || num === BETA || num === PRO) return "";
+  if (num === CALL || num === BETA || num === PRO || num === OWN) return "";
   if (num === PASS) {
     const code = await inviteCode(false, "7");
     return code ? `${OFFICIAL_URL}/invitacion/${code}` : "";
@@ -149,7 +157,7 @@ export async function story(num: number | null, mine = true, code: string | null
   if (num === null) return null;
   if (BIGS.includes(num)) {
     // Pasada la fecha del descuento, el código ya no se manda
-    const late = num === DEAL && Date.now() > Date.parse(DEAL_UNTIL);
+    const late = isDeal(num) && Date.now() > Date.parse(DEAL_UNTIL);
     return { ...big(num, mine && !late ? await bigLink(num) : ""), ...(late ? { until: "" } : {}), ...(mine && code ? { code } : {}) };
   }
   if (num === GAMES) return GAMES_GIFT;

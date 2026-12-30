@@ -2,14 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
-import { BETA, BIGS, CALL, CALLS, dayOf, DEAL, DEAL_TO, usd, GAMES, GUIDE, OPEN, PASS, PRO, PROS, SKILL, VIDEOS } from "@/lib/ruleta/prizes";
+import { BETA, BIGS, CALL, CALL_ON, CALLS, dayOf, DEAL, DEAL_TO, usd, GAMES, GUIDE, OPEN, OWN, OWN_TO, PASS, PRO, PROS, SKILL, VIDEOS } from "@/lib/ruleta/prizes";
 import Lista, { type Won } from "./Lista";
 
 export const metadata = { title: "Árbol de regalos" };
 
 type Row = { id: string; grupo: string; name: string; email: string; slot: number; cuento: number | null; codigo: string | null; validado: string | null; title: string | null };
 
-const BIG_NAME: Record<number, string> = { [PASS]: "7 días gratis en la escuela", [DEAL]: `La escuela por ${usd(DEAL_TO)} al mes`, [CALL]: "Llamada de 10 minutos contigo", [BETA]: "Beta tester de la nueva escuela", [PRO]: "Una semana gratis de Claude Pro" };
+const BIG_NAME: Record<number, string> = { [PASS]: "7 días gratis en la escuela", [DEAL]: `La escuela por ${usd(DEAL_TO)} al mes`, [OWN]: `La escuela por ${usd(OWN_TO)} al mes`, [CALL]: "Llamada de 10 minutos contigo", [BETA]: "Beta tester de la nueva escuela", [PRO]: "Una semana gratis de Claude Pro" };
 const nameOf = (n: number, title: string | null) => BIG_NAME[n] ?? (n >= GUIDE ? `Guía: ${title ?? "—"}` : n === GAMES ? "Los juegos: Juega con tu pareja" : n === SKILL ? "La habilidad de edición de vídeos" : n > 1000 ? `Vídeo: ${VIDEOS.find((v) => v.num === n)?.title ?? "—"}` : `Cuento: ${title ?? "—"}`);
 
 /** Solo Pau: quién ha abierto regalos en arboldenavidad.paumartifelip.com y qué le ha tocado, con el número de cada premio gordo para validarlo. */
@@ -24,7 +24,7 @@ export default async function RuletaListPage() {
   const totals: [string, string][] = [
     [String(count.e), "personas"],
     [String(count.n), "regalos abiertos"],
-    [`${count.c} de ${CALLS.skool + CALLS.nuevo}`, "llamadas"],
+    [CALL_ON ? `${count.c} de ${CALLS.skool + CALLS.nuevo}` : String(count.c), "llamadas"],
     [String(count.p), "pases de 7 días"],
     [String(count.d), `escuela a ${usd(DEAL_TO)}`],
     [String(count.t), "beta testers"],

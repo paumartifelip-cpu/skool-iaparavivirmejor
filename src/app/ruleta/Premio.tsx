@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import VideoPlayer from "@/components/courses/VideoPlayer";
-import { BETA, CALL, DEAL, PASS, PRO, type Prize } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL, DEAL_FROM, DEAL_LAST, isDeal, OWN, OWN_TO, PASS, PRO, usd, type Prize } from "@/lib/ruleta/prizes";
 import Guide from "./Guide";
 import Copiar, { Descargar } from "./Copiar";
 import Pasos from "./Pasos";
@@ -39,6 +39,14 @@ function explain(prize: Prize): { what: string; steps: [string, React.ReactNode]
         ...PHOTO,
         ["Elegid el día y la hora", "Pau te contesta por WhatsApp y quedáis para la llamada."],
         ["Prepara tus preguntas", "Apúntalas antes: diez minutos pasan volando."],
+      ],
+    };
+  if (s?.num === OWN)
+    return {
+      what: `Tu cuota de la escuela baja de ${usd(DEAL_FROM)} a ${usd(OWN_TO)} al mes, de por vida. Tienes todos los cursos y te das de baja cuando quieras.`,
+      steps: [
+        ...PHOTO,
+        ["Espera su mensaje", `Pau te explica cómo empezar a pagar ${usd(OWN_TO)}. No te apuntes otra vez por tu cuenta: pagarías dos veces.`],
       ],
     };
   if (s?.num === BETA)
@@ -142,7 +150,7 @@ function Steps({ steps }: { steps: [string, React.ReactNode][] }) {
 export default function Premio({ prize, top, title, email, test, school, day, onBack, backText }: { prize: Prize; top?: string; title: React.Ref<HTMLHeadingElement>; email?: string; test: boolean; school: string; day?: number; onBack: () => void; backText: string }) {
   const link = prize?.story?.guide || prize?.story?.game || (prize?.story?.num === PASS && prize.story.pass);
   /** Premios que da Pau en persona: el botón importante es el de escribirle */
-  const sends = [CALL, BETA, PRO].includes(prize.story?.num ?? 0);
+  const sends = [CALL, BETA, PRO, OWN].includes(prize.story?.num ?? 0);
   // En el descuento, el botón importante es el de ir a la escuela: el de volver va al final, sin taparlo
   const calm = !!link || !!prize.story?.skill || prize.story?.num === DEAL || sends;
   const { what: text, steps } = explain(prize);
@@ -153,7 +161,7 @@ export default function Premio({ prize, top, title, email, test, school, day, on
   return (
     <div className="mx-auto w-full max-w-[660px] pb-2 pt-3 sm:pt-8">
       <article className="tr-sheet">
-        <p style={nth(1)} className="tr-pop text-center text-[17px] font-bold text-[#a3271f]">{top ?? (prize.story?.num === DEAL ? "¡Te ha tocado el Gordo de la escuela!" : "¡Te ha tocado!")}</p>
+        <p style={nth(1)} className="tr-pop text-center text-[17px] font-bold text-[#a3271f]">{top ?? (isDeal(prize.story?.num) ? "¡Te ha tocado el Gordo de la escuela!" : "¡Te ha tocado!")}</p>
         <h1 ref={title} tabIndex={-1} className={`mt-1 text-center max-sm:text-[27px] ${h1}`}><Words text={prize.story?.title ?? "Un cuento de Pau"} /></h1>
         <div aria-hidden style={nth(3)} className="tr-pop tr-rule">★</div>
         {prize.story?.video && (
@@ -174,7 +182,7 @@ export default function Premio({ prize, top, title, email, test, school, day, on
               </>
             ) : (
               <>
-                <p style={nth(5)} className="tr-pop mt-6 text-balance text-center text-[19px] font-bold leading-snug">{prize.story.num === BETA ? "Te lo has ganado por venir día tras día." : "Hay poquísimos y este es tuyo."}</p>
+                <p style={nth(5)} className="tr-pop mt-6 text-balance text-center text-[19px] font-bold leading-snug">{prize.story.num === BETA ? "Te lo has ganado por venir día tras día." : prize.story.num !== OWN ? "Hay poquísimos y este es tuyo." : prize.story.until ? `Este vale es solo para ti. Canjeable hasta el ${DEAL_LAST}.` : `Este vale valía hasta el ${DEAL_LAST} y ya ha terminado.`}</p>
                 {what}
                 {prize.story.num === PASS && !prize.story.pass && !test ? (
                   <p style={nth(7)} className="tr-pop mt-5 rounded-2xl bg-[#eef2fb] px-4 py-3 text-center text-[17px] font-semibold leading-snug">Tu invitación está en el móvil u ordenador donde abriste el regalo. Entra desde allí. Si no puedes, escríbele a Pau y te la da.</p>
@@ -231,7 +239,7 @@ export default function Premio({ prize, top, title, email, test, school, day, on
       {/* Solo se queda fijo abajo el botón que hay que tocar; el de volver, al final de la hoja */}
       {sends && (
         <div className="tr-sticky sticky bottom-0 z-10 -mx-5 px-5 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-4 sm:pt-6">
-          {prize.story?.num === PRO ? <WhatsApp share={SHARE} text="Compartir con los amigos de Pau" /> : <WhatsApp gift={prize.story?.num === CALL ? "llamada" : "beta"} code={prize.story?.code} text="Enviar la foto a Pau" />}
+          {prize.story?.num === PRO ? <WhatsApp share={SHARE} text="Compartir con los amigos de Pau" /> : <WhatsApp gift={prize.story?.num === CALL ? "llamada" : prize.story?.num === OWN ? "oferta" : "beta"} code={prize.story?.code} text="Enviar la foto a Pau" />}
         </div>
       )}
       {link && (

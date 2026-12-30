@@ -1,11 +1,12 @@
 import { db } from "@/lib/core/db";
-import { DEAL_TO, usd } from "@/lib/ruleta/prizes";
+import { DEAL_TO, OWN_TO, usd } from "@/lib/ruleta/prizes";
 
 /** Lo que ha tocado, tal como sale en el mensaje ya escrito. */
 const WON: Record<string, string> = {
   llamada: "ha tocado la llamada de 10 minutos contigo",
   dias: "han tocado los 7 días gratis en la escuela",
   escuela: `ha tocado la escuela por ${usd(DEAL_TO)} al mes`,
+  oferta: `ha tocado el Gordo: la escuela por ${usd(OWN_TO)} al mes`,
   beta: "ha tocado ser beta tester de la nueva escuela",
 };
 
