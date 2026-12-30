@@ -6,6 +6,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import { money, type PlanView } from "@/components/billing/PlanPicker";
 import { checkCoupon, startCheckout, type CheckoutResult } from "@/lib/billing/billing-actions";
 import { sounds } from "@/lib/core/fx";
+import Baja from "./Baja";
 import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 
 const DRAFT = "apuntate";
@@ -173,7 +174,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
                 </span>
                 <span className="mt-2 block text-[30px] font-bold leading-none tracking-[-0.03em]">
                   {price(p) < p.amount && <s className="mb-1.5 block text-[17px] font-medium opacity-60">{money(p.amount, p.currency)}</s>}
-                  {money(price(p), p.currency)}
+                  <Baja to={price(p)} currency={p.currency} />
                   <span className="text-[15px] font-medium opacity-60"> / {p.plan === "mensual" ? "mes" : "año"}</span>
                 </span>
                 <span className="mt-2 block text-[13px] opacity-70">{p.plan === "mensual" ? "Sin permanencia" : save > 0 ? `Ahorras ${money(save, p.currency)}` : "Un solo pago al año"}</span>
@@ -201,7 +202,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
               <span aria-hidden className={`h-[22px] w-[22px] shrink-0 rounded-full ${on ? "border-[7px] border-[#14161f]" : "border-2 border-[#c7c7cc]"}`} />
               <span className="min-w-0 flex-1 text-[17px] font-bold">
                 {price(p) < p.amount && <><s className="font-medium text-[#6b7080]">{money(p.amount, p.currency)}</s>{" "}</>}
-                {money(price(p), p.currency)}{" "}
+                <Baja to={price(p)} currency={p.currency} />{" "}
                 <span className="text-[15px] font-medium text-[#6b7080]">{p.plan === "mensual" ? "al mes · sin permanencia" : "al año"}</span>
               </span>
               {save > 0 && <span className="shrink-0 rounded-full bg-[#e7f6ec] px-2.5 py-1 text-[13px] font-bold text-[#1e7d3a]">Ahorras {money(save, p.currency)}</span>}
@@ -220,12 +221,23 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
         {coupon ? (
           <div className="flex items-center gap-3 px-4 py-3">
             <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1e7d3a] text-[15px] font-bold text-white">✓</span>
-            <p role="status" className="min-w-0 flex-1 text-[16px] leading-snug">
+            <div role="status" className="min-w-0 flex-1 text-[16px] leading-snug">
               <b className="block [overflow-wrap:anywhere]">Cupón {coupon.code} aplicado</b>
-              {chosen && price(chosen) < chosen.amount
-                ? `Pagas ${money(price(chosen), chosen.currency)} al ${plan === "anual" ? "año" : "mes"}${coupon.months === null ? " para siempre" : coupon.months === 0 ? ", solo en el primer pago" : ` durante ${coupon.months} ${coupon.months === 1 ? "mes" : "meses"}`}. Al pagar ya irá puesto.`
-                : `Este cupón solo vale para el plan ${plan === "anual" ? "mensual" : "anual"}.`}
-            </p>
+              {chosen && price(chosen) < chosen.amount ? (
+                <>
+                  <span className="my-1 flex flex-wrap items-baseline gap-x-2">
+                    <s className="text-[18px] font-semibold text-[#6b7080]">{money(chosen.amount, chosen.currency)}</s>
+                    <b key={plan} className="text-[34px] font-extrabold leading-none tracking-[-0.03em] text-[#1e7d3a]">
+                      <Baja from={chosen.amount} to={price(chosen)} currency={chosen.currency} />
+                    </b>
+                    <span>al {plan === "anual" ? "año" : "mes"}</span>
+                  </span>
+                  {coupon.months === null ? "Para siempre." : coupon.months === 0 ? "Solo en el primer pago." : `Durante ${coupon.months} ${coupon.months === 1 ? "mes" : "meses"}.`} Al pagar ya irá puesto.
+                </>
+              ) : (
+                `Este cupón solo vale para el plan ${plan === "anual" ? "mensual" : "anual"}.`
+              )}
+            </div>
             <button type="button" onClick={drop} className="min-h-12 shrink-0 rounded-full px-3 text-[16px] font-semibold underline underline-offset-4">Quitar</button>
           </div>
         ) : (
@@ -347,8 +359,8 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
             <>
               Pagar{" "}
               {chosen && (
-                <span key={`${plan}${coupon?.code ?? ""}`} className="price-in">
-                  {money(price(chosen), chosen.currency)} al {plan === "anual" ? "año" : "mes"}
+                <span key={plan} className="price-in">
+                  <Baja to={price(chosen)} currency={chosen.currency} /> al {plan === "anual" ? "año" : "mes"}
                 </span>
               )}
             </>
