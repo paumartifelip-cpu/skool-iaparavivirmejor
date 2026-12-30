@@ -81,8 +81,8 @@ export async function openGift(input: OpenInput): Promise<Opened | { error: stri
       if (again) return { gift, story: await story(again.cuento, again.device === device, again.codigo), ...all, start };
       if (!canOpen(gift, today, start)) return { error: start < LATE_DAY ? "Tú ya habías empezado el árbol: solo puedes abrir el regalo de hoy." : gone, start };
       // Ha abierto todos los de antes, cada uno en su día
-      const daily = start < LATE_DAY && Array.from({ length: gift }, (_, i) => i).every((i) => had.some((g) => g.slot === i));
-      const won = await draw(mine, gift, { nums: had.flatMap((g) => (g.cuento === null ? [] : [g.cuento])), late: start >= LATE_DAY, daily, name, email, lucky }, false);
+      const every = (n: number) => start < LATE_DAY && Array.from({ length: n }, (_, i) => i).every((i) => had.some((g) => g.slot === i));
+      const won = await draw(mine, gift, { nums: had.flatMap((g) => (g.cuento === null ? [] : [g.cuento])), late: start >= LATE_DAY, daily: every(gift), loyal: every(LATE_DAY), name, email, lucky }, false);
       const code = won.num !== null && BIGS.includes(won.num) ? await newCode() : null;
       await db.prepare("INSERT INTO ruleta_giros (id, grupo, name, email, device, slot, cuento, codigo) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(newId(), mine, name, email, device, gift, won.num, code);
       return { gift, story: won.story && code ? { ...won.story, code } : won.story, ...all, start };

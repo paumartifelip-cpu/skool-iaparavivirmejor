@@ -4,7 +4,7 @@ import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
 import { sameName } from "./names";
-import { BETA, BETA_DAY, BETA_MIN, BETA_ON, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_DAY, DEAL_MIN, DEAL_TO, DEAL_UNTIL, DEALS, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, giftOn, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_DAY, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BETA, BETA_DAY, BETA_MIN, BETA_ON, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_DAY, DEAL_MIN, DEAL_TO, DEAL_UNTIL, DEALS, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, giftOn, GIFTS, GLOSSARY, GUIDE, LOYAL_DAY, MIX, PASS, PASS_DAY, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -18,10 +18,10 @@ export async function spinsOf(device: string, email: string) {
 
 /**
  * Sortea lo que lleva un regalo: un premio gordo, una guía, un vídeo o un cuento que la persona aún no tenga (reparto en MIX).
- * late: ha llegado tarde, sin premios gordos. daily: ha abierto todos los días hasta hoy.
+ * late: ha llegado tarde, sin premios gordos. daily: ha abierto todos los días hasta hoy. loyal: abrió todos los días del 25 al 29 (LOYAL_DAY).
  * En la prueba solo salen los 5 primeros cuentos y las 3 primeras guías, para no regalar la colección entera.
  */
-export async function draw(group: Group, gift: number, had: { nums: number[]; late?: boolean; daily?: boolean; name?: string; email?: string; lucky?: () => Promise<boolean> }, test: boolean): Promise<{ num: number | null; story: Story | null }> {
+export async function draw(group: Group, gift: number, had: { nums: number[]; late?: boolean; daily?: boolean; loyal?: boolean; name?: string; email?: string; lucky?: () => Promise<boolean> }, test: boolean): Promise<{ num: number | null; story: Story | null }> {
   const count = had.nums.length;
   // Cuántos le quedan contando este: los días hasta el 31 (en la prueba y quien llega tarde los pueden abrir todos)
   const left = Math.max(1, GIFTS - (test || had.late ? count : gift));
@@ -55,6 +55,8 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; la
     if (star) return { num: star.num, story: star };
   }
   if (group === "nuevo") {
+    // El 31, el descuento a los que abrieron todos los días: aparte de los DEALS y aunque ya tengan otro premio gordo
+    if (!test && had.loyal && gift === LOYAL_DAY && !had.nums.includes(DEAL) && !(await inSchool(had.email ?? "", had.name ?? "")) && (await bigLink(DEAL))) return { num: DEAL, story: await story(DEAL) };
     // Ni el pase ni el descuento le salen a quien ya es de la escuela, aunque diga que es nuevo
     const outside = bigOk && gift >= Math.min(PASS_DAY, DEAL_DAY) && !(await inSchool(had.email ?? "", had.name ?? ""));
     // El pase, a todos los que han abierto cada día

@@ -97,6 +97,11 @@ export const PASS_DAY = 5;
  */
 export const DEAL = 2002;
 export const DEALS = 10;
+/**
+ * Y aparte de esos, el 31 les sale seguro a los que abrieron todos los días del 25 al 29 y no son de Skool, aunque ya tengan otro premio gordo (Pau, 30-12-2026:
+ * «dales también los $24,99 a esas 5 personas, pero mañana»).
+ */
+export const LOYAL_DAY = 6;
 export const DEAL_MIN = 3;
 export const DEAL_DAY = 5;
 export const DEAL_FROM = 59;
@@ -133,7 +138,7 @@ export const PROS = 3;
 export const PRO_DAY = 4;
 /** De cada cuántos regalos de Skool sale una, mientras queden. */
 export const PRO_ONE_IN = 3;
-/** Los premios gordos, con su gala de medio minuto. Uno como mucho por persona, sea cual sea, y ninguno a quien llega tarde (LATE_DAY) (Pau, 30-12-2026). */
+/** Los premios gordos, con su gala de medio minuto. Uno como mucho por persona, sea cual sea (salvo LOYAL_DAY), y ninguno a quien llega tarde (LATE_DAY) (Pau, 30-12-2026). */
 export const BIGS = [PASS, DEAL, CALL, BETA, PRO];
 
 /**
