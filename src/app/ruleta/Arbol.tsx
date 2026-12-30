@@ -5,7 +5,7 @@ import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 import { haptic, sounds } from "@/lib/core/fx";
 import { onForm } from "@/lib/core/on-form";
 import { store } from "@/lib/core/store";
-import { BIGS, dayOf, GIFTS, type Group, type Opened, type Past, type Prize } from "@/lib/ruleta/prizes";
+import { BIGS, canOpen, dayOf, GIFTS, LATE_DAY, type Group, type Opened, type Past, type Prize } from "@/lib/ruleta/prizes";
 import { checkName, openGift } from "@/lib/ruleta/ruleta-actions";
 import { confetti } from "./confetti";
 import { climb, fly, sparks } from "./magic";
@@ -76,14 +76,18 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
   /** Días que han pasado con la página abierta. */
   const [passed, setPassed] = useState(0);
   const today = test ? testDay : now + passed;
+  /** El regalo que tocaba el día que empezó (canOpen): quien llega tarde puede abrir también los de antes. La prueba empieza siempre el 25. */
+  const [begun, setBegun] = useState<number | null>(test ? 0 : (past?.start ?? null));
   const hour = useSyncExternalStore(never, () => (test ? "" : hourThere(next.at)), () => "");
   const check = useEmailCheck(email);
   const title = useRef<HTMLHeadingElement>(null);
   const over = !test && today >= GIFTS;
   const closed = !test && (!open || today < 0 || (over && !past && !prizes.length));
   const target = lightsOf(prizes);
-  /** Por hoy ya está: ha abierto el suyo . */
-  const rest = over || prizes.some((p) => p.gift === today);
+  /** Los que puede abrir ahora y aún no ha abierto. */
+  const can = closed || over ? [] : Array.from({ length: GIFTS }, (_, i) => i).filter((i) => canOpen(i, today, begun ?? today) && !prizes.some((p) => p.gift === i));
+  /** Por hoy ya está: ha abierto el suyo (y los de antes, si ha llegado tarde). */
+  const rest = over || (!closed && !can.length);
   const prize = prizes.find((p) => p.gift === shown);
   /** Lo que se abre fuera: la guía o la invitación del pase. */
 
@@ -303,7 +307,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
       setShown(i);
       return setView("prize");
     }
-    const no = closed ? (over ? "Los regalos se acabaron el 31 de diciembre." : "Todavía no se pueden abrir. ¡Vuelve muy pronto!") : i === today ? "" : i < today ? `El regalo del ${dayOf(i)} ya pasó: cada uno se abre solo en su día.` : i === today + 1 ? (hour ? `Este se abre a las ${hour}, hora de tu país. ¡Vuelve a por él!` : "Este se abre mañana. ¡Vuelve a por él!") : `Este se abre el día\u00a0${dayOf(i)}. ¡Vuelve a por él!`;
+    const no = closed ? (over ? "Los regalos se acabaron el 31 de diciembre." : "Todavía no se pueden abrir. ¡Vuelve muy pronto!") : can.includes(i) ? "" : i < today ? `El regalo del ${dayOf(i)} ya pasó: cada uno se abre solo en su día.` : i === today + 1 ? (hour ? `Este se abre a las ${hour}, hora de tu país. ¡Vuelve a por él!` : "Este se abre mañana. ¡Vuelve a por él!") : `Este se abre el día\u00a0${dayOf(i)}. ¡Vuelve a por él!`;
     if (no) {
       sounds.wrong();
       setNudge(i);
@@ -329,6 +333,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
       return lost;
     };
     const r = await Promise.race([ask(), wait(GIVE_UP).then(() => ({ error: "Está tardando demasiado. Recarga la página y vuelve a abrirlo: no has perdido nada." }))]);
+    if ("start" in r && r.start !== undefined) setBegun(r.start);
     if ("error" in r) {
       setOpening(null);
       if ("name" in r && r.name) {
@@ -345,7 +350,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
     const p = opening?.prize;
     if (!p) return;
     setPrizes((all) => [...all, ...(p.all ?? []), p].filter((x, i, l) => l.findIndex((y) => y.gift === x.gift) === i));
-    if (!test) store.set("arbol-visto", String(p.gift));
+    if (!test && p.gift === today) store.set("arbol-visto", String(p.gift));
     setShown(p.gift);
     setFresh(true);
     setView("prize");
@@ -362,13 +367,17 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
     ? ["Se acabaron los regalos", past || prizes.length ? "Toca uno para volver a verlo" : "¡Feliz Año Nuevo!"]
     : closed
       ? ["Abre muy pronto", "Un regalo cada día, hasta el 31"]
+      : can.length > 1
+        ? [`Tienes ${can.length} regalos para abrir`, hour && can.includes(today) ? `Primero el del ${dayOf(today)}: hasta las ${hour}, hora de tu país` : "Acabas de llegar: los de otros días también son tuyos"]
+      : !rest && can[0] !== today
+        ? ["Te queda un regalo por abrir", `Toca el del ${dayOf(can[0])}`]
       : !rest
         ? [`Hoy, el regalo del ${dayOf(today)}`, hour ? `Ábrelo antes de las ${hour}, hora de tu país` : last ? "Es el último: enciende el árbol" : "Tócalo para abrirlo"]
         : last ? ["¡Feliz Año Nuevo!", "Toca un regalo para volver a verlo"] : [`¡Hasta ${hour ? "pronto" : "mañana"}${who ? `, ${who}` : ""}!`, hour ? `El del ${dayOf(today + 1)} se abre a las ${hour}, hora de tu país` : `Mañana se abre el regalo del ${dayOf(today + 1)}`];
 
   return (
     <div ref={root} onPointerMove={tilt} data-view={view} data-typing={typing && view === "form"} data-one={!closed} data-done={view === "tree" && rest} className="tr-root relative flex min-h-svh flex-col overflow-clip bg-[#0b1430] text-white">
-      <Tree today={over ? GIFTS : closed ? -1 : today} lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
+      <Tree today={over ? GIFTS : closed ? -1 : today} can={can} lights={view === "who" || view === "form" ? (awake ? GIFTS : 0) : lights} prizes={prizes} gifts={view === "tree" || view === "prize"} busy={opening?.gift ?? null} nudge={nudge} onGift={touch} />
       {opening && <Opening key={opening.gift} {...opening} quick={prizes.length > 0} plain={group === "nuevo"} first={(name.trim() || past?.first || "").split(" ")[0]} onDone={opened} />}
 
       {fiesta && <Fiesta first={(name.trim() || past?.first || "").split(" ")[0]} gifts={prizes.length} onEnd={() => wipe("gota", () => setFiesta(false), ["#cf5a2a", "#f7d150", "#2853b0"])} />}
@@ -393,7 +402,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
         {view === "who" && (
           <div className="tr-panel">
             <h1 ref={title} tabIndex={-1} className={h1}><Words text="¿Ya estás en la academia de Pau en Skool?" /></h1>
-            <p style={nth(4)} className={`tr-pop mt-2 ${lead}`}>Un regalo <b className="text-white">cada día</b>, hasta el 31.</p>
+            <p style={nth(4)} className={`tr-pop mt-2 ${lead}`}>Un regalo <b className="text-white">cada día</b>, hasta el 31.{!closed && today >= LATE_DAY && " ¿Empiezas ahora? Abre también los anteriores."}</p>
             <div className="tr-pair mt-4 grid gap-3 sm:mt-7">
               <button type="button" onClick={() => pick("skool")} style={nth(6)} className="tr-pop tr-press tr-shine flex min-h-[88px] flex-col justify-center gap-0.5 rounded-[26px] bg-[#f7d150] px-6 py-3 text-left text-[#14161f] max-[350px]:px-4 sm:min-h-[112px] sm:px-8">
                 <span className="text-[23px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[28px]">Sí, ya estoy dentro</span>
@@ -443,7 +452,7 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
         {view === "prize" && prize && (
           <Premio
             prize={prize}
-            top={fresh ? (group === "nuevo" && prize.story?.pass === undefined ? "Tu regalo de hoy" : undefined) : `Regalo del ${dayOf(prize.gift)}`}
+            top={fresh ? (group === "nuevo" && prize.story?.pass === undefined ? (prize.gift === today ? "Tu regalo de hoy" : `Tu regalo del ${dayOf(prize.gift)}`) : undefined) : `Regalo del ${dayOf(prize.gift)}`}
             title={title}
             email={past?.email ?? email.trim().replace(/\s+/g, "").toLowerCase()}
             test={test}

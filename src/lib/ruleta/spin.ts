@@ -4,7 +4,7 @@ import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
 import { sameName } from "./names";
-import { BETA, BETA_DAY, BETA_MIN, BETA_ON, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_DAY, DEAL_MIN, DEAL_TO, DEAL_UNTIL, DEALS, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BETA, BETA_DAY, BETA_MIN, BETA_ON, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_DAY, DEAL_MIN, DEAL_TO, DEAL_UNTIL, DEALS, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, giftOn, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -20,10 +20,10 @@ export async function spinsOf(device: string, email: string) {
  * Sortea lo que lleva un regalo: un premio gordo, una guía, un vídeo o un cuento que la persona aún no tenga (reparto en MIX).
  * En la prueba solo salen los 5 primeros cuentos y las 3 primeras guías, para no regalar la colección entera.
  */
-export async function draw(group: Group, gift: number, had: { nums: number[]; email?: string; lucky?: () => Promise<boolean> }, test: boolean): Promise<{ num: number | null; story: Story | null }> {
+export async function draw(group: Group, gift: number, had: { nums: number[]; late?: boolean; email?: string; lucky?: () => Promise<boolean> }, test: boolean): Promise<{ num: number | null; story: Story | null }> {
   const count = had.nums.length;
-  // Cuántos le quedan contando este: los días hasta el 31 (en la prueba se abren todos cuando se quiera)
-  const left = Math.max(1, GIFTS - (test ? count : gift));
+  // Cuántos le quedan contando este: los días hasta el 31 (en la prueba y quien llega tarde los pueden abrir todos)
+  const left = Math.max(1, GIFTS - (test || had.late ? count : gift));
   const guides = MIX[group].guides - had.nums.filter((n) => n >= GUIDE).length;
   const videos = MIX[group].videos - had.nums.filter((n) => n > 1000 && n < GAMES).length;
   // En la prueba los premios gordos salen siempre (el pase el 27, el descuento el 30 y la llamada el 31; en Skool, la llamada el 27, la de beta tester el 30 y la semana de Claude Pro el 31), pero sin su enlace ni su código: a esa página entra cualquiera
@@ -53,7 +53,7 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; em
   }
   if (group === "nuevo") {
     // El descuento, solo al final y a quien ha ido abriendo, hasta que se acaban. Si su email ya está en la escuela no le sale, aunque diga que es nuevo
-    if (!test && count >= DEAL_MIN && gift >= DEAL_DAY && !had.nums.includes(DEAL) && !(await inSchool(had.email ?? "")) && (await anyLeft(DEAL, DEALS, group))) return { num: DEAL, story: await story(DEAL) };
+    if (!test && !had.late && count >= DEAL_MIN && gift >= DEAL_DAY && !had.nums.includes(DEAL) && !(await inSchool(had.email ?? "")) && (await anyLeft(DEAL, DEALS, group))) return { num: DEAL, story: await story(DEAL) };
   }
   if (!test && count && gift === GAMES_DAY && !had.nums.includes(GAMES) && randomInt(100) < GAMES_CHANCE) return { num: GAMES, story: GAMES_GIFT };
   // Después del primero, antes que nada, las guías que le tocan seguro
@@ -154,11 +154,14 @@ export const samples = () => Promise.all([story(1), story(GUIDE)]);
 
 export const prizesOf = (all: Spin[], device: string) => Promise.all(all.map(async (g): Promise<Prize> => ({ gift: g.slot, story: await story(g.cuento, g.device === device, g.codigo) })));
 
+/** El regalo que tocaba el día que abrió el primero (canOpen, en prizes.ts). Vienen por orden de fecha. */
+export const startOf = (all: Spin[]) => giftOn(all[0].at);
+
 /** Quien vuelve con el mismo navegador sigue donde estaba: sus regalos abiertos. */
 export async function pastOf(device: string | undefined): Promise<Past | null> {
   if (!device || device.length > 64) return null;
   const own = (await db.prepare("SELECT name, email FROM ruleta_giros WHERE device = ? LIMIT 1").get(device)) as { name: string; email: string } | undefined;
   if (!own) return null;
   const all = await spinsOf(device, own.email);
-  return { group: all[0].grupo, first: own.name.split(" ")[0], email: own.email, prizes: await prizesOf(all, device) };
+  return { group: all[0].grupo, first: own.name.split(" ")[0], email: own.email, prizes: await prizesOf(all, device), start: startOf(all) };
 }

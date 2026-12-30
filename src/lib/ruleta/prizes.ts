@@ -13,12 +13,20 @@ export const OPEN = true;
 
 /**
  * Un regalo por día, del 25 al 31 de diciembre (Pau, 25-12-2026: «así logramos que la gente entre una vez cada día»).
- * Cada uno se abre solo en su día, en hora de España; el que no se abre, se pierde. La prueba hace lo mismo, con un botón para pasar de día.
+ * Cada uno se abre solo en su día, en hora de España; el que no se abre, se pierde (salvo quien llega tarde: LATE_DAY). La prueba hace lo mismo, con un botón para pasar de día.
  */
 const FIRST_DAY = "2026-12-25";
 export const GIFTS = 7;
 /** Qué regalo toca hoy: 0 es el del 25, 6 el del 31. Menos de 0, aún no ha empezado; GIFTS o más, ya se acabó. */
 export const giftToday = () => Math.round((Date.parse(schoolDay()) - Date.parse(FIRST_DAY)) / 864e5);
+/** Qué regalo tocaba en ese momento (fecha de la base de datos, en UTC). */
+export const giftOn = (at: string) => Math.round((Date.parse(schoolDay(Date.parse(at.replace(" ", "T") + "Z"))) - Date.parse(FIRST_DAY)) / 864e5);
+/**
+ * Quien llega tarde (Pau, 30-12-2026): el que abre su primer regalo el 30 o el 31 puede abrir también los de antes de llegar. Quien ya había empezado y se
+ * saltó un día, no. start: el regalo que tocaba el día que empezó esa persona.
+ */
+export const LATE_DAY = 5;
+export const canOpen = (gift: number, today: number, start: number) => gift === today || (gift < today && gift < start && start >= LATE_DAY);
 /** El número del día de cada regalo: 25, 26… */
 export const dayOf = (gift: number) => Number(FIRST_DAY.slice(8)) + gift;
 
@@ -85,7 +93,7 @@ export const PASS_ONE_IN = 20;
  * El descuento (Pau, 25-12-2026): la escuela por DEAL_TO al mes en vez de DEAL_FROM, para siempre. Solo gente nueva, nunca
  * a quien ya está en la escuela, y solo el 30 o el 31 (desde DEAL_DAY), a quien ha ido abriendo: con DEAL_MIN regalos abiertos o más antes de ese (Pau: «si abres todos
  * los días y casi no te toca nada, y un día te toca, es wow»). Para DEALS personas en total (Pau, 30-12-2026: «que le toquen a 10 personas»): les sale seguro, por orden
- * de llegada, hasta que se acaban. Para todos vale hasta el 5 de enero, como regalo de Reyes. El código está en la base de datos (app_meta,
+ * de llegada, hasta que se acaban. Quien llega tarde (LATE_DAY) no entra: es el premio de quien ha venido varios días. Para todos vale hasta el 5 de enero, como regalo de Reyes. El código está en la base de datos (app_meta,
  * «regalo_descuento»), nunca aquí: mientras no esté, no sale.
  */
 export const DEAL = 2002;
@@ -143,6 +151,6 @@ export const WEAK_DAYS = [3, 4];
 
 /** gift: qué regalo es (0, el del 25; 6, el del 31). */
 export type Prize = { gift: number; story: Story | null };
-export type Past = { group: Group; first: string; email: string; prizes: Prize[] };
+export type Past = { group: Group; first: string; email: string; prizes: Prize[]; start: number };
 /** Lo que devuelve abrir uno. all: si esa persona ya había abierto otros en otro navegador, todos, para que no le salgan como perdidos. */
-export type Opened = Prize & { all?: Prize[] };
+export type Opened = Prize & { all?: Prize[]; start?: number };

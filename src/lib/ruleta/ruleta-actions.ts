@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { clientIp } from "@/lib/auth/client-ip";
 import { db, newId, tx } from "@/lib/core/db";
-import { BIGS, dayOf, GIFTS, giftToday, MIX, OPEN, type Group, type Opened } from "./prizes";
-import { DEVICE_COOKIE, draw, nameTaken, newCode, prizesOf, spinsOf, story, type Spin } from "./spin";
+import { BIGS, canOpen, dayOf, GIFTS, giftToday, LATE_DAY, MIX, OPEN, type Group, type Opened } from "./prizes";
+import { DEVICE_COOKIE, draw, nameTaken, newCode, prizesOf, spinsOf, startOf, story, type Spin } from "./spin";
 
 /** Personas nuevas por conexión cada hora: las redes de los móviles juntan a mucha gente en una sola. Quien ya abrió otro día no cuenta. */
 const PER_IP_HOUR = 600;
@@ -19,7 +19,7 @@ const SAME_NAME = "Ese nombre ya está cogido. Añade tu segundo apellido o tu c
 export type OpenInput = { group: Group; gift: number; name: string; email: string; test: boolean; seen: number[]; key?: string };
 
 /** Abre un regalo. Abierta a cualquiera (sin sesión): el premio lo decide siempre el servidor. */
-export async function openGift(input: OpenInput): Promise<Opened | { error: string; name?: boolean }> {
+export async function openGift(input: OpenInput): Promise<Opened | { error: string; name?: boolean; start?: number }> {
   const { group, gift, test } = input ?? {};
   if (typeof group !== "string" || !Object.hasOwn(MIX, group)) return { error: "Elige primero si estás en Skool." };
   if (!Number.isInteger(gift) || gift < 0 || gift >= GIFTS) return { error: "Elige uno de los regalos." };
@@ -43,10 +43,12 @@ export async function openGift(input: OpenInput): Promise<Opened | { error: stri
   }
   if (!OPEN) return { error: "Abre muy pronto." };
 
-  // Cada regalo, en su día (hora de España). Quien se dejó la página abierta de ayer, que la recargue
+  // Cada regalo, en su día (hora de España); quien llega tarde, también los de antes (se mira abajo, al saber quién es). Quien se dejó la página abierta de ayer, que la recargue
   const today = giftToday();
   if (today >= GIFTS) return { error: "Los regalos se acabaron el 31 de diciembre." };
-  if (gift !== today) return { error: gift < today ? `El regalo del ${dayOf(gift)} ya pasó. Recarga la página para abrir el de hoy.` : `Ese regalo se abre el día ${dayOf(gift)}.` };
+  const gone = `El regalo del ${dayOf(gift)} ya pasó. Recarga la página para abrir el de hoy.`;
+  if (gift > today) return { error: `Ese regalo se abre el día ${dayOf(gift)}.` };
+  if (!canOpen(gift, today, today)) return { error: gone };
 
   const jar = await cookies();
   const cookie = jar.get(DEVICE_COOKIE)?.value ?? "";
@@ -64,7 +66,7 @@ export async function openGift(input: OpenInput): Promise<Opened | { error: stri
   if (email.length > 200 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Revisa tu email: le falta algo (por ejemplo, la @ o el «.com»)." };
 
   const r = await tx(
-    async (): Promise<Opened | { error: string; name?: boolean }> => {
+    async (): Promise<Opened | { error: string; name?: boolean; start?: number }> => {
       // Lo que promete la página de privacidad: los datos se guardan como mucho un año
       await db.prepare("DELETE FROM ruleta_giros WHERE at < datetime('now', '-1 year')").run();
       const had = await spinsOf(device, email);
@@ -73,13 +75,15 @@ export async function openGift(input: OpenInput): Promise<Opened | { error: stri
       const mine = had[0]?.grupo ?? group;
       // Viene de otro navegador (Instagram y luego Safari, móvil y ordenador): se le enseñan también los que ya abrió
       const all = had.length && !known ? { all: await prizesOf(had, device) } : {};
+      const start = had.length ? startOf(had) : today;
       // Ya lo había abierto (se cortó la conexión, dos toques, otro navegador): sale el mismo premio, nunca otro
       const again = had.find((g) => g.slot === gift);
-      if (again) return { gift, story: await story(again.cuento, again.device === device, again.codigo), ...all };
-      const won = await draw(mine, gift, { nums: had.flatMap((g) => (g.cuento === null ? [] : [g.cuento])), email, lucky }, false);
+      if (again) return { gift, story: await story(again.cuento, again.device === device, again.codigo), ...all, start };
+      if (!canOpen(gift, today, start)) return { error: start < LATE_DAY ? "Tú ya habías empezado el árbol: solo puedes abrir el regalo de hoy." : gone, start };
+      const won = await draw(mine, gift, { nums: had.flatMap((g) => (g.cuento === null ? [] : [g.cuento])), late: start >= LATE_DAY, email, lucky }, false);
       const code = won.num !== null && BIGS.includes(won.num) ? await newCode() : null;
       await db.prepare("INSERT INTO ruleta_giros (id, grupo, name, email, device, slot, cuento, codigo) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(newId(), mine, name, email, device, gift, won.num, code);
-      return { gift, story: won.story && code ? { ...won.story, code } : won.story, ...all };
+      return { gift, story: won.story && code ? { ...won.story, code } : won.story, ...all, start };
     },
     `u:ruleta:${email}`,
     `u:ruleta-nav:${device}`,
