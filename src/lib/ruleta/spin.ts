@@ -4,7 +4,7 @@ import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
 import { sameName } from "./names";
-import { BETA, BETA_DAY, BETA_MIN, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CHANCE, DEAL_MIN, DEAL_TO, DEAL_UNTIL, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, euros, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BETA, BETA_DAY, BETA_MIN, BETA_ON, BIGS, CALL, CALL_ONE_IN, CALLS, DEAL, DEAL_CHANCE, DEAL_MIN, DEAL_TO, DEAL_UNTIL, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, GIFTS, GLOSSARY, GUIDE, MIX, PASS, PASS_ONE_IN, PASSES, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, euros, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -30,10 +30,10 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; em
   if (test) {
     // El 26, los juegos
     if (gift === GAMES_DAY && !had.nums.includes(GAMES)) return { num: GAMES, story: GAMES_GIFT };
-    const num = (group === "nuevo" ? [0, 0, PASS, 0, 0, DEAL, CALL] : [0, 0, CALL, 0, 0, BETA, PRO])[gift];
+    const num = (group === "nuevo" ? [0, 0, PASS, 0, 0, DEAL, CALL] : [0, 0, CALL, 0, 0, BETA_ON ? BETA : 0, PRO])[gift];
     if (num && !had.nums.includes(num)) return { num, story: big(num, "") };
   }
-  const beta = group === "skool" && !test && gift >= BETA_DAY && count >= BETA_MIN && !had.nums.includes(BETA);
+  const beta = BETA_ON && group === "skool" && !test && gift >= BETA_DAY && count >= BETA_MIN && !had.nums.includes(BETA);
   // La semana de Claude Pro va antes que la de beta tester el 30 (esa le sale el 31); el 31, solo a quien no le falte la de beta tester
   if (group === "skool" && !test && gift >= PRO_DAY && !(beta && gift > BETA_DAY) && ![PRO, CALL].some((n) => had.nums.includes(n)) && randomInt(PRO_ONE_IN) === 0 && (await anyLeft(PRO, PROS, group)) && (!had.lucky || (await had.lucky()))) return { num: PRO, story: await story(PRO) };
   if (beta) return { num: BETA, story: await story(BETA) };

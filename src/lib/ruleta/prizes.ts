@@ -111,6 +111,8 @@ export const CALL_ONE_IN: Record<Group, number> = { skool: 4, nuevo: 12 };
  * email en /members/regalos y le manda la entrada.
  */
 export const BETA = 2004;
+/** false = de momento no le toca a nadie más (Pau, 30-12-2026, con 4 ya repartidas). Quien ya la tiene, la conserva. */
+export const BETA_ON: boolean = false;
 export const BETA_MIN = 3;
 export const BETA_DAY = 5;
 /**
