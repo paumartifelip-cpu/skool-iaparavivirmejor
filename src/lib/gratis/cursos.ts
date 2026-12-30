@@ -13,7 +13,7 @@ export const KEY_COOKIE = "gratis_ver";
 
 export type Archivo = { id: string; label: string; kind: string; download?: boolean };
 export type Clase = { title: string; intro: string[]; steps: string[]; short?: string; safety?: string; help?: string[]; message?: string; video: string; files: Archivo[] };
-export type Curso = { slug: string; title: string; lead: string; lessons: Clase[] };
+export type Curso = { slug: string; title: string; lead: string; cover?: string; lessons: Clase[] };
 type Datos = { open: boolean; key: string; courses: Curso[] };
 
 const load = () =>

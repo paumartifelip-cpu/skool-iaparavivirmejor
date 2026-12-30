@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cursos } from "@/lib/gratis/cursos";
 import Lista from "../Lista";
+import Portada from "../Portada";
 
 type Props = { params: Promise<{ curso: string }> };
 const find = async (p: Props["params"]) => {
@@ -21,10 +22,8 @@ export default async function GratisCurso({ params }: Props) {
   if (!c) return null;
   return (
     <main className="gr-main">
-      <Link href="/" className="gr-back">← Todos los cursos</Link>
-      <h1>{c.title}</h1>
-      <p className="gr-lead">{c.lead}</p>
-      <Lista slug={c.slug} titles={c.lessons.map((l) => l.title)} />
+      <Link href="/" className="gr-back">‹ Todos los cursos</Link>
+      <Lista main slug={c.slug} title={c.title} lead={c.lead} cover={<Portada title={c.title} cover={c.cover} />} titles={c.lessons.map((l) => l.title)} />
     </main>
   );
 }

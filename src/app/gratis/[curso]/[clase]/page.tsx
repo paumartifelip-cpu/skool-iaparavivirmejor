@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Go from "@/components/ui/Go";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
 import { cursos, fileUrl, videoUrl } from "@/lib/gratis/cursos";
 import Mensaje, { Vista } from "../../Mensaje";
@@ -33,39 +34,42 @@ export default async function GratisClase({ params }: Props) {
   return (
     <main className="gr-main gr-class">
       <Vista slug={c.slug} n={n} />
-      <Link href={`/${c.slug}`} className="gr-back">← {c.title}</Link>
+      <Link href={`/${c.slug}`} className="gr-back">‹ {c.title}</Link>
       <p className="gr-count">Clase {n} de {c.lessons.length}</p>
       <h1>{l.title}</h1>
       <div className="gr-video">
         <iframe src={videoUrl(l.video)} title={`Vídeo: ${l.title}`} allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowFullScreen />
       </div>
-      {l.intro.map((p) => <p key={p}>{linked(p)}</p>)}
-      {l.help?.map((p) => <p key={p} className="gr-help">{p}</p>)}
-      <h2>Haz esto</h2>
-      <ol className="gr-steps">{l.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-      {l.short && <p className="gr-short"><b>¿Solo tienes 5 minutos?</b> {l.short}</p>}
+      <section className="gr-card">
+        {l.intro.map((p) => <p key={p}>{linked(p)}</p>)}
+        {l.help?.map((p) => <p key={p} className="gr-tip">{p}</p>)}
+      </section>
+      <section className="gr-card">
+        <h2>Haz esto</h2>
+        <ol className="gr-steps">{l.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+        {l.short && <p className="gr-tip"><b>¿Solo tienes 5 minutos?</b> {l.short}</p>}
+      </section>
+      {l.message && <Mensaje key={n} text={l.message} safety={l.safety} />}
       {l.files.length > 0 && (
-        <>
+        <section className="gr-card">
           <h2>Para descargar</h2>
           <ul className="gr-files">
             {l.files.map((x) => (
-              <li key={x.id}><a href={fileUrl(x)} target="_blank" rel="noopener noreferrer"><span>{x.label}</span><small>{x.kind}</small></a></li>
+              <li key={x.id}><a href={fileUrl(x)} target="_blank" rel="noopener noreferrer"><span>{x.label}<small>{x.kind}</small></span><Go /></a></li>
             ))}
           </ul>
-        </>
+        </section>
       )}
-      {l.message && <Mensaje key={n} text={l.message} />}
-      {l.safety && <p className="gr-safe"><b>Importante:</b> {l.safety}</p>}
       {next ? (
-        <Link href={`/${c.slug}/${n + 1}`} className="gr-next"><small>Clase siguiente</small>{next.title}</Link>
+        <Link href={`/${c.slug}/${n + 1}`} className="gr-next"><span><small>Clase siguiente</small>{next.title}</span><Go /></Link>
       ) : (
-        <section className="gr-end">
+        <section className="gr-card gr-end">
           <h2>Has llegado al final. ¡Enhorabuena!</h2>
           <p>Si quieres seguir aprendiendo, en la escuela completa hay muchos más cursos y una comunidad que te acompaña.</p>
           <a href={`${OFFICIAL_URL}/por-dentro`} className="gr-go">Ver la escuela por dentro</a>
         </section>
       )}
-      {n > 1 && <Link href={`/${c.slug}/${n - 1}`} className="gr-back">← Clase anterior</Link>}
+      {n > 1 && <Link href={`/${c.slug}/${n - 1}`} className="gr-back">‹ Clase anterior</Link>}
     </main>
   );
 }
