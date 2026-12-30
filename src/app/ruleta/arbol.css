@@ -367,7 +367,7 @@
 .ga-count span { font-size: clamp(28px, min(10vw, 9svh), 76px); line-height: 1.1; }
 .ga-price b { position: relative; font-size: min(46vw, 36svh, 360px); }
 .ga-price b { animation: ga-drop .5s var(--tr-spring) both; }
-.ga-price b[data-end="true"] { font-size: min(56vw, 42svh, 420px); animation: ga-slam .8s var(--tr-spring) both; }
+.ga-price b[data-end="true"] { font-size: min(37vw, 40svh, 400px); animation: ga-slam .8s var(--tr-spring) both; }
 .ga-price b small { margin-left: .04em; font-size: .5em; vertical-align: .55em; }
 @keyframes ga-drop { from { transform: translateY(-16%) scale(1.1); } }
 .ga-count .ga-was { display: flex; justify-content: center; gap: .5em; min-height: 1.5em; margin-bottom: .45em; font-size: clamp(22px, min(7vw, 6svh), 44px); font-weight: 800; letter-spacing: -.02em; line-height: 1.5; }

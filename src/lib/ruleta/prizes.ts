@@ -83,23 +83,24 @@ export const PASS_ONE_IN = 20;
 
 /**
  * El descuento (Pau, 25-12-2026): la escuela por DEAL_TO al mes en vez de DEAL_FROM, para siempre. Solo gente nueva, nunca
- * a quien ya está en la escuela, y solo el 30 o el 31, a quien ha ido abriendo: con DEAL_MIN regalos abiertos o más (Pau: «si abres todos los días y casi no te
- * toca nada, y un día te toca, es wow»). DEAL_CHANCE: de cada 100, a cuántos les sale ese día; entre los dos días, a la mitad. Para todos vale
- * hasta el 5 de enero, como regalo de Reyes. El código está en la base de datos (app_meta, «regalo_descuento»), nunca aquí:
- * mientras no esté, no sale. Como lo tiene mucha gente, en este no se dice que haya pocos.
+ * a quien ya está en la escuela, y solo el 30 o el 31 (desde DEAL_DAY), a quien ha ido abriendo: con DEAL_MIN regalos abiertos o más antes de ese (Pau: «si abres todos
+ * los días y casi no te toca nada, y un día te toca, es wow»). Para DEALS personas en total (Pau, 30-12-2026: «que le toquen a 10 personas»): les sale seguro, por orden
+ * de llegada, hasta que se acaban. Para todos vale hasta el 5 de enero, como regalo de Reyes. El código está en la base de datos (app_meta,
+ * «regalo_descuento»), nunca aquí: mientras no esté, no sale.
  */
 export const DEAL = 2002;
-export const DEAL_MIN = 4;
-export const DEAL_CHANCE: Record<number, number> = { 5: 25, 6: 33 };
-export const DEAL_FROM = 60;
-export const DEAL_TO = 25;
+export const DEALS = 10;
+export const DEAL_MIN = 3;
+export const DEAL_DAY = 5;
+export const DEAL_FROM = 59;
+export const DEAL_TO = 24.99;
 /** Los precios por los que va bajando la animación del Gordo, con una parada en cada uno. */
 export const PRICES = [DEAL_FROM, 50, 40, 30, DEAL_TO];
 /** Las 9:00 del 6 en España: así el 5 se acaba también en toda América. El código tiene que durar en Stripe, como poco, hasta esta hora. */
 export const DEAL_UNTIL = "2027-01-06T09:00:00+01:00";
 export const DEAL_LAST = "5 de enero";
-/** En euros, como lo dice Pau (25-12-2026). Ojo: /apuntate enseña el precio en dólares. */
-export const euros = (n: number) => `${n}\u00a0€`;
+/** En dólares, igual que en /apuntate y en lo que se cobra (Pau, 30-12-2026): «$24,99». */
+export const usd = (n: number) => `$${String(n).replace(".", ",")}`;
 
 /** Una llamada de 10 minutos con Pau (25-12-2026). Cuántas hay para cada grupo. Sin enlace: Pau escribe al email de quien la gana (/members/regalos). */
 export const CALL = 2003;

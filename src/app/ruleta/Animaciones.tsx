@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { sounds } from "@/lib/core/fx";
-import { BETA, CALL, DEAL, DEAL_TO, DEAL_UNTIL, euros, GAMES_GIFT, PASS, PRO, SKILL, VIDEOS, type Story } from "@/lib/ruleta/prizes";
+import { BETA, CALL, DEAL, DEAL_TO, DEAL_UNTIL, usd, GAMES_GIFT, PASS, PRO, SKILL, VIDEOS, type Story } from "@/lib/ruleta/prizes";
 import Fiesta from "./Fiesta";
 import { wipe } from "./motion";
 import Opening from "./Opening";
@@ -24,7 +24,7 @@ export default function Animaciones({ school, tale, guide, games }: { school: st
   const list: [string, string, Story | null][] = [
     ["Una semana gratis de Claude Pro", "35 segundos · Solo Skool, 3 ganadores", big(PRO, "Una semana gratis de Claude Pro")],
     ["Una llamada de 10 minutos con Pau", "30 segundos", big(CALL, "Una llamada de 10 minutos con Pau")],
-    [`La escuela por ${euros(DEAL_TO)} al mes (el Gordo)`, "45 segundos", big(DEAL, `La escuela por ${euros(DEAL_TO)} al mes`, { until: DEAL_UNTIL })],
+    [`La escuela por ${usd(DEAL_TO)} al mes (el Gordo)`, "45 segundos · Solo gente nueva, 10 ganadores", big(DEAL, `La escuela por ${usd(DEAL_TO)} al mes`, { until: DEAL_UNTIL })],
     ["7 días gratis en la escuela", "30 segundos", big(PASS, "7 días gratis en la escuela")],
     ["Beta tester de la nueva escuela", "30 segundos", big(BETA, "Beta tester de la nueva escuela")],
     ["La edición de vídeos de Pau", "5 segundos · Para todos los de Skool", { num: SKILL, title: "Edita vídeos al estilo de Pau", ref: "", body: "", skill: "" }],

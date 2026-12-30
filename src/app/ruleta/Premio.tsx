@@ -168,7 +168,10 @@ export default function Premio({ prize, top, title, email, test, school, day, on
             <Ticket still kind={prize.story.num} />
             {prize.story.num !== PRO && <PrizeCode code={prize.story.code} test={test} />}
             {prize.story.num === DEAL ? (
-              <Pasos n={prize.story.code} code={prize.story.pass} until={prize.story.until ?? ""} test={test} school={school} />
+              <>
+                {prize.story.until && (prize.story.code || test) && <Validar gift="escuela" code={prize.story.code} />}
+                <Pasos code={prize.story.pass} until={prize.story.until ?? ""} test={test} school={school} />
+              </>
             ) : (
               <>
                 <p style={nth(5)} className="tr-pop mt-6 text-balance text-center text-[19px] font-bold leading-snug">{prize.story.num === BETA ? "Te lo has ganado por venir día tras día." : "Hay poquísimos y este es tuyo."}</p>

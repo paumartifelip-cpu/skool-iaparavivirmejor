@@ -16,7 +16,8 @@ export function PrizeCode({ code, test }: { code?: string; test: boolean }) {
 export default function Validar({ gift, code }: { gift: "dias" | "escuela"; code?: string }) {
   return (
     <section className="mt-6 rounded-[22px] bg-[#e9f3ee] px-4 pb-4 pt-4 text-center">
-      <h2 className="text-[22px] font-extrabold leading-tight tracking-[-0.02em]">Valida tu premio</h2>
+      <h2 className="text-[22px] font-extrabold leading-tight tracking-[-0.02em]">{gift === "escuela" ? "Envía una foto a Pau para validar tu premio" : "Valida tu premio"}</h2>
+      {gift === "escuela" && <p className="mt-2 text-balance text-[18px] font-bold leading-snug">Es obligatorio: Pau tiene que ver tu foto para darlo por bueno.</p>}
       <p className="mt-2 text-balance text-[17px] leading-snug">Haz una foto o una captura de esta pantalla donde se vea <b>tu número de premio</b> y envíasela a Pau por WhatsApp. ¿Dudas? Pregúntaselas ahí mismo.</p>
       <WhatsApp gift={gift} code={code} text="Enviar la foto a Pau" className="mt-3" />
     </section>

@@ -2,8 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { sounds } from "@/lib/core/fx";
-import Validar from "./Validar";
-import { DEAL_FROM, DEAL_LAST, DEAL_TO, euros } from "@/lib/ruleta/prizes";
+import { DEAL_FROM, DEAL_LAST, DEAL_TO, usd } from "@/lib/ruleta/prizes";
 
 const DEMO = "TU-CÓDIGO";
 /** Texto, captura de la escuela (public/arbol) y dónde hay que tocar, en % de la captura: izquierda, arriba, ancho, alto. Sin captura: dibujado. */
@@ -12,7 +11,7 @@ const STEPS: { title: string; text: string; img?: string; at?: number[] }[] = [
   { title: "Elige el de pagar al mes", text: "Es el primero. Puedes cancelar siempre que quieras.", img: "paso2", at: [5.1, 22.7, 89.7, 6.8] },
   { title: "Pon tu código", text: "Toca «¿Tienes un cupón?», pégalo y toca «Aplicar». El precio baja al momento." },
   { title: "Pon tus datos y toca «Pagar»", text: "Todavía no se cobra nada: se abre la página de pago, con tu descuento ya puesto.", img: "paso3", at: [5.1, 68.8, 89.7, 7.4] },
-  { title: "Paga y ya estás dentro", text: `Pagas ${euros(DEAL_TO)} al mes, de por vida. Entras al momento.` },
+  { title: "Paga y ya estás dentro", text: `Pagas ${usd(DEAL_TO)} al mes, de por vida. Entras al momento.` },
 ];
 const SECONDS = 6;
 
@@ -39,7 +38,7 @@ function Clock({ until }: { until: number }) {
 }
 
 /** El descuento, paso a paso (Pau, 25-12-2026): reloj hasta el 5 de enero, el código para copiar y los pasos con capturas, que pasan solos hasta que se toca algo. */
-export default function Pasos({ n, code, until, test, school }: { n?: string; code: string; until: string; test: boolean; school: string }) {
+export default function Pasos({ code, until, test, school }: { code: string; until: string; test: boolean; school: string }) {
   const [step, setStep] = useState(0);
   const [auto, setAuto] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -78,7 +77,7 @@ export default function Pasos({ n, code, until, test, school }: { n?: string; co
   return (
     <div className="pa">
       <p className="text-center text-[19px] font-extrabold">Tu regalo de Reyes</p>
-      <p className="mt-2 text-balance text-center text-[18px] leading-snug">Entrar en la escuela de Pau cuesta {euros(DEAL_FROM)} al mes. <b>Es tu oportunidad:</b> este vale es solo para ti y con él pagas <b className="whitespace-nowrap">{euros(DEAL_TO)} al mes</b>, de por vida. Tienes todos los cursos y te das de baja cuando quieras.</p>
+      <p className="mt-2 text-balance text-center text-[18px] leading-snug">Entrar en la escuela de Pau cuesta {usd(DEAL_FROM)} al mes. <b>Es tu oportunidad:</b> este vale es solo para ti y con él pagas <b className="whitespace-nowrap">{usd(DEAL_TO)} al mes</b>, de por vida. Tienes todos los cursos y te das de baja cuando quieras.</p>
       <p className="mx-auto mt-5 w-fit rounded-[22px] bg-[#b3341c] px-6 py-2.5 text-center text-[22px] font-extrabold leading-tight text-[#fffdf6]">Canjeable hasta <span className="whitespace-nowrap">el {DEAL_LAST}</span></p>
       <p className="mt-2 text-center text-[17px]">Te queda este tiempo para usarlo:</p>
       <Clock until={Date.parse(until)} />
@@ -90,7 +89,7 @@ export default function Pasos({ n, code, until, test, school }: { n?: string; co
       </div>
       {test && <p className="mt-2 text-center text-[16px] text-[#4a5163]">En la prueba no se enseña el código de verdad.</p>}
 
-      <h2 className="mt-6 text-center text-[24px] font-extrabold leading-tight tracking-[-0.02em]">Cómo se activa</h2>
+      <h2 className="mt-6 text-center text-[24px] font-extrabold leading-tight tracking-[-0.02em]">Después, activa tu precio</h2>
       <section aria-label={`Paso ${step + 1} de ${STEPS.length}`} className="pa-step" onPointerDown={() => setAuto(false)}>
         <div key={step} className="pa-in">
           <p className="pa-title"><i>{step + 1}</i><b>{s.title}</b></p>
@@ -106,17 +105,17 @@ export default function Pasos({ n, code, until, test, school }: { n?: string; co
             ) : step === 2 ? (
               <div className="pa-stripe">
                 <small>¿Tienes un cupón?</small>
-                <p className="pa-price"><s>{euros(DEAL_FROM)}</s><b>{euros(DEAL_TO)}</b><span>al mes</span></p>
+                <p className="pa-price"><s>{usd(DEAL_FROM)}</s><b>{usd(DEAL_TO)}</b><span>al mes</span></p>
                 <div className="pa-field"><span>{shown}</span></div>
                 <p className="pa-ok">✓ Descuento aplicado</p>
                 <hr />
-                <p className="pa-row"><span>Total</span><b>{euros(DEAL_TO)}</b></p>
+                <p className="pa-row"><span>Total</span><b>{usd(DEAL_TO)}</b></p>
               </div>
             ) : (
               <div className="pa-stripe pa-done">
                 <b>✓</b>
                 <strong>¡Ya eres alumno!</strong>
-                <span>{euros(DEAL_TO)} al mes, de por vida</span>
+                <span>{usd(DEAL_TO)} al mes, de por vida</span>
               </div>
             )}
           </div>
@@ -128,7 +127,6 @@ export default function Pasos({ n, code, until, test, school }: { n?: string; co
         <button type="button" onClick={() => go(step + 1)} aria-label="Paso siguiente" className="tr-press">›</button>
       </div>
       <a href={`${school}/unete?regalo=1`} target="_blank" rel="noopener noreferrer" className="pa-go tr-press">Activar mi regalo</a>
-      <Validar gift="escuela" code={n} />
     </div>
   );
 }
