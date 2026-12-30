@@ -49,8 +49,18 @@ const nextConfig: NextConfig = {
     staleTimes: { dynamic: 60, static: 120 },
   },
   // arboldenavidad.paumartifelip.com: su portada es el árbol de regalos (src/app/ruleta).
+  // gratis.paumartifelip.com: otra web, con cursos gratis (src/app/gratis). Allí ninguna dirección llega a la escuela.
   async rewrites() {
-    return { beforeFiles: [{ source: "/", has: [{ type: "host", value: "arboldenavidad.paumartifelip.com" }], destination: "/ruleta" }], afterFiles: [], fallback: [] };
+    const gratis = [{ type: "host" as const, value: "gratis.paumartifelip.com" }];
+    return {
+      beforeFiles: [
+        { source: "/", has: [{ type: "host", value: "arboldenavidad.paumartifelip.com" }], destination: "/ruleta" },
+        { source: "/", has: gratis, destination: "/gratis" },
+        { source: "/:path((?!_next/|api/|gratis$|gratis/)[^.]+)", has: gratis, destination: "/gratis/:path" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   // Direcciones antiguas: se mandan a su sitio nuevo sin cargar ninguna página.
   async redirects() {
@@ -84,6 +94,17 @@ const nextConfig: NextConfig = {
         destination: "https://arboldenavidad.paumartifelip.com/:path*",
         permanent: true,
       },
+      {
+        source: "/:path*",
+        has: [
+          { type: "host", value: "gratis.paumartifelip.com" },
+          { type: "header", key: "x-forwarded-proto", value: "http" },
+        ],
+        destination: "https://gratis.paumartifelip.com/:path*",
+        permanent: true,
+      },
+      // La web gratuita solo se abre en su dirección
+      { source: "/gratis/:path*", has: [{ type: "host", value: "escuela.paumartifelip.com" }], destination: "https://gratis.paumartifelip.com/:path*", permanent: false },
       // En el subdominio del árbol solo vive el árbol: cualquier otra página se abre en la escuela.
       // (Los archivos, con un punto en el nombre, y lo interno de Next se sirven igual en los dos sitios.)
       {
