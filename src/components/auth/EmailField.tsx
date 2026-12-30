@@ -100,8 +100,8 @@ export default function EmailField({
         </div>
       ) : (
         hint && clean.includes("@") && (
-          <p className={`mt-2 px-2 text-[14px] max-sm:mt-1 max-sm:leading-snug ${light ? "text-[#6b7080]" : "text-white/55"}`}>
-            Entrarás con: <b className={`break-all ${light ? "text-[#14161f]" : "text-white/90"}`}>{clean}</b><span className="max-sm:hidden">. Revisa que esté bien escrito.</span>
+          <p className={`mt-1 px-2 text-[14px] max-sm:leading-snug ${light ? "text-[#6b7080]" : "text-white/55"}`}>
+            Entrarás con: <b className={`break-all ${light ? "text-[#14161f]" : "text-white/90"}`}>{clean}</b><span className="max-sm:hidden">. Revísalo bien.</span>
           </p>
         )
       )}

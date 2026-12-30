@@ -9,7 +9,7 @@ const DEMO = "TU-CÓDIGO";
 /** Texto, captura de la escuela (public/arbol) y dónde hay que tocar, en % de la captura: izquierda, arriba, ancho, alto. Sin captura: dibujado. */
 const STEPS: { title: string; text: string; img?: string; at?: number[] }[] = [
   { title: "Entra en la escuela", text: "Toca el botón naranja de abajo y elige «Quiero hacerme alumno».", img: "paso1", at: [5.1, 71.4, 89.7, 13.1] },
-  { title: "Elige el de pagar al mes", text: "Es el primero. Puedes cancelar siempre que quieras.", img: "paso2", at: [5.1, 28, 89.7, 7.5] },
+  { title: "Elige el de pagar al mes", text: "Es el primero. Puedes cancelar siempre que quieras.", img: "paso2", at: [5.1, 22.7, 89.7, 6.8] },
   { title: "Pon tu código", text: "Toca «¿Tienes un cupón?», pégalo y toca «Aplicar». El precio baja al momento." },
   { title: "Pon tus datos y toca «Pagar»", text: "Todavía no se cobra nada: se abre la página de pago, con tu descuento ya puesto.", img: "paso3", at: [5.1, 68.8, 89.7, 7.4] },
   { title: "Paga y ya estás dentro", text: `Pagas ${euros(DEAL_TO)} al mes, de por vida. Entras al momento.` },

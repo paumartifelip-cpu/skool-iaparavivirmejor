@@ -11,12 +11,15 @@ export default function LightEntry({
   name,
   wall = "tall",
   desk = "side",
+  fit = false,
   right,
   children,
 }: {
   name: string;
   wall?: "tall" | "short";
   desk?: "side" | "wide";
+  /** Que quepa en una pantalla (pago): menos aire arriba y abajo. En el ordenador, lo de la izquierda no puede llegar a la altura del nombre. */
+  fit?: boolean;
   right?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -25,7 +28,7 @@ export default function LightEntry({
   return (
     <div className="relative flex min-h-screen flex-col overflow-clip bg-[#f2f2f6] text-[#14161f]">
       {/* Móvil: la tira de portadas de arriba (una sola imagen ligera, scripts/entrada-claro.mjs) */}
-      <div aria-hidden className={`pointer-events-none relative overflow-hidden lg:hidden ${tall ? "h-[330px] sm:h-[400px]" : "h-[170px] sm:h-[220px]"}`}>
+      <div aria-hidden className={`pointer-events-none relative overflow-hidden lg:hidden ${tall ? "h-[330px] sm:h-[400px]" : fit ? "h-[132px] sm:h-[200px]" : "h-[170px] sm:h-[220px]"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/entrada-claro.webp"
@@ -55,13 +58,13 @@ export default function LightEntry({
         {right}
       </header>
       <div
-        className={`entry-in relative z-[1] mx-auto flex w-full max-w-[560px] flex-1 flex-col px-5 ${tall ? "-mt-6" : "-mt-8"} lg:mt-0 lg:justify-center lg:px-16 lg:pb-4 lg:pt-28 ${
+        className={`entry-in relative z-[1] mx-auto flex w-full max-w-[560px] flex-1 flex-col px-5 ${tall ? "-mt-6" : "-mt-8"} lg:mt-0 lg:justify-center lg:px-16 ${fit ? "lg:pb-0 lg:pt-5" : "lg:pb-4 lg:pt-28"} ${
           side ? "lg:max-w-[1280px] lg:[&>*]:max-w-[540px]" : "lg:max-w-[1120px]"
         }`}
       >
         {children}
       </div>
-      <footer className="relative z-[1] flex flex-wrap justify-center gap-x-5 px-6 pb-5 pt-6 text-[13px] text-[#8e8e93] lg:pt-2">
+      <footer className={`relative z-[1] flex flex-wrap justify-center gap-x-5 px-6 text-[13px] text-[#8e8e93] ${fit ? "pb-5 pt-6 lg:py-0" : "pb-5 pt-6 lg:pt-2"}`}>
         <Link href="/legal/aviso" className="inline-flex min-h-10 items-center hover:text-[#14161f]">Aviso legal</Link>
         <Link href="/legal/condiciones" className="inline-flex min-h-10 items-center hover:text-[#14161f]">Condiciones</Link>
         <Link href="/legal/privacidad" className="inline-flex min-h-10 items-center hover:text-[#14161f]">Privacidad</Link>
