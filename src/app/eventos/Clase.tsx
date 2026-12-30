@@ -6,12 +6,17 @@ import type { Evento } from "@/lib/eventos/datos";
 const never = () => () => {};
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Lo que falta, en palabras: «1 día y 3 h», «2 h y 10 min», «4 min». */
-function left(ms: number) {
-  const m = Math.max(1, Math.ceil(ms / 60e3));
-  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), r = m % 60;
-  if (d) return `${d} ${d === 1 ? "día" : "días"}${h ? ` y ${h} h` : ""}`;
-  return h ? `${h} h${r ? ` y ${r} min` : ""}` : `${r} min`;
+/** La cuenta atrás (Pau, 31-12-2026), segundo a segundo. Sin días cuando ya no queda ninguno. */
+function Cuenta({ ms }: { ms: number }) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const d = Math.floor(s / 86400);
+  const parts: [number, string][] = [[Math.floor(s / 3600) % 24, "horas"], [Math.floor(s / 60) % 60, "min"], [s % 60, "seg"]];
+  if (d) parts.unshift([d, d === 1 ? "día" : "días"]);
+  return (
+    <div className="ev-count" role="timer" aria-label="Lo que falta para empezar">
+      {parts.map(([n, t]) => <span key={t}><b>{String(n).padStart(2, "0")}</b>{t}</span>)}
+    </div>
+  );
 }
 
 export default function Clase({ e, now: first, spain }: { e: Evento; now: number; spain: string }) {
@@ -25,7 +30,7 @@ export default function Clase({ e, now: first, spain }: { e: Evento; now: number
   const live = !over && now >= e.opens;
 
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 5000);
+    const t = setInterval(() => setNow(Date.now()), 1000);
     const saved = (() => { try { return localStorage.getItem(key) === "1"; } catch { return false; } })();
     // La ventana sale sola la primera vez; si ya la apuntó, o la clase ha empezado, no.
     const p = setTimeout(() => {
@@ -68,12 +73,14 @@ export default function Clase({ e, now: first, spain }: { e: Evento; now: number
             {tz && tz !== "Europe/Madrid" && <p className="ev-mute">En España: {spain}</p>}
             {live ? (
               <>
-                <p className="ev-now" role="status">{now < e.start ? `Empieza en ${left(e.start - now)}. Ya puedes entrar.` : "Estamos en directo"}</p>
-                <a className="ev-go" href="/entrar">Entrar en la clase</a>
+                <p className="ev-now" role="status">{now >= e.start ? "Estamos en directo" : e.ready ? "Ya puedes entrar. Empieza en:" : "Empieza en:"}</p>
+                {now < e.start && <Cuenta ms={e.start - now} />}
+                {e.ready ? <a className="ev-go" href="/entrar">Entrar en la clase</a> : <p className="ev-ok">El botón para entrar sale aquí en un momento. Vuelve a cargar la página.</p>}
               </>
             ) : (
               <>
-                <p className="ev-now">Faltan {left(e.start - now)}</p>
+                <p className="ev-now">Empieza en:</p>
+                <Cuenta ms={e.start - now} />
                 {added && <p className="ev-ok" role="status">✓ Cuando la guardes en tu calendario, ya está. Se entra desde ahí o desde esta página.</p>}
                 <button type="button" className={added ? "ev-alt" : "ev-go"} onClick={() => sheet.current?.showModal()}>{added ? "Volver a añadirla" : "Apuntarla en mi calendario"}</button>
                 <p className="ev-mute">El botón para entrar sale aquí 15 minutos antes.</p>
