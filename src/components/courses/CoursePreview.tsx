@@ -13,8 +13,11 @@ import { useBackClose } from "@/lib/core/use-back-close";
 
 type Item = Course & { locked: boolean };
 
+const num = "grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#fff1e8] text-[14px] font-bold tabular-nums text-[#c2410c]";
+const pill = "min-h-11 rounded-full border border-black/15 bg-white px-4 text-[16px] font-semibold text-[#14161f] transition hover:bg-black/[.04]";
+
 /**
- * Ventana grande de un curso: portada, de qué va y sus bloques.
+ * Ventana grande de un curso: portada, de qué va y sus bloques, que se despliegan para ver las lecciones.
  * Al pulsar un curso no se entra directamente: primero se ve esto y, si apetece, «Entrar».
  * En el móvil ocupa la pantalla entera, como una página, con «‹» para volver.
  */
@@ -47,39 +50,89 @@ export default function CoursePreview({ c, onClose }: { c: Item; onClose: () => 
     };
   }, [onClose]);
 
-  // Con un solo bloque, la lista son sus lecciones (el bloque suele llamarse como el curso)
+  // Con un solo bloque, la lista son sus lecciones (el bloque suele llamarse como el curso): las primeras y un botón para verlas todas.
+  // Con varios, cada bloque se despliega y enseña las suyas (Pau, 30-12-2026: «ves seis lecciones, pero no ves cuáles son»)
   const MAX = 8;
-  const rows = !blocks
-    ? null
-    : blocks.length === 1
-      ? blocks[0].titles.slice(0, MAX).map((t) => ({ title: t, note: "" }))
-      : blocks.map((b) => ({ title: b.title, note: `${b.lessons} ${b.lessons === 1 ? "lección" : "lecciones"}` }));
-  const more = blocks?.length === 1 ? Math.max(0, blocks[0].titles.length - MAX) : 0;
+  const single = blocks?.length === 1 ? blocks[0].titles : null;
+  const [all, setAll] = useState(false);
+  const [open, setOpen] = useState<number[]>([]);
+  const full = blocks?.flatMap((b, i) => (b.titles.length ? [i] : [])) ?? [];
+  const allOpen = full.length > 0 && full.every((i) => open.includes(i));
+  const toggle = (i: number) => setOpen((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i]));
 
   const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
   const finished = c.total > 0 && c.done >= c.total;
   const cta = finished ? "Repasar" : c.done > 0 ? "Continuar" : "Entrar";
 
   const list =
-    rows === null ? (
+    blocks === null ? (
       <div className="space-y-2">
         {[0, 1, 2].map((i) => (
           <div key={i} className="h-12 animate-pulse rounded-2xl bg-black/[.05]" />
         ))}
       </div>
-    ) : rows.length > 0 ? (
+    ) : single ? (
+      single.length > 0 && (
+        <>
+          <p className="text-[17px] font-semibold text-[#14161f]">Qué vas a ver</p>
+          <ol className="mt-3 overflow-hidden rounded-[20px] bg-white">
+            {(all ? single : single.slice(0, MAX)).map((title, i) => (
+              <li key={i} className={`flex items-center gap-4 px-4 py-3 ${i > 0 ? "border-t border-black/[.06]" : ""}`}>
+                <span className={num}>{i + 1}</span>
+                <span className="min-w-0 flex-1 text-[16px] font-medium leading-snug">{title}</span>
+              </li>
+            ))}
+          </ol>
+          {single.length > MAX && (
+            <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className={`mt-3 w-full ${pill}`}>
+              {all ? "Ver menos" : `Ver las ${single.length} lecciones`}
+            </button>
+          )}
+        </>
+      )
+    ) : blocks.length > 0 ? (
       <>
-        <p className="text-[17px] font-semibold text-[#14161f]">Qué vas a ver</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <p className="text-[17px] font-semibold text-[#14161f]">Qué vas a ver</p>
+          {full.length > 0 && (
+            <button type="button" onClick={() => setOpen(allOpen ? [] : full)} className={pill}>
+              {allOpen ? "Cerrar todas" : "Ver todas las lecciones"}
+            </button>
+          )}
+        </div>
         <ol className="mt-3 overflow-hidden rounded-[20px] bg-white">
-          {rows.map((b, i) => (
-            <li key={i} className={`flex items-center gap-4 px-4 py-3 ${i > 0 ? "border-t border-black/[.06]" : ""}`}>
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#fff1e8] text-[14px] font-bold tabular-nums text-[#c2410c]">{i + 1}</span>
-              <span className="min-w-0 flex-1 text-[16px] font-medium leading-snug">{b.title}</span>
-              {b.note && <span className="shrink-0 text-[14px] text-[#6b7080]">{b.note}</span>}
-            </li>
-          ))}
+          {blocks.map((b, i) => {
+            const on = open.includes(i);
+            const row = (
+              <>
+                <span className={num}>{i + 1}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16px] font-medium leading-snug">{b.title}</span>
+                  <span className="block text-[15px] text-[#6b7080]">{b.lessons} {b.lessons === 1 ? "lección" : "lecciones"}</span>
+                </span>
+              </>
+            );
+            return (
+              <li key={i} className={i > 0 ? "border-t border-black/[.06]" : ""}>
+                {b.titles.length ? (
+                  <button type="button" aria-expanded={on} onClick={() => toggle(i)} className="flex min-h-14 w-full items-center gap-4 px-4 py-3 text-left transition hover:bg-black/[.03]">
+                    {row}
+                    <svg aria-hidden viewBox="0 0 24 24" className={`h-6 w-6 shrink-0 text-[#424245] transition-transform motion-reduce:transition-none ${on ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+                  </button>
+                ) : (
+                  <div className="flex min-h-14 items-center gap-4 px-4 py-3">{row}</div>
+                )}
+                {on && (
+                  <ul className="space-y-2.5 pb-4 pl-16 pr-4">
+                    {b.titles.map((title, k) => (
+                      <li key={k} className="relative text-[16px] leading-snug text-[#424245] before:absolute before:-left-4 before:top-[.5em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-[#c2410c]">{title}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
         </ol>
-        {more > 0 && <p className="mt-3 px-1 text-[15px] text-[#6b7080]">Y {more} {more === 1 ? "lección" : "lecciones"} más.</p>}
       </>
     ) : null;
 
