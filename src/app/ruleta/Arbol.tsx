@@ -445,7 +445,8 @@ export default function Arbol({ open, now, next, test, forget, past, school }: {
             {error && <p key={`${error}${nudge}`} role="alert" className={`tr-pop max-w-[440px] text-balance ${problem}`}>{error}</p>}
             {lights >= GIFTS && !fiesta && <button type="button" onClick={() => (sounds.select(), setFiesta(true))} className="tr-press tr-again min-h-12 rounded-full bg-white px-6 text-[17px] font-bold text-[#14161f]">Ver la fiesta otra vez</button>}
             {rest && test && <button type="button" onClick={() => (last ? reset() : (setError(""), setTestDay(today + 1)))} className="tr-press min-h-12 rounded-full bg-[#f7d150] px-6 text-[17px] font-bold text-[#14161f]">{last ? "Empezar la prueba otra vez" : `Prueba: pasar al día ${dayOf(today + 1)}`}</button>}
-            {rest && !test && !closed && group === "nuevo" && <a href={`${school}/por-dentro`} className={`${main} max-w-[400px]`}>Ver la escuela por dentro</a>}
+            {/* En todos los árboles y siempre a la vista, se haya abierto ya el regalo o no (Pau, 30-12-2026) */}
+            <a href={`${school}/por-dentro`} className={`${main} max-w-[440px]`}>Ver la escuela por dentro</a>
           </div>
         )}
 
