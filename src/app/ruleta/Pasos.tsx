@@ -8,7 +8,7 @@ const DEMO = "TU-CÓDIGO";
 /** Texto, captura de la escuela (public/arbol) y dónde hay que tocar, en % de la captura: izquierda, arriba, ancho, alto. Sin captura: dibujado. */
 const STEPS: { title: string; text: string; img?: string; at?: number[] }[] = [
   { title: "Entra en la escuela", text: "Toca el botón naranja de abajo y elige «Quiero hacerme alumno».", img: "paso1", at: [5.1, 71.4, 89.7, 13.1] },
-  { title: "Elige el de pagar al mes", text: "Es el primero. Puedes cancelar siempre que quieras.", img: "paso2", at: [5.1, 22.7, 89.7, 6.8] },
+  { title: "Elige el de pagar al mes", text: "Es el primero. Pagas un mes y te das de baja cuando quieras.", img: "paso2", at: [5.1, 22.7, 89.7, 6.8] },
   { title: "Pon tu código", text: "Toca «¿Tienes un cupón?», pégalo y toca «Aplicar». El precio baja al momento." },
   { title: "Pon tus datos y toca «Pagar»", text: "Todavía no se cobra nada: se abre la página de pago, con tu descuento ya puesto.", img: "paso3", at: [5.1, 68.8, 89.7, 7.4] },
   { title: "Paga y ya estás dentro", text: `Pagas ${usd(DEAL_TO)} al mes, de por vida. Entras al momento.` },
@@ -77,7 +77,13 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
   return (
     <div className="pa">
       <p className="text-center text-[19px] font-extrabold">Tu regalo de Reyes</p>
-      <p className="mt-2 text-balance text-center text-[18px] leading-snug">Entrar en la escuela de Pau cuesta {usd(DEAL_FROM)} al mes. <b>Es tu oportunidad:</b> este vale es solo para ti y con él pagas <b className="whitespace-nowrap">{usd(DEAL_TO)} al mes</b>, de por vida. Tienes todos los cursos y te das de baja cuando quieras.</p>
+      <p className="mt-2 text-balance text-center text-[18px] leading-snug">Entrar en la escuela de Pau cuesta {usd(DEAL_FROM)} al mes. <b>Es tu oportunidad:</b> este vale es solo para ti y con él pagas <b className="whitespace-nowrap">{usd(DEAL_TO)} al mes</b>, de por vida. Tienes todos los cursos.</p>
+      {/* Pau, 30-12-2026: que se vea mucho que no hay permanencia */}
+      <div className="mt-5 rounded-[22px] border-[3px] border-[#0b5c4b] bg-[#e9f3ee] px-4 py-4 text-center">
+        <p className="text-balance text-[24px] font-extrabold leading-tight tracking-[-0.02em]">Pagas un mes y te das de baja cuando quieras</p>
+        <p className="mt-2 text-balance text-[18px] leading-snug">Sin permanencia. Si solo quieres estar un mes, pagas <b className="whitespace-nowrap">{usd(DEAL_TO)}</b>, te das de baja y no se te cobra nada más.</p>
+        <p className="mt-2 text-balance text-[17px] leading-snug">Lo haces tú, desde la escuela: toca tu foto, «Mi suscripción» y «Gestionar mi suscripción».</p>
+      </div>
       <p className="mx-auto mt-5 w-fit rounded-[22px] bg-[#b3341c] px-6 py-2.5 text-center text-[22px] font-extrabold leading-tight text-[#fffdf6]">Canjeable hasta <span className="whitespace-nowrap">el {DEAL_LAST}</span></p>
       <p className="mt-2 text-center text-[17px]">Te queda este tiempo para usarlo:</p>
       <Clock until={Date.parse(until)} />
@@ -127,6 +133,7 @@ export default function Pasos({ code, until, test, school }: { code: string; unt
         <button type="button" onClick={() => go(step + 1)} aria-label="Paso siguiente" className="tr-press">›</button>
       </div>
       <a href={`${school}/unete?regalo=1`} target="_blank" rel="noopener noreferrer" className="pa-go tr-press">Activar mi regalo</a>
+      <p className="mt-2 text-balance text-center text-[17px] font-bold">Sin permanencia: te das de baja cuando quieras.</p>
     </div>
   );
 }

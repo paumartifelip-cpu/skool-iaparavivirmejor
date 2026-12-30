@@ -22,7 +22,7 @@ export const Line = ({ text }: { text: string }) => (
  * Se apaga todo y late una luz; encajan los tres anillos de una caja fuerte; sale el nombre de la persona; y el premio se
  * descubre poco a poco: los siete días de uno en uno, un teléfono que suena y es Pau, o la nueva escuela que se enciende. Se puede saltar con un botón.
  * El descuento es el Gordo (Pau: «como si hubiese tocado el Gordo de verdad»): en vez de caja fuerte, un bombo; la bola lleva el nombre, se canta el Gordo con lluvia de
- * monedas y el precio baja a trozos, de 59 a 24,99 (PRICES). Dura unos 16 segundos más. Siempre dice que es el Gordo «de la escuela»: que nadie crea que ha ganado dinero.
+ * monedas y el precio baja a trozos, de 59 a 24,99 (PRICES). Dura unos 18 segundos más. Siempre dice que es el Gordo «de la escuela»: que nadie crea que ha ganado dinero.
  */
 export default function Gala({ kind, first, onEnd }: { kind: number; first: string; onEnd: () => void }) {
   const deal = kind === DEAL;
@@ -68,7 +68,7 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
       step();
     };
     /** La llamada y el Gordo tienen más escenas: su vale sale después. */
-    const later = deal ? 16.4 : kind === CALL ? 1 : 0;
+    const later = deal ? 18 : kind === CALL ? 1 : 0;
     const plan: [number, () => void][] = [
       ...[0.5, 1.6, 2.7, 3.7].map((s): [number, () => void] => [s, () => (sounds.heartbeat(), haptic(20))]),
       [0.6, () => setLine("Espera…")],
@@ -114,6 +114,7 @@ export default function Gala({ kind, first, onEnd }: { kind: number; first: stri
             [31.6, () => (setLine("¿Se queda aquí?"), sounds.drumroll(1.7), haptic([20, 60, 20, 60, 20]))],
             [33.4, () => (fall(4), setLine(`¡${usd(DEAL_TO)} al mes, de por vida!`), slam("#fffdf6", "#cf5a2a", "#2853b0"), v.rain(3), sounds.gordo(), sounds.cheer(3), confetti("corners", 200))],
             [34.6, () => (sounds.legendary(), sounds.coins(), v.burst(50), confetti("corners", 140))],
+            [35.4, () => setLine("Pagas un mes y te das de baja cuando quieras")],
           ] as [number, () => void][])
         : kind === CALL
         ? ([
