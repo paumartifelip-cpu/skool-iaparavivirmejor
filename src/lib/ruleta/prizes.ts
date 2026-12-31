@@ -87,6 +87,8 @@ export const VIDEOS: Story[] = [
  */
 export const PASS = 2001;
 export const PASS_DAY = 5;
+/** Pases en total (Pau, 31-12-2026: «que lleguen a 15»). El 31 (LOYAL_DAY) les salen a los primeros que abran, hayan venido o no cada día, hasta que se acaban. */
+export const PASSES = 15;
 
 /**
  * El descuento (Pau, 25-12-2026): la escuela por DEAL_TO al mes en vez de DEAL_FROM, para siempre. Solo gente nueva, nunca
@@ -102,6 +104,9 @@ export const DEALS = 10;
  * «dales también los $24,99 a esas 5 personas, pero mañana»).
  */
 export const LOYAL_DAY = 6;
+/** Descuentos en total, contando los de LOYAL_DAY (Pau, 31-12-2026: «ya hay 14, regala una más solo»). El último se guarda para quien abrió todos los días; si a esta hora no ha venido, para el siguiente que haya ido abriendo. */
+export const DEALS_ALL = 15;
+export const DEAL_FREE = "2026-12-31T21:00:00+01:00";
 export const DEAL_MIN = 3;
 export const DEAL_DAY = 5;
 export const DEAL_FROM = 59;

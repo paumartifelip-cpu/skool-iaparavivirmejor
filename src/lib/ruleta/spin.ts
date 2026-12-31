@@ -4,7 +4,7 @@ import { inviteCode } from "@/lib/auth/invite";
 import { db, tx } from "@/lib/core/db";
 import { OFFICIAL_URL } from "@/lib/core/site-url";
 import { sameName } from "./names";
-import { BETA, BETA_DAY, BETA_MIN, BETA_ON, BIGS, CALL, CALL_ON, CALL_ONE_IN, CALLS, DEAL, DEAL_DAY, DEAL_MIN, dealTo, DEAL_UNTIL, DEALS, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, giftOn, GIFTS, GLOSSARY, GUIDE, isDeal, LOYAL_DAY, MIX, OWN, PASS, PASS_DAY, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
+import { BETA, BETA_DAY, BETA_MIN, BETA_ON, BIGS, CALL, CALL_ON, CALL_ONE_IN, CALLS, DEAL, DEAL_DAY, DEAL_FREE, DEAL_MIN, dealTo, DEAL_UNTIL, DEALS, DEALS_ALL, FIRST, GAMES, GAMES_CHANCE, GAMES_DAY, GAMES_GIFT, giftOn, GIFTS, GLOSSARY, GUIDE, isDeal, LOYAL_DAY, MIX, OWN, PASS, PASS_DAY, PASSES, PRO, PRO_DAY, PRO_ONE_IN, PROS, SKILL, SKILL_DAY, STAR_ONE_IN, STARS, SURE, usd, VIDEOS, WEAK_DAYS, type Group, type Past, type Prize, type Story } from "./prizes";
 
 export const DEVICE_COOKIE = "ruleta";
 /** Mientras está cerrado: quien entró una vez con «?prueba=1» (Pau) sigue en modo prueba aunque abra la dirección normal. «?prueba=0» lo quita. */
@@ -58,13 +58,13 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; la
   }
   if (group === "nuevo") {
     // El 31, el descuento a los que abrieron todos los días: aparte de los DEALS y aunque ya tengan otro premio gordo
-    if (!test && had.loyal && gift === LOYAL_DAY && !had.nums.includes(DEAL) && !(await inSchool(had.email ?? "", had.name ?? "")) && (await bigLink(DEAL))) return { num: DEAL, story: await story(DEAL) };
+    if (!test && had.loyal && gift === LOYAL_DAY && !had.nums.includes(DEAL) && !(await inSchool(had.email ?? "", had.name ?? "")) && (await anyLeft(DEAL, DEALS_ALL, group))) return { num: DEAL, story: await story(DEAL) };
     // Ni el pase ni el descuento le salen a quien ya es de la escuela, aunque diga que es nuevo
     const outside = bigOk && gift >= Math.min(PASS_DAY, DEAL_DAY) && !(await inSchool(had.email ?? "", had.name ?? ""));
-    // El pase, a todos los que han abierto cada día
-    if (outside && had.daily && gift >= PASS_DAY && !(await hasAccount(had.email ?? "")) && (await bigLink(PASS))) return { num: PASS, story: await story(PASS) };
+    // El pase: el 30, a quien ha abierto cada día; el 31, a los primeros que vengan
+    if (outside && (had.daily || gift === LOYAL_DAY) && gift >= PASS_DAY && !(await hasAccount(had.email ?? "")) && (await anyLeft(PASS, PASSES, group))) return { num: PASS, story: await story(PASS) };
     // El descuento, solo al final y a quien ha ido abriendo, hasta que se acaban
-    if (outside && count >= DEAL_MIN && gift >= DEAL_DAY && (await anyLeft(DEAL, DEALS, group))) return { num: DEAL, story: await story(DEAL) };
+    if (outside && count >= DEAL_MIN && gift >= DEAL_DAY && (await anyLeft(DEAL, Date.now() > Date.parse(DEAL_FREE) ? DEALS_ALL : DEALS, group))) return { num: DEAL, story: await story(DEAL) };
   }
   if (!test && count && gift === GAMES_DAY && !had.nums.includes(GAMES) && randomInt(100) < GAMES_CHANCE) return { num: GAMES, story: GAMES_GIFT };
   // Después del primero, antes que nada, las guías que le tocan seguro
@@ -106,7 +106,12 @@ export async function draw(group: Group, gift: number, had: { nums: number[]; la
  */
 async function inSchool(email: string, name: string) {
   const all = (await db.prepare("SELECT name, email FROM users WHERE access <> 'pago' OR sub_status IN ('active', 'trialing', 'past_due')").all()) as Pick<Spin, "name" | "email">[];
-  return all.some((u) => u.email.toLowerCase() === email.toLowerCase() || (!!name && sameName(u.name, name)));
+  const same = (u: { name?: string | null; email?: string | null }) => u.email?.toLowerCase() === email.toLowerCase() || (!!name && !!u.name && sameName(u.name, name));
+  if (all.some(same)) return true;
+  // Y los que siguen en el grupo de Skool, que aún no tienen cuenta aquí (la lista de alumnos.paumartifelip.com)
+  const row = (await db.prepare("SELECT value FROM app_meta WHERE key = 'alumnos_skool'").get()) as { value: string } | undefined;
+  const list = row ? (JSON.parse(row.value) as { filas?: { nombre?: string; email?: string; dentro?: boolean }[] }).filas ?? [] : [];
+  return list.some((f) => f.dentro && same({ name: f.nombre, email: f.email }));
 }
 
 /** ¿Es la persona del Gordo reservado (OWN)? */
