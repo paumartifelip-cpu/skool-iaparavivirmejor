@@ -4,9 +4,9 @@ import { useState, useTransition } from "react";
 import { apuntarme } from "@/lib/eventos/acciones";
 
 const COLORS = ["#ff6a1a", "#f7d24f", "#2f6bff", "#1fb578", "#14161f"];
-type Props = { name: string; title: string; when: string; zone: string; device: () => string; joined: (name: string) => void; close: () => void; children: React.ReactNode };
+type Props = { name: string; title: string; when: string; zone: string; device: () => string; joined: (name: string) => void; close?: () => void; children: React.ReactNode };
 
-/** Dos pasos en la misma ventana: el nombre y, ya con su entrada sellada, el calendario (children: sus botones). */
+/** Dos pasos en la misma ventana: el nombre y, ya con su entrada sellada, el calendario (children: sus botones). Sin close, no hay forma de cerrarla. */
 export default function Apuntarse({ name, title, when, zone, device, joined, close, children }: Props) {
   const [busy, start] = useTransition();
   const [text, setText] = useState("");
@@ -33,7 +33,7 @@ export default function Apuntarse({ name, title, when, zone, device, joined, clo
         </div>
         <p><b>Último paso:</b> guárdala en tu calendario para que te avise.</p>
         {children}
-        <button type="button" className="ev-no" onClick={close}>Cerrar</button>
+        {close && <button type="button" className="ev-no" onClick={close}>Cerrar</button>}
       </div>
     );
   return (
@@ -55,7 +55,6 @@ export default function Apuntarse({ name, title, when, zone, device, joined, clo
       <label>Tu nombre<input required maxLength={80} autoComplete="given-name" value={text} onChange={(e) => setText(e.target.value)} /></label>
       {bad && <p role="alert" className="ev-bad">{bad}</p>}
       <button type="submit" className="ev-go" disabled={busy}>{busy ? "Apuntándote…" : "Apuntarme gratis"}</button>
-      <button type="button" className="ev-no" onClick={close}>Ahora no</button>
       <p className="ev-mute">Solo lo ve Pau. <a href="https://escuela.paumartifelip.com/legal/privacidad" target="_blank" rel="noopener">Privacidad</a></p>
     </form>
   );

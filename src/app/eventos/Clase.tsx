@@ -36,10 +36,14 @@ function Cuenta({ ms }: { ms: number }) {
 export default function Clase({ e, now: first, spain, hours }: { e: Evento; now: number; spain: string; hours: { hour: string; places: string }[] }) {
   const [now, setNow] = useState(first);
   const [name, setName] = useState("");
+  const [done, setDone] = useState(false);
   const sheet = useRef<HTMLDialogElement>(null);
   const tell = useRef<HTMLDialogElement>(null);
+  /** true: la ventana de apuntarse ya se puede cerrar. */
+  const free = useRef(false);
   const tz = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => "");
-  const apple = useSyncExternalStore(never, () => /iPhone|iPad|Macintosh/.test(navigator.userAgent), () => false);
+  // En un Mac con Chrome la cita se descarga como archivo: ahí va primero Google Calendar, que se abre en una pestaña
+  const apple = useSyncExternalStore(never, () => /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && !/Chrome|Firefox/.test(navigator.userAgent)), () => false);
   const key = `apuntado-${e.id}-${e.start}`;
   const over = now > e.closes;
   const live = !over && now >= e.opens;
@@ -47,23 +51,27 @@ export default function Clase({ e, now: first, spain, hours }: { e: Evento; now:
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     const saved = read(key);
-    // La ventana sale sola la primera vez; si ya se apuntó, o la clase ha empezado, no.
+    const kept = read(`${key}-cal`) === "1";
+    // La ventana sale sola hasta que se apunta y toca su calendario, y no se puede cerrar antes (Pau, 31-12-2026). Con la clase empezada, no sale.
     const p = setTimeout(() => {
       if (saved) setName(saved);
+      if (saved && kept) { free.current = true; setDone(true); }
       else if (Date.now() < e.opens && !sheet.current?.open && !tell.current?.open) sheet.current?.showModal();
     }, 700);
     return () => { clearInterval(t); clearTimeout(p); };
   }, [e.opens, key]);
 
-  useEffect(() => { if (live || over) sheet.current?.close(); }, [live, over]);
+  useEffect(() => { if (live || over) { free.current = true; sheet.current?.close(); } }, [live, over]);
 
   const joined = (who: string) => { write(key, who); setName(who); };
+  // Al tocar un calendario se cierra sola, un momento después para que el móvil abra la cita
+  const keep = () => { write(`${key}-cal`, "1"); setTimeout(() => { free.current = true; setDone(true); sheet.current?.close(); }, 1200); };
   const local = tz && new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" }).format(e.start);
   const short = tz && new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" }).format(e.start);
   const hour = tz && new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit" }).format(e.start);
   const buttons = [
-    <a key="a" href="/calendario" className={apple ? "ev-go" : "ev-alt"}>{apple ? "Añadir a mi calendario" : "iPhone, Mac u Outlook"}</a>,
-    <a key="g" href="/google" target="_blank" rel="noopener" className={apple ? "ev-alt" : "ev-go"}>{apple ? "Uso Google Calendar" : "Añadir a Google Calendar"}</a>,
+    <a key="a" href="/calendario" target="_blank" rel="noopener" onClick={keep} className={apple ? "ev-go" : "ev-alt"}>{apple ? "Añadir a mi calendario" : "iPhone, Mac u Outlook"}</a>,
+    <a key="g" href="/google" target="_blank" rel="noopener" onClick={keep} className={apple ? "ev-alt" : "ev-go"}>{apple ? "Uso Google Calendar" : "Añadir a Google Calendar"}</a>,
   ];
   const share = `https://wa.me/?text=${encodeURIComponent(`Mira esta clase en directo de Pau Martí: ${e.title}. Apúntatela aquí: https://eventos.paumartifelip.com`)}`;
 
@@ -109,8 +117,8 @@ export default function Clase({ e, now: first, spain, hours }: { e: Evento; now:
         </div>
       )}
 
-      <dialog ref={sheet} className="ev-sheet" aria-labelledby="ev-t" onClick={(x) => { if (x.target === sheet.current) sheet.current?.close(); }}>
-        <Apuntarse name={name} title={e.title} when={tz ? `${cap(local)}, ${hour}` : spain} zone={tz} device={deviceId} joined={joined} close={() => sheet.current?.close()}>
+      <dialog ref={sheet} className="ev-sheet" aria-labelledby="ev-t" onCancel={(x) => { if (!free.current) x.preventDefault(); }} onClose={() => { if (!free.current) sheet.current?.showModal(); }} onClick={(x) => { if (done && x.target === sheet.current) sheet.current?.close(); }}>
+        <Apuntarse name={name} title={e.title} when={tz ? `${cap(local)}, ${hour}` : spain} zone={tz} device={deviceId} joined={joined} close={done ? () => sheet.current?.close() : undefined}>
           {apple ? buttons : [...buttons].reverse()}
         </Apuntarse>
       </dialog>
