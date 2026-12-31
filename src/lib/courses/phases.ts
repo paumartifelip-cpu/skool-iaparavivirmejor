@@ -45,7 +45,7 @@ export const PHASES: Phase[] = [
     key: "especialidades",
     master: { label: "Fase 5", title: "Especialidades", summary: "Elige las que encajen con tu objetivo: no hace falta hacerlas todas." },
     fun: { label: "Paso 5", title: "Elige tu superpoder", summary: "Haz solo lo que más te interese." },
-    shelves: ["Monetización", "Audiovisual", "Ventas", "Diseño", "Automatizaciones"],
+    shelves: ["Monetización", "Audiovisual", "Redes sociales", "Ventas", "Diseño", "Automatizaciones"],
   },
   {
     key: "aparte",
@@ -74,6 +74,7 @@ export const SHELF_EMOJI: Record<string, string> = {
   "IA avanzada": "🧠",
   Monetización: "💰",
   Audiovisual: "🎬",
+  "Redes sociales": "📣",
   Ventas: "🤝",
   Diseño: "🎨",
   Automatizaciones: "⚙️",

@@ -59,6 +59,7 @@ const SHELVES: Record<string, [string, string]> = {
   "IA avanzada": ["🧠", "Un paso más, para sacarle todo el jugo."],
   "Monetización": ["💰", "Ganar dinero con lo que sabes y cuidarlo."],
   Audiovisual: ["🎬", "Vídeos, contenido para redes y tu avatar con IA."],
+  "Redes sociales": ["📣", "Haz crecer tu YouTube y tu Instagram, paso a paso."],
   Ventas: ["🤝", "Vender mejor, sin vergüenza y sin agobiar."],
   "Diseño": ["🎨", "Que todo lo que haces se vea bonito."],
   Automatizaciones: ["⚙️", "Que la máquina trabaje por ti mientras descansas."],
