@@ -28,6 +28,8 @@ export function dinero(centimos: number, moneda: string | null = "usd", redondo 
   const texto = entero ? miles(Math.round(abs / 100)) : `${miles(Math.floor(abs / 100))},${String(abs % 100).padStart(2, "0")}`;
   return `${c < 0 && texto !== "0" ? "-" : ""}${texto}\u00a0${signo}`;
 }
+/** Lo que entra de verdad cada mes: solo quien paga mes a mes y está al día. Los anuales van aparte. */
+export const mesAMes = (l: Alumno[]) => l.filter((a) => a.estado === "paga" && a.cada === "mes");
 export const suma = (l: Alumno[], de: (a: Alumno) => number) => l.reduce((n, a) => n + de(a), 0);
 export const porCiento = (n: number, de: number) => (de > 0 ? Math.round((n / de) * 100) : 0);
 /** Lo que entrará en el próximo cobro, en céntimos de dólar */
@@ -107,16 +109,55 @@ export const ORDENES = [
   { id: "primero", texto: "Entró primero" },
   { id: "ultimo", texto: "Entró último" },
   { id: "cobro", texto: "Próximo cobro" },
+  { id: "ausente", texto: "Hace más que no entra" },
 ];
-export type Filtros = { q: string; plan: string; fuente: string; cada: string; origen: string; mes: string };
+const hace = (d: string | null, hoy: string, n: number) => !!d && diasEntre(d, hoy) <= n;
+const enDias = (a: Alumno, hoy: string, n: number) => conPlan(a) && !!a.renueva && a.renueva >= hoy && diasEntre(hoy, a.renueva) <= n;
+/** Los filtros de elegir una respuesta. El id es también su nombre en la dirección de la página. */
+export const FILTROS: { id: string; nombre: string; opciones: { id: string; texto: string; es: (a: Alumno, hoy: string) => boolean }[] }[] = [
+  { id: "paga", nombre: "Cuánto paga al mes", opciones: [
+    { id: "30", texto: "Menos de 30 $", es: (a) => a.cada === "mes" && conPlan(a) && a.mensual < 3000 },
+    { id: "59", texto: "De 30 a 59 $", es: (a) => a.cada === "mes" && conPlan(a) && a.mensual >= 3000 && a.mensual < 6000 },
+    { id: "60", texto: "60 $ o más", es: (a) => a.cada === "mes" && conPlan(a) && a.mensual >= 6000 },
+  ] },
+  { id: "total", nombre: "Cuánto ha pagado en total", opciones: [
+    { id: "0", texto: "Nada", es: (a) => a.total <= 0 },
+    { id: "99", texto: "Menos de 100 $", es: (a) => a.total > 0 && a.total < 10000 },
+    { id: "299", texto: "De 100 a 299 $", es: (a) => a.total >= 10000 && a.total < 30000 },
+    { id: "300", texto: "300 $ o más", es: (a) => a.total >= 30000 },
+  ] },
+  { id: "cobro", nombre: "Próximo cobro", opciones: [
+    { id: "7", texto: "En los próximos 7 días", es: (a, hoy) => enDias(a, hoy, 7) },
+    { id: "30", texto: "En los próximos 30 días", es: (a, hoy) => enDias(a, hoy, 30) },
+    { id: "luego", texto: "Más adelante", es: (a, hoy) => conPlan(a) && !!a.renueva && diasEntre(hoy, a.renueva) > 30 },
+  ] },
+  { id: "entrada", nombre: "Cuándo entró", opciones: [
+    { id: "7", texto: "En los últimos 7 días", es: (a, hoy) => hace(a.entro, hoy, 7) },
+    { id: "30", texto: "En los últimos 30 días", es: (a, hoy) => hace(a.entro, hoy, 30) },
+    { id: "90", texto: "En los últimos 3 meses", es: (a, hoy) => hace(a.entro, hoy, 90) },
+    { id: "antes", texto: "Hace más de 6 meses", es: (a, hoy) => !!a.entro && diasEntre(a.entro, hoy) > 180 },
+  ] },
+  { id: "visita", nombre: "Última visita a Skool", opciones: [
+    { id: "7", texto: "En los últimos 7 días", es: (a, hoy) => hace(a.visto, hoy, 7) },
+    { id: "30", texto: "En los últimos 30 días", es: (a, hoy) => hace(a.visto, hoy, 30) },
+    { id: "no", texto: "Hace más de 30 días", es: (a, hoy) => !!a.visto && diasEntre(a.visto, hoy) > 30 },
+  ] },
+  { id: "dentro", nombre: "Está en Skool", opciones: [
+    { id: "si", texto: "Sí", es: (a) => a.enSkool },
+    { id: "no", texto: "No", es: (a) => !a.enSkool },
+  ] },
+];
+export type Filtros = { q: string; plan: string; fuente: string; cada: string; origen: string; mes: string; mas: Record<string, string> };
 
-export function filtrar(l: Alumno[], f: Filtros) {
+export function filtrar(l: Alumno[], f: Filtros, hoy: string) {
+  const mas = FILTROS.flatMap((x) => x.opciones.filter((o) => o.id === f.mas[x.id]));
   const palabras = plano(f.q).split(/\s+/).filter(Boolean);
   return l.filter((a) => {
     if (f.plan && a.plan !== f.plan) return false;
     if (f.fuente && (a.fuente ?? "nunca") !== f.fuente) return false;
     if (f.cada && (a.cada ?? "nada") !== f.cada) return false;
     if (f.origen && origenDe(a) !== f.origen) return false;
+    if (!mas.every((o) => o.es(a, hoy))) return false;
     if (f.mes && (a.entro?.slice(0, 7) ?? "sin") !== f.mes) return false;
     if (!palabras.length) return true;
     const t = plano(`${a.nombre} ${a.emails.join(" ")}`);
@@ -139,6 +180,7 @@ export function ordenar(l: Alumno[], orden: string) {
     primero: porFecha((a) => a.entro, 1),
     ultimo: porFecha((a) => a.entro, -1),
     cobro: porFecha((a) => (conPlan(a) ? a.renueva : null), 1),
+    ausente: porFecha((a) => a.visto, 1),
   };
   const f = como[orden] ?? como.mas;
   return [...l].sort((a, b) => f(a, b) || nombreDe(a).localeCompare(nombreDe(b), "es"));

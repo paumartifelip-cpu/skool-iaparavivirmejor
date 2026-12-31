@@ -6,7 +6,7 @@ import type { Alumno, Datos } from "@/lib/alumnos/tipos";
 import Alumnos from "./Alumnos";
 import Ficha from "./Ficha";
 import type { Ir } from "./piezas";
-import { conPlan, cuantos, dinero, GRUPOS, ORDENES, suma } from "./util";
+import { conPlan, cuantos, dinero, FILTROS, GRUPOS, mesAMes, ORDENES, proximoUsd, suma } from "./util";
 import { Bajas, Cobros, Entradas, Ganar, Planes, porRevisar, Revisar } from "./Vistas";
 import "./alumnos.css";
 
@@ -19,7 +19,7 @@ const VISTAS = [
   { id: "bajas", texto: "Bajas" },
   { id: "revisar", texto: "Revisar" },
 ];
-const MIOS = ["vista", "grupo", "orden", "plan", "fuente", "cada", "origen", "mes", "por"];
+const MIOS = ["vista", "grupo", "orden", "plan", "fuente", "cada", "origen", "mes", "por", ...FILTROS.map((f) => f.id)];
 
 /** Una cifra del resumen; si lleva a algún sitio, es un botón. */
 function Cifra({ nombre, valor, nota, tocar }: { nombre: string; valor: string; nota?: ReactNode; tocar?: () => void }) {
@@ -47,6 +47,7 @@ function Interior({ datos, hoy }: { datos: Datos; hoy: string }) {
     cada: de("cada", (v) => ["mes", "año", "nada"].includes(v)),
     origen: de("origen", (v) => v.length < 80),
     mes: de("mes", (v) => v === "sin" || /^\d{4}-(0[1-9]|1[0-2])$/.test(v)),
+    mas: Object.fromEntries(FILTROS.map((f) => [f.id, de(f.id, (v) => f.opciones.some((o) => o.id === v))])),
   };
 
   const ir: Ir = (cambios, nuevo) => {
@@ -72,14 +73,17 @@ function Interior({ datos, hoy }: { datos: Datos; hoy: string }) {
     if (t && b) t.scrollTo({ left: b.offsetLeft - (t.clientWidth - b.clientWidth) / 2 });
   }, [vista]);
 
-  const pagan = l.filter((a) => a.estado === "paga").length;
+  const mensuales = mesAMes(l);
+  const anuales = l.filter((a) => conPlan(a) && a.cada === "año");
+  const fallosMes = l.filter((x) => x.estado === "fallo" && x.cada === "mes").length;
+  const deAnuales = suma(anuales, (a) => proximoUsd(a, datos.cambio));
   const fallos = l.filter((a) => a.estado === "fallo").length;
   const unicos = l.filter((a) => a.estado === "unico");
   const alMes = suma(l, (a) => a.mensual);
   const dan = l.filter((a) => a.mensual > 0).length;
-  const deFallos = suma(l.filter((a) => a.estado === "fallo"), (a) => a.mensual);
+  const deFallos = suma(l.filter((a) => a.estado === "fallo" && a.cada === "mes"), (a) => a.mensual);
   const revisar = porRevisar(l).length;
-  const ver = (g: string) => ir({ vista: "alumnos", grupo: g }, true);
+  const ver = (g: string, mas = {}) => ir({ vista: "alumnos", grupo: g, ...mas }, true);
   const comun = { datos, hoy, ir, abrir: setFicha };
   return (
     <main className="al">
@@ -88,8 +92,10 @@ function Interior({ datos, hoy }: { datos: Datos; hoy: string }) {
       </header>
 
       <ul className="al-stats" aria-label="Resumen">
-        <Cifra nombre="Ingresos al mes" valor={dinero(alMes, "usd", true)} nota={<>Lo que dan los planes cada mes. Los anuales se reparten entre 12.{deFallos > 0 && ` Incluye ${dinero(deFallos, "usd", true)} de cobros fallidos.`}</>} />
-        <Cifra nombre="Pagan un plan" valor={String(pagan)} nota={fallos > 0 ? `y ${fallos} más con el cobro fallido` : "todos al día"} tocar={() => ver("plan")} />
+        <Cifra nombre="Ganas cada mes" valor={dinero(suma(mensuales, (a) => a.mensual), "usd", true)} nota={<>Solo de los que pagan mes a mes. Los anuales no cuentan aquí.{deFallos > 0 && ` Serían ${dinero(deFallos, "usd", true)} más si se arreglan los cobros fallidos.`}</>} />
+        <Cifra nombre="Pagan cada mes" valor={String(mensuales.length)} nota={fallosMes > 0 ? `y ${fallosMes} más con el cobro fallido` : "todos al día"} tocar={() => ver("plan", { cada: "mes" })} />
+        <Cifra nombre="Pagan cada año" valor={String(anuales.length)} nota={`${dinero(deAnuales, "usd", true)} al año entre todos`} tocar={() => ver("plan", { cada: "año" })} />
+        <Cifra nombre="Contando los anuales" valor={dinero(alMes, "usd", true)} nota={`al mes, con cada pago anual repartido entre 12${deFallos > 0 ? " y los cobros fallidos" : ""}`} />
         <Cifra nombre="Cobros fallidos" valor={String(fallos)} nota={fallos ? "conviene escribirles" : "ninguno"} tocar={fallos ? () => ir({ vista: "revisar" }, true) : undefined} />
         <Cifra nombre="Total cobrado" valor={dinero(suma(l, (a) => a.total), "usd", true)} nota="de todos, desde el principio" />
         <Cifra nombre="Media por alumno" valor={dan ? dinero(alMes / dan, "usd", true) : "0\u00a0$"} nota="al mes, de los que tienen plan" />
