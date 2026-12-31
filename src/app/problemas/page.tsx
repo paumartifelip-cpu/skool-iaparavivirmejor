@@ -17,7 +17,7 @@ export default async function ProblemasPage() {
   const id = e?.id ?? last?.evento ?? "";
   const [people, problems, taps, clock] = await Promise.all([
     db.prepare("SELECT a.id, a.name, a.zone, a.at, EXISTS (SELECT 1 FROM evento_problemas p WHERE p.evento = a.evento AND p.device = a.device) AS told, (a.at::timestamp > (now() AT TIME ZONE 'UTC') - interval '1 minute') AS fresh FROM evento_apuntados a WHERE a.evento = ? ORDER BY a.at DESC LIMIT 5000").all(id) as Promise<Apuntado[]>,
-    db.prepare("SELECT id, name, problem, done, at, (at::timestamp > (now() AT TIME ZONE 'UTC') - interval '1 minute') AS fresh FROM evento_problemas WHERE evento = ? ORDER BY done, at DESC LIMIT 2000").all(id) as Promise<Problema[]>,
+    db.prepare("SELECT id, name, problem, done, at, (SELECT a.zone FROM evento_apuntados a WHERE a.evento = evento_problemas.evento AND a.device = evento_problemas.device LIMIT 1) AS zone, (at::timestamp > (now() AT TIME ZONE 'UTC') - interval '1 minute') AS fresh FROM evento_problemas WHERE evento = ? ORDER BY done, at DESC LIMIT 2000").all(id) as Promise<Problema[]>,
     db.prepare("SELECT COALESCE(SUM(value::int), 0) AS n FROM app_meta WHERE key IN (?, ?)").get(`eventos_${id}_calendario`, `eventos_${id}_google`) as Promise<{ n: number }>,
     db.prepare("SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS now").get() as Promise<{ now: string }>,
   ]);
