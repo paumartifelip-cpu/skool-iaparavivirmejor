@@ -3,9 +3,9 @@ import { cached } from "@/lib/core/memo";
 import { db } from "@/lib/core/db";
 
 /**
- * eventos.paumartifelip.com (Pau, 31-12-2026): un solo enlace para cada clase abierta. Antes de la hora sirve para apuntarla en el
- * calendario; a la hora, para entrar. Los datos no van en el código (el repositorio es público): están en app_meta, «eventos»
- * (se cambian con scripts/eventos.mjs). El enlace de la videollamada solo sale por /entrar, y solo a su hora.
+ * eventos.paumartifelip.com (Pau, 31-12-2026): un solo enlace para cada clase abierta. Sirve para apuntarla en el
+ * calendario y para entrar. Los datos no van en el código (el repositorio es público): están en app_meta, «eventos»
+ * (se cambian con scripts/eventos.mjs). El enlace de la videollamada sale por /entrar desde el primer día (Pau, 31-12-2026: «para que la gente lo vea claro»).
  */
 export const EVENTOS_URL = "https://eventos.paumartifelip.com";
 /** La puerta se abre un poco antes y no se cierra de golpe si la clase se alarga. */
@@ -30,11 +30,10 @@ export async function evento(): Promise<Evento | null> {
   return { id: e.id, title: e.title, lead: e.lead, points: e.points ?? [], start, end, opens: start - EARLY, closes: end + LATE, ready: !!e.join, form: e.form, replay: e.replay };
 }
 
-/** El enlace de la videollamada, solo mientras la puerta está abierta. */
+/** El enlace de la videollamada, hasta que la clase termina. */
 export async function puerta(): Promise<string | null> {
   const [e, raw] = [await evento(), await load()];
-  const now = Date.now();
-  return e && raw.join && now >= e.opens && now <= e.closes ? raw.join : null;
+  return e && raw.join && Date.now() <= e.closes ? raw.join : null;
 }
 
 /** Cuenta toques en un botón, sin guardar quién ha sido. */

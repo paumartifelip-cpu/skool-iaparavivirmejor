@@ -75,7 +75,7 @@ export default function Clase({ e, now: first, spain }: { e: Evento; now: number
               <>
                 <p className="ev-now" role="status">{now >= e.start ? "Estamos en directo" : e.ready ? "Ya puedes entrar. Empieza en:" : "Empieza en:"}</p>
                 {now < e.start && <Cuenta ms={e.start - now} />}
-                {e.ready ? <a className="ev-go" href="/entrar">Entrar en la clase</a> : <p className="ev-ok">El botón para entrar sale aquí en un momento. Vuelve a cargar la página.</p>}
+                {e.ready ? <a className="ev-go" href="/entrar">Entrar en la clase por Zoom</a> : <p className="ev-ok">El botón para entrar sale aquí en un momento. Vuelve a cargar la página.</p>}
               </>
             ) : (
               <>
@@ -83,7 +83,8 @@ export default function Clase({ e, now: first, spain }: { e: Evento; now: number
                 <Cuenta ms={e.start - now} />
                 {added && <p className="ev-ok" role="status">✓ Cuando la guardes en tu calendario, ya está. Se entra desde ahí o desde esta página.</p>}
                 <button type="button" className={added ? "ev-alt" : "ev-go"} onClick={() => sheet.current?.showModal()}>{added ? "Volver a añadirla" : "Apuntarla en mi calendario"}</button>
-                <p className="ev-mute">El botón para entrar sale aquí 15 minutos antes.</p>
+                {e.ready && <a className="ev-zoom" href="/entrar" target="_blank" rel="noopener">Entrar en la clase por Zoom</a>}
+                <p className="ev-mute">{e.ready ? `La sala de Zoom se abre ${tz ? `el ${local} a las ${hour}` : "a la hora de la clase"}. Se entra con este botón.` : "El botón para entrar sale aquí 15 minutos antes."}</p>
               </>
             )}
           </>

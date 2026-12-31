@@ -1,6 +1,6 @@
 import { contar, evento, puerta } from "@/lib/eventos/datos";
 
-/** La puerta: a la hora lleva a la videollamada; antes o después, a la página, que dice cuánto falta. */
+/** La puerta: lleva a la videollamada; si aún no está puesta o la clase ha terminado, a la página. */
 export async function GET() {
   const [to, e] = [await puerta(), await evento()];
   if (to && e) await contar(e.id, "entrar");
