@@ -49,6 +49,7 @@
 .ev-sheet p { margin-top: 8px; }
 .ev-sheet .ev-mute a { text-decoration: underline; }
 .ev-sheet label { display: block; margin-top: 12px; font-weight: 700; text-align: left; }
+.ev-sheet .ev-ask { display: block; margin-bottom: 10px; font-size: 30px; font-weight: 800; text-align: center; }
 .ev-sheet textarea, .ev-sheet input { display: block; width: 100%; margin-top: 6px; padding: 13px 16px; border: 2px solid #d5d6df; border-radius: 18px; background: #fff; font-size: 18px; font-weight: 400; line-height: 1.35; resize: none; }
 .ev-sheet textarea:focus, .ev-sheet input:focus { border-color: #14161f; outline: none; }
 .ev-bad { font-weight: 700; color: #b91c1c; }

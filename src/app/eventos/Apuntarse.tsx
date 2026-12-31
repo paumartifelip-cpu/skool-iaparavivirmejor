@@ -48,11 +48,7 @@ export default function Apuntarse({ name, title, when, zone, device, joined, clo
         });
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/iconos/b-calendario@4x.webp" alt="" width={104} height={104} />
-      <h2 id="ev-t">Apúntate a la clase</h2>
-      <p>{when}. Es gratis.</p>
-      <label>Tu nombre<input required maxLength={80} autoComplete="given-name" value={text} onChange={(e) => setText(e.target.value)} /></label>
+      <label><span id="ev-t" className="ev-ask">Tu nombre</span><input required maxLength={80} autoComplete="given-name" value={text} onChange={(e) => setText(e.target.value)} /></label>
       {bad && <p role="alert" className="ev-bad">{bad}</p>}
       <button type="submit" className="ev-go" disabled={busy}>{busy ? "Apuntándote…" : "Apuntarme gratis"}</button>
       <p className="ev-mute">Solo lo ve Pau. <a href="https://escuela.paumartifelip.com/legal/privacidad" target="_blank" rel="noopener">Privacidad</a></p>

@@ -37,7 +37,7 @@ export default function Problema({ close, name: known, device }: { close: () => 
       <p className="ev-mute">Pau puede leerlo en voz alta en la clase, que se graba. No pongas datos privados. <a href="https://escuela.paumartifelip.com/legal/privacidad" target="_blank" rel="noopener">Privacidad</a></p>
       {bad && <p role="alert" className="ev-bad">{bad}</p>}
       <button type="submit" className="ev-go" disabled={busy}>{busy ? "Enviando…" : "Enviar a Pau"}</button>
-      <button type="button" className="ev-no" onClick={close}>Ahora no</button>
+      <button type="button" className="ev-no" onClick={close}>Cerrar</button>
     </form>
   );
 }
