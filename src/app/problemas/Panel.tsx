@@ -5,9 +5,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { borrarApuntado, borrarProblema, marcarProblema } from "@/lib/eventos/acciones";
 import { lugar } from "./lugar";
 
-export type Problema = { id: string; name: string; problem: string; done: number; zone: string | null; at: string; fresh: boolean };
+export type Problema = { id: string; name: string; problem: string; done: number; zone: string | null; at: string; fresh: number };
 
-export type Apuntado = { id: string; name: string; zone: string; at: string; told: number; fresh: boolean };
+export type Apuntado = { id: string; name: string; zone: string; at: string; told: number; fresh: number };
 
 const when = (at: string) => new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(`${at.replace(" ", "T")}Z`));
 const clock = (at: string) => new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date(`${at.replace(" ", "T")}Z`));
@@ -20,7 +20,7 @@ function Uno({ p }: { p: Problema }) {
   const run = (fn: () => Promise<void>) => start(async () => { setBad(false); await fn().catch(() => setBad(true)); });
   return (
     <li className={`rounded-[24px] p-5 [overflow-wrap:anywhere] ${p.done ? "bg-white/60" : "bg-white"}`}>
-      <p className="text-[16px] text-[#5b6070]"><b className="text-[19px] text-[#14161f]">{p.name}</b>{p.fresh && <Nuevo />}{lugar(p.zone) && <> · <b className="text-[#14161f]">📍 {lugar(p.zone)}</b></>} · <span suppressHydrationWarning>{when(p.at)}</span>{p.done ? " · ✓ Resuelto" : ""}</p>
+      <p className="text-[16px] text-[#5b6070]"><b className="text-[19px] text-[#14161f]">{p.name}</b>{p.fresh ? <Nuevo /> : null}{lugar(p.zone) && <> · <b className="text-[#14161f]">📍 {lugar(p.zone)}</b></>} · <span suppressHydrationWarning>{when(p.at)}</span>{p.done ? " · ✓ Resuelto" : ""}</p>
       <p className="mt-2 whitespace-pre-line text-[20px] leading-snug">{p.problem}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => run(() => marcarProblema(p.id, !p.done))} className={`min-h-12 rounded-full px-5 text-[17px] font-bold disabled:opacity-60 ${p.done ? "bg-black/[.06]" : "bg-[#14161f] text-white"}`}>{p.done ? "Volver a ponerlo" : "Marcar resuelto"}</button>
@@ -35,7 +35,7 @@ function Persona({ a }: { a: Apuntado }) {
   const [busy, start] = useTransition();
   return (
     <li className="flex items-center gap-3 px-5 py-3 [overflow-wrap:anywhere]">
-      <p className="min-w-0 flex-1"><b className="block text-[19px] leading-snug">{a.name}{a.fresh && <Nuevo />}</b><span className="text-[16px] text-[#5b6070]">{lugar(a.zone) || "Sin lugar"} · <span suppressHydrationWarning>{when(a.at)}</span>{a.told ? " · ✓ Ha contado su problema" : ""}</span></p>
+      <p className="min-w-0 flex-1"><b className="block text-[19px] leading-snug">{a.name}{a.fresh ? <Nuevo /> : null}</b><span className="text-[16px] text-[#5b6070]">{lugar(a.zone) || "Sin lugar"} · <span suppressHydrationWarning>{when(a.at)}</span>{a.told ? " · ✓ Ha contado su problema" : ""}</span></p>
       <button type="button" disabled={busy} onClick={() => confirm(`¿Quitar a ${a.name} de la lista?`) && start(() => borrarApuntado(a.id).catch(() => alert("No se ha quitado. Prueba otra vez.")))} className="min-h-12 flex-none rounded-full px-3 text-[16px] font-semibold text-[#5b6070] disabled:opacity-60">Quitar</button>
     </li>
   );
