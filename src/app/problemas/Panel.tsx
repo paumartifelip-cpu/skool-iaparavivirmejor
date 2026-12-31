@@ -1,16 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { borrarApuntado, borrarProblema, marcarProblema } from "@/lib/eventos/acciones";
 
-export type Problema = { id: string; name: string; problem: string; done: number; at: string };
+export type Problema = { id: string; name: string; problem: string; done: number; at: string; fresh: boolean };
 
-export type Apuntado = { id: string; name: string; zone: string; at: string; told: number };
+export type Apuntado = { id: string; name: string; zone: string; at: string; told: number; fresh: boolean };
 
 /** «America/Mexico_City» → «Mexico City» */
 const place = (zone: string) => (zone.split("/").pop() ?? "").replace(/_/g, " ");
 const when = (at: string) => new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(`${at.replace(" ", "T")}Z`));
+const clock = (at: string) => new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date(`${at.replace(" ", "T")}Z`));
+/** Llegado hace menos de un minuto. */
+const Nuevo = () => <span className="ml-2 inline-block rounded-full bg-[#f7d150] px-2.5 py-0.5 align-middle text-[16px] font-bold text-[#14161f]">Nuevo</span>;
 
 function Uno({ p }: { p: Problema }) {
   const [busy, start] = useTransition();
@@ -18,7 +21,7 @@ function Uno({ p }: { p: Problema }) {
   const run = (fn: () => Promise<void>) => start(async () => { setBad(false); await fn().catch(() => setBad(true)); });
   return (
     <li className={`rounded-[24px] p-5 [overflow-wrap:anywhere] ${p.done ? "bg-white/60" : "bg-white"}`}>
-      <p className="text-[16px] text-[#5b6070]"><b className="text-[19px] text-[#14161f]">{p.name}</b> · <span suppressHydrationWarning>{when(p.at)}</span>{p.done ? " · ✓ Resuelto" : ""}</p>
+      <p className="text-[16px] text-[#5b6070]"><b className="text-[19px] text-[#14161f]">{p.name}</b>{p.fresh && <Nuevo />} · <span suppressHydrationWarning>{when(p.at)}</span>{p.done ? " · ✓ Resuelto" : ""}</p>
       <p className="mt-2 whitespace-pre-line text-[20px] leading-snug">{p.problem}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => run(() => marcarProblema(p.id, !p.done))} className={`min-h-12 rounded-full px-5 text-[17px] font-bold disabled:opacity-60 ${p.done ? "bg-black/[.06]" : "bg-[#14161f] text-white"}`}>{p.done ? "Volver a ponerlo" : "Marcar resuelto"}</button>
@@ -33,19 +36,25 @@ function Persona({ a }: { a: Apuntado }) {
   const [busy, start] = useTransition();
   return (
     <li className="flex items-center gap-3 px-5 py-3 [overflow-wrap:anywhere]">
-      <p className="min-w-0 flex-1"><b className="block text-[19px] leading-snug">{a.name}</b><span className="text-[16px] text-[#5b6070]">{place(a.zone) || "Sin lugar"} · <span suppressHydrationWarning>{when(a.at)}</span>{a.told ? " · ✓ Ha contado su problema" : ""}</span></p>
+      <p className="min-w-0 flex-1"><b className="block text-[19px] leading-snug">{a.name}{a.fresh && <Nuevo />}</b><span className="text-[16px] text-[#5b6070]">{place(a.zone) || "Sin lugar"} · <span suppressHydrationWarning>{when(a.at)}</span>{a.told ? " · ✓ Ha contado su problema" : ""}</span></p>
       <button type="button" disabled={busy} onClick={() => confirm(`¿Quitar a ${a.name} de la lista?`) && start(() => borrarApuntado(a.id).catch(() => alert("No se ha quitado. Prueba otra vez.")))} className="min-h-12 flex-none rounded-full px-3 text-[16px] font-semibold text-[#5b6070] disabled:opacity-60">Quitar</button>
     </li>
   );
 }
 
-export default function Panel({ people, problems, taps }: { people: Apuntado[]; problems: Problema[]; taps: number }) {
+export default function Panel({ people, problems, taps, now }: { people: Apuntado[]; problems: Problema[]; taps: number; now: string }) {
   const router = useRouter();
   const [tab, setTab] = useState<"gente" | "problemas">("gente");
   const [copied, setCopied] = useState(false);
+  // Cada 3 s, sin pedir otra vez hasta que llega la anterior; al volver a la pestaña, en el momento
+  const [loading, start] = useTransition();
+  const busy = useRef(false);
+  useEffect(() => { busy.current = loading; }, [loading]);
   useEffect(() => {
-    const t = setInterval(() => document.visibilityState === "visible" && router.refresh(), 15_000);
-    return () => clearInterval(t);
+    const ask = () => { if (document.visibilityState === "visible" && navigator.onLine && !busy.current) start(() => router.refresh()); };
+    const t = setInterval(ask, 3000);
+    document.addEventListener("visibilitychange", ask);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", ask); };
   }, [router]);
   const todo = problems.filter((p) => !p.done);
   const copy = async () => {
@@ -56,6 +65,10 @@ export default function Panel({ people, problems, taps }: { people: Apuntado[]; 
   const tabs = [["gente", people.length, people.length === 1 ? "apuntado" : "apuntados"], ["problemas", problems.length, problems.length === 1 ? "problema" : "problemas"]] as const;
   return (
     <>
+      <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[16px] font-semibold">
+        <i aria-hidden className="size-3 animate-pulse rounded-full bg-[#1fb578]" />
+        <span>En directo · actualizado a las <span className="tabular-nums" suppressHydrationWarning>{clock(now)}</span></span>
+      </p>
       <div className="mt-6 grid grid-cols-2 gap-3">
         {tabs.map(([k, n, label]) => (
           <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={`rounded-[24px] p-5 text-left ${tab === k ? "bg-[#14161f] text-white" : "bg-white"}`}>
