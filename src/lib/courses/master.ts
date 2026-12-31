@@ -78,15 +78,15 @@ const PLAN: ModuleDef[] = [
     subjects: [ob("ad1e89cc3bfeba3b"), ob("cbe0a5b903f3435a"), ob("ccff90975fc24296"), ob("35d7916947c64110"), ob("7a9c3a330d8f4683"), { ...ob("c016194dc0eb4ae0"), full: true }],
   },
   { title: "Claude", summary: "La IA que mejor escribe y piensa contigo.", subjects: [ob("e1b6ae5154f50464"), ob("12d4dbce2b844e5b")] },
-  { title: "IA avanzada", summary: "Para ir un paso más allá con la IA.", subjects: [op("ff7acd1dd8934c0f"), op("4a9a7925f96e4dc3")] },
+  { title: "IA avanzada", summary: "Para ir un paso más allá con la IA.", subjects: [op("ff7acd1dd8934c0f"), op("4a9a7925f96e4dc3"), op("79fbeba75b01af05")] },
   {
     title: "Monetización",
     summary: "Ganar dinero con lo que sabes y con la IA, y cuidar tu foco.",
     subjects: [{ ...op("efe6a875a3de3fb0"), full: true }, { ...op("95d633703ec3d175"), full: true }, op("0ebac5164a964ba3"), op("7075847a1d5240c0"), op("1dc5ff91aa9447d2"), op("d7a796065b5e4ee7")],
   },
   { title: "Audiovisual", summary: "Imagen, vídeo y contenido para redes con IA.", subjects: [op("89d12381368c404e"), { ...op("84d278de95b4003f"), full: true }, { ...op("4d89c00ab000b7e1"), full: true }, { ...op("4090d6ed4f1be23f"), full: true }, { ...op("35f0aec192ad1276"), full: true }, op("f7fef6471cd94bdb"), op("8711416bb25d4d80")] },
-  { title: "Redes sociales", summary: "Hacer crecer un canal de YouTube y una cuenta de Instagram, paso a paso.", subjects: [op("59c9ca7d05963c45"), op("595d121486557c62")] },
-  { title: "Ventas", summary: "Vender con IA y convertir desconocidos en clientes.", subjects: [{ ...op("9a18dcd21daddb08"), full: true }, op("fc51934250d14fb0"), op("d49c7cd7b8e14d9b"), op("b24f792ef3914652")] },
+  { title: "Redes sociales", summary: "Hacer crecer un canal de YouTube y una cuenta de Instagram, paso a paso.", subjects: [op("59c9ca7d05963c45"), op("595d121486557c62"), op("b873e4ce8b0056f3"), op("2c1de73549e6b81e")] },
+  { title: "Ventas", summary: "Vender con IA y convertir desconocidos en clientes.", subjects: [{ ...op("9a18dcd21daddb08"), full: true }, op("fc51934250d14fb0"), op("d49c7cd7b8e14d9b"), op("b24f792ef3914652"), op("5cf47ee6fd5fec54")] },
   { title: "Diseño", summary: "Diseño web e interfaces con aspecto profesional.", subjects: [op("f6ac1ce289ab4cbc"), op("10e1505f793b4183")] },
   { title: "Automatizaciones", summary: "Que la máquina trabaje por ti.", subjects: [op("80e9e0a25fdf4d18"), op("c20590ba75024649"), op("1ec5747735f5454e")] },
 ];
