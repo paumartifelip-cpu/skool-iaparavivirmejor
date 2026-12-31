@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 37;
+export const SCHEMA_VERSION = 38;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -793,6 +793,17 @@ CREATE TABLE IF NOT EXISTS evento_problemas (
   problem TEXT NOT NULL,
   done BIGINT NOT NULL DEFAULT 0,
   at TEXT NOT NULL DEFAULT datetime('now')
+);
+ALTER TABLE evento_problemas ADD COLUMN IF NOT EXISTS device TEXT;
+-- Quién se ha apuntado a cada clase. device: un número al azar de su navegador, para no contar dos veces a la misma persona
+CREATE TABLE IF NOT EXISTS evento_apuntados (
+  id TEXT PRIMARY KEY,
+  evento TEXT NOT NULL,
+  device TEXT NOT NULL,
+  name TEXT NOT NULL,
+  zone TEXT NOT NULL DEFAULT '',
+  at TEXT NOT NULL DEFAULT datetime('now'),
+  UNIQUE (evento, device)
 );
 -- Los personajes del juego (5.3): la lista manda en vm-rules.ts (GAME_CHARACTERS). Cada uno con su forma y su habilidad.
 ${gameCharsSql()}

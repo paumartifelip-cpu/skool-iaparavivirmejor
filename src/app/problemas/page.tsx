@@ -2,20 +2,29 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/auth";
 import { db } from "@/lib/core/db";
-import Lista, { type Problema } from "./Lista";
+import { evento } from "@/lib/eventos/datos";
+import Panel, { type Apuntado, type Problema } from "./Panel";
 
-export const metadata: Metadata = { title: "Los problemas de la gente", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Mi clase", robots: { index: false, follow: false } };
 
-/** Solo Pau: lo que la gente ha escrito en eventos.paumartifelip.com, para resolverlo en la clase. eventos…/problemas trae aquí, donde ya tiene la sesión abierta. */
+/** Solo Pau: quién se ha apuntado en eventos.paumartifelip.com y qué problemas cuentan. eventos…/problemas trae aquí, donde ya tiene la sesión abierta. */
 export default async function ProblemasPage() {
   const user = await requireUser();
   if (user.role !== "admin") notFound();
-  const list = (await db.prepare("SELECT id, evento, name, problem, done, at FROM evento_problemas ORDER BY done, at DESC LIMIT 1000").all()) as Problema[];
+  const e = await evento();
+  // Sin clase abierta, se enseña la última que tuvo gente
+  const last = e ? null : ((await db.prepare("SELECT evento FROM evento_apuntados ORDER BY at DESC LIMIT 1").get()) as { evento: string } | undefined);
+  const id = e?.id ?? last?.evento ?? "";
+  const [people, problems, taps] = await Promise.all([
+    db.prepare("SELECT a.id, a.name, a.zone, a.at, EXISTS (SELECT 1 FROM evento_problemas p WHERE p.evento = a.evento AND p.device = a.device) AS told FROM evento_apuntados a WHERE a.evento = ? ORDER BY a.at DESC LIMIT 5000").all(id) as Promise<Apuntado[]>,
+    db.prepare("SELECT id, name, problem, done, at FROM evento_problemas WHERE evento = ? ORDER BY done, at DESC LIMIT 2000").all(id) as Promise<Problema[]>,
+    db.prepare("SELECT COALESCE(SUM(value::int), 0) AS n FROM app_meta WHERE key IN (?, ?)").get(`eventos_${id}_calendario`, `eventos_${id}_google`) as Promise<{ n: number }>,
+  ]);
   return (
     <main className="mx-auto min-h-dvh max-w-[820px] px-4 pb-16 pt-8 text-[#14161f]">
-      <h1 className="text-[34px] font-extrabold leading-[1.1] sm:text-[44px]">Los problemas de la gente</h1>
-      <p className="mt-2 text-[18px] text-[#5b6070]">Los nuevos salen solos, sin recargar.</p>
-      <Lista list={list} />
+      <h1 className="text-[34px] font-extrabold leading-[1.1] sm:text-[44px]">Mi clase</h1>
+      <p className="mt-2 text-[18px] text-[#5b6070]">{e?.title ?? "La última clase"}. Los nuevos salen solos, sin recargar.</p>
+      <Panel people={people} problems={problems} taps={taps.n} />
     </main>
   );
 }
