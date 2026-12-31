@@ -133,6 +133,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
               <li>Lo que haces dentro: lecciones hechas, publicaciones, comentarios, Paúntos, logros, monedas y partidas del juego.</li>
               <li>Datos técnicos para la seguridad: la dirección IP al entrar o crear la cuenta, para frenar abusos.</li>
               <li>Si abres los regalos del árbol (arboldenavidad.paumartifelip.com): tu nombre, tu email, si nos dices que ya estás en Skool y lo que te ha tocado.</li>
+              <li>Si cuentas un problema para una clase en directo (eventos.paumartifelip.com): tu nombre y lo que escribas. Puede leerse en la clase, que se graba.</li>
             </ul>
             <H>Para qué y con qué base legal</H>
             <ul className="mt-3 list-disc space-y-1 pl-5">

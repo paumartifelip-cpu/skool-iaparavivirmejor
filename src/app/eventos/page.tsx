@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const e = await evento();
   const title = e?.title ?? "Clases en directo con Pau Martí";
   const description = e ? `${spainDay(e.start)}, ${spainTime(e.start)} (hora de España). Toca para apuntarla en tu calendario.` : "Muy pronto, la próxima clase.";
-  const images = e ? [{ url: `/imagen?v=${e.id}-${e.start}`, width: 1200, height: 630, alt: title }] : [];
+  const images = e ? [{ url: e.image ?? `/imagen?v=${e.id}-${e.start}`, width: 1200, height: 630, alt: title }] : [];
   return { metadataBase: new URL(EVENTOS_URL), title, description, robots: { index: false, follow: false }, openGraph: { title, description, locale: "es_ES", type: "website", images }, twitter: { card: "summary_large_image", title, description, images } };
 }
 

@@ -12,8 +12,8 @@ export const EVENTOS_URL = "https://eventos.paumartifelip.com";
 const EARLY = 15 * 60e3;
 const LATE = 60 * 60e3;
 
-type Guardado = { open: boolean; id: string; title: string; lead: string; points?: string[]; start: string; minutes: number; join?: string; form?: string; replay?: string };
-export type Evento = { id: string; title: string; lead: string; points: string[]; start: number; end: number; opens: number; closes: number; ready: boolean; form?: string; replay?: string };
+type Guardado = { open: boolean; id: string; title: string; lead: string; points?: string[]; start: string; minutes: number; join?: string; image?: string; replay?: string };
+export type Evento = { id: string; title: string; lead: string; points: string[]; start: number; end: number; opens: number; closes: number; ready: boolean; image?: string; replay?: string };
 
 const load = () =>
   cached<Guardado>("eventos", 20_000, async () => {
@@ -27,7 +27,7 @@ export async function evento(): Promise<Evento | null> {
   if (!e?.open) return null;
   const start = Date.parse(e.start);
   const end = start + e.minutes * 60e3;
-  return { id: e.id, title: e.title, lead: e.lead, points: e.points ?? [], start, end, opens: start - EARLY, closes: end + LATE, ready: !!e.join, form: e.form, replay: e.replay };
+  return { id: e.id, title: e.title, lead: e.lead, points: e.points ?? [], start, end, opens: start - EARLY, closes: end + LATE, ready: !!e.join, image: e.image, replay: e.replay };
 }
 
 /** El enlace de la videollamada, hasta que la clase termina. */

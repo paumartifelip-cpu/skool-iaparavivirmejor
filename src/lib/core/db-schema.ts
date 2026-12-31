@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 36;
+export const SCHEMA_VERSION = 37;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -785,6 +785,15 @@ ALTER TABLE ruleta_giros ADD COLUMN IF NOT EXISTS validado TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS ruleta_giros_codigo ON ruleta_giros (codigo);
 CREATE INDEX IF NOT EXISTS ruleta_giros_email ON ruleta_giros (email);
 CREATE INDEX IF NOT EXISTS ruleta_giros_device ON ruleta_giros (device);
+-- Lo que la gente cuenta en eventos.paumartifelip.com antes de una clase (src/lib/eventos). done: 1 = ya resuelto
+CREATE TABLE IF NOT EXISTS evento_problemas (
+  id TEXT PRIMARY KEY,
+  evento TEXT NOT NULL,
+  name TEXT NOT NULL,
+  problem TEXT NOT NULL,
+  done BIGINT NOT NULL DEFAULT 0,
+  at TEXT NOT NULL DEFAULT datetime('now')
+);
 -- Los personajes del juego (5.3): la lista manda en vm-rules.ts (GAME_CHARACTERS). Cada uno con su forma y su habilidad.
 ${gameCharsSql()}
 `;

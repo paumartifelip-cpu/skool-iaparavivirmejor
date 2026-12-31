@@ -129,6 +129,8 @@ const nextConfig: NextConfig = {
         destination: "https://eventos.paumartifelip.com/:path*",
         permanent: true,
       },
+      // Lo que escribe la gente lo lee Pau en la escuela, donde ya tiene la sesión abierta
+      { source: "/problemas", has: [{ type: "host", value: "eventos.paumartifelip.com" }], destination: "https://escuela.paumartifelip.com/problemas", permanent: false },
       { source: "/eventos/:path*", has: [{ type: "host", value: "escuela.paumartifelip.com" }], destination: "https://eventos.paumartifelip.com/:path*", permanent: false },
       // Al poner la contraseña, la escuela manda a «Inicio»: en este subdominio es la lista de alumnos
       { source: "/inicio", has: [{ type: "host", value: "alumnos.paumartifelip.com" }], destination: "/", permanent: false },
