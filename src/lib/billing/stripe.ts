@@ -161,10 +161,10 @@ export async function findCoupon(code: string): Promise<Coupon | null> {
   return { id: promo.id, code: promo.code, amounts, months: monthsOf(c) };
 }
 
-export type CouponRow = Coupon & { name: string; uses: number; max: number | null; until: number | null; on: boolean };
-/** Todos los cupones de la escuela, los nuevos primero (/members/cupones). Los de otras cosas que se venden en la misma cuenta no salen. */
+export type CouponRow = Coupon & { name: string; uses: number; max: number | null; until: number | null };
+/** Los cupones de la escuela que funcionan ahora, del más caro al más barato (/members/cupones). Los de otras cosas que se venden en la misma cuenta no salen. */
 export async function listCoupons(): Promise<{ rows: CouponRow[]; prices: PlanPrice[] }> {
-  const [list, prices] = await Promise.all([stripe<{ data: StripePromo[] }>("GET", "/v1/promotion_codes", { limit: 100 }), planPrices()]);
+  const [list, prices] = await Promise.all([stripe<{ data: StripePromo[] }>("GET", "/v1/promotion_codes", { active: true, limit: 100 }), planPrices()]);
   const promos = list.data.filter((p) => !p.customer);
   const ids = [...new Set(promos.map(couponId).filter((x): x is string => !!x))];
   // Uno borrado en Stripe da error: ese se salta y los demás salen
@@ -173,9 +173,12 @@ export async function listCoupons(): Promise<{ rows: CouponRow[]; prices: PlanPr
   for (const p of promos) {
     const c = coupons.get(couponId(p) ?? "");
     const amounts = c ? couponAmounts(c, p, prices) : {};
-    if (!c || !Object.keys(amounts).length) continue;
-    rows.push({ id: p.id, code: p.code, amounts, months: monthsOf(c), name: c.name || p.code, uses: p.times_redeemed ?? 0, max: p.max_redemptions ?? null, until: p.expires_at ?? null, on: p.active && c.valid });
+    if (!c?.valid || !Object.keys(amounts).length) continue;
+    rows.push({ id: p.id, code: p.code, amounts, months: monthsOf(c), name: c.name || p.code, uses: p.times_redeemed ?? 0, max: p.max_redemptions ?? null, until: p.expires_at ?? null });
   }
+  // Por lo que se paga al mes (el anual, repartido en 12)
+  const perMonth = (c: CouponRow) => c.amounts.mensual ?? (c.amounts.anual ?? 0) / 12;
+  rows.sort((a, b) => perMonth(b) - perMonth(a));
   return { rows, prices };
 }
 

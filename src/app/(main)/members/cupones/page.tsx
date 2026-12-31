@@ -8,63 +8,64 @@ import Copiar from "./Copiar";
 export const metadata = { title: "Cupones" };
 
 const day = (sec: number) => new Date(sec * 1000).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
-const lasts = (c: CouponRow) => (c.months === null ? "Para siempre" : c.months === 0 ? "Solo en el primer pago" : `Durante ${c.months} ${c.months === 1 ? "mes" : "meses"}`);
-const used = (c: CouponRow) => `${c.uses === 0 ? "Sin usar" : c.uses === 1 ? "Usado 1 vez" : `Usado ${c.uses} veces`}${c.max ? ` de ${c.max}` : ""}`;
+const lasts = (c: CouponRow) => (c.months === null ? "De por vida" : c.months === 0 ? "Solo el primer pago" : `Durante ${c.months} ${c.months === 1 ? "mes" : "meses"}`);
+const used = (c: CouponRow) => (c.max ? `Usado ${c.uses} de ${c.max}` : c.uses === 0 ? "Sin usar" : c.uses === 1 ? "Usado 1 vez" : `Usado ${c.uses} veces`);
 
-function Card({ c, prices }: { c: CouponRow; prices: PlanPrice[] }) {
+/** Un color por ficha. Pau es daltónico: cambian también en claro y oscuro, y cada una lleva su dibujo y su nombre. */
+const COLORS = ["bg-[#1d3f8f] text-white", "bg-[#ffd23f] text-[#14161f]", "bg-[#14161f] text-white", "bg-[#a9d3ff] text-[#14161f]", "bg-[#ff8a3d] text-[#14161f]", "bg-[#d9ccff] text-[#14161f]"];
+const icon = (c: CouponRow) => (/3x2/i.test(c.name) ? "👥" : Object.values(c.amounts).every((n) => n === 0) ? "🎁" : /año/i.test(c.name) ? "📅" : "🎟️");
+
+/** Todas las fichas iguales: nombre, código, lo que se paga al mes y al año, y cuánto dura. */
+function Card({ c, prices, color }: { c: CouponRow; prices: PlanPrice[]; color: string }) {
   return (
-    <li className="rounded-[24px] bg-white p-5">
-      <p className="text-[18px] font-bold leading-snug">{c.name}</p>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <b className="text-[24px] tracking-[.03em] [overflow-wrap:anywhere]">{c.code}</b>
-        {c.on && <Copiar code={c.code} />}
+    <li className="overflow-hidden rounded-[24px] bg-white">
+      <h2 className={`flex min-h-[68px] items-center gap-3 px-5 py-3 text-[21px] font-extrabold leading-tight ${color}`}>
+        <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-[22px]">{icon(c)}</span>
+        {c.name}
+      </h2>
+      <div className="p-5 pt-4">
+      <div className="flex items-center justify-between gap-3 rounded-[18px] bg-[#f2f2f6] py-2 pl-4 pr-2">
+        <b className="min-w-0 text-[19px] tracking-[.03em] [overflow-wrap:anywhere]">{c.code}</b>
+        <Copiar code={c.code} />
       </div>
-      <ul className="mt-3 space-y-1 text-[17px]">
+      <dl className="mt-4 grid grid-cols-2 gap-3">
         {prices.map((p) => {
           const n = c.amounts[p.plan];
-          return n === undefined ? null : (
-            <li key={p.plan}>
-              <span className="text-mute">{p.plan === "mensual" ? "Plan mensual:" : "Plan anual:"}</span> <s className="text-mute">{money(p.amount, p.currency)}</s>{" "}
-              <b>{n === 0 ? "gratis" : `${money(n, p.currency)} al ${p.plan === "mensual" ? "mes" : "año"}`}</b>
-            </li>
+          return (
+            <div key={p.plan}>
+              <dt className="text-[16px] text-mute">{p.plan === "mensual" ? "Al mes" : "Al año"}</dt>
+              <dd className={n === undefined ? "text-[18px] leading-[34px] text-mute" : "text-[26px] font-extrabold leading-[34px] tracking-[-0.02em]"}>{n === undefined ? "No vale" : n === 0 ? "Gratis" : money(n, p.currency)}</dd>
+            </div>
           );
         })}
-      </ul>
-      <p className="mt-2 text-[16px] leading-snug text-mute">
+      </dl>
+      <p className="mt-3 border-t border-black/[.07] pt-3 text-[16px] text-mute">
         {lasts(c)} · {used(c)}
         {c.until ? ` · Caduca el ${day(c.until)}` : ""}
       </p>
+      </div>
     </li>
   );
 }
 
-/** Solo Pau: todos los cupones de la escuela, leídos de Stripe en el momento, con lo que paga la gente con cada uno. */
+/** Solo Pau: los cupones de la escuela que funcionan, leídos de Stripe en el momento, con lo que paga la gente con cada uno. */
 export default async function CuponesPage() {
   const user = await requireUser();
   if (user.role !== "admin") notFound();
   const data = stripeReady() ? await listCoupons().catch((e: Error) => (console.error("[stripe] cupones", e.message), null)) : null;
-  const on = data?.rows.filter((c) => c.on) ?? [];
-  const off = data?.rows.filter((c) => !c.on) ?? [];
   return (
-    <div className="mx-auto max-w-[760px]">
+    <div className="mx-auto max-w-[980px]">
       <Link href="/members" className="inline-flex min-h-12 items-center gap-1 text-[16px] font-semibold text-mute hover:text-ink">
         ‹ Miembros
       </Link>
       <h1 className="mb-1 mt-1 text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-[#14161f] sm:text-[36px]">Cupones</h1>
-      <p className="mb-5 text-[17px] leading-snug text-mute">La gente los pone en «Apúntate», donde dice «¿Tienes un cupón?». Esta página solo la ves tú.</p>
+      <p className="mb-5 text-[17px] leading-snug text-mute">Los que funcionan ahora, del más caro al más barato. Solo los ves tú.</p>
       {!data ? (
         <p role="alert" className="rounded-[24px] bg-white p-5 text-[17px]">Ahora no se pueden leer los cupones de Stripe. Recarga la página en un momento.</p>
+      ) : !data.rows.length ? (
+        <p className="rounded-[24px] bg-white p-5 text-[17px]">Ahora no hay ningún cupón que funcione.</p>
       ) : (
-        <>
-          <h2 className="mb-3 text-[22px] font-extrabold">✓ Funcionan ahora ({on.length})</h2>
-          {on.length ? <ul className="grid gap-3">{on.map((c) => <Card key={c.id} c={c} prices={data.prices} />)}</ul> : <p className="rounded-[24px] bg-white p-5 text-[17px]">No hay ninguno.</p>}
-          {!!off.length && (
-            <details className="mt-6">
-              <summary className="min-h-12 cursor-pointer py-3 text-[18px] font-bold">Ya no funcionan ({off.length})</summary>
-              <ul className="mt-2 grid gap-3">{off.map((c) => <Card key={c.id} c={c} prices={data.prices} />)}</ul>
-            </details>
-          )}
-        </>
+        <ul className="grid gap-3 lg:grid-cols-2">{data.rows.map((c, i) => <Card key={c.id} color={COLORS[i % COLORS.length]} c={c} prices={data.prices} />)}</ul>
       )}
     </div>
   );
