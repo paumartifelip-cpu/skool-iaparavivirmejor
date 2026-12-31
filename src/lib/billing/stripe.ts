@@ -100,6 +100,9 @@ export const planOfPrice = async (priceId: string | undefined | null): Promise<P
 // ---------- Cupones ----------
 type StripeCoupon = {
   id: string;
+  name?: string | null;
+  /** plan: «mensual» o «anual» si el cupón es solo para uno (los dos son el mismo producto y Stripe no los distingue) */
+  metadata?: { plan?: string } | null;
   valid: boolean;
   amount_off: number | null;
   percent_off: number | null;
@@ -113,6 +116,10 @@ type StripePromo = {
   code: string;
   active: boolean;
   customer: string | null;
+  created?: number;
+  expires_at?: number | null;
+  max_redemptions?: number | null;
+  times_redeemed?: number;
   // Según la versión de Stripe, el cupón viene en un sitio o en otro
   coupon?: string | { id: string };
   promotion?: { coupon: string | { id: string } | null };
@@ -121,25 +128,55 @@ type StripePromo = {
 /** Cuánto se paga con el cupón en cada plan (solo los planes en los que vale) y durante cuántos meses (null: para siempre; 0: solo el primer pago). */
 export type Coupon = { id: string; code: string; amounts: Partial<Record<Plan, number>>; months: number | null };
 
-/** Busca un cupón por el código que escribe la persona. null: no existe, ha caducado o no es para la escuela (en la misma cuenta se venden otras cosas). */
-export async function findCoupon(code: string): Promise<Coupon | null> {
-  const promo = (await stripe<{ data: StripePromo[] }>("GET", "/v1/promotion_codes", { code, active: true, limit: 1 })).data[0];
-  if (!promo?.active || promo.customer) return null;
+const couponId = (promo: StripePromo) => {
   const ref = promo.promotion?.coupon ?? promo.coupon;
-  const id = typeof ref === "string" ? ref : ref?.id;
-  if (!id) return null;
-  const [c, prices] = await Promise.all([stripe<StripeCoupon>("GET", `/v1/coupons/${encodeURIComponent(id)}`, { expand: ["applies_to"] }), planPrices()]);
-  if (!c.valid) return null;
+  return typeof ref === "string" ? ref : ref?.id;
+};
+const readCoupon = (id: string) => stripe<StripeCoupon>("GET", `/v1/coupons/${encodeURIComponent(id)}`, { expand: ["applies_to"] });
+const monthsOf = (c: StripeCoupon) => (c.duration === "forever" ? null : c.duration === "once" ? 0 : (c.duration_in_months ?? 0));
+/** Lo que se paga en cada plan con ese cupón. Vacío: no vale para la escuela. */
+function couponAmounts(c: StripeCoupon, promo: StripePromo, prices: PlanPrice[]): Coupon["amounts"] {
   const amounts: Coupon["amounts"] = {};
   for (const p of prices) {
     if (c.applies_to && !c.applies_to.products.includes(p.product)) continue;
+    if (c.metadata?.plan && c.metadata.plan !== p.plan) continue;
     if ((promo.restrictions?.minimum_amount ?? 0) > p.amount) continue;
     if (c.percent_off) amounts[p.plan] = p.amount - Math.round((p.amount * c.percent_off) / 100);
     // Un descuento fijo que se come el precio entero es de otro plan: no puede dejar gratis el mensual
     else if (c.amount_off && c.currency === p.currency && c.amount_off < p.amount) amounts[p.plan] = p.amount - c.amount_off;
   }
+  return amounts;
+}
+
+/** Busca un cupón por el código que escribe la persona. null: no existe, ha caducado o no es para la escuela (en la misma cuenta se venden otras cosas). */
+export async function findCoupon(code: string): Promise<Coupon | null> {
+  const promo = (await stripe<{ data: StripePromo[] }>("GET", "/v1/promotion_codes", { code, active: true, limit: 1 })).data[0];
+  if (!promo?.active || promo.customer) return null;
+  const id = couponId(promo);
+  if (!id) return null;
+  const [c, prices] = await Promise.all([readCoupon(id), planPrices()]);
+  if (!c.valid) return null;
+  const amounts = couponAmounts(c, promo, prices);
   if (!Object.keys(amounts).length) return null;
-  return { id: promo.id, code: promo.code, amounts, months: c.duration === "forever" ? null : c.duration === "once" ? 0 : (c.duration_in_months ?? 0) };
+  return { id: promo.id, code: promo.code, amounts, months: monthsOf(c) };
+}
+
+export type CouponRow = Coupon & { name: string; uses: number; max: number | null; until: number | null; on: boolean };
+/** Todos los cupones de la escuela, los nuevos primero (/members/cupones). Los de otras cosas que se venden en la misma cuenta no salen. */
+export async function listCoupons(): Promise<{ rows: CouponRow[]; prices: PlanPrice[] }> {
+  const [list, prices] = await Promise.all([stripe<{ data: StripePromo[] }>("GET", "/v1/promotion_codes", { limit: 100 }), planPrices()]);
+  const promos = list.data.filter((p) => !p.customer);
+  const ids = [...new Set(promos.map(couponId).filter((x): x is string => !!x))];
+  // Uno borrado en Stripe da error: ese se salta y los demás salen
+  const coupons = new Map((await Promise.all(ids.map((id) => readCoupon(id).catch((e: StripeError) => { if (e.status === 404) return null; throw e; })))).filter((c): c is StripeCoupon => !!c).map((c) => [c.id, c]));
+  const rows: CouponRow[] = [];
+  for (const p of promos) {
+    const c = coupons.get(couponId(p) ?? "");
+    const amounts = c ? couponAmounts(c, p, prices) : {};
+    if (!c || !Object.keys(amounts).length) continue;
+    rows.push({ id: p.id, code: p.code, amounts, months: monthsOf(c), name: c.name || p.code, uses: p.times_redeemed ?? 0, max: p.max_redemptions ?? null, until: p.expires_at ?? null, on: p.active && c.valid });
+  }
+  return { rows, prices };
 }
 
 // ---------- Firma de los avisos (webhooks) ----------

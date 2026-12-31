@@ -60,6 +60,11 @@ export default function MemberList({ members, isAdmin, meId, switcher, trios = 0
       3x2{trios > 0 ? ` · ${trios} ${trios === 1 ? "espera" : "esperan"}` : ""}
     </Link>
   );
+  const couponLink = (
+    <Link href="/members/cupones" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#fdf3cf] px-4 text-[15px] font-semibold text-[#7a5200] hover:bg-[#fae9ad]">
+      Cupones
+    </Link>
+  );
 
   function hover(m: MemberView) {
     if (m.id === focus?.id) return;
@@ -73,7 +78,8 @@ export default function MemberList({ members, isAdmin, meId, switcher, trios = 0
     <div className="space-y-3 sm:hidden">
       {switcher}
       {isAdmin && (
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
+          {couponLink}
           {trioLink}
           <Link href="/members/regalos" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#e8effc] px-4 text-[15px] font-semibold text-[#2853b0] hover:bg-[#d8e4fa]">Regalos</Link>
           <Link href="/members/enlaces" prefetch={false} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#fff1e8] px-4 text-[15px] font-semibold text-[#c2410c] hover:bg-[#ffe4d2]">
@@ -143,6 +149,7 @@ export default function MemberList({ members, isAdmin, meId, switcher, trios = 0
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {switcher}
+          {isAdmin && couponLink}
           {isAdmin && trioLink}
           {isAdmin && <Link href="/members/regalos" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#e8effc] px-4 text-[15px] font-semibold text-[#2853b0] hover:bg-[#d8e4fa]">Regalos</Link>}
           {isAdmin && (
