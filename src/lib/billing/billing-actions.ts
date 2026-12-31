@@ -1,5 +1,6 @@
 "use server";
 
+import { trioCoupon } from "@/lib/billing/trio";
 import { headers } from "next/headers";
 import { createSession, getCurrentUser } from "@/lib/auth/auth";
 import { audit } from "@/lib/auth/audit";
@@ -53,7 +54,7 @@ async function createCheckout(o: { plan: Plan; email: string; name: string; user
   );
 }
 
-export type CouponResult = { code: string; amounts: Partial<Record<Plan, number>>; months: number | null } | { error: string; later?: boolean };
+export type CouponResult = { code: string; amounts: Partial<Record<Plan, number>>; months: number | null; trio: boolean } | { error: string; later?: boolean };
 const cleanCoupon = (x: unknown) => (typeof x === "string" ? x : "").replace(/\s+/g, "").toUpperCase().slice(0, 60);
 const NO_COUPON = "Ese cupón no funciona. Míralo bien: puede faltar una letra o haber caducado. Si no lo encuentras, bórralo y sigue sin él.";
 
@@ -68,7 +69,7 @@ export async function checkCoupon(raw: string): Promise<CouponResult> {
   if (n > COUPONS_PER_IP_HOUR) return { error: "Demasiados intentos seguidos desde aquí. Espera un rato y vuelve a probar." };
   try {
     const c = await findCoupon(code);
-    return c ? { code: c.code, amounts: c.amounts, months: c.months } : { error: NO_COUPON };
+    return c ? { code: c.code, amounts: c.amounts, months: c.months, trio: (await trioCoupon())?.promo === c.id } : { error: NO_COUPON };
   } catch (e) {
     console.error("[stripe] cupón", (e as Error).message);
     return { error: "Ahora no podemos comprobar tu cupón. Prueba otra vez o ponlo en la página de pago, donde dice «Añadir código promocional».", later: true };

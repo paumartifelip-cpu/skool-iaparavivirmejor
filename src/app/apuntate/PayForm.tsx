@@ -229,7 +229,7 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
       {/* El cupón (Pau, 30-12-2026): se ve el precio rebajado aquí mismo, antes de pagar, y a Stripe llega ya puesto. */}
       <div id="caja-cupon" className="mt-3 rounded-2xl bg-white ring-1 ring-black/[.08] lg:mt-2">
         {coupon ? (
-          <div className="flex items-center gap-3 py-2.5 pl-4 pr-2">
+          <div className={`flex items-center gap-3 py-2.5 pl-4 pr-2 ${coupon.trio ? "flex-wrap" : ""}`}>
             <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1e7d3a] text-[15px] font-bold text-white">✓</span>
             <div role="status" className="min-w-0 flex-1 text-[16px] leading-snug">
               <b className="block [overflow-wrap:anywhere]">{coupon.code} aplicado</b>
@@ -251,6 +251,11 @@ export default function PayForm({ plans, initialPlan, cancelled }: { plans: Plan
               )}
             </div>
             <button type="button" onClick={drop} className="min-h-12 shrink-0 rounded-full px-3 text-[16px] font-semibold underline underline-offset-4">Quitar</button>
+            {coupon.trio && (
+              <p className="basis-full pb-1.5 pr-2 text-[16px] leading-snug text-[#14161f]">
+                <b>Promoción 3x2: venís 3 y pagáis 2.</b> Cada uno paga lo suyo con este cupón, y entráis a la escuela cuando hayáis pagado los tres.
+              </p>
+            )}
           </div>
         ) : (
           <>

@@ -37,7 +37,7 @@ const inTab = (m: MemberView, t: Tab) => t === "all" || (t === "admin" ? m.role 
  * Miembros como la lista de amigos de una consola (en claro):
  * arriba el miembro elegido a lo grande; al pasar por cada ficha, cambia.
  */
-export default function MemberList({ members, isAdmin, meId, switcher }: { members: MemberView[]; isAdmin: boolean; meId: string; switcher?: React.ReactNode }) {
+export default function MemberList({ members, isAdmin, meId, switcher, trios = 0 }: { members: MemberView[]; isAdmin: boolean; meId: string; /** Los que esperan en el 3x2 */ trios?: number; switcher?: React.ReactNode }) {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<Tab>("all");
   const [adding, setAdding] = useState(false);
@@ -55,6 +55,12 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
   const online = members.filter((m) => m.online);
   const count = (t: Tab) => members.filter((m) => inTab(m, t)).length;
 
+  const trioLink = (
+    <Link href="/members/3x2" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#e7f6ec] px-4 text-[15px] font-semibold text-[#155c2c] hover:bg-[#d5efdd]">
+      3x2{trios > 0 ? ` · ${trios} ${trios === 1 ? "espera" : "esperan"}` : ""}
+    </Link>
+  );
+
   function hover(m: MemberView) {
     if (m.id === focus?.id) return;
     setFocusId(m.id);
@@ -68,6 +74,7 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
       {switcher}
       {isAdmin && (
         <div className="flex justify-end gap-2">
+          {trioLink}
           <Link href="/members/regalos" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#e8effc] px-4 text-[15px] font-semibold text-[#2853b0] hover:bg-[#d8e4fa]">Regalos</Link>
           <Link href="/members/enlaces" prefetch={false} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#fff1e8] px-4 text-[15px] font-semibold text-[#c2410c] hover:bg-[#ffe4d2]">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
@@ -136,6 +143,7 @@ export default function MemberList({ members, isAdmin, meId, switcher }: { membe
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {switcher}
+          {isAdmin && trioLink}
           {isAdmin && <Link href="/members/regalos" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#e8effc] px-4 text-[15px] font-semibold text-[#2853b0] hover:bg-[#d8e4fa]">Regalos</Link>}
           {isAdmin && (
             <Link href="/members/enlaces" prefetch={false} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#fff1e8] px-4 text-[15px] font-semibold text-[#c2410c] hover:bg-[#ffe4d2]">

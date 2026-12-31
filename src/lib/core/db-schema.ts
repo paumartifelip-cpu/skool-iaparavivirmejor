@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 38;
+export const SCHEMA_VERSION = 39;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -85,6 +85,14 @@ CREATE TABLE IF NOT EXISTS stripe_checkouts (
   created_at TEXT NOT NULL DEFAULT datetime('now'),
   completed_at TEXT,
   login_used_at TEXT
+);
+-- Promoción 3x2: ha pagado con ese cupón y espera a que paguen sus dos compañeros y Pau los valide (/members/3x2).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS trio_wait BIGINT NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS trios (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+  grupo TEXT,
+  at TEXT NOT NULL DEFAULT datetime('now'),
+  ok_at TEXT
 );
 -- Avisos de Stripe ya procesados (Stripe puede mandar el mismo dos veces).
 CREATE TABLE IF NOT EXISTS stripe_events (

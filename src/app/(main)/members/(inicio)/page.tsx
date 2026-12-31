@@ -1,5 +1,6 @@
 import MembersSwitch from "@/components/members/MembersSwitch";
 import MemberList from "@/components/members/MemberList";
+import { trioWaiting } from "@/lib/billing/trio";
 import { requireUser } from "@/lib/auth/auth";
 import { levelFor, levelName } from "@/lib/rewards/levels";
 import { formatDate } from "@/lib/core/site";
@@ -8,7 +9,7 @@ import { isOnline, listMembers, memberBilling, memberEmails, timeAgo } from "@/l
 export default async function MembersPage() {
   const user = await requireUser();
   const isAdmin = user.role === "admin";
-  const [emails, billing] = isAdmin ? await Promise.all([memberEmails(), memberBilling()]) : [null, null];
+  const [emails, billing, trios] = isAdmin ? await Promise.all([memberEmails(), memberBilling(), trioWaiting()]) : [null, null, 0];
   const members = (await listMembers()).map((m) => ({
     id: m.id,
     name: m.name,
@@ -27,7 +28,7 @@ export default async function MembersPage() {
   }));
   return (
     <>
-      <MemberList members={members} isAdmin={isAdmin} meId={user.id} switcher={<MembersSwitch on="list" />} />
+      <MemberList members={members} isAdmin={isAdmin} meId={user.id} trios={trios} switcher={<MembersSwitch on="list" />} />
     </>
   );
 }

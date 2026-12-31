@@ -1,5 +1,6 @@
 import "server-only";
 import { audit } from "@/lib/auth/audit";
+import { trioCoupon } from "@/lib/billing/trio";
 import { db, newId, tx } from "@/lib/core/db";
 import { sendWelcomeEmail } from "@/lib/core/email";
 import { planOfPrice, planPrices, stripe, type Plan } from "@/lib/billing/stripe";
@@ -32,6 +33,7 @@ type StripeCheckout = {
   subscription: string | StripeSub | null;
   customer_details?: { email?: string | null; name?: string | null } | null;
   metadata?: Record<string, string>;
+  discounts?: { promotion_code?: string | { id: string } | null }[] | null;
 };
 
 const idOf = (x: string | { id: string } | null | undefined) => (typeof x === "string" ? x : (x?.id ?? null));
@@ -97,6 +99,10 @@ export async function completeCheckout(sessionId: string): Promise<{ userId: str
     if (!(await isSchoolSub(sub))) return null;
   }
 
+  // ¿Ha pagado con el cupón del 3x2? Lo dice Stripe: da igual si lo puso en «Apúntate» o en la página de pago
+  const trio = cs.discounts?.length ? await trioCoupon() : null;
+  const inTrio = !!trio && cs.discounts!.some((d) => idOf(d.promotion_code) === trio.promo);
+
   const userId = await tx(async () => {
     const pending = (await db.prepare("SELECT * FROM stripe_checkouts WHERE session_id = ?").get(cs.id)) as
       | { email: string; name: string; password_hash: string | null; user_id: string | null; created_user: number }
@@ -121,8 +127,11 @@ export async function completeCheckout(sessionId: string): Promise<{ userId: str
       created = true;
     }
     await db
-      .prepare("UPDATE users SET access = 'pago', stripe_customer = COALESCE(?, stripe_customer) WHERE id = ?")
-      .run(idOf(cs.customer), found.id);
+      .prepare("UPDATE users SET access = 'pago', stripe_customer = COALESCE(?, stripe_customer), trio_wait = ? WHERE id = ?")
+      .run(idOf(cs.customer), inTrio ? 1 : 0, found.id);
+    // Con el 3x2 se queda esperando a sus compañeros; con un pago normal ya no espera a nadie
+    if (inTrio) await db.prepare("INSERT INTO trios (user_id) VALUES (?) ON CONFLICT (user_id) DO UPDATE SET grupo = NULL, at = datetime('now'), ok_at = NULL").run(found.id);
+    else await db.prepare("DELETE FROM trios WHERE user_id = ?").run(found.id);
     if (pending)
       await db
         .prepare("UPDATE stripe_checkouts SET user_id = ?, created_user = ?, completed_at = datetime('now'), password_hash = NULL WHERE session_id = ?")
@@ -140,7 +149,8 @@ export async function completeCheckout(sessionId: string): Promise<{ userId: str
     else await applySubscription(cs.subscription, userId.userId);
   }
   if (userId.fresh) await audit(userId.userId, userId.created ? "alta-con-pago" : "pago-membresia", cs.id);
-  if (userId.fresh && userId.created) {
+  // En el 3x2 la bienvenida («ya puedes entrar») le llega cuando Pau valida a los tres (trio-actions.ts)
+  if (userId.fresh && userId.created && !inTrio) {
     // Correo de bienvenida (Pau, 17-12-2026), solo a quien estrena cuenta. Si falla no pasa nada.
     const u = (await db.prepare("SELECT email, name FROM users WHERE id = ?").get(userId.userId)) as { email: string; name: string } | undefined;
     if (u) await sendWelcomeEmail(u.email, u.name).catch(() => false);

@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { PlanView } from "@/components/billing/PlanPicker";
-import { canEnter, getCurrentUser } from "@/lib/auth/auth";
+import { trioLeft } from "@/lib/billing/trio";
+import { canEnter, getCurrentUser, waitsTrio } from "@/lib/auth/auth";
 import { completePendingFor, membershipOf } from "@/lib/billing/membership";
 import { db } from "@/lib/core/db";
 import { planPrices, stripeReady } from "@/lib/billing/stripe";
 import { getCommunity } from "@/lib/courses/queries";
+import Espera from "./Espera";
 import SubPanel from "./SubPanel";
 
 export const metadata: Metadata = { title: "Mi suscripción", robots: { index: false } };
@@ -29,6 +31,8 @@ export default async function SuscripcionPage() {
   const [c, m, prices, mail] = await Promise.all([getCommunity(), membershipOf(user.id), planPrices().catch(() => []), db.prepare("SELECT email_alerts FROM users WHERE id = ?").get(user.id) as Promise<{ email_alerts: number } | undefined>]);
   const plans: PlanView[] = prices.length === 2 ? prices.map((p) => ({ plan: p.plan, amount: p.amount, currency: p.currency })) : FALLBACK;
   const enter = canEnter(user);
+  const waiting = waitsTrio(user);
+  const left = waiting ? await trioLeft(user.id) : null;
   const legal = [
     ["/legal/aviso", "Aviso legal"],
     ["/legal/condiciones", "Condiciones"],
@@ -45,7 +49,7 @@ export default async function SuscripcionPage() {
         </Link>
       </header>
       <main className="flex-1 px-5 pb-12 pt-4 max-sm:px-4 max-sm:pb-6 max-sm:pt-2 sm:pt-10">
-        <SubPanel name={user.name} admin={user.role === "admin"} canEnter={enter} m={m} plans={plans} alerts={(mail?.email_alerts ?? 1) !== 0} />
+        {waiting ? <Espera name={user.name} initial={left} /> : <SubPanel name={user.name} admin={user.role === "admin"} canEnter={enter} m={m} plans={plans} alerts={(mail?.email_alerts ?? 1) !== 0} />}
       </main>
       <footer className="flex flex-wrap justify-center gap-x-5 px-6 pb-5 text-[14px] text-[#6b7080] max-sm:px-3 max-sm:pb-2">
         {legal.map(([href, label]) => (

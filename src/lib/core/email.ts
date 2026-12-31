@@ -10,7 +10,7 @@ function esc(s: string) {
 
 /** Lo mismo que canEnter (auth.ts), para las consultas: quién puede entrar hoy en la escuela. */
 export const CAN_ENTER_SQL =
-  "(role = 'admin' OR COALESCE(access, '') <> 'pago' OR COALESCE(sub_status, '') IN ('active', 'trialing', 'past_due') OR COALESCE(trial_until, '') > datetime('now'))";
+  "(role = 'admin' OR COALESCE(access, '') <> 'pago' OR (COALESCE(sub_status, '') IN ('active', 'trialing', 'past_due') AND trio_wait = 0) OR COALESCE(trial_until, '') > datetime('now'))";
 
 export type EmailMessage = {
   to: string;
