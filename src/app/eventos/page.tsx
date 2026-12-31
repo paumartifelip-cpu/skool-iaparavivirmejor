@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import { spainDay, spainTime } from "@/lib/community/live-share";
-import { evento, EVENTOS_URL } from "@/lib/eventos/datos";
+import { evento, EVENTOS_URL, horarios } from "@/lib/eventos/datos";
 import Clase from "./Clase";
 import "./eventos.css";
 
@@ -27,7 +27,7 @@ export default async function EventosPage() {
         Clases en directo con Pau Martí
       </p>
       {e ? (
-        <Clase e={e} now={Date.now()} spain={`${spainDay(e.start)}, ${spainTime(e.start)}`} /> // eslint-disable-line react-hooks/purity
+        <Clase e={e} now={Date.now()} hours={horarios(e.start)} spain={`${spainDay(e.start)}, ${spainTime(e.start)}`} /> // eslint-disable-line react-hooks/purity
       ) : (
         <main className="ev-main"><h1>Muy pronto</h1><p className="ev-lead">Aquí saldrá la próxima clase en directo.</p></main>
       )}

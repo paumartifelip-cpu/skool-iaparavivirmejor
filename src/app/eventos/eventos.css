@@ -11,6 +11,12 @@
 .ev-card h2 { font-size: 28px; }
 .ev-when { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 19px; font-weight: 700; }
 .ev-when b { font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.ev-mine { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.ev-mine small { font-size: 16px; font-weight: 500; color: #5f6473; }
+.ev-hours { margin-top: 8px; font-size: 16px; line-height: 1.25; }
+.ev-hours li { display: flex; gap: 10px; margin-inline: -8px; padding: 2px 8px; border-radius: 10px; }
+.ev-hours b { flex: none; width: 46px; font-variant-numeric: tabular-nums; }
+.ev-hours .is-mine { background: #f7d24f; font-weight: 700; }
 .ev-mute { font-size: 16px; color: #5f6473; }
 .ev-now { margin-top: 10px; font-size: 24px; font-weight: 800; }
 .ev-count { display: flex; gap: 8px; margin-top: 10px; }
@@ -42,6 +48,17 @@
 .ev-bad { font-weight: 700; color: #b91c1c; }
 .ev-no { min-height: 48px; margin-top: 4px; padding: 0 24px; font-size: 18px; font-weight: 600; color: #5f6473; }
 @keyframes ev-up { from { transform: translateY(60px); opacity: 0; } }
+@media (max-width: 420px) { .ev-when { font-size: 17px; gap: 6px; } .ev-when b { font-size: 32px; } .ev-mine { gap: 6px; } }
+/* En el móvil la frase de debajo del título deja sitio a los horarios */
+@media (max-width: 899px) and (max-height: 780px) {
+  .ev-lead { display: none; }
+  .ev-main { padding-top: 6px; }
+  .ev-card { margin-top: 8px; padding: 10px 14px 12px; }
+  .ev-count { margin-top: 8px; }
+  .ev-count span { padding: 5px 2px 4px; }
+  .ev-count b { font-size: 28px; }
+  .ev-go, .ev-alt, .ev-zoom, .ev-tell { min-height: 50px; margin-top: 8px; }
+}
 @media (min-width: 640px) { .ev-sheet { margin: auto; border-radius: 32px; } }
 @media (min-width: 900px) {
   .ev { font-size: 20px; }
@@ -55,8 +72,11 @@
   .ev-when { font-size: 23px; }
   .ev-when b { font-size: 52px; }
   .ev-mute { font-size: 17px; }
-  .ev-count { margin-top: 18px; }
-  .ev-count span { padding: 14px 2px 12px; }
+  .ev-hours { margin-top: 12px; font-size: 18px; }
+  .ev-hours li { padding-block: 3px; }
+  .ev-hours b { width: 54px; }
+  .ev-count { margin-top: 14px; }
+  .ev-count span { padding: 11px 2px 9px; }
   .ev-count b { font-size: 44px; }
   .ev-go, .ev-alt, .ev-zoom, .ev-tell { min-height: 64px; margin-top: 14px; font-size: 20px; }
   .ev-more { align-self: start; max-width: 420px; margin-top: 14px; }

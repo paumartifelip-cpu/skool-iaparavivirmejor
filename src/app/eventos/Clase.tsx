@@ -20,7 +20,7 @@ function Cuenta({ ms }: { ms: number }) {
   );
 }
 
-export default function Clase({ e, now: first, spain }: { e: Evento; now: number; spain: string }) {
+export default function Clase({ e, now: first, spain, hours }: { e: Evento; now: number; spain: string; hours: { hour: string; places: string }[] }) {
   const [now, setNow] = useState(first);
   const [added, setAdded] = useState(false);
   const sheet = useRef<HTMLDialogElement>(null);
@@ -76,8 +76,12 @@ export default function Clase({ e, now: first, spain }: { e: Evento; now: number
           </>
         ) : (
           <>
-            <p className="ev-when"><span>{tz ? cap(local) : spain}</span>{tz && <b>{hour}</b>}</p>
-            {tz && <p className="ev-mute">{tz === "Europe/Madrid" ? "Hora de España" : `Hora de tu país. En España, a las ${spain.split(", ").pop()}`}</p>}
+            <p className="ev-when"><span className="ev-date">{tz ? cap(local) : spain}</span>{tz && <span className="ev-mine"><small>Tu hora</small><b>{hour}</b></span>}</p>
+            {!live && (
+              <ul className="ev-hours" aria-label="La hora en cada país">
+                {hours.map((h) => <li key={h.hour} className={h.hour === hour ? "is-mine" : undefined}><b>{h.hour}</b><span>{h.places}</span></li>)}
+              </ul>
+            )}
             {now < e.start ? <Cuenta ms={e.start - now} /> : <p className="ev-now" role="status">Estamos en directo</p>}
             {!live && <button type="button" className={added ? "ev-alt" : "ev-go"} onClick={() => sheet.current?.showModal()}>{added ? "✓ Volver a añadirla al calendario" : "Apuntarla en mi calendario"}</button>}
             {e.ready ? (

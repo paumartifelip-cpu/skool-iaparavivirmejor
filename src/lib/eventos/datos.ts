@@ -21,6 +21,23 @@ const load = () =>
     return row ? (JSON.parse(row.value) as Guardado) : (null as never);
   });
 
+const PAISES: [string, string][] = [
+  ["México", "America/Mexico_City"], ["Centroamérica", "America/Guatemala"],
+  ["Colombia", "America/Bogota"], ["Perú", "America/Lima"], ["Ecuador", "America/Guayaquil"], ["Panamá", "America/Panama"],
+  ["Venezuela", "America/Caracas"], ["Bolivia", "America/La_Paz"], ["R. Dominicana", "America/Santo_Domingo"],
+  ["Argentina", "America/Argentina/Buenos_Aires"], ["Chile", "America/Santiago"], ["Uruguay", "America/Montevideo"],
+  ["España", "Europe/Madrid"],
+];
+/** La hora de la clase en cada país (Pau, 31-12-2026), juntando los que tienen la misma. Se calcula para ese día: vale en verano y en invierno. */
+export function horarios(start: number): { hour: string; places: string }[] {
+  const by = new Map<string, string[]>();
+  for (const [name, timeZone] of PAISES) {
+    const hour = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone }).format(start);
+    by.set(hour, [...(by.get(hour) ?? []), name]);
+  }
+  return [...by].map(([hour, names]) => ({ hour, places: names.join(" · ") }));
+}
+
 /** La clase que toca, o null si no hay ninguna publicada. */
 export async function evento(): Promise<Evento | null> {
   const e = await load();
