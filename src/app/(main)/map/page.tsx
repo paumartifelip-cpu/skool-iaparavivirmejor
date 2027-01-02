@@ -1,6 +1,6 @@
 import Link from "next/link";
 import MembersSwitch from "@/components/members/MembersSwitch";
-import MapClient from "@/components/map/MapClient";
+import { CommunityMap } from "@/components/map/MapClient";
 import PageTitle from "@/components/layout/PageTitle";
 import { requireUser } from "@/lib/auth/auth";
 import { communityStats, listPins } from "@/lib/community/social";
@@ -26,9 +26,8 @@ export default async function MapPage() {
         </div>
       </PageTitle>
       </div>
-      {/* En el móvil el mapa cabe en la pantalla, sin bajar */}
-      <div className="overflow-hidden rounded-[28px] bg-white p-2 max-sm:rounded-[24px] max-sm:[&>div]:!h-[max(240px,calc(100dvh-340px))] [&>div]:overflow-hidden [&>div]:rounded-[22px]">
-        <MapClient pins={pins} />
+      <div className="overflow-hidden rounded-[28px] bg-white p-2 max-sm:rounded-[24px]">
+        <CommunityMap pins={pins} />
       </div>
       <p className="px-5 text-[15px] text-[#6b7080] max-sm:hidden">Solo se muestra la ubicación aproximada que cada miembro elige en su perfil.</p>
     </div>
