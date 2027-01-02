@@ -109,7 +109,10 @@ async function searchIndex(who: Who): Promise<Index> {
   return ix;
 }
 
-const plain = (col: string) => `translate(lower(${col}), 'áéíóúüñàèìòùç', 'aeiouunaeiouc')`;
+// Con tildes o sin ellas: «a» busca a, á y à. Antes se quitaban las tildes a todas las clases en cada búsqueda
+// (2 millones de letras) y era casi todo lo que tardaba: 210 ms, y así 30 (02-01-2027).
+const ACCENTS: Record<string, string> = { a: "[aáà]", e: "[eéè]", i: "[iíì]", o: "[oóò]", u: "[uúüù]", n: "[nñ]", c: "[cç]" };
+const anyAccent = (form: string) => form.replace(/[aeiounc]/g, (c) => ACCENTS[c]);
 
 /** Trozo del texto donde sale lo que se buscaba. */
 function around(html: string, forms: string[]): string {
@@ -131,14 +134,15 @@ export async function searchInside(who: Who, q: string, limit = 8): Promise<Foun
   const params: (string | number)[] = [];
   // Solo letras y números (norm): no hay nada que escapar en la expresión
   const res = terms.map((t) => {
-    params.push(`\\m(${t.forms.join("|")})`);
+    params.push(`\\m(${t.forms.map(anyAccent).join("|")})`);
     return `?${params.length}`;
   });
-  const counts = res.map((p, i) => `regexp_count(n, ${p}) AS n${i}`).join(", ");
-  const any = res.map((p) => `n ~ ${p}`).join(" OR ");
+  const counts = res.map((p, i) => `regexp_count(n, ${p}, 1, 'i') AS n${i}`).join(", ");
+  const any = res.map((p) => `n ~* ${p}`).join(" OR ");
   type Row = { id: string; size: number } & Record<string, number>;
   const scan = async (from: string, max: number) => {
-    const rows = (await db.prepare(`WITH z AS MATERIALIZED (${from}) SELECT id, length(n) AS size, ${counts} FROM z WHERE ${any}`).all(...params)) as Row[];
+    // Empieza por SELECT (y no por WITH): si no, db.ts cree que escribe y olvida el índice del buscador en cada búsqueda
+    const rows = (await db.prepare(`SELECT * FROM (WITH z AS MATERIALIZED (${from}) SELECT id, length(n) AS size, ${counts} FROM z WHERE ${any}) x`).all(...params)) as Row[];
     // Pesan más las palabras raras y los textos que hablan de eso de verdad (no los larguísimos que lo nombran todo)
     const idf = terms.map((t, i) => t.weight * Math.log(1 + total / (1 + rows.filter((r) => r[`n${i}`]).length)));
     const top = idf.reduce((a, b) => a + b, 0) || 1;
@@ -161,11 +165,11 @@ export async function searchInside(who: Who, q: string, limit = 8): Promise<Foun
   const total = index.items.length;
   const [lessons, posts] = await Promise.all([
     scan(
-      `SELECT l.id, ${plain("l.title || ' ' || c.title || ' ' || l.content")} AS n FROM lessons l JOIN courses c ON c.id = l.course_id
+      `SELECT l.id, l.title || ' ' || c.title || ' ' || l.content AS n FROM lessons l JOIN courses c ON c.id = l.course_id
        WHERE ${who.isAdmin ? "TRUE" : "l.published = 1 AND c.published = 1 AND c.access = 'open'"}`,
       limit * 2,
     ),
-    scan(`SELECT p.id, ${plain("p.title || ' ' || p.body")} AS n FROM posts p`, Math.ceil(limit / 2)),
+    scan(`SELECT p.id, p.title || ' ' || p.body AS n FROM posts p`, Math.ceil(limit / 2)),
   ]);
   const byKey = new Map(index.items.map((i) => [`${i.k}:${i.id}`, i]));
   const pick = (kind: "leccion" | "post", rows: typeof lessons, max: number) =>
