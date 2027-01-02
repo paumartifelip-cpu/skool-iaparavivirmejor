@@ -160,7 +160,7 @@ function stem(w: string): string {
 }
 
 /** Cómo suena en español: une b/v, quita la h, ll=y, z/ce/ci=s, qu/k=c, ge/gi=j, w=gu, y letras repetidas. */
-function sound(w: string): string {
+export function sound(w: string): string {
   return w
     .replace(/ch/g, "1")
     .replace(/sh/g, "1")
@@ -182,7 +182,7 @@ function sound(w: string): string {
 }
 
 /** Letras que hay que cambiar, poner, quitar o cruzar para pasar de una palabra a otra (se para al pasar de `max`). */
-function distance(a: string, b: string, max: number): number {
+export function distance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   let prev2: number[] = [];
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);

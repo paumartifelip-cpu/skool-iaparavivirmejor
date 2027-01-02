@@ -14,6 +14,8 @@ function avatarIcon(p: Pin) {
     const img = document.createElement("img");
     img.src = p.avatar;
     img.alt = "";
+    // El CSS de Leaflet pone las fotos de los marcadores a su tamaño real (se veía solo una esquina): aquí manda el círculo
+    img.style.cssText = "width:100%;height:100%;object-fit:cover";
     el.appendChild(img);
   } else {
     el.textContent = initial(p.name);

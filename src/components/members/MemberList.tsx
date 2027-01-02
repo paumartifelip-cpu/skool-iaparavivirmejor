@@ -2,13 +2,15 @@
 
 import { planDia, trialDaysLeft } from "@/lib/billing/trial";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Avatar from "@/components/ui/Avatar";
 import Modal, { btnGhost, btnPrimary, inputCls } from "@/components/ui/Modal";
 import { addMember, memberLoginLink, removeMember, resetMemberPassword, setMemberAccess, setRole } from "@/lib/core/client-actions";
 import { sounds } from "@/lib/core/fx";
+import { findPeople, peopleIndex } from "@/lib/community/find-people";
 import { whatsappLink } from "@/lib/community/whatsapp";
 import { onForm } from "@/lib/core/on-form";
+import { norm } from "@/lib/search/engine";
 
 export type MemberView = {
   id: string;
@@ -29,291 +31,240 @@ export type MemberView = {
 };
 
 type Tab = "all" | "admin" | "online";
-/** Sin tildes ni mayúsculas: «angel» encuentra a «Ángel». */
-const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const TABS = [
+  ["all", "Todos"],
+  ["online", "En línea"],
+  ["admin", "Admins"],
+] as const;
 const inTab = (m: MemberView, t: Tab) => t === "all" || (t === "admin" ? m.role === "admin" : m.online);
 
-/**
- * Miembros como la lista de amigos de una consola (en claro):
- * arriba el miembro elegido a lo grande; al pasar por cada ficha, cambia.
- */
+/** La letra de su grupo: sin tilde y sin contar emojis («Ángel» va en la A). Los que no empiezan por letra, en «#» al final. */
+const letterOf = (m: MemberView) => {
+  const c = norm(m.name)[0] ?? "";
+  return /[a-z]/.test(c) ? c.toUpperCase() : "#";
+};
+const byName = (a: MemberView, b: MemberView) => norm(a.name).localeCompare(norm(b.name), "es") || a.name.localeCompare(b.name, "es");
+
+/** Al abrir la web se pintan los primeros y, en cuanto el navegador está listo, el resto (con cientos pesaba mucho). */
+const FIRST = 60;
+const noop = () => () => {};
+const useReady = () => useSyncExternalStore(noop, () => true, () => false);
+
+/** Miembros por orden alfabético (Pau, 1-1-2027): fichas pequeñas por letra, las letras al lado para saltar y un buscador que perdona las faltas. */
 export default function MemberList({ members, isAdmin, meId, switcher, trios = 0 }: { members: MemberView[]; isAdmin: boolean; meId: string; /** Los que esperan en el 3x2 */ trios?: number; switcher?: React.ReactNode }) {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<Tab>("all");
   const [adding, setAdding] = useState(false);
-  // Solo móvil: cuántas filas se ven y si están abiertos los filtros
-  const [rows, setRows] = useState(10);
-  // Ordenador: también por tandas (con cientos de alumnos la página pesaba cientos de KB y tardaba en pintarse)
-  const [tiles, setTiles] = useState(48);
-  const [filters, setFilters] = useState(false);
-  // Al entrar: alguien conectado que no seas tú (o el primero de la lista)
-  const first = members.find((m) => m.online && m.id !== meId) ?? members.find((m) => m.id !== meId) ?? members[0];
-  const [focusId, setFocusId] = useState<string | null>(null);
-  const focus = members.find((m) => m.id === focusId) ?? first;
-  const term = plain(q.trim());
-  const shown = members.filter((m) => inTab(m, tab) && (!term || [m.name, m.location, m.bio, m.email].some((v) => v && plain(v).includes(term))));
-  const online = members.filter((m) => m.online);
+  const ready = useReady();
+  const sorted = useMemo(() => [...members].sort(byName), [members]);
+  const inside = useMemo(() => sorted.filter((m) => inTab(m, tab)), [sorted, tab]);
+  const index = useMemo(() => peopleIndex(inside), [inside]);
+  const searching = norm(q) !== "";
+  const res = useMemo(() => findPeople(index, q), [index, q]);
   const count = (t: Tab) => members.filter((m) => inTab(m, t)).length;
 
-  const trioLink = (
-    <Link href="/members/3x2" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#e7f6ec] px-4 text-[15px] font-semibold text-[#155c2c] hover:bg-[#d5efdd]">
-      3x2{trios > 0 ? ` · ${trios} ${trios === 1 ? "espera" : "esperan"}` : ""}
-    </Link>
-  );
-  const couponLink = (
-    <Link href="/members/cupones" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#fdf3cf] px-4 text-[15px] font-semibold text-[#7a5200] hover:bg-[#fae9ad]">
-      Cupones
-    </Link>
-  );
-
-  function hover(m: MemberView) {
-    if (m.id === focus?.id) return;
-    setFocusId(m.id);
-    sounds.pop();
+  const groups = new Map<string, MemberView[]>();
+  for (const m of [...inside].sort((a, b) => Number(letterOf(a) === "#") - Number(letterOf(b) === "#"))) {
+    const k = letterOf(m);
+    (groups.get(k) ?? groups.set(k, []).get(k)!).push(m);
   }
+  const letters = [...groups.keys()];
+  let left = ready ? Infinity : FIRST;
+
+  const cards = (list: MemberView[]) => (
+    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      {list.map((m) => (
+        <MemberCard key={m.id} m={m} isAdmin={isAdmin} isMe={m.id === meId} />
+      ))}
+    </ul>
+  );
+  const pill = "inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold";
 
   return (
     <>
-    {/* Móvil: buscar por el nombre y una lista sencilla */}
-    <div className="space-y-3 sm:hidden">
-      {switcher}
-      {isAdmin && (
-        <div className="flex flex-wrap justify-end gap-2">
-          {couponLink}
-          {trioLink}
-          <Link href="/members/regalos" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#e8effc] px-4 text-[15px] font-semibold text-[#2853b0] hover:bg-[#d8e4fa]">Regalos</Link>
-          <Link href="/members/enlaces" prefetch={false} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#fff1e8] px-4 text-[15px] font-semibold text-[#c2410c] hover:bg-[#ffe4d2]">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
-              Enlaces
-            </Link>
-        </div>
-      )}
-      <div className="flex gap-2">
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Busca un nombre"
-          aria-label="Busca un nombre"
-          className="min-h-12 min-w-0 flex-1 rounded-full border border-line bg-white px-5 text-[17px] outline-none placeholder:text-mute focus:border-[#0071e3]"
-        />
-        <button type="button" onClick={() => setFilters((x) => !x)} aria-expanded={filters} aria-label="Filtrar" className={`grid min-h-12 w-12 shrink-0 place-items-center rounded-full border ${filters || tab !== "all" ? "border-[#0071e3] bg-[#e8f1fc] text-[#0060c7]" : "border-line bg-white text-ink-2"}`}>
-          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-            <path d="M4 7h16M7 12h10M10 17h4" />
-          </svg>
-        </button>
-      </div>
-      {filters && (
-        <div className="grid gap-2">
-          {(
-            [
-              ["all", "Todos"],
-              ["online", "En línea ahora"],
-              ["admin", "Administradores"],
-            ] as const
-          ).map(([k, label]) => (
-            <button key={k} type="button" onClick={() => (setTab(k), setFilters(false))} aria-pressed={tab === k} className={`min-h-12 rounded-full px-5 text-left text-[16px] font-semibold ${tab === k ? "bg-[#0071e3] text-white" : "bg-white text-ink ring-1 ring-line"}`}>
-              {label} ({count(k)})
-            </button>
-          ))}
-        </div>
-      )}
-      {shown.length === 0 ? (
-        <p className="rounded-[22px] bg-white p-8 text-center text-[16px] text-mute ring-1 ring-black/5">No hay nadie con ese nombre.</p>
-      ) : (
-        <ul className="rounded-[22px] bg-white ring-1 ring-black/5">
-          {shown.slice(0, rows).map((m) => (
-            <MemberRow key={m.id} m={m} isAdmin={isAdmin} isMe={m.id === meId} />
-          ))}
-        </ul>
-      )}
-      {shown.length > rows && (
-        <button type="button" onClick={() => setRows((n) => n + 20)} className="min-h-12 w-full rounded-full bg-white [font-size:16px] font-medium ring-1 ring-line">
-          Ver más personas
-        </button>
-      )}
-      {isAdmin && (
-        <button type="button" onClick={() => setAdding(true)} className="min-h-12 w-full rounded-full bg-ink [font-size:16px] font-semibold text-white">
-          + Añadir miembro
-        </button>
-      )}
-    </div>
-    <div className="game-light space-y-9 max-sm:hidden">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-[24px] font-medium leading-tight text-[#6b7080]">Miembros</p>
-          <h1 className="text-[36px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[#14161f] sm:text-[48px]">La comunidad</h1>
-          <p className="mt-1 text-[15px] text-mute">
-            {members.length} {members.length === 1 ? "persona" : "personas"} · <span className="text-[#16a34a]">{online.length} en línea ahora</span>
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {switcher}
-          {isAdmin && couponLink}
-          {isAdmin && trioLink}
-          {isAdmin && <Link href="/members/regalos" prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-[#e8effc] px-4 text-[15px] font-semibold text-[#2853b0] hover:bg-[#d8e4fa]">Regalos</Link>}
-          {isAdmin && (
-            <Link href="/members/enlaces" prefetch={false} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#fff1e8] px-4 text-[15px] font-semibold text-[#c2410c] hover:bg-[#ffe4d2]">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
-              Enlaces
-            </Link>
-          )}
-          {isAdmin && (
-            <button onClick={() => setAdding(true)} className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-white hover:opacity-90">
-              + Añadir miembro
-            </button>
-          )}
-        </div>
-      </div>
-
-      {focus && <Showcase m={focus} isMe={focus.id === meId} isAdmin={isAdmin} />}
-
-      {/* En línea ahora, como los amigos conectados de la consola */}
-      {online.length > 0 && (
-        <section>
-          <h2 className="text-[22px] font-bold tracking-[-0.01em]">
-            <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-[#22c55e] align-middle shadow-[0_0_10px_#22c55e]" />
-            En línea ahora
-          </h2>
-          <div className="-mx-4 mt-3 overflow-x-auto px-4 pb-3 pt-3 [scrollbar-width:none]">
-            <div className="flex w-max gap-6">
-              {online.map((m) => (
-                <Link key={m.id} prefetch={false} href={`/members/${m.id}`} onMouseEnter={() => hover(m)} onFocus={() => hover(m)} className="group w-[84px] text-center">
-                  <span data-on={m.id === focus?.id} className="game-tile inline-block rounded-full">
-                    <Avatar user={m} size={76} online link={false} />
-                  </span>
-                  <span className="mt-2 block truncate text-[13px] font-semibold">{m.id === meId ? "Tú" : m.name.split(" ")[0]}</span>
-                </Link>
-              ))}
-            </div>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          {/* En el móvil el título sobra: ya lo dice la cabecera */}
+          <div className="max-sm:sr-only">
+            <p className="text-[24px] font-medium leading-tight text-[#6b7080]">Miembros</p>
+            <h1 className="text-[36px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[#14161f] sm:text-[48px]">La comunidad</h1>
           </div>
-        </section>
-      )}
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+            {switcher}
+            {isAdmin && (
+              <>
+                <Link href="/members/cupones" prefetch={false} className={`${pill} bg-[#fdf3cf] text-[#7a5200] hover:bg-[#fae9ad]`}>
+                  Cupones
+                </Link>
+                <Link href="/members/3x2" prefetch={false} className={`${pill} bg-[#e7f6ec] text-[#155c2c] hover:bg-[#d5efdd]`}>
+                  3x2{trios > 0 ? ` · ${trios} ${trios === 1 ? "espera" : "esperan"}` : ""}
+                </Link>
+                <Link href="/members/regalos" prefetch={false} className={`${pill} bg-[#e8effc] text-[#2853b0] hover:bg-[#d8e4fa]`}>
+                  Regalos
+                </Link>
+                <Link href="/members/enlaces" prefetch={false} className={`${pill} bg-[#fff1e8] text-[#c2410c] hover:bg-[#ffe4d2]`}>
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
+                  Enlaces
+                </Link>
+                <button type="button" onClick={() => setAdding(true)} className={`${pill} bg-ink text-white hover:opacity-90`}>
+                  + Añadir miembro
+                </button>
+              </>
+            )}
+          </div>
+        </div>
 
-      {/* Pestañas y buscador */}
-      <div>
-        <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-black/10">
-          {(
-            [
-              ["all", "Todos"],
-              ["admin", "Admins"],
-              ["online", "En línea"],
-            ] as const
-          ).map(([k, label]) => (
-            <button
-              key={k}
-              onClick={() => (setTab(k), sounds.pop())}
-              className={`relative shrink-0 pb-3 text-[16px] font-semibold transition ${tab === k ? "text-ink" : "text-mute hover:text-ink"}`}
-            >
-              {label} <span className="text-[13px] text-mute">{count(k)}</span>
-              {tab === k && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#0a84ff] shadow-[0_0_12px_rgba(10,132,255,.6)]" />}
-            </button>
-          ))}
+        <div className="relative">
+          <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-5 top-1/2 h-6 w-6 -translate-y-1/2 text-mute" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden>
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-4-4" />
+          </svg>
           <input
+            type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar miembros…"
-            className="mb-2 ml-auto w-full rounded-full border-0 bg-black/[.05] px-4 py-2.5 text-[15px] outline-none transition placeholder:text-mute focus:bg-white focus:shadow-[0_0_0_4px_rgba(0,113,227,.15)] focus:ring-1 focus:ring-accent/40 sm:w-64"
+            onKeyDown={(e) => e.key === "Escape" && setQ("")}
+            placeholder="Busca un nombre"
+            aria-label="Busca un nombre"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="search"
+            className="min-h-14 w-full rounded-full border border-line bg-white pl-14 pr-28 text-[18px] outline-none placeholder:text-mute focus:border-[#0071e3] focus:shadow-[0_0_0_4px_rgba(0,113,227,.15)] [&::-webkit-search-cancel-button]:hidden"
           />
+          {q && (
+            <button type="button" onClick={() => setQ("")} className="absolute right-1 top-1/2 min-h-12 -translate-y-1/2 rounded-full px-4 text-[16px] font-semibold text-[#0060c7] hover:bg-page">
+              Borrar
+            </button>
+          )}
         </div>
 
-        {shown.length === 0 ? (
-          <p className="mt-8 rounded-[22px] bg-white p-10 text-center text-mute ring-1 ring-black/5">No hay nadie con esa búsqueda.</p>
+        <div className="flex flex-wrap gap-1.5 sm:gap-2" role="group" aria-label="A quién quieres ver">
+          {TABS.map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => (setTab(k), sounds.pop())}
+              aria-pressed={tab === k}
+              className={`min-h-12 rounded-full px-3.5 text-[16px] font-semibold sm:px-5 ${tab === k ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-line hover:bg-page"}`}
+            >
+              {label} {count(k)}
+            </button>
+          ))}
+        </div>
+
+        <p className="sr-only" aria-live="polite">
+          {searching ? (res.found.length ? `${res.found.length} encontrados` : res.similar.length ? `${res.similar.length} parecidos` : "Nadie") : ""}
+        </p>
+
+        {searching ? (
+          <div className="space-y-4">
+            {res.found.length > 0 && cards(res.found)}
+            {res.similar.length > 0 && (
+              <section>
+                <h2 className="mb-2 px-1 text-[18px] font-bold">{res.found.length ? "También se parecen" : "¿Buscabas a alguien de aquí?"}</h2>
+                {cards(res.similar)}
+              </section>
+            )}
+            {!res.found.length && !res.similar.length && (
+              <div className="rounded-[22px] bg-white p-8 text-center ring-1 ring-black/5">
+                <p className="text-[17px]">{tab === "all" ? "No hay nadie con un nombre parecido." : `No hay nadie parecido en «${TABS.find(([k]) => k === tab)![1]}».`}</p>
+                <button type="button" onClick={() => (tab === "all" ? setQ("") : setTab("all"))} className="mt-4 min-h-12 rounded-full bg-ink px-6 text-[16px] font-semibold text-white">
+                  {tab === "all" ? "Ver a todos" : "Buscar en todos"}
+                </button>
+              </div>
+            )}
+          </div>
+        ) : inside.length === 0 ? (
+          <p className="rounded-[22px] bg-white p-8 text-center text-[17px] ring-1 ring-black/5">Ahora mismo no hay nadie aquí.</p>
         ) : (
-          <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-3 lg:grid-cols-4">
-            {shown.slice(0, tiles).map((m) => (
-              <MemberTile key={m.id} m={m} on={m.id === focus?.id} isAdmin={isAdmin} isMe={m.id === meId} onHover={() => hover(m)} />
-            ))}
-          </ul>
-        )}
-        {shown.length > tiles && (
-          <button type="button" onClick={() => setTiles((n) => n + 48)} className="mx-auto mt-6 block min-h-12 rounded-full bg-white px-8 text-[16px] font-medium ring-1 ring-line">
-            Ver más personas
-          </button>
+          <div className="flex gap-2 sm:gap-3">
+            <div className="min-w-0 flex-1 space-y-4">
+              {letters.map((k) => {
+                const list = groups.get(k)!.slice(0, Math.max(0, left));
+                left -= list.length;
+                return (
+                  <section key={k} id={`letra-${k === "#" ? "otros" : k}`} aria-label={k === "#" ? "Otros" : `Letra ${k}`} className="scroll-mt-20">
+                    <h2 className="mb-1.5 px-1 text-[20px] font-bold leading-tight">{k}</h2>
+                    {cards(list)}
+                  </section>
+                );
+              })}
+            </div>
+            {letters.length > 3 && <Rail letters={letters} />}
+          </div>
         )}
       </div>
-    </div>
-    {adding && <AddMember onClose={() => setAdding(false)} />}
+      {adding && <AddMember onClose={() => setAdding(false)} />}
     </>
   );
 }
 
-/** El miembro elegido a lo grande, como el perfil de un amigo en la consola. */
-function Showcase({ m, isMe, isAdmin }: { m: MemberView; isMe: boolean; isAdmin: boolean }) {
+/** Las letras, al lado: se tocan, o se pasa el dedo por encima como en los contactos del móvil. */
+function Rail({ letters }: { letters: string[] }) {
+  const [on, setOn] = useState<string | null>(null);
+  const last = useRef<string | null>(null);
+  const go = (k: string | undefined) => {
+    if (!k || k === last.current) return;
+    last.current = k;
+    setOn(k);
+    document.getElementById(`letra-${k === "#" ? "otros" : k}`)?.scrollIntoView({ block: "start" });
+  };
+  const under = (e: React.PointerEvent) => go(document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-letra]")?.dataset.letra);
+  const stop = () => {
+    last.current = null;
+    setOn(null);
+  };
   return (
-    <section className="relative min-h-[340px] overflow-hidden rounded-[32px] bg-white shadow-[0_20px_60px_-30px_rgba(0,40,120,.35)] ring-1 ring-black/5">
-      {m.avatar ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={m.id} src={m.avatar} alt="" className="album-bg absolute inset-0 h-full w-full scale-125 object-cover" style={{ filter: "blur(50px) saturate(1.5)" }} />
-      ) : (
-        <span className="absolute inset-0 bg-[radial-gradient(circle_at_78%_40%,#cfe3ff,#eef4ff_55%,#ffffff)]" />
-      )}
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,.96)_0%,rgba(255,255,255,.85)_50%,rgba(255,255,255,.5)_100%)]" />
-      <div className="relative grid min-h-[340px] grid-cols-1 items-center gap-8 break-words p-8 max-sm:p-6 sm:p-12 md:grid-cols-[1fr_auto]">
-        <div key={m.id} className="cr-rise min-w-0">
-          <p className={`text-[13px] font-semibold uppercase tracking-[.22em] ${m.online ? "text-[#16a34a]" : "text-mute"}`}>
-            {m.online ? "● En línea ahora" : m.seen ? `Activo ${m.seen}` : "Miembro"}
-          </p>
-          <h2 className="mt-3 flex flex-wrap items-center gap-3 text-[36px] font-bold leading-[1.04] tracking-[-0.035em] sm:text-[48px]">
-            {m.name}
-            {isMe && <span className="rounded-full bg-black/[.06] px-3 py-1 text-[14px] font-semibold tracking-normal text-mute">tú</span>}
-          </h2>
-          <div className="mt-4 flex flex-wrap gap-2 text-[14px]">
-            <span className="rounded-full bg-[#0a84ff] px-3 py-1 font-semibold text-white">
-              {m.levelName ?? m.level}
-            </span>
-            {m.role === "admin" && <span className="rounded-full bg-[#0a84ff]/10 px-3 py-1 font-semibold text-[#0060c7]">Admin</span>}
-            {m.location && <span className="rounded-full bg-black/[.05] px-3 py-1">{m.location}</span>}
-            <span className="rounded-full bg-black/[.05] px-3 py-1">Se unió el {m.joined}</span>
-            {isAdmin && m.email && <span className="rounded-full bg-black/[.05] px-3 py-1 text-mute">{m.email}</span>}
-          </div>
-          {m.bio ? (
-            <p className="mt-4 line-clamp-3 max-w-[560px] text-[17px] leading-relaxed text-ink/75">{m.bio}</p>
-          ) : (
-            <p className="mt-4 text-[16px] text-mute">{isMe ? "Aún no has escrito nada sobre ti." : "Aún no ha escrito nada sobre sí."}</p>
-          )}
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link prefetch={false} href={`/members/${m.id}`} className="rounded-full bg-ink px-7 py-3 text-[17px] font-semibold text-white transition hover:scale-[1.03]">
-              Ver perfil ›
-            </Link>
-            {isMe && (
-              <Link href="/perfil" className="rounded-full bg-white/80 px-6 py-3 text-[16px] font-semibold ring-1 ring-black/10 hover:bg-white">
-                Editar mi perfil
-              </Link>
-            )}
-          </div>
-        </div>
-        <div key={`a${m.id}`} className="cr-rise hidden justify-self-center md:block">
-          <span className="block rounded-full shadow-[0_30px_70px_-20px_rgba(0,40,120,.5)]">
-            <Avatar user={m} size={220} level={m.level} link={false} />
-          </span>
-        </div>
-      </div>
-    </section>
+    <nav
+      aria-label="Ir a una letra"
+      onPointerDown={(e) => {
+        if (e.pointerType !== "mouse") e.currentTarget.setPointerCapture(e.pointerId);
+        under(e);
+      }}
+      onPointerMove={(e) => e.buttons > 0 && under(e)}
+      onPointerUp={stop}
+      onPointerCancel={stop}
+      onPointerLeave={stop}
+      className="sticky top-[72px] flex max-h-[calc(100dvh-156px)] w-11 shrink-0 touch-none select-none flex-col self-start rounded-full bg-white py-2 ring-1 ring-black/5 max-sm:-mr-2 md:max-h-[max(440px,calc(100dvh-340px))]"
+    >
+      {letters.map((k) => (
+        <button
+          key={k}
+          type="button"
+          data-letra={k}
+          onClick={() => (go(k), stop())}
+          aria-label={k === "#" ? "Otros" : `Letra ${k}`}
+          className={`grid min-h-0 w-full shrink grow basis-9 place-items-center rounded-full p-0 text-[16px] font-bold leading-none ${on === k ? "bg-ink text-white" : "text-[#0060c7] hover:bg-page"}`}
+        >
+          {k}
+        </button>
+      ))}
+    </nav>
   );
 }
 
-function MemberTile({ m, on, isAdmin, isMe, onHover }: { m: MemberView; on: boolean; isAdmin: boolean; isMe: boolean; onHover: () => void }) {
+/** Una persona: cara, nombre, nivel y, si lo ha puesto, de dónde es. Al tocarla se abre su perfil. */
+function MemberCard({ m, isAdmin, isMe }: { m: MemberView; isAdmin: boolean; isMe: boolean }) {
+  const menu = isAdmin && !isMe;
   return (
-    <li onMouseEnter={onHover} data-on={on} className="game-tile relative rounded-[22px] bg-white shadow-[0_1px_3px_rgba(0,0,0,.06)] ring-1 ring-black/5">
-      <Link prefetch={false} href={`/members/${m.id}`} onFocus={onHover} className="block px-4 pb-5 pt-6 text-center">
-        <span className="inline-block">
-          <Avatar user={m} size={88} level={m.level} online={m.online} link={false} />
+    <li className="relative rounded-[18px] bg-white ring-1 ring-black/[.06] transition-colors hover:bg-[#eaf2fd]">
+      <Link prefetch={false} href={`/members/${m.id}`} className={`flex h-full min-h-16 items-center gap-3 rounded-[18px] px-3 py-2 ${menu ? "pr-12 max-sm:pr-14" : ""}`}>
+        <Avatar user={m} size={46} online={m.online} link={false} />
+        <span className="min-w-0 flex-1">
+          <b className="line-clamp-2 break-words text-[17px] font-semibold leading-snug">
+            {m.name}
+            {isMe && <span className="ml-1 font-normal text-mute">(tú)</span>}
+          </b>
+          <span className="block text-[16px] leading-snug text-mute">
+            {m.levelName ?? `Nivel ${m.level}`}
+            {m.role === "admin" && " · Admin"}
+            {m.online ? <span className="font-medium text-[#15803d]"> · En línea</span> : m.location ? ` · ${m.location}` : ""}
+          </span>
+          {isAdmin && m.pay && m.role !== "admin" && <PayBadge pay={m.pay} />}
         </span>
-        <b className="mt-3 block truncate text-[16px]">
-          {m.name}
-          {isMe && <span className="ml-1 text-[13px] font-normal text-mute">(tú)</span>}
-        </b>
-        <span className="block truncate text-[13px] text-mute">
-          {m.role === "admin" ? "Admin · " : ""}
-          {m.levelName ?? `Nivel ${m.level}`}
-        </span>
-        <span className="mt-1 block truncate text-[12px] text-mute">
-          {m.online ? <span className="text-[#16a34a]">● En línea</span> : m.location ? m.location : m.seen ? `Activo ${m.seen}` : `Desde el ${m.joined}`}
-        </span>
-        {isAdmin && m.pay && m.role !== "admin" && <PayBadge pay={m.pay} />}
       </Link>
-      {isAdmin && !isMe && <MemberMenu m={m} />}
+      {menu && <MemberMenu m={m} />}
     </li>
   );
 }
@@ -392,35 +343,6 @@ function MemberMenu({ m }: { m: MemberView }) {
       {newPass && <NewPassword name={m.name} email={m.email ?? ""} pass={newPass} onClose={() => setNewPass(null)} />}
       {link && <LoginLink name={m.name} token={link} onClose={() => setLink(null)} />}
     </>
-  );
-}
-
-/** Móvil: una fila por persona (foto, nombre, nivel y flecha). */
-function MemberRow({ m, isAdmin, isMe }: { m: MemberView; isAdmin: boolean; isMe: boolean }) {
-  return (
-    <li className="relative border-b border-line last:border-b-0">
-      <Link prefetch={false} href={`/members/${m.id}`} className={`flex min-h-[76px] items-center gap-3.5 px-4 py-2.5 ${isAdmin && !isMe ? "pr-16" : ""}`}>
-        <Avatar user={m} size={52} online={m.online} link={false} />
-        <span className="min-w-0 flex-1">
-          <b className="block break-words text-[17px] font-semibold leading-snug">
-            {m.name}
-            {isMe && <span className="ml-1 font-normal text-mute">(tú)</span>}
-          </b>
-          <span className="block text-[14px] leading-snug text-mute">
-            {m.levelName ?? `Nivel ${m.level}`}
-            {m.role === "admin" && " · Admin"}
-            {m.online && <span className="font-medium text-[#15803d]"> · En línea</span>}
-          </span>
-          {isAdmin && m.pay && m.role !== "admin" && <PayBadge pay={m.pay} />}
-        </span>
-        {!(isAdmin && !isMe) && (
-          <span aria-hidden className="text-[26px] leading-none text-mute">
-            ›
-          </span>
-        )}
-      </Link>
-      {isAdmin && !isMe && <MemberMenu m={m} />}
-    </li>
   );
 }
 
@@ -543,12 +465,12 @@ const STATUS: Record<string, string> = { active: "", trialing: "prueba", past_du
 
 /** Solo para el admin: quién paga, con qué plan, y a quién se le ha cortado. */
 function PayBadge({ pay }: { pay: { access: string; status: string | null; plan: string | null; trial?: string | null; skool?: boolean } }) {
-  if (pay.access !== "pago") return <span className="mt-2 inline-block rounded-full bg-[#34c759]/12 px-2.5 py-0.5 text-[12px] font-semibold text-[#1e7d3a]">Acceso libre</span>;
+  if (pay.access !== "pago") return <span className="mt-1 inline-block rounded-full bg-[#34c759]/12 px-2.5 py-0.5 text-[12px] font-semibold text-[#1e7d3a]">Acceso libre</span>;
   const ok = pay.status === "active" || pay.status === "trialing" || pay.status === "past_due";
   if (!pay.status && pay.trial) {
     const d = trialDaysLeft(pay.trial);
     return (
-      <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${d > 0 ? "bg-[#ff9f0a]/15 text-[#a35a00]" : "bg-[#ff3b30]/10 text-[#c62828]"}`}>
+      <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${d > 0 ? "bg-[#ff9f0a]/15 text-[#a35a00]" : "bg-[#ff3b30]/10 text-[#c62828]"}`}>
         {pay.skool ? (d > 0 ? `Plan de Skool · hasta el ${planDia(pay.trial)}` : "Plan de Skool terminado") : d > 0 ? `Prueba gratis · ${d === 1 ? "queda 1 día" : `quedan ${d} días`}` : "Prueba terminada · sin pagar"}
       </span>
     );
@@ -556,7 +478,7 @@ function PayBadge({ pay }: { pay: { access: string; status: string | null; plan:
   const plan = pay.plan === "anual" ? "Anual" : pay.plan === "mensual" ? "Mensual" : "Pago";
   const st = STATUS[pay.status ?? ""] ?? pay.status ?? "sin suscripción";
   return (
-    <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${ok ? (pay.status === "past_due" ? "bg-[#ff9f0a]/15 text-[#a35a00]" : "bg-[#0a84ff]/10 text-[#0060c7]") : "bg-[#ff3b30]/10 text-[#c62828]"}`}>
+    <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${ok ? (pay.status === "past_due" ? "bg-[#ff9f0a]/15 text-[#a35a00]" : "bg-[#0a84ff]/10 text-[#0060c7]") : "bg-[#ff3b30]/10 text-[#c62828]"}`}>
       {plan}
       {st ? ` · ${st}` : ""}
     </span>
