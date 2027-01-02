@@ -154,7 +154,7 @@ export default function MemberList({ members, isAdmin, meId, switcher, trios = 0
         </div>
 
         <p className="sr-only" aria-live="polite">
-          {searching ? (res.found.length ? `${res.found.length} encontrados` : res.similar.length ? `${res.similar.length} parecidos` : "Nadie") : ""}
+          {searching ? (res.found.length ? `${res.found.length} ${res.found.length === 1 ? "encontrado" : "encontrados"}` : res.similar.length ? `${res.similar.length} ${res.similar.length === 1 ? "parecido" : "parecidos"}` : "Nadie") : ""}
         </p>
 
         {searching ? (
