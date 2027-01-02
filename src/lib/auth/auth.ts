@@ -31,6 +31,8 @@ export type User = {
   sub_status?: string | null;
   /** Prueba gratis: hasta esta fecha (texto UTC «AAAA-MM-DD HH:MM:SS») entra sin pagar aunque sea «pago». */
   trial_until?: string | null;
+  /** «skool»: lo que tiene hasta trial_until ya lo pagó en Skool (no es una prueba gratis). */
+  trial_kind?: string | null;
   /** Promoción 3x2: 1 = ha pagado, pero no entra hasta que paguen sus dos compañeros y Pau los valide. */
   trio_wait?: number | null;
   /** Modo Aventura/Master: viene con la sesión para no preguntarlo en cada página. */
@@ -122,7 +124,7 @@ export async function userFromToken(token: string | undefined): Promise<User | n
   const hashed = hashToken(token);
   const row = await db
       .prepare(
-        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, u.frame, u.access, u.sub_status, u.trial_until, u.trio_wait, u.view_mode, u.tour_step, s.expires_at, s.last_used_at
+        `SELECT u.id, u.email, u.name, u.role, u.avatar, u.bio, u.frame, u.access, u.sub_status, u.trial_until, u.trial_kind, u.trio_wait, u.view_mode, u.tour_step, s.expires_at, s.last_used_at
        FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?`
       )
       .get(hashed) as (User & { expires_at: string; last_used_at: string | null }) | undefined;

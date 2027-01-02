@@ -5,7 +5,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import PlanPicker, { type PlanView } from "@/components/billing/PlanPicker";
 import { openPortal, renewCheckout, type CheckoutResult } from "@/lib/billing/billing-actions";
 import type { Membership } from "@/lib/billing/membership";
-import { trialDaysLeft, trialLeftText } from "@/lib/billing/trial";
+import { planCuando, planDaysLeft, planDia, PLAN_AVISO, trialDaysLeft, trialLeftText } from "@/lib/billing/trial";
 import EmailAlertsCard from "@/app/(main)/perfil/EmailAlertsCard";
 import { logoutAction } from "@/lib/courses/actions";
 
@@ -58,11 +58,19 @@ export default function SubPanel({ name, admin, canEnter, m, plans, alerts = tru
   // Prueba gratis (enlace de 7 días o 1 mes) sin haber pagado todavía: dentro de plazo (canEnter) o terminada
   const trial = m.access === "pago" && !m.status && !!m.trialUntil;
   const left = trial ? trialDaysLeft(m.trialUntil) : 0;
+  // Viene de Skool con su plan pagado: su día, y desde 15 días antes el botón para escribir a Pau (sin precios: lo habla con él)
+  const skool = trial && m.skool;
+  const quedan = skool ? planDaysLeft(m.trialUntil!) : 0;
+  const renovar = skool && (!canEnter || quedan <= PLAN_AVISO);
   const trouble = !canEnter || (paying && m.status === "past_due");
   const title = admin
     ? "Eres administrador"
     : m.access === "libre"
       ? "Tienes acceso libre"
+      : skool
+        ? canEnter
+          ? `Tu plan ${renovar ? "acaba" : "está pagado hasta"} el ${planDia(m.trialUntil!)}`
+          : "Tu plan ha acabado"
       : trial
         ? canEnter
           ? trialLeftText(left)
@@ -78,6 +86,12 @@ export default function SubPanel({ name, admin, canEnter, m, plans, alerts = tru
       ? freeButCharged
         ? "Pau te ha dado acceso a la escuela, pero tu suscripción sigue activa y se te seguirá cobrando. Si no la quieres, cancélala abajo, en «Gestionar mi suscripción»."
         : "Pau te ha dado acceso a la escuela: no tienes que pagar nada."
+      : skool
+        ? canEnter
+          ? renovar
+            ? `${planCuando(quedan)} Si quieres seguir, escribe a Pau y te dirá cómo renovarlo. Todo lo que has hecho se guarda.`
+            : "Es el plan que pagaste en Skool: también vale aquí y ahora no pagas nada. Te avisaremos 15 días antes de que acabe. Entra siempre con este mismo email y no perderás nada."
+          : `Acabó el ${planDia(m.trialUntil!)}. Tus lecciones, tus monedas y tu colección están guardadas. Escribe a Pau y te dirá cómo renovarlo.`
       : trial
         ? canEnter
           ? `Estás probando la escuela gratis hasta el ${fmt(m.trialUntil!)}. Para seguir después, hazte miembro cuando quieras: todo lo que hagas se guarda.`
@@ -109,7 +123,12 @@ export default function SubPanel({ name, admin, canEnter, m, plans, alerts = tru
           </div>
         </div>
 
-        {(!canEnter || trial) && (
+        {renovar && (
+          <a href="/api/renovar-whatsapp" target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-[56px] w-full items-center justify-center rounded-full bg-[#14161f] px-6 text-[18px] font-semibold text-white hover:bg-black">
+            Escribir a Pau por WhatsApp
+          </a>
+        )}
+        {!skool && (!canEnter || trial) && (
           <>
             <div className="mt-7">
               <PlanPicker plans={plans} value={plan} onChange={setPlan} light />

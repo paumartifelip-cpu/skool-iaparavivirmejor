@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { joinWithInvite } from "@/lib/auth/invite-actions";
+import { planDia } from "@/lib/billing/trial";
 import { sounds } from "@/lib/core/fx";
 import EmailField, { useEmailCheck } from "@/components/auth/EmailField";
 
@@ -10,7 +11,7 @@ const field =
   "w-full rounded-2xl bg-white px-5 py-4 max-sm:min-h-[50px] max-sm:py-3 text-[17px] text-[#14161f] placeholder-[#8e8e93] shadow-[0_8px_24px_-16px_rgba(0,0,0,.25)] outline-none ring-1 ring-black/[.08] backdrop-blur transition focus:ring-2 focus:ring-[#ff6a1a]";
 
 /** Crear la cuenta con el enlace de invitación: nombre, email y contraseña, y dentro. */
-export default function InviteForm({ code, community, trialDays = 0 }: { code: string; community: string; trialDays?: number }) {
+export default function InviteForm({ code, community, trialDays = 0, planUntil = null }: { code: string; community: string; trialDays?: number; planUntil?: string | null }) {
   const [show, setShow] = useState(false);
   // Todo controlado: si algo falla no se borra lo escrito. Avisos claros en vez de los del navegador.
   const [name, setName] = useState("");
@@ -40,9 +41,15 @@ export default function InviteForm({ code, community, trialDays = 0 }: { code: s
       noValidate
       className="mx-auto flex w-full max-w-[420px] flex-col items-center">
       <span className="grid max-sm:hidden h-20 w-20 place-items-center rounded-full bg-[linear-gradient(160deg,#34c759,#0a8f3c)] text-[38px] shadow-[0_20px_50px_-15px_rgba(52,199,89,.6)]">🎟️</span>
-      <h1 className="mt-6 max-sm:mt-0 max-sm:text-[24px] text-center text-[32px] font-semibold tracking-[-0.02em]">¡Te han invitado!</h1>
+      <h1 className="mt-6 max-sm:mt-0 max-sm:text-[24px] text-center text-[32px] font-semibold tracking-[-0.02em]">{planUntil ? "Tu sitio en la nueva escuela" : "¡Te han invitado!"}</h1>
       <p className="mt-1 text-center text-[16px] text-[#4a5163] sm:hidden">Crea tu cuenta y entra ahora.</p>
       <p className="mt-1 text-center text-[16px] text-[#6b7080] max-sm:hidden">Crea tu cuenta en {community} y entra ahora mismo.</p>
+      {planUntil && (
+        <div className="mt-4 w-full rounded-[20px] bg-white px-5 py-4 text-center ring-1 ring-black/[.08]">
+          <p className="text-[18px] font-semibold leading-snug text-[#14161f]">Tu plan de Skool también vale aquí: está pagado hasta el {planDia(planUntil)}.</p>
+          <p className="mt-1.5 text-[16px] leading-snug text-[#4a5163]">No pagas nada ahora. Entra siempre con el mismo email y no perderás nada de lo que hagas aquí.</p>
+        </div>
+      )}
       {trialDays > 0 && (
         <p className="mx-auto mt-3 w-fit rounded-full bg-white px-4 py-1.5 text-center text-[16px] font-semibold text-[#14161f] ring-1 ring-black/[.08]">
           🎁 {trialDays === 30 ? "1 mes" : trialDays === 1 ? "1 día" : `${trialDays} días`} gratis · sin tarjeta

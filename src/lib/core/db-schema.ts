@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 40;
+export const SCHEMA_VERSION = 41;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -824,6 +824,11 @@ CREATE TABLE IF NOT EXISTS accesos (
   off BIGINT NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT datetime('now')
 );
+-- kind: «gratis» (por días) o «skool» (ya ha pagado en Skool: entra hasta ends_at, el día de su renovación)
+ALTER TABLE accesos ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'gratis';
+ALTER TABLE accesos ADD COLUMN IF NOT EXISTS ends_at TEXT;
+-- «skool»: lo que tiene hasta trial_until no es una prueba gratis, es lo que ya pagó en Skool
+ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_kind TEXT;
 -- Quién ha entrado con cada acceso (sin borrar la fila si la cuenta se borra: ese hueco ya está gastado)
 CREATE TABLE IF NOT EXISTS accesos_usos (
   acceso_id TEXT NOT NULL REFERENCES accesos(id) ON DELETE CASCADE,

@@ -1,6 +1,6 @@
 "use client";
 
-import { trialDaysLeft } from "@/lib/billing/trial";
+import { planDia, trialDaysLeft } from "@/lib/billing/trial";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import Avatar from "@/components/ui/Avatar";
@@ -15,7 +15,7 @@ export type MemberView = {
   name: string;
   email: string | null;
   /** Solo para el admin: cómo entra (libre o de pago, con su plan y estado en Stripe). */
-  pay?: { access: string; status: string | null; plan: string | null; trial?: string | null } | null;
+  pay?: { access: string; status: string | null; plan: string | null; trial?: string | null; skool?: boolean } | null;
   role: string;
   avatar: string | null;
   bio: string | null;
@@ -542,14 +542,14 @@ function AddMember({ onClose }: { onClose: () => void }) {
 const STATUS: Record<string, string> = { active: "", trialing: "prueba", past_due: "cobro fallido", canceled: "cancelada", unpaid: "sin pagar", incomplete: "pago a medias", incomplete_expired: "pago caducado", paused: "en pausa" };
 
 /** Solo para el admin: quién paga, con qué plan, y a quién se le ha cortado. */
-function PayBadge({ pay }: { pay: { access: string; status: string | null; plan: string | null; trial?: string | null } }) {
+function PayBadge({ pay }: { pay: { access: string; status: string | null; plan: string | null; trial?: string | null; skool?: boolean } }) {
   if (pay.access !== "pago") return <span className="mt-2 inline-block rounded-full bg-[#34c759]/12 px-2.5 py-0.5 text-[12px] font-semibold text-[#1e7d3a]">Acceso libre</span>;
   const ok = pay.status === "active" || pay.status === "trialing" || pay.status === "past_due";
   if (!pay.status && pay.trial) {
     const d = trialDaysLeft(pay.trial);
     return (
       <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${d > 0 ? "bg-[#ff9f0a]/15 text-[#a35a00]" : "bg-[#ff3b30]/10 text-[#c62828]"}`}>
-        {d > 0 ? `Prueba gratis · ${d === 1 ? "queda 1 día" : `quedan ${d} días`}` : "Prueba terminada · sin pagar"}
+        {pay.skool ? (d > 0 ? `Plan de Skool · hasta el ${planDia(pay.trial)}` : "Plan de Skool terminado") : d > 0 ? `Prueba gratis · ${d === 1 ? "queda 1 día" : `quedan ${d} días`}` : "Prueba terminada · sin pagar"}
       </span>
     );
   }

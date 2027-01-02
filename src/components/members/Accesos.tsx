@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useSyncExternalStore, useTransition } from "react";
 import type { AccesoFila, AccesoUso } from "@/lib/auth/accesos";
 import { createAcceso, setAccesoOff } from "@/lib/auth/invite-actions";
-import { trialDaysLeft } from "@/lib/billing/trial";
+import { planDaysLeft, planDia, trialDaysLeft } from "@/lib/billing/trial";
 import { whatsappLink } from "@/lib/community/whatsapp";
 import { isActionFailure } from "@/lib/core/errors";
 
@@ -24,12 +24,23 @@ function estado(u: AccesoUso): string {
   if (!u.id) return "cuenta borrada";
   if (u.access !== "pago") return "ya tiene acceso libre";
   if (u.sub && ["active", "trialing", "past_due"].includes(u.sub)) return "ya es miembro de pago";
+  if (u.tipo === "skool" && u.until) {
+    const n = planDaysLeft(u.until);
+    return n < 0 ? `su plan acabó el ${planDia(u.until)}` : `su plan acaba el ${planDia(u.until)} (${n === 0 ? "hoy" : `faltan ${dias(n)}`})`;
+  }
   const d = trialDaysLeft(u.until);
   return d > 0 ? (d === 1 ? "le queda 1 día" : `le quedan ${d} días`) : "se le ha terminado";
 }
 
+/** Hoy en España más n días, como lo escribe la casilla de fecha (AAAA-MM-DD), y al revés. */
+const hoyEs = () => Date.parse(new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Madrid" }) + "T00:00:00Z");
+const fechaEn = (n: number) => new Date(hoyEs() + n * 864e5).toISOString().slice(0, 10);
+
 /** Solo Pau: crear un acceso con nombre y con los días que quiera, y ver quién lo usa (Pau, 1-1-2027). */
 export default function Accesos({ accesos }: { accesos: AccesoFila[] }) {
+  const [kind, setKind] = useState<"skool" | "gratis">("skool");
+  const [faltan, setFaltan] = useState("");
+  const [renueva, setRenueva] = useState("");
   const [name, setName] = useState("");
   const [days, setDays] = useState("7");
   const [people, setPeople] = useState("1");
@@ -42,26 +53,74 @@ export default function Accesos({ accesos }: { accesos: AccesoFila[] }) {
     e.preventDefault();
     setError(null);
     start(async () => {
-      const r = await createAcceso({ name, days: Number(days), people: Number(people), until });
+      const r = await createAcceso({ kind, name, days: Number(days), people: Number(people), until: kind === "skool" ? renueva : until });
       if (isActionFailure(r)) return setError(r.actionError);
       setNuevo(r);
       setName("");
       setPeople("1");
       setUntil("");
+      setFaltan("");
+      setRenueva("");
     });
   }
 
   return (
     <section aria-labelledby="accesos-titulo" className="mb-4 rounded-[22px] bg-white p-5 max-sm:p-4">
       <h2 id="accesos-titulo" className="text-[20px] font-bold tracking-[-0.01em] text-ink">Crear un acceso</h2>
-      <p className="mt-1 text-[16px] leading-snug text-ink-2">Un enlace para cada persona, con los días que tú digas. Los días empiezan cuando entra.</p>
+      <p className="mt-1 text-[16px] leading-snug text-ink-2">Un enlace para cada persona. Tú dices hasta cuándo puede entrar.</p>
 
       <form onSubmit={crear} noValidate className="mt-5 grid gap-5">
+        <div role="group" aria-label="Tipo de acceso" className="grid gap-2 sm:grid-cols-2">
+          {([["skool", "Ya ha pagado en Skool", "Entra hasta el día de su renovación"], ["gratis", "Invitación gratis", "Entra los días que tú digas"]] as const).map(([k, t, d]) => (
+            <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`min-h-16 rounded-2xl px-4 py-3 text-left ${kind === k ? "bg-[#14161f] text-white" : "bg-[#f2f2f6] text-ink hover:bg-[#e8e8ee]"}`}>
+              <span className="block text-[17px] font-semibold">{kind === k ? "✓ " : ""}{t}</span>
+              <span className={`block text-[16px] ${kind === k ? "text-white/80" : "text-ink-2"}`}>{d}</span>
+            </button>
+          ))}
+        </div>
         <div>
           <label htmlFor="acceso-nombre" className={LABEL}>¿Para quién es?</label>
           <input id="acceso-nombre" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="off" placeholder="Por ejemplo: Marta, de Skool" className={`${INPUT} mt-2`} />
           <p className="mt-1.5 text-[16px] text-ink-2">Solo lo ves tú.</p>
         </div>
+        {kind === "skool" && (
+          <div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="acceso-faltan" className={LABEL}>¿Cuántos días le quedan?</label>
+                <input
+                  id="acceso-faltan"
+                  inputMode="numeric"
+                  placeholder="Por ejemplo: 117"
+                  value={faltan}
+                  onChange={(e) => {
+                    const v = e.target.value.replace(/\D/g, "").slice(0, 3);
+                    setFaltan(v);
+                    setRenueva(v ? fechaEn(Number(v)) : "");
+                  }}
+                  className={`${INPUT} mt-2`}
+                />
+              </div>
+              <div>
+                <label htmlFor="acceso-renueva" className={LABEL}>O el día que se renueva</label>
+                <input
+                  id="acceso-renueva"
+                  type="date"
+                  value={renueva}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setRenueva(v);
+                    const n = Math.round((Date.parse(`${v}T00:00:00Z`) - hoyEs()) / 864e5);
+                    setFaltan(n >= 0 ? String(n) : "");
+                  }}
+                  className={`${INPUT} mt-2`}
+                />
+              </div>
+            </div>
+            <p className="mt-2 text-[16px] text-ink-2">Rellena solo una: la otra se pone sola. Da igual el día que entre: su plan acaba en esa fecha.</p>
+          </div>
+        )}
+        {kind === "gratis" && (<>
         <div>
           <label htmlFor="acceso-dias" className={LABEL}>¿Cuántos días?</label>
           <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -86,10 +145,11 @@ export default function Accesos({ accesos }: { accesos: AccesoFila[] }) {
             <div>
               <label htmlFor="acceso-fecha" className={LABEL}>¿Hasta qué día se puede usar?</label>
               <input id="acceso-fecha" type="date" value={until} onChange={(e) => setUntil(e.target.value)} className={`${INPUT} mt-2`} />
-              <p className="mt-1.5 text-[16px] text-ink-2">Vacío: sin fecha límite.</p>
+              <p className="mt-1.5 text-[16px] text-ink-2">Vacío: sin fecha límite. Los días empiezan cuando entra.</p>
             </div>
           </div>
         </details>
+        </>)}
         {error && <p role="alert" className="text-[16px] font-semibold text-[#b91c1c]">{error}</p>}
         <button type="submit" disabled={pending} className={`${PRIMARY} sm:w-fit`}>{pending ? "Creando…" : "Crear acceso"}</button>
       </form>
@@ -116,9 +176,12 @@ function Fila({ a, nuevo }: { a: AccesoFila; nuevo: boolean }) {
   const ahora = useSyncExternalStore(noop, () => Math.floor(Date.now() / 6e4) * 6e4, () => 0);
   const url = `${origin}/invitacion/${a.code}`;
   const lleno = a.usos.length >= a.max_uses;
-  const caducado = !!a.expires_at && ahora > 0 && ms(a.expires_at) <= ahora;
+  const limite = a.ends_at ?? a.expires_at;
+  const caducado = !!limite && ahora > 0 && ms(limite) <= ahora;
   const abierto = !a.off && !lleno && !caducado;
-  const message = `¡Hola! Te doy acceso a la nueva escuela IA para Vivir Mejor durante ${dias(a.days)}.\nToca el enlace, crea tu cuenta y entra (no hace falta tarjeta):\n${url}`;
+  const message = a.ends_at
+    ? `¡Hola! Ya puedes entrar en la nueva escuela IA para Vivir Mejor.\nTu plan de Skool también vale aquí: lo tienes pagado hasta el ${planDia(a.ends_at)}. No pagas nada ahora.\nToca el enlace, crea tu cuenta y entra:\n${url}\nEntra siempre con el mismo email y no perderás nada de lo que hagas aquí. Lo que hiciste en Skool no se copia: aquí empiezas de nuevo.`
+    : `¡Hola! Te doy acceso a la nueva escuela IA para Vivir Mejor durante ${dias(a.days)}.\nToca el enlace, crea tu cuenta y entra (no hace falta tarjeta):\n${url}`;
   const cabecera = a.off ? "Apagado" : caducado && !lleno ? "Caducado" : a.usos.length === 0 ? "Sin usar todavía" : a.max_uses > 1 ? `${a.usos.length} de ${a.max_uses} personas` : "Usado";
 
   async function copy() {
@@ -145,7 +208,7 @@ function Fila({ a, nuevo }: { a: AccesoFila; nuevo: boolean }) {
         <p className="text-[16px] font-semibold text-ink-2">{cabecera}</p>
       </div>
       <p className="text-[16px] text-ink-2">
-        {dias(a.days)}
+        {a.ends_at ? `Plan de Skool · hasta el ${planDia(a.ends_at)}` : dias(a.days)}
         {a.max_uses > 1 && ` · hasta ${a.max_uses} personas`}
         {a.expires_at && ` · se puede usar hasta el ${dia(a.expires_at, 1000)}`}
       </p>

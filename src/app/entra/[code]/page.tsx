@@ -46,11 +46,11 @@ export default async function InvitePage({ params }: PageProps<"/entra/[code]">)
     >
       <main className="flex flex-1 items-center justify-center pb-8 pt-2 max-sm:items-start max-sm:pb-4">
         {me && suma ? (
-          <ClaimAcceso code={code} name={me.name.split(" ")[0]} days={puerta!.days} />
+          <ClaimAcceso code={code} name={me.name.split(" ")[0]} days={puerta!.days} until={puerta!.acceso!.ends_at} />
         ) : me ? (
           <ClaimFree code={code} name={me.name.split(" ")[0]} />
         ) : puerta && !puerta.cerrado ? (
-          <InviteForm code={code} community={c.name} trialDays={puerta.days} />
+          <InviteForm code={code} community={c.name} trialDays={puerta.days} planUntil={puerta.acceso?.ends_at ?? null} />
         ) : (
           <div className="mx-auto flex w-full max-w-[420px] flex-col items-center text-center">
             <span className="grid h-20 w-20 place-items-center rounded-full bg-white text-[38px] ring-1 ring-black/[.08]">🔒</span>

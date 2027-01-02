@@ -82,9 +82,9 @@ export async function notifyUserByEmail(
 }
 
 /** El correo de bienvenida al crear la cuenta (invitación o pago). No para por nada si falla. */
-export async function sendWelcomeEmail(to: string, name: string, trialDays = 0): Promise<boolean> {
+export async function sendWelcomeEmail(to: string, name: string, trialDays = 0, planUntil: string | null = null): Promise<boolean> {
   const { welcomeEmail } = await import("@/lib/core/welcome-email");
-  return sendEmail({ to, ...welcomeEmail(name, to, SITE_URL, trialDays) });
+  return sendEmail({ to, ...welcomeEmail(name, to, SITE_URL, trialDays, planUntil) });
 }
 
 /** La invitación por correo que manda Pau desde «Enlaces de invitación» (con el mismo enlace que por WhatsApp). */

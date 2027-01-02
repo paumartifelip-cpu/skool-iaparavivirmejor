@@ -11,6 +11,7 @@ import { freshCode, INVITE_KINDS, inviteCode, inviteValid, puertaDe, setInviteCo
 import { hashPassword, passwordProblem } from "@/lib/auth/password";
 import { db, newId, tx } from "@/lib/core/db";
 import { guard, UserError } from "@/lib/core/errors";
+import { planDaysLeft, PLAN_AVISO } from "@/lib/billing/trial";
 import { stillCharged } from "@/lib/billing/membership";
 import { canEmail, sendInviteEmail, sendWelcomeEmail } from "@/lib/core/email";
 
@@ -26,6 +27,8 @@ const CERRADO: Record<Cerrado, string> = {
 const masDias = (desde: number, days: number) => new Date(desde + days * 864e5).toISOString().slice(0, 19).replace("T", " ");
 /** Con un acceso de 1 o 2 días no se manda el correo «te quedan 2 días»: llegaría nada más entrar. */
 const mailStep = (days: number) => (days <= 2 ? 1 : 0);
+const mailStepDe = (a: Acceso) => (a.ends_at ? (planDaysLeft(a.ends_at) <= PLAN_AVISO ? 1 : 0) : mailStep(Number(a.days)));
+const deSkool = (a: Acceso) => (a.kind === "skool" ? "skool" : null);
 /** Gasta un hueco del acceso. Va dentro de tx con la llave del acceso: dos personas a la vez no entran con un enlace de una. */
 async function gastar(a: Acceso, userId: string) {
   const now = (await db.prepare("SELECT * FROM accesos WHERE id = ?").get(a.id)) as Acceso | undefined;
@@ -60,7 +63,7 @@ export async function joinWithInvite(_prev: string | null, form: FormData): Prom
   const had = (await db.prepare("SELECT access FROM users WHERE email = ?").get(email)) as { access: string } | undefined;
   if (had && acceso)
     return had.access === "pago"
-      ? `Ya tienes una cuenta con ese email. Entra con tu contraseña y después vuelve a tocar este mismo enlace: se te sumarán los ${days} días.`
+      ? `Ya tienes una cuenta con ese email. Entra con tu contraseña y después vuelve a tocar este mismo enlace: ${acceso.ends_at ? "tendrás tu plan de Skool aquí" : days === 1 ? "se te sumará 1 día" : `se te sumarán los ${days} días`}.`
       : "Ya tienes una cuenta con ese email y puedes entrar siempre. Entra con tu contraseña.";
   if (had)
     return kind === "libre" && had.access === "pago"
@@ -72,8 +75,8 @@ export async function joinWithInvite(_prev: string | null, form: FormData): Prom
       await tx(async () => {
         await gastar(acceso, id);
         await db
-          .prepare("INSERT INTO users (id, email, name, password_hash, role, access, trial_until, trial_mail) VALUES (?, ?, ?, ?, 'member', 'pago', ?, ?)")
-          .run(id, email, name, hashPassword(password), masDias(Date.now(), days), mailStep(days));
+          .prepare("INSERT INTO users (id, email, name, password_hash, role, access, trial_until, trial_mail, trial_kind) VALUES (?, ?, ?, ?, 'member', 'pago', ?, ?, ?)")
+          .run(id, email, name, hashPassword(password), acceso.ends_at ?? masDias(Date.now(), days), mailStepDe(acceso), deSkool(acceso));
       }, `acc:${acceso.id}`);
     else if (days)
       // Prueba gratis: cuenta de pago que entra sin pagar hasta trial_until; luego la escuela le lleva a pagar (canEnter)
@@ -87,10 +90,10 @@ export async function joinWithInvite(_prev: string | null, form: FormData): Prom
     if ((e as { code?: string }).code === "23505") return "Ya tienes una cuenta con ese email. Entra con tu contraseña.";
     throw e;
   }
-  await audit(id, acceso ? "alta-con-acceso" : "alta-con-enlace", acceso ? `${acceso.name} (${days} días)` : days ? `${email} (prueba ${days} días)` : email);
+  await audit(id, acceso ? "alta-con-acceso" : "alta-con-enlace", acceso ? `${acceso.name} (${acceso.ends_at ? `Skool, hasta ${acceso.ends_at}` : `${days} días`})` : days ? `${email} (prueba ${days} días)` : email);
   await createSession(id);
   // Correo de bienvenida (Pau, 17-12-2026). Si falla no pasa nada: la cuenta ya está creada.
-  await sendWelcomeEmail(email, name, days).catch(() => false);
+  await sendWelcomeEmail(email, name, days, acceso?.ends_at ?? null).catch(() => false);
   revalidatePath("/members");
   redirect("/inicio");
 }
@@ -126,23 +129,37 @@ export async function claimAcceso(_prev: string | null, form: FormData): Promise
       await gastar(a, user.id);
       const u = (await db.prepare("SELECT trial_until FROM users WHERE id = ?").get(user.id)) as { trial_until: string | null };
       const desde = u.trial_until && u.trial_until > nowSql() ? Date.parse(`${u.trial_until.replace(" ", "T")}Z`) : Date.now();
-      await db.prepare("UPDATE users SET trial_until = ?, trial_mail = ? WHERE id = ?").run(masDias(desde, Number(a.days)), mailStep(Number(a.days)), user.id);
+      // Plan de Skool: hasta su día (si ya tenía más, no se le quita). Días gratis: se suman.
+      const hasta = a.ends_at ? (u.trial_until && u.trial_until > a.ends_at ? u.trial_until : a.ends_at) : masDias(desde, Number(a.days));
+      await db.prepare("UPDATE users SET trial_until = ?, trial_mail = ?, trial_kind = COALESCE(?, trial_kind) WHERE id = ?").run(hasta, mailStepDe(a), deSkool(a), user.id);
     }, `acc:${a.id}`, `u:${user.id}`);
   } catch (e) {
     if (e instanceof UserError) return e.message;
     if ((e as { code?: string }).code === "23505") return "Ya has usado este acceso. Pídele a Pau uno nuevo.";
     throw e;
   }
-  await audit(user.id, "dias-con-acceso", `${a.name} (${a.days} días)`);
+  await audit(user.id, "dias-con-acceso", `${a.name} (${a.ends_at ? `Skool, hasta ${a.ends_at}` : `${a.days} días`})`);
   revalidatePath("/members");
   redirect("/inicio");
 }
 
 /** Pau crea un acceso con nombre: los días que quiera, para cuánta gente y, si quiere, hasta qué día se puede usar (incluido, hora de España). */
-async function createAccesoImpl(v: { name: string; days: number; people: number; until: string }): Promise<string> {
+async function createAccesoImpl(v: { kind: "gratis" | "skool"; name: string; days: number; people: number; until: string }): Promise<string> {
   const me = await requireAdmin();
   const name = String(v.name ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
   if (!name) throw new UserError("Escribe para quién es.");
+  if (v.kind === "skool") {
+    // Ya ha pagado en Skool: entra hasta el día de su renovación (incluido). Siempre para una sola persona.
+    const end = /^\d{4}-\d{2}-\d{2}$/.test(String(v.until)) ? finDelDia(v.until) : NaN;
+    if (!Number.isFinite(end)) throw new UserError("Pon los días que le quedan o el día que se renueva su plan.");
+    if (end <= Date.now()) throw new UserError("Ese día ya ha pasado. Elige otro.");
+    if (end > Date.now() + 800 * 864e5) throw new UserError("Ese día está muy lejos. Revisa la fecha.");
+    const code = await newAccesoCode();
+    await db.prepare("INSERT INTO accesos (id, code, name, days, max_uses, kind, ends_at) VALUES (?, ?, ?, 0, 1, 'skool', ?)").run(newId(), code, name, masDias(end, 0));
+    await audit(me.id, "acceso-nuevo", `${name} (Skool, hasta ${v.until})`);
+    revalidatePath("/members/enlaces");
+    return code;
+  }
   const days = Number(v.days);
   if (!Number.isInteger(days) || days < 1 || days > MAX_DAYS) throw new UserError(`Los días tienen que ser un número entre 1 y ${MAX_DAYS}.`);
   const people = Number(v.people);

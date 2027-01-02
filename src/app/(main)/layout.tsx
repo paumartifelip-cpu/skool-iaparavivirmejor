@@ -15,6 +15,7 @@ import EmbedResizer from "@/components/ui/EmbedResizer";
 import { tourMap } from "@/lib/courses/tour-map";
 import { checkAchievements, pendingCelebrations } from "@/lib/rewards/achievements";
 import { inTrial, requireUser, type User } from "@/lib/auth/auth";
+import PlanBar from "@/components/layout/PlanBar";
 import TrialBar from "@/components/layout/TrialBar";
 import { checkTrialMails } from "@/lib/billing/trial-mail";
 import { openDay } from "@/lib/game/new-day";
@@ -78,7 +79,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       <DeskSide studyMode={studyMode} name={community.name.replace(/\s*\(.*\)$/, "")} avatar={community.avatar} />
       <Header user={user} studyMode={studyMode} pc="b" />
       <main className="pc-main mx-auto max-w-[1120px] px-5 pb-32 pt-6 max-sm:px-4 max-sm:pb-24 md:py-10">
-        {user.role !== "admin" && inTrial(user) && <TrialBar until={user.trial_until!} />}
+        {user.role !== "admin" && inTrial(user) && (user.trial_kind === "skool" ? <PlanBar until={user.trial_until!} /> : <TrialBar until={user.trial_until!} />)}
         {children}
       </main>
       {!studyMode && <EasterEggs />}
