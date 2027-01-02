@@ -45,7 +45,7 @@ export default function InviteForm({ code, community, trialDays = 0 }: { code: s
       <p className="mt-1 text-center text-[16px] text-[#6b7080] max-sm:hidden">Crea tu cuenta en {community} y entra ahora mismo.</p>
       {trialDays > 0 && (
         <p className="mx-auto mt-3 w-fit rounded-full bg-white px-4 py-1.5 text-center text-[16px] font-semibold text-[#14161f] ring-1 ring-black/[.08]">
-          🎁 {trialDays === 30 ? "1 mes" : `${trialDays} días`} gratis · sin tarjeta
+          🎁 {trialDays === 30 ? "1 mes" : trialDays === 1 ? "1 día" : `${trialDays} días`} gratis · sin tarjeta
         </p>
       )}
 

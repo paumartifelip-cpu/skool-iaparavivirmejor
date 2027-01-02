@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 39;
+export const SCHEMA_VERSION = 40;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -812,6 +812,24 @@ CREATE TABLE IF NOT EXISTS evento_apuntados (
   zone TEXT NOT NULL DEFAULT '',
   at TEXT NOT NULL DEFAULT datetime('now'),
   UNIQUE (evento, device)
+);
+-- Accesos con nombre (src/lib/auth/accesos.ts): un enlace con los días que elija Pau. El nombre es solo para él
+CREATE TABLE IF NOT EXISTS accesos (
+  id TEXT PRIMARY KEY,
+  code TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  days BIGINT NOT NULL,
+  max_uses BIGINT NOT NULL DEFAULT 1,
+  expires_at TEXT,
+  off BIGINT NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT datetime('now')
+);
+-- Quién ha entrado con cada acceso (sin borrar la fila si la cuenta se borra: ese hueco ya está gastado)
+CREATE TABLE IF NOT EXISTS accesos_usos (
+  acceso_id TEXT NOT NULL REFERENCES accesos(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL,
+  at TEXT NOT NULL DEFAULT datetime('now'),
+  PRIMARY KEY (acceso_id, user_id)
 );
 -- Los personajes del juego (5.3): la lista manda en vm-rules.ts (GAME_CHARACTERS). Cada uno con su forma y su habilidad.
 ${gameCharsSql()}

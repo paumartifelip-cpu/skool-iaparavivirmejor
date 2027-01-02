@@ -1,6 +1,7 @@
 import "server-only";
 import { randomInt, timingSafeEqual } from "node:crypto";
 import { headers } from "next/headers";
+import { accesoByCode, accesoCerrado, type Acceso, type Cerrado } from "@/lib/auth/accesos";
 import { clientIp } from "@/lib/auth/client-ip";
 import { db } from "@/lib/core/db";
 
@@ -70,6 +71,22 @@ export async function inviteValid(raw: unknown): Promise<InviteKind | null> {
   if (hit) return hit;
   await db.prepare("INSERT INTO rate_hits (key) VALUES (?)").run(key);
   return null;
+}
+
+/** Lo que hay detrás de un enlace: uno de los tres generales, o un acceso con nombre (abierto o ya cerrado). null = no existe. */
+export type Puerta = { kind: InviteKind; days: number; acceso: null; cerrado: null } | { kind: "acceso"; days: number; acceso: Acceso; cerrado: Cerrado | null };
+export async function puertaDe(raw: unknown): Promise<Puerta | null> {
+  if (typeof raw !== "string" || raw.length > 64) return null;
+  const code = raw.trim();
+  if (/^\d{8}$/.test(code)) {
+    const key = `invite-fail:${clientIp(await headers())}`;
+    const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM rate_hits WHERE key = ? AND at >= datetime('now', '-3600 seconds')").get(key)) as { n: number };
+    if (Number(n) >= FAILS_PER_HOUR) return null;
+    const a = await accesoByCode(code);
+    if (a) return { kind: "acceso", days: Number(a.days), acceso: a, cerrado: await accesoCerrado(a) };
+  }
+  const kind = await inviteValid(code);
+  return kind && { kind, days: TRIAL_DAYS[kind], acceso: null, cerrado: null };
 }
 
 /** Los últimos que han entrado con el enlace (para que Pau los vea en Miembros). */

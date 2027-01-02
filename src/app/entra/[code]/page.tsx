@@ -3,8 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import LightEntry from "@/components/about/LightEntry";
 import { getCurrentUser, hasActiveSub } from "@/lib/auth/auth";
-import { inviteValid, TRIAL_DAYS } from "@/lib/auth/invite";
+import { puertaDe } from "@/lib/auth/invite";
 import { getCommunity } from "@/lib/courses/queries";
+import { accesoUsadoPor } from "@/lib/auth/accesos";
+import ClaimAcceso from "./ClaimAcceso";
 import ClaimFree from "./ClaimFree";
 import InviteForm from "./InviteForm";
 
@@ -27,8 +29,10 @@ export default async function InvitePage({ params }: PageProps<"/entra/[code]">)
   const [me, { code }] = await Promise.all([getCurrentUser(), params]);
   // Con cuenta gratis (o pagando) no hay nada que hacer aquí. Con una de prueba, el enlace gratis se la activa.
   if (me && me.access !== "pago") redirect("/inicio");
-  const [c, ok] = await Promise.all([getCommunity(), inviteValid(code)]);
-  if (me && (ok !== "libre" || hasActiveSub(me))) redirect("/inicio");
+  const [c, puerta] = await Promise.all([getCommunity(), puertaDe(code)]);
+  const suma = !!me && !!puerta?.acceso && !puerta.cerrado && !(await accesoUsadoPor(puerta.acceso.id, me.id));
+  if (me && ((puerta?.kind !== "libre" && !suma) || hasActiveSub(me))) redirect("/inicio");
+  const usado = puerta?.cerrado === "usado";
   return (
     <LightEntry
       name={c.name}
@@ -41,15 +45,19 @@ export default async function InvitePage({ params }: PageProps<"/entra/[code]">)
       }
     >
       <main className="flex flex-1 items-center justify-center pb-8 pt-2 max-sm:items-start max-sm:pb-4">
-        {me ? (
+        {me && suma ? (
+          <ClaimAcceso code={code} name={me.name.split(" ")[0]} days={puerta!.days} />
+        ) : me ? (
           <ClaimFree code={code} name={me.name.split(" ")[0]} />
-        ) : ok ? (
-          <InviteForm code={code} community={c.name} trialDays={TRIAL_DAYS[ok]} />
+        ) : puerta && !puerta.cerrado ? (
+          <InviteForm code={code} community={c.name} trialDays={puerta.days} />
         ) : (
           <div className="mx-auto flex w-full max-w-[420px] flex-col items-center text-center">
             <span className="grid h-20 w-20 place-items-center rounded-full bg-white text-[38px] ring-1 ring-black/[.08]">🔒</span>
-            <h1 className="mt-6 text-[30px] font-semibold tracking-[-0.02em]">Este enlace ya no vale</h1>
-            <p className="mt-3 text-[17px] leading-snug text-[#4a5163]">Pídele a Pau el enlace nuevo por WhatsApp. Si ya tienes cuenta, entra con tu email y tu contraseña.</p>
+            <h1 className="mt-6 text-[30px] font-semibold tracking-[-0.02em]">{usado ? "Este acceso ya se ha usado" : "Este enlace ya no vale"}</h1>
+            <p className="mt-3 text-[17px] leading-snug text-[#4a5163]">
+              {usado ? "Si fuiste tú, entra con tu email y tu contraseña. Si no, pídele a Pau tu propio enlace." : "Pídele a Pau el enlace nuevo por WhatsApp. Si ya tienes cuenta, entra con tu email y tu contraseña."}
+            </p>
             <Link href="/login" className="ps-sel ps-big mt-8 w-full rounded-full bg-[#14161f] py-4 text-[17px] font-semibold text-white hover:bg-black">
               Ir a la entrada
             </Link>
