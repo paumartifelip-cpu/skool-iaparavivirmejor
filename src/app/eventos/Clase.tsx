@@ -8,6 +8,8 @@ import Problema from "./Problema";
 const never = () => () => {};
 const read = (k: string) => { try { return localStorage.getItem(k) ?? ""; } catch { return ""; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
+/** El nombre que dejó al apuntarse a otra clase («apuntado-…», sin contar la marca «-cal»). */
+const otra = (mine: string) => { try { return Object.entries({ ...localStorage }).find(([k]) => k.startsWith("apuntado-") && !k.endsWith("-cal") && k !== mine)?.[1] ?? ""; } catch { return ""; } };
 let device = "";
 /** Un número al azar de este navegador, para no apuntar dos veces a la misma persona. */
 const deviceId = () => {
@@ -36,6 +38,8 @@ function Cuenta({ ms }: { ms: number }) {
 export default function Clase({ e, now: first, spain, hours }: { e: Evento; now: number; spain: string; hours: { hour: string; places: string }[] }) {
   const [now, setNow] = useState(first);
   const [name, setName] = useState("");
+  /** El nombre con el que se apuntó a otra sesión desde este navegador. */
+  const [before, setBefore] = useState("");
   const [done, setDone] = useState(false);
   const sheet = useRef<HTMLDialogElement>(null);
   const tell = useRef<HTMLDialogElement>(null);
@@ -55,6 +59,7 @@ export default function Clase({ e, now: first, spain, hours }: { e: Evento; now:
     // La ventana sale sola hasta que se apunta y toca su calendario, y no se puede cerrar antes (Pau, 31-12-2026). Con la clase empezada, no sale.
     const p = setTimeout(() => {
       if (saved) setName(saved);
+      else setBefore(otra(key));
       if (saved && kept) { free.current = true; setDone(true); }
       else if (Date.now() < e.opens && !sheet.current?.open && !tell.current?.open) sheet.current?.showModal();
     }, 700);
@@ -73,14 +78,14 @@ export default function Clase({ e, now: first, spain, hours }: { e: Evento; now:
     <a key="a" href="/calendario" target="_blank" rel="noopener" onClick={keep} className={apple ? "ev-go" : "ev-alt"}>{apple ? "Añadir a mi calendario" : "iPhone, Mac u Outlook"}</a>,
     <a key="g" href="/google" target="_blank" rel="noopener" onClick={keep} className={apple ? "ev-alt" : "ev-go"}>{apple ? "Uso Google Calendar" : "Añadir a Google Calendar"}</a>,
   ];
-  const share = `https://wa.me/?text=${encodeURIComponent(`Mira esta clase en directo de Pau Martí: ${e.title}. Apúntatela aquí: https://eventos.paumartifelip.com`)}`;
+  const share = `https://wa.me/?text=${encodeURIComponent(`Mira esta clase en directo de Pau Martí: ${e.full}. Apúntatela aquí: https://eventos.paumartifelip.com`)}`;
 
   const opens = tz ? `Se abre el ${short} a las ${hour}` : `Se abre: ${spain}`;
 
   return (
     <main className="ev-main">
       <header className="ev-head">
-        {e.session && <p className="ev-part">{e.session}</p>}
+        {e.session && <p className="ev-part"><b>{e.session}</b><span>Clase nueva</span></p>}
         <h1>{e.title}</h1>
         <p className="ev-lead">{e.lead}</p>
         {e.points.length > 0 && !over && <ul className="ev-points">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>}
@@ -101,7 +106,7 @@ export default function Clase({ e, now: first, spain, hours }: { e: Evento; now:
               </ul>
             )}
             {now < e.start ? <Cuenta ms={e.start - now} /> : <p className="ev-now" role="status">Estamos en directo</p>}
-            {!live && <button type="button" className={name ? "ev-alt" : "ev-go"} onClick={() => sheet.current?.showModal()}>{name ? "✓ Estás dentro · Ver mi entrada" : "Apuntarme gratis"}</button>}
+            {!live && <button type="button" className={name ? "ev-alt" : "ev-go"} onClick={() => sheet.current?.showModal()}>{name ? "✓ Estás dentro · Ver mi entrada" : e.session ? `Apuntarme a la ${e.session.toLowerCase()}` : "Apuntarme gratis"}</button>}
             {e.ready ? (
               <a className={live ? "ev-go" : "ev-zoom"} href="/entrar" target="_blank" rel="noopener"><span>Entrar por Zoom{!live && <small>{opens}</small>}</span></a>
             ) : (
@@ -119,7 +124,7 @@ export default function Clase({ e, now: first, spain, hours }: { e: Evento; now:
       )}
 
       <dialog ref={sheet} className="ev-sheet" aria-labelledby="ev-t" onCancel={(x) => { if (!free.current) x.preventDefault(); }} onClose={() => { if (!free.current) sheet.current?.showModal(); }} onClick={(x) => { if (done && x.target === sheet.current) sheet.current?.close(); }}>
-        <Apuntarse name={name} title={e.title} when={tz ? `${cap(local)}, ${hour}` : spain} zone={tz} device={deviceId} joined={joined} close={done ? () => sheet.current?.close() : undefined}>
+        <Apuntarse name={name} title={e.title} session={e.session} before={before} when={tz ? `${cap(local)}, ${hour}` : spain} zone={tz} device={deviceId} joined={joined} close={done ? () => sheet.current?.close() : undefined}>
           {apple ? buttons : [...buttons].reverse()}
         </Apuntarse>
       </dialog>

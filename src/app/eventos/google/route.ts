@@ -8,6 +8,6 @@ export async function GET() {
   if (!e) return new Response("No encontrado", { status: 404 });
   await contar(e.id, "google");
   const link = `${EVENTOS_URL}/entrar`;
-  const q = new URLSearchParams({ action: "TEMPLATE", text: e.title, dates: `${utc(e.start)}/${utc(e.end)}`, details: `${e.lead}\n\nEntra aquí a la hora: ${link}`, location: link });
+  const q = new URLSearchParams({ action: "TEMPLATE", text: e.full, dates: `${utc(e.start)}/${utc(e.end)}`, details: `${e.lead}\n\nEntra aquí a la hora: ${link}`, location: link });
   return new Response(null, { status: 302, headers: { Location: `https://calendar.google.com/calendar/render?${q}`, "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }

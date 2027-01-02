@@ -10,7 +10,7 @@ export const viewport: Viewport = { themeColor: "#f2f2f6", width: "device-width"
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
   const e = await evento();
-  const title = e?.title ?? "Clases en directo con Pau Martí";
+  const title = e?.full ?? "Clases en directo con Pau Martí";
   const description = e ? `${spainDay(e.start)}, ${spainTime(e.start)} (hora de España). Gratis. Toca para apuntarte.` : "Muy pronto, la próxima clase.";
   const images = e ? [{ url: e.image ?? `/imagen?v=${e.id}-${e.start}`, width: 1200, height: 630, alt: title }] : [];
   return { metadataBase: new URL(EVENTOS_URL), title, description, robots: { index: false, follow: false }, openGraph: { title, description, locale: "es_ES", type: "website", images }, twitter: { card: "summary_large_image", title, description, images } };

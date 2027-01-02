@@ -27,8 +27,8 @@ export async function GET() {
   const body = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pau Marti//Eventos//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "BEGIN:VEVENT", `UID:${e.id}@eventos.paumartifelip.com`, `DTSTAMP:${utc(Date.now())}`, `DTSTART:${utc(e.start)}`, `DTEND:${utc(e.end)}`,
-    `SUMMARY:${esc(e.title)}`, `DESCRIPTION:${esc(`${e.lead}\n\nEntra aquí a la hora: ${link}`)}`, `LOCATION:${link}`, `URL:${link}`,
-    ...ALARMS.flatMap(([trigger, text]) => alarm(trigger, `${text}: ${e.title}`)),
+    `SUMMARY:${esc(e.full)}`, `DESCRIPTION:${esc(`${e.lead}\n\nEntra aquí a la hora: ${link}`)}`, `LOCATION:${link}`, `URL:${link}`,
+    ...ALARMS.flatMap(([trigger, text]) => alarm(trigger, `${text}: ${e.full}`)),
     "END:VEVENT", "END:VCALENDAR", "",
   ].map(fold).join("\r\n");
   return new Response(body, { headers: { "Content-Type": "text/calendar; charset=utf-8; method=PUBLISH", "Content-Disposition": 'inline; filename="clase.ics"', "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
