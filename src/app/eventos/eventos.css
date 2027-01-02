@@ -6,6 +6,7 @@
 .ev-brand img { width: 30px; height: 30px; border-radius: 8px; }
 .ev-main { width: 100%; max-width: 560px; margin: auto; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); }
 .ev-main h1 { font-size: clamp(27px, 8vw, 40px); overflow-wrap: break-word; }
+.ev-part { display: inline-block; margin-bottom: 8px; padding: 3px 14px; border-radius: 99px; background: #14161f; color: #fff; font-size: 17px; font-weight: 700; }
 .ev-lead { margin-top: 6px; color: #424653; }
 .ev-card { margin-top: 12px; padding: 14px; border-radius: 26px; background: #fff; }
 .ev-card h2 { font-size: 28px; }

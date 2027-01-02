@@ -14,8 +14,9 @@ export default async function ProblemasPage({ searchParams }: { searchParams: Pr
   if (user.role !== "admin") notFound();
   const e = await evento();
   // Todas las clases que han tenido gente, la última primero. Sin clase abierta ni elegida (?clase=), se enseña la última
-  const old = ((await db.prepare("SELECT evento FROM evento_apuntados GROUP BY evento ORDER BY MAX(at) DESC LIMIT 12").all()) as { evento: string }[]).map((r) => r.evento);
-  const ids = e && !old.includes(e.id) ? [e.id, ...old] : old;
+  const old = ((await db.prepare("SELECT evento, COUNT(*) AS n FROM evento_apuntados GROUP BY evento ORDER BY MAX(at) DESC LIMIT 12").all()) as { evento: string; n: number }[]);
+  const count = new Map(old.map((r) => [r.evento, r.n]));
+  const ids = [...new Set([...(e ? [e.id] : []), ...count.keys()])];
   const { clase } = await searchParams;
   const id = clase && ids.includes(clase) ? clase : (e?.id ?? ids[0] ?? "");
   const day = (x: string) => { const t = Date.parse(`${x.slice(0, 10)}T12:00:00Z`); return Number.isNaN(t) ? x : new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "UTC" }).format(t); };
@@ -28,10 +29,16 @@ export default async function ProblemasPage({ searchParams }: { searchParams: Pr
   return (
     <main className="mx-auto min-h-dvh max-w-[820px] px-4 pb-16 pt-8 text-[#14161f]">
       <h1 className="text-[34px] font-extrabold leading-[1.1] sm:text-[44px]">Mi clase</h1>
-      <p className="mt-2 text-[18px] text-[#5b6070]">{e?.id === id ? e.title : `La clase del ${day(id)}`}</p>
+      <p className="mt-2 text-[18px] text-[#5b6070]">{e?.title ?? `La clase del ${day(id)}`}</p>
       {ids.length > 1 && (
-        <nav aria-label="Qué clase quieres ver" className="mt-4 flex flex-wrap gap-2">
-          {ids.map((x) => <Link key={x} href={`/problemas?clase=${encodeURIComponent(x)}`} aria-current={x === id ? "page" : undefined} className={`inline-flex min-h-12 items-center rounded-full px-5 text-[17px] font-bold ${x === id ? "bg-[#14161f] text-white" : "bg-white"}`}>{day(x)}</Link>)}
+        <nav aria-label="Qué sesión quieres ver" className="mt-5 grid gap-3 sm:grid-cols-2">
+          {[...ids].sort().map((x) => (
+            <Link key={x} href={`/problemas?clase=${encodeURIComponent(x)}`} scroll={false} aria-current={x === id ? "page" : undefined} className={`block rounded-[24px] border-[3px] bg-white p-5 ${x === id ? "border-[#ff6a1a]" : "border-transparent"}`}>
+              <b className="block text-[24px] font-extrabold leading-tight">{e?.sessions[x] ?? `Clase del ${day(x)}`}</b>
+              <span className="mt-1 block text-[17px] text-[#5b6070]">{day(x)} · {count.get(x) ?? 0} {count.get(x) === 1 ? "apuntado" : "apuntados"}</span>
+              <span className="mt-2 block text-[17px] font-bold">{x === id ? "✓ La estás viendo" : "Ver esta sesión ›"}</span>
+            </Link>
+          ))}
         </nav>
       )}
       <Panel key={id} people={people} problems={problems} taps={taps.n} now={clock.now} />

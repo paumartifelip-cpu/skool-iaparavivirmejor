@@ -1,6 +1,6 @@
 // La página de clases en directo (eventos.paumartifelip.com). Los datos viven en app_meta, «eventos», no en el repositorio.
 //   node scripts/eventos.mjs                      → qué clase hay puesta y cuántos toques lleva cada botón
-//   node scripts/eventos.mjs poner <archivo.json> → pone la clase: { open, id, title, lead, points?, start, minutes, join?, image?, replay? }  (image: la foto para WhatsApp, un .jpg de public/)
+//   node scripts/eventos.mjs poner <archivo.json> → pone la clase: { open, id, title, lead, points?, start, minutes, join?, image?, replay?, sessions? }  (image: la foto para WhatsApp, un .jpg de public/)
 //                                                   (start con su zona: "2027-02-01T19:00:00+01:00"; cada clase, un id distinto)
 //   node scripts/eventos.mjs abrir | cerrar       → la enseña, o deja «Muy pronto»
 import fs from "node:fs";

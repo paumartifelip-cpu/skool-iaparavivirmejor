@@ -80,6 +80,7 @@ export default function Clase({ e, now: first, spain, hours }: { e: Evento; now:
   return (
     <main className="ev-main">
       <header className="ev-head">
+        {e.session && <p className="ev-part">{e.session}</p>}
         <h1>{e.title}</h1>
         <p className="ev-lead">{e.lead}</p>
         {e.points.length > 0 && !over && <ul className="ev-points">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>}
