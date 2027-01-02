@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/core/db";
-import { distinctLessonsSql } from "@/lib/courses/copies";
+import { distinctLessonsSql, LESSON_KEY } from "@/lib/courses/copies";
 import { ACTIVE_WEEK_DAYS, LEVEL_MAX, prizeMult, rankFor, rankName, rankXp, XP } from "@/lib/game/vm-rules";
 
 /**
@@ -22,6 +22,22 @@ export const xpSql = (who: string) => `GREATEST(0,
   + (SELECT COUNT(*) FROM post_shares WHERE user_id = ${who}) * ${XP.share}
   + (SELECT COUNT(*) FROM (SELECT 1 FROM lesson_progress WHERE user_id = ${who}
        GROUP BY date_trunc('week', completed_at::timestamp) HAVING COUNT(DISTINCT substr(completed_at, 1, 10)) >= ${ACTIVE_WEEK_DAYS}) w) * ${XP.week})`;
+
+/**
+ * La misma XP, pero de todos a la vez: una tabla (user_id, xp) para la lista de miembros.
+ * Con xpSql la base hace 8 cuentas por cada miembro; así hace unas pocas en total, haya los miembros que haya (las lecciones se comparan por número, no por texto).
+ * Si cambias una fórmula, cambia también la otra.
+ */
+export const XP_ALL_SQL = `(SELECT user_id, GREATEST(0, SUM(n)) AS xp FROM (
+  SELECT user_id, COUNT(*) * ${XP.lesson} AS n FROM (SELECT DISTINCT p.user_id, k.k FROM lesson_progress p
+    JOIN (SELECT l.id, dense_rank() OVER (ORDER BY ${LESSON_KEY("l")}) AS k FROM lessons l) k ON k.id = p.lesson_id) d GROUP BY user_id
+  UNION ALL SELECT user_id, COUNT(*) FILTER (WHERE won = 1) * ${XP.win} + COUNT(*) * ${XP.played} FROM vm_attacks WHERE status = 'terminado' GROUP BY user_id
+  UNION ALL SELECT user_id, COUNT(*) * ${XP.day} FROM user_days GROUP BY user_id
+  UNION ALL SELECT author_id, COUNT(*) * ${XP.given} FROM likes GROUP BY author_id
+  UNION ALL SELECT user_id, COUNT(*) * ${XP.share} FROM post_shares GROUP BY user_id
+  UNION ALL SELECT user_id, COUNT(*) * ${XP.week} FROM (SELECT user_id FROM (SELECT DISTINCT user_id, substr(completed_at, 1, 10) AS day FROM lesson_progress) d
+    GROUP BY user_id, date_trunc('week', day::timestamp) HAVING COUNT(*) >= ${ACTIVE_WEEK_DAYS}) w GROUP BY user_id
+) t GROUP BY user_id)`;
 
 export const rankOf = async (userId: string) => rankFor(await xpOf(userId));
 

@@ -4,7 +4,7 @@ import { db } from "@/lib/core/db";
 import { defer } from "@/lib/core/defer";
 import { cached } from "@/lib/core/memo";
 import { schoolDay } from "@/lib/core/today";
-import { xpOf, xpSql } from "@/lib/game/game-rank";
+import { XP_ALL_SQL, xpOf, xpSql } from "@/lib/game/game-rank";
 import { levelFor } from "@/lib/rewards/levels";
 
 // ---------- Utilidades ----------
@@ -197,8 +197,7 @@ export type Member = {
 };
 
 // Sin email a propósito: los datos de miembros se enseñan a otros miembros. El email solo con memberEmails() (admin).
-const MEMBER_SELECT = `u.id, u.name, u.role, u.avatar, u.bio, u.location, u.lat, u.lng, u.created_at, u.last_seen_at, u.frame,
-  ${xpSql("u.id")} AS points`;
+const MEMBER_COLS = "u.id, u.name, u.role, u.avatar, u.bio, u.location, u.lat, u.lng, u.created_at, u.last_seen_at, u.frame";
 
 /** El móvil que ha puesto en su perfil, si lo ha puesto. Aparte de listMembers: así no viajan todos los móviles juntos, solo el de la ficha abierta. */
 export async function memberPhone(id: string): Promise<string | null> {
@@ -218,11 +217,20 @@ export async function memberBilling(): Promise<Map<string, { access: string; sta
 }
 
 export async function listMembers(): Promise<Member[]> {
-  return await db.prepare(`SELECT ${MEMBER_SELECT} FROM users u ORDER BY u.role = 'admin' DESC, u.created_at`).all() as Member[];
+  return await db
+    .prepare(`SELECT ${MEMBER_COLS}, COALESCE(x.xp, 0) AS points FROM users u LEFT JOIN ${XP_ALL_SQL} x ON x.user_id = u.id ORDER BY u.role = 'admin' DESC, u.created_at`)
+    .all() as Member[];
+}
+
+/** Para el mapa: solo quien se ha puesto en él (sin contar puntos, que allí no salen). */
+export async function listPins() {
+  return (await db.prepare("SELECT id, name, avatar, location, lat, lng FROM users WHERE lat IS NOT NULL AND lng IS NOT NULL ORDER BY role = 'admin' DESC, created_at").all()) as {
+    id: string; name: string; avatar: string | null; location: string | null; lat: number; lng: number;
+  }[];
 }
 
 export async function getMember(id: string): Promise<Member | undefined> {
-  return await db.prepare(`SELECT ${MEMBER_SELECT} FROM users u WHERE u.id = ?`).get(id) as Member | undefined;
+  return await db.prepare(`SELECT ${MEMBER_COLS}, ${xpSql("u.id")} AS points FROM users u WHERE u.id = ?`).get(id) as Member | undefined;
 }
 
 export function isOnline(lastSeen: string | null): boolean {
