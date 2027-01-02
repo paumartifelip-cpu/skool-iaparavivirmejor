@@ -28,7 +28,13 @@ const worker = {
     if (request.headers.get("user-agent") === AGENT) ctx.waitUntil(Promise.resolve(globalThis.__next_route_preloader?.("onDemand")).catch(() => {}));
     return res;
   },
-  async scheduled() {
+  async scheduled(event, env, ctx) {
+    // Los avisos por correo de la clase en directo (src/lib/eventos/avisos.ts): si toca alguno, sale en este minuto
+    ctx.waitUntil(
+      fetch(`${SITE}/api/cron/eventos`, { method: "POST", headers: { "user-agent": AGENT }, signal: AbortSignal.timeout(120_000) })
+        .then((r) => { if (!r.ok) console.error("avisos de eventos", r.status); })
+        .catch((e) => console.error("avisos de eventos", String(e))),
+    );
     for (let i = 0; i < ROUNDS; i++) {
       if (i) await new Promise((r) => setTimeout(r, PAUSE_MS));
       await Promise.all(Array.from({ length: VISITS }, visit));

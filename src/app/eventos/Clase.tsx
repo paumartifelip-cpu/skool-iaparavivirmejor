@@ -100,7 +100,7 @@ export default function Clase({ e, now: first, spain, hours }: { e: Evento; now:
               </ul>
             )}
             {now < e.start ? <Cuenta ms={e.start - now} /> : <p className="ev-now" role="status">Estamos en directo</p>}
-            {!live && <button type="button" className={name ? "ev-alt" : "ev-go"} onClick={() => sheet.current?.showModal()}>{name ? "✓ Estás dentro · Ver mi entrada" : "Apuntarme gratis"}</button>}
+            {!live && <button type="button" className={name ? "ev-alt" : "ev-go"} onClick={() => sheet.current?.showModal()}>{name ? "✓ Estás dentro · Ver mi entrada" : "Reservar mi plaza gratis"}</button>}
             {e.ready ? (
               <a className={live ? "ev-go" : "ev-zoom"} href="/entrar" target="_blank" rel="noopener"><span>Entrar por Zoom{!live && <small>{opens}</small>}</span></a>
             ) : (

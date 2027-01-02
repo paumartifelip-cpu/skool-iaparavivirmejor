@@ -41,7 +41,7 @@ function Persona({ a }: { a: Apuntado }) {
   );
 }
 
-export default function Panel({ people, problems, taps, now }: { people: Apuntado[]; problems: Problema[]; taps: number; now: string }) {
+export default function Panel({ people, problems, taps, now, mails, fail }: { people: Apuntado[]; problems: Problema[]; taps: number; now: string; mails: { gente: number; enviados: number }; fail: string }) {
   const router = useRouter();
   const [tab, setTab] = useState<"gente" | "problemas">("gente");
   const [copied, setCopied] = useState(false);
@@ -77,6 +77,12 @@ export default function Panel({ people, problems, taps, now }: { people: Apuntad
         ))}
       </div>
       <p className="mt-3 text-[16px] text-[#5b6070]">Han tocado «añadir al calendario» {taps} {taps === 1 ? "vez" : "veces"}.</p>
+      <p className="mt-1 text-[16px] text-[#5b6070]">Avisos por correo: {mails.gente} {mails.gente === 1 ? "persona" : "personas"} · {mails.enviados} {mails.enviados === 1 ? "enviado" : "enviados"}.</p>
+      {fail && (
+        <p role="alert" className="mt-2 rounded-[20px] border-2 border-[#b91c1c] bg-white p-4 text-[17px] font-semibold">
+          {fail.startsWith("tope") ? "Resend ha llegado a su tope de correos: los avisos no salen. Sube de plan en resend.com." : `Algún aviso no ha salido (${fail.split("|")[0]}).`} <span suppressHydrationWarning>Último fallo: {new Date(fail.split("|")[1]).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}.</span>
+        </p>
+      )}
       {tab === "gente" ? (
         people.length ? <ul className="mt-4 divide-y divide-black/[.07] rounded-[24px] bg-white py-2">{people.map((a) => <Persona key={a.id} a={a} />)}</ul> : <p className="mt-4 rounded-[24px] bg-white p-6 text-[18px]">Todavía no se ha apuntado nadie.</p>
       ) : problems.length ? (

@@ -133,12 +133,13 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
               <li>Lo que haces dentro: lecciones hechas, publicaciones, comentarios, Paúntos, logros, monedas y partidas del juego.</li>
               <li>Datos técnicos para la seguridad: la dirección IP al entrar o crear la cuenta, para frenar abusos.</li>
               <li>Si abres los regalos del árbol (arboldenavidad.paumartifelip.com): tu nombre, tu email, si nos dices que ya estás en Skool y lo que te ha tocado.</li>
-              <li>Si te apuntas a una clase en directo o cuentas un problema para ella (eventos.paumartifelip.com): tu nombre, tu zona horaria y lo que escribas. El problema puede leerse en la clase, que se graba.</li>
+              <li>Si te apuntas a una clase en directo o cuentas un problema para ella (eventos.paumartifelip.com): tu nombre, tu correo, tu zona horaria y lo que escribas. El problema puede leerse en la clase, que se graba.</li>
             </ul>
             <H>Para qué y con qué base legal</H>
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li>Darte acceso a la comunidad, los cursos y el juego, guardar tu progreso y cobrar tu suscripción: porque es el servicio que contratas (art. 6.1.b RGPD).</li>
               <li>Darte los premios del árbol de regalos y contar los que has abierto: porque nos lo pides al abrirlos (art. 6.1.b RGPD).</li>
+              <li>Avisarte por correo de la clase en directo a la que te apuntas: porque nos lo pides al reservar tu plaza (art. 6.1.b RGPD). Cada correo lleva un enlace para dejar de recibirlos.</li>
               <li>Proteger las cuentas y la web: interés legítimo (art. 6.1.f RGPD).</li>
               <li>Mandarte avisos por email: solo si los tienes activados en tu perfil, y los puedes quitar cuando quieras (art. 6.1.a RGPD).</li>
             </ul>

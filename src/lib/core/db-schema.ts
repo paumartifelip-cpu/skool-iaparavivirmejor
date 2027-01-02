@@ -5,7 +5,7 @@
 import { charId, charImage, EXCLUSIVE_CHARACTERS, GAME_CHARACTERS } from "@/lib/game/vm-rules";
 import { EARN } from "@/lib/rewards/earn-rules";
 
-export const SCHEMA_VERSION = 41;
+export const SCHEMA_VERSION = 42;
 
 export const SCHEMA_SQL = String.raw`
 -- Fechas como texto UTC «AAAA-MM-DD HH:MM:SS», igual que antes (así no cambia nada en el código ni en los datos)
@@ -812,6 +812,17 @@ CREATE TABLE IF NOT EXISTS evento_apuntados (
   zone TEXT NOT NULL DEFAULT '',
   at TEXT NOT NULL DEFAULT datetime('now'),
   UNIQUE (evento, device)
+);
+-- El correo para los avisos de la clase (src/lib/eventos/avisos.ts). avisos: 0 = ha pedido que no le escribamos
+ALTER TABLE evento_apuntados ADD COLUMN IF NOT EXISTS email TEXT;
+ALTER TABLE evento_apuntados ADD COLUMN IF NOT EXISTS avisos BIGINT NOT NULL DEFAULT 1;
+-- Qué avisos ha recibido cada correo: se apunta antes de mandarlo, para no repetirlo nunca
+CREATE TABLE IF NOT EXISTS evento_avisos (
+  evento TEXT NOT NULL,
+  aviso TEXT NOT NULL,
+  email TEXT NOT NULL,
+  at TEXT NOT NULL DEFAULT datetime('now'),
+  PRIMARY KEY (evento, aviso, email)
 );
 -- Accesos con nombre (src/lib/auth/accesos.ts): un enlace con los días que elija Pau. El nombre es solo para él
 CREATE TABLE IF NOT EXISTS accesos (
