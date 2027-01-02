@@ -161,33 +161,22 @@ export async function latestEpisodes(limit = 24): Promise<NewEpisode[]> {
 
 /** Datos extra para la vista Cine: última vez que viste cada curso, popularidad, episodios nuevos y siguiente lección. */
 export async function cinemaExtras(userId: string): Promise<Record<string, CinemaExtra>> {
-  // Una sola consulta: los títulos y vídeos de la siguiente lección van unidos aquí mismo (antes, un segundo viaje).
+  // Una sola pasada por las lecciones (02-01-2027): antes se preguntaban seis cosas por cada curso, una a una, y tardaba 6 veces más.
+  // Empieza por SELECT (y no por WITH) para que db.ts sepa que solo lee.
   const rows = await db
       .prepare(
-        `SELECT x.*, nl.title AS "nextTitle", nl.video_url AS "nextVideo", fv.video_url AS "firstVideo" FROM (SELECT c.id,
-        (SELECT MAX(p.completed_at) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
-           WHERE l.course_id = c.id AND p.user_id = ?) AS lastAt,
-        (SELECT COUNT(DISTINCT p.user_id) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id
-           WHERE l.course_id = c.id AND p.completed_at >= datetime('now', '-30 days')) AS popular,
-        (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id AND l.published = 1
-           AND l.created_at >= datetime('now', '-14 days')) AS newLessons,
-        (SELECT l.id FROM lessons l JOIN modules m ON m.id = l.module_id
-           WHERE l.course_id = c.id AND l.published = 1
-             AND NOT EXISTS (SELECT 1 FROM lesson_progress p WHERE p.lesson_id = l.id AND p.user_id = ?)
-           ORDER BY m.position, l.position LIMIT 1) AS nextLesson,
-        (SELECT l.id FROM lessons l JOIN modules m ON m.id = l.module_id
-           WHERE l.course_id = c.id AND l.published = 1 AND l.video_url IS NOT NULL AND l.video_url != ''
-           ORDER BY m.position, l.position LIMIT 1) AS firstVideoLesson,
-        EXISTS (SELECT 1 FROM watchlist w WHERE w.course_id = c.id AND w.user_id = ?) AS inList
-       FROM courses c) x
-       LEFT JOIN lessons nl ON nl.id = x."nextLesson"
-       LEFT JOIN lessons fv ON fv.id = x."firstVideoLesson"`
+        `SELECT * FROM (WITH l AS MATERIALIZED (
+          SELECT l.id, l.course_id, l.title, l.video_url, l.published, l.created_at, m.position AS mp, l.position AS lp, p.completed_at AS mine
+            FROM lessons l JOIN modules m ON m.id = l.module_id LEFT JOIN lesson_progress p ON p.lesson_id = l.id AND p.user_id = ?),
+        a AS (SELECT course_id, MAX(mine) AS last, COUNT(*) FILTER (WHERE published = 1 AND created_at >= datetime('now', '-14 days')) AS fresh FROM l GROUP BY course_id),
+        n AS (SELECT DISTINCT ON (course_id) course_id, id, title, video_url FROM l WHERE published = 1 AND mine IS NULL ORDER BY course_id, mp, lp),
+        f AS (SELECT DISTINCT ON (course_id) course_id, video_url FROM l WHERE published = 1 AND video_url <> '' ORDER BY course_id, mp, lp),
+        o AS (SELECT l.course_id, COUNT(DISTINCT p.user_id) AS users FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id WHERE p.completed_at >= datetime('now', '-30 days') GROUP BY l.course_id)
+        SELECT c.id, a.last AS lastAt, COALESCE(o.users, 0) AS popular, COALESCE(a.fresh, 0) AS newLessons, n.id AS nextLesson, n.title AS nextTitle, n.video_url AS nextVideo, f.video_url AS firstVideo,
+               EXISTS (SELECT 1 FROM watchlist w WHERE w.course_id = c.id AND w.user_id = ?) AS inList
+          FROM courses c LEFT JOIN a ON a.course_id = c.id LEFT JOIN n ON n.course_id = c.id LEFT JOIN f ON f.course_id = c.id LEFT JOIN o ON o.course_id = c.id) x`
       )
-      .all(userId, userId, userId) as ({ id: string; firstVideoLesson: string | null } & CinemaExtra)[];
-  const out: [string, CinemaExtra][] = [];
-  for (const { id, firstVideoLesson: _first, ...rest } of rows) {
-    void _first;
-    out.push([id, { ...rest, nextTitle: rest.nextTitle ?? null, nextVideo: rest.nextVideo ?? null, firstVideo: rest.firstVideo ?? null }]);
-  }
+      .all(userId, userId) as ({ id: string } & CinemaExtra)[];
+  const out = rows.map(({ id, ...rest }): [string, CinemaExtra] => [id, rest]);
   return Object.fromEntries(out);
 }

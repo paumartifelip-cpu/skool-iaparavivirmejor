@@ -18,6 +18,7 @@
     "test:security": "node scripts/test-security.mjs",
     "test:entrada": "node scripts/test-entrada.mjs",
     "test:calendario": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-calendario.mjs",
+    "velocidad": "node scripts/velocidad.mjs",
     "test:miembros": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/alias.mjs scripts/test-miembros.mjs",
     "cf:build": "CLOUDFLARE=1 opennextjs-cloudflare build",
     "cf:preview": "npm run cf:build && wrangler dev --port 8787",

@@ -96,7 +96,7 @@ export default function ProfileForm({ profile, userId }: { profile: Profile; use
             Ver cómo me ven los demás
           </Link>
           <div className="mt-2 flex flex-wrap gap-2 max-sm:justify-center">
-            <UploadButton kind="public" label={avatar ? "Cambiar foto" : "Subir foto"} className={SECOND} onUploaded={(url) => (setAvatar(url), setDirty(true))} />
+            <UploadButton kind="public" maxSide={512} label={avatar ? "Cambiar foto" : "Subir foto"} className={SECOND} onUploaded={(url) => (setAvatar(url), setDirty(true))} />
             {avatar && (
               <button type="button" onClick={() => (setAvatar(""), setDirty(true))} className="inline-flex min-h-12 items-center rounded-full px-4 text-[16px] font-semibold text-[#8e8e93] hover:bg-[#f2f2f6]">
                 Quitar foto

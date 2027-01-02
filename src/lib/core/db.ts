@@ -104,6 +104,8 @@ export function toPg(sql: string): string {
   }
   // Postgres pasa a minúsculas los nombres sin comillas: «AS lessonsToday» se queda tal cual con comillas.
   out = out.replace(/\bAS ([a-z][a-z0-9_]*[A-Z][A-Za-z0-9_]*)\b/g, 'AS "$1"');
+  // «fecha > datetime('now', '-7 days')»: Postgres repetía el cálculo en cada fila. Entre paréntesis, con SELECT, lo hace una sola vez.
+  out = out.replace(/([<>]=?\s*)((?:datetime|sqldate)\('now'(?:,\s*(?:'[^']*'|\$\d+))?\))/g, "$1(SELECT $2)");
   if (cache.size < 5000) cache.set(sql, out);
   return out;
 }
