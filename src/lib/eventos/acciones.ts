@@ -5,8 +5,6 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/auth";
 import { clientIp } from "@/lib/auth/client-ip";
 import { db, newId } from "@/lib/core/db";
-import { defer } from "@/lib/core/defer";
-import { confirmar } from "./avisos";
 import { evento } from "./datos";
 
 const PER_IP_HOUR = 10;
@@ -23,22 +21,19 @@ async function tooMany(what: string, max: number) {
   return n > max;
 }
 
-/** Reserva la plaza. Es pública: no pide cuenta. Si repite desde el mismo navegador, solo cambian sus datos. El correo es para los avisos (avisos.ts). */
-export async function apuntarme(name: string, email: string, device: string, zone: string): Promise<string | null> {
+/** Se apunta a la clase. Es pública: no pide cuenta. Si repite desde el mismo navegador, solo cambia el nombre. */
+export async function apuntarme(name: string, device: string, zone: string): Promise<string | null> {
   const who = cleanName(name);
   const dev = cleanDevice(device);
   if (!who) return "Escribe tu nombre.";
-  const mail = String(email ?? "").trim().toLowerCase();
-  if (mail.length > 200 || !/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;.]{2,}$/.test(mail)) return "Mira tu correo: parece que falta algo.";
   if (!dev) return "No se ha podido apuntar. Recarga la página y prueba otra vez.";
   const e = await evento();
   if (!e || Date.now() > e.closes) return "Esta clase ya no está abierta.";
   if (await tooMany("apuntarme", JOINS_PER_IP_HOUR)) return "Hay mucha gente apuntándose desde aquí. Espera un rato y prueba otra vez.";
   const tz = /^[\w+/-]{1,60}$/.test(String(zone)) ? String(zone) : "";
   await db
-    .prepare("INSERT INTO evento_apuntados (id, evento, device, name, zone, email) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (evento, device) DO UPDATE SET name = excluded.name, zone = excluded.zone, email = excluded.email, avisos = 1")
-    .run(newId(), e.id, dev, who, tz, mail);
-  defer(() => confirmar(dev));
+    .prepare("INSERT INTO evento_apuntados (id, evento, device, name, zone) VALUES (?, ?, ?, ?, ?) ON CONFLICT (evento, device) DO UPDATE SET name = excluded.name, zone = excluded.zone")
+    .run(newId(), e.id, dev, who, tz);
   return null;
 }
 

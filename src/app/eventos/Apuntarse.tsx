@@ -10,7 +10,6 @@ type Props = { name: string; title: string; when: string; zone: string; device: 
 export default function Apuntarse({ name, title, when, zone, device, joined, close, children }: Props) {
   const [busy, start] = useTransition();
   const [text, setText] = useState("");
-  const [mail, setMail] = useState("");
   const [bad, setBad] = useState("");
   const [party, setParty] = useState(false);
 
@@ -32,7 +31,7 @@ export default function Apuntarse({ name, title, when, zone, device, joined, clo
           <span><strong>{when}</strong></span>
           <em>✓ Apuntado</em>
         </div>
-        <p>Te avisaremos por correo antes de empezar. <b>Último paso:</b> guárdala también en tu calendario.</p>
+        <p><b>Último paso:</b> guárdala en tu calendario para que te avise.</p>
         {children}
         {close && <button type="button" className="ev-no" onClick={close}>Cerrar</button>}
       </div>
@@ -43,18 +42,16 @@ export default function Apuntarse({ name, title, when, zone, device, joined, clo
         e.preventDefault();
         const who = text.trim().replace(/\s+/g, " ");
         start(async () => {
-          const r = await apuntarme(who, mail, device(), zone).catch(() => "No se ha enviado. Mira tu conexión y prueba otra vez.");
+          const r = await apuntarme(who, device(), zone).catch(() => "No se ha enviado. Mira tu conexión y prueba otra vez.");
           setBad(r ?? "");
           if (!r) { setParty(true); joined(who); }
         });
       }}
     >
-      <h2 id="ev-t">Reserva tu plaza gratis</h2>
-      <label>Tu nombre<input required maxLength={80} autoComplete="given-name" value={text} onChange={(e) => setText(e.target.value)} /></label>
-      <label>Tu correo<input required type="email" inputMode="email" maxLength={200} autoComplete="email" autoCapitalize="none" value={mail} onChange={(e) => setMail(e.target.value)} /></label>
+      <label><span id="ev-t" className="ev-ask">Tu nombre</span><input required maxLength={80} autoComplete="given-name" value={text} onChange={(e) => setText(e.target.value)} /></label>
       {bad && <p role="alert" className="ev-bad">{bad}</p>}
-      <button type="submit" className="ev-go" disabled={busy}>{busy ? "Reservando…" : "Reservar mi plaza"}</button>
-      <p className="ev-mute">Te avisamos desde 6 horas antes hasta que empieza. Puedes parar los avisos cuando quieras. <a href="https://escuela.paumartifelip.com/legal/privacidad" target="_blank" rel="noopener">Privacidad</a></p>
+      <button type="submit" className="ev-go" disabled={busy}>{busy ? "Apuntándote…" : "Apuntarme gratis"}</button>
+      <p className="ev-mute">Solo lo ve Pau. <a href="https://escuela.paumartifelip.com/legal/privacidad" target="_blank" rel="noopener">Privacidad</a></p>
     </form>
   );
 }

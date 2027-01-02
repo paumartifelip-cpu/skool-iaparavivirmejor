@@ -813,17 +813,6 @@ CREATE TABLE IF NOT EXISTS evento_apuntados (
   at TEXT NOT NULL DEFAULT datetime('now'),
   UNIQUE (evento, device)
 );
--- El correo para los avisos de la clase (src/lib/eventos/avisos.ts). avisos: 0 = ha pedido que no le escribamos
-ALTER TABLE evento_apuntados ADD COLUMN IF NOT EXISTS email TEXT;
-ALTER TABLE evento_apuntados ADD COLUMN IF NOT EXISTS avisos BIGINT NOT NULL DEFAULT 1;
--- Qué avisos ha recibido cada correo: se apunta antes de mandarlo, para no repetirlo nunca
-CREATE TABLE IF NOT EXISTS evento_avisos (
-  evento TEXT NOT NULL,
-  aviso TEXT NOT NULL,
-  email TEXT NOT NULL,
-  at TEXT NOT NULL DEFAULT datetime('now'),
-  PRIMARY KEY (evento, aviso, email)
-);
 -- Accesos con nombre (src/lib/auth/accesos.ts): un enlace con los días que elija Pau. El nombre es solo para él
 CREATE TABLE IF NOT EXISTS accesos (
   id TEXT PRIMARY KEY,
