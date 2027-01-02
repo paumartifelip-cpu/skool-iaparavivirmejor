@@ -58,11 +58,19 @@ export async function loadAll(sql, dump, { SCHEMA_SQL, LOCKDOWN_SQL }) {
     const existing = await tableNames(tx);
     await tx.unsafe(`TRUNCATE ${existing.map((t) => `"${t}"`).join(", ")} RESTART IDENTITY`);
     await tx.unsafe("SET CONSTRAINTS ALL DEFERRED");
-    for (const [t, { columns, rows }] of Object.entries(dump.tables)) {
+    const cols = await tx.unsafe("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public'");
+    const has = new Set(cols.map((c) => `${c.table_name}.${c.column_name}`));
+    for (const [t, saved] of Object.entries(dump.tables)) {
       if (!existing.includes(t)) {
         console.warn(`⚠️  ${t}: ya no existe en la base; se salta.`);
         continue;
       }
+      // Una columna que la web ya no usa (la copia es de antes de quitarla) no puede impedir recuperar todo lo demás
+      const keep = saved.columns.map((c, i) => (has.has(`${t}.${c}`) ? i : -1)).filter((i) => i >= 0);
+      const gone = saved.columns.filter((c) => !has.has(`${t}.${c}`));
+      if (gone.length) console.warn(`⚠️  ${t}: ${gone.join(", ")} ya no existe en la base; se salta.`);
+      const columns = keep.map((i) => saved.columns[i]);
+      const rows = gone.length ? saved.rows.map((r) => keep.map((i) => r[i])) : saved.rows;
       const per = Math.max(1, Math.floor(60000 / Math.max(1, columns.length)));
       for (let i = 0; i < rows.length; i += per) {
         const chunk = rows.slice(i, i + per);
